@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "STONE MINING: The Lost Vein — 2D pixel-art mining & farming RPG (HTML5 Canvas, ES modules, no dependencies)",
+  "author": "Muhammad Samsuri Al Aziz",
   "scripts": {
     "serve": "node tools/serve.mjs 8080",
     "test": "node --test tests/unit/*.test.mjs",

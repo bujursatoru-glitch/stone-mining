@@ -9,6 +9,15 @@ synthesized with Web Audio.
 **Main sekarang / Play now:** https://bujursatoru-glitch.github.io/stone-mining/
 (HP & PC, langsung di browser / phone & PC, right in the browser)
 
+## Kredit / Credits
+**STONE MINING: THE LOST VEIN**
+Dibuat & dikembangkan oleh / Created & developed by **Muhammad Samsuri Al Aziz**
+Pemilik game / Game owner: **SAM** · Status: dalam pengembangan / in development
+
+Huruf / Typeface: Pixelify Sans oleh / by Stefie Justprince (SIL Open Font License 1.1).
+Alat bantu pemrograman / Programming assistant tool: Claude (Anthropic). Hak cipta dan kepemilikan tetap milik SAM /
+copyright and ownership remain with SAM.
+
 ## Menjalankan / Running
 ```bash
 node tools/serve.mjs 8080      # lalu buka / then open http://localhost:8080

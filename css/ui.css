@@ -202,6 +202,7 @@ input[type=text]:focus-visible, textarea:focus-visible { outline: none; box-shad
 #boot .logo { font-size: 44px; font-weight: 700; letter-spacing: .06em; color: #f2cd4c; text-shadow: 0 4px 0 #8f4524, 0 7px 0 #1a1420; }
 #boot .sub { color: #c8bca8; } #boot .bar { width: 240px; height: 12px; background: #2a2030; border: 2px solid #5c3420; box-shadow: 0 0 0 2px #1a1420; } #boot .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c0673a, #e0a43a); transition: width .2s; }
 #boot .msg { font-size: 13px; color: #958aa0; }
+#boot .by { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 0; right: 0; text-align: center; font-size: 12px; color: #6f6478; letter-spacing: .04em; }
 
 /* ---------- shell screen chrome ---------- */
 .sh-modal { background: rgba(12, 8, 18, .66); }
@@ -344,6 +345,8 @@ input[type=text]:focus-visible, textarea:focus-visible { outline: none; box-shad
 .cred-line { margin: 2px 0; color: var(--paper-ink); line-height: 1.5; }
 .cred-line small { display: block; color: var(--paper-mute); font-size: var(--fs-xs); }
 .cred-end { margin-top: 26px; font-weight: 700; color: #20867a; }
+.cred-by { margin-top: 6px; color: var(--paper-mute); font-size: var(--fs-sm, .9em); letter-spacing: .04em; }
+.cred-dev { margin: 4px 0 10px; font-size: var(--fs-xl, 1.3em); font-weight: 700; letter-spacing: .05em; color: #8f4524; }
 .screen-credits .sh-head { background: linear-gradient(#e7d4a4, #d9bf90); border-bottom-color: #8a6c48; box-shadow: none; }
 .screen-credits .sh-head h2 { color: var(--paper-ink); text-shadow: 0 2px 0 rgba(255, 248, 230, .6); }
 .screen-credits .sh-foot { background: var(--paper-lo); border-top-color: #8a6c48; }
