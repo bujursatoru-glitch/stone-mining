@@ -7,7 +7,7 @@ import { ITEMS } from '../data/items.js';
 import { FACILITIES } from '../data/tools.js';
 import { RECIPES, STATIONS, AUTOMATION, MAX_BUFFS } from '../data/recipes.js';
 import { GEODE } from '../data/mine-tuning.js';
-import { inventory as defaultInv, containerSlots } from './inventory.js';
+import { inventory as defaultInv, containerSlots, qty } from './inventory.js';
 import economy from './economy.js';
 import { absMinutes } from './upgrades.js';
 import { rollLoot, rng } from './mine-drops.js';
@@ -55,7 +55,7 @@ export function makeCrafting(getState = () => G.state, inv = defaultInv, econ = 
     },
     // {ok, reason: null|'unknown'|'locked'|'hidden'|'missing'|'space'|'slots', missing:[{id,q}]}
     canCraft(id, q = 1) {
-      const r = RECIPES[id]; q = Math.max(1, Math.floor(q));
+      const r = RECIPES[id]; q = Math.max(1, qty(q));
       if (!r) return { ok: false, reason: 'unknown', missing: [] };
       if (!api.visible(r)) return { ok: false, reason: 'hidden', missing: [] };
       if (!api.unlocked(r)) return { ok: false, reason: 'locked', missing: [] };
@@ -69,7 +69,8 @@ export function makeCrafting(getState = () => G.state, inv = defaultInv, econ = 
     maxCraftable(id) { const r = RECIPES[id]; if (!r) return 0; let m = 999; for (const iid in r.in) m = Math.min(m, Math.floor(inv.count(iid) / r.in[iid])); return Math.max(0, m); },
     // Workshop / kitchen: instant. Furnace recipes start a smelting job. Returns units made/started.
     craft(id, q = 1, { tx } = {}) {
-      api.lastError = null; const r = RECIPES[id]; q = Math.max(1, Math.floor(q));
+      api.lastError = null; const r = RECIPES[id];
+      if (!Number.isFinite(Number(q ?? 1))) { api.lastError = 'qty'; return 0; } q = Math.max(1, qty(q));
       if (!r) { api.lastError = 'unknown'; return 0; }
       if (r.station === 'furnace') return api.startSmelt(id, q, { tx }) ? q : 0;
       if (tx != null && !econ.txValid(tx)) { api.lastError = 'stale'; return 0; }
@@ -109,7 +110,8 @@ export function makeCrafting(getState = () => G.state, inv = defaultInv, econ = 
     },
     readyCount() { let n = 0; for (const j of api.furnaceJobs()) n += j.ready * (RECIPES[j.recipe]?.out[1] || 1); return n; },
     startSmelt(id, q = 1, { tx } = {}) {
-      api.lastError = null; const r = RECIPES[id]; q = Math.max(1, Math.floor(q));
+      api.lastError = null; const r = RECIPES[id];
+      if (!Number.isFinite(Number(q ?? 1))) { api.lastError = 'qty'; return false; } q = Math.max(1, qty(q));
       if (!r || r.station !== 'furnace') { api.lastError = 'unknown'; return false; }
       if (tx != null && !econ.txValid(tx)) { api.lastError = 'stale'; return false; }
       const chk = api.canCraft(id, q); if (!chk.ok) { api.lastError = chk.reason; return false; }

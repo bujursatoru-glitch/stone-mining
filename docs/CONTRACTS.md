@@ -30,7 +30,7 @@ Never allocate per frame in hot paths (reuse arrays/objects; use `core/pool.js`)
 - `day:start {day}` · `time:hour {hour}` · `sleep` · `weather {kind}`
 - `player:hurt {dmg}` · `player:dying` · `player:defeated` · `monster:killed {id,x,y}` · `boss:start|defeated {id}`
 - `crop:planted|harvested {id,quality}` · `animal:product {id}` · `pet:adopted {id}`
-- `save:start|done|error` · `ui:open|close {id}` · `cinematic:start|end {id}` · `game:start {isNew}`
+- `save:start|done|error` · `save:prepare {reason}` (fired before every snapshot, including the artifact hot-reload one: flush transient world state such as ground drops into `G.state`; no UI) · `ui:open|close {id}` · `cinematic:start|end {id}` · `game:start {isNew}`
 
 ## 3. Rendering & art
 - Tile = 16 px. World coords in px. **Entity/prop anchor = feet (bottom-centre).**

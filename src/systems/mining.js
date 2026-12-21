@@ -496,7 +496,7 @@ const mining = {
     installInteractions(mining);
     events.on('zone:enter', onZoneEnter);
     events.on('zone:leave', saveDrops);
-    events.on('save:start', saveDrops);
+    events.on('save:prepare', saveDrops);
     events.on('upgrade:done', ({ key }) => { if (key === 'lantern' || key === 'pickaxe') updateLantern(); });
     events.on('time:hour', () => updateLantern());
     events.on('food:eaten', () => updateLantern());

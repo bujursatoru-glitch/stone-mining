@@ -43,6 +43,7 @@ try {
   hot?.snapshot?.(() => {
     if (!G.state || !(G.mode === 'play' || G.mode === 'cinematic')) return {};
     const s = G.state;
+    events.emit('save:prepare', { reason: 'hot' });   // e.g. items lying on the ground
     if (G.player && G.zone) { s.player.x = Math.round(G.player.x); s.player.y = Math.round(G.player.y); s.player.dir = G.player.dir; s.player.zone = G.zone.saveZone || G.zone.id; }
     return { state: JSON.parse(JSON.stringify(s)) };
   });

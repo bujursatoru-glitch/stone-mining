@@ -94,7 +94,7 @@ export const SCENES = {
       await c.walk(bram, p.x + 22, p.y + 2);
       c.face(bram, 'left'); c.face('player', 'right');
       c.emote(bram, 'exclaim', 1.2);
-      const who = await c.choice('bram', 'cine.open.b1', [{ key: 'cine.open.c_yes', value: 'yes' }, { key: 'cine.open.c_letter', value: 'letter' }], { expr: 'surprised' });
+      const who = await c.choice('bram', 'cine.open.b1', [{ key: 'cine.open.c_yes', value: 'yes' }, { key: 'cine.open.c_letter', value: 'letter' }], { expr: 'surprised', replayValue: c.choiceOf('opening') });
       c.remember('opening', who);
       await c.lines([
         who === 'letter' ? ['bram', 'neutral', 'cine.open.b2_letter'] : ['bram', 'happy', 'cine.open.b2_yes'],
@@ -183,7 +183,7 @@ export const SCENES = {
       const bram = c.npc('bram', near(c, 70, 6), 'left');
       await c.walk(bram, p.x + 22, p.y + 2);
       c.face(bram, 'left'); c.face('player', 'right'); c.emote(bram, 'note', 1.4);
-      const v = await c.choice('bram', 'cine.lift.b1', [{ key: 'cine.lift.c_ready', value: 'ready' }, { key: 'cine.lift.c_ask', value: 'ask' }], { expr: 'happy' });
+      const v = await c.choice('bram', 'cine.lift.b1', [{ key: 'cine.lift.c_ready', value: 'ready' }, { key: 'cine.lift.c_ask', value: 'ask' }], { expr: 'happy', replayValue: c.choiceOf('lift_talk') });
       c.remember('lift_talk', v);
       if (v === 'ask') {
         await c.lines([['bram', 'worried', 'cine.lift.ask1'], ['bram', 'neutral', 'cine.lift.ask2']]);
@@ -204,7 +204,7 @@ export const SCENES = {
     await c.cam(f.x, f.y, 1.2);
     c.fx('ember', f.x, f.y, { n: 6 }); c.fx('smoke', f.x, f.y - 6, {});
     await c.say('narrator', 'cine.ch4.n1');
-    const v = await c.choice('narrator', 'cine.ch4.ask', [{ key: 'cine.ch4.c_touch', value: 'touch' }, { key: 'cine.ch4.c_rest', value: 'rest' }]);
+    const v = await c.choice('narrator', 'cine.ch4.ask', [{ key: 'cine.ch4.c_touch', value: 'touch' }, { key: 'cine.ch4.c_rest', value: 'rest' }], { replayValue: c.choiceOf('golem') });
     c.remember('golem', v);
     if (v === 'touch') {
       c.anim('player', 'interact'); c.sfx('pickup_rare', { pitch: 0.7 }); c.fx('glint', f.x, f.y, { color: '#ffb060' });

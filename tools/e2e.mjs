@@ -1,6 +1,6 @@
 // End-to-end test: real browser (Playwright Chromium) against the dev server.
 // Usage: node tools/e2e.mjs [--url=http://localhost:8080/] [--out=qa/e2e] [--quick]
-// Flow: boot → main menu → new game → move → mine a node → inventory gained → sell → buy upgrade →
+// Flow: boot → main menu → new game (play through the opening + its choice) → move → mine a node → inventory gained → sell → buy upgrade →
 // save → reload → persistence → travel → cinematic skip/replay → language switch; screenshots at
 // several viewports + touch emulation; zero console errors; FPS sample.
 import { createRequire } from 'node:module';
@@ -27,6 +27,27 @@ async function session({ w = 1600, h = 720, touch = false, mobile = false, stora
 }
 const waitMode = (page, mode, timeout = 30000) => page.waitForFunction(m => window.__SM && window.__SM.mode === m, mode, { timeout });
 const ev = (page, fn, arg) => page.evaluate(fn, arg);
+// Play through any running cinematic like a player: request the skip, then answer each dialogue choice
+// (choices are never auto-skipped on a first viewing). Resolves true once the game is back in play mode.
+async function finishCinematics(page, { timeout = 25000, settleMs = 1200, touch = false } = {}) {
+  // scenes are queued with short delays (arrival scenes, the opening): only return once play mode has
+  // held for settleMs with no dialogue open
+  const t0 = Date.now(); let calmSince = 0;
+  while (Date.now() - t0 < timeout) {
+    const st = await ev(page, () => ({ mode: window.__SM.mode, busy: !!window.__SM.ui?.isOpen?.('dialogue') }));
+    if (st.mode === 'play' && !st.busy) { calmSince ||= Date.now(); if (Date.now() - calmSince >= settleMs) return true; await page.waitForTimeout(100); continue; }
+    calmSince = 0;
+    if (st.mode === 'cinematic') await ev(page, () => window.__SM.systems.story?.skip?.());
+    // advance like the player's device would: a key press on a touch device hides the touch controls
+    // (the game treats it as switching to a keyboard), so touch sessions tap instead
+    const choice = await page.$('.dlg-choice');
+    const act = el => touch ? el.tap() : el.click();
+    if (choice) await act(choice).catch(() => {});
+    else if (st.busy) { const panel = await page.$('.dlg-panel'); if (panel) await act(panel).catch(() => {}); else if (!touch) await page.keyboard.press('Enter'); }
+    await page.waitForTimeout(150);
+  }
+  return false;
+}
 
 // ---------- 1. main flow at the target phone resolution ----------
 {
@@ -42,16 +63,11 @@ const ev = (page, fn, arg) => page.evaluate(fn, arg);
   await page.waitForFunction(() => ['play', 'cinematic'].includes(window.__SM.mode) && window.__SM.zone, null, { timeout: 30000 });
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${OUT}/02_newgame.png` });
-  // skip an opening cinematic if one is playing
+  // the opening cinematic: skip it and answer its choice like a player would
   const hadCine = await ev(page, () => window.__SM.mode === 'cinematic');
-  if (hadCine) {
-    await ev(page, () => window.__SM.systems.story?.skip?.());
-    await page.keyboard.press('Escape');
-    await page.waitForFunction(() => window.__SM.mode === 'play', null, { timeout: 15000 }).catch(() => {});
-  }
-  check('new game: in play mode', await ev(page, () => window.__SM.mode === 'play'), hadCine ? 'opening cinematic skipped' : 'no opening cinematic');
-  // close any dialogue/tutorial screens
-  await ev(page, () => { const ui = window.__SM.ui; for (const s of [...ui.stack]) if (s.id !== 'mainmenu') ui.close(s.id); });
+  const inPlay = await finishCinematics(page);
+  const opening = await ev(page, () => ({ intro: !!window.__SM.state.flags.intro_done, choice: window.__SM.state.story?.choices?.opening }));
+  check('new game: opening cinematic completes into play mode', inPlay && opening.intro && !!opening.choice, JSON.stringify({ hadCine, ...opening }));
 
   // movement
   const p0 = await ev(page, () => ({ x: window.__SM.player.x, y: window.__SM.player.y }));
@@ -69,16 +85,21 @@ const ev = (page, fn, arg) => page.evaluate(fn, arg);
     const nodes = G.zone.entities.filter(e => e.kind === 'node' && e.alive);
     if (!nodes.length) return { ok: false, why: 'no nodes on floor' };
     const ore = (n) => n.ore || n.oreId || n.id;
-    // prefer a node the starter pickaxe can break
-    const n = nodes.find(n => (n.hardness ?? 0) <= 1) || nodes[0];
+    // isolate the check: with a monster in reach the smart 'use' button attacks it instead of mining
+    for (const e of G.zone.entities) if (e.kind === 'monster') e.alive = false;
+    // a node the starter pickaxe can break
+    const n = nodes.find(n => (n.info?.hardness ?? 0) <= 0) || nodes[0];
     P.x = P.px = n.x; P.y = P.py = n.y + 14; P.dir = 'up';
     const before = G.inventory.count(ore(n)) + G.inventory.count('stone');
-    return { ok: true, n: nodes.length, ore: ore(n), before };
+    return { ok: true, n: nodes.length, ore: ore(n), before, at: { x: n.x, y: n.y } };
   });
   check('mine floor has nodes', mineInfo.ok, JSON.stringify(mineInfo));
   if (mineInfo.ok) {
+    await finishCinematics(page);   // e.g. a first-floor arrival scene
+    await ev(page, n => { const G = window.__SM, P = G.player; const t = G.zone.entities.find(e => e.kind === 'node' && e.alive && Math.abs(e.x - n.x) < 1 && Math.abs(e.y - n.y) < 1) || G.zone.entities.find(e => e.kind === 'node' && e.alive); if (t) { P.x = P.px = t.x; P.y = P.py = t.y + 14; P.dir = 'up'; } }, mineInfo.at);
     for (let i = 0; i < 14; i++) { await page.keyboard.press('KeyJ'); await page.waitForTimeout(260); }
-    await page.waitForTimeout(1200);
+    // drops pop out, settle, then magnet into the bag: poll instead of a fixed sleep
+    await page.waitForFunction(([ore, b]) => window.__SM.inventory.count(ore) + window.__SM.inventory.count('stone') > b, [mineInfo.ore, mineInfo.before], { timeout: 5000 }).catch(() => {});
     await page.screenshot({ path: `${OUT}/03_mining.png` });
     const after = await ev(page, ore => window.__SM.inventory.count(ore) + window.__SM.inventory.count('stone'), mineInfo.ore);
     check('mining: inventory gained ore', after > mineInfo.before, `before ${mineInfo.before} after ${after}`);
@@ -105,6 +126,10 @@ const ev = (page, fn, arg) => page.evaluate(fn, arg);
   });
   check('upgrade: backpack grows the bag', up.ok && up.size1 > up.size0, JSON.stringify(up));
 
+  // a manual save while an autosave is still writing must succeed (it used to report "save failed")
+  const conc = await ev(page, async () => { const m = await import('/src/save/manager.js'); const a = m.saveGame('interval'); const b = m.saveGame('manual'); return { a: await a, b: await b }; });
+  check('save: manual save during an autosave succeeds', conc.a && conc.b, JSON.stringify(conc));
+
   // save → reload → persistence
   const marker = await ev(page, async () => { const G = window.__SM; G.state.flags.e2e_marker = 42; const m = await import('/src/save/manager.js'); const r = await m.saveGame('e2e'); return { r: !!r, coins: G.state.coins }; });
   check('save: saveGame resolves', marker.r);
@@ -120,8 +145,8 @@ const ev = (page, fn, arg) => page.evaluate(fn, arg);
   check('travel: greenhaven loads', trav.ok && trav.zone === 'greenhaven', JSON.stringify(trav));
 
   // cinematics replay from journal API
-  const cine = await ev(page, async () => { const s = window.__SM.systems.story; if (!s?.scenes) return { ok: false, why: 'no story.scenes' }; const list = s.scenes(); const first = list.find(x => x.unlocked) || list[0]; if (!first) return { ok: false, why: 'no scenes' }; const p = s.play(first.id); await new Promise(r => setTimeout(r, 600)); const playing = window.__SM.mode === 'cinematic'; s.skip?.(); await Promise.race([p, new Promise(r => setTimeout(r, 4000))]); return { ok: playing, id: first.id, after: window.__SM.mode }; });
-  check('cinematic: replay plays and skips back to play', cine.ok && cine.after === 'play', JSON.stringify(cine));
+  const cine = await ev(page, async () => { const s = window.__SM.systems.story; if (!s?.scenes) return { ok: false, why: 'no story.scenes' }; const list = s.scenes(); const first = list.find(x => x.unlocked) || list[0]; if (!first) return { ok: false, why: 'no scenes' }; const p = s.play(first.id, { replay: true }); await new Promise(r => setTimeout(r, 600)); const playing = window.__SM.mode === 'cinematic'; s.skip?.(); await Promise.race([p, new Promise(r => setTimeout(r, 4000))]); return { ok: playing, id: first.id, after: window.__SM.mode }; });
+  check('cinematic: skipping a journal replay (scene with a choice) returns to play', cine.ok && cine.after === 'play', JSON.stringify(cine));
 
   // language switch
   const lang = await ev(page, async () => { const s = await import('/src/data/settings.js'); s.setSetting('lang', 'en'); const i = await import('/src/i18n/i18n.js'); const en = i.t('game.subtitle'); s.setSetting('lang', 'id'); return { en, id: i.t('game.subtitle') }; });
@@ -147,11 +172,13 @@ if (!args.quick) {
     await page.screenshot({ path: `${OUT}/vp_${vp.name}_menu.png` });
     await ev(page, () => window.__SM.startGame(window.__SM.newGame({ slot: 3 }), { isNew: false }));
     await page.waitForFunction(() => window.__SM.mode === 'play', null, { timeout: 30000 });
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(700);
+    await finishCinematics(page, { touch: !!vp.touch });
+    await page.waitForTimeout(600);
     await page.screenshot({ path: `${OUT}/vp_${vp.name}_play.png` });
     if (vp.touch) {
-      const vis = await ev(page, () => { const t = document.getElementById('touch'); return !!t && getComputedStyle(t).display !== 'none'; });
-      check(`touch controls visible (${vp.name})`, vis);
+      const vis = await ev(page, () => { const t = document.getElementById('touch'); return { ok: !!t && getComputedStyle(t).display !== 'none', cls: t?.className, mode: window.__SM.mode, body: document.body.className, coarse: matchMedia('(pointer: coarse)').matches }; });
+      check(`touch controls visible (${vp.name})`, vis.ok, JSON.stringify(vis));
     }
     await ev(page, () => window.__SM.ui.open('inventory'));
     await page.waitForTimeout(400);

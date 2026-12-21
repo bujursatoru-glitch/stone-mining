@@ -35,12 +35,9 @@ export const cloudIsNewer = (meta, cc) => !!cc && (cc.savedAt || 0) > ((meta && 
 function parseCloud(cc) {
   try { const r = validate(migrate(JSON.parse(cc.data))); return r.ok ? r.state : null; } catch (_) { return null; }
 }
-// Write a state into slot n while at the title screen without letting a previous session's
-// live player/zone leak into it (saveGame captures G.player when present).
-export async function writeSlot(n, state) {
-  const pl = G.player; G.player = null;
-  try { return await writeImported(n, state); } finally { G.player = pl; }
-}
+// Write a state into slot n. writeImported snapshots the given state and never touches the live
+// game (G.state / G.player), so this is safe from the title screen and in play.
+export function writeSlot(n, state) { return writeImported(n, state); }
 
 // Load slot n and start playing. Asks which copy to use when the cloud copy is newer.
 // Returns false when nothing was started (cancelled or failed).

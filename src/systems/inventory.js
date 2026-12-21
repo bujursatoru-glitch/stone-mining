@@ -7,6 +7,14 @@ import { events } from '../core/events.js';
 
 const isKey = id => !!ITEMS[id]?.key;
 const S = () => G.state;
+// Quantity guard for every mutation: a positive whole number, or 0 (= do nothing). NaN, negatives and
+// fractions can never reach a stack (they would duplicate items or write NaN into the save).
+// allowAll: Infinity means "everything available" (capped by the caller).
+export function qty(q, allowAll = false) {
+  if (allowAll && q === Infinity) return Infinity;
+  q = Math.floor(Number(q));
+  return Number.isFinite(q) && q > 0 ? q : 0;
+}
 
 export function makeInventory(getState = S) {
   const inv = {
@@ -25,7 +33,7 @@ export function makeInventory(getState = S) {
     },
     // Add up to q. Returns the amount actually added (0..q). Never exceeds stack sizes.
     add(id, q = 1, { source = null, silent = false } = {}) {
-      const def = ITEMS[id]; q = Math.floor(q); if (!def || q <= 0) return 0;
+      const def = ITEMS[id]; q = qty(q); if (!def || !q) return 0;
       let left = q;
       if (isKey(id)) { const k = inv.keyItems(); k[id] = (k[id] || 0) + q; left = 0; }
       else {
@@ -40,7 +48,7 @@ export function makeInventory(getState = S) {
     },
     // Remove exactly q or nothing. Takes from the last stacks first.
     remove(id, q = 1, { reason = null } = {}) {
-      q = Math.floor(q); if (q <= 0) return true; if (inv.count(id) < q) return false;
+      if (q === 0) return true; q = qty(q); if (!q || inv.count(id) < q) return false;
       if (isKey(id)) { const k = inv.keyItems(); k[id] -= q; if (k[id] <= 0) delete k[id]; }
       else {
         let left = q; const slots = inv.slots;
@@ -52,7 +60,7 @@ export function makeInventory(getState = S) {
     // Atomic multi-remove: all or nothing.
     removeMany(req, opts) { if (!inv.has(req)) return false; for (const id in req) inv.remove(id, req[id], opts); return true; },
     // Remove from a specific slot (selling from the grid). Returns amount removed.
-    takeFromSlot(i, q, opts) { const s = inv.slots[i]; if (!s) return 0; const m = Math.min(q, s.q); s.q -= m; if (!s.q) inv.slots[i] = null; events.emit('item:lost', { id: s.id, q: m, reason: opts?.reason }); return m; },
+    takeFromSlot(i, q, opts) { const s = inv.slots[i]; q = qty(q, true); if (!s || !q) return 0; const m = Math.min(q, s.q); s.q -= m; if (!s.q) inv.slots[i] = null; events.emit('item:lost', { id: s.id, q: m, reason: opts?.reason }); return m; },
     swap(i, j) { const sl = inv.slots; if (i === j || i < 0 || j < 0 || i >= sl.length || j >= sl.length) return; const a = sl[i], b = sl[j];
       if (a && b && a.id === b.id && a.q + b.q <= ITEMS[a.id].stack) { b.q += a.q; sl[i] = null; } else { sl[i] = b; sl[j] = a; } events.emit('inventory:changed'); },
     toggleKeep(i) { const s = inv.slots[i]; if (s) { s.keep = !s.keep; events.emit('inventory:changed'); } },
@@ -99,7 +107,7 @@ export function containerSlots(key, size) {
 export function transfer(key, size, dir, i, q) {
   const box = containerSlots(key, size), bag = G.state.inv.slots;
   const from = dir === 'store' ? bag : box, to = dir === 'store' ? box : bag;
-  const s = from[i]; if (!s) return 0; const def = ITEMS[s.id]; let left = Math.min(q, s.q);
+  const s = from[i]; q = qty(q, true); if (!s || !q) return 0; const def = ITEMS[s.id]; if (!def) return 0; let left = Math.min(q, s.q);
   for (const t of to) { if (!left) break; if (t && t.id === s.id && t.q < def.stack) { const m = Math.min(left, def.stack - t.q); t.q += m; left -= m; } }
   for (let k = 0; k < to.length && left; k++) if (!to[k]) { const m = Math.min(left, def.stack); to[k] = { id: s.id, q: m, keep: !!s.keep }; left -= m; }
   const moved = Math.min(q, s.q) - left; s.q -= moved; if (!s.q) from[i] = null;

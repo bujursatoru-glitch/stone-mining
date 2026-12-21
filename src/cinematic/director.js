@@ -2,7 +2,7 @@
 // world — camera pans, actors walking/facing/emoting, dialogue lines, fades, letterbox bars, title cards,
 // SFX/music/stingers and shake. Every step is skippable (press Esc/Backspace twice or hold the skip
 // button); a skip fast-forwards the remaining steps instantly so end states (flags, items, positions)
-// are still applied, while choices are always asked. G.mode = 'cinematic' while playing.
+// are still applied, while choices are always asked (except on skipped journal replays). G.mode = 'cinematic' while playing.
 import { G } from '../G.js';
 import { events } from '../core/events.js';
 import { log } from '../core/log.js';
@@ -120,8 +120,11 @@ function makeContext(run) {
       dialogue.idle();
       return r;
     },
-    // Choices are never skipped (the story must record a decision).
+    // Choices are never skipped on a first viewing (the story must record a decision). Journal replays
+    // never write to the save, so skipping a replay resolves its choices without asking (o.replayValue
+    // or the first option) — otherwise "skip" could not leave a replay.
     async choice(who, key, choices, o = {}) {
+      if (run.replay && run.skipping) return o.replayValue ?? choices[0]?.value;
       const was = run.skipping; run.skipping = false;
       const r = await dialogue.play(makeLines([{ who, expr: o.expr, key, vars: o.vars, choices }]));
       dialogue.idle();
