@@ -6,7 +6,7 @@ import { MapCanvas, Props } from '../mapgen/mapkit.js';
 
 const W = 56, H = 44;
 const KEY = { '.': 'moss', 'l': 'loam', '=': 'path', '~': 'water', 'c': 'crystal_floor', '#': 'wall', 'f': 'floor' };
-export const SPOTS = { shaft: [27, 4], cart: [36, 7], garden: [27, 21], grove: [45, 18], marsh: [12, 32], mine: [42, 35], shrine: [10, 11] };
+export const SPOTS = { shaft: [27, 4], cart: [36, 7], garden: [27, 21], grove: [45, 18], marsh: [12, 32], mine: [42, 35], shrine: [10, 11], stall: [40, 10] };
 
 let base = null;
 function build() {
@@ -41,6 +41,8 @@ function build() {
   // arrival from the shaft
   P.add('mine_beam', 24, 4); P.add('mine_beam', 30, 4); P.add('sign', 30, 7, { text: 'sign.vh_welcome' });
   P.add('cart_station', ...SPOTS.cart); P.reserve(SPOTS.cart[0] - 2, SPOTS.cart[1] - 2, 5, 4);
+  // merchant stall by the cart station (opens the hub shop, src/data/shops.js)
+  P.add('trade_stall', ...SPOTS.stall, { shop: 'verdant_grove', v: 4 }); P.reserve(SPOTS.stall[0] - 2, SPOTS.stall[1] - 3, 5, 5);
   P.line('rail_h', 39, 8, 46, 8);
   // glow garden around the mirror pool
   for (const [x, y] of [[21, 18], [33, 19], [20, 24], [34, 25], [24, 26]]) P.add('giant_flower', x, y);

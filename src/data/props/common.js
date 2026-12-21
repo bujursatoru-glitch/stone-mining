@@ -15,6 +15,8 @@ export default {
   minecart:      { foot: [-8, -7, 16, 7] },
   mine_beam:     { foot: [-8, -4, 16, 4], occlude: [-10, -40, 20, 32], extent: [-11, -44, 22, 46] },
   shipping_bin:  { foot: [-10, -9, 20, 9], interact: 'bin', prompt: 'prompt.sell' },
+  // hub merchant stall: opens prop.opts.shop (or the zone's shop, src/data/shops.js ZONE_SHOP). variant = awning colour
+  trade_stall:   { foot: [-14, -10, 28, 10], interact: 'shop', prompt: 'prompt.merchant', interactRect: [-12, -12, 24, 14], variants: 5, occlude: [-17, -34, 34, 24], extent: [-17, -35, 34, 36] },
   chest:         { foot: [-7, -8, 14, 8], interact: 'chest', prompt: 'prompt.open' },
   bed:           { foot: [-8, -22, 16, 22], interact: 'bed', prompt: 'prompt.sleep', interactRect: [-10, -24, 20, 26] },
   furnace:       { foot: [-10, -10, 20, 10], interact: 'furnace', prompt: 'prompt.smelt', light: { r: 40, color: '#ff7a30', intensity: .7, flicker: .15, dy: -8 }, anim: { frames: 4, fps: 6 } },

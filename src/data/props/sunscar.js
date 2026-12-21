@@ -26,6 +26,6 @@ export default {
   sand_ripple:     { variants: 3, decal: true },
   bones:           { variants: 3, decal: true },
   // --- the dig camp ------------------------------------------------------------------------------
-  dig_camp:        { foot: [-16, -10, 32, 10], occlude: [-18, -34, 36, 24], extent: [-26, -42, 58, 45],
+  dig_camp:        { foot: [-16, -10, 32, 10], occlude: [-18, -34, 36, 24], extent: [-26, -42, 58, 45], interact: 'shop', prompt: 'prompt.merchant', interactRect: [-12, -12, 24, 14],   // Sunscar Bazaar (PROP_SHOP)
                      light: { r: 40, color: '#ffc070', intensity: .6, flicker: .08, dx: 7, dy: -16 } },
 };

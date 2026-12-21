@@ -786,6 +786,42 @@ function skullSign() {
   return fin(o, [7, 22.6, 4, 1.4, 0.36]);
 }
 
+// Hub merchant stall (Mosslight / Frostglass / Verdant / Starfall / Vein Below): two posts, a striped
+// cloth awning, a plank counter with goods and a hanging coin sign. Variant = awning colour per hub.
+const STALL_CLOTH = [P.red, P.blue, P.green, P.purple, P.yellow];
+function tradeStall(v = 0) {
+  const o = pc(34, 36), C = STALL_CLOTH[v % STALL_CLOTH.length], CR = P.parchment;
+  // posts
+  for (const px of [3, 29]) { o.rect(px, 9, 2, 25, W[3]); o.vline(px, 9, 33, W[4]); o.set(px + 1, 33, W[1]); }
+  // awning: slanted roof face (rows 2..8) with alternating stripes, scalloped valance (rows 9..11)
+  for (let y = 2; y <= 8; y++) for (let x = 1; x <= 32; x++) {
+    const inset = Math.max(0, 3 - y); if (x < 1 + inset || x > 32 - inset) continue;
+    const stripe = Math.floor((x - 1) / 4) & 1, R = stripe ? CR : C;
+    o.set(x, y, y <= 3 ? R[5] : y <= 5 ? R[4] : R[3]);
+  }
+  for (let x = 1; x <= 32; x++) {
+    const stripe = Math.floor((x - 1) / 4) & 1, R = stripe ? CR : C, k = (x - 1) % 4;
+    o.set(x, 9, R[2]); o.set(x, 10, R[2]); if (k === 1 || k === 2) o.set(x, 11, R[1]);
+  }
+  o.hline(2, 31, 1, C[5]);
+  // back shelf with jars, counter with crates of goods
+  o.rect(5, 14, 24, 2, W[2]); o.hline(5, 28, 14, W[4]);
+  const jars = [[7, P.green], [11, P.yellow], [15, P.red], [19, P.blue], [23, P.purple]];
+  for (const [x, R] of jars) { o.rect(x, 11, 3, 3, R[3]); o.set(x, 11, R[5]); o.set(x + 2, 13, R[1]); o.hline(x, x + 2, 10, W[5]); }
+  planks(o, 4, 21, 26, 11, { dir: 'h', size: 3, base: 3, seed: 11 });
+  o.hline(3, 30, 20, W[6]); o.hline(3, 30, 21, W[4]); o.hline(4, 29, 31, W[1]);
+  // goods on the counter: a basket of produce, an ore crate, a bread loaf
+  for (let x = 6; x <= 12; x++) { o.set(x, 19, W[2]); if (x > 6 && x < 12) o.set(x, 18, (x & 1) ? P.red[4] : P.autumn[4]); }
+  o.set(8, 17, P.green[4]); o.set(10, 17, P.red[5]);
+  o.rect(15, 16, 6, 4, W[3]); o.hline(15, 20, 16, W[5]); o.set(16, 15, M[4]); o.set(18, 15, P.copper[4]); o.set(19, 15, M[5]);
+  for (let x = 23; x <= 28; x++) o.set(x, 19, x === 23 || x === 28 ? E[3] : E[5]); o.hline(24, 27, 18, E[6]);
+  // hanging coin sign on the right post
+  o.rect(26, 23, 6, 5, W[4]); o.frame(26, 23, 6, 5, W[2]);
+  for (let y = 24; y <= 26; y++) for (let x = 27; x <= 30; x++) if (Math.hypot(x + .5 - 29, y + .5 - 25.5) <= 1.6) o.set(x, y, x < 29 ? Y[5] : Y[3]);
+  for (const [x, y] of [[5, 22], [28, 22], [5, 29], [28, 29]]) nail(o, x, y);
+  return fin(o, [17, 33.6, 15, 2.6, 0.38]);
+}
+
 // Sprite table: id -> [w-agnostic painter(frame, variant), ox, oy]. Anchor (ox, oy) = feet.
 const SPRITES = {
   sign: [sign, 8, 19], notice_board: [noticeBoard, 15, 29], crate: [crate, 8, 17], barrel: [barrel, 7, 18],
@@ -800,7 +836,7 @@ const SPRITES = {
   auto_smelter: [autoSmelter, 10, 28], cart_station: [cartStation, 19, 39], fence_h: [fenceH, 8, 14], fence_v: [fenceV, 4, 30],
   fence_post: [fencePost, 4, 14], gate: [gate, 8, 14], well: [well, 12, 31], pebbles: [(f, v) => pebbles(v), 8, 16],
   dig_spot: [digSpot, 8, 16], rock_small: [(f, v) => rock(false, v), 7, 11], rock_big: [(f, v) => rock(true, v), 13, 21],
-  skull_sign: [skullSign, 7, 23],
+  skull_sign: [skullSign, 7, 23], trade_stall: [(f, v) => tradeStall(v), 17, 34],
 };
 // Extra named sprites systems may swap in (documented in the integrator report).
 const EXTRA = { 'p:chest_open': [() => chest(true), 8, 15] };

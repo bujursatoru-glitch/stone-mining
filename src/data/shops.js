@@ -85,5 +85,7 @@ export const SHOPS = {
 // Prop type -> shop id (prop.opts.shop overrides). Zone merchants fall back to the zone's shop below.
 export const PROP_SHOP = { general_store: 'general', forge: 'forge', shipping_bin: 'bin', tent: 'ember_camp', dig_camp: 'sunscar_bazaar', cabin_snow: 'frost_lodge' };
 export const ZONE_SHOP = { greenhaven: 'general', mosslight: 'mosslight_post', emberdeep: 'ember_camp', sunscar: 'sunscar_bazaar', frostglass: 'frost_lodge', verdant: 'verdant_grove', starfall: 'star_post', veinbelow: 'vein_reliquary' };
+// Which shop a prop opens: explicit prop.opts.shop, else by prop type, else the hub's shop.
+export function shopIdForProp(prop, hubId) { return prop?.opts?.shop || PROP_SHOP[prop?.type] || ZONE_SHOP[hubId] || 'general'; }
 export const SEEDS_BY_SEASON = SEED_SHOP;
 export const SEED_STOCK = 20;

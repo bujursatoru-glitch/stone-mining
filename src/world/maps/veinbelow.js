@@ -7,7 +7,7 @@ import { MapCanvas, Props } from '../mapgen/mapkit.js';
 
 const W = 56, H = 44;
 const KEY = { '.': 'floor', 't': 'tiles', 'r': 'rubble', 'v': 'vein', '~': 'abyss', '#': 'wall' };
-export const SPOTS = { gate: [28, 40], altar: [28, 7], avenue: [28, 24], ruins: [8, 22], mine: [47, 24], cart: [44, 36] };
+export const SPOTS = { gate: [28, 40], altar: [28, 7], avenue: [28, 24], ruins: [8, 22], mine: [47, 24], cart: [44, 36], stall: [40, 36] };
 
 let base = null;
 function build() {
@@ -60,6 +60,8 @@ function build() {
   P.add('mine_entrance', ...SPOTS.mine, { to: 'mine:veinbelow:1', zone: 'veinbelow' }); P.reserve(SPOTS.mine[0] - 2, SPOTS.mine[1] - 2, 5, 4);
   P.add('brazier', 44, 27); P.add('brazier', 50, 27); P.add('sign', 42, 23, { text: 'sign.vb_mine' });
   P.add('cart_station', ...SPOTS.cart); P.reserve(SPOTS.cart[0] - 2, SPOTS.cart[1] - 2, 5, 4);
+  // merchant stall by the cart station (opens the hub shop, src/data/shops.js)
+  P.add('trade_stall', ...SPOTS.stall, { shop: 'vein_reliquary', v: 0 }); P.reserve(SPOTS.stall[0] - 2, SPOTS.stall[1] - 3, 5, 5);
   P.line('rail_h', 46, 37, 51, 37);
   // scatter
   P.scatter([['broken_column', 2], ['ancient_pillar', 1]], { on: '.r', n: 14, minDist: 4 });

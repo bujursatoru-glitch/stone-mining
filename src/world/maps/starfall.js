@@ -7,7 +7,7 @@ import { MapCanvas, Props } from '../mapgen/mapkit.js';
 
 const W = 56, H = 44;
 const KEY = { '.': 'regolith', 'g': 'glassed', '=': 'path', '~': 'starwater', '#': 'cliff' };
-export const SPOTS = { south: [28, 40], cart: [40, 37], core: [28, 20], ruin: [11, 9], pools: [47, 18], mine: [8, 27] };
+export const SPOTS = { south: [28, 40], cart: [40, 37], core: [28, 20], ruin: [11, 9], pools: [47, 18], mine: [8, 27], stall: [36, 35] };
 
 let base = null;
 function build() {
@@ -60,6 +60,8 @@ function build() {
   P.add('lantern_post', 11, 28); P.add('sign', 12, 31, { text: 'sign.sf_mine' }); P.add('mine_beam', 5, 28, { dx: 2 });
   // arrival + cart
   P.add('cart_station', ...SPOTS.cart); P.reserve(SPOTS.cart[0] - 2, SPOTS.cart[1] - 2, 5, 4);
+  // merchant stall by the cart station (opens the hub shop, src/data/shops.js)
+  P.add('trade_stall', ...SPOTS.stall, { shop: 'star_post', v: 3 }); P.reserve(SPOTS.stall[0] - 2, SPOTS.stall[1] - 3, 5, 5);
   P.line('rail_h', 42, 38, 48, 38);
   P.add('sign', 31, 39, { text: 'sign.sf_welcome' }); P.add('lantern_post', 25, 38);
   // scatter

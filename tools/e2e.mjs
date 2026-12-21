@@ -108,6 +108,8 @@ async function finishCinematics(page, { timeout = 25000, settleMs = 1200, touch 
   // selling: exactly-once credit
   const sell = await ev(page, () => {
     const G = window.__SM; const eco = G.systems.economy; if (!eco?.sellItem) return { ok: false, why: 'no economy.sellItem' };
+    // isolate: the mining step may already have put copper ore in the bag
+    G.inventory.remove('copper_ore', G.inventory.count('copper_ore'));
     G.inventory.add('copper_ore', 5);
     const c0 = G.state.coins; const price = eco.price('copper_ore');
     const r1 = eco.sellItem('copper_ore', 5); const r2 = eco.sellItem('copper_ore', 5);
@@ -186,6 +188,40 @@ if (!args.quick) {
     check(`console clean (${vp.name})`, errors.length === 0, errors.slice(0, 5).join(' | '));
     await ctx.close();
   }
+}
+
+// ---------- 3. every hub has a reachable merchant that opens its own shop ----------
+{
+  const { ctx, page, errors } = await session({ w: 1600, h: 720 });
+  await page.goto(URL0 + (URL0.includes('?') ? '&' : '?') + 'dev=greenhaven');
+  await page.waitForFunction(() => window.__SM?.mode === 'play' && window.__SM.zone, null, { timeout: 30000 });
+  const HUBS = { mosslight: ['trade_stall', 'mosslight_post'], emberdeep: ['tent', 'ember_camp'], sunscar: ['dig_camp', 'sunscar_bazaar'], frostglass: ['trade_stall', 'frost_lodge'], verdant: ['trade_stall', 'verdant_grove'], starfall: ['trade_stall', 'star_post'], veinbelow: ['trade_stall', 'vein_reliquary'] };
+  const bad = [];
+  for (const [hub, [type, shop]] of Object.entries(HUBS)) {
+    await ev(page, h => window.__SM.world.travel(h, 'cart'), hub);
+    await page.waitForTimeout(300);
+    // walkable route (tile BFS around walls and prop collision boxes) from the cart arrival to the counter
+    const r = await ev(page, type => {
+      const G = window.__SM, z = G.zone, T = 16, P = G.player;
+      const prop = z.props.find(p => p.type === type); if (!prop) return { ok: false, why: 'no ' + type };
+      const blocked = (tx, ty) => { if (z.solidTile(tx, ty)) return true; const X = tx * T + 3, Y = ty * T + 9; return z.queryStatic(X, Y, 10, 6).some(q => q.box && q.box.x < X + 10 && q.box.x + q.box.w > X && q.box.y < Y + 6 && q.box.y + q.box.h > Y); };
+      const s0 = [Math.floor(P.x / T), Math.floor((P.y - 1) / T)], goal = (prop.tx + ',' + (prop.ty + 1));
+      const seen = new Set([s0.join()]), q = [s0]; let found = false;
+      while (q.length) { const [x, y] = q.shift(); if (x + ',' + y === goal) { found = true; break; } for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, k = nx + ',' + ny; if (seen.has(k) || nx < 0 || ny < 0 || nx >= z.def.w || ny >= z.def.h || blocked(nx, ny)) continue; seen.add(k); q.push([nx, ny]); } }
+      P.x = P.px = prop.x; P.y = P.py = prop.y + 12; P.dir = 'up';
+      return { ok: found, why: found ? '' : 'unreachable' };
+    }, type);
+    await page.waitForTimeout(250);
+    const prompt = await ev(page, () => document.getElementById('prompt')?.textContent || '');
+    await page.keyboard.press('KeyE');
+    await page.waitForTimeout(600);
+    const open = await ev(page, () => window.__SM.ui.stack.map(s => s.id + ':' + (s.params?.shopId || '')).join(','));
+    if (!r.ok || !open.includes('shop:' + shop) || !prompt || /Wira/.test(prompt)) bad.push(`${hub}: ${r.why || ''} prompt="${prompt}" open="${open}"`);
+    await ev(page, () => window.__SM.ui.closeAll()); await page.waitForTimeout(150);
+  }
+  check('shops: every hub merchant is reachable, labelled and opens its own shop', !bad.length, bad.join(' | '));
+  check('console clean (hub shops)', errors.length === 0, errors.slice(0, 5).join(' | '));
+  await ctx.close();
 }
 
 await browser.close();

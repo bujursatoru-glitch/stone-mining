@@ -6,7 +6,7 @@ import { MapCanvas, Props } from '../mapgen/mapkit.js';
 
 const W = 56, H = 44;
 const KEY = { '.': 'snow', 'p': 'packed_snow', 'i': 'ice', 'r': 'rock', '~': 'water', '#': 'cliff' };
-export const SPOTS = { south: [27, 40], cart: [17, 36], falls: [13, 6], lake: [14, 13], statues: [28, 20], cabin: [44, 26], mine: [43, 8], pass: [30, 2] };
+export const SPOTS = { south: [27, 40], cart: [17, 36], falls: [13, 6], lake: [14, 13], statues: [28, 20], cabin: [44, 26], mine: [43, 8], pass: [30, 2], stall: [24, 34] };
 
 let base = null;
 function build() {
@@ -58,6 +58,8 @@ function build() {
   P.add('sign', 32, 5, { text: 'sign.fg_pass' }); P.add('lantern_post', 28, 6);
   // arrival + cart
   P.add('cart_station', ...SPOTS.cart); P.reserve(SPOTS.cart[0] - 2, SPOTS.cart[1] - 2, 5, 4);
+  // merchant stall by the cart station (opens the hub shop, src/data/shops.js)
+  P.add('trade_stall', ...SPOTS.stall, { shop: 'frost_lodge', v: 1 }); P.reserve(SPOTS.stall[0] - 2, SPOTS.stall[1] - 3, 5, 5);
   P.line('rail_h', 10, 37, 14, 37);
   P.add('sign', 29, 38, { text: 'sign.fg_welcome' }); P.add('lantern_post', 25, 38);
   // scatter: snowy pines, rocks, drifts, crystals

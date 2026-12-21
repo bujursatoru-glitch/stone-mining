@@ -6,7 +6,8 @@ import { h } from '../ui/ui.js';
 import { ITEMS } from '../data/items.js';
 import { ZONES } from '../data/zones.js';
 import { FACILITIES } from '../data/tools.js';
-import { SHOPS, PROP_SHOP, ZONE_SHOP } from '../data/shops.js';
+import { SHOPS, shopIdForProp } from '../data/shops.js';
+import { registerSpawner } from '../world/world.js';
 import { RARITY } from '../art/palette.js';
 import { t, tr, num } from '../i18n/i18n.js';
 
@@ -53,7 +54,14 @@ async function binFlow(prop) {
 }
 
 // --- shops ---------------------------------------------------------------------------------------
-function shopIdFor(prop) { return prop.opts?.shop || PROP_SHOP[prop.type] || ZONE_SHOP[zoneIdOf()] || 'general'; }
+function shopIdFor(prop) { return shopIdForProp(prop, zoneIdOf()); }
+// Merchant props (prompt 'prompt.merchant': hub stalls, the Emberdeep tent, the Sunscar dig camp) show the
+// name of the shop they open in the interaction prompt / touch button instead of a fixed label.
+registerSpawner(zone => {
+  for (const p of zone.props) if (p.def?.interact === 'shop' && p.def.prompt === 'prompt.merchant') {
+    const id = shopIdFor(p); p.promptText = () => tr(SHOPS[id]?.name) || t('prompt.merchant');
+  }
+});
 async function shopFlow(prop) {
   const id = shopIdFor(prop), sh = SHOPS[id];
   if (!sh) return;

@@ -7,7 +7,7 @@ import { MapCanvas, Props } from '../mapgen/mapkit.js';
 
 const W = 56, H = 44;
 const KEY = { '.': 'grass', 'm': 'moss', ',': 'dirt', '=': 'path', '~': 'water', '#': 'cliff', 'f': 'floor' };
-export const SPOTS = { west: [3, 23], cart: [9, 31], tree: [28, 19], shrine: [31, 23], mine: [45, 8], shaft: [46, 36], north: [27, 2], waterfall: [13, 7] };
+export const SPOTS = { west: [3, 23], cart: [9, 31], tree: [28, 19], shrine: [31, 23], mine: [45, 8], shaft: [46, 36], north: [27, 2], waterfall: [13, 7], stall: [5, 31] };
 
 let base = null;
 function build() {
@@ -54,6 +54,8 @@ function build() {
   P.add('waterfall', ...SPOTS.waterfall);
   for (let x = 14; x <= 21; x++) if (m.get(x, 22) === ',') P.add('rope_bridge', x, 22);
   P.add('cart_station', ...SPOTS.cart); P.reserve(SPOTS.cart[0] - 2, SPOTS.cart[1] - 2, 5, 4);
+  // merchant stall by the cart station (opens the hub shop, src/data/shops.js)
+  P.add('trade_stall', ...SPOTS.stall, { shop: 'mosslight_post', v: 2 }); P.reserve(SPOTS.stall[0] - 2, SPOTS.stall[1] - 3, 5, 5);
   P.line('rail_v', 9, 33, 9, 38);
   P.add('mine_entrance', ...SPOTS.mine, { to: 'mine:mosslight:1', zone: 'mosslight' }); P.reserve(SPOTS.mine[0] - 2, SPOTS.mine[1] - 2, 5, 4);
   P.add('mine_beam', 41, 9); P.add('crate', 48, 10); P.add('barrel', 49, 9, { dx: 3 }); P.add('lantern_post', 42, 11);
