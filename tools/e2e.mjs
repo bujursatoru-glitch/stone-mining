@@ -197,6 +197,19 @@ async function finishCinematics(page, { timeout = 25000, settleMs = 1200, touch 
   check('audio: resumes after the OS suspends it', au.resumed.state === 'running' && au.resumed.lvl > 0.01, JSON.stringify(au.resumed));
   check('audio: mute silences everything, unmute restores', au.muted < 0.002 && au.unmuted > 0.01, JSON.stringify({ muted: au.muted, unmuted: au.unmuted }));
 
+  // credits: scrollable by hand to the very last line, Back returns
+  await ev(page, async () => { window.__SM.ui.closeAll(); await new Promise(r => setTimeout(r, 200)); window.__SM.ui.open('credits'); });
+  await page.waitForTimeout(500);
+  const cb = await page.locator('.cred-scroll').boundingBox();
+  await page.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2);
+  for (let k = 0; k < 30; k++) { await page.mouse.wheel(0, 120); await page.waitForTimeout(25); }
+  await page.waitForTimeout(400);
+  const cr = await ev(page, () => { const b = document.querySelector('.cred-scroll'), e = document.querySelector('.cred-end').getBoundingClientRect(), r = b.getBoundingClientRect();
+    return { top: b.scrollTop, max: b.scrollHeight - b.clientHeight, endVisible: e.bottom <= r.bottom + 1, dev: document.querySelector('.cred-dev')?.textContent, owner: [...document.querySelectorAll('.cred-line')].map(x => x.textContent).find(x => x.includes('SAM')) }; });
+  await page.locator('.screen-credits .sh-foot .btn.primary').click(); await page.waitForTimeout(300);
+  const crBack = await ev(page, () => window.__SM.ui.isOpen('credits'));
+  check('credits: scroll by hand to the end, correct developer credit, Back closes', cr.max > 0 && cr.top >= cr.max - 1 && cr.endVisible && cr.dev === 'MUHAMMAD SAMSURI AL AZIZ' && /SAM/.test(cr.owner || '') && !crBack, JSON.stringify(cr));
+
   // FPS sample in a busy scene
   await page.waitForTimeout(2500);
   const fps = await ev(page, () => window.__SM.loop.fps.value);

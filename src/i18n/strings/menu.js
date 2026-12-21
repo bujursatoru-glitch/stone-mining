@@ -82,7 +82,7 @@ export default {
     'act.slot5': 'Slot 5', 'act.slot6': 'Slot 6', 'act.slot7': 'Slot 7', 'act.slot8': 'Slot 8', 'act.menu': 'Menu',
     'key.space': 'Spasi',
     // credits
-    'cred.title': 'Kredit', 'cred.created_by': 'Dibuat & Dikembangkan oleh', 'cred.owner': 'Pemilik Game: SAM',
+    'cred.title': 'Kredit', 'cred.created_by': 'Dikembangkan oleh', 'cred.owner': 'Pemilik Proyek: SAM',
     'cred.status': 'Status: Dalam Pengembangan', 'cred.sec_team': 'Pengembang',
     'cred.r_lead': 'Developer resmi · desain, program, seni & cerita', 'cred.r_owner': 'Pemilik proyek',
     'cred.sec_tools': 'Alat & teknologi', 'cred.tools_1': 'HTML5 Canvas 2D, JavaScript (ES modules), Web Audio API, IndexedDB.',
@@ -170,7 +170,7 @@ export default {
     'act.prevSlot': 'Previous slot', 'act.nextSlot': 'Next slot', 'act.slot1': 'Slot 1', 'act.slot2': 'Slot 2', 'act.slot3': 'Slot 3', 'act.slot4': 'Slot 4',
     'act.slot5': 'Slot 5', 'act.slot6': 'Slot 6', 'act.slot7': 'Slot 7', 'act.slot8': 'Slot 8', 'act.menu': 'Menu',
     'key.space': 'Space',
-    'cred.title': 'Credits', 'cred.created_by': 'Created & Developed by', 'cred.owner': 'Game Owner: SAM',
+    'cred.title': 'Credits', 'cred.created_by': 'Developed by', 'cred.owner': 'Project Owner: SAM',
     'cred.status': 'Status: In Development', 'cred.sec_team': 'Developer',
     'cred.r_lead': 'Official developer · design, code, art & story', 'cred.r_owner': 'Project owner',
     'cred.sec_tools': 'Tools & technology', 'cred.tools_1': 'HTML5 Canvas 2D, JavaScript (ES modules), Web Audio API, IndexedDB.',
