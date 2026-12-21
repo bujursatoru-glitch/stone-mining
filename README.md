@@ -6,6 +6,9 @@ disintesis dengan Web Audio. / A 2D top-down anime pixel-art mining & farming RP
 with no dependencies and no bundler. All art is painted in code and baked into atlases at runtime; all audio is
 synthesized with Web Audio.
 
+**Main sekarang / Play now:** https://bujursatoru-glitch.github.io/stone-mining/
+(HP & PC, langsung di browser / phone & PC, right in the browser)
+
 ## Menjalankan / Running
 ```bash
 node tools/serve.mjs 8080      # lalu buka / then open http://localhost:8080
