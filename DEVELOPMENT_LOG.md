@@ -5,6 +5,68 @@ Session 1 · 2026-12-21 · branch `claude/gracious-newton-rcbvry`
 The project arrived as an upload (`STONE_MINING__The_Lost_Vein.zip`). It was imported into the repository unmodified
 (commit `a85fd5e`) so that every change after it is a reviewable diff.
 
+## Sesi 2 · 2026-12-21 — Laporan akhir (master prompt "Full Game Audit, Bug Fix & Professional Overhaul")
+
+**Pemilik / Owner:** SAM · **Developer resmi / Official developer:** Muhammad Samsuri Al Aziz · Status: dalam pengembangan.
+Claude hanya dipakai sebagai alat bantu pemrograman, bukan pemilik atau pencipta game.
+
+### 1. Struktur proyek setelah perbaikan
+Tidak berubah secara arsitektur (lihat §1 di bawah): `index.html` → `src/main.js`; `src/core` (loop, events),
+`src/world` (peta, zona), `src/systems` (inventory, economy, mining, crafting, quests, story, combat, save…),
+`src/ui` (layar, HUD, kontrol sentuh), `src/art` + `src/render` (seni piksel dari kode), `src/audio` (Web Audio),
+`src/save` (IndexedDB/localStorage, skema, backup), `tests/unit` (unit test), `tools/` (server lokal, e2e, screenshot).
+
+### 2–3. Bug yang ditemukan dan diperbaiki
+| # | Bug | Penyebab | Status |
+|---|---|---|---|
+| S2-1 | Identitas developer salah: game ditulis "dibuat oleh Studio Lentera Kecil / Little Lantern Studio" (studio fiktif) dengan daftar tim fiktif; metadata `claude:search`. | Bawaan dari versi awal. | **DIPERBAIKI**: Kredit, menu utama, layar loading, `<meta author>`, `package.json` dan README memakai Muhammad Samsuri Al Aziz / SAM. Kredit font (Stefie Justprince, OFL) tetap. |
+| S2-2 | Kredit mengklaim "tanpa aset pihak ketiga", padahal font Pixelify Sans adalah aset pihak ketiga. | Kalimat terlalu luas. | **DIPERBAIKI**: menjadi "tanpa file audio pihak ketiga". |
+| S2-3 | Petunjuk tutorial kota ("bicara dengan warga", "jual", "lebur", "upgrade") bisa muncul saat pemain di dalam tambang. | Petunjuk quest tidak punya syarat lokasi; kalau diberi syarat, sistem lama malah membuang petunjuk itu selamanya. | **DIPERBAIKI**: opsi `defer` di `hints.js`; petunjuk kota menunggu sampai pemain keluar tambang. Dibuktikan: kode lama tidak pernah menampilkan petunjuk yang ditunda, kode baru menampilkannya di kota. Tes e2e baru. |
+Bug sesi 1 (save, impor, replay, toko hub, jumlah item) tercantum di §2.
+
+### 4–6. Fitur, UI/UX
+- Layar Kredit baru: judul "STONE MINING: THE LOST VEIN", "Dibuat & Dikembangkan oleh / MUHAMMAD SAMSURI AL AZIZ",
+  "Pemilik Game: SAM", status pengembangan, bagian Pengembang, alat & teknologi, font, terima kasih (ID dan EN).
+- Menu utama: footer "oleh Muhammad Samsuri Al Aziz · Milik SAM". Layar loading: nama developer di bawah.
+- Petunjuk tutorial lebih kontekstual (S2-3).
+- Redesign UI besar, grafis/animasi baru, dan fitur gameplay baru **belum dikerjakan** (lihat §10).
+
+### 7. Optimasi performa
+Tidak ada perubahan performa di sesi ini. Pengukuran sesi 1 masih berlaku (60 fps di HP dengan CPU 4× lebih lambat,
+memori stabil 22 MB setelah 30 kali pindah zona). Belum diukur di HP Android sungguhan.
+
+### 8. Keamanan
+Audit ulang: tidak ada kunci rahasia di frontend; teks pemain ditampilkan dengan `textContent`; satu-satunya
+`innerHTML` (petunjuk tutorial) meng-escape input. Save divalidasi dan diperbaiki saat dimuat, dengan salinan
+cadangan (`bak`) dan salinan sementara (`tmp`). Game ini single-player di browser, jadi pemain selalu bisa mengedit
+save miliknya sendiri; validasi mencegah kerusakan data, bukan kecurangan.
+
+### 9. Hasil pengujian (semua benar-benar dijalankan)
+| Tes | Hasil |
+|---|---|
+| Unit test (`npm test`) | **120/120 lulus** |
+| E2E (`node tools/e2e.mjs`): boot, game baru, gerak, menambang, menjual, upgrade, save/load, travel, cinematic, bahasa, FPS, kontrol sentuh, 4 ukuran layar, toko hub, petunjuk | **24/24 lulus**, 0 error console |
+| Sapuan tombol: 19 layar (pause, inventory, jurnal, peta, pengaturan, kredit, save, 3 toko, 2 upgrade, 3 crafting, storage, papan, lift), setiap tombol ditekan | HP: 300+ tombol, PC: 288 tombol, **0 error**. Tombol tanpa efek yang terlihat hanyalah item yang sudah terpilih (ditekan lagi = tidak berubah). |
+| Lift tambang lewat interaksi asli (lantai 5 → 1) | Berfungsi |
+| Boss Ember Golem (Emberdeep lt. 20) & Deep Warden (Vein Below lt. 10) | Bisa dikalahkan, hadiah masuk tas, XP sekali, flag tersimpan, boss tidak muncul lagi |
+| Kalah saat melawan boss | Bangun di rumah, HP pulih, rugi 5 % koin, dialog "Kamu Pingsan…", bar boss hilang |
+| Kredit, menu, loading (ID & EN, HP & PC) | Diperiksa lewat screenshot |
+| Situs GitHub Pages | Deploy dari `main` sukses (GitHub Actions). Situs live tidak bisa dibuka dari lingkungan pengembangan; diuji dari sub-path `/stone-mining/` secara lokal. |
+
+### 10. Masalah yang masih tersisa / belum dikerjakan
+- Belum dikerjakan: perluasan sistem tambang (tier Secret), redesign UI menyeluruh, grafis/animasi/pencahayaan baru,
+  audio, perubahan keseimbangan ekonomi besar, quest/achievement baru, playthrough penuh bab 1–8.
+- Belum diuji: HP Android sungguhan, audio didengar langsung, save cloud di claude.ai.
+- Masalah kecil dari sesi 1 (§5) masih berlaku.
+
+### 11. Cara menjalankan
+Butuh web server (membuka `index.html` langsung dari file tidak bisa karena ES modules).
+Lokal: `node tools/serve.mjs 8080` lalu buka `http://localhost:8080`. Tes: `npm test` dan `node tools/e2e.mjs`.
+
+### 12. Deploy ke GitHub Pages
+Repo → Settings → Pages → Source "Deploy from a branch" → branch `main`, folder `/ (root)` → Save.
+File `.nojekyll` harus ikut. Link: https://bujursatoru-glitch.github.io/stone-mining/ (aktif sekarang dari `main`).
+
 ---
 
 ## 1. Architecture map (verified against the code, not only the docs)
@@ -93,7 +155,7 @@ Additional measurements (headless Chromium, software rendering, so **not** a sub
 | Session soak: 6× quit to menu → new game → enter mine | Heap flat at 22 MB; no listener growth; no errors. |
 | Hub merchants | All 7 reachable on foot from the cart arrival (tile BFS), correct label, correct shop opened with the real interact key. |
 
-Not tested: real Android hardware, audio by ear, cloud save inside claude.ai, a full chapter 1–8 playthrough, boss fights.
+Not tested: real Android hardware, audio by ear, cloud save inside claude.ai, a full chapter 1–8 playthrough. (Boss fights were tested in session 2.)
 
 ---
 
@@ -122,7 +184,7 @@ farming/NPC/combat/story depth passes, and a full playthrough. The brief is larg
 2. **Playthrough harness**: extend `tools/e2e.mjs` to drive chapter 1–3 quests end to end (talk, mine, sell, smelt,
    upgrade pickaxe, lift repair) using real inputs. This is the largest remaining verification gap. Find bugs before
    adding features.
-3. **Boss fight test** (`mine:greenhaven` boss floor, `deep_warden`): phases, rewards once, defeat/respawn path.
+3. ~~Boss fight test~~ done in session 2 (both bosses, rewards once, no respawn, defeat path).
 4. **Mining pillar (Phase B)**: audit `src/data/ores.js` + `src/data/mine-tuning.js` against the requested tiers
    (Common…Mythic exist; a *Secret* tier does not). Design it in data first, with depth/spawn rules, and add unit tests
    in `tests/unit/drops.test.mjs` before touching rendering.
