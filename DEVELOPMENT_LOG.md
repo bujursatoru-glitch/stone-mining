@@ -5,6 +5,113 @@ Session 1 · 2026-12-21 · branch `claude/gracious-newton-rcbvry`
 The project arrived as an upload (`STONE_MINING__The_Lost_Vein.zip`). It was imported into the repository unmodified
 (commit `a85fd5e`) so that every change after it is a reviewable diff.
 
+## Sesi 3 · 2026-12-21 — Laporan akhir (master prompt "Full Game Bug Fix, Audio Repair, New Player Experience & Performance Optimization")
+
+**Pemilik Proyek:** SAM · **Developer:** Muhammad Samsuri Al Aziz. Identitas, kepemilikan dan riwayat commit tidak diubah.
+
+### 1. Hasil audit dan bug (sebelum → sesudah)
+| # | Bug (sebelum) | Penyebab | Sesudah | Bukti |
+|---|---|---|---|---|
+| S3-1 | Suara hilang permanen setelah HP dikunci, pindah aplikasi, atau ada telepon; baru kembali kalau game dimuat ulang. | Browser menangguhkan AudioContext; kode lama melepas pendengar ketukan setelah ketukan pertama, jadi tidak ada yang membangunkan audio lagi. | Audio bangun lagi pada ketukan/klik berikutnya dan saat tab terlihat lagi (`wake()`, `onstatechange`). | Uji e2e: konteks ditangguhkan → satu klik → `running`, level suara 0,19. Kode lama tetap `suspended` (diuji berdampingan). |
+| S3-2 | Tidak ada tombol Suara Hidup/Mati, hanya slider volume. | Tidak ada setelan. | Setelan baru **Suara** di Pengaturan → Audio; tersimpan. | e2e: bisu → level 0, hidup lagi → 0,25. |
+| S3-3 | Musik menu judul bisa tidak muncul bila audio belum dibuka oleh ketukan pertama. | Musik judul tidak selalu diantrekan sebelum audio aktif. | Musik judul selalu diantrekan, langsung main setelah ketukan pertama. | e2e "audio: music plays". |
+| S3-4 | Layar Kredit **tidak bisa digulir** (sentuh maupun mouse). | `.cred-scroll` memakai `overflow: hidden` yang menimpa kelas gulir. | Bisa digulir sampai baris terakhir. | Usapan sentuh sungguhan (CDP): CSS lama 0 → 0 px, baru 0 → 424 px. e2e: gulir roda sampai akhir. |
+| S3-5 | Teks kredit tidak sesuai permintaan. | — | "STONE MINING: THE LOST VEIN / Developed by / MUHAMMAD SAMSURI AL AZIZ / Project Owner: SAM" (ID: "Dikembangkan oleh", "Pemilik Proyek: SAM"). | e2e memeriksa nama dan pemilik. |
+| S3-6 | Huruf "fi" tampil sebagai "A" (mis. "file" terbaca "Ale"). | Ligatur font Pixelify Sans. | Ligatur dimatikan untuk seluruh game. | Screenshot sebelum/sesudah. |
+| S3-7 | Kalimat "Alat bantu pemrograman: asisten AI Claude…" di Kredit dan README. | — | Dihapus atas permintaan pemilik. | — |
+| S3-8 | Di HP lemah, grafis Sedang/Tinggi di tambang membuat frame rate turun setengah; game tidak menyesuaikan sendiri dan pemain baru selalu mulai di Sedang. | Tidak ada deteksi perangkat. | Kualitas grafis otomatis (lihat §4). | Uji di bawah. |
+Bug pada fitur baru yang ketahuan saat pengujian dan sudah diperbaiki sebelum commit: layar sambutan tidak pernah terbuka
+(router menolak membuka layar 13 ms setelah dialog ditutup), dan pelacak tutorial di HUD tertinggal dari game sebelumnya.
+
+### 2. Fitur baru
+- **Bantuan** (ikon lentera) dari menu utama dan menu Jeda, tiga tab:
+  - **Pengenalan**: dunia Greenhaven, cerita Urat yang Hilang, 7 tokoh, alasan menambang.
+  - **Cara Bermain**: tutorial bertahap 10 langkah yang selesai dari aksi sungguhan: buka tas, bergerak, masuk tambang,
+    pecahkan batu, dapat bijih, lihat kelangkaan di Jurnal, jual, kumpulkan 50 koin, beli upgrade, turun ke lantai 2.
+    Teks menyesuaikan perangkat (sentuh atau keyboard, dengan tombol sesuai pengaturan) dan ada legenda warna kelangkaan.
+  - **Tujuan Game**: 9 tujuan.
+- **Sambutan pemain baru**: muncul sekali setelah adegan pembuka game baru, dengan pilihan "Mulai Tutorial" atau "Lewati".
+  Pemain lama tidak diganggu.
+- **Kelola tutorial**: bisa dilewati, dibuka lagi kapan saja dari Bantuan, diulang dari awal. Progres tersimpan di save
+  (`state.tut`) dan tidak diulang. Pelacak di HUD menampilkan "Tutorial n/10" beserta langkah saat ini; ketuk pelacak untuk
+  membuka Bantuan.
+- **Setelan Suara Hidup/Mati** (S3-2) dan **kualitas grafis otomatis** (S3-8).
+
+### 3. File yang diubah
+- Baru:
+  - `src/systems/tutorial.js`
+  - `src/systems/autoquality.js`
+  - `src/ui/screens/help.js`
+  - `src/i18n/strings/help.js`
+  - `tests/unit/autoquality.test.mjs`
+- Diubah:
+  - `src/audio/audio.js`
+  - `src/data/settings.js`
+  - `src/systems/index.js`
+  - `src/ui/hud.js`
+  - `src/ui/screens/{credits,mainmenu,pause,settings,index}.js`
+  - `src/i18n/i18n.js`
+  - `src/i18n/strings/menu.js`
+  - `css/ui.css`
+  - `css/screens2.css`
+  - `README.md`
+  - `tools/e2e.mjs`
+  - `DEVELOPMENT_LOG.md`
+
+### 4. Laporan optimasi performa
+Pengukuran: Chromium headless, layar HP 800×360 DPR 2, CPU diperlambat 6× (mendekati HP Android kelas bawah), berjalan
+8 detik. Waktu frame dalam ms (p50 / p95 / maks) dan heap JS:
+
+| Grafis | Greenhaven | Tambang Emberdeep lantai 3 |
+|---|---|---|
+| Rendah | 16,7 / 33,4 / 200 · 29,8 MB | 16,7 / 33,4 / 167 · 29,8 MB |
+| Sedang | 16,7 / 33,4 / 233 · 33,5 MB | 33,3 / 50 / 267 · 24,8 MB |
+| Tinggi | 16,7 / 33,4 / 233 · 29,8 MB | 33,3 / 50 / 233 · 24,8 MB |
+
+- Hanya ada satu tugas panjang di awal (182 ms, saat atlas dibuat), tanpa patah-patah berulang selama 12 detik di tambang.
+- Grafis Rendah tetap 60 fps di tambang pada CPU 6× lebih lambat, sedangkan Sedang/Tinggi turun ke sekitar 30 fps. Karena itu
+  penyesuaiannya otomatis dan kualitas tidak dipangkas untuk semua orang:
+  1. **Pertama kali main**: perangkat yang melaporkan memori ≤ 2 GB (HP 2–3 GB; Chrome membulatkan ke bawah) atau perangkat
+     sentuh dengan ≤ 4 inti mulai di **Rendah**. HP 4/6 GB dengan CPU ≥ 6 inti, tablet dan PC mulai di **Sedang**.
+     Setelan yang sudah tersimpan tidak diubah.
+  2. **Saat bermain**: jika fps di bawah 70 % target selama 8 detik, grafis turun satu tingkat (Tinggi → Sedang → Rendah)
+     dengan pemberitahuan. Tidak aktif saat adegan, jeda atau tab tersembunyi, dan tidak pernah naik sendiri.
+  3. Memilih kualitas secara manual di Pengaturan mematikan mode otomatis.
+- Bukti:
+  - Uji deteksi untuk 5 profil perangkat sesuai harapan.
+  - CPU 20× lebih lambat: Tinggi → Sedang → Rendah dalam ±29 detik, pemberitahuan tampil.
+  - Tanpa perlambatan: tetap Tinggi pada 60 fps.
+  - 4 unit test dan 1 cek e2e baru.
+
+### 5. Keamanan dan data
+- Save lama tetap bisa dimuat. `state.tut` dibuat otomatis kalau belum ada, dan skema mempertahankan kunci yang tidak
+  dikenal. Setelan lama digabung dengan nilai bawaan, jadi kunci baru (`muted`, `gfxAuto`) tidak menghapus pilihan lama.
+- Tidak ada data pemain yang dihapus. Tidak ada `innerHTML` baru dengan input pemain.
+
+### 6. Hasil pengujian (benar-benar dijalankan)
+- Unit test: **124/124 lulus** (`node --test tests/unit/*.test.mjs`).
+- E2E: **37/37 lulus** (`node tools/e2e.mjs`). Mencakup:
+  - alur utama
+  - audio (main, pulih setelah ditangguhkan, bisu)
+  - gulir Kredit
+  - grafis otomatis/manual
+  - 4 ukuran layar
+  - toko
+  - Bantuan
+  - tutorial 10 langkah dari aksi nyata
+  - simpan/muat tutorial
+  - lewati lalu buka lagi
+  - konsol tanpa error
+- Sapu tombol: 22 layar (termasuk 3 tab Bantuan), 287 tombol, 0 error JavaScript. Dua catatan berasal dari alat uji, bukan
+  bug: tombol lantai di Lift memang memindahkan pemain sehingga layar tertutup, dan satu pin Peta sudah terpilih.
+
+### 7. Belum selesai / batasan
+- Belum diuji di HP Android, iPhone atau tablet sungguhan; semua uji memakai Chromium headless dengan emulasi.
+- `navigator.deviceMemory` hanya ada di Chrome/Edge. Di Safari/Firefox, game mulai di Sedang lalu mengandalkan penurunan
+  otomatis.
+- Di iPhone, tombol senyap (silent switch) bisa membisukan suara web; ini perilaku iOS dan tidak bisa diatasi dari game.
+- Notifikasi quest bisa menumpuk di atas judul layar Bantuan di HP sempit; tata letak potret masih sempit.
+
 ## Sesi 2 · 2026-12-21 — Laporan akhir (master prompt "Full Game Audit, Bug Fix & Professional Overhaul")
 
 **Pemilik / Owner:** SAM · **Developer resmi / Official developer:** Muhammad Samsuri Al Aziz · Status: dalam pengembangan.
