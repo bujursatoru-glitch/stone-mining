@@ -22,4 +22,5 @@ import combat from './combat.js';
 import mineEvents from './mine-events.js';
 import achievements from './achievements.js';
 import metrics from './metrics.js';
-export const SYSTEMS = [save, interact, inventory, time, mining, economy, upgrades, crafting, collection, farming, animals, pets, npcs, quests, story, tutorial, combat, mineEvents, achievements, metrics];
+import autoQuality from './autoquality.js';
+export const SYSTEMS = [save, interact, inventory, time, mining, economy, upgrades, crafting, collection, farming, animals, pets, npcs, quests, story, tutorial, combat, mineEvents, achievements, metrics, autoQuality];

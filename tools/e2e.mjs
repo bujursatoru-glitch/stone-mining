@@ -213,6 +213,14 @@ async function finishCinematics(page, { timeout = 25000, settleMs = 1200, touch 
   const crBack = await ev(page, () => window.__SM.ui.isOpen('credits'));
   check('credits: scroll by hand to the end, correct developer credit, Back closes', cr.max > 0 && cr.top >= cr.max - 1 && cr.endVisible && cr.dev === 'MUHAMMAD SAMSURI AL AZIZ' && /SAM/.test(cr.owner || '') && !crBack, JSON.stringify(cr));
 
+  // graphics: auto quality is on by default; picking a quality by hand in Settings turns it off and applies it
+  const gq = await ev(page, async () => { const G = window.__SM; G.ui.closeAll(); await new Promise(r => setTimeout(r, 200)); const auto0 = G.settings.gfxAuto, g0 = G.settings.graphics;
+    G.ui.open('settings', { tab: 'graphics' }); await new Promise(r => setTimeout(r, 300));
+    const pick = g0 === 'high' ? 'medium' : 'high'; document.querySelector(`.screen-settings .seg-opt[data-v="${pick}"]`)?.click(); await new Promise(r => setTimeout(r, 100));
+    const r = { auto0, g0, pick, auto1: G.settings.gfxAuto, g1: G.settings.graphics };
+    const st = await import('/src/data/settings.js'); st.setSetting('graphics', g0); st.setSetting('gfxAuto', true); G.ui.closeAll(); return r; });
+  check('graphics: auto quality on by default, a manual choice in Settings applies and turns it off', gq.auto0 === true && gq.auto1 === false && gq.g1 === gq.pick, JSON.stringify(gq));
+
   // FPS sample in a busy scene
   await page.waitForTimeout(2500);
   const fps = await ev(page, () => window.__SM.loop.fps.value);

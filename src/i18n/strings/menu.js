@@ -48,6 +48,7 @@ export default {
     // settings
     'set.title': 'Pengaturan', 'set.on': 'Aktif', 'set.off': 'Mati', 'set.reset': 'Atur ulang', 'set.done': 'Selesai',
     'set.tab_graphics': 'Grafis', 'set.tab_audio': 'Audio', 'set.tab_controls': 'Kontrol', 'set.tab_access': 'Aksesibilitas', 'set.tab_lang': 'Bahasa',
+    'set.auto_lowered': 'Grafis diturunkan ke {q} agar permainan lebih lancar. Ubah kapan saja di Pengaturan.',
     'set.sec_quality': 'Kualitas', 'set.sec_view': 'Tampilan', 'set.graphics': 'Kualitas grafis', 'set.q_low': 'Rendah', 'set.q_medium': 'Sedang', 'set.q_high': 'Tinggi',
     'set.gfx_low': 'Partikel dan cahaya minimal, lingkungan tidak beranimasi. Untuk ponsel lama atau baterai lemah.',
     'set.gfx_medium': 'Seimbang: cahaya dinamis dan partikel secukupnya. Disarankan untuk kebanyakan perangkat.',
@@ -137,6 +138,7 @@ export default {
     'pause.quit_fail_title': 'Save failed', 'pause.quit_fail_body': 'Your latest progress isn’t saved. If you leave now, progress since the last save will be lost.', 'pause.quit_anyway': 'Leave anyway',
     'set.title': 'Settings', 'set.on': 'On', 'set.off': 'Off', 'set.reset': 'Reset', 'set.done': 'Done',
     'set.tab_graphics': 'Graphics', 'set.tab_audio': 'Audio', 'set.tab_controls': 'Controls', 'set.tab_access': 'Accessibility', 'set.tab_lang': 'Language',
+    'set.auto_lowered': 'Graphics lowered to {q} so the game runs smoothly. Change it any time in Settings.',
     'set.sec_quality': 'Quality', 'set.sec_view': 'View', 'set.graphics': 'Graphics quality', 'set.q_low': 'Low', 'set.q_medium': 'Medium', 'set.q_high': 'High',
     'set.gfx_low': 'Minimal particles and lighting, no ambient animation. For older phones or low battery.',
     'set.gfx_medium': 'Balanced: dynamic lighting and moderate particles. Recommended for most devices.',

@@ -39,7 +39,7 @@ function graphicsTab() {
   const desc = h('div', { class: 'set-desc', text: t('set.gfx_' + S().graphics) });
   return h('div', {},
     section(t('set.sec_quality'),
-      row(t('set.graphics'), null, seg({ label: t('set.graphics'), value: S().graphics, options: ['low', 'medium', 'high'].map(v => ({ value: v, label: t('set.q_' + v) })), onChange: v => { setSetting('graphics', v); desc.textContent = t('set.gfx_' + v); } })),
+      row(t('set.graphics'), null, seg({ label: t('set.graphics'), value: S().graphics, options: ['low', 'medium', 'high'].map(v => ({ value: v, label: t('set.q_' + v) })), onChange: v => { setSetting('gfxAuto', false); setSetting('graphics', v); desc.textContent = t('set.gfx_' + v); } })),
       h('div', { class: 'set-row' }, desc),
       row(t('set.fps_cap'), t('set.fps_cap_d'), seg({ label: t('set.fps_cap'), value: S().fpsCap, options: [{ value: 30, label: '30' }, { value: 60, label: '60' }], onChange: v => setSetting('fpsCap', v) })),
       row(t('set.show_fps'), t('set.show_fps_d'), toggle({ checked: S().showFps, label: t('set.show_fps'), onChange: v => setSetting('showFps', v) }))),
