@@ -1,0 +1,167 @@
+// End-to-end test: real browser (Playwright Chromium) against the dev server.
+// Usage: node tools/e2e.mjs [--url=http://localhost:8080/] [--out=qa/e2e] [--quick]
+// Flow: boot → main menu → new game → move → mine a node → inventory gained → sell → buy upgrade →
+// save → reload → persistence → travel → cinematic skip/replay → language switch; screenshots at
+// several viewports + touch emulation; zero console errors; FPS sample.
+import { createRequire } from 'node:module';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const args = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith('--')).map(a => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), true] : [a.slice(2, i), a.slice(i + 1)]; }));
+const URL0 = args.url || 'http://localhost:8080/';
+const OUT = args.out || 'qa/e2e';
+mkdirSync(OUT, { recursive: true });
+
+const results = []; let failures = 0;
+const check = (name, ok, info = '') => { results.push({ name, ok: !!ok, info: String(info) }); if (!ok) failures++; console.log((ok ? 'PASS ' : 'FAIL ') + name + (info ? ' — ' + info : '')); };
+
+const browser = await chromium.launch();
+async function session({ w = 1600, h = 720, touch = false, mobile = false, storageState } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: mobile, deviceScaleFactor: 1, storageState });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
+  return { ctx, page, errors };
+}
+const waitMode = (page, mode, timeout = 30000) => page.waitForFunction(m => window.__SM && window.__SM.mode === m, mode, { timeout });
+const ev = (page, fn, arg) => page.evaluate(fn, arg);
+
+// ---------- 1. main flow at the target phone resolution ----------
+{
+  const { ctx, page, errors } = await session({ w: 1600, h: 720 });
+  await page.goto(URL0);
+  await page.waitForFunction(() => window.__SM && window.__SM.loop && window.__SM.loop.running, null, { timeout: 30000 });
+  await page.waitForTimeout(800);
+  check('boot: main menu visible', await ev(page, () => window.__SM.mode === 'menu' && !!document.querySelector('[data-screen="mainmenu"]')));
+  await page.screenshot({ path: `${OUT}/01_menu_1600x720.png` });
+
+  // start a new game through the real API (UI flow for character creation is tested separately)
+  await ev(page, () => window.__SM.startGame(window.__SM.newGame({ slot: 2, name: 'Tester' }), { isNew: true }));
+  await page.waitForFunction(() => ['play', 'cinematic'].includes(window.__SM.mode) && window.__SM.zone, null, { timeout: 30000 });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${OUT}/02_newgame.png` });
+  // skip an opening cinematic if one is playing
+  const hadCine = await ev(page, () => window.__SM.mode === 'cinematic');
+  if (hadCine) {
+    await ev(page, () => window.__SM.systems.story?.skip?.());
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.__SM.mode === 'play', null, { timeout: 15000 }).catch(() => {});
+  }
+  check('new game: in play mode', await ev(page, () => window.__SM.mode === 'play'), hadCine ? 'opening cinematic skipped' : 'no opening cinematic');
+  // close any dialogue/tutorial screens
+  await ev(page, () => { const ui = window.__SM.ui; for (const s of [...ui.stack]) if (s.id !== 'mainmenu') ui.close(s.id); });
+
+  // movement
+  const p0 = await ev(page, () => ({ x: window.__SM.player.x, y: window.__SM.player.y }));
+  await page.keyboard.down('KeyD'); await page.waitForTimeout(600); await page.keyboard.up('KeyD');
+  await page.keyboard.down('KeyS'); await page.waitForTimeout(400); await page.keyboard.up('KeyS');
+  const p1 = await ev(page, () => ({ x: window.__SM.player.x, y: window.__SM.player.y }));
+  check('input: keyboard moves the player', Math.hypot(p1.x - p0.x, p1.y - p0.y) > 8, JSON.stringify({ p0, p1 }));
+
+  // mining: go to the first mine floor, stand next to a node, swing until it breaks
+  await ev(page, () => window.__SM.world.travel('mine:greenhaven:1', 'default'));
+  await page.waitForFunction(() => window.__SM.zone && window.__SM.zone.id === 'mine:greenhaven:1' && !window.__SM.world.isTraveling(), null, { timeout: 20000 });
+  await page.waitForTimeout(500);
+  const mineInfo = await ev(page, async () => {
+    const G = window.__SM; const P = G.player;
+    const nodes = G.zone.entities.filter(e => e.kind === 'node' && e.alive);
+    if (!nodes.length) return { ok: false, why: 'no nodes on floor' };
+    const ore = (n) => n.ore || n.oreId || n.id;
+    // prefer a node the starter pickaxe can break
+    const n = nodes.find(n => (n.hardness ?? 0) <= 1) || nodes[0];
+    P.x = P.px = n.x; P.y = P.py = n.y + 14; P.dir = 'up';
+    const before = G.inventory.count(ore(n)) + G.inventory.count('stone');
+    return { ok: true, n: nodes.length, ore: ore(n), before };
+  });
+  check('mine floor has nodes', mineInfo.ok, JSON.stringify(mineInfo));
+  if (mineInfo.ok) {
+    for (let i = 0; i < 14; i++) { await page.keyboard.press('KeyJ'); await page.waitForTimeout(260); }
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: `${OUT}/03_mining.png` });
+    const after = await ev(page, ore => window.__SM.inventory.count(ore) + window.__SM.inventory.count('stone'), mineInfo.ore);
+    check('mining: inventory gained ore', after > mineInfo.before, `before ${mineInfo.before} after ${after}`);
+  }
+
+  // selling: exactly-once credit
+  const sell = await ev(page, () => {
+    const G = window.__SM; const eco = G.systems.economy; if (!eco?.sellItem) return { ok: false, why: 'no economy.sellItem' };
+    G.inventory.add('copper_ore', 5);
+    const c0 = G.state.coins; const price = eco.price('copper_ore');
+    const r1 = eco.sellItem('copper_ore', 5); const r2 = eco.sellItem('copper_ore', 5);
+    return { ok: true, c0, c1: G.state.coins, price, r1: !!r1, r2: !!r2, left: G.inventory.count('copper_ore') };
+  });
+  check('economy: sell credits exactly once', sell.ok && sell.c1 - sell.c0 === sell.price * 5 && sell.left === 0, JSON.stringify(sell));
+
+  // upgrade: buy the first backpack upgrade with granted materials
+  const up = await ev(page, () => {
+    const G = window.__SM; const u = G.systems.upgrades; if (!u?.upgrade) return { ok: false, why: 'no upgrades.upgrade' };
+    const nx = u.next('backpack'); if (!nx) return { ok: false, why: 'no next level' };
+    G.state.coins += (nx.coins || nx.cost?.coins || 0) + 10;
+    for (const [id, q] of Object.entries(nx.items || nx.cost?.items || nx.req || {})) G.inventory.add(id, q);
+    const size0 = G.state.inv.slots.length; const ok = u.upgrade('backpack');
+    return { ok, size0, size1: G.state.inv.slots.length, level: G.state.tools.backpack };
+  });
+  check('upgrade: backpack grows the bag', up.ok && up.size1 > up.size0, JSON.stringify(up));
+
+  // save → reload → persistence
+  const marker = await ev(page, async () => { const G = window.__SM; G.state.flags.e2e_marker = 42; const m = await import('/src/save/manager.js'); const r = await m.saveGame('e2e'); return { r: !!r, coins: G.state.coins }; });
+  check('save: saveGame resolves', marker.r);
+  const storage = await ctx.storageState();
+  await page.reload();
+  await page.waitForFunction(() => window.__SM && window.__SM.loop && window.__SM.loop.running, null, { timeout: 30000 });
+  const loaded = await ev(page, async () => { const m = await import('/src/save/manager.js'); const r = await m.loadSlot(2); if (!r) return null; await window.__SM.startGame(r.state); return { flag: window.__SM.state.flags.e2e_marker, coins: window.__SM.state.coins, bp: window.__SM.state.tools.backpack }; });
+  check('load: progress persisted after reload', loaded && loaded.flag === 42 && loaded.coins === marker.coins && loaded.bp >= 1, JSON.stringify(loaded));
+  await page.waitForTimeout(800);
+
+  // travel to an unlocked surface zone and back
+  const trav = await ev(page, async () => { const G = window.__SM; const ok = await G.world.travel('greenhaven', 'default'); return { ok, zone: G.zone.id }; });
+  check('travel: greenhaven loads', trav.ok && trav.zone === 'greenhaven', JSON.stringify(trav));
+
+  // cinematics replay from journal API
+  const cine = await ev(page, async () => { const s = window.__SM.systems.story; if (!s?.scenes) return { ok: false, why: 'no story.scenes' }; const list = s.scenes(); const first = list.find(x => x.unlocked) || list[0]; if (!first) return { ok: false, why: 'no scenes' }; const p = s.play(first.id); await new Promise(r => setTimeout(r, 600)); const playing = window.__SM.mode === 'cinematic'; s.skip?.(); await Promise.race([p, new Promise(r => setTimeout(r, 4000))]); return { ok: playing, id: first.id, after: window.__SM.mode }; });
+  check('cinematic: replay plays and skips back to play', cine.ok && cine.after === 'play', JSON.stringify(cine));
+
+  // language switch
+  const lang = await ev(page, async () => { const s = await import('/src/data/settings.js'); s.setSetting('lang', 'en'); const i = await import('/src/i18n/i18n.js'); const en = i.t('game.subtitle'); s.setSetting('lang', 'id'); return { en, id: i.t('game.subtitle') }; });
+  check('i18n: language switch works', lang.en !== lang.id, JSON.stringify(lang));
+
+  // FPS sample in a busy scene
+  await page.waitForTimeout(2500);
+  const fps = await ev(page, () => window.__SM.loop.fps.value);
+  check('performance: fps sample ≥ 50 (headless, software GL)', fps >= 50, 'fps ' + fps);
+  await page.screenshot({ path: `${OUT}/04_after_load.png` });
+
+  check('console: zero errors in main flow', errors.length === 0, errors.slice(0, 10).join(' | '));
+  await ctx.close();
+}
+
+// ---------- 2. viewports + touch ----------
+if (!args.quick) {
+  for (const vp of [{ w: 1600, h: 720, touch: true, mobile: true, name: 'phone_1600x720_touch' }, { w: 1280, h: 800, name: 'tablet_1280x800', touch: true }, { w: 1366, h: 768, name: 'laptop_1366x768' }, { w: 1920, h: 1080, name: 'desktop_1920x1080' }]) {
+    const { ctx, page, errors } = await session(vp);
+    await page.goto(URL0);
+    await page.waitForFunction(() => window.__SM && window.__SM.loop && window.__SM.loop.running, null, { timeout: 30000 });
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: `${OUT}/vp_${vp.name}_menu.png` });
+    await ev(page, () => window.__SM.startGame(window.__SM.newGame({ slot: 3 }), { isNew: false }));
+    await page.waitForFunction(() => window.__SM.mode === 'play', null, { timeout: 30000 });
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: `${OUT}/vp_${vp.name}_play.png` });
+    if (vp.touch) {
+      const vis = await ev(page, () => { const t = document.getElementById('touch'); return !!t && getComputedStyle(t).display !== 'none'; });
+      check(`touch controls visible (${vp.name})`, vis);
+    }
+    await ev(page, () => window.__SM.ui.open('inventory'));
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/vp_${vp.name}_inventory.png` });
+    check(`console clean (${vp.name})`, errors.length === 0, errors.slice(0, 5).join(' | '));
+    await ctx.close();
+  }
+}
+
+await browser.close();
+writeFileSync(`${OUT}/results.json`, JSON.stringify({ when: new Date().toISOString(), failures, results }, null, 2));
+console.log(`\n${results.length - failures}/${results.length} checks passed`);
+process.exit(failures ? 1 : 0);

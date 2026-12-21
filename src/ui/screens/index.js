@@ -1,0 +1,19 @@
+// Registers every UI screen. Each module calls registerScreen() at import time.
+import './mainmenu.js';
+import './pause.js';
+import './inventory.js';
+import './map.js';
+import './journal.js';
+import './settings.js';
+import './shop.js';
+import './upgrade.js';
+import './crafting.js';
+import './dialogue.js';
+import './discovery.js';
+import './saveslots.js';
+import './credits.js';
+import './storage.js';
+import './lift.js';
+import './travel.js';
+import './board.js';
+import './sleep.js';
