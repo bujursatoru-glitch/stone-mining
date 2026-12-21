@@ -397,6 +397,7 @@ body.ui-open #hud .hud-qb, body.ui-open #hud .hud-tr, body.ui-open #hud .hud-lef
 .hud-tut .tbar { display: block; width: 100%; min-width: 120px; height: 4px; margin-top: 3px; background: rgba(0, 0, 0, .45); }
 .hud-tut .tbar i { display: block; height: 100%; width: 0; background: var(--vein); transition: width var(--t-mid); }
 .hud-tut.fin { border-left-color: var(--amber); }
+.hud-quest.hud-tut .tstep { display: block; }   /* the step name stays visible even where quest descriptions are hidden */
 /* top-right: clock + minimap + menu */
 .hud-tr { position: absolute; right: calc(10px + var(--safe-r)); top: calc(10px + var(--safe-t)); display: grid; justify-items: end; gap: 6px; }
 .hud-trow { display: flex; align-items: flex-start; gap: 6px; }

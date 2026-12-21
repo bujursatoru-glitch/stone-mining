@@ -30,7 +30,7 @@ function build() {
     b('map', t('pause.map'), () => { G.ui.close('pause'); setTimeout(() => G.ui.open('map'), 140); }, 'ghost', kh('map')),
     saveBtn,
     b('gear', t('pause.settings'), () => G.ui.open('settings')),
-    b('book', t('pause.help'), () => G.ui.open('help', { tab: 'howto' })),
+    b('lantern', t('pause.help'), () => G.ui.open('help', { tab: 'howto' })),
     b('home', t('pause.quit'), () => quit(msg), 'danger wide'));
   c.body.append(sum, nav, msg);
   return c.root;

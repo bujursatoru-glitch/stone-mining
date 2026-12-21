@@ -10,7 +10,7 @@ import { DEFAULT_KEYS } from '../../data/settings.js';
 import { RARITY, RARITIES } from '../../art/palette.js';
 import { h, chrome, iconImg } from '../shell-kit.js';
 
-const TABS = [{ id: 'intro', icon: 'book', label: 'help.tab_intro' }, { id: 'howto', icon: 'quest', label: 'help.tab_howto' }, { id: 'goals', icon: 'map', label: 'help.tab_goals' }];
+const TABS = [{ id: 'intro', icon: 'book', label: 'help.tab_intro' }, { id: 'howto', icon: 'pickaxe', label: 'help.tab_howto' }, { id: 'goals', icon: 'star', label: 'help.tab_goals' }];
 const PEOPLE = ['mara', 'bram', 'edda', 'wira', 'sera', 'niko', 'ilse'];
 const GOALS = ['explore', 'collect', 'rare', 'sell', 'tools', 'regions', 'challenges', 'rarest', 'progress'];
 const sfx = n => G.audio?.sfx?.(n);
@@ -91,7 +91,7 @@ function build(params = {}) {
       h('button', { class: 'btn ghost', type: 'button', 'data-act': 'welcome-skip', onclick: () => { tut()?.skip(); close(); } }, h('span', { text: t('help.welcome_skip') })),
       h('button', { class: 'btn primary', type: 'button', 'data-act': 'welcome-start', onclick: () => { tut()?.begin(); close(); } }, h('span', { text: t('help.welcome_start') })));
   } else foot = h('button', { class: 'btn primary', type: 'button', onclick: close }, h('span', { text: t('btn.back') }));
-  const c = chrome({ title: welcome ? t('help.welcome_title') : t('help.title'), icon: 'book', foot, onClose: welcome ? () => { tut()?.skip(); close(); } : null });
+  const c = chrome({ title: welcome ? t('help.welcome_title') : t('help.title'), icon: 'lantern', foot, onClose: welcome ? () => { tut()?.skip(); close(); } : null });
   const root = c.root;
   const tabs = h('div', { class: 'set-tabs', role: 'tablist', 'aria-orientation': 'vertical' });
   const pane = h('div', { class: 'set-pane scroll help-pane', role: 'tabpanel', id: 'help-pane' });

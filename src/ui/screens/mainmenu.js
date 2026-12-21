@@ -53,7 +53,7 @@ function build() {
     cont, btnNew,
     btn('load', 'book', t('menu.load'), () => { unlock(); G.ui.open('saveslots', { mode: 'load' }); }),
     btn('settings', 'gear', t('menu.settings'), () => { unlock(); G.ui.open('settings'); }),
-    btn('help', 'book', t('menu.help'), () => { unlock(); G.ui.open('help'); }),
+    btn('help', 'lantern', t('menu.help'), () => { unlock(); G.ui.open('help'); }),
     btn('credits', 'scroll', t('menu.credits'), () => { unlock(); G.ui.open('credits'); }));
   const other = getLang() === 'id' ? 'en' : 'id';
   const langBtn = h('button', { class: 'btn ghost small', type: 'button', lang: other, title: t('menu.lang_tip'), onclick: () => { unlock(); G.audio?.sfx?.('ui_click'); setSetting('lang', other); } }, iconImg('globe', 1), h('span', { text: other === 'en' ? 'English' : 'Bahasa Indonesia' }));

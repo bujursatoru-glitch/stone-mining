@@ -39,7 +39,7 @@ export function createHud(root) {
   // tutorial tracker: current step of the guided tutorial; tap for Help > How to Play
   const tT = h('span', { class: 'q-tt' }), tS = h('div', { class: 'q-d tstep' }), tBarI = h('i');
   const tutEl = h('button', { class: 'hud-quest hud-tut', type: 'button', hidden: true, onclick: () => { G.audio?.sfx?.('ui_click'); G.ui.open('help', { tab: 'howto' }); } },
-    h('div', { class: 'q-t' }, img('book', 1), tT), tS, h('span', { class: 'tbar' }, tBarI));
+    h('div', { class: 'q-t' }, img('lantern', 1), tT), tS, h('span', { class: 'tbar' }, tBarI));
   // top-right
   const wx = img('sun', 2, 'wx'), tm = h('div', { class: 'tm', text: '06:00' }), seasonIco = img('season_0', 1), dtTxt = h('span');
   const clock = h('div', { class: 'hud-clock plate', role: 'timer' }, wx, tm, h('div', { class: 'dt' }, seasonIco, dtTxt));
