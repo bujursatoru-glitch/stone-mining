@@ -26,6 +26,7 @@ node tools/sheets.mjs qa/s.png --group=chars --zoom=3   # contact sheet sprite
 - `src/art` painter pixel prosedural / procedural pixel painters (tiles, props, characters, creatures, icons, UI)
 - `src/world` zone, collision, maps, mine generator · `src/systems` gameplay · `src/ui` DOM UI
 - `src/save` IndexedDB → localStorage → memori, atomik + backup + migrasi, cloud mirror opsional (artifact `db`)
+- `DEVELOPMENT_LOG.md` log kerja, daftar masalah & langkah berikutnya / work log, issue list & next steps
 - `docs/CONTRACTS.md` kontrak antarmodul / module contracts · `docs/PRD.txt` · `docs/BRIEF.md` · `docs/AUDIT.md`
 
 ## Keterbatasan / Limitations

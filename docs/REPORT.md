@@ -1,4 +1,11 @@
 # STONE MINING: The Lost Vein — Laporan Status / Status Report
+
+> **Pembaruan / Update 2026-12-21** — Lihat / see `DEVELOPMENT_LOG.md`. Diperbaiki / fixed: race condition penulisan save
+> (simpan/keluar gagal saat autosave), impor save yang merusak state, pemulihan tulisan yang terputus, skip replay
+> sinematik, validasi jumlah item, dan 7 toko hub yang tidak bisa dibuka (kini ada kios pedagang). / save write races
+> (save/quit failing during an autosave), imports corrupting state, interrupted-write recovery, cinematic replay skip,
+> item quantity validation, and 7 unreachable hub shops (merchant stalls added). Unit **120/120**, E2E **23/23**.
+> Item §3.5 "toko di hub / shops in hubs" dan / and §3.9 (harness e2e) sudah selesai / are done.
 Tanggal / Date: 2026-12-20 · Versi / Build: 1 (pekerjaan dihentikan sebelum batas pemakaian / work stopped before the usage limit)
 Link artifact privat / Private artifact link: https://claude.ai/artifact/V18DpGSvsGbNtA3p7HzPWu
 
