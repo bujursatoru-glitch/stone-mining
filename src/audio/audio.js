@@ -36,6 +36,7 @@ export function createAudio() {
 
   const S = () => G.settings || {};
   const vol = k => { const v = S()[k]; return Math.pow(clamp(typeof v === 'number' ? v : 1, 0, 1), 1.6); };
+  const masterVol = () => (S().muted ? 0 : vol('master'));        // mute keeps every slider value
   const warnOnce = (k, msg) => { if (warned.has(k)) return; warned.add(k); try { console.info('[audio] ' + msg); } catch (_) { } };
   const ready = () => !!ctx && running;
 
@@ -43,10 +44,12 @@ export function createAudio() {
     const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
     if (!AC) { failed = true; return false; }
     ctx = new AC({ latencyHint: 'interactive' });
+    // The OS can suspend or interrupt the context at any time (Android audio focus, calls, iOS interruptions).
+    ctx.onstatechange = () => { try { if (ctx.state === 'running') { onRunning(); pump(); } else if (running) wake(); } catch (_) { } };
     limiter = ctx.createDynamicsCompressor();
     limiter.threshold.value = -9; limiter.knee.value = 6; limiter.ratio.value = 6; limiter.attack.value = 0.003; limiter.release.value = 0.18;
     limiter.connect(ctx.destination);
-    master = gain(ctx, vol('master'), limiter);
+    master = gain(ctx, masterVol(), limiter);
     const rv = ctx.createConvolver(); rv.buffer = impulse(ctx, S().graphics === 'low' ? 1.4 : 2.2, 3);
     revIn = gain(ctx, 1, rv); revOut = gain(ctx, 0.55, master); rv.connect(revOut);
     duck = gain(ctx, 1, master);
@@ -60,6 +63,13 @@ export function createAudio() {
   }
   const stingVol = () => Math.max(vol('music'), vol('sfx') * 0.7) * 0.9;
 
+  // Resume a context the browser or OS suspended. Safe to call often: it only acts while the page is visible
+  // and the context is not running. Without a user gesture the browser may refuse; the next gesture retries.
+  function wake() {
+    if (!ctx || ctx.state === 'running' || ctx.state === 'closed') return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    try { const p = ctx.resume(); if (p && p.then) p.then(() => { onRunning(); pump(); }, () => { }); } catch (_) { }
+  }
   function onRunning() {
     if (!ctx || ctx.state !== 'running' || running) return;
     running = true;
@@ -208,7 +218,7 @@ export function createAudio() {
         if (failed) return;
         if (!ctx && !build()) return;
         if (ctx.state === 'running') onRunning();
-        else { const p = ctx.resume(); if (p && p.then) p.then(onRunning, () => { }); }
+        else wake();
       } catch (e) { failed = true; warnOnce('unlock', 'Web Audio unavailable: ' + (e && e.message)); }
     },
     sfx(name, o) { try { if (ready()) playSfx(name, o); } catch (e) { warnOnce('sx:' + name, 'sfx ' + name + ' failed: ' + (e && e.message)); } },
@@ -225,7 +235,7 @@ export function createAudio() {
     setVolumes() {
       try {
         if (!ctx) return; const t = ctx.currentTime, k = 0.05;
-        master.gain.setTargetAtTime(vol('master'), t, k);
+        master.gain.setTargetAtTime(masterVol(), t, k);
         bus.music.gain.setTargetAtTime(vol('music') * 0.85, t, k);
         bus.sfx.gain.setTargetAtTime(vol('sfx'), t, k);
         bus.ui.gain.setTargetAtTime(vol('ui') * 0.9, t, k);
@@ -244,9 +254,10 @@ export function createAudio() {
         if (m !== muffled) { muffled = m; ambMuffle.frequency.setTargetAtTime(m ? 900 : 20000, now, 0.15); bus.ambience.gain.setTargetAtTime(vol('ambience') * (m ? 0.6 : 0.9), now, 0.15); }
       } catch (_) { }
     },
+    get muted() { return !!S().muted; },
     stats() {
       return {
-        state: ctx ? ctx.state : (failed ? 'unavailable' : 'locked'), music: cur ? cur.name : null, wantMusic, ambience: amb ? amb.key : null,
+        muted: !!S().muted, state: ctx ? ctx.state : (failed ? 'unavailable' : 'locked'), music: cur ? cur.name : null, wantMusic, ambience: amb ? amb.key : null,
         weather: wxKey || null, voices: voices.length, tracks: tracks.length, time: ctx ? +ctx.currentTime.toFixed(2) : 0,
       };
     },
@@ -255,7 +266,7 @@ export function createAudio() {
 
   // React to settings, environment and story beats.
   try {
-    events.on('settings:changed', ({ key } = {}) => { if (['master', 'music', 'sfx', 'ambience', 'ui'].includes(key)) api.setVolumes(); });
+    events.on('settings:changed', ({ key } = {}) => { if (['master', 'music', 'sfx', 'ambience', 'ui', 'muted'].includes(key)) api.setVolumes(); });
     for (const ev of ['weather', 'time:hour', 'zone:enter', 'day:start', 'game:start']) events.on(ev, () => { try { refreshEnv(false); } catch (_) { } });
     events.on('boss:defeated', () => api.stinger('victory'));
     events.on('player:defeated', () => api.stinger('defeat'));
@@ -264,14 +275,16 @@ export function createAudio() {
   // Unlock on the first user gesture anywhere (menus also call unlock() explicitly).
   if (typeof window !== 'undefined' && window.addEventListener) {
     const gest = ['pointerdown', 'pointerup', 'keydown', 'touchend', 'click'];
-    const onGesture = () => { api.unlock(); if (running || failed) for (const g of gest) window.removeEventListener(g, onGesture, true); };
-    for (const g of gest) window.addEventListener(g, onGesture, true);
+    // The listeners stay for the whole session: after the OS suspends audio (Android audio focus, a call), the next
+    // tap must be able to resume it. Each call is cheap once the context is running.
+    const onGesture = () => { if (failed) return; if (!ctx || ctx.state !== 'running') api.unlock(); };
+    for (const g of gest) window.addEventListener(g, onGesture, { capture: true, passive: true });
     // Background tab / app: suspend to save battery; resume when visible again.
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => {
       try {
         if (!ctx) return;
         if (document.hidden) { if (ctx.state === 'running') ctx.suspend(); }
-        else if (running) { const p = ctx.resume(); if (p && p.then) p.then(() => pump(), () => { }); }
+        else if (running) wake();
       } catch (_) { }
     });
   }

@@ -18,6 +18,16 @@ const check = (name, ok, info = '') => { results.push({ name, ok: !!ok, info: St
 const browser = await chromium.launch();
 async function session({ w = 1600, h = 720, touch = false, mobile = false, storageState } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: mobile, deviceScaleFactor: 1, storageState });
+  // measure real audio output: everything routed to the speakers is also fed to an AnalyserNode
+  await ctx.addInitScript(() => {
+    const orig = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (dst, ...r) {
+      if (dst && dst === this.context?.destination) { const c = this.context; if (!c.__an) { c.__an = c.createAnalyser(); c.__an.fftSize = 2048; window.__AN = c.__an; } orig.call(this, c.__an); }
+      return orig.call(this, dst, ...r);
+    };
+    window.__audioLevel = async (ms = 900) => { let m = 0; const a = window.__AN; if (!a) return -1; const d = new Float32Array(a.fftSize);
+      for (let t = 0; t < ms; t += 100) { a.getFloatTimeDomainData(d); for (const v of d) m = Math.max(m, Math.abs(v)); await new Promise(r => setTimeout(r, 100)); } return +m.toFixed(4); };
+  });
   const page = await ctx.newPage();
   const errors = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -173,6 +183,19 @@ async function finishCinematics(page, { timeout = 25000, settleMs = 1200, touch 
   // language switch
   const lang = await ev(page, async () => { const s = await import('/src/data/settings.js'); s.setSetting('lang', 'en'); const i = await import('/src/i18n/i18n.js'); const en = i.t('game.subtitle'); s.setSetting('lang', 'id'); return { en, id: i.t('game.subtitle') }; });
   check('i18n: language switch works', lang.en !== lang.id, JSON.stringify(lang));
+
+  // audio: sound reaches the speakers in play, survives an OS suspension (resumes on the next tap), mute silences it
+  const au = {};
+  await page.mouse.click(5, 5); await page.waitForTimeout(3000);       // a player's tap unlocks audio (browser autoplay rule)
+  au.play = await ev(page, async () => ({ st: window.__SM.audio.stats(), lvl: await window.__audioLevel() }));
+  await ev(page, () => window.__SM.audio.context.suspend()); await page.waitForTimeout(300);
+  await page.mouse.click(5, 5); await page.waitForTimeout(800);
+  au.resumed = await ev(page, async () => ({ state: window.__SM.audio.context.state, lvl: await window.__audioLevel() }));
+  au.muted = await ev(page, async () => { const s = await import('/src/data/settings.js'); s.setSetting('muted', true); await new Promise(r => setTimeout(r, 600)); window.__SM.audio.sfx('coin'); return window.__audioLevel(); });
+  au.unmuted = await ev(page, async () => { const s = await import('/src/data/settings.js'); s.setSetting('muted', false); await new Promise(r => setTimeout(r, 600)); return window.__audioLevel(); });
+  check('audio: music plays in game', au.play.st.state === 'running' && !!au.play.st.music && au.play.lvl > 0.01, JSON.stringify(au.play));
+  check('audio: resumes after the OS suspends it', au.resumed.state === 'running' && au.resumed.lvl > 0.01, JSON.stringify(au.resumed));
+  check('audio: mute silences everything, unmute restores', au.muted < 0.002 && au.unmuted > 0.01, JSON.stringify({ muted: au.muted, unmuted: au.unmuted }));
 
   // FPS sample in a busy scene
   await page.waitForTimeout(2500);

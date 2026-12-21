@@ -14,7 +14,7 @@ export const DEFAULT_TOUCH = {
 };
 export const DEFAULT_SETTINGS = {
   v: 1, lang: 'id', graphics: 'medium', fpsCap: 60, showFps: false, pixelZoom: 0,
-  master: 1, music: 0.6, sfx: 0.8, ambience: 0.6, ui: 0.7, audioVoices: 24,
+  master: 1, music: 0.6, sfx: 0.8, ambience: 0.6, ui: 0.7, audioVoices: 24, muted: false,
   screenShake: true, vibration: true, textSize: 1, uiScale: 1, autoRun: true, smartTool: true,
   reduceMotion: false, colorblindLabels: true, tapToMove: false,
   keys: DEFAULT_KEYS, touch: DEFAULT_TOUCH,

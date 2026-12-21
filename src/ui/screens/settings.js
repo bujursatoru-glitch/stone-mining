@@ -51,7 +51,9 @@ function audioTab() {
   const vol = (key, ico) => row(t('set.vol_' + key), t('set.vol_' + key + '_d'), h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, iconImg(ico, 1.5),
     slider({ value: S()[key], min: 0, max: 1, step: .05, label: t('set.vol_' + key), onInput: v => { setSetting(key, Math.round(v * 100) / 100); preview(key); } })));
   return h('div', {},
-    section(t('set.sec_volume'), vol('master', 'sound'), vol('music', 'music'), vol('sfx', 'pickaxe'), vol('ambience', 'leaf'), vol('ui', 'hand')),
+    section(t('set.sec_volume'),
+      row(t('set.sound_on'), t('set.sound_on_d'), toggle({ checked: !S().muted, label: t('set.sound_on'), onChange: v => { setSetting('muted', !v); G.audio?.unlock?.(); if (v) G.audio?.sfx?.('ui_click'); } })),
+      vol('master', 'sound'), vol('music', 'music'), vol('sfx', 'pickaxe'), vol('ambience', 'leaf'), vol('ui', 'hand')),
     h('p', { class: 'set-note', text: t('set.audio_note') }));
 }
 function accessTab() {

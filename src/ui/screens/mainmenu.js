@@ -106,7 +106,7 @@ registerScreen({
     onPtr = e => { if (e.pointerType === 'mouse' && scene) scene.pointer(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5); };
     el.addEventListener('pointermove', onPtr);
     onFirst = () => unlock(); el.addEventListener('pointerdown', onFirst, { once: true }); window.addEventListener('keydown', onFirst, { once: true });
-    if (unlocked) G.audio?.music?.('title');
+    G.audio?.music?.('title');   // queued until audio is unlocked by the first gesture anywhere
     el._logoT = 0;
     offClose?.(); offClose = events.on('ui:close', () => { if (G.ui.top()?.id === 'mainmenu' && el._parts) refreshContinue(el, false); });
   },
