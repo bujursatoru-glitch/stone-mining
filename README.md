@@ -15,8 +15,6 @@ Dibuat & dikembangkan oleh / Created & developed by **Muhammad Samsuri Al Aziz**
 Pemilik game / Game owner: **SAM** · Status: dalam pengembangan / in development
 
 Huruf / Typeface: Pixelify Sans oleh / by Stefie Justprince (SIL Open Font License 1.1).
-Alat bantu pemrograman / Programming assistant tool: Claude (Anthropic). Hak cipta dan kepemilikan tetap milik SAM /
-copyright and ownership remain with SAM.
 
 ## Menjalankan / Running
 ```bash

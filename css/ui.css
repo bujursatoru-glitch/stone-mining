@@ -356,8 +356,8 @@ input[type=text]:focus-visible, textarea:focus-visible { outline: none; box-shad
 #hud.off { display: none; }
 #hud .hz { position: absolute; inset: 0; zoom: var(--ui-scale); pointer-events: none; }
 #hud .hz > * { pointer-events: auto; }
-body.ui-open #hud .hud-qb, body.ui-open #hud .hud-tr, body.ui-open #hud .hud-quest { opacity: .0; pointer-events: none; }
-#hud .hud-qb, #hud .hud-tr, #hud .hud-quest { transition: opacity var(--t-mid); }
+body.ui-open #hud .hud-qb, body.ui-open #hud .hud-tr, body.ui-open #hud .hud-left { opacity: .0; pointer-events: none; }
+#hud .hud-qb, #hud .hud-tr, #hud .hud-left { transition: opacity var(--t-mid); }
 .hud-vitals { position: absolute; left: calc(10px + var(--safe-l)); top: calc(10px + var(--safe-t)); display: grid; gap: 4px; padding: 6px 10px 6px 8px; pointer-events: none !important; }
 .hud-hearts { display: flex; flex-wrap: wrap; gap: 0; max-width: calc(26px * 10); }
 .hud-hearts img { width: 26px; height: 26px; image-rendering: pixelated; margin: -2px -1px; }
@@ -382,7 +382,8 @@ body.ui-open #hud .hud-qb, body.ui-open #hud .hud-tr, body.ui-open #hud .hud-que
 @keyframes shake { 33% { transform: translateX(-3px); } 66% { transform: translateX(3px); } }
 @keyframes beat { 50% { transform: scale(1.15); } }
 /* quest tracker */
-.hud-quest { position: absolute; left: calc(10px + var(--safe-l)); top: calc(118px + var(--safe-t)); max-width: 280px; display: grid; gap: 2px; padding: 6px 10px 8px; text-align: left; color: var(--text); cursor: pointer; background: linear-gradient(90deg, rgba(26, 20, 36, .82), rgba(26, 20, 36, 0)); border: 0; border-left: 4px solid var(--amber); }
+.hud-left { position: absolute; left: calc(10px + var(--safe-l)); top: calc(118px + var(--safe-t)); max-width: 280px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.hud-quest { position: relative; max-width: 280px; display: grid; gap: 2px; padding: 6px 10px 8px; text-align: left; color: var(--text); cursor: pointer; background: linear-gradient(90deg, rgba(26, 20, 36, .82), rgba(26, 20, 36, 0)); border: 0; border-left: 4px solid var(--amber); }
 .hud-quest[hidden] { display: none; }
 .hud-quest .q-t { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 700; color: var(--amber-hi); text-shadow: 0 2px 0 var(--ink); }
 .hud-quest .q-t img { width: 16px; height: 16px; image-rendering: pixelated; }
@@ -390,6 +391,12 @@ body.ui-open #hud .hud-qb, body.ui-open #hud .hud-tr, body.ui-open #hud .hud-que
 .hud-quest .q-p { font-size: var(--fs-xs); color: var(--vein); text-shadow: 0 2px 0 var(--ink); font-variant-numeric: tabular-nums; }
 .hud-quest.done { border-left-color: var(--vein); }
 .hud-quest:focus-visible { outline: 2px solid var(--vein); }
+/* tutorial tracker (same card style as the quest tracker, teal edge) */
+.hud-tut { border-left-color: var(--vein); }
+.hud-tut .q-t { color: var(--vein); }
+.hud-tut .tbar { display: block; width: 100%; min-width: 120px; height: 4px; margin-top: 3px; background: rgba(0, 0, 0, .45); }
+.hud-tut .tbar i { display: block; height: 100%; width: 0; background: var(--vein); transition: width var(--t-mid); }
+.hud-tut.fin { border-left-color: var(--amber); }
 /* top-right: clock + minimap + menu */
 .hud-tr { position: absolute; right: calc(10px + var(--safe-r)); top: calc(10px + var(--safe-t)); display: grid; justify-items: end; gap: 6px; }
 .hud-trow { display: flex; align-items: flex-start; gap: 6px; }
@@ -464,12 +471,12 @@ html.touch-ui .hud-qb { left: calc(50% + var(--tc-qb-shift, 0px) / var(--ui-scal
 html.touch-ui .qs { width: 44px; height: 44px; }
 html.touch-ui .qs-bag { display: none; }
 html.touch-ui .hud-map canvas { width: 120px; height: 86px; }
-html.touch-ui .hud-quest { top: calc(102px + var(--safe-t)); max-width: 230px; }
+html.touch-ui .hud-left { top: calc(102px + var(--safe-t)); max-width: 230px; } html.touch-ui .hud-quest { max-width: 230px; }
 @media (max-height: 560px) {
   .hud-hearts img { width: 22px; height: 22px; }
   .bar { width: 104px; height: 10px; }
   .hud-coins { font-size: var(--fs-md); }
-  .hud-quest { top: calc(98px + var(--safe-t)); }
+  .hud-left { top: calc(98px + var(--safe-t)); }
   .hud-clock .tm { font-size: var(--fs-lg); }
   .hud-clock .wx { width: 26px; height: 26px; }
   .hud-map canvas { width: 120px; height: 86px; }
@@ -492,7 +499,7 @@ html.touch-ui .hud-quest { top: calc(102px + var(--safe-t)); max-width: 230px; }
 /* short landscape phones: the two main actions stay full width, the rest share one row */
 @media (max-height: 520px) {
   .mm-wrap { justify-content: center; gap: 10px; padding-top: calc(10px + var(--safe-t)); padding-bottom: calc(62px + var(--safe-b)); }
-  .mm-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(470px, 100%); gap: 6px; }
+  .mm-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(560px, 100%); gap: 6px; }
   .mm-nav .mm-btn:nth-child(-n+2) { grid-column: 1 / -1; }
   .mm-nav .mm-btn:nth-child(n+3) { min-height: 44px; padding: 4px 8px; gap: 6px; font-size: var(--fs-sm); }
   .mm-nav .mm-btn:nth-child(n+3) img { width: 22px; height: 22px; }

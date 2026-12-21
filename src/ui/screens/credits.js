@@ -18,7 +18,7 @@ function build() {
     h('p', { class: 'cred-line' }, h('span', { text: DEVELOPER }), h('small', { text: t('cred.r_lead') })),
     h('p', { class: 'cred-line' }, h('span', { text: OWNER }), h('small', { text: t('cred.r_owner') })),
     h('div', { class: 'cred-sec', text: t('cred.sec_tools') }),
-    h('p', { class: 'cred-line', text: t('cred.tools_1') }), h('p', { class: 'cred-line', text: t('cred.tools_2') }), h('p', { class: 'cred-line', text: t('cred.tools_3') }), h('p', { class: 'cred-line', text: t('cred.tools_ai') }),
+    h('p', { class: 'cred-line', text: t('cred.tools_1') }), h('p', { class: 'cred-line', text: t('cred.tools_2') }), h('p', { class: 'cred-line', text: t('cred.tools_3') }),
     h('div', { class: 'cred-sec', text: t('cred.sec_font') }),
     h('p', { class: 'cred-line' }, h('span', { text: 'Pixelify Sans' }), h('small', { text: t('cred.font') })),
     h('div', { class: 'cred-sec', text: t('cred.sec_thanks') }),

@@ -494,3 +494,33 @@
 }
 @media (max-height: 540px) { .u2-lstop, .u2-trrow { scroll-margin-bottom: 64px; } .u2-trnote { display: none; } }
 .u2-go { max-width: 100%; min-width: 0; } .u2-go span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Help: introduction, how to play (guided tutorial), objectives ---------- */
+.help-pane { padding: 12px 16px 18px; }
+.help-tab { display: grid; gap: 12px; max-width: 720px; }
+.help-lead { margin: 0; font-size: var(--fs-md); color: var(--text); line-height: 1.45; }
+.help-note { margin: 0; padding: 8px 10px; border-left: 4px solid var(--amber); background: rgba(0, 0, 0, .25); color: var(--text-dim); font-size: var(--fs-sm); }
+.help-sec h3 { margin: 0 0 4px; font-size: var(--fs-md); color: var(--amber-hi); text-shadow: 0 2px 0 var(--ink); }
+.help-sec p { margin: 0; color: var(--text); line-height: 1.45; font-size: var(--fs-sm); }
+.help-people, .help-goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.help-people li, .help-goals li { display: grid; gap: 1px; padding: 6px 10px; background: rgba(0, 0, 0, .22); border-left: 3px solid var(--wood3); }
+.help-people b, .help-goals b { color: var(--amber-hi); font-size: var(--fs-sm); }
+.help-people span, .help-goals span { color: var(--text); font-size: var(--fs-xs); line-height: 1.4; }
+.help-prog { display: grid; gap: 6px; }
+.help-prog-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.help-prog-top b { color: var(--vein); font-size: var(--fs-md); }
+.help-status { color: var(--text-dim); font-size: var(--fs-xs); }
+.help-prog .bar { height: 10px; background: rgba(0, 0, 0, .45); border: 2px solid var(--ink); }
+.help-prog .bar i { display: block; height: 100%; background: var(--vein); transition: width var(--t-mid); }
+.help-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.help-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; counter-reset: hs; }
+.help-step { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; padding: 6px 8px; background: rgba(0, 0, 0, .2); border: 2px solid transparent; }
+.help-step b { display: block; color: var(--text); font-size: var(--fs-sm); }
+.help-step small { display: block; color: var(--text-dim); font-size: var(--fs-xs); line-height: 1.4; }
+.help-mark { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--wood3); color: var(--vein); font-weight: 700; font-size: 13px; }
+.help-step.done { opacity: .72; } .help-step.done .help-mark { background: var(--vein); border-color: var(--vein); color: var(--ink); }
+.help-step.done b { text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, .35); }
+.help-step.cur { border-color: var(--vein); background: rgba(80, 200, 190, .12); } .help-step.cur .help-mark { border-color: var(--vein); }
+.help-rar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.help-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 6px; border: 2px solid var(--rc); background: rgba(0, 0, 0, .3); color: var(--rc); font-size: var(--fs-xs); font-weight: 700; }
+.help-chip i { width: 10px; height: 10px; background: var(--rc); }

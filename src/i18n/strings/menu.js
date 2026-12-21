@@ -87,7 +87,6 @@ export default {
     'cred.r_lead': 'Developer resmi · desain, program, seni & cerita', 'cred.r_owner': 'Pemilik proyek',
     'cred.sec_tools': 'Alat & teknologi', 'cred.tools_1': 'HTML5 Canvas 2D, JavaScript (ES modules), Web Audio API, IndexedDB.',
     'cred.tools_2': 'Semua gambar dilukis piksel demi piksel lewat kode dan dirakit saat permainan dimuat.', 'cred.tools_3': 'Semua suara dan musik disintesis langsung di perangkatmu. Tanpa file audio pihak ketiga.',
-    'cred.tools_ai': 'Alat bantu pemrograman: asisten AI Claude (Anthropic). Hak cipta dan kepemilikan game tetap milik SAM.',
     'cred.sec_font': 'Huruf', 'cred.font': 'oleh Stefie Justprince, dilisensikan di bawah SIL Open Font License 1.1.',
     'cred.sec_thanks': 'Terima kasih', 'cred.thanks': 'Untuk setiap penambang yang pernah menyalakan lentera dan turun satu lantai lagi.', 'cred.end': 'Terima kasih sudah bermain.',
     // HUD
@@ -175,7 +174,6 @@ export default {
     'cred.r_lead': 'Official developer · design, code, art & story', 'cred.r_owner': 'Project owner',
     'cred.sec_tools': 'Tools & technology', 'cred.tools_1': 'HTML5 Canvas 2D, JavaScript (ES modules), Web Audio API, IndexedDB.',
     'cred.tools_2': 'Every image is painted pixel by pixel in code and assembled while the game loads.', 'cred.tools_3': 'All sound and music are synthesised live on your device. No third-party audio files.',
-    'cred.tools_ai': 'Programming assistant tool: the Claude AI assistant (Anthropic). Copyright and ownership of the game remain with SAM.',
     'cred.sec_font': 'Typeface', 'cred.font': 'by Stefie Justprince, licensed under the SIL Open Font License 1.1.',
     'cred.sec_thanks': 'Thanks', 'cred.thanks': 'To every miner who ever lit a lantern and went down one more floor.', 'cred.end': 'Thank you for playing.',
     'hud.bag': 'Bag', 'hud.minimap': 'Minimap', 'hud.menu': 'Menu', 'hud.open_map': 'Open map', 'hud.open_journal': 'Open journal', 'hud.quickbar': 'Quick slots',

@@ -22,6 +22,6 @@ export const missing = new Set();
 export const num = n => Math.round(n).toLocaleString(lang === 'id' ? 'id-ID' : 'en-US');
 // Load every string module (called at boot so missing keys are visible in QA)
 export async function loadAllStrings() {
-  const mods = ['menu', 'ui', 'ui2', 'story', 'dialogue', 'quests', 'tutorial', 'systems', 'life', 'combat', 'zones'];
+  const mods = ['menu', 'ui', 'ui2', 'story', 'dialogue', 'quests', 'tutorial', 'systems', 'life', 'combat', 'zones', 'help'];
   for (const m of mods) { try { addStrings((await import(`./strings/${m}.js`)).default); } catch (e) { /* optional module */ } }
 }

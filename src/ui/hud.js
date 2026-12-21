@@ -5,7 +5,7 @@
 // Every DOM write happens only when the underlying value changed.
 import { G } from '../G.js';
 import { h } from './ui.js';
-import { t, tr, onLang, num } from '../i18n/i18n.js';
+import { t, tr, onLang, num, getLang } from '../i18n/i18n.js';
 import { events } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { BALANCE } from '../data/balance.js';
@@ -36,6 +36,10 @@ export function createHud(root) {
   const qT = h('span', { class: 'q-tt' }), qD = h('div', { class: 'q-d' }), qP = h('div', { class: 'q-p' });
   const quest = h('button', { class: 'hud-quest', type: 'button', hidden: true, onclick: () => { G.audio?.sfx?.('ui_click'); G.ui.open('journal'); } },
     h('div', { class: 'q-t' }, img('quest', 1), qT), qD, qP);
+  // tutorial tracker: current step of the guided tutorial; tap for Help > How to Play
+  const tT = h('span', { class: 'q-tt' }), tS = h('div', { class: 'q-d tstep' }), tBarI = h('i');
+  const tutEl = h('button', { class: 'hud-quest hud-tut', type: 'button', hidden: true, onclick: () => { G.audio?.sfx?.('ui_click'); G.ui.open('help', { tab: 'howto' }); } },
+    h('div', { class: 'q-t' }, img('book', 1), tT), tS, h('span', { class: 'tbar' }, tBarI));
   // top-right
   const wx = img('sun', 2, 'wx'), tm = h('div', { class: 'tm', text: '06:00' }), seasonIco = img('season_0', 1), dtTxt = h('span');
   const clock = h('div', { class: 'hud-clock plate', role: 'timer' }, wx, tm, h('div', { class: 'dt' }, seasonIco, dtTxt));
@@ -57,7 +61,7 @@ export function createHud(root) {
     const b = h('button', { class: 'qs', type: 'button', 'data-i': i, onclick: () => select(i, true) }, it, q, n);
     slots.push({ b, it, q, id: undefined, qty: -1, keep: false, rar: '' }); qb.append(b);
   }
-  hz.append(vitals, quest, tr_, qb);
+  hz.append(vitals, h('div', { class: 'hud-left' }, quest, tutEl), tr_, qb);
   root.append(el);
 
   // ---------- labels (bilingual) ----------
@@ -75,7 +79,7 @@ export function createHud(root) {
   const keyHint = a => { const k = (G.settings?.keys?.[a] || [])[0]; return k ? ' (' + keyName(k) + ')' : ''; };
 
   // ---------- state ----------
-  const last = { hp: -1, hpMax: -1, st: -1, stMax: -1, coins: -1, disp: 0, sel: -1, day: -1, tmk: '', wx: -1, season: -1, zone: -1, qv: -1, fpsT: 0, mmTile: -1, mmBuilt: null, mmT: 0, qbT: 0, deltaT: 0 };
+  const last = { hp: -1, hpMax: -1, st: -1, stMax: -1, coins: -1, disp: 0, sel: -1, day: -1, tmk: '', wx: -1, season: -1, zone: -1, qv: -1, fpsT: 0, mmTile: -1, mmBuilt: null, mmT: 0, qbT: 0, deltaT: 0, tutT: 0, tutKey: null, tutCount: -1, tutFin: 0 };
   let visible = false, mmOpen = prefs.minimap ?? !matchMedia('(pointer: coarse)').matches;
   let heartImgs = [], hitT = 0, saveT = 0, labelT = 0;
   const padNav = createPadNav();
@@ -164,6 +168,23 @@ export function createHud(root) {
     qP.textContent = o && o.n > 1 ? num(Math.min(o.cur, o.n)) + ' / ' + num(o.n) + (where ? '  ' + where : '') : where;
     qP.hidden = !qP.textContent;
     quest.classList.toggle('done', !!(o && o.done));
+  }
+  // ---------- tutorial tracker ----------
+  function tutTick(dt) {
+    if ((last.tutT -= dt) > 0) return; last.tutT = 0.25;
+    let p = null; try { p = G.systems.tutorial?.progress?.() || null; } catch (_) { p = null; }
+    if (!p) { tutEl.hidden = true; last.tutKey = null; return; }
+    if (p.finished && last.tutCount >= 0 && last.tutCount < p.total) last.tutFin = 5;   // just finished: show it briefly
+    last.tutCount = p.count;
+    if (last.tutFin > 0) last.tutFin -= 0.25;
+    const show = p.on || last.tutFin > 0;
+    const key = show ? (p.on ? p.count + ':' + p.current : 'fin') + ':' + getLang() : '';
+    if (key === last.tutKey) return; last.tutKey = key;
+    tutEl.hidden = !show; if (!show) return;
+    tutEl.classList.toggle('fin', !p.on);
+    tT.textContent = t('help.tut_hud', { n: p.count, total: p.total });
+    tS.textContent = p.on ? t('help.s.' + p.current) : t('help.tut_hud_done');
+    tBarI.style.width = Math.round(p.count / p.total * 100) + '%';
   }
   // ---------- quickbar ----------
   function select(i, fromClick) {
@@ -307,13 +328,13 @@ export function createHud(root) {
       const want = visible && (play || G.mode === 'loading') && G.mode !== 'cinematic';
       if (el.classList.contains('off') === want) el.classList.toggle('off', !want);
       if (!want || !G.state) return;
-      vitalsTick(dt); clockTick(); questTick(); padSlots();
+      vitalsTick(dt); clockTick(); questTick(); tutTick(dt); padSlots();
       if ((last.qbT -= dt) <= 0) { last.qbT = .1; qbTick(false); }
       minimapTick(dt); fpsTick(dt);
       if (labelT > 0 && (labelT -= dt) <= 0) qbLabel.classList.remove('on');
       if (saveT > 0 && (saveT -= dt) <= 0) save.classList.remove('on');
     },
-    show(on) { visible = !!on; if (on) { last.coins = -1; last.qv = -1; last.mmBuilt = null; for (const s of slots) s.id = undefined; last.sel = -1; } },
+    show(on) { visible = !!on; if (on) { last.coins = -1; last.qv = -1; last.tutKey = null; last.tutCount = -1; last.tutFin = 0; last.mmBuilt = null; for (const s of slots) s.id = undefined; last.sel = -1; } },
     flashCoins() { coins.classList.remove('bump'); void coins.offsetWidth; coins.classList.add('bump'); },
     notifySave(kind = 'done') { saveState(kind); },
     select,

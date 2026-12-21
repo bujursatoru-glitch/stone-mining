@@ -78,6 +78,9 @@ async function finishCinematics(page, { timeout = 25000, settleMs = 1200, touch 
   const inPlay = await finishCinematics(page);
   const opening = await ev(page, () => ({ intro: !!window.__SM.state.flags.intro_done, choice: window.__SM.state.story?.choices?.opening }));
   check('new game: opening cinematic completes into play mode', inPlay && opening.intro && !!opening.choice, JSON.stringify({ hadCine, ...opening }));
+  // a new game then offers the tutorial (welcome screen); this flow skips it like a returning player would
+  await page.waitForFunction(() => window.__SM.ui.top()?.params?.welcome, null, { timeout: 8000 }).catch(() => {});
+  await page.click('[data-act=welcome-skip]').catch(() => {}); await page.waitForTimeout(400);
 
   // movement
   const p0 = await ev(page, () => ({ x: window.__SM.player.x, y: window.__SM.player.y }));
@@ -277,6 +280,83 @@ if (!args.quick) {
   }
   check('shops: every hub merchant is reachable, labelled and opens its own shop', !bad.length, bad.join(' | '));
   check('console clean (hub shops)', errors.length === 0, errors.slice(0, 5).join(' | '));
+  await ctx.close();
+}
+
+// ---------- 4. new player experience: Help screen + guided tutorial driven by real play ----------
+{
+  const { ctx, page, errors } = await session({ w: 1600, h: 720 });
+  await page.goto(URL0); await waitMode(page, 'menu');
+  await page.waitForTimeout(600);
+  // Help from the title screen, before any game: three tabs, tutorial steps readable, no game controls
+  await page.click('#mm-help'); await page.waitForTimeout(400);
+  const menuHelp = await ev(page, () => ({ top: window.__SM.ui.top()?.id, tabs: document.querySelectorAll('.screen-help [role=tab]').length, intro: !!document.querySelector('.screen-help .help-people') }));
+  await page.click('#htab-howto'); await page.waitForTimeout(200);
+  const menuHow = await ev(page, () => ({ steps: document.querySelectorAll('.help-step').length, note: !!document.querySelector('.help-note'), start: !!document.querySelector('[data-act=start]') }));
+  await page.click('#htab-goals'); await page.waitForTimeout(200);
+  const goals = await ev(page, () => document.querySelectorAll('.help-goals li').length);
+  await ev(page, () => window.__SM.ui.back()); await page.waitForTimeout(300);
+  check('help: opens from the title screen with Introduction, How to Play and Objectives', menuHelp.top === 'help' && menuHelp.tabs === 3 && menuHelp.intro && menuHow.steps === 10 && menuHow.note && !menuHow.start && goals === 9, JSON.stringify({ menuHelp, menuHow, goals }));
+
+  // a new game: after the opening scene the welcome screen offers the tutorial
+  await ev(page, () => window.__SM.startGame(window.__SM.newGame({ slot: 3, name: 'Tutor' }), { isNew: true }));
+  await finishCinematics(page);
+  await page.waitForFunction(() => window.__SM.ui.top()?.id === 'help', null, { timeout: 8000 }).catch(() => {});
+  const wel = await ev(page, () => ({ top: window.__SM.ui.top()?.id, welcome: !!window.__SM.ui.top()?.params?.welcome, start: !!document.querySelector('[data-act=welcome-start]') }));
+  check('tutorial: welcome screen appears once after the opening of a new game', wel.top === 'help' && wel.welcome && wel.start, JSON.stringify(wel));
+  await page.click('[data-act=welcome-start]'); await page.waitForTimeout(500);
+  const prog = () => ev(page, () => window.__SM.systems.tutorial.progress());
+  const hud0 = await ev(page, () => { const e = document.querySelector('.hud-tut'); return { hidden: e?.hidden, text: e?.textContent }; });
+  check('tutorial: started, HUD tracker shows step 0/10', !hud0.hidden && /0\/10/.test(hud0.text || ''), JSON.stringify(hud0));
+
+  // 1 bag: the real HUD bag button
+  await page.click('#hud .hud-tr .hud-btn'); await page.waitForTimeout(300); await ev(page, () => window.__SM.ui.closeAll()); await page.waitForTimeout(200);
+  // 2 move: hold a direction key
+  await page.keyboard.down('KeyD'); await page.waitForTimeout(900); await page.keyboard.up('KeyD'); await page.waitForTimeout(400);
+  const p2 = await prog();
+  // 3-5 into the mine, break a rock, collect what drops (same method as the main-flow mining check)
+  await ev(page, async () => { const M = await import('/src/systems/mining.js'); await M.enterMine('greenhaven', 1); });
+  await finishCinematics(page);
+  const at = await ev(page, () => { const G = window.__SM, P = G.player; for (const e of G.zone.entities) if (e.kind === 'monster') e.alive = false;
+    const n = G.zone.entities.filter(e => e.kind === 'node' && e.alive).find(n => (n.info?.hardness ?? 0) <= 0); if (!n) return null; P.x = P.px = n.x; P.y = P.py = n.y + 14; P.dir = 'up'; return { x: n.x, y: n.y }; });
+  for (let i = 0; i < 16; i++) { await page.keyboard.press('KeyJ'); await page.waitForTimeout(240); }
+  await page.waitForFunction(() => window.__SM.systems.tutorial.progress().done.includes('ore'), null, { timeout: 6000 }).catch(() => {});
+  const p5 = await prog();
+  // 6 rarity: open the Journal with its key
+  await page.keyboard.press('KeyJ').catch(() => {}); await ev(page, () => window.__SM.ui.open('journal')); await page.waitForTimeout(300); await ev(page, () => window.__SM.ui.closeAll()); await page.waitForTimeout(200);
+  // 7-8 sell 5 copper ore (65 coins)
+  await ev(page, () => { const G = window.__SM; G.inventory.add('copper_ore', 5); G.systems.economy.sellItem('copper_ore', 5); });
+  // 9 upgrade: first backpack level with its materials
+  await ev(page, () => { const G = window.__SM, u = G.systems.upgrades, nx = u.next('backpack'); G.state.coins += (nx.coins || nx.cost?.coins || 0) + 10;
+    for (const [id, q] of Object.entries(nx.items || nx.cost?.items || nx.req || {})) G.inventory.add(id, q); u.upgrade('backpack'); });
+  // 10 a new area: down to floor 2
+  await ev(page, async () => { const M = await import('/src/systems/mining.js'); await M.enterMine('greenhaven', 2); });
+  await finishCinematics(page);
+  const pEnd = await prog();
+  check('tutorial: each step completes from the real action (bag, move, mine, ore, journal, sell, money, upgrade, floor 2)',
+    p2.done.includes('bag') && p2.done.includes('move') && ['mine_go', 'mine', 'ore'].every(x => p5.done.includes(x)) && pEnd.finished && pEnd.count === 10 && !pEnd.on,
+    JSON.stringify({ after2: p2.done, after5: p5.done, end: pEnd.done, sold: pEnd.sold }));
+  const hudFin = await ev(page, () => { const e = document.querySelector('.hud-tut'); return { hidden: e?.hidden, text: e?.textContent }; });
+  check('tutorial: HUD reports completion', !hudFin.hidden && /10\/10/.test(hudFin.text || ''), JSON.stringify(hudFin));
+
+  // saved with the game; loading it does not show the welcome screen again
+  const saved = await ev(page, async () => { const m = await import('/src/save/manager.js'); return !!(await m.saveGame('e2e')); });
+  const reloaded = await ev(page, async () => { const G = window.__SM, m = await import('/src/save/manager.js'); const r = await m.loadSlot(3); await G.startGame(r.state, { isNew: false });
+    await new Promise(r => setTimeout(r, 1500)); return { p: G.systems.tutorial.progress(), top: G.ui.top()?.id || null }; });
+  check('tutorial: progress is saved and the welcome screen is not repeated on load', saved && reloaded.p.finished && reloaded.p.count === 10 && reloaded.top !== 'help', JSON.stringify(reloaded));
+
+  // skipping: another new game, skip at the welcome screen, then reopen from Pause > Help and start it
+  await ev(page, () => window.__SM.startGame(window.__SM.newGame({ slot: 4, name: 'Skip' }), { isNew: true }));
+  await finishCinematics(page);
+  await page.waitForFunction(() => window.__SM.ui.top()?.id === 'help', null, { timeout: 8000 }).catch(() => {});
+  await page.click('[data-act=welcome-skip]'); await page.waitForTimeout(400);
+  const sk = await ev(page, () => ({ p: window.__SM.systems.tutorial.progress(), hud: document.querySelector('.hud-tut')?.hidden }));
+  await ev(page, () => window.__SM.ui.open('pause')); await page.waitForTimeout(300);
+  await page.locator('.screen-pause button', { hasText: /Bantuan|Help/ }).click(); await page.waitForTimeout(400);
+  await page.click('[data-act=start]'); await page.waitForTimeout(300);
+  const re = await ev(page, () => ({ p: window.__SM.systems.tutorial.progress(), cur: document.querySelector('.help-step.cur')?.dataset.step }));
+  check('tutorial: can be skipped, then reopened and started from Pause > Help', sk.p.skipped && !sk.p.on && sk.hud && re.p.on && re.cur === 'bag', JSON.stringify({ sk, re }));
+  check('console clean (tutorial)', errors.length === 0, errors.slice(0, 5).join(' | '));
   await ctx.close();
 }
 

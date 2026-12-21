@@ -12,6 +12,7 @@ import './dialogue.js';
 import './discovery.js';
 import './saveslots.js';
 import './credits.js';
+import './help.js';
 import './storage.js';
 import './lift.js';
 import './travel.js';
