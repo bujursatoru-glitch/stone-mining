@@ -81,7 +81,8 @@ function dismiss() {
 }
 
 export const hints = {
-  // Queue a hint (once per save). opts: { until: () => bool (auto-dismiss when true), sec, force }
+  // Queue a hint (once per save). opts: { until: () => bool (auto-dismiss when true), sec, force,
+  //   when: () => bool (only show while true), defer: keep waiting while `when` is false instead of dropping }
   hint(id, opts = {}) {
     const list = seen(); if (!list) return false;
     if (!opts.force && list.includes(id)) return false;
@@ -115,7 +116,10 @@ export const hints = {
     if (blocked || !queue.length) return;
     const next = queue.shift();
     if (next.until && safe(next.until)) return;    // already done: skip silently
-    if (next.when && !safe(next.when)) return;      // no longer relevant (e.g. the player left the mine)
+    if (next.when && !safe(next.when)) {
+      if (next.defer) queue.push(next);              // wrong place for it right now (e.g. a town hint in a mine): wait
+      return;                                        // otherwise no longer relevant (e.g. the player left the mine)
+    }
     show(next);
   },
 };

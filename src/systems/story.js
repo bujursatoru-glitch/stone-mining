@@ -428,7 +428,9 @@ function wire() {
   events.on('quest:start', p => {
     if (!G.state || !p) return;
     const h = { m1_welcome: 'talk', m1_stones: 'mine', m1_sell: 'sell', m1_furnace: 'smelt', m2_pickaxe: 'upgrade' }[p.id];
-    if (h) later(1200, () => hints.hint(h, { until: () => (h === 'mine' ? (G.state.stats?.mined || 0) > 4 : !!G.state.quests?.done?.includes(p.id)) }));
+    // town hints (talk, sell, smelt, upgrade) wait until the player is out of the mines
+    const town = h !== 'mine' ? { when: () => !(G.zone?.id || '').startsWith('mine:'), defer: true } : {};
+    if (h) later(1200, () => hints.hint(h, { until: () => (h === 'mine' ? (G.state.stats?.mined || 0) > 4 : !!G.state.quests?.done?.includes(p.id)), ...town }));
   });
   events.on('quest:complete', p => {
     if (!G.state || !p) return;

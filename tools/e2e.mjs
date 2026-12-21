@@ -150,6 +150,26 @@ async function finishCinematics(page, { timeout = 25000, settleMs = 1200, touch 
   const cine = await ev(page, async () => { const s = window.__SM.systems.story; if (!s?.scenes) return { ok: false, why: 'no story.scenes' }; const list = s.scenes(); const first = list.find(x => x.unlocked) || list[0]; if (!first) return { ok: false, why: 'no scenes' }; const p = s.play(first.id, { replay: true }); await new Promise(r => setTimeout(r, 600)); const playing = window.__SM.mode === 'cinematic'; s.skip?.(); await Promise.race([p, new Promise(r => setTimeout(r, 4000))]); return { ok: playing, id: first.id, after: window.__SM.mode }; });
   check('cinematic: skipping a journal replay (scene with a choice) returns to play', cine.ok && cine.after === 'play', JSON.stringify(cine));
 
+  // tutorial hints: a town hint queued inside a mine waits until the player is back in town
+  const hint = await ev(page, async () => {
+    const G = window.__SM; const { hints } = await import('/src/cinematic/hints.js'); const M = await import('/src/systems/mining.js');
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    await M.enterMine('greenhaven', 1); for (let i = 0; i < 30 && (G.mode !== 'play' || G.zone?.id !== 'mine:greenhaven:1'); i++) await wait(200);
+    hints.reset(); const seen = G.state.story?.hints; if (seen) { const k = seen.indexOf('smelt'); if (k >= 0) seen.splice(k, 1); }
+    hints.hint('smelt', { when: () => !(G.zone?.id || '').startsWith('mine:'), defer: true });
+    let inMine = null; for (let i = 0; i < 8; i++) { await wait(200); if (hints.current === 'smelt') inMine = 'smelt'; }
+    await G.world.travel('greenhaven', 'default'); for (let i = 0; i < 30 && G.zone?.id !== 'greenhaven'; i++) await wait(200);
+    // other hints and arrival scenes may come first: step past them, only the smelt hint matters here
+    let inTown = null;
+    for (let i = 0; i < 80 && inTown !== 'smelt'; i++) {
+      if (G.mode !== 'play' || G.ui.isOpen('dialogue')) { G.systems.story?.skip?.(); document.querySelector('.dlg-choice')?.click(); document.querySelector('.dlg-panel')?.click(); }
+      if (hints.current && hints.current !== 'smelt') hints.dismiss();
+      await wait(200); inTown = hints.current;
+    }
+    hints.reset(); return { inMine, inTown };
+  });
+  check('hints: town hint waits while in a mine, then shows in town', hint.inMine === null && hint.inTown === 'smelt', JSON.stringify(hint));
+
   // language switch
   const lang = await ev(page, async () => { const s = await import('/src/data/settings.js'); s.setSetting('lang', 'en'); const i = await import('/src/i18n/i18n.js'); const en = i.t('game.subtitle'); s.setSetting('lang', 'id'); return { en, id: i.t('game.subtitle') }; });
   check('i18n: language switch works', lang.en !== lang.id, JSON.stringify(lang));
