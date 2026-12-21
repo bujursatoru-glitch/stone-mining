@@ -20,6 +20,7 @@ The project arrived as an upload (`STONE_MINING__The_Lost_Vein.zip`). It was imp
 | S3-6 | Huruf "fi" tampil sebagai "A" (mis. "file" terbaca "Ale"). | Ligatur font Pixelify Sans. | Ligatur dimatikan untuk seluruh game. | Screenshot sebelum/sesudah. |
 | S3-7 | Kalimat "Alat bantu pemrograman: asisten AI Claude…" di Kredit dan README. | — | Dihapus atas permintaan pemilik. | — |
 | S3-8 | Di HP lemah, grafis Sedang/Tinggi di tambang membuat frame rate turun setengah; game tidak menyesuaikan sendiri dan pemain baru selalu mulai di Sedang. | Tidak ada deteksi perangkat. | Kualitas grafis otomatis (lihat §4). | Uji di bawah. |
+| S3-9 | Tombol **Upgrade alat** di bengkel Edda tidak membuka apa-apa (juga "Beli perlengkapan", "Pilih" di kotak pengiriman, "Buku bijih" di museum). Quest utama "Beliung yang Lebih Baik" tidak bisa diselesaikan. | Router menolak membuka layar < 120 ms setelah layar lain ditutup (pengaman ketukan ganda); dialog baru saja ditutup tepat sebelumnya. | Pilihan di dialog mengosongkan pengaman itu, jadi layar tujuan langsung terbuka. | Ditemukan oleh bot pemain saat menyiapkan rekaman. Uji e2e baru gagal di kode lama (`top: null`) dan lulus di kode baru (`upgrade`, `shop`). |
 Bug pada fitur baru yang ketahuan saat pengujian dan sudah diperbaiki sebelum commit: layar sambutan tidak pernah terbuka
 (router menolak membuka layar 13 ms setelah dialog ditutup), dan pelacak tutorial di HUD tertinggal dari game sebelumnya.
 

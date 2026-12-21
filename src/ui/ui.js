@@ -84,7 +84,9 @@ export function createUI(root) {
     dialog({ title = '', body = '', actions = [{ label: t('btn.ok'), value: true, primary: true }], dismiss = null } = {}) {
       return new Promise(res => {
         const id = 'dialog'; let done = false;
-        const finish = v => { if (done) return; done = true; ui.close(id); res(v); };
+        // A choice here is a deliberate decision, not a double tap: clear the nav debounce so the caller can open
+        // the screen it leads to (forge "Upgrade tools", bin "Choose", museum "Ore book") straight away.
+        const finish = v => { if (done) return; done = true; ui.close(id); lastNav = 0; res(v); };
         registerScreen({ id, pause: true, modal: true, build: () => h('div', { class: 'dialog-wrap' },
           h('div', { class: 'panel dialog' }, title ? h('h2', { text: title }) : null,
             typeof body === 'string' ? h('p', { text: body }) : body,

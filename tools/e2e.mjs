@@ -287,6 +287,18 @@ if (!args.quick) {
     await ev(page, () => window.__SM.ui.closeAll()); await page.waitForTimeout(150);
   }
   check('shops: every hub merchant is reachable, labelled and opens its own shop', !bad.length, bad.join(' | '));
+  // dialog choices that lead to another screen (forge "Upgrade tools", bin "Choose") must open it
+  const viaDialog = async (pick, button) => {
+    await ev(page, () => { window.__SM.ui.closeAll(); return window.__SM.world.travel('greenhaven', 'default'); }); await page.waitForTimeout(400);
+    await ev(page, pick); await page.waitForTimeout(250);
+    await page.keyboard.press('KeyE'); await page.waitForTimeout(500);
+    const hadDialog = await ev(page, () => window.__SM.ui.isOpen('dialog'));
+    await page.locator('.panel.dialog .btn').nth(button).click(); await page.waitForTimeout(500);
+    return { hadDialog, top: await ev(page, () => { const s = window.__SM.ui.stack; return s.length ? s[s.length - 1].id : null; }) };
+  };
+  const forge = await viaDialog(() => { const G = window.__SM, P = G.player, p = G.zone.props.find(q => q.def.interact === 'shop' && Math.abs(q.x - 744) < 24 && Math.abs(q.y - 368) < 24); P.x = P.px = p.x; P.y = P.py = p.y + 12; P.dir = 'up'; }, 0);
+  const bin = await viaDialog(async () => { const G = window.__SM, P = G.player, p = G.zone.props.find(q => q.def.interact === 'bin'); G.inventory.add('stone', 3); P.x = P.px = p.x; P.y = P.py = p.y + 12; P.dir = 'up'; }, 1);
+  check('dialogs: forge "Upgrade tools" opens the upgrade screen, bin "Choose" opens the sell screen', forge.hadDialog && forge.top === 'upgrade' && bin.hadDialog && bin.top === 'shop', JSON.stringify({ forge, bin }));
   check('console clean (hub shops)', errors.length === 0, errors.slice(0, 5).join(' | '));
   await ctx.close();
 }
