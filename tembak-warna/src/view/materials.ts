@@ -102,6 +102,23 @@ export function worldMaterial(area: AreaUniforms, low: boolean): THREE.Material 
   return m;
 }
 
+/** Block-toy texture: every face is a grid of pixels that differ slightly in brightness. */
+const PIXEL_GLSL = `
+  float pixelShade(vec3 p){
+    vec3 c=floor(p/.0725+.5);
+    float h=fract(sin(dot(c,vec3(12.99,78.23,37.72)))*43758.55);
+    return .9+.14*floor(h*4.)/3.;
+  }`;
+/** The same texture for a plain material (the player). */
+export function pixelSkin<T extends THREE.Material>(m: T): T {
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOp=position-normal*.01;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vOp;${PIXEL_GLSL}`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=pixelShade(vOp);');
+  };
+  m.customProgramCacheKey = () => 'piksel';
+  return m;
+}
+
 export interface FillUniforms { uFill: { value: number }; uPig: { value: THREE.Color }; uTop: { value: number }; uBottom: { value: number }; uRage: { value: number }; uFlash: { value: number } }
 export const fillUniforms = (bottom: number, top: number): FillUniforms => ({ uFill: { value: 0 }, uPig: { value: new THREE.Color() }, uTop: { value: top }, uBottom: { value: bottom }, uRage: { value: 0 }, uFlash: { value: 0 } });
 
@@ -110,14 +127,16 @@ export function creatureMaterial(u: FillUniforms, low: boolean): THREE.Material 
   const m = low ? new THREE.MeshLambertMaterial({ vertexColors: true }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, shared, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; uniform float uTime,uFill,uTop,uBottom,uRage,uFlash; uniform vec3 uPig; float gF=0.;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp,vOp;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz; vOp=position-normal*.01;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWp,vOp;${PIXEL_GLSL}\n` + 'uniform float uTime,uFill,uTop,uBottom,uRage,uFlash; uniform vec3 uPig; float gF=0.;')
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float lvl=mix(uBottom,uTop,uFill)+sin(vWp.x*6.+uTime*5.)*.05+sin(vWp.z*7.-uTime*4.)*.05;
-        gF=uFill>.001?1.-smoothstep(lvl-.03,lvl+.03,vWp.y):0.;
+        vec3 cell=floor(vOp*8.+.5); // the paint line climbs in little steps, like the blocks themselves
+        float lvl=mix(uBottom,uTop,uFill)+floor((sin(cell.x*.9+uTime*3.)+sin(cell.z*1.1-uTime*2.4))*1.5+.5)*.045;
+        gF=uFill>.001?1.-smoothstep(lvl-.012,lvl+.012,vWp.y):0.;
         float keep=step(.86,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)))+step(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),.012);
         diffuseColor.rgb=mix(diffuseColor.rgb,uPig,gF*(1.-clamp(keep,0.,1.)));
+        diffuseColor.rgb*=pixelShade(vOp);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045),uRage*(.55+.2*sin(vWp.y*9.-uTime*14.)));`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uPig*gF*.12+vec3(uFlash*.55);');
   };

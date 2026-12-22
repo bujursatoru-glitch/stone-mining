@@ -32,6 +32,7 @@ GitHub Pages yang menyajikan isi repo apa adanya tidak bisa menjalankan folder i
 - `src/sim`: aturan main tanpa DOM dan tanpa Three.js. Langkah tetap 60 Hz, jadi bot dan tes memakai kode yang sama dengan pemain.
 - `src/data`: peta ASCII, gelombang musuh, dan bos tiap level. Arti huruf peta ada di `src/sim/level.ts`.
 - `src/view`: gambar Three.js. `paint-gpu.ts` menulis masker cat, `materials.ts` menampilkannya, `themes/` berisi hiasan tiap dunia.
+- `src/view/models.ts`: semua karakter dirakit dari balok (`Kit.block`) dengan wajah dan baju dari gambar piksel (`Kit.pixels`). Tiap musuh harus tetap dikenali dari siluetnya.
 - `src/ui`, `src/audio`, `src/platform`: HUD dan menu, musik sintetis, input, simpanan, dan data permainan.
 
 Cat dihitung dua kali dengan rumus yang sama (`splatDist` di `src/sim/paint.ts`): kisi 0,5 m di CPU untuk persentase, dan
