@@ -121,7 +121,8 @@ export class Bot {
     this.yaw += wrap(ty - this.yaw) * k;
     this.pitch += (Math.max(-1.1, Math.min(0.8, tp)) - this.pitch) * k;
     const c = Math.cos(this.yaw), sn = Math.sin(this.yaw);
-    return { mx: wx * c - wz * sn, mz: -(wx * sn + wz * c), yaw: this.yaw, pitch: this.pitch, fire };
+    const t = s.tutorial, lively = t?.step_?.id === 'lincah' && p.grounded && p.roll <= 0 && this.rng() < dt * 2;
+    return { mx: wx * c - wz * sn, mz: -(wx * sn + wz * c), yaw: this.yaw, pitch: this.pitch, fire, jump: lively && !t!.jumped, dodge: lively && t!.jumped };
   }
 
   private nearestPaint(): { x: number; z: number } | null {

@@ -2,12 +2,12 @@ import './ui/style.css';
 import { GameAudio } from './audio/audio.ts';
 import { loadLevel, WORLDS, worldOf } from './data/levels.ts';
 import { track } from './platform/data.ts';
+import { Demo } from './demo.ts';
+import { outfit, OUTFITS } from './data/looks.ts';
 import { Input } from './platform/input.ts';
-import { isDone, loadProgress, loadSettings, nextLevel, saveProgress, saveSettings, weaponCount, type Progress, type Settings } from './platform/store.ts';
-import type { Pig } from './sim/colors.ts';
+import { dropCount, dropsOf, earned, isDone, loadProgress, loadSettings, nextLevel, saveProgress, saveSettings, weaponCount, type Progress, type Settings } from './platform/store.ts';
 import { Sim } from './sim/game.ts';
 import type { WorldId } from './sim/level.ts';
-import { raycast } from './sim/physics.ts';
 import { TUTOR_STEPS } from './sim/tutorial.ts';
 import { Hud } from './ui/hud.ts';
 import { icon } from './ui/icons.ts';
@@ -29,9 +29,12 @@ let mode: 'judul' | 'main' | 'jeda' | 'selesai' = 'judul';
 let sim: Sim | null = null;
 let level = 0;
 let acc = 0;
+const prev = { x: 0, y: 0, z: 0 };
 let last = 0;
-let demoT = 0;
+let demo: Demo | null = null;
+/** Seconds until the result screen, and how long the ending has been running (a key or tap skips it). */
 let endT = -1;
+let endAge = 0;
 let loading = false;
 let broken = false;
 
@@ -48,9 +51,10 @@ function makeStage(): Stage {
 function stageOpts(): Stage['opts'] { return { quality: settings.quality, pattern: settings.pattern || settings.mono, bigPlates: settings.pattern || settings.mono, shake: settings.shake ? 1 : 0, flash: settings.flash }; }
 
 const input = new Input(canvas, () => settings, {
-  press: b => sim?.press(b), release: b => sim?.release(b), weapon: d => sim?.cycleWeapon(d), pause: () => pause(), mode: () => applySettings(),
+  press: b => sim?.press(b), release: b => sim?.release(b), releaseAll: () => sim?.releaseAll(), weapon: d => sim?.cycleWeapon(d), pause: () => pause(), mode: () => applySettings(),
 });
 const hud = new Hud(root, input, { press: b => { if (mode === 'main') sim?.press(b); }, release: b => sim?.release(b), weapon: () => sim?.cycleWeapon(1), pause: () => pause() });
+stage.onStep = (speed, wet) => { if (mode === 'main') audio.footstep(speed, wet); };
 const menu = new Menu(root, {
   play: id => void play(id),
   resume, restart: () => void play(level), toTitle: () => void toTitle(),
@@ -59,6 +63,9 @@ const menu = new Menu(root, {
   setSettings: s => { settings = s; saveSettings(s); applySettings(); },
   setProgress: p => { progress = p; saveProgress(p); },
   sound: k => { audio.unlock(); audio.ui(k); },
+  closeUp: on => { if (demo) { demo.mode = on ? 'lemari' : 'judul'; demo.spin = 0; } if (on) stage.hero?.play('lambai'); },
+  spin: d => { if (demo) demo.spin += d; },
+  wear: o => { progress.look = o.id; saveProgress(progress); stage.dress(o.look); stage.hero?.play(Math.random() < 0.5 ? 'cek' : 'lambai'); audio.ui('ok'); },
 });
 root.insertAdjacentHTML('beforeend', `<div id="putar"><div>${icon.phone}Putar HP ke posisi mendatar untuk bermain.</div></div>`);
 
@@ -74,7 +81,7 @@ async function prepare(id: number): Promise<Sim> {
   const w = worldOf(Math.max(1, id));
   const [def, t] = await Promise.all([loadLevel(id), THEMES[w]()]);
   const s = new Sim(def, { seed: Date.now() % 9973, weapons: id === 0 ? 1 : Math.max(weaponCount(progress), id > 8 ? 3 : id > 4 ? 2 : 1) });
-  stage.opts = stageOpts();
+  stage.opts = stageOpts(); stage.look = outfit(progress.look).look;
   stage.load(s, t.theme);
   // the next world downloads in the background, so walking into it never waits
   if (id % 4 === 3 && w < 3) { const n = (w + 1) as WorldId; void THEMES[n]().catch(() => undefined); void loadLevel(w * 4 + 1).catch(() => undefined); }
@@ -100,7 +107,7 @@ async function play(id: number): Promise<void> {
     }
     throw e;
   }
-  level = id; mode = 'main'; endT = -1; acc = 0;
+  level = id; mode = 'main'; endT = -1; acc = 0; demo = null; prev.x = sim.player.x; prev.y = sim.player.y; prev.z = sim.player.z;
   input.yaw = sim.player.yaw; input.pitch = -0.12; input.clear(); input.active = true;
   menu.close(); applySettings(); hud.start(sim);
   audio.startSong(worldOf(Math.max(1, id))); audio.setLevel(0, false);
@@ -133,27 +140,26 @@ async function toTitle(): Promise<void> {
 async function showcase(): Promise<void> {
   const id = nextLevel(progress), w = worldOf(id);
   try { sim = await prepare(w === 1 ? 2 : w === 2 ? 7 : 10); } catch { return; }
-  audio.startSong(w); audio.setLevel(0.3, false); demoT = 0;
-  for (let i = 0; i < 26; i++) demoSplat(i * 0.24, i % 3 === 0);
+  demo = new Demo(sim); acc = 0;
+  audio.startSong(w); audio.setLevel(0.3, false);
 }
-function demoSplat(a: number, wall = false): void {
-  if (!sim) return;
-  const c = Stage.center(sim, 0), r = Math.random, pig = sim.def.colors[Math.floor(r() * sim.def.colors.length)] as Pig;
-  const yaw = a + r() * 2, down = wall ? 0.02 : -0.25 - r() * 0.5, h = raycast(sim.near, c.x, 3.4, c.z, Math.cos(yaw), down, Math.sin(yaw), 40);
-  if (!h) return;
-  const x = c.x + Math.cos(yaw) * h.t, y = 3.4 + down * h.t, z = c.z + Math.sin(yaw) * h.t;
-  sim.paint.splat(0, x, y, z, 1.3 + r() * 1.7, pig);
-  stage.handle([{ t: 'impact', x, y, z, nx: h.nx, ny: h.ny, nz: h.nz, pig, r: 2.5 }]);
-}
-
 function finish(): void {
   if (!sim) return;
   mode = 'selesai'; input.active = false; input.unlock(); hud.hide(); document.body.classList.remove('main');
-  const before = weaponCount(progress), old = progress.best[String(level)] ?? null, time = Math.round(sim.time * 10) / 10;
-  if (level === 0) { progress.tutorial = true; track('tutorial_tamat', { detik: Math.round(sim.time) }); }
-  else { progress.tutorial = true; progress.best[String(level)] = old === null ? time : Math.min(old, time); track('level_tamat', { level, detik: time, salah: sim.stats.wrong, ulang: sim.stats.deaths }); }
-  const after = weaponCount(progress), ok = saveProgress(progress);
-  menu.win({ level, time, wrong: sim.stats.wrong, deaths: sim.stats.deaths, best: old, weapon: after > before ? after - 1 : null, storageOk: ok });
+  const id = String(level), time = Math.round(sim.time * 10) / 10, { wrong, deaths } = sim.stats;
+  const before = { weapons: weaponCount(progress), drops: dropCount(progress), best: progress.best[id] ?? null, has: level ? dropsOf(progress, level) : 0 };
+  progress.tutorial = true;
+  if (level === 0) track('tutorial_tamat', { detik: Math.round(sim.time) });
+  else {
+    progress.best[id] = before.best === null ? time : Math.min(before.best, time);
+    progress.drops[id] = before.has | earned(deaths, wrong);
+    track('level_tamat', { level, detik: time, salah: wrong, ulang: deaths });
+  }
+  const weapons = weaponCount(progress), drops = dropCount(progress), ok = saveProgress(progress);
+  menu.win({
+    level, time, wrong, deaths, best: before.best, weapon: weapons > before.weapons ? weapons - 1 : null, storageOk: ok,
+    had: before.has, has: level ? dropsOf(progress, level) : 0, outfit: OUTFITS.find(o => o.need > before.drops && o.need <= drops) ?? null,
+  });
 }
 
 function lost(): void {
@@ -170,8 +176,8 @@ function consume(): void {
   for (const e of ev) switch (e.t) {
     case 'wrong': track('warna_salah', { level, dipakai: e.pig, diminta: e.want }); break;
     case 'tutor': if (e.step > 0) track('tutorial_tahap', { selesai: TUTOR_STEPS[e.step - 1]!.id, detik: Math.round(sim.time) }); break;
-    case 'lose': track('level_kalah', { level, area: sim.area + 1 }); endT = 1.1; break;
-    case 'win': endT = 0.4; break;
+    case 'lose': track('level_kalah', { level, area: sim.area + 1 }); endT = 1.5; endAge = 0; hud.curtainCall(); input.clear(); break;
+    case 'win': endT = 2.7; endAge = 0; hud.curtainCall(); input.clear(); break;
     case 'hurt': if (settings.shake && input.touch) navigator.vibrate?.(60); break;
   }
 }
@@ -190,10 +196,12 @@ function tick(now: number): void {
   last = now;
   if (!sim) return;
   if (mode === 'judul') {
-    demoT += dt;
-    const c = Stage.center(sim, 0), a = 0.9 + demoT * 0.05, R = c.w * 0.4;
-    if (Math.floor(demoT / 0.9) !== Math.floor((demoT - dt) / 0.9) && sim.paint.log.length < 900) demoSplat(a + 2.2, Math.random() < 0.4);
-    stage.frame(dt, 0, { x: c.x + Math.cos(a) * R, y: 4.4, z: c.z + Math.sin(a) * R, tx: c.x - Math.cos(a) * 6, ty: 2.1, tz: c.z - Math.sin(a) * 6 });
+    if (!demo) return;
+    acc = Math.min(acc + dt, 0.1);
+    while (acc >= DT) { prev.x = sim.player.x; prev.y = sim.player.y; prev.z = sim.player.z; demo.step(DT); acc -= DT; }
+    const ev = sim.events; sim.events = [];
+    stage.handle(ev);
+    stage.frame(dt, demo.view(innerWidth, innerHeight));
     return;
   }
   if (mode === 'main') {
@@ -203,16 +211,18 @@ function tick(now: number): void {
       const inp = input.read(DT);
       // on touch screens the view drifts gently onto a nearby target
       if (input.touch && settings.assist && sim.aim.target && performance.now() - input.looked < 700) { const k = Math.min(1, 3.2 * DT); input.yaw += sim.aim.dYaw * k; input.pitch += sim.aim.dPitch * k; }
+      prev.x = sim.player.x; prev.y = sim.player.y + sim.player.lift; prev.z = sim.player.z;
       sim.step(DT, inp);
       acc -= DT;
     }
     if (n > 6) acc = 0;
     consume();
     audio.setLevel(sim.areaDone[sim.area] ? 1 : Math.min(1, sim.coverage() / 0.8), !!sim.boss);
+    endAge += dt;
     if (endT > 0 && (endT -= dt) <= 0) { if (sim.state === 'won') finish(); else lost(); }
     stage.adapt(ms);
   }
-  stage.frame(mode === 'jeda' ? 0 : dt, input.pitch);
+  stage.frame(mode === 'jeda' ? 0 : dt, { pitch: input.pitch, mix: acc / DT, prev, aiming: input.firing });
   if (mode === 'main') hud.update(sim, stage, dt);
 }
 
@@ -227,7 +237,7 @@ addEventListener('error', e => { if (e.error) fail(e.error); });
 addEventListener('unhandledrejection', e => { console.error(e.reason); fail(e.reason); });
 addEventListener('resize', () => stage.resize());
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); audio.suspend(true); } else audio.suspend(false); });
-for (const t of ['pointerup', 'keydown'] as const) addEventListener(t, () => audio.unlock(), { passive: true });
+for (const t of ['pointerup', 'keydown'] as const) addEventListener(t, () => { audio.unlock(); if (endT > 0 && endAge > 0.9) endT = 0.01; }, { passive: true });
 addEventListener('pagehide', () => { if (mode === 'main' && sim?.tutorial) track('tutorial_tahap', { berhenti: TUTOR_STEPS[sim.tutorial.index]?.id ?? 'awal' }); });
 
 declare global { interface Window { __TW: unknown } }

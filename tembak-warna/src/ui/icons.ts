@@ -21,6 +21,11 @@ export const icon = {
   drop: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5c4 5.2 6.5 8.4 6.5 12a6.5 6.5 0 0 1-13 0c0-3.6 2.5-6.8 6.5-12Z"/></svg>',
   arrow: '<svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 20 12 15.5 3 20Z"/></svg>',
   phone: line('<rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M18.5 12h.01"/>'),
+  jump: line('<path d="M12 15V4M7 9l5-5 5 5M5 20h14"/>'),
+  dodge: line('<path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.5 3v4.5H15"/>'),
+  brush: line('<path d="M20 4 11 13M11 13c-3-1-5.5.5-6 3.5-.2 1.500-1 2.500-2 3 4 .8 8 0 9-3 .4-1.300 0-2.500-1-3.500Z"/>'),
+  drops: '<svg class="tetes" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500c4 5.200 6.500 8.400 6.500 12a6.500 6.500 0 0 1-13 0c0-3.600 2.500-6.800 6.500-12Z"/></svg>',
+  run: line('<path d="M4 7l6 5-6 5M12 7l6 5-6 5"/>'),
   guns: [
     line('<path d="M3 8h13l5 2v3h-9l-1 6H6l1-6H3Z"/>'),
     line('<path d="M4 9h9v3H9l-1 7H5l1-7H4Z"/><path d="M16 8l5-3M16 10.5h5M16 13l5 3"/>'),

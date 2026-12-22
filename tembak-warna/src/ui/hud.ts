@@ -2,7 +2,7 @@ import { BOSS_NAME } from '../sim/boss.ts';
 import { BASES, PIG_HEX, PIG_NAME, recipe, type Base, type Pig } from '../sim/colors.ts';
 import { MAX_HEARTS, WEAPONS, type Sim, type SimEvent } from '../sim/game.ts';
 import { TUTOR_STEPS } from '../sim/tutorial.ts';
-import type { Input } from '../platform/input.ts';
+import type { Input, Move } from '../platform/input.ts';
 import type { Settings } from '../platform/store.ts';
 import type { Stage } from '../view/stage.ts';
 import { icon, symbol, symbols } from './icons.ts';
@@ -40,6 +40,7 @@ export class Hud {
       <div id="racik"></div><div id="klik" hidden>Klik layar untuk membidik</div>
       <div id="tongkat"><i></i></div>
       <button id="tembak" aria-label="Tembak">${icon.drop}</button>
+      <div id="gerak"><button data-g="jump" aria-label="Lompat">${icon.jump}</button><button data-g="dodge" aria-label="Menghindar">${icon.dodge}</button><button data-g="melee" aria-label="Sapuan kuas">${icon.brush}</button></div>
       <div id="cat">${BASES.map((b, i) => `<button class="kaleng" data-b="${b}" style="--c:${VAR[b]}" aria-label="Cat ${PIG_NAME[b]}"><span class="cairan"></span>${symbol(b)}<kbd>${i + 1}</kbd></button>`).join('')}</div>
       <button id="senjata" hidden aria-label="Ganti senjata"></button>
       <button id="jeda" aria-label="Jeda">${icon.pause}</button>`;
@@ -50,6 +51,7 @@ export class Hud {
       c.addEventListener('pointerdown', e => { e.preventDefault(); c.setPointerCapture(e.pointerId); on.press(b); });
       for (const t of ['pointerup', 'pointercancel']) c.addEventListener(t, () => on.release(b));
     }
+    for (const b of el.querySelectorAll<HTMLElement>('#gerak button')) b.addEventListener('pointerdown', e => { e.preventDefault(); input.move(b.dataset.g as Move); });
     $(el, '#senjata').addEventListener('pointerdown', e => { e.preventDefault(); on.weapon(); });
     $(el, '#jeda').addEventListener('click', () => on.pause());
     this.bindTouch();
@@ -59,8 +61,8 @@ export class Hud {
 
   private bindTouch(): void {
     const move = $(this.el, '#zona-gerak'), look = $(this.el, '#zona-bidik'), fire = $(this.el, '#tembak'), st = $(this.el, '#tongkat'), knob = $(st, 'i');
-    let id = -1, ox = 0, oy = 0;
-    const end = (): void => { id = -1; this.input.setStick(0, 0); knob.style.translate = '-50% -50%'; this.restStick(); };
+    let id = -1, ox = 0, oy = 0, run = false;
+    const end = (): void => { id = -1; run = false; st.classList.remove('lari'); this.input.setStick(0, 0); knob.style.translate = '-50% -50%'; this.restStick(); };
     move.addEventListener('pointerdown', e => {
       if (id >= 0 || !this.input.active) return;
       id = e.pointerId; ox = e.clientX; oy = e.clientY; move.setPointerCapture(id);
@@ -71,7 +73,10 @@ export class Hud {
       const R = st.offsetWidth * 0.42, dx = e.clientX - ox, dy = e.clientY - oy, l = Math.hypot(dx, dy), k = l > R ? R / l : 1;
       knob.style.translate = `calc(-50% + ${dx * k}px) calc(-50% + ${dy * k}px)`;
       const m = Math.min(1, l / R), dead = m < 0.12 ? 0 : (m - 0.12) / 0.88;
-      this.input.setStick(l ? (dx / l) * dead : 0, l ? (dy / l) * dead : 0);
+      // pushing well past the ring starts a sprint, coming back inside it ends one
+      const fast = l > R * (run ? 1.15 : 1.5) && dy < 0;
+      if (fast !== run) { run = fast; st.classList.toggle('lari', run); }
+      this.input.setStick(l ? (dx / l) * dead : 0, l ? (dy / l) * dead : 0, run);
     });
     for (const t of ['pointerup', 'pointercancel']) move.addEventListener(t, e => { if ((e as PointerEvent).pointerId === id) end(); });
     // the fire button also aims, so one thumb can sweep paint across the floor
@@ -96,10 +101,12 @@ export class Hud {
   }
 
   start(sim: Sim): void {
-    this.sim = sim; this.last = {}; this.el.hidden = false; this.shoutT = this.hintT = this.wrongs = 0; this.dryT = -9;
+    this.sim = sim; this.last = {}; this.el.hidden = false; this.el.classList.remove('usai'); this.shoutT = this.hintT = this.wrongs = 0; this.dryT = -9;
     $(this.el, '#seru').hidden = true; $(this.el, '#kartu').hidden = true; $(this.el, '#luka').className = '';
     this.edges.forEach(e => { e.hidden = true; });
   }
+  /** The fight is over: the screen belongs to Rona, who celebrates or falls. */
+  curtainCall(): void { this.el.classList.add('usai'); $(this.el, '#kartu').hidden = true; this.hintT = 0; }
   hide(): void { this.el.hidden = true; }
 
   shout(big: string, small: string, sec = 2.4): void {
@@ -130,6 +137,9 @@ export class Hud {
         if (e.area === 0) this.shout(sim.def.name, sim.def.hint, 3.6);
         else if (sim.boss) this.shout(BOSS_NAME[sim.boss.kind], sim.boss.locked ? 'Kalahkan bagian kecilnya dulu.' : 'Simbolnya berganti di setiap babak.', 3);
         else this.shout(`Area ${e.area + 1}`, 'Warnai sampai 80%.', 2);
+        // one new move at a time, when there is a moment to try it
+        if (sim.def.id === 1 && e.area === 1) this.hint('Lari cepat', this.input.touch ? 'Dorong tongkat jauh ke depan.' : 'Tahan Shift sambil maju.', 5);
+        if (sim.def.id === 2 && e.area === 1) this.hint('Sapuan kuas', `${this.input.touch ? 'Ketuk tombol kuas' : 'Tekan F'} saat musuh dekat. Tidak memakai cat dan menepis bola abu.`, 6);
         break;
       case 'areaDone': {
         const more = e.area < sim.layout.areas.length - 1;
@@ -170,6 +180,7 @@ export class Hud {
       this.put(`t${i}`, l, () => c.style.setProperty('--l', String(l)));
       this.put(`k${i}`, (pig & BASES[i]!) !== 0, () => c.classList.toggle('aktif', (pig & BASES[i]!) !== 0));
     });
+    this.put('gulung', sim.player.rollWait > 0, () => $(el, '#gerak [data-g=dodge]').classList.toggle('tunggu', sim.player.rollWait > 0));
     this.put('isiulang', sim.refilling, () => $(el, '#cat').classList.toggle('isi', sim.refilling));
     const open = sim.mixer.openness(sim.time), chip = $(el, '#racik');
     this.put('chip', `${pig}${open > 0}`, () => {
@@ -197,6 +208,11 @@ export class Hud {
     const show = !!step || this.hintT > 0;
     this.put('kartu', show, () => { card.hidden = !show; });
     this.put('klik', this.input.needsClick, () => { $(el, '#klik').hidden = !this.input.needsClick; });
+    this.put('sorot', step ? step.keys.join() : '', () => {
+      const k = step?.keys ?? [];
+      this.cans.forEach((c, i) => c.classList.toggle('sorot', k.includes(`cat${i + 1}` as 'cat1') || (k.includes('campur') && i < 2)));
+      for (const [g, n] of [['jump', 'lompat'], ['dodge', 'hindar']] as const) $(el, `#gerak [data-g=${g}]`).classList.toggle('sorot', k.includes(n));
+    });
     this.drawEdges(sim, stage);
   }
 

@@ -3,7 +3,10 @@ import type { SimInput } from '../sim/game.ts';
 import type { Settings } from './store.ts';
 
 const PAINT_KEYS: Record<string, Base> = { Digit1: 1, Digit2: 2, Digit3: 4, Numpad1: 1, Numpad2: 2, Numpad3: 4, Digit8: 1, Digit9: 2, Digit0: 4 };
-export interface InputHooks { press(b: Base): void; release(b: Base): void; weapon(d: number): void; pause(): void; mode(touch: boolean): void }
+/** Moves that happen once per key press. */
+export type Move = 'jump' | 'dodge' | 'melee';
+const MOVES: Record<string, Move> = { Space: 'jump', KeyC: 'dodge', KeyF: 'melee' };
+export interface InputHooks { press(b: Base): void; release(b: Base): void; releaseAll(): void; weapon(d: number): void; pause(): void; mode(touch: boolean): void }
 
 /** Keyboard + mouse on a laptop, two thumbs on a phone. Switches by itself when the other kind is used. */
 export class Input {
@@ -18,7 +21,8 @@ export class Input {
   private keys = new Set<string>();
   private fireMouse = false;
   private fireTouch = false;
-  private stick = { x: 0, y: 0 };
+  private stick = { x: 0, y: 0, run: false };
+  private once = { jump: false, dodge: false, melee: false };
   private cx = 0;
   private cy = 0;
   private edge = false;
@@ -33,11 +37,13 @@ export class Input {
       if (e.code === 'Escape' || e.code === 'KeyP') { if (this.active && !e.repeat) { e.preventDefault(); this.on.pause(); } return; }
       if (!this.active || e.ctrlKey || e.metaKey || e.altKey) return;
       const b = PAINT_KEYS[e.code];
-      if (b || e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+      if (b || e.code.startsWith('Arrow') || e.code === 'Space' || e.code === 'Enter') e.preventDefault();
       if (e.repeat) return;
       this.keys.add(e.code);
       this.useTouch(false);
+      const m = MOVES[e.code];
       if (b) this.on.press(b);
+      else if (m) this.move(m);
       else if (e.code === 'KeyQ') this.on.weapon(-1);
       else if (e.code === 'KeyE') this.on.weapon(1);
     });
@@ -52,9 +58,9 @@ export class Input {
       }
     });
     el.addEventListener('mousedown', e => {
-      if (!this.active || this.touch || e.button !== 0) return;
+      if (!this.active || this.touch || (e.button !== 0 && e.button !== 2)) return;
       if (!this.free && document.pointerLockElement !== this.el) { this.lock(); return; }
-      this.fireMouse = true;
+      if (e.button === 2) this.move('dodge'); else this.fireMouse = true;
     });
     addEventListener('mouseup', e => { if (e.button === 0) this.fireMouse = false; });
     addEventListener('wheel', e => { if (this.active && !this.touch && Math.abs(e.deltaY) > 4) this.on.weapon(e.deltaY > 0 ? 1 : -1); }, { passive: true });
@@ -84,9 +90,16 @@ export class Input {
     this.pitch = Math.max(-1.2, Math.min(0.85, this.pitch - dy * k * s * (this.set().invertY ? -1 : 1)));
     this.looked = performance.now();
   }
-  setStick(x: number, y: number): void { this.stick.x = x; this.stick.y = y; }
+  setStick(x: number, y: number, run = false): void { this.stick.x = x; this.stick.y = y; this.stick.run = run; }
+  move(m: Move): void { if (this.active) this.once[m] = true; }
+  get firing(): boolean { return this.active && (this.fireMouse || this.fireTouch || this.keys.has('Enter') || this.keys.has('KeyJ')); }
   setFire(on: boolean): void { this.fireTouch = on; }
-  clear(): void { this.keys.clear(); this.fireMouse = this.fireTouch = false; this.stick.x = this.stick.y = 0; this.edge = false; }
+  /** Forget everything held down. Called on pause, blur, and restart, because the key-up event never arrives here then. */
+  clear(): void {
+    this.keys.clear(); this.fireMouse = this.fireTouch = this.edge = false;
+    this.setStick(0, 0); this.once.jump = this.once.dodge = this.once.melee = false;
+    this.on.releaseAll();
+  }
 
   read(dt: number): SimInput {
     const k = (...c: string[]): number => (c.some(q => this.keys.has(q)) ? 1 : 0);
@@ -97,6 +110,8 @@ export class Input {
       const w = innerWidth * 0.14, d = this.cx < w ? this.cx / w - 1 : this.cx > innerWidth - w ? 1 - (innerWidth - this.cx) / w : 0;
       this.yaw -= d * 2.6 * dt;
     }
-    return { mx, mz, yaw: this.yaw, pitch: this.pitch, fire: this.fireMouse || this.fireTouch || this.keys.has('Space') };
+    const o = this.once, { jump, dodge, melee } = o;
+    o.jump = o.dodge = o.melee = false;
+    return { mx, mz, yaw: this.yaw, pitch: this.pitch, fire: this.firing, run: this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || (this.touch && this.stick.run), jump, dodge, melee };
   }
 }

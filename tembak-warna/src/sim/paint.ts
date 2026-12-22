@@ -68,26 +68,27 @@ export class PaintField {
       const j0 = Math.max(0, Math.floor((c.v - r) / GRID)), j1 = Math.min(g.ch - 1, Math.floor((c.v + r) / GRID));
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
         const k = j * g.cw + i;
-        if (g.painted[k] || !g.valid[k]) continue;
+        if (!g.valid[k]) continue;
         // counted faces are horizontal: U = +x, V = +z
-        if (splatDist((i + 0.5) * GRID - c.u, -c.n, (j + 0.5) * GRID - c.v, r, s.seed) < 0) { g.painted[k] = 1; this.painted[area]!++; }
+        if (splatDist((i + 0.5) * GRID - c.u, -c.n, (j + 0.5) * GRID - c.v, r, s.seed) < 0) { if (!g.painted[k]) this.painted[area]!++; g.painted[k] = pig; }
       }
     }
   }
 
   coverage(area: number): number { return this.valid[area] ? this.painted[area]! / this.valid[area]! : 0; }
 
-  /** Is the walkable surface at (x, y, z) painted? */
-  isPainted(area: number, x: number, y: number, z: number): boolean {
+  /** Colour of the walkable surface at (x, y, z); 0 where it is still grey. */
+  pigAt(area: number, x: number, y: number, z: number): Pig | 0 {
     for (const f of this.counted[area] ?? []) {
       if (Math.abs(f.O[1] - y) > 0.3) continue;
       const i = Math.floor((x - f.O[0]) / GRID), j = Math.floor((z - f.O[2]) / GRID);
       const g = f.grid!;
       if (i < 0 || j < 0 || i >= g.cw || j >= g.ch || !g.valid[j * g.cw + i]) continue;
-      return g.painted[j * g.cw + i] === 1;
+      return g.painted[j * g.cw + i] as Pig | 0;
     }
-    return false;
+    return 0;
   }
+  isPainted(area: number, x: number, y: number, z: number): boolean { return this.pigAt(area, x, y, z) > 0; }
 
   /** Nearest unpainted walkable cell, for hints and for the test bot. */
   nearestGray(area: number, x: number, z: number): { x: number; y: number; z: number } | null {

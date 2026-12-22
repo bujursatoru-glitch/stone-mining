@@ -15,6 +15,17 @@ export const MAX_HEARTS = 3;
 export const TANK = 100;
 export const RAGE_TIME = 3;
 export const PLAYER_SPEED = 5.6;
+export const RUN_SPEED = 8;
+/** Take-off speed: reaches crates and decks (1.1 m), never a fence. */
+export const JUMP_V = 7.2;
+/** The player can stand on nothing taller than this. */
+export const CLIMB = 1.3;
+export const ROLL_T = 0.36;
+const ROLL_V = 12, ROLL_WAIT = 0.95;
+export const SWIPE_T = 0.4;
+/** The brush lands this long after the key press. */
+export const SWIPE_HIT = 0.1;
+const SWIPE_WAIT = 0.55, SWIPE_REACH = 1.45;
 /** Pistol hits needed for any normal enemy. Never raised by later levels. */
 export const ENEMY_HP = 3;
 const MAX_ALIVE = 5;
@@ -42,6 +53,9 @@ export type SimEvent =
   | { t: 'blocked'; x: number; y: number; z: number }
   | { t: 'melt'; x: number; y: number; z: number; pig: Pig; kind: EnemyKind | 'bos' }
   | { t: 'spawn' | 'spit' | 'leap' | 'land' | 'dash' | 'swing' | 'shift' | 'boom'; x: number; y: number; z: number; r?: number }
+  | { t: 'jump' | 'roll' | 'evade' | 'swipe'; x: number; y: number; z: number }
+  | { t: 'touchdown'; x: number; y: number; z: number; v: number }
+  | { t: 'parry'; x: number; y: number; z: number }
   | { t: 'hurt'; hearts: number }
   | { t: 'dry' } | { t: 'refill' }
   | { t: 'mix'; pig: Pig; mixed: boolean }
@@ -51,8 +65,22 @@ export type SimEvent =
   | { t: 'tutor'; step: number }
   | { t: 'win' } | { t: 'lose' };
 
-export interface SimInput { mx: number; mz: number; yaw: number; pitch: number; fire: boolean }
-export interface SimOpts { seed: number; weapons: number; assist: boolean; autofire: boolean; slowmix: boolean; touch: boolean }
+/** `jump`, `dodge` and `melee` are true only on the step the key goes down; `run` while it is held. */
+export interface SimInput { mx: number; mz: number; yaw: number; pitch: number; fire: boolean; run?: boolean; jump?: boolean; dodge?: boolean; melee?: boolean }
+export interface Player extends Body {
+  yaw: number; inv: number; moving: number; kx: number; kz: number;
+  /** Sprinting right now. */
+  run: boolean;
+  /** Seconds left of the roll and its direction in the world. */
+  roll: number; rollWait: number; rx: number; rz: number;
+  /** Late (just walked off an edge) and early (not landed yet) jump presses both count. */
+  coyote: number; early: number;
+  /** Seconds left of the brush swing, and until it lands; negative when it already has. */
+  swipe: number; swipeWait: number; swipeHit: number;
+  /** Visual height still to catch up after a step, so stairs do not jolt the camera. */
+  lift: number;
+}
+export interface SimOpts { seed: number; weapons: number; assist: boolean; autofire: boolean; slowmix: boolean; touch: boolean; /** Title backdrop: the player acts, but nothing spawns. */ demo?: boolean }
 export interface Aim { x: number; y: number; z: number; target: Target | null; match: boolean; dYaw: number; dPitch: number }
 export interface Cam { x: number; y: number; z: number; px: number; py: number; pz: number; fx: number; fy: number; fz: number; dist: number }
 
@@ -63,7 +91,7 @@ export class Sim {
   readonly rng: Rng;
   opts: SimOpts;
   readonly mixer = new Mixer();
-  readonly player: Body & { yaw: number; inv: number; moving: number; kx: number; kz: number };
+  readonly player: Player;
   time = 0;
   state: 'play' | 'won' | 'lost' = 'play';
   hearts = MAX_HEARTS;
@@ -104,7 +132,7 @@ export class Sim {
     this.paint = new PaintField(this.layout);
     this.areaDone = def.areas.map(() => false);
     const a0 = this.layout.areas[0]!, e = { ...a0.start, yaw: a0.entrance.yaw };
-    this.player = { x: e.x, y: 0, z: e.z, vx: 0, vy: 0, vz: 0, r: 0.42, h: 1.7, grounded: true, yaw: e.yaw, inv: 0, moving: 0, kx: 0, kz: 0 };
+    this.player = { x: e.x, y: 0, z: e.z, vx: 0, vy: 0, vz: 0, r: 0.42, h: 1.7, grounded: true, yaw: e.yaw, inv: 0, moving: 0, kx: 0, kz: 0, run: false, roll: 0, rollWait: 0, rx: 0, rz: -1, coyote: 0, early: 0, swipe: 0, swipeWait: 0, swipeHit: -1, lift: 0 };
     this.flow = new FlowField(this.layout, this.layout.areas[0]!);
     if (def.id === 0) this.tutorial = new Tutorial(this);
     this.enterArea(0);
@@ -117,9 +145,10 @@ export class Sim {
     if (pig !== before || isMix(pig)) this.emit({ t: 'mix', pig, mixed: isMix(pig) });
   }
   release(base: Base): void { this.mixer.release(base); }
+  releaseAll(): void { this.mixer.releaseAll(); }
   setWeapon(i: number): void {
     if (i < 0 || i >= this.opts.weapons || i === this.weapon) return;
-    this.weapon = i; this.cool = Math.max(this.cool, 0.15);
+    this.weapon = i; this.cool = Math.max(this.cool, 0.2);
     this.emit({ t: 'weapon', weapon: i });
   }
   cycleWeapon(d: number): void { const n = this.opts.weapons; this.setWeapon((this.weapon + d + n) % n); }
@@ -130,6 +159,8 @@ export class Sim {
 
   // ---------------------------------------------------------------- main step
   step(dt: number, input: SimInput): void {
+    for (const e of this.enemies) { e.px = e.x; e.py = e.y; e.pz = e.z; }
+    if (this.boss) { const b = this.boss; b.px = b.x; b.py = b.y; b.pz = b.z; }
     if (this.state !== 'play') { this.stepDrips(dt); return; }
     this.time += dt;
     this.player.yaw = input.yaw;
@@ -148,7 +179,7 @@ export class Sim {
     this.stepAsh(wdt);
     this.stepMarks(wdt);
     if (this.tutorial) this.tutorial.step(dt);
-    else this.stepArea(dt);
+    else if (!this.opts.demo) this.stepArea(dt);
     this.stepEnd(dt);
   }
 
@@ -157,13 +188,43 @@ export class Sim {
     const l = Math.hypot(inp.mx, inp.mz), k = l > 1 ? 1 / l : 1;
     const s = Math.sin(inp.yaw), c = Math.cos(inp.yaw);
     const mx = inp.mx * k, mz = inp.mz * k; // mx: right, mz: forward
-    const wx = (mx * c - mz * s) * PLAYER_SPEED, wz = (-mx * s - mz * c) * PLAYER_SPEED;
-    const a = 1 - Math.exp(-14 * dt);
-    p.vx += (wx + p.kx - p.vx) * a; p.vz += (wz + p.kz - p.vz) * a;
+    const len = Math.min(1, l);
+    p.rollWait -= dt; p.coyote -= dt; p.early -= dt;
+    if (inp.jump) p.early = 0.12;
+    if (inp.dodge && p.rollWait <= 0 && p.roll <= 0 && (p.grounded || p.coyote > 0)) {
+      // without a direction the roll goes backwards, away from what the player is looking at
+      const ax = l > 0.2 ? mx / len : 0, az = l > 0.2 ? mz / len : -1;
+      p.rx = ax * c - az * s; p.rz = -ax * s - az * c;
+      p.roll = ROLL_T; p.rollWait = ROLL_WAIT;
+      this.emit({ t: 'roll', x: p.x, y: p.y, z: p.z });
+    }
+    p.run = !!inp.run && !inp.fire && mz > 0.5 * len && len > 0.6 && this.sinceShot > 0.2 && p.swipe <= 0;
+    const v = p.run ? RUN_SPEED : PLAYER_SPEED;
+    const wx = (mx * c - mz * s) * v, wz = (-mx * s - mz * c) * v;
+    if (p.roll > 0) {
+      const q = ROLL_V * (0.45 + 0.55 * (p.roll / ROLL_T));
+      p.vx = p.rx * q; p.vz = p.rz * q;
+      p.roll = Math.max(0, p.roll - dt);
+    } else {
+      const a = 1 - Math.exp(-(p.grounded ? 14 : 6) * dt);
+      p.vx += (wx + p.kx - p.vx) * a; p.vz += (wz + p.kz - p.vz) * a;
+    }
     const kd = Math.exp(-6 * dt);
     p.kx *= kd; p.kz *= kd;
     p.moving = Math.hypot(p.vx, p.vz);
-    moveBody(this.near, p, dt);
+    if (p.early > 0 && p.coyote > 0 && p.roll <= 0) {
+      p.vy = JUMP_V; p.grounded = false; p.early = p.coyote = 0;
+      this.emit({ t: 'jump', x: p.x, y: p.y, z: p.z });
+    }
+    const air = !p.grounded, y0 = p.y, fall = p.vy;
+    moveBody(this.near, p, dt, CLIMB);
+    if (p.grounded) {
+      p.coyote = 0.1;
+      const up = p.y - y0;
+      if (air) { if (fall < -2.5) this.emit({ t: 'touchdown', x: p.x, y: p.y, z: p.z, v: -fall }); if (up > 0.05) p.lift -= up; }
+      else if (Math.abs(up) > 0.05) p.lift = Math.max(-1, Math.min(1, p.lift - up));
+    }
+    p.lift *= Math.exp(-13 * dt);
     p.inv = Math.max(0, p.inv - dt);
     const wet = p.grounded && (this.areaDone[this.area]! || this.paint.isPainted(this.area, p.x, p.y, p.z));
     this.sinceShot += dt;
@@ -187,7 +248,7 @@ export class Sim {
     const p = this.player, c = this.cam;
     const cp = Math.cos(inp.pitch);
     c.fx = -Math.sin(inp.yaw) * cp; c.fy = Math.sin(inp.pitch); c.fz = -Math.cos(inp.yaw) * cp;
-    const rx = Math.cos(inp.yaw), rz = -Math.sin(inp.yaw), hy = p.y + 1.62;
+    const rx = Math.cos(inp.yaw), rz = -Math.sin(inp.yaw), hy = p.y + p.lift + 1.62;
     const sh = raycast(this.near, p.x, hy, p.z, rx, 0, rz, 0.85);
     const off = sh ? Math.max(0, sh.t - 0.25) : 0.6;
     c.px = p.x + rx * off; c.py = hy; c.pz = p.z + rz * off;
@@ -246,21 +307,25 @@ export class Sim {
   // ---------------------------------------------------------------- weapons
   private stepWeapon(dt: number, inp: SimInput): void {
     this.cool -= dt; this.dryCool -= dt;
+    this.stepSwipe(dt, !!inp.melee);
+    const p = this.player;
+    if (p.roll > 0 || p.swipe > SWIPE_T - 0.26) return;
     const w = WEAPONS[this.weapon]!;
     // auto-fire only pulls the trigger on a matching colour: reading an enemy must not anger it
     const inReach = this.weapon !== 1 || Math.hypot(this.aim.x - this.player.x, this.aim.z - this.player.z) < 7;
-    const auto = this.opts.autofire && this.aim.match && inReach && this.aimHold > 0.1;
+    const auto = this.opts.autofire && this.aim.match && inReach && this.aimHold > 0.1 && !p.run;
     if (!(inp.fire || auto) || this.cool > 0) return;
     const pig = this.mixer.color, parts = recipe(pig), cost = w.cost / parts.length;
     const idx = parts.map(b => (b === 1 ? 0 : b === 2 ? 1 : 2));
     if (idx.some(i => this.tanks[i]! < cost)) {
       this.sinceShot = 0.36; // an empty gun does not delay the refill
+      if (p.swipeWait <= 0 && this.inSwipe().length) { this.stepSwipe(0, true); return; }
       if (this.dryCool <= 0) { this.dryCool = 0.6; this.emit({ t: 'dry' }); }
       return;
     }
     for (const i of idx) this.tanks[i]! -= cost;
     this.cool = w.every; this.sinceShot = 0; this.stats.shots++;
-    const p = this.player, s = Math.sin(p.yaw), c = Math.cos(p.yaw);
+    const s = Math.sin(p.yaw), c = Math.cos(p.yaw);
     const mx = p.x + 0.34 * c - 0.62 * s, my = p.y + 1.18, mz = p.z - 0.34 * s - 0.62 * c;
     let dx = this.aim.x - mx, dy = this.aim.y - my, dz = this.aim.z - mz;
     const d = Math.hypot(dx, dy, dz);
@@ -279,6 +344,46 @@ export class Sim {
       this.shots.push({ kind: 2, x: mx, y: my, z: mz, vx: tx / T, vy: ty / T + 0.5 * g * T, vz: tz / T, life: 3, pig, g });
     }
     this.emit({ t: 'shoot', weapon: this.weapon, pig, x: mx, y: my, z: mz });
+  }
+
+  /** Targets in front of the player and within a brush's length. */
+  private inSwipe(): Target[] {
+    const p = this.player, fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw);
+    return this.targets().filter(t => {
+      const dx = t.x - p.x, dz = t.z - p.z, d = Math.hypot(dx, dz) || 1;
+      return !t.hidden && d - t.r < SWIPE_REACH && (dx * fx + dz * fz) / d > 0.3 && t.y - t.r < p.y + 2 && t.y + t.r > p.y;
+    });
+  }
+
+  /** A short swing with the loaded colour: works on an empty tank, interrupts light enemies, and bats ash balls away. */
+  private stepSwipe(dt: number, start: boolean): void {
+    const p = this.player;
+    p.swipeWait -= dt; p.swipe = Math.max(0, p.swipe - dt);
+    if (start && p.swipeWait <= 0 && p.roll <= 0) {
+      p.swipe = SWIPE_T; p.swipeWait = SWIPE_WAIT; p.swipeHit = SWIPE_HIT;
+      this.emit({ t: 'swipe', x: p.x, y: p.y, z: p.z });
+    }
+    if (p.swipeHit <= 0) return;
+    p.swipeHit -= dt;
+    const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw);
+    const pig = this.mixer.color;
+    // ash is batted away during the whole swing, bodies are hit once
+    this.ash = this.ash.filter(a => {
+      const dx = a.x - p.x, dz = a.z - p.z, d = Math.hypot(dx, dz) || 1;
+      if (d > 2.4 || (d > 0.8 && (dx * fx + dz * fz) / d < 0.1)) return true;
+      this.emit({ t: 'parry', x: a.x, y: a.y, z: a.z });
+      return false;
+    });
+    if (p.swipeHit > 0) return;
+    for (const t of this.inSwipe()) {
+      const e = t.ref;
+      this.hitTarget(t, pig, 1, t.x - fx * t.r * 0.7, t.y, t.z - fz * t.r * 0.7);
+      if (e instanceof Boss || e.dead || e.rage > 0) continue;
+      e.vx += fx * 7; e.vz += fz * 7;
+      if (e.state === 'wind' && e.kind !== 'tameng') { e.state = 'rest'; e.st = 0.35; }
+    }
+    const x = p.x + fx * 1.25, z = p.z + fz * 1.25;
+    if (this.visible(p.x, p.y + 0.6, p.z, x, p.y + 0.6, z)) this.floorSplat(x, p.y + 0.2, z, 0.75, pig);
   }
 
   private stepShots(dt: number): void {
@@ -359,7 +464,7 @@ export class Sim {
     const ref = t.ref;
     if (ref instanceof Boss) { ref.hit(t.part, pig, dmg, x, y, z); return; }
     if (ref.dead) return;
-    if (ref.rage > 0) { this.emit({ t: 'blocked', x, y, z }); return; }
+    if (ref.rage > 0) { ref.guard = 0.3; this.emit({ t: 'blocked', x, y, z }); return; }
     if (pig !== ref.pig) { this.wrong(ref, pig, ref.pig, x, y, z); return; }
     ref.fill += dmg / ENEMY_HP; ref.flash = 0.12;
     this.emit({ t: 'match', x, y, z, pig, fill: ref.fill });
@@ -399,6 +504,7 @@ export class Sim {
   hurt(fromX: number, fromZ: number): void {
     const p = this.player;
     if (p.inv > 0 || this.state !== 'play') return;
+    if (p.roll > 0.05) { p.inv = p.roll; this.emit({ t: 'evade', x: p.x, y: p.y, z: p.z }); return; }
     if (this.tutorial) { p.inv = 1; return; }
     this.hearts--;
     p.inv = 1.7;
@@ -415,7 +521,7 @@ export class Sim {
       if (raycast(this.near, a.x, a.y, a.z, a.vx / l, a.vy / l, a.vz / l, l * dt)) { this.emit({ t: 'boom', x: a.x, y: a.y, z: a.z, r: 0.4 }); return false; }
       a.x += a.vx * dt; a.y += a.vy * dt; a.z += a.vz * dt; a.life -= dt;
       const dy = Math.max(p.y - a.y, 0, a.y - (p.y + p.h));
-      if (Math.hypot(a.x - p.x, dy, a.z - p.z) < a.r + p.r) { this.hurt(a.x, a.z); return false; }
+      if (Math.hypot(a.x - p.x, dy, a.z - p.z) < a.r + p.r) { this.hurt(a.x, a.z); return p.roll > 0 && a.life > 0; }
       return a.life > 0;
     });
   }
@@ -426,7 +532,8 @@ export class Sim {
       m.t += dt;
       if (m.t < m.delay) continue;
       m.done = true;
-      if (Math.hypot(p.x - m.x, p.z - m.z) < m.r + p.r * 0.5 && Math.abs(p.y - m.y) < 1.5) this.hurt(m.x, m.z);
+      // a shock wave runs along the floor, so jumping over it is a way out; a falling rock is not
+      if (Math.hypot(p.x - m.x, p.z - m.z) < m.r + p.r * 0.5 && p.y - m.y < (m.fall ? 1.5 : 0.45) && m.y - p.y < 1.5) this.hurt(m.x, m.z);
       this.emit({ t: m.fall ? 'boom' : 'land', x: m.x, y: m.y, z: m.z, r: m.r });
     }
     this.marks = this.marks.filter(m => !m.done);
@@ -457,6 +564,8 @@ export class Sim {
     this.tanks = [TANK, TANK, TANK];
     const e = { ...this.info().start, yaw: this.info().entrance.yaw }, p = this.player;
     p.x = e.x; p.y = 0; p.z = e.z; p.vx = p.vy = p.vz = p.kx = p.kz = 0; p.inv = 1.5; p.yaw = e.yaw;
+    p.roll = p.rollWait = p.swipe = p.swipeWait = p.early = p.coyote = p.lift = 0; p.swipeHit = -1; p.grounded = true; p.run = false;
+    this.cool = 0; this.mixer.releaseAll();
     this.enterArea(this.area);
   }
 

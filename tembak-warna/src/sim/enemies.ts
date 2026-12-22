@@ -11,6 +11,8 @@ export const SHIFT_WARN = 1.2;
 
 export interface Enemy extends Body {
   id: number;
+  /** Where it stood before the last step, so screens faster than the simulation can draw in between. */
+  px: number; py: number; pz: number;
   kind: EnemyKind;
   pig: Pig;
   next: Pig;
@@ -24,6 +26,8 @@ export interface Enemy extends Body {
   st: number;
   cool: number;
   flash: number;
+  /** Seconds left of the pose that shrugs off a hit. */
+  guard: number;
   hitR: number;
   dead: boolean;
   jump: { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number; t: number; T: number } | null;
@@ -44,8 +48,8 @@ export function makeEnemy(id: number, kind: EnemyKind, pig: Pig, x: number, z: n
   const s = STAT[kind];
   return {
     id, kind, pig, next: pig, shiftT: SHIFT_EVERY, fill: 0, rage: 0, yaw: 0, born: kind === 'papan' ? 0 : 0.8, state: 'move', st: 0, cool: 0.6 + rng() * 0.8,
-    flash: 0, hitR: s.hitR, dead: false, jump: null, dx: 0, dz: 0, side: rng() < 0.5 ? -1 : 1,
-    x, y: 0, z, vx: 0, vy: 0, vz: 0, r: s.r, h: s.h, grounded: true,
+    flash: 0, guard: 0, hitR: s.hitR, dead: false, jump: null, dx: 0, dz: 0, side: rng() < 0.5 ? -1 : 1,
+    px: x, py: 0, pz: z, x, y: 0, z, vx: 0, vy: 0, vz: 0, r: s.r, h: s.h, grounded: true,
   };
 }
 
@@ -54,6 +58,7 @@ const turn = (a: number, b: number, k: number): number => a + Math.atan2(Math.si
 export function stepEnemy(sim: Sim, e: Enemy, dt: number): void {
   e.rage = Math.max(0, e.rage - dt);
   e.flash = Math.max(0, e.flash - dt);
+  e.guard = Math.max(0, e.guard - dt);
   if (e.born > 0) { e.born -= dt; return; }
   if (e.kind === 'papan') return;
   const p = sim.player, st = STAT[e.kind];

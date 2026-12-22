@@ -49,6 +49,7 @@ export function lockTexture(step: number): THREE.CanvasTexture {
   return t;
 }
 
+const AT = new THREE.Vector3();
 export class Plate {
   readonly sprite: THREE.Sprite;
   private readonly mat: THREE.SpriteMaterial;
@@ -63,7 +64,7 @@ export class Plate {
     const tex = rage > 0 ? lockTexture(Math.max(0, Math.min(12, Math.ceil((rage / 3) * 12)))) : plateTexture(show);
     if (this.mat.map !== tex) { this.mat.map = tex; this.mat.needsUpdate = true; }
     this.mat.opacity = dim ? 0.35 : 1;
-    const d = this.sprite.getWorldPosition(new THREE.Vector3()).distanceTo(cam);
+    const d = this.sprite.getWorldPosition(AT).distanceTo(cam);
     const s = (big ? 1.35 : 1.05) * Math.max(0.8, Math.min(3.2, d / 8.5));
     this.sprite.scale.set(s * 1.25, s * 0.7, 1);
   }

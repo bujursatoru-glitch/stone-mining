@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { ATLAS, type Face, type V3 } from '../sim/layout.ts';
 
 /** Surface treatment drawn by the world shader. */
-export const FX = { plain: 0, glow: 1, paving: 2, brick: 3, plate: 4, plank: 5 } as const;
+export const FX = { plain: 0, glow: 1, paving: 2, brick: 3, plate: 4, plank: 5, sway: 6, swayGlow: 7 } as const;
 
 /** Collects flat-shaded triangles for one area into a single mesh, so an area costs one draw call. */
 export class GeoBuilder {
@@ -13,6 +13,8 @@ export class GeoBuilder {
   private fx: number[] = [];
   private c = new THREE.Color();
   density = 16;
+  /** How far a vertex of an FX.sway surface follows the wind, 0..1; set it before drawing one. */
+  flex: (x: number, y: number, z: number) => number = () => 0;
 
   private uv(f: Face, x: number, y: number, z: number): [number, number] {
     const px = x - f.O[0], py = y - f.O[1], pz = z - f.O[2];
@@ -21,7 +23,8 @@ export class GeoBuilder {
   }
 
   private vert(x: number, y: number, z: number, n: V3, face: Face | null, fx: number): void {
-    this.pos.push(x, y, z); this.nor.push(n[0], n[1], n[2]); this.col.push(this.c.r, this.c.g, this.c.b); this.fx.push(fx);
+    this.pos.push(x, y, z); this.nor.push(n[0], n[1], n[2]); this.col.push(this.c.r, this.c.g, this.c.b);
+    this.fx.push(fx >= FX.sway ? fx + Math.max(0, Math.min(0.9, this.flex(x, y, z) * 0.9)) : fx);
     if (face) this.mask.push(...this.uv(face, x, y, z)); else this.mask.push(-1, -1);
   }
 
@@ -68,6 +71,16 @@ export class GeoBuilder {
       let f: Face | null = null, best = 0.35;
       if (faces) for (const q of faces) { const d = q.N[0] * n.x + q.N[1] * n.y + q.N[2] * n.z; if (d > best) { best = d; f = q; } }
       for (const v of [a, b, c]) this.vert(v.x, v.y, v.z, [n.x, n.y, n.z], f, fx);
+    }
+  }
+
+  /** A tuft of pixel grass: blades are single quads, drawn from both sides. */
+  tuft(x: number, y: number, z: number, h: number, colors: readonly string[], rng: () => number, bloom: string | null = null): void {
+    this.flex = (_x, yy) => (yy - y) / h;
+    for (let i = 0; i < 5; i++) {
+      const a = rng() * 3.14, w = 0.026 + rng() * 0.016, k = h * (0.55 + rng() * 0.45), ox = x + (rng() - 0.5) * 0.24, oz = z + (rng() - 0.5) * 0.24, c = Math.cos(a), s = Math.sin(a), col = colors[Math.floor(rng() * colors.length)]!;
+      for (const n of [1, -1]) this.quad([ox - c * w, y, oz - s * w], [c, 0, s], [0, 1, 0], [-s * n, 0, c * n], w * 2, k, col, FX.sway);
+      if (bloom && i === 0) this.block(ox - 0.07, y + k, oz - 0.07, ox + 0.07, y + k + 0.1, oz + 0.07, bloom, FX.sway);
     }
   }
 

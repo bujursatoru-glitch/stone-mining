@@ -26,6 +26,9 @@ export class GameAudio {
   private boss = false;
   private tune: number[] = [];
   private lastSplat = 0;
+  private lastStep = 0;
+  private wind: { gain: GainNode; low: BiquadFilterNode } | null = null;
+  private air = 0;
   volMusic = 0.6;
   volSfx = 0.85;
 
@@ -42,6 +45,11 @@ export class GameAudio {
       this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate);
       const d = this.noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      // one loop of wind for the whole session; each world only retunes it
+      const src = c.createBufferSource(), low = c.createBiquadFilter(), g = c.createGain();
+      src.buffer = this.noise; src.loop = true; low.type = 'lowpass'; low.frequency.value = 380; g.gain.value = 0;
+      src.connect(low); low.connect(g); g.connect(this.sfx); src.start();
+      this.wind = { gain: g, low };
       this.volumes();
       this.timer = window.setInterval(() => this.schedule(), 60);
       if (this.world) this.startSong(this.world);
@@ -55,6 +63,8 @@ export class GameAudio {
   startSong(w: WorldId): void {
     this.world = w;
     if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    this.wind!.gain.gain.setTargetAtTime([0, 0.022, 0.012, 0.03][w]!, now, 1); this.wind!.low.frequency.setTargetAtTime([0, 420, 300, 170][w]!, now, 1);
     const s = this.song = SONGS[w];
     let a = s.seed;
     const r = (): number => { a = (a * 16807) % 2147483647; return a / 2147483647; };
@@ -76,9 +86,31 @@ export class GameAudio {
   private schedule(): void {
     const c = this.ctx, s = this.song;
     if (!c || !s || c.state !== 'running') return;
+    this.ambient(c.currentTime);
     if (this.nextT < c.currentTime - 0.3) this.nextT = c.currentTime + 0.05;
     const len = 60 / (s.bpm * (this.boss ? 1.16 : 1)) / 4;
     while (this.nextT < c.currentTime + 0.18) { this.play(s, this.step, this.nextT, len); this.nextT += len * (this.step % 2 ? 0.92 : 1.08); this.step = (this.step + 1) % 64; }
+  }
+
+  /** Now and then a sound from the city: birds, crickets, or a pipe letting off steam. */
+  private ambient(t: number): void {
+    if (t < this.air) return;
+    const o = this.sfx, r = Math.random;
+    this.air = t + 1.6 + r() * 4;
+    if (this.world === 1) { const f = 2300 + r() * 1100, n = 2 + Math.floor(r() * 3); for (let i = 0; i < n; i++) this.tone(o, f * (1 + r() * 0.1), t + i * 0.11, 0.07, 'sine', 0.018, 0.012, 0, f * 1.28); }
+    else if (this.world === 2) { for (let i = 0; i < 5; i++) this.tone(o, 4100, t + i * 0.055, 0.03, 'sine', 0.012, 0.006); }
+    else if (this.world === 3) { if (r() < 0.5) this.hiss(o, t, 0.03, 3400, 0.7, 0.5); else this.tone(o, 190 + r() * 60, t, 0.5, 'triangle', 0.02, 0.004); }
+  }
+  /** Quieter music for a moment, so a jingle stands alone. */
+  duck(sec: number): void { if (!this.ctx) return; const t = this.ctx.currentTime, g = this.music.gain, v = this.volMusic * 0.55; g.setTargetAtTime(v * 0.25, t, 0.05); g.setTargetAtTime(v, t + sec, 0.4); }
+  /** One footstep: a dull tap on stone, a wet one in paint. */
+  footstep(speed: number, wet: boolean): void {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const t = this.ctx.currentTime, k = Math.min(1, speed / 8), r = 0.9 + Math.random() * 0.2;
+    if (t - this.lastStep < 0.07) return;
+    this.lastStep = t;
+    if (wet) { this.hiss(this.sfx, t, 0.03 + k * 0.035, 720 * r, 0.075, 1.6); this.tone(this.sfx, 210 * r, t, 0.05, 'sine', 0.03 + k * 0.02, 0.003, 0, 330); }
+    else { this.hiss(this.sfx, t, 0.025 + k * 0.035, 420 * r, 0.05, 0.8, 'lowpass'); this.tone(this.sfx, 118 * r, t, 0.05, 'sine', 0.05 + k * 0.04, 0.002, 0, 70); }
   }
 
   private play(s: Song, step: number, t: number, len: number): void {
@@ -153,6 +185,12 @@ export class GameAudio {
       case 'spit': this.tone(o, 320, t, 0.16, 'sawtooth', 0.07, 0.003, 1200, 120); break;
       case 'shift': this.tone(o, 880, t, 0.16, 'sine', 0.09, 0.004, 0, 1320); break;
       case 'hurt': this.tone(o, 300, t, 0.4, 'sawtooth', 0.2, 0.003, 900, 80); this.drum(o, t, 0.4, 160, 50, 0.25); break;
+      case 'jump': this.tone(o, 230 * R(), t, 0.16, 'sine', 0.1, 0.004, 0, 470); this.hiss(o, t, 0.03, 900, 0.09); break;
+      case 'touchdown': this.drum(o, t, Math.min(0.32, 0.07 + e.v * 0.02), 135, 48, 0.12); this.hiss(o, t, 0.05, 500, 0.08, 1, 'lowpass'); break;
+      case 'roll': this.hiss(o, t, 0.12, 800, 0.26, 0.7); this.tone(o, 330, t, 0.22, 'sine', 0.05, 0.02, 0, 170); break;
+      case 'evade': [880, 1320].forEach((f, i) => this.tone(o, f, t + i * 0.05, 0.14, 'triangle', 0.1)); break;
+      case 'swipe': this.hiss(o, t + 0.05, 0.15, 1300 * R(), 0.16, 0.9); break;
+      case 'parry': this.mallet(o, 740, t, 'besi', 0.2); this.hiss(o, t, 0.08, 2600, 0.1); break;
       case 'dry': this.tone(o, 150, t, 0.06, 'square', 0.07, 0.002, 900); break;
       case 'refill': [392, 494, 587].forEach((f, i) => this.tone(o, f, t + i * 0.05, 0.12, 'sine', 0.09)); break;
       case 'weapon': this.tone(o, 340, t, 0.06, 'square', 0.07, 0.002, 1500); this.tone(o, 510, t + 0.06, 0.07, 'square', 0.07, 0.002, 1500); break;
@@ -160,11 +198,11 @@ export class GameAudio {
       case 'tutor': if (e.step > 0) [0, 7, 12].forEach((n, i) => this.mallet(o, hz(67 + n), t + i * 0.07, 'kayu', 0.2)); break;
       case 'bossIn': this.tone(o, 55, t, 1.6, 'sawtooth', 0.22, 0.3, 300, 41); break;
       case 'bossPhase': case 'bossDown': [0, 5, 9, 12, 17].forEach((n, i) => this.mallet(o, hz(55 + n), t + i * 0.07, 'gong', 0.22)); this.drum(o, t, 0.6, 140, 36, 0.5); break;
-      case 'lose': [0, -3, -7, -12].forEach((n, i) => this.tone(o, hz(60 + n), t + i * 0.17, 0.35, 'triangle', 0.16)); break;
-      case 'win': [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => this.mallet(o, hz(64 + n), t + i * 0.11, 'kayu', 0.24)); break;
+      case 'lose': this.duck(1.4); [0, -3, -7, -12].forEach((n, i) => this.tone(o, hz(60 + n), t + i * 0.17, 0.35, 'triangle', 0.16)); break;
+      case 'win': this.duck(2.2); [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => this.mallet(o, hz(64 + n), t + i * 0.11, 'kayu', 0.24)); break;
     }
   }
   /** For tests: is audio running and how many layers are open? */
   status(): { state: string; layers: number } { return { state: this.ctx?.state ?? 'mati', layers: this.layers.filter(g => g.gain.value > 0.5).length }; }
-  stop(): void { clearInterval(this.timer); void this.ctx?.close(); this.ctx = null; }
+  stop(): void { clearInterval(this.timer); this.wind = null; void this.ctx?.close(); this.ctx = null; }
 }

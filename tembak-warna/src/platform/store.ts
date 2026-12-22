@@ -1,4 +1,5 @@
 import { LEVEL_COUNT } from '../data/levels.ts';
+import { OUTFITS } from '../data/looks.ts';
 
 export interface Settings {
   music: number; sfx: number; sens: number; invertY: boolean;
@@ -11,8 +12,17 @@ export const DEFAULTS: Settings = {
   pattern: false, mono: false, shake: true, flash: true, lefty: false, btn: 1, quality: 'auto',
 };
 
-export interface Progress { v: 1; tutorial: boolean; best: Record<string, number>; weaponsSeen: number }
-export const freshProgress = (): Progress => ({ v: 1, tutorial: false, best: {}, weaponsSeen: 1 });
+/** `drops` and `look` came later: saves without them stay valid, and older versions of the game simply ignore them. */
+export interface Progress { v: 1; tutorial: boolean; best: Record<string, number>; weaponsSeen: number; drops: Record<string, number>; look: string }
+export const freshProgress = (): Progress => ({ v: 1, tutorial: false, best: {}, weaponsSeen: 1, drops: {}, look: 'hujan' });
+
+/** Three drops per level, each kept once earned: finished, no area repeated, at most three wrong colours. */
+export const DROP = { done: 1, clean: 2, exact: 4 } as const;
+export const MAX_WRONG = 3;
+export const earned = (deaths: number, wrong: number): number => DROP.done | (deaths === 0 ? DROP.clean : 0) | (wrong <= MAX_WRONG ? DROP.exact : 0);
+const bits = (n: number): number => (n & 1) + ((n >> 1) & 1) + ((n >> 2) & 1);
+export const dropsOf = (p: Progress, id: number): number => p.drops[String(id)] ?? (isDone(p, id) ? DROP.done : 0);
+export const dropCount = (p: Progress): number => { let n = 0; for (let i = 1; i <= LEVEL_COUNT; i++) n += bits(dropsOf(p, i)); return n; };
 
 export const isDone = (p: Progress, id: number): boolean => p.best[String(id)] !== undefined;
 export const isOpen = (p: Progress, id: number): boolean => id === 1 || isDone(p, id - 1) || isDone(p, id);
@@ -31,6 +41,12 @@ export function cleanProgress(raw: unknown): Progress | null {
     const id = Number(k);
     if (Number.isInteger(id) && id >= 1 && id <= LEVEL_COUNT && typeof t === 'number' && Number.isFinite(t) && t > 0) out.best[k] = Math.round(t * 10) / 10;
   }
+  if (typeof r.drops === 'object' && r.drops !== null) for (const [k, d] of Object.entries(r.drops)) {
+    // a drop only counts for a finished level
+    if (out.best[k] !== undefined && typeof d === 'number' && Number.isInteger(d) && d >= 1 && d <= 7) out.drops[k] = d | DROP.done;
+  }
+  // an outfit nobody earned is taken off again
+  if (typeof r.look === 'string') { const o = OUTFITS.find(q => q.id === r.look); if (o && dropCount(out) >= o.need) out.look = o.id; }
   return out;
 }
 

@@ -8,6 +8,9 @@ export const shared = {
   uTime: { value: 0 },
   uPattern: { value: 0 },
   uPaintGlow: { value: 0 },
+  /** Where the player stands, so grass can bend away; and how strongly the wind blows. */
+  uFoot: { value: new THREE.Vector3(0, -9, 0) },
+  uWind: { value: 1 },
   uPal: { value: [0, 1, 2, 3, 4, 5, 6, 7].map(i => (i === 0 ? new THREE.Color('#8b8e94') : i === 7 ? new THREE.Color('#5a4a3f') : pigColor(i as Pig))) },
 };
 
@@ -26,6 +29,33 @@ const PIG_GLSL = `
     q=abs(q); return max(q.x,q.y)-.235;
   }`;
 
+/** Leaves, cloth, grass and lanterns move in the vertex shader: `aFx` 6.0-6.9 and 7.0-7.9, the fraction is how loose the vertex is. */
+const SWAY_GLSL = `
+  uniform vec3 uFoot; uniform float uWind,uTime;
+  vec3 sway(vec3 p,float fx){
+    if(fx<5.95) return p;
+    float w=fract(fx)/.9; w*=w;
+    float ph=p.x*.31+p.z*.43;
+    float gust=.65+.35*sin(uTime*.45+ph*.35);
+    vec2 d=vec2(sin(uTime*1.55+ph)+.35*sin(uTime*3.7+ph*2.3),.6*cos(uTime*1.2+ph*1.4))*gust*uWind;
+    float low=1.-smoothstep(.9,1.6,p.y);
+    p.xz+=d*w*mix(.17,.085,low); p.y-=dot(d,d)*w*.02;
+    vec2 away=p.xz-uFoot.xz; float l=length(away)+.001;
+    float push=(1.-smoothstep(.15,.95,l))*low*(1.-smoothstep(.3,1.1,abs(uFoot.y-p.y)));
+    p.xz+=away/l*push*w*.38; p.y-=push*w*.2;
+    return p;
+  }`;
+/** Shadows follow the same wind. */
+export function swayDepth(): THREE.MeshDepthMaterial {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, { uFoot: shared.uFoot, uWind: shared.uWind, uTime: shared.uTime });
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float aFx;${SWAY_GLSL}`).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed=sway(transformed,aFx);');
+  };
+  m.customProgramCacheKey = () => 'bayangan-dunia';
+  return m;
+}
+
 /** Static world: grey until its area is restored, with the paint mask laid on top. */
 export function worldMaterial(area: AreaUniforms, low: boolean): THREE.Material {
   const base = { vertexColors: true, side: THREE.FrontSide } as const;
@@ -34,19 +64,24 @@ export function worldMaterial(area: AreaUniforms, low: boolean): THREE.Material 
     Object.assign(s.uniforms, shared, area);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
-        attribute vec2 aMask; attribute float aFx; varying vec2 vMask; varying float vFx; varying vec3 vWp; varying vec3 vWn;`)
+        attribute vec2 aMask; attribute float aFx; varying vec2 vMask; varying float vFx; varying vec3 vWp; varying vec3 vWn;${SWAY_GLSL}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vMask=aMask; vFx=aFx; vWp=position; vWn=normal;`);
+        vMask=aMask; vFx=aFx; vWp=position; vWn=normal; transformed=sway(transformed,aFx);`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
         varying vec2 vMask; varying float vFx; varying vec3 vWp; varying vec3 vWn;
-        uniform sampler2D uMask; uniform vec3 uWave; uniform float uTime, uPattern, uPaintGlow;
+        uniform sampler2D uMask; uniform vec3 uWave,uFoot; uniform float uTime, uPattern, uPaintGlow;
         ${PIG_GLSL}
         float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
         float gridLine(vec2 g,float w){ vec2 f=abs(fract(g)-.5); vec2 a=fwidth(g); vec2 l=smoothstep(.5-w-a,vec2(.5-w*.3),f); return max(l.x,l.y)*clamp(1.6-max(a.x,a.y)*4.,0.,1.); }
         float gPaint=0.; float gWave=0.; vec3 gNat=vec3(0.); vec3 gPc=vec3(0.);`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         {
+          if(vFx>5.95){
+            // leaves and cloth between the camera and the player thin out instead of hiding the figure
+            vec3 ab=uFoot+vec3(0.,1.1,0.)-cameraPosition; float q=dot(vWp-cameraPosition,ab)/max(dot(ab,ab),.01);
+            if(q>-.4&&q<.94){ float d=length(vWp-cameraPosition-ab*clamp(q,0.,1.)); if(smoothstep(.45,1.7,d)<fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.97+.02) discard; }
+          }
           vec3 nat=diffuseColor.rgb;
           vec2 uvw = abs(vWn.y)>.5 ? vWp.xz : (abs(vWn.x)>.5 ? vWp.zy : vWp.xy);
           if(vFx>1.5&&vFx<2.5){ vec2 g=uvw/vec2(1.,.5); g.x+=.5*mod(floor(g.y),2.); nat*=(.93+.13*h21(floor(g)))*(1.-.2*gridLine(g,.035)); }
@@ -81,7 +116,7 @@ export function worldMaterial(area: AreaUniforms, low: boolean): THREE.Material 
         }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance+=gPc*gPaint*uPaintGlow;
-        if(vFx>.5&&vFx<1.5) totalEmissiveRadiance+=gNat*gWave*(1.-gPaint)*(.72+.1*sin(uTime*2.+vWp.x*3.+vWp.z*2.));`);
+        if((vFx>.5&&vFx<1.5)||vFx>6.95) totalEmissiveRadiance+=gNat*gWave*(1.-gPaint)*(.72+.1*sin(uTime*2.+vWp.x*3.+vWp.z*2.));`);
     if (!low) {
       s.fragmentShader = s.fragmentShader
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
@@ -109,13 +144,24 @@ const PIXEL_GLSL = `
     float h=fract(sin(dot(c,vec3(12.99,78.23,37.72)))*43758.55);
     return .9+.14*floor(h*4.)/3.;
   }`;
-/** The same texture for a plain material (the player). */
-export function pixelSkin<T extends THREE.Material>(m: T): T {
+export interface FigureUniforms { uTint: { value: THREE.Color }; /** 0 = as painted, 1 = the ash took every colour. */ uAsh: { value: number }; uPulse: { value: number } }
+export const figureUniforms = (): FigureUniforms => ({ uTint: { value: new THREE.Color('#ffffff') }, uAsh: { value: 0 }, uPulse: { value: 0 } });
+
+/** The player: pixel cloth, a few blocks in the loaded paint (aKind 1), glowing vials (aKind 2). */
+export function figureMaterial(u: FigureUniforms, low: boolean): THREE.Material {
+  const m = low ? new THREE.MeshLambertMaterial({ vertexColors: true }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
   m.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOp=position-normal*.01;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vOp;${PIXEL_GLSL}`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=pixelShade(vOp);');
+    Object.assign(s.uniforms, u);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aKind; varying float vKind; varying vec3 vOp;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOp=position-normal*.01; vKind=aKind;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vKind; varying vec3 vOp; uniform vec3 uTint; uniform float uAsh,uPulse;${PIXEL_GLSL}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        if(vKind>.5&&vKind<1.5) diffuseColor.rgb*=uTint;
+        diffuseColor.rgb*=pixelShade(vOp);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))*.75+.04),uAsh);`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(vKind>1.5) totalEmissiveRadiance+=diffuseColor.rgb*.25*(1.-uAsh);\ntotalEmissiveRadiance+=vec3(uPulse);');
   };
-  m.customProgramCacheKey = () => 'piksel';
+  m.customProgramCacheKey = () => `tokoh-${low}`;
   return m;
 }
 
@@ -128,7 +174,8 @@ export function creatureMaterial(u: FillUniforms, low: boolean): THREE.Material 
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, shared, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp,vOp;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz; vOp=position-normal*.01;');
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOp=position-normal*.01;')
+      .replace('#include <skinning_vertex>', '#include <skinning_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWp,vOp;${PIXEL_GLSL}\n` + 'uniform float uTime,uFill,uTop,uBottom,uRage,uFlash; uniform vec3 uPig; float gF=0.;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 cell=floor(vOp*8.+.5); // the paint line climbs in little steps, like the blocks themselves

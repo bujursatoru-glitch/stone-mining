@@ -33,6 +33,7 @@ const PART_HP = 4, CORE_HP = 15;
 export class Boss implements Body {
   readonly kind: BossKind;
   x: number; y = 0; z: number; vx = 0; vy = 0; vz = 0; r: number; h: number; grounded = true;
+  px: number; py = 0; pz: number;
   yaw = 0;
   phase = 0;
   core: Pig;
@@ -59,7 +60,7 @@ export class Boss implements Body {
     this.sim = sim; this.kind = kind; this.spec = SPEC[kind]; this.area = area;
     this.r = this.spec.r; this.h = this.spec.h;
     const s = area.spawns[0] ?? { x: (area.cx0 + area.cx1 + 1) * CELL / 2, z: (area.cz0 + area.cz1 + 1) * CELL / 2 };
-    this.x = s.x; this.z = s.z;
+    this.x = this.px = s.x; this.z = this.pz = s.z;
     this.core = this.next = this.spec.phases[0]!.core;
     this.loadPhase();
   }

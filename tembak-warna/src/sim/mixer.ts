@@ -23,6 +23,8 @@ export class Mixer {
   }
 
   release(base: Base): void { this.held &= ~base; }
+  /** Pausing or losing the window swallows the key-up; without this the paint would count as held forever. */
+  releaseAll(): void { this.held = 0; }
 
   /** 1 → 0 while a second press would still mix. */
   openness(now: number): number {

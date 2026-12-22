@@ -1,5 +1,5 @@
 import { FX, GEO, place } from '../builder.ts';
-import { awning, outskirts, pick, shell, sidesOf, type Theme } from './theme.ts';
+import { awning, bunting, outskirts, pick, shell, sidesOf, verge, type Theme } from './theme.ts';
 
 const WALLS = ['#3f5f8a', '#7a3f5e', '#2f6f78', '#8a5a3a', '#54497e'];
 const CLOTH = ['#f2495c', '#19b5a5', '#ffb52e', '#e85fa8', '#3f8cff'];
@@ -11,6 +11,7 @@ export const theme: Theme = {
   fog: [30, 105],
   floor: { color: '#8b7a86', fx: FX.paving },
   motes: '#ffd98a',
+  life: 'ngengat',
 
   box(b, box, faces, rng) {
     const { x0, y1, z0, x1, z1 } = box, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
@@ -37,7 +38,8 @@ export const theme: Theme = {
       }
       case 'pagar': {
         shell(b, box, faces, '#5e4a63', '#403449', FX.plank);
-        for (const f of sidesOf(faces)) for (let u = 0.35; u < f.su; u += 0.7) b.onFace(f, u, 2.45 - Math.sin((u / f.su) * Math.PI) * 0.35, 0.18, 0.24, pick(rng, LAMP), 0.12, FX.glow);
+        for (const f of sidesOf(faces)) for (let u = 0.35; u < f.su; u += 0.7) { const top = 2.8; b.flex = (_x, y) => (top - y) * 0.9; b.onFace(f, u, 2.45 - Math.sin((u / f.su) * Math.PI) * 0.35, 0.18, 0.24, pick(rng, LAMP), 0.12, FX.swayGlow); }
+        verge(b, faces, rng, 1.1, 0.34, ['#3f7f6a', '#55946a', '#2f6b5e']);
         break;
       }
       case 'peti': shell(b, box, faces, '#a8744a', '#c48e5e', FX.plank, FX.plank); break;
@@ -65,14 +67,17 @@ export const theme: Theme = {
       case 'tangga': shell(b, box, faces, '#5a3f6b', '#c3a2d6', FX.plain); break;
       case 'pohon': {
         b.shape(GEO.cyl6, place(cx, 0.9, cz, 0.2, 1.9, 0.2), '#5c4030');
-        b.shape(GEO.blob, place(cx, 2.7, cz, 1.15, 1.1, 1.15, rng() * 3), '#2f8a63', 0, faces);
-        for (let i = 0; i < 6; i++) { const t = i * 1.05; b.shape(GEO.ico, place(cx + Math.cos(t) * 1.15, 2.3 + (i % 3) * 0.4, cz + Math.sin(t) * 1.15, 0.12), pick(rng, LAMP), FX.glow); }
+        b.flex = (_x, y) => (y - 1.6) / 2.2;
+        b.shape(GEO.blob, place(cx, 2.7, cz, 1.15, 1.1, 1.15, rng() * 3), '#2f8a63', FX.sway, faces);
+        for (let i = 0; i < 6; i++) { const t = i * 1.05; b.shape(GEO.ico, place(cx + Math.cos(t) * 1.15, 2.3 + (i % 3) * 0.4, cz + Math.sin(t) * 1.15, 0.12), pick(rng, LAMP), FX.swayGlow); }
         break;
       }
       case 'lampu':
         b.shape(GEO.cyl6, place(cx, 1.7, cz, 0.07, 3.4, 0.07), '#3a3346');
         b.block(cx - 0.6, 3.3, cz - 0.04, cx + 0.6, 3.38, cz + 0.04, '#3a3346', 0, true);
-        for (const s of [-0.5, 0.5]) { b.shape(GEO.blob, place(cx + s, 2.95, cz, 0.27, 0.34, 0.27), pick(rng, LAMP), FX.glow); b.block(cx + s - 0.09, 2.52, cz - 0.09, cx + s + 0.09, 2.64, cz + 0.09, '#d64545'); }
+        b.flex = (_x, y) => (3.36 - y) * 1.1; // lanterns hang from the arm and swing
+        for (const s of [-0.5, 0.5]) { b.shape(GEO.blob, place(cx + s, 2.95, cz, 0.27, 0.34, 0.27), pick(rng, LAMP), FX.swayGlow); b.block(cx + s - 0.09, 2.52, cz - 0.09, cx + s + 0.09, 2.64, cz + 0.09, '#d64545', FX.sway); }
+        bunting(b, cx, cz - 1.1, cx, cz + 1.1, 3.2, CLOTH);
         break;
     }
   },

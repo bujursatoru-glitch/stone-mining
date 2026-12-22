@@ -2,26 +2,41 @@ import * as THREE from 'three';
 import type { Boss } from '../sim/boss.ts';
 import type { Pig } from '../sim/colors.ts';
 import { SHIFT_WARN, type Enemy } from '../sim/enemies.ts';
-import type { Sim, SimEvent } from '../sim/game.ts';
-import { CELL } from '../sim/layout.ts';
+import { SWIPE_T, type Sim, type SimEvent } from '../sim/game.ts';
+import { groundAt, raycast } from '../sim/physics.ts';
 import { makeRng } from '../sim/rng.ts';
 import { GeoBuilder } from './builder.ts';
-import { Particles } from './fx.ts';
-import { creatureMaterial, fillUniforms, pigColor, shared, worldMaterial, type AreaUniforms, type FillUniforms } from './materials.ts';
-import { bossRig, enemyRig, partGeometry, PlayerModel, type Rig } from './models.ts';
+import { damp, hump, smooth } from './anim/motion.ts';
+import { BossAnim, EnemyAnim, partPose } from './creatures.ts';
+import { Particles, upload } from './fx.ts';
+import { dropRig, type Rig } from './kit.ts';
+import { Life } from './life.ts';
+import { creatureMaterial, fillUniforms, pigColor, shared, swayDepth, worldMaterial, type AreaUniforms, type FillUniforms } from './materials.ts';
+import { bossRig, enemyRig, partRig } from './models.ts';
 import { PaintGPU } from './paint-gpu.ts';
 import { Plate } from './plates.ts';
+import { DEFAULT_LOOK, type Look } from './rona-shape.ts';
+import { Rona, type RonaFrame } from './rona.ts';
 import type { Theme } from './themes/theme.ts';
 import { PIG_HEX } from '../sim/colors.ts';
 
 export type Quality = 'auto' | 'rendah' | 'tinggi';
 export interface StageOpts { quality: Quality; pattern: boolean; bigPlates: boolean; shake: number; flash: boolean }
 
-interface EnemyView { rig: Rig; u: FillUniforms; mat: THREE.Material; plate: Plate; anchor: THREE.Group; t: number; land: THREE.Mesh | null }
-interface BossView { rig: Rig; u: FillUniforms; mat: THREE.Material; plate: Plate; parts: { mesh: THREE.Mesh; u: FillUniforms; mat: THREE.Material; plate: Plate }[]; kind: Boss['kind'] }
-interface Melt { obj: THREE.Object3D; u: FillUniforms; mats: THREE.Material[]; t: number; T: number; y: number }
+interface EnemyView { rig: Rig; anim: EnemyAnim; u: FillUniforms; mat: THREE.Material; plate: Plate; anchor: THREE.Group; land: THREE.Mesh | null; owed: number; top: number }
+interface PartView { rig: Rig; u: FillUniforms; mat: THREE.Material; plate: Plate; flinch: number; last: number }
+interface BossView { rig: Rig; anim: BossAnim; u: FillUniforms; mat: THREE.Material; plate: Plate; parts: PartView[]; kind: Boss['kind'] }
+interface Melt { rig: Rig; obj: THREE.Object3D; u: FillUniforms; mat: THREE.Material; t: number }
+/** One picture. The simulation runs at a fixed 60 Hz, so the player and camera are drawn `mix` of the way from `prev` to the current step. */
+export interface View {
+  pitch: number; mix?: number; prev?: { x: number; y: number; z: number } | null;
+  /** Free camera for the title and the wardrobe. */
+  orbit?: { x: number; y: number; z: number; tx: number; ty: number; tz: number } | null;
+  /** Someone is firing or about to: keep the weapon up. */
+  aiming?: boolean;
+}
 
-const ASH = new THREE.Color('#6f727a'), DARK = new THREE.Color('#3b3d44'), WHITE = new THREE.Color('#ffffff');
+const ASH = new THREE.Color('#6f727a'), DUST = new THREE.Color('#b9b3a8'), GOLD = new THREE.Color('#ffd60a'), DARK = new THREE.Color('#3b3d44'), WHITE = new THREE.Color('#ffffff');
 const PIGC = Object.fromEntries(([1, 2, 3, 4, 5, 6] as Pig[]).map(p => [p, pigColor(p)])) as Record<Pig, THREE.Color>;
 
 export function deviceIsWeak(): boolean {
@@ -58,7 +73,24 @@ export class Stage {
   private blobs!: THREE.InstancedMesh;
   private motes!: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;
   private fx = new Particles();
-  private player: PlayerModel | null = null;
+  private rona: Rona | null = null;
+  look: Look = DEFAULT_LOOK;
+  /** Feet touching the ground, for the sound: how fast, and whether on wet paint. */
+  onStep: ((speed: number, wet: boolean) => void) | null = null;
+  private life: Life | null = null;
+  private swoosh!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  private swooshT = 9;
+  /** 0 = newest simulation step, towards 1 = the one before. */
+  private back = 0;
+  private showT = 0;
+  private showD = 9;
+  private aside = 0;
+  private dip = 0;
+  private runK = 0;
+  private confT = 0;
+  private readonly rf = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, state: 'play', weapon: 0, aiming: false, refilling: false, hearts: 3, stage: false } as unknown as RonaFrame;
+  private readonly frustum = new THREE.Frustum();
+  private readonly ground = (x: number, z: number, y: number): number => groundAt(this.sim!.near, x, z, 0.05, y);
   private dist = 4;
   private shake = 0;
   private fov = 0;
@@ -141,6 +173,7 @@ export class Stage {
       theme.backdrop(b, sim.layout, a, rng);
       const mat = worldMaterial(u, this.low), mesh = new THREE.Mesh(b.build(), mat);
       mesh.receiveShadow = mesh.castShadow = !this.low;
+      if (!this.low) { mesh.customDepthMaterial = swayDepth(); this.mats.push(mesh.customDepthMaterial); }
       this.mats.push(mat);
       this.world.add(mesh);
       return u;
@@ -149,9 +182,11 @@ export class Stage {
     this.buildGround(theme);
     this.buildGates(sim);
     this.buildPools(theme);
-    this.player = new PlayerModel(this.low, [PIG_HEX[1], PIG_HEX[2], PIG_HEX[4]]);
-    scene.add(this.player.root, this.fx.mesh);
-    this.fx.clear();
+    this.rona = new Rona(this.low, [PIG_HEX[1], PIG_HEX[2], PIG_HEX[4]], this.look);
+    this.rona.onStep = (f, speed) => this.footstep(f.x, f.y, f.z, speed);
+    this.life = new Life(theme.life, sim, scene, this.low);
+    scene.add(this.rona.root, this.fx.mesh);
+    this.fx.clear(); this.showT = this.dip = this.runK = 0; this.swooshT = 9;
     this.dist = 4; this.shake = 0; this.frames = this.slow = this.raiseAt = 0; this.raiseWait = 8;
     this.resize();
   }
@@ -264,17 +299,25 @@ export class Stage {
     this.motes = new THREE.Points(pg, pm);
     this.motes.frustumCulled = false;
     this.scene.add(this.motes);
+    // the arc of paint the brush leaves in the air
+    const sg = new THREE.RingGeometry(0.75, 1.5, 22, 1, Math.PI * 0.12, Math.PI * 0.76).rotateX(-Math.PI / 2), sm = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
+    this.mats.push(sm);
+    this.swoosh = new THREE.Mesh(sg, sm);
+    this.swoosh.visible = false; this.swoosh.frustumCulled = false;
+    this.scene.add(this.swoosh);
   }
 
   unload(): void {
     for (const id of [...this.enemies.keys()]) this.dropEnemy(id);
     this.dropBoss();
+    for (const m of this.melts) { dropRig(m.rig); m.mat.dispose(); }
     this.melts = [];
-    this.player?.dispose(); this.player = null;
+    this.rona?.dispose(); this.rona = null;
+    this.life?.dispose(); this.life = null;
     this.paint?.dispose(); this.paint = null;
     this.scene.remove(this.fx.mesh);
     const keep = new Set<unknown>([this.fx.mesh]);
-    this.scene.traverse(o => { if (!keep.has(o) && (o instanceof THREE.Mesh || o instanceof THREE.Points)) o.geometry.dispose(); });
+    this.scene.traverse(o => { if (!keep.has(o) && !(o instanceof THREE.SkinnedMesh) && (o instanceof THREE.Mesh || o instanceof THREE.Points)) o.geometry.dispose(); if (o instanceof THREE.InstancedMesh && !keep.has(o)) o.dispose(); });
     this.sun.shadow?.map?.dispose();
     for (const m of this.mats) m.dispose();
     this.mats = [];
@@ -283,10 +326,20 @@ export class Stage {
 
   // ---------------------------------------------------------------- events from the simulation
   handle(events: SimEvent[]): void {
-    const s = this.opts.shake;
-    for (const e of events) switch (e.t) {
-      case 'shoot': this.player?.recoil(e.weapon === 1 ? 0.35 : e.weapon === 2 ? 1 : 0.7); this.fx.burst(e.x, e.y, e.z, PIGC[e.pig], e.weapon === 1 ? 1 : 3, 2.5, 0.045); break;
-      case 'impact': this.fx.burst(e.x + e.nx * 0.1, e.y + e.ny * 0.1, e.z + e.nz * 0.1, PIGC[e.pig], e.r > 2 ? 34 : e.r > 0.9 ? 6 : 1, e.r > 2 ? 7 : 3.4, e.r > 2 ? 0.13 : 0.075, 0.6, e.nx, e.nz); break;
+    const s = this.opts.shake, sim = this.sim;
+    if (!sim) return;
+    const pl = sim.player;
+    for (const e of events) {
+      this.rona?.on(e, e.t === 'hurt' ? { x: pl.x - pl.kx, z: pl.z - pl.kz } : undefined);
+      switch (e.t) {
+      case 'shoot': this.fx.burst(e.x, e.y, e.z, PIGC[e.pig], e.weapon === 1 ? 1 : 3, 2.5, 0.045); break;
+      case 'jump': this.fx.ring(e.x, e.y, e.z, this.floorColor(e.x, e.y, e.z), 7, 1.8, 0.04); break;
+      case 'touchdown': this.fx.ring(e.x, e.y, e.z, this.floorColor(e.x, e.y, e.z), Math.min(20, 7 + e.v), 1.8 + e.v * 0.26, 0.032 + e.v * 0.003); this.dip = Math.min(0.22, e.v * 0.022); this.life?.scare(e.x, e.z, 5); break;
+      case 'roll': this.fx.ring(e.x, e.y, e.z, this.floorColor(e.x, e.y, e.z), 10, 2.4, 0.045); break;
+      case 'evade': this.fx.burst(e.x, e.y, e.z, WHITE, 8, 3, 0.05); break;
+      case 'parry': this.fx.puff(e.x, e.y, e.z, ASH, 5, 0.12, 0.2); this.fx.burst(e.x, e.y, e.z, PIGC[sim.mixer.color], 10, 5, 0.07); this.shake = Math.max(this.shake, 0.08 * s); break;
+      case 'swipe': this.swooshT = 0; this.swoosh.material.color.copy(PIGC[sim.mixer.color]); break;
+      case 'impact': if (e.r > 2) this.life?.scare(e.x, e.z, 6); this.fx.burst(e.x + e.nx * 0.1, e.y + e.ny * 0.1, e.z + e.nz * 0.1, PIGC[e.pig], e.r > 2 ? 34 : e.r > 0.9 ? 6 : 1, e.r > 2 ? 7 : 3.4, e.r > 2 ? 0.13 : 0.075, 0.6, e.nx, e.nz); break;
       case 'match': this.fx.burst(e.x, e.y, e.z, PIGC[e.pig], 9, 4, 0.09); break;
       case 'wrong': this.fx.puff(e.x, e.y, e.z, DARK, 12, 0.2, 0.6); this.shake = Math.max(this.shake, 0.12 * s); break;
       case 'blocked': this.fx.puff(e.x, e.y, e.z, ASH, 3, 0.1, 0.2); break;
@@ -300,34 +353,80 @@ export class Stage {
       case 'areaDone': this.waveT[e.area] = 0; { const p = this.sim!.player; this.areas[e.area]!.uWave.value.set(p.x, p.z, 0); } this.shake = Math.max(this.shake, 0.2 * s); break;
       case 'bossPhase': this.fx.burst(e.x, e.y, e.z, PIGC[e.pig], 80, 10, 0.2, 0.7); this.shake = Math.max(this.shake, 0.4 * s); break;
       case 'bossDown': this.fx.burst(e.x, e.y, e.z, PIGC[e.pig], 140, 13, 0.24, 0.8); this.shake = Math.max(this.shake, 0.5 * s); break;
+      }
     }
   }
 
+  private floorColor(x: number, y: number, z: number): THREE.Color {
+    const p = this.sim!.paint.pigAt(this.sim!.area, x, y, z);
+    return p ? PIGC[p] : DUST;
+  }
+  /** Dust on dry ground, little splashes in paint; only running raises much of it. */
+  private footstep(x: number, y: number, z: number, speed: number): void {
+    const sim = this.sim!, pig = sim.paint.pigAt(sim.area, x, y, z);
+    if (pig) this.fx.burst(x, y + 0.03, z, PIGC[pig], speed > 6.5 ? 6 : speed > 2.6 ? 3 : 1, 1.1 + speed * 0.16, 0.035, 0.9);
+    else if (speed > 2.6) this.fx.puff(x, y - 0.1, z, DUST, speed > 6.5 ? 4 : 1, 0.022 + speed * 0.003, 0.1);
+    this.onStep?.(speed, !!pig);
+  }
+  /** New clothes, right away. */
+  dress(l: Look): void { this.look = l; this.rona?.dress(l); }
+  get hero(): Rona | null { return this.rona; }
+
   // ---------------------------------------------------------------- frame
-  frame(dt: number, pitch: number, orbit: { x: number; y: number; z: number; tx: number; ty: number; tz: number } | null = null): void {
-    const sim = this.sim;
-    if (!sim || !this.player) return;
+  frame(dt: number, view: View): void {
+    const sim = this.sim, rona = this.rona;
+    if (!sim || !rona) return;
     this.time += dt;
     shared.uTime.value = this.time;
     shared.uPattern.value = this.opts.pattern ? 1 : 0;
     this.paint!.flush(this.renderer);
-    const p = sim.player, cam = this.camera;
+    const p = sim.player, cam = this.camera, k = this.back = view.prev ? 1 - (view.mix ?? 1) : 0;
+    // drawn position: between the last two simulation steps, and without the jolt of a stair
+    const px = p.x + (k ? (view.prev!.x - p.x) * k : 0), py = p.y + p.lift + (k ? (view.prev!.y - p.y - p.lift) * k : 0), pz = p.z + (k ? (view.prev!.z - p.z) * k : 0);
+    const f = this.rf;
+    f.p = p; f.x = px; f.y = py; f.z = pz; f.yaw = p.yaw; f.pitch = view.pitch; f.state = sim.state; f.weapon = sim.weapon; f.aiming = !!view.aiming; f.refilling = sim.refilling;
+    f.tanks = sim.tanks; f.hearts = sim.hearts; f.ground = this.ground; f.stage = !!view.orbit;
+    rona.root.position.set(px, py, pz); rona.root.rotation.y = p.yaw;
+    rona.u.uTint.value.lerp(PIGC[sim.mixer.color], 1 - Math.exp(-16 * dt));
+    rona.update(dt, f);
+    shared.uFoot.value.set(px, py, pz);
 
-    if (orbit) { cam.position.set(orbit.x, orbit.y, orbit.z); cam.lookAt(orbit.tx, orbit.ty, orbit.tz); this.player.root.visible = false; }
+    let fov = innerWidth < innerHeight ? 78 : 62;
+    if (this.showT === 0 && this.aside) { this.aside = 0; cam.clearViewOffset(); }
+    if (view.orbit) { const o = view.orbit; cam.position.set(o.x, o.y, o.z); cam.lookAt(o.tx, o.ty, o.tz); rona.root.visible = true; this.showT = 0; fov = innerWidth < innerHeight ? 60 : 46; }
     else {
-      const c = sim.cam;
-      this.dist = c.dist < this.dist ? c.dist : this.dist + (c.dist - this.dist) * (1 - Math.exp(-6 * dt));
-      cam.position.set(c.px - c.fx * this.dist, c.py - c.fy * this.dist, c.pz - c.fz * this.dist);
+      const c = sim.cam, sx = px - p.x, sy = py - p.y - p.lift, sz = pz - p.z;
+      this.dist = c.dist < this.dist ? c.dist : damp(this.dist, c.dist, 6, dt);
+      this.dip = damp(this.dip, 0, 9, dt);
+      cam.position.set(c.px + sx - c.fx * this.dist, c.py + sy - c.fy * this.dist - this.dip, c.pz + sz - c.fz * this.dist);
       if (this.shake > 0.001) { cam.position.x += (Math.random() - 0.5) * this.shake; cam.position.y += (Math.random() - 0.5) * this.shake; }
       this.shake *= Math.exp(-7 * dt);
       cam.lookAt(cam.position.x + c.fx, cam.position.y + c.fy, cam.position.z + c.fz);
-      this.player.root.position.set(p.x, p.y, p.z);
-      this.player.tint.color.copy(PIGC[sim.mixer.color]);
-      this.player.update(dt, { yaw: p.yaw, pitch, speed: p.moving, tanks: sim.tanks, blink: p.inv > 0 && sim.state === 'play' && Math.floor(p.inv * 12) % 2 === 1 && this.opts.flash });
-      if (this.dist < 1.1) this.player.root.visible = false;
+      this.runK = damp(this.runK, p.run ? 1 : 0, 6, dt);
+      fov += this.runK * 6 * (this.opts.shake ? 1 : 0);
+      this.showT = sim.state === 'play' ? 0 : this.showT + dt;
+      if (this.showT > 0) this.portrait(sim, px, py, pz, dt);
+      const near = this.dist < 1.1 && this.showT < 0.4;
+      // after a hit: blinking, or a steady glow for players who switched flashes off; a roll shows neither
+      const hit = sim.state === 'play' && p.inv > 0 && p.roll <= 0;
+      rona.root.visible = !near && !(hit && this.opts.flash && Math.floor(p.inv * 12) % 2 === 1);
+      rona.u.uPulse.value = hit && !this.opts.flash ? 0.16 : 0;
     }
-    const wide = innerWidth < innerHeight ? 78 : 62;
-    if (this.fov !== wide) { this.fov = wide; cam.fov = wide; cam.updateProjectionMatrix(); }
+    if (Math.abs(this.fov - fov) > 0.02) { this.fov = fov; cam.fov = fov; cam.updateProjectionMatrix(); }
+    cam.updateMatrixWorld();
+    this.frustum.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+
+    this.swooshT += dt;
+    const sw = this.swooshT / (SWIPE_T * 0.75);
+    this.swoosh.visible = sw > 0.12 && sw < 1 && rona.root.visible;
+    if (this.swoosh.visible) {
+      const q = smooth(sw * 1.4);
+      this.swoosh.position.set(px, py + 0.74, pz);
+      this.swoosh.rotation.set(0.12, p.yaw + 1.3 - q * 1.5, 0.14, 'YXZ');
+      this.swoosh.scale.set(0.8 + q * 0.25, 1, 0.8 + q * 0.25);
+      this.swoosh.material.opacity = 0.85 * (1 - smooth((sw - 0.45) / 0.55));
+    }
+    this.life!.update(dt, sim, this.fx, this.time);
 
     this.syncEnemies(sim, dt);
     this.syncBoss(sim, dt);
@@ -341,19 +440,21 @@ export class Stage {
     this.waveT.forEach((t, i) => {
       if (t < 0) return;
       this.waveT[i] = t + dt;
-      const k = Math.min(1, (t + dt) / 2.6);
-      this.areas[i]!.uWave.value.z = k * k * 130;
-      restored += k;
+      const q = Math.min(1, (t + dt) / 2.6);
+      this.areas[i]!.uWave.value.z = q * q * 130;
+      restored += q;
     });
     const goal = restored / this.waveT.length;
     this.skyK += (goal - this.skyK) * (1 - Math.exp(-2 * dt));
-    const T = this.theme!, k = this.skyK;
-    this.sky.material.uniforms.uK!.value = k;
+    const T = this.theme!, sk = this.skyK;
+    this.sky.material.uniforms.uK!.value = sk;
     this.sky.position.copy(cam.position);
-    (this.scene.fog as THREE.Fog).color.set(T.sky.greyLow).lerp(TMP.set(T.sky.low), k);
-    this.sun.color.set('#ffffff').lerp(TMP.set(T.light.sun), k);
-    this.sun.position.set(p.x + T.light.dir[0] * 34, T.light.dir[1] * 34, p.z + T.light.dir[2] * 34);
-    this.sun.target.position.set(p.x, 0, p.z);
+    (this.scene.fog as THREE.Fog).color.set(T.sky.greyLow).lerp(TMP.set(T.sky.low), sk);
+    this.sun.color.set('#ffffff').lerp(TMP.set(T.light.sun), sk);
+    // whole shadow texels, or every edge would crawl while the player walks
+    const st = 48 / 2048 * 8, lx = Math.round(px / st) * st, lz = Math.round(pz / st) * st;
+    this.sun.position.set(lx + T.light.dir[0] * 34, T.light.dir[1] * 34, lz + T.light.dir[2] * 34);
+    this.sun.target.position.set(lx, 0, lz);
 
     this.gates.forEach((g, i) => { const open = !sim.layout.gates[i]!.solid; const y = open ? -3.75 : 0; g.position.y += (y - g.position.y) * (1 - Math.exp(-5 * dt)); g.visible = g.position.y > -3.6; });
     const ex = sim.info().exit, show = !!ex && sim.areaDone[sim.area]! && !sim.boss;
@@ -375,6 +476,31 @@ export class Stage {
     mp.needsUpdate = true;
     this.motes.position.set(cam.position.x, 0, cam.position.z);
     this.renderer.render(this.scene, cam);
+  }
+
+  /** After the last hit the camera comes round to the front: a dance for a win, a slow look down for a defeat. */
+  private portrait(sim: Sim, px: number, py: number, pz: number, dt: number): void {
+    const cam = this.camera, c = sim.cam, won = sim.state === 'won', t = this.showT, k = smooth((t - (won ? 0.1 : 0.25)) / (won ? 1.3 : 0.9));
+    if (won && (this.confT -= dt) <= 0 && t < 5) {
+      this.confT = 0.03;
+      const a = Math.random() * 6.283, r = 0.6 + Math.random() * 1.6, q = sim.def.colors[Math.floor(Math.random() * sim.def.colors.length)]!;
+      this.fx.confetti(px + Math.cos(a) * r, py + 1.2, pz + Math.sin(a) * r, Math.random() < 0.15 ? GOLD : PIGC[q]);
+    }
+    // walk around the figure on an arc: angle, radius and height blend on their own, so the picture never tilts or cuts through Rona
+    const ty = won ? 0.95 : 0.35, out = won ? 3.5 : 3.6, high = won ? 0.4 : 2.05 + t * 0.12, mix = (x: number, y: number): number => x + (y - x) * k;
+    TO.set(mix(cam.position.x + c.fx * this.dist, px), mix(cam.position.y + c.fy * this.dist, py + ty), mix(cam.position.z + c.fz * this.dist, pz));
+    const a = sim.player.yaw + (won ? Math.PI * k * 0.94 : 0.5 * k + t * 0.05), h = mix(-c.fy * this.dist, high);
+    const swing = Math.sin(Math.PI * k) * 0.9, r = mix(Math.hypot(c.fx, c.fz) * this.dist, out) + (won ? swing : 0), len = Math.hypot(r, h) || 1;
+    const dx = Math.sin(a) * r / len, dy = h / len, dz = Math.cos(a) * r / len, wall = raycast(sim.near, TO.x, TO.y, TO.z, dx, dy, dz, len + 0.3);
+    const room = wall ? Math.min(len, Math.max(0.6, wall.t - 0.25)) : len;
+    // passing a wall pulls the camera in at once and lets it out slowly
+    this.showD = t <= dt * 1.5 ? room : Math.min(room, damp(this.showD, room, 3.5, dt));
+    cam.position.set(TO.x + dx * this.showD, TO.y + dy * this.showD, TO.z + dz * this.showD);
+    cam.lookAt(TO);
+    // the result panel stands on the right of wide screens (see .m-tamat in style.css), so the picture slides to the free part
+    const w = innerWidth, free = w - Math.min(won ? 520 : 560, w * 0.54) - w * 0.05;
+    this.aside = w > innerHeight * 1.2 ? (w - free) / 2 * smooth((t - (won ? 1.6 : 0.5)) / 0.9) : 0;
+    if (this.aside) cam.setViewOffset(w, innerHeight, this.aside, 0, w, innerHeight);
   }
 
   /** Lower the render resolution when frames take too long, raise it again when there is headroom. */
@@ -403,72 +529,37 @@ export class Stage {
   }
 
   // ---------------------------------------------------------------- actors
-  private newCreature(kind: Enemy['kind'], h: number): EnemyView {
-    const u = fillUniforms(0, h), mat = creatureMaterial(u, this.low), rig = enemyRig(kind, mat), plate = new Plate();
+  private newCreature(kind: Enemy['kind'], top: number): EnemyView {
+    const u = fillUniforms(0, top), mat = creatureMaterial(u, this.low), rig = enemyRig(kind, mat), plate = new Plate();
     const anchor = new THREE.Group();
     anchor.add(rig.root, plate.sprite);
     this.scene.add(anchor);
-    return { rig, u, mat, plate, anchor, t: Math.random() * 9, land: null };
+    return { rig, anim: new EnemyAnim(kind, rig), u, mat, plate, anchor, land: null, owed: 0, top };
   }
 
   private syncEnemies(sim: Sim, dt: number): void {
-    const seen = new Set<number>();
     let bi = 0;
-    if (this.low) this.blobs.setMatrixAt(bi++, this.m.compose(V.set(sim.player.x, sim.player.y + 0.03, sim.player.z), QI, S.set(0.5, 1, 0.5)));
+    if (this.low) this.blobs.setMatrixAt(bi++, this.m.compose(V.set(sim.player.x, this.ground(sim.player.x, sim.player.z, sim.player.y) + 0.03, sim.player.z), QI, S.set(0.5, 1, 0.5)));
     for (const e of sim.enemies) {
-      seen.add(e.id);
       let v = this.enemies.get(e.id);
-      const top = e.kind === 'papan' ? 2.15 : e.kind === 'pelompat' ? 2.3 : 1.7;
-      if (!v) { v = this.newCreature(e.kind, top); this.enemies.set(e.id, v); }
-      v.t += dt;
-      const { rig, u } = v, r = rig.root, P = rig.parts, t = v.t;
-      v.anchor.position.set(e.x, e.y, e.z);
-      r.rotation.y = e.yaw;
-      const rise = e.born > 0 ? 1 - e.born / 0.8 : 1;
-      let sy = rise, sx = 0.6 + 0.4 * rise, tilt = 0;
-      const wind = e.state === 'wind' ? 1 : 0, speed = Math.hypot(e.vx, e.vz);
-      switch (e.kind) {
-        case 'kelabu': {
-          const w = Math.sin(t * (4 + speed * 2.4));
-          sy *= 1 + w * 0.06 - wind * 0.18; sx *= 1 - w * 0.04 + wind * 0.1;
-          tilt = wind ? 0.35 : e.state === 'act' ? -0.5 : 0;
-          P.body!.rotation.z = Math.sin(t * (2 + speed * 1.2)) * 0.12;
-          P.legL!.position.z = Math.sin(t * (2 + speed * 1.2)) * 0.18; P.legR!.position.z = -P.legL!.position.z;
-          break;
-        }
-        case 'pelompat': {
-          const air = !!e.jump, sq = air ? 1.35 : e.cool < 0.3 ? 0.55 : 0.92 + Math.sin(t * 6) * 0.05;
-          P.spring!.scale.y += (sq - P.spring!.scale.y) * (1 - Math.exp(-18 * dt));
-          P.body!.position.y = 0.95 * P.spring!.scale.y;
-          break;
-        }
-        case 'tameng': {
-          const w = Math.sin(t * (2 + speed * 1.6));
-          P.legL!.position.z = 0.1 + w * 0.2; P.legR!.position.z = 0.1 - w * 0.2;
-          P.body!.position.y = Math.abs(w) * 0.05;
-          P.shield!.position.z = -0.62 + wind * 0.28 - (e.state === 'act' ? 0.2 : 0);
-          tilt = wind ? 0.18 : e.state === 'act' ? -0.22 : e.state === 'rest' ? 0.12 : 0;
-          break;
-        }
-        case 'bunglon':
-          P.tail!.rotation.x = Math.sin(t * 2.2) * 0.12; P.tail!.rotation.z = Math.sin(t * 1.6) * 0.15;
-          P.body!.position.y = Math.abs(Math.sin(t * (3 + speed * 2))) * 0.05;
-          tilt = wind ? 0.22 : 0;
-          break;
-        case 'papan': tilt = e.flash > 0 ? 0.25 : 0; break;
-      }
-      const fl = e.flash > 0 ? 1.1 : 1;
-      r.scale.set(sx * fl, Math.max(0.05, sy), sx * fl);
-      r.rotation.x += (tilt - r.rotation.x) * (1 - Math.exp(-14 * dt));
-      u.uBottom.value = e.y; u.uTop.value = e.y + top;
-      u.uFill.value += (Math.min(1, e.fill) - u.uFill.value) * (1 - Math.exp(-14 * dt));
-      u.uPig.value.copy(PIGC[e.pig]);
-      u.uRage.value += ((e.rage > 0 ? 1 : 0) - u.uRage.value) * (1 - Math.exp(-12 * dt));
+      if (!v) { v = this.newCreature(e.kind, e.kind === 'papan' ? 2.15 : e.kind === 'pelompat' ? 2.3 : 1.7); this.enemies.set(e.id, v); }
+      const { u, top } = v;
+      const x = e.x + (e.px - e.x) * this.back, y = e.y + (e.py - e.y) * this.back, z = e.z + (e.pz - e.z) * this.back;
+      v.anchor.position.set(x, y, z);
+      // creatures nobody can see move at a third of the pace of the picture, with the time they missed
+      v.owed += dt;
+      SPHERE.center.set(e.x, e.y + 1, e.z);
+      if (v.owed > 0.05 || this.frustum.intersectsSphere(SPHERE)) { v.anim.update(v.owed, e, this.ground, x, y, z); v.owed = 0; }
+      u.uBottom.value = y; u.uTop.value = y + top;
+      u.uFill.value = damp(u.uFill.value, Math.min(1, e.fill), 14, dt);
+      u.uPig.value.lerp(PIGC[e.pig], 1 - Math.exp(-14 * dt));
+      u.uRage.value = damp(u.uRage.value, e.rage > 0 ? 1 : 0, 12, dt);
       u.uFlash.value = this.opts.flash && e.flash > 0 ? 0.6 : 0;
       v.plate.sprite.position.set(0, top + 0.62, 0);
       v.plate.sprite.visible = e.born <= 0;
       v.plate.set(e.pig, e.rage, this.camera.position, this.opts.bigPlates, e.next, e.kind === 'bunglon' && e.shiftT < SHIFT_WARN ? 1 : 0, this.time);
       if (e.rage > 0 && Math.random() < dt * 14) this.fx.puff(e.x, e.y + top * 0.8, e.z, DARK, 1, 0.14, 0.4);
+      if (e.kind === 'tameng' && e.state === 'act' && Math.random() < dt * 30) this.fx.puff(e.x, e.y, e.z, DUST, 1, 0.12, 0.5);
       if (this.low && bi < 16) this.blobs.setMatrixAt(bi++, this.m.compose(V.set(e.x, (e.jump ? 0 : e.y) + 0.03, e.z), QI, S.set(e.r * 1.2, 1, e.r * 1.2)));
       if (e.jump) {
         if (!v.land) { v.land = new THREE.Mesh(LAND, LANDM); this.scene.add(v.land); }
@@ -478,12 +569,12 @@ export class Stage {
     }
     this.blobs.count = this.low ? bi : 0;
     this.blobs.instanceMatrix.needsUpdate = true;
-    for (const [id, v] of this.enemies) if (!seen.has(id)) {
+    if (this.enemies.size > sim.enemies.length || !sim.enemies.length) for (const [id, v] of this.enemies) if (!sim.enemies.some(e => e.id === id)) {
       if (v.u.uFill.value > 0.05 || sim.areaDone[sim.area]) {
         v.anchor.remove(v.plate.sprite); v.plate.dispose();
         if (v.land) this.scene.remove(v.land);
         v.u.uFill.value = 1.1; v.u.uRage.value = 0; v.u.uFlash.value = 0;
-        this.melts.push({ obj: v.anchor, u: v.u, mats: [v.mat], t: 0, T: 0.55, y: v.anchor.position.y });
+        this.melts.push({ rig: v.rig, obj: v.anchor, u: v.u, mat: v.mat, t: 0 });
         this.enemies.delete(id);
       } else this.dropEnemy(id);
     }
@@ -493,98 +584,86 @@ export class Stage {
     const v = this.enemies.get(id);
     if (!v) return;
     this.scene.remove(v.anchor); if (v.land) this.scene.remove(v.land);
-    v.plate.dispose(); v.mat.dispose();
+    v.plate.dispose(); v.mat.dispose(); dropRig(v.rig);
     this.enemies.delete(id);
   }
 
-  /** Beaten creatures sink into a puddle of their own colour. */
+  /** Beaten creatures stretch once, then sink into a puddle of their own colour. */
   private syncMelts(dt: number): void {
-    this.melts = this.melts.filter(m => {
+    for (let i = this.melts.length - 1; i >= 0; i--) {
+      const m = this.melts[i]!;
       m.t += dt;
-      const k = Math.min(1, m.t / m.T), e = k * k;
-      m.obj.scale.set(1 + e * 1.3, Math.max(0.02, 1 - e), 1 + e * 1.3);
+      const k = Math.min(1, m.t / 0.62), up = hump(k / 0.32) * 0.2, e = smooth((k - 0.22) / 0.78);
+      m.obj.scale.set((1 - up * 0.5) * (1 + e * 1.35), Math.max(0.02, (1 + up) * (1 - e)), (1 - up * 0.5) * (1 + e * 1.35));
+      m.obj.rotation.y = e * 0.5;
       m.u.uTop.value = 99;
-      if (k < 1) return true;
-      this.scene.remove(m.obj); m.mats.forEach(q => q.dispose());
-      return false;
-    });
+      if (k < 1) continue;
+      this.scene.remove(m.obj); m.mat.dispose(); dropRig(m.rig);
+      this.melts.splice(i, 1);
+    }
   }
 
   private syncBoss(sim: Sim, dt: number): void {
     const b = sim.boss;
-    if (!b) { if (this.boss) { const v = this.boss; v.plate.sprite.visible = false; this.melts.push({ obj: v.rig.root, u: v.u, mats: [v.mat], t: 0, T: 0.4, y: 0 }); this.dropBoss(false); } return; }
+    if (!b) { this.dropBoss(); return; } // it has sunk into its own paint by now
     if (!this.boss) {
       const u = fillUniforms(0, 4), mat = creatureMaterial(u, this.low), rig = bossRig(b.kind, mat), plate = new Plate(true);
       this.scene.add(rig.root, plate.sprite);
-      this.boss = { rig, u, mat, plate, parts: [], kind: b.kind };
+      this.boss = { rig, anim: new BossAnim(b.kind, rig), u, mat, plate, parts: [], kind: b.kind };
     }
-    const v = this.boss, r = v.rig.root, P = v.rig.parts, t = this.time;
+    const v = this.boss, r = v.rig.root, t = this.time;
     if (v.parts.length !== b.parts.length) {
-      for (const p of v.parts) { this.scene.remove(p.mesh, p.plate.sprite); p.plate.dispose(); p.mat.dispose(); }
-      v.parts = b.parts.map(() => { const u = fillUniforms(0, 1), mat = creatureMaterial(u, this.low), mesh = new THREE.Mesh(partGeometry(b.kind), mat), plate = new Plate(true); mesh.castShadow = true; this.scene.add(mesh, plate.sprite); return { mesh, u, mat, plate }; });
+      this.dropParts(v);
+      v.parts = b.parts.map(() => { const u = fillUniforms(0, 1), mat = creatureMaterial(u, this.low), rig = partRig(b.kind, mat), plate = new Plate(true); this.scene.add(rig.root, plate.sprite); return { rig, u, mat, plate, flinch: 0, last: 0 }; });
     }
-    const intro = b.state === 'intro' ? Math.max(0, b.st / 1.8) : 0;
-    r.position.set(b.x, b.y - intro * 5, b.z);
-    r.rotation.y = b.yaw;
-    const wind = b.state === 'wind' ? 1 : 0, act = b.state === 'act' ? 1 : 0, speed = Math.hypot(b.vx, b.vz), stag = b.state === 'stagger' ? Math.sin(t * 30) * 0.06 : 0;
-    const melt = b.state === 'melt' ? 1 - Math.max(0, b.st / 1.6) : 0;
-    r.scale.set(1 + melt * 0.8, Math.max(0.05, 1 - melt * 0.9 - wind * 0.08), 1 + melt * 0.8);
-    r.rotation.z = stag;
-    if (b.kind === 'merpati') {
-      const flap = b.y > 0.2 ? Math.sin(t * 22) * 0.9 : wind ? 0.6 : Math.sin(t * 2) * 0.06;
-      P.wingL!.rotation.z = -flap; P.wingR!.rotation.z = flap;
-      P.body!.position.z = Math.sin(t * 5) * 0.06 * Math.min(1, speed); P.body!.rotation.x = act && b.attack === 'charge' ? -0.25 : wind ? 0.12 : Math.sin(t * 3) * 0.03;
-      r.position.y += Math.abs(Math.sin(t * 6)) * 0.16 * Math.min(1, speed / 2);
-    } else if (b.kind === 'lampion') {
-      r.position.y += Math.sin(t * 2) * 0.25;
-      P.body!.rotation.z = Math.sin(t * 1.6) * 0.06; P.skirt!.rotation.y = t * 0.8; P.skirt!.position.y = 1.3 + Math.sin(t * 2.4) * 0.06;
-    } else {
-      const w = Math.sin(t * 5) * Math.min(1, speed / 1.2);
-      P.legL!.position.z = w * 0.4; P.legR!.position.z = -w * 0.4;
-      P.armL!.rotation.x = wind ? -1.6 : w * 0.5; P.armR!.rotation.x = wind ? -1.6 : -w * 0.5;
-      P.body!.position.y = Math.abs(w) * 0.08 + Math.sin(t * 9) * 0.015;
-    }
-    v.u.uBottom.value = r.position.y; v.u.uTop.value = r.position.y + (b.kind === 'lampion' ? 4.6 : 4);
-    v.u.uFill.value += (Math.min(1, b.fill) - v.u.uFill.value) * (1 - Math.exp(-10 * dt));
-    v.u.uPig.value.copy(PIGC[b.core]); v.u.uRage.value = b.rage > 0 ? 1 : 0; v.u.uFlash.value = this.opts.flash && b.flash > 0 ? 0.4 : 0;
+    const q = this.back;
+    v.anim.update(dt, b, this.ground, b.x + (b.px - b.x) * q, b.y + (b.py - b.y) * q, b.z + (b.pz - b.z) * q);
+    v.u.uBottom.value = r.position.y; v.u.uTop.value = r.position.y + (b.kind === 'lampion' ? 4.6 : 4) * (b.state === 'melt' ? r.scale.y : 1);
+    v.u.uFill.value = damp(v.u.uFill.value, Math.min(1, b.fill), 10, dt);
+    v.u.uPig.value.copy(PIGC[b.core]); v.u.uRage.value = damp(v.u.uRage.value, b.rage > 0 ? 1 : 0, 12, dt); v.u.uFlash.value = this.opts.flash && b.flash > 0 ? 0.4 : 0;
     // signs hang in front of the body, where the player is already aiming, not above the screen edge
     const front = (x: number, y: number, z: number, out: number, sp: THREE.Sprite): void => { const dx = this.camera.position.x - x, dz = this.camera.position.z - z, l = Math.hypot(dx, dz) || 1; sp.position.set(x + (dx / l) * out, y, z + (dz / l) * out); };
     front(b.x, r.position.y + (b.kind === 'mandor' ? 1.5 : 1.75), b.z, 1.9, v.plate.sprite);
     v.plate.sprite.visible = b.state !== 'intro' && b.state !== 'melt' && !b.locked;
     v.plate.set(b.core, b.rage, this.camera.position, true, b.next, b.next !== b.core ? 1 : 0, t);
+    if (b.state === 'act' && b.attack === 'charge' && Math.random() < dt * 40) this.fx.puff(b.x, 0, b.z, DUST, 1, 0.24, 1.2);
     b.parts.forEach((q, i) => {
-      const w = v.parts[i]!;
-      w.mesh.visible = w.plate.sprite.visible = q.alive && b.state !== 'intro';
-      w.mesh.position.set(q.x, q.y + (b.kind === 'lampion' ? 0 : r.position.y - b.y), q.z); w.mesh.rotation.y = b.kind === 'lampion' ? t : b.yaw;
+      const w = v.parts[i]!, m = w.rig.root;
+      m.visible = w.plate.sprite.visible = q.alive && b.state !== 'intro';
+      if (q.fill > w.last + 1e-3) w.flinch = 0.35;
+      w.last = q.fill; w.flinch = damp(w.flinch, 0, 7, dt);
+      m.position.set(q.x, q.y + (b.kind === 'lampion' ? 0 : r.position.y - b.y), q.z);
+      if (b.kind !== 'lampion') m.rotation.y = b.yaw;
+      partPose(w.rig, b.kind, t, i, Math.sin(w.flinch * 40) * w.flinch);
       w.u.uBottom.value = q.y - 0.8; w.u.uTop.value = q.y + 0.8; w.u.uFill.value = q.fill; w.u.uPig.value.copy(PIGC[q.pig]); w.u.uRage.value = b.rage > 0 ? 1 : 0;
       front(q.x, q.y - 0.05, q.z, 0.8, w.plate.sprite);
       w.plate.set(q.pig, b.rage, this.camera.position, false);
     });
   }
 
-  private dropBoss(body = true): void {
+  private dropParts(v: BossView): void { for (const p of v.parts) { this.scene.remove(p.rig.root, p.plate.sprite); p.plate.dispose(); p.mat.dispose(); dropRig(p.rig); } v.parts = []; }
+  private dropBoss(): void {
     const v = this.boss;
     if (!v) return;
-    if (body) { this.scene.remove(v.rig.root); v.mat.dispose(); }
-    this.scene.remove(v.plate.sprite); v.plate.dispose();
-    for (const p of v.parts) { this.scene.remove(p.mesh, p.plate.sprite); p.plate.dispose(); p.mat.dispose(); }
+    this.scene.remove(v.rig.root, v.plate.sprite); v.mat.dispose(); v.plate.dispose(); dropRig(v.rig);
+    this.dropParts(v);
     this.boss = null;
   }
 
   private syncShots(sim: Sim): void {
+    const late = this.back / 60;
     let n = 0;
     for (const s of sim.shots) {
       if (n >= 160) break;
       const l = Math.hypot(s.vx, s.vy, s.vz) || 1, r = s.kind === 0 ? 0.1 : s.kind === 1 ? 0.085 : 0.28;
       Q1.setFromUnitVectors(Z, V.set(s.vx / l, s.vy / l, s.vz / l));
-      this.shots.setMatrixAt(n, this.m.compose(V.set(s.x, s.y, s.z), Q1, S.set(r, r, s.kind === 0 ? r * 3.4 : r)));
+      this.shots.setMatrixAt(n, this.m.compose(V.set(s.x - s.vx * late, s.y - s.vy * late, s.z - s.vz * late), Q1, S.set(r, r, s.kind === 0 ? r * 3.4 : r)));
       this.shots.setColorAt(n++, PIGC[s.pig]);
     }
-    this.shots.count = n; this.shots.instanceMatrix.needsUpdate = true;
-    if (this.shots.instanceColor) this.shots.instanceColor.needsUpdate = true;
+    this.shots.count = n; upload(this.shots.instanceMatrix, n * 16); upload(this.shots.instanceColor!, n * 3);
     n = 0;
-    for (const a of sim.ash) { if (n >= 64) break; Q1.setFromAxisAngle(Z, this.time * 5 + n); this.ashes.setMatrixAt(n++, this.m.compose(V.set(a.x, a.y, a.z), Q1, S.setScalar(a.r * 1.15))); }
-    this.ashes.count = n; this.ashes.instanceMatrix.needsUpdate = true;
+    for (const a of sim.ash) { if (n >= 64) break; Q1.setFromAxisAngle(Z, this.time * 5 + n); this.ashes.setMatrixAt(n++, this.m.compose(V.set(a.x - a.vx * late, a.y - a.vy * late, a.z - a.vz * late), Q1, S.setScalar(a.r * 1.15))); }
+    this.ashes.count = n; upload(this.ashes.instanceMatrix, n * 16);
   }
 
   private syncMarks(sim: Sim): void {
@@ -597,13 +676,8 @@ export class Stage {
       if (m.fall) { v.rock.position.set(m.x, (1 - k) * 14 + 0.3, m.z); v.rock.rotation.set(this.time * 5, this.time * 3, 0); }
     });
   }
-
-  /** World-space centre of an area, for the title scene. */
-  static center(sim: Sim, i: number): { x: number; z: number; w: number } {
-    const a = sim.layout.areas[i]!;
-    return { x: (a.cx0 + a.cx1 + 1) * CELL / 2, z: (a.cz0 + a.cz1 + 1) * CELL / 2, w: (a.cx1 - a.cx0 + 1) * CELL };
-  }
 }
 
 const TMP = new THREE.Color(), V = new THREE.Vector3(), S = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), QI = new THREE.Quaternion(), Q1 = new THREE.Quaternion();
+const TO = new THREE.Vector3(), SPHERE = new THREE.Sphere(new THREE.Vector3(), 1.8);
 const LAND = new THREE.RingGeometry(0.82, 1, 24).rotateX(-Math.PI / 2), LANDM = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false });

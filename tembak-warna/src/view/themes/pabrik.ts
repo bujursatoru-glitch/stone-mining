@@ -1,6 +1,6 @@
 import { Color } from 'three';
 import { FX, GEO, place } from '../builder.ts';
-import { outskirts, pick, shell, sidesOf, type Theme } from './theme.ts';
+import { bunting, outskirts, pick, shell, sidesOf, verge, type Theme } from './theme.ts';
 
 const WALLS = ['#a8573f', '#8f6a4e', '#5f7f86', '#b98a4f', '#74616f'];
 const CONT = ['#d8572a', '#2a8c8c', '#e0a526', '#4a6fb3', '#b23a48'];
@@ -11,6 +11,7 @@ export const theme: Theme = {
   fog: [30, 105],
   floor: { color: '#a9a39b', fx: FX.plate },
   motes: '#d9d4cc',
+  life: 'uap',
 
   box(b, box, faces, rng) {
     const { x0, y1, z0, x1, z1 } = box, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0;
@@ -40,7 +41,7 @@ export const theme: Theme = {
         }
         break;
       }
-      case 'pagar': shell(b, box, faces, '#7c8a8c', '#5f6b6d', FX.plate); for (const f of sidesOf(faces)) for (let u = 0; u < f.su - 0.2; u += 0.9) b.onFace(f, u, 2.6, 0.45, 0.35, '#e0a526', 0.03); break;
+      case 'pagar': shell(b, box, faces, '#7c8a8c', '#5f6b6d', FX.plate); for (const f of sidesOf(faces)) for (let u = 0; u < f.su - 0.2; u += 0.9) b.onFace(f, u, 2.6, 0.45, 0.35, '#e0a526', 0.03); verge(b, faces, rng, 1.3, 0.36, ['#8f9a4a', '#a8a556', '#77883f']); break;
       case 'peti': shell(b, box, faces, '#b98a55', '#cfa06a', FX.plank, FX.plank); break;
       case 'kios': { // shipping container
         const c = pick(rng, CONT);
@@ -62,6 +63,7 @@ export const theme: Theme = {
         b.shape(GEO.cone, place(cx, 3.45, cz, 0.5, 0.35, 0.5), '#e0a526');
         b.shape(GEO.ico, place(cx, 3.2, cz, 0.2), '#ffd48a', FX.glow);
         b.block(cx - 0.18, 0, cz - 0.18, cx + 0.18, 0.5, cz + 0.18, '#e0a526');
+        bunting(b, cx - 0.9, cz - 0.6, cx + 0.9, cz + 0.6, 2.75, ['#e0a526', '#3d3a3a']);
         break;
     }
   },
