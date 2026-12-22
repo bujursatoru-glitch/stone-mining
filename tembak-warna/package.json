@@ -1,0 +1,26 @@
+{
+  "name": "tembak-warna",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tembak Warna: game tembak cat 3D orang ketiga di browser. Racik warna, cocokkan simbol, warnai kota.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "e2e": "node tests/e2e.mjs"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/dela-gothic-one": "^5.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}
