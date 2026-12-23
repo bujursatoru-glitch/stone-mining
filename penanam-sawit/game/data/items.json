@@ -6,6 +6,8 @@
   "nasi": {"nama": "Nasi Bungkus", "harga": 15000, "level": 1, "toko": "sari", "energi": 45, "teks": "Memulihkan 45 energi. Lauknya ikan sungai."},
   "kopi": {"nama": "Kopi Sotek", "harga": 7000, "level": 1, "toko": "sari", "energi": 20, "teks": "Memulihkan 20 energi. Pahitnya jujur."},
   "pisang": {"nama": "Pisang", "harga": 5000, "level": 1, "toko": "sari", "energi": 12, "teks": "Memulihkan 12 energi."},
+  "jas_hujan": {"nama": "Jas Hujan", "harga": 38000, "level": 1, "toko": "sari", "teks": "Bekerja saat hujan tidak lagi menguras tenaga. Cukup punya satu."},
+  "kit_servis": {"nama": "Kit Servis", "harga": 45000, "level": 2, "toko": "andi", "teks": "Kunci, busi, dan tali rafia. Menghidupkan lagi kendaraan yang mogok di jalan."},
   "bbm": {"nama": "Bahan Bakar", "harga": 11000, "level": 1, "toko": "andi", "teks": "Satu jeriken mengisi 10 liter kendaraanmu."},
   "madu": {"nama": "Madu Hutan", "jual": 30000, "energi": 30, "teks": "Hasil hutan bukan kayu. Bisa dijual, dimakan, atau dihadiahkan."},
   "damar": {"nama": "Damar", "jual": 24000, "teks": "Getah pohon hutan. Andi memakainya untuk menambal perahu."},

@@ -1,11 +1,28 @@
 {
   "waktu": {"detik_per_hari": 960, "jam_bangun": 6, "hari_per_bulan": 10, "hari_purnama": 5, "tahun_awal": 1},
-  "pemain": {"modal": 500000, "energi": 100, "kecepatan": 118, "kecepatan_lari": 168, "kapasitas_dasar": 200, "pohon_awal": 5},
+  "pemain": {"modal": 500000, "energi": 100, "kecepatan": 88, "kecepatan_lari": 158, "kecepatan_bawa": 84, "kapasitas_dasar": 200, "pohon_awal": 5},
+  "medan": {
+    "a": {"nama": "Aspal", "laju": 1.0, "basah": 0.94, "gigit": 1.0, "licin": 0.72, "kasar": 0.12, "aus": 0.7},
+    "b": {"nama": "Beton dan papan", "laju": 0.96, "basah": 0.92, "gigit": 0.95, "licin": 0.7, "kasar": 0.2, "aus": 0.8},
+    "y": {"nama": "Halaman", "laju": 0.82, "basah": 0.7, "gigit": 0.8, "licin": 0.45, "kasar": 0.3, "aus": 1.0},
+    "t": {"nama": "Jalan tanah", "laju": 0.84, "basah": 0.62, "gigit": 0.78, "licin": 0.34, "kasar": 0.4, "aus": 1.1},
+    "s": {"nama": "Jalan setapak", "laju": 0.68, "basah": 0.52, "gigit": 0.7, "licin": 0.3, "kasar": 0.55, "aus": 1.3},
+    "l": {"nama": "Lumpur", "laju": 0.5, "basah": 0.3, "gigit": 0.45, "licin": 0.14, "kasar": 0.6, "aus": 1.8},
+    "u": {"nama": "Jalan rusak", "laju": 0.58, "basah": 0.44, "gigit": 0.65, "licin": 0.35, "kasar": 1.0, "aus": 2.4},
+    "r": {"nama": "Rumput", "laju": 0.56, "basah": 0.42, "gigit": 0.62, "licin": 0.28, "kasar": 0.55, "aus": 1.5},
+    "k": {"nama": "Tanah kebun", "laju": 0.5, "basah": 0.34, "gigit": 0.6, "licin": 0.22, "kasar": 0.6, "aus": 1.5},
+    "h": {"nama": "Lantai hutan", "laju": 0.42, "basah": 0.32, "gigit": 0.55, "licin": 0.25, "kasar": 0.8, "aus": 1.9},
+    "p": {"nama": "Sawah", "laju": 0.3, "basah": 0.24, "gigit": 0.35, "licin": 0.14, "kasar": 0.6, "aus": 2.0},
+    "i": {"nama": "Pasir", "laju": 0.5, "basah": 0.56, "gigit": 0.5, "licin": 0.5, "kasar": 0.4, "aus": 1.4},
+    "w": {"nama": "Air", "laju": 1.0, "basah": 1.0, "gigit": 0.3, "licin": 0.3, "kasar": 0.35, "aus": 1.0}
+  },
+  "mogok": {"batas": 25, "peluang_per_km": 0.35, "derek": 60000, "kit": 40, "antar": 12000, "bbm_liter": 1000},
   "energi": {"bersihkan": 5, "tanam": 4, "siram": 2, "pupuk": 2, "sabit": 3, "semprot": 3, "panen": 4, "remaja": 8, "pungut": 2, "tanam_sempadan": 4},
   "tumbuh": {
     "tahap": ["bibit", "kecambah", "muda", "berkembang", "dewasa", "produktif", "tua", "peremajaan"],
     "nama": ["Bibit", "Kecambah", "Tanaman muda", "Tanaman berkembang", "Sawit dewasa", "Sawit produktif", "Sawit tua", "Peremajaan"],
-    "durasi_jam": [18, 24, 36, 48, 96, 960, 0, 24],
+    "jam_per_tahun": 80, "tahun_mulai": [0, 0.3, 0.9, 1.8, 3, 6, 20, 0],
+    "durasi_jam": [24, 48, 72, 96, 240, 1120, 0, 24],
     "siklus_buah_jam": {"dewasa": 60, "produktif": 48, "tua": 84},
     "tandan": {"dewasa": [1, 2], "produktif": [2, 3], "tua": [1, 1]},
     "berat_tandan": [9.0, 14.0],
@@ -29,7 +46,10 @@
   "olah": {"rendemen_cpo": 0.22, "rendemen_kernel": 0.05, "biaya_per_kg": 180},
   "pajak": {"tarif": 0.05, "bebas": 1000000, "tenggat_hari": 5, "denda_harian": 0.02},
   "lestari": {"awal": 35, "per_sempadan": 3, "per_sampah": 0.6, "limbah_harian": 0.8, "turun_sampah": 0.25},
+  "reputasi": {"gerak": 0.07},
+  "putusan": {"maks": 2, "peluang": 0.42},
   "xp": {"tanam": 6, "panen": 10, "rawat": 2, "mutasi_baru": 60, "kombinasi_baru": 40, "jual_per_10rb": 0.35, "pungut": 5, "jelajah": 25, "bangun": 80, "sempadan": 12, "sampah": 5},
   "level": {"dasar": 90, "naik": 1.36, "maks": 20},
+  "kerja": {"kuyup": 1.2, "dekat_mobil": 0.75, "jangkau_mobil": 700},
   "ojek": {"harga": 8000, "jam": 0.5}
 }

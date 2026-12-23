@@ -37,6 +37,14 @@ static func dec(x: float, digits := 1) -> String:
 	return t if en else t.replace(".", ",")
 
 
+static func sign(x: float) -> String:
+	return ("+" if x > 0.0 else "") + dec(x)
+
+
+static func rp_sign(n: int) -> String:
+	return ("+" if n > 0 else "") + rp(n)
+
+
 static func kg(x: float) -> String:
 	var ton := " t" if en else " ton"
 	return (num(x / 1000.0) + ton) if x >= 100000.0 else ((dec(x / 1000.0) + ton) if x >= 10000.0 else (num(x) if x >= 100.0 else dec(x)) + " kg")

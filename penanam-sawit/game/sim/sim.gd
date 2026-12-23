@@ -47,8 +47,8 @@ static func new_game(player: String, farm: String, seed_value: int) -> Sim:
 	for i in int(Db.bal.pemain.pohon_awal):
 		var p := sim._new_palm("pemula", int(first[i][0]), "rakyat")
 		p.growth_stage = Palm.PRODUKTIF
-		p.stage_hours = 60.0
-		p.age = 300
+		p.stage_hours = 170.0
+		p.age = 650
 		p.fruit = first[i][1]
 		p.rolled = true
 		p.water = 42.0
@@ -100,6 +100,7 @@ func _hour() -> void:
 	if s.hour >= 24.0:
 		s.hour -= 24.0
 		_new_day()
+	s.basah = WeatherLogic.wetness(s)
 	_env = WeatherLogic.env(s)
 	_queue = s.palms.keys()
 	for id in s.vehicles:
@@ -180,7 +181,13 @@ func _new_day() -> void:
 		Business.make_offer(s, rng)
 	if s.day % 3 == 0 or s.candidates.is_empty():
 		Business.make_candidates(s, rng)
+	report["reputasi"] = s.reputation
+	report.kabar.append_array(Putusan.day(s, rng))
+	Reputasi.day(s)
 	_events_day()
+	var ask := Putusan.roll(s, rng)
+	if ask != "":
+		report.kabar.append(Db.t("%s menunggu keputusanmu: %s.") % [Db.get_def("npc", Db.get_def("putusan", ask).dari).nama, Db.get_def("putusan", ask).judul])
 	for k in s.palms:
 		if rng.randf() < Db.bal.tumbuh.peluang_hama_harian * (1.0 + s.palms[k].weeds / 60.0) and s.palms[k].pests <= 0.0 and s.palms[k].growth_stage < Palm.PEREMAJAAN:
 			s.palms[k].pests = 12.0
@@ -266,6 +273,7 @@ func _fire_check() -> void:
 				p.fruit = minf(p.fruit, 0.4) if p.fruit < 1.0 else 0.4
 				p.weeds = 0.0
 			s.lestari = maxf(0.0, s.lestari - 5.0)
+			Reputasi.add(s, "alam", -4.0)
 			report.kabar.append(Db.t("Api kecil di %s sempat membakar gulma dan melukai beberapa pohon. Warga membantu memadamkan.") % Db.get_def("petak", id).nama)
 			return
 
@@ -350,6 +358,10 @@ func energy_cost(action: String) -> float:
 	var k := 1.0
 	if t != "":
 		k = Db.tools[t].tingkat[int(s.tools.get(t, 0))].get("hemat", 1.0)
+	if s.condition() == "kuyup":
+		k *= Db.bal.kerja.kuyup
+	if s.vehicles.has("mobil") and Vector2(s.vehicles.mobil.get("x", -1e6), s.vehicles.mobil.get("y", 0.0)).distance_to(s.player_pos) < Db.bal.kerja.jangkau_mobil:
+		k *= Db.bal.kerja.dekat_mobil
 	return maxf(0.5, Db.bal.energi.get(action, 0) * k)
 
 
@@ -357,7 +369,7 @@ func _tool(id: String) -> Dictionary:
 	return Db.tools[id].tingkat[int(s.tools.get(id, 0))]
 
 
-func neighbours(key: String, radius := 110.0) -> Array:
+func neighbours(key: String, radius := 122.0) -> Array:
 	var pid := key.get_slice(":", 0)
 	var pts: Array = Db.get_def("petak", pid).titik
 	var me: Array = pts[int(key.get_slice(":", 1))]
@@ -398,7 +410,7 @@ func blocked(key: String, action: String) -> String:
 		"panen":
 			if not p.is_ripe():
 				return Db.t("Belum matang")
-			if s.bag.total_kg() >= s.capacity():
+			if s.bag.total_kg() >= s.capacity() and not stow():
 				return Db.t("Muatan penuh. Jual atau simpan dulu.")
 		"remaja":
 			if p.growth_stage != Palm.TUA:
@@ -425,7 +437,7 @@ func act(key: String, action: String) -> Dictionary:
 		"tanam":
 			var sd := seed_in_bag()
 			s.bag.take("bibit_" + sd, 1)
-			_new_palm(key.get_slice(":", 0), int(key.get_slice(":", 1)), sd)
+			_new_palm(key.get_slice(":", 0), int(key.get_slice(":", 1)), sd).note(s.day, "tanam")
 			s.bump("tanam")
 			gain_xp(x.tanam)
 		"sabit", "siram", "semprot":
@@ -449,6 +461,7 @@ func act(key: String, action: String) -> Dictionary:
 						useful = q.pests > 0.0
 						q.pests = 0.0
 				if useful:
+					q.note(s.day, action)
 					s.bump(action)
 					gain_xp(x.rawat)
 					if k != key:
@@ -457,6 +470,7 @@ func act(key: String, action: String) -> Dictionary:
 			var id := fertilizer()
 			s.bag.take(id, 1)
 			p.fertility = minf(100.0, p.fertility + Db.items[id].nilai * _tool("tabur").bonus)
+			p.note(s.day, "pupuk")
 			s.bump("pupuk")
 			gain_xp(x.rawat)
 		"panen":
@@ -464,6 +478,8 @@ func act(key: String, action: String) -> Dictionary:
 			s.bag.add_lot(lot)
 			s.bump("panen")
 			s.bump("panen_kg", lot.kg)
+			p.note(s.day, "panen")
+			out["khas"] = _perks(key, p, lot.m)
 			gain_xp(x.panen)
 			out["lot"] = lot
 			out["baru"] = _record_mutations(lot.m, lot.kg)
@@ -478,11 +494,41 @@ func act(key: String, action: String) -> Dictionary:
 			p.weeds = 0.0
 			p.pests = 0.0
 			p.fertility = minf(100.0, p.fertility + 30.0)
+			p.note(s.day, "remaja")
 			s.bump("remaja")
 			s.lestari = minf(100.0, s.lestari + 0.6)
 			gain_xp(x.tanam * 2)
 	after()
 	return out
+
+
+## Efek khas mutasi yang bekerja saat dipanen. Kembali daftar id yang berefek.
+func _perks(key: String, p: Palm, ids: Array) -> Array:
+	var near := neighbours(key)
+	for id in ids:
+		match id:
+			"fresh":
+				for k in near: s.palms[k].water = minf(100.0, s.palms[k].water + 25.0)
+			"golden":
+				Reputasi.add(s, "warga", 3.0)
+			"crystal":
+				for k in near:
+					s.palms[k].pests = 0.0
+					s.palms[k].weeds = 0.0
+			"electric":
+				for k in near:
+					var q: Palm = s.palms[k]
+					if q.bears() and q.fruit < 0.5: q.fruit = minf(0.49, q.fruit + 0.25)
+					elif q.bears() and q.fruit < 1.0: q.fruit = minf(0.99, q.fruit + 0.25)
+			"rainbow":
+				for k in near: s.palms[k].luck = 3.0
+			"celestial":
+				s.energy = s.max_energy()
+			"ancient":
+				p.elder = true
+				for q: Palm in s.palms.values():
+					if q.parcel == p.parcel: q.fertility = minf(100.0, q.fertility + 20.0)
+	return ids.filter(func(i): return Db.get_def("mut", i).has("khas"))
 
 
 func _discover(id: String) -> bool:
@@ -559,7 +605,7 @@ func plant_bank(i: int) -> Dictionary:
 	s.energy -= Db.bal.energi.tanam_sempadan
 	s.bank[str(i)] = s.day
 	s.lestari = minf(100.0, s.lestari + Db.bal.lestari.per_sempadan)
-	s.reputation = minf(100.0, s.reputation + 0.5)
+	Reputasi.add(s, "alam", 1.5)
 	s.bump("sempadan")
 	gain_xp(Db.bal.xp.sempadan)
 	after()
@@ -578,7 +624,7 @@ func eat(id: String) -> bool:
 func price_of(id: String) -> int:
 	var it: Dictionary = Db.items[id]
 	var seller: String = {"sari": "bu_sari", "rina": "rina", "andi": "andi"}.get(it.get("toko", ""), "")
-	var k := s.event_effect("bbm") if id == "bbm" else 1.0
+	var k := s.event_effect("bbm") if id == "bbm" else (s.event_effect("pupuk") if id in ["pupuk", "pupuk_super"] else 1.0)
 	return int(ceil(it.get("harga", 0) * k * NpcLogic.discount(s, seller) / 100.0)) * 100
 
 
@@ -588,11 +634,18 @@ func buy(id: String, n: int, to_store := false) -> String:
 		return Db.t("Barang tidak dijual")
 	if s.level < int(it.level):
 		return Db.t("Butuh level %d") % int(it.level)
+	if it.has("bibit") and Karier.block(s, "seed", it.bibit) != "":
+		return Karier.block(s, "seed", it.bibit)
+	if id == "jas_hujan" and s.stat("jas_hujan") > 0:
+		return Db.t("Sudah punya")
 	if to_store and not s.has_fac("gudang"):
 		return Db.t("Belum punya gudang")
 	if not Economy.pay(s, price_of(id) * n, "Bibit" if it.has("bibit") else ("Bahan bakar" if id == "bbm" else "Belanja")):
 		return Db.t("Uang belum cukup")
-	(s.store if to_store else s.bag).add(id, n)
+	if id == "jas_hujan":
+		s.bump("jas_hujan")
+	else:
+		(s.store if to_store else s.bag).add(id, n)
 	after()
 	return ""
 
@@ -609,6 +662,7 @@ func sell_item(id: String, n: int) -> int:
 func sell(inv: Inventory, index: int, buyer: String, kg := INF) -> Dictionary:
 	var r := Economy.sell_lot(s, inv, index, buyer, kg)
 	if not r.is_empty():
+		r["tiket"] = Economy.ticket(s, buyer, [r], _weighed())
 		gain_xp(r.uang / 10000.0 * Db.bal.xp.jual_per_10rb)
 		_finish_contract()
 		after()
@@ -619,6 +673,7 @@ func sell(inv: Inventory, index: int, buyer: String, kg := INF) -> Dictionary:
 func sell_all(inv: Inventory, buyer: String, mutated := true) -> Dictionary:
 	var kg := 0.0
 	var uang := 0
+	var sold := []
 	for i in range(inv.lots.size() - 1, -1, -1):
 		if not mutated and not inv.lots[i].m.is_empty():
 			continue
@@ -626,11 +681,13 @@ func sell_all(inv: Inventory, buyer: String, mutated := true) -> Dictionary:
 		if not r.is_empty():
 			kg += r.lot.kg
 			uang += r.uang
+			sold.append(r)
 	if uang > 0:
+		Economy.ticket(s, buyer, sold, _weighed())
 		gain_xp(minf(400.0, uang / 10000.0 * Db.bal.xp.jual_per_10rb))
 		_finish_contract()
 		after()
-	return {"kg": kg, "uang": uang}
+	return {"kg": kg, "uang": uang, "tiket": s.tiket[-1] if uang > 0 else {}}
 
 
 func _finish_contract() -> void:
@@ -693,7 +750,8 @@ func buy_plot(id: String) -> bool:
 		if Db.get_def("plot", id).get("tua", false):
 			var p := _new_palm(id, i, "rakyat")
 			p.growth_stage = Palm.TUA
-			p.age = 2000 + rng.randi() % 400
+			p.stage_hours = rng.randf_range(20.0, 400.0)
+			p.age = 1900 + int(p.stage_hours)
 			p.weeds = rng.randf_range(20, 60)
 			p.water = 60.0
 			p.fertility = 30.0
@@ -723,33 +781,219 @@ func set_vehicle(id: String) -> String:
 	if id != "" and not s.vehicles.has(id):
 		return Db.t("Belum punya")
 	var before := s.active_vehicle
+	if before == id:
+		return ""
+	# muatan tinggal di bak kendaraan yang ditinggalkan, muatan kendaraan baru ikut terhitung
+	s.active_vehicle = ""
+	if before != "" and s.vehicles.has(before):
+		_unload_to(before)
 	s.active_vehicle = id
-	if s.bag.total_kg() > s.capacity() + 0.05:
-		s.active_vehicle = before
-		return Db.t("Muatanmu terlalu berat untuk pindah. Jual atau simpan dulu.")
+	if id != "":
+		for l in s.vehicles[id].get("lots", []):
+			s.bag.add_lot(l)
+		s.vehicles[id].lots = []
 	return ""
 
 
-## Catat jarak berkendara dalam pixel. Kembali pengali laju (0 kalau kehabisan bahan bakar).
-func drive(px: float) -> void:
+## Pindahkan kelebihan muatan tas ke bak kendaraan `id`.
+func _unload_to(id: String) -> void:
+	var v: Dictionary = s.vehicles[id]
+	var box := Inventory.new()
+	box.lots = v.get("lots", [])
+	var room: float = Db.get_def("vehicle", id).muatan - box.total_kg()
+	var over := s.bag.total_kg() - s.capacity() * 0.25
+	while over > 0.05 and room > 0.05 and not s.bag.lots.is_empty():
+		var l := s.bag.take_lot(s.bag.lots.size() - 1, minf(over, room))
+		if l.is_empty():
+			break
+		over -= l.kg
+		room -= l.kg
+		box.add_lot(l)
+	v.lots = box.lots
+
+
+## Kendaraan terparkir yang bisa dijangkau dengan berjalan sebentar.
+func near_vehicles(reach := 330.0) -> Array:
+	var out := s.vehicles.keys().filter(func(id): return id != s.active_vehicle and s.vehicles[id].has("x") and Vector2(s.vehicles[id].x, s.vehicles[id].y).distance_to(s.player_pos) < reach)
+	out.sort_custom(func(a, b): return Vector2(s.vehicles[a].x, s.vehicles[a].y).distance_squared_to(s.player_pos) < Vector2(s.vehicles[b].x, s.vehicles[b].y).distance_squared_to(s.player_pos))
+	return out
+
+
+## Kendaraan yang ikut naik ke timbangan: yang dikendarai, atau yang terparkir paling dekat.
+func _weighed() -> String:
+	var near := near_vehicles(460.0)
+	return s.active_vehicle if s.active_vehicle != "" else ("" if near.is_empty() else near[0])
+
+
+## Tas penuh: muat ke bak kendaraan terdekat. Kembali true kalau ada yang pindah.
+func stow() -> bool:
+	for id in near_vehicles():
+		var before := s.bag.total_kg()
+		_unload_to(id)
+		if s.bag.total_kg() < before - 0.05:
+			kabar.emit("muat", {"id": id, "kg": before - s.bag.total_kg()})
+			return true
+	return false
+
+
+## Turunkan semua muatan kendaraan di dekat pemain ke tas, misalnya sebelum menimbang.
+func gather() -> void:
+	for id in near_vehicles(460.0):
+		for l in s.vehicles[id].get("lots", []):
+			s.bag.add_lot(l)
+		s.vehicles[id].lots = []
+
+
+## Kembalikan yang tidak muat di tas ke kendaraan terdekat sesudah berjualan.
+func settle_load() -> void:
+	if s.bag.total_kg() > s.capacity():
+		for id in near_vehicles(460.0):
+			_unload_to(id)
+
+
+## Catat jarak berkendara dalam pixel. Kembali true kalau kendaraan baru saja mogok.
+func drive(px: float, muka := "a") -> bool:
 	if s.active_vehicle == "" or px <= 0.0:
-		return
+		return false
 	var def := Db.get_def("vehicle", s.active_vehicle)
 	var v: Dictionary = s.vehicles[s.active_vehicle]
-	var m := px / 12.0
-	s.bump("jarak", m)
-	v.bbm = maxf(0.0, v.bbm - m / 1000.0 * def.liter_km)
-	v.kondisi = maxf(0.0, v.kondisi - m / 1000.0 * 1.1 * (0.5 if s.has_fac("garasi") else 1.0))
+	if v.get("mogok", false):
+		return false
+	var km := px / 12000.0
+	s.bump("jarak", km * 1000.0)
+	v.bbm = maxf(0.0, v.bbm - km * def.liter_km * lerpf(1.0, 1.35, 1.0 - Db.ground(muka).laju))
+	v.kondisi = maxf(0.0, v.kondisi - km * 1.1 * def.get("aus", 1.0) * Db.ground(muka).aus * (0.5 if s.has_fac("garasi") else 1.0))
+	if def.tangki > 0 and v.kondisi < Db.bal.mogok.batas and rng.randf() < km * Db.bal.mogok.peluang_per_km * (1.0 + (Db.bal.mogok.batas - v.kondisi) / 4.0):
+		v.mogok = true
+		s.bump("mogok")
+		return true
+	return false
 
 
-func vehicle_speed(on_road: bool) -> float:
+## Laju tertinggi kendaraan di permukaan ini, px per detik.
+func vehicle_speed(muka := "a") -> float:
 	var def := Db.get_def("vehicle", s.active_vehicle)
 	var v: Dictionary = s.vehicles[s.active_vehicle]
-	var k: float = def.laju * (1.0 if on_road else def.offroad)
-	k *= Db.weather.jenis[s.weather].jalan * (s.event_effect("jalan") if on_road else 1.0)
+	if v.get("mogok", false):
+		return 0.0
+	var m := Db.ground(muka)
+	var dry: float = 1.0 - (1.0 - lerpf(m.laju, m.basah, s.basah)) * (1.0 - def.tangguh * 0.85)
+	var k: float = def.laju * dry * lerpf(1.0, Db.weather.jenis[s.weather].jalan, 0.5)
+	if muka in ["t", "a", "u", "l"]:
+		k *= lerpf(s.event_effect("jalan"), 1.0, def.tangguh * 0.6)
+	var full: float = def.muatan
+	k *= 1.0 - 0.22 * clampf(s.bag.total_kg() / full, 0.0, 1.0)
 	if def.tangki > 0 and v.bbm <= 0.0:
-		return 70.0
-	return maxf(90.0, k * (1.0 if v.kondisi > 25.0 else 0.65))
+		return 42.0                                      # habis bensin: didorong
+	return maxf(48.0, k * (1.0 if v.kondisi > 25.0 else 0.7))
+
+
+## Daya cengkeram ban 0..1. Lumpur basah membuat motor tergelincir, traktor tidak.
+func grip(muka: String) -> float:
+	var m := Db.ground(muka)
+	return clampf(lerpf(m.gigit, m.licin, s.basah) + Db.get_def("vehicle", s.active_vehicle).tangguh * 0.25, 0.1, 1.0)
+
+
+func rough(muka: String) -> float:
+	return Db.ground(muka).kasar
+
+
+## Pengali laju berjalan kaki di permukaan ini.
+func foot_speed(muka: String) -> float:
+	var m := Db.ground(muka)
+	return 1.0 - (1.0 - lerpf(m.laju, m.basah, s.basah)) * 0.30
+
+
+func hurt_vehicle(n: float) -> void:
+	if s.active_vehicle != "":
+		s.vehicles[s.active_vehicle].kondisi = maxf(0.0, s.vehicles[s.active_vehicle].kondisi - n)
+
+
+## Minta kendaraan diantar ke dekat pemain. Perahu hanya bisa dipanggil ke tepi sungai.
+func fetch_vehicle(id: String, at: Vector2) -> String:
+	if not s.vehicles.has(id):
+		return Db.t("Belum punya")
+	if s.vehicles[id].get("mogok", false):
+		return Db.t("Masih mogok. Panggil Andi dulu.")
+	if Db.get_def("vehicle", id).get("air", false):
+		var best: Array = Db.map.tambat[0]
+		for t in Db.map.tambat:
+			if at.distance_to(Vector2(t[0], t[1])) < at.distance_to(Vector2(best[0], best[1])):
+				best = t
+		if at.distance_to(Vector2(best[0], best[1])) > 420.0:
+			return Db.t("Perahu hanya bisa diantar ke dermaga. Pergi ke dermaga dulu.")
+		at = Vector2(best[0], best[1])
+	if not Economy.pay(s, int(Db.bal.mogok.antar), "Kendaraan"):
+		return Db.t("Uang belum cukup")
+	s.vehicles[id].x = at.x + 40.0
+	s.vehicles[id].y = at.y + 18.0
+	advance(0.25 * Db.bal.waktu.detik_per_hari / 24.0, 1 << 30)
+	after()
+	return ""
+
+
+## Perbaiki kendaraan mogok: "kit" memakai Kit Servis di tas, "andi" memanggil bengkel.
+func fix_vehicle(id: String, how: String) -> String:
+	var v: Dictionary = s.vehicles.get(id, {})
+	if v.is_empty():
+		return Db.t("Belum punya")
+	if how == "kit":
+		if not s.bag.take("kit_servis", 1):
+			return Db.t("Kit Servis habis. Andi menjualnya.")
+		v.kondisi = minf(100.0, v.kondisi + Db.bal.mogok.kit)
+		advance(0.5 * Db.bal.waktu.detik_per_hari / 24.0, 1 << 30)
+	else:
+		if not Economy.pay(s, int(Db.bal.mogok.derek), "Perawatan"):
+			return Db.t("Uang belum cukup")
+		v.kondisi = maxf(v.kondisi, 60.0)
+		advance(1.0 * Db.bal.waktu.detik_per_hari / 24.0, 1 << 30)
+	v.mogok = false
+	after()
+	return ""
+
+
+func fuel_price() -> int:
+	return int(round(Db.bal.mogok.bbm_liter * s.event_effect("bbm") / 50.0)) * 50
+
+
+## Isi tangki di SPBU sampai penuh atau sebanyak `liters`.
+func fill_tank(id: String, liters: float) -> String:
+	var def := Db.get_def("vehicle", id)
+	if not s.vehicles.has(id) or def.tangki <= 0:
+		return Db.t("Tidak perlu bahan bakar")
+	var n := ceili(minf(liters, def.tangki - s.vehicles[id].bbm))
+	if n < 1:
+		return Db.t("Tangki sudah penuh")
+	if not Economy.pay(s, n * fuel_price(), "Bahan bakar"):
+		return Db.t("Uang belum cukup")
+	s.vehicles[id].bbm = minf(def.tangki, s.vehicles[id].bbm + n)
+	after()
+	return ""
+
+
+## Makan di warung. Tidak masuk tas, langsung menambah energi, dan memakan seperempat jam.
+func eat_out(_id: String, price: int, energy: float) -> String:
+	if s.energy >= s.max_energy() - 0.5:
+		return Db.t("Masih kenyang")
+	if not Economy.pay(s, price, "Makan"):
+		return Db.t("Uang belum cukup")
+	s.energy = minf(s.max_energy(), s.energy + energy)
+	s.bump("warung")
+	advance(0.25 * Db.bal.waktu.detik_per_hari / 24.0, 1 << 30)
+	after()
+	return ""
+
+
+## Ambil keputusan. Kembali {ok, pesan, hasil}.
+func decide(id: String, i: int) -> Dictionary:
+	settle()
+	var r := Putusan.choose(s, id, i, rng)
+	if r.ok:
+		if r.jam > 0.0:
+			advance(r.jam * Db.bal.waktu.detik_per_hari / 24.0, 1 << 30)
+		gain_xp(Db.bal.xp.sempadan)
+		after()
+	return r
 
 
 func refuel() -> bool:
@@ -782,7 +1026,7 @@ func talk(npc_id: String, turn := 0) -> Dictionary:
 		s.relations[npc_id] = minf(100.0, s.relations.get(npc_id, 0.0) + (8.0 if fest else 3.0))
 		s.bump("sapa")
 		if fest:
-			s.reputation = minf(100.0, s.reputation + 1.0)
+			Reputasi.add(s, "warga", 2.0)
 	for id in s.quests:
 		if s.quests[id].st != "aktif":
 			continue
@@ -826,7 +1070,7 @@ func award_ready() -> bool:
 
 func receive_award() -> void:
 	s.bump("penghargaan")
-	s.reputation = 100.0
+	for k in Reputasi.UNSUR: Reputasi.add(s, k, 25.0)
 	finish_quest("u11")
 
 
@@ -868,6 +1112,8 @@ static func unlocks(lv: int) -> Array:
 ## Periksa pencapaian setelah setiap perubahan.
 func after() -> void:
 	s.rng_state = rng.state
+	for c in Karier.advance(s):
+		kabar.emit("jenjang", {"id": c.id})
 	for a in Db.achievements:
 		if s.achievements.has(a.id):
 			continue

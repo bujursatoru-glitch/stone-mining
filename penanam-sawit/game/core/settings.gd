@@ -11,7 +11,7 @@ const ACTIONS := {
 	"tas": ["Tas", [KEY_I]], "peta": ["Peta", [KEY_M]], "misi": ["Misi", [KEY_J]], "dex": ["SAWITDEX", [KEY_K]], "menu": ["Menu dan jeda", [KEY_ESCAPE]],
 }
 
-var values := {"musik": 0.7, "efek": 0.85, "suasana": 0.6, "skala_ui": 1.0, "skala_tombol": 1.0, "getar": true, "kilat": true, "goyang": true, "fps": 60, "sentuh": "otomatis", "bahasa": "id", "tombol": {}}
+var values := {"musik": 0.7, "efek": 0.85, "suasana": 0.6, "skala_ui": 1.0, "skala_tombol": 1.0, "getar": true, "kilat": true, "goyang": true, "bayangan": true, "fps": 60, "sentuh": "otomatis", "bahasa": "id", "tombol": {}}
 var pixel_scale := 2
 var touch_seen := false
 

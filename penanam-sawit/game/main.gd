@@ -58,7 +58,7 @@ func show_title() -> void:
 	_build(demo)
 	world.control = false
 	world.player.visible = false
-	world.player.pos = Vector2(620, 960)
+	world.player.pos = Vector2(700, 1330)
 	world._camera(0.0, true)
 	title = Judul.new(ui)
 	ui.root.add_child(title)
@@ -158,12 +158,14 @@ func _ask(kind: String, id: String) -> void:
 				pages = [HalGudang.new(), HalUsaha.new(id)]
 			ui.window(pages, 0, Vector2(540, 310) if pages.size() > 1 else Vector2(500, 190))
 		"petunjuk": _sign(id)
+		"kendaraan": ui.menu("kendaraan")
+		"mogok": ui.window([HalMogok.new(id)], 0, Vector2(430, 210))
 		"pintu": _door(id)
 
 
 func _door(id: String) -> void:
 	var s := Game.sim.s
-	var npc: String = {"toko": "bu_sari", "pembibitan": "rina", "bengkel": "andi", "lapak": "pak_joko", "balai": "pak_rahmat", "kantor_kab": "pak_rahmat", "pabrik": "pak_budi"}.get(id, "")
+	var npc: String = {"toko": "bu_sari", "pembibitan": "rina", "bengkel": "andi", "lapak": "pak_joko", "balai": "pak_rahmat", "kantor_kab": "pak_rahmat", "pabrik": "pak_budi", "peron": "pak_budi"}.get(id, "")
 	if id == "rumah":
 		ui.window([HalRumah.new()], 0, Vector2(480, 270))
 	elif id == "balai" and Game.sim.award_ready():
@@ -172,6 +174,21 @@ func _door(id: String) -> void:
 		ui.open(Dialog.new(ui, "bu_maya", [Db.t("Pos penyuluh terbuka. Nilai lestari kebunmu %d dari 100.") % int(s.lestari), Db.t("Naikkan dengan memungut sampah sungai, menanam pohon sempadan, dan meremajakan sawit tua. Limbah pabrik dan pekerja yang kelelahan menurunkannya.")]))
 	elif id == "gudang_pelabuhan":
 		ui.window([HalPelabuhan.new()], 0, Vector2(500, 250))
+	elif id == "spbu":
+		ui.window([HalSpbu.new()], 0, Vector2(500, 260))
+	elif id == "warung":
+		if s.hour < 6.0 or s.hour >= 21.0:
+			ui.toast(Db.t("Tutup. Buka pukul %02d.00 sampai %02d.00.") % [6, 21], "kunci")
+		else:
+			ui.window([HalWarung.new()], 0, Vector2(480, 290))
+	elif id == "surau":
+		ui.toast(Db.t("Serambi surau teduh dan bersih. Sandalmu kamu rapikan dulu."), "hati")
+	elif id == "barak":
+		ui.toast(Db.t("Barak pekerja kebun inti. Dari dapur umum tercium bawang goreng."), "rumah")
+	elif id == "pos_hutan":
+		_sign("pos_hutan")
+	elif id == "menara":
+		_sign("menara")
 	elif id.begins_with("kios"):
 		ui.window([HalJual.new("pasar")], 0, Vector2(540, 310))
 	elif npc != "":
@@ -262,14 +279,28 @@ func _finish(q: String, npc: String) -> void:
 
 
 func _sign(id: String) -> void:
+	var s := Game.sim.s
 	var t: Array = {
 		"jembatan": [Db.t("Jembatan Sotek rusak diterjang banjir. Dilarang menyeberang. Yang ingin membantu perbaikan, temui Pak Kades di Balai Desa.")],
 		"papan_hutan": [Db.t("Hutan Lindung Sotek. Kawasan ini tidak bisa dibeli atau dibuka. Mengambil rotan, madu, damar, dan jamur secukupnya diperbolehkan.")],
+		"pos_hutan": [Db.t("Pos Jaga Hutan Lindung Sotek. Hari ini %s. Sampah terkumpul %d kantong, pohon sempadan hidup %d batang.") % [(Db.weather.jenis[s.weather].nama as String).to_lower(), int(s.stat("sampah")), s.bank.size()]],
+		"menara": [_fire_note()],
 		"petunjuk": [Db.t("Barat: kebunmu dan pekarangan usaha. Timur: sungai dan jembatan. Utara: Hutan Lindung. Selatan: perkebunan rakyat.")],
 		"papan_info": _notice()}.get(id, [Db.t("Tulisannya sudah luntur.")])
 	var d := Dialog.new(ui, "", t)
 	d.speaker = Db.t("Papan pengumuman") if id == "papan_info" else Db.t("Papan")
 	ui.open(d)
+
+
+## Catatan bahaya api di menara pantau, dihitung dari keadaan kebun pemain.
+func _fire_note() -> String:
+	var s := Game.sim.s
+	var weeds := 0.0
+	for p: Palm in s.palms.values():
+		weeds += p.weeds
+	weeds /= maxf(1.0, s.palms.size())
+	var dry := (1.0 if s.weather in ["kemarau", "angin"] else 0.0) + (1.0 if s.basah < 0.1 else 0.0) + (1.0 if weeds > 40.0 else 0.0)
+	return Db.t("Menara Pantau Api. Bahaya kebakaran hari ini: %s. Rata-rata gulma di kebunmu %d%%. Lahan bersih membuat api tidak punya jalan.") % [[Db.t("rendah"), Db.t("sedang"), Db.t("tinggi"), Db.t("sangat tinggi")][int(dry)], int(weeds)]
 
 
 func _notice() -> Array:
@@ -350,7 +381,7 @@ func _sleep(faint: bool) -> void:
 func _process(delta: float) -> void:
 	if title != null and world != null:
 		_pan += delta
-		world.player.pos = Vector2(640 + sin(_pan * 0.07) * 90.0, 960 + cos(_pan * 0.05) * 26.0)
+		world.player.pos = Vector2(700 + sin(_pan * 0.05) * 190.0, 1330 + cos(_pan * 0.04) * 40.0)
 	elif Game.sim != null and not Game.paused:
 		var h := Game.sim.s.hour
 		if h >= 22.0 and not _night_warned:

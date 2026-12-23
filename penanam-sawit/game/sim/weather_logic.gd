@@ -19,6 +19,15 @@ static func is_wet(w: String) -> bool:
 	return w == "hujan" or w == "deras" or w == "petir"
 
 
+## Kebasahan tanah 0..1: naik selama hujan, turun pelan setelah reda, lebih cepat saat kemarau.
+static func wetness(s: GameState) -> float:
+	var up: float = {"hujan": 0.22, "deras": 0.5, "petir": 0.4}.get(s.weather, 0.0)
+	var top := 0.72 if s.weather == "hujan" else 1.0
+	if up > 0.0:
+		return minf(maxf(top, s.basah), s.basah + up)
+	return maxf(0.0, s.basah - {"kemarau": 0.2, "kabut": 0.05, "angin": 0.12}.get(s.weather, 0.09))
+
+
 ## Keadaan lingkungan untuk Growth dan Mutation.
 static func env(s: GameState) -> Dictionary:
 	var d: Dictionary = Db.weather.jenis[s.weather]

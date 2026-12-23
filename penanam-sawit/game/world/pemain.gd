@@ -1,8 +1,10 @@
 class_name Pemain
 extends Orang
-## Gerak pemain: jalan, lari, kendaraan, dan ketuk untuk berjalan.
+## Gerak pemain: jalan, lari, membawa tandan, bekerja, duduk, berkendara, dan ketuk untuk berjalan.
 
 signal sampai
+signal benturan(kuat: float)
+signal mogok
 
 const HALF := Vector2(7, 4)
 
@@ -14,8 +16,15 @@ var busy := 0.0                   ## detik tersisa animasi kerja
 var half := HALF
 var speed_now := 0.0
 var bob := 0.0
+var vehicle := ""                 ## id kendaraan yang dinaiki
+var kemudi := Kemudi.new()
+var duduk := false
+var bicara := false
+var muka := "r"
 var _step := 0.0
 var _stuck := 0.0
+var _long := 1.0
+var _idle := 0.0
 
 
 func _init() -> void:
@@ -27,30 +36,82 @@ func setup(g: WorldGrid, a: Sim) -> void:
 	sim = a
 	vehicle = a.s.active_vehicle
 	half = _half()
-	pos = g.unstuck(a.s.player_pos, half)
+	pos = g.unstuck(a.s.player_pos, half, afloat())
+	if vehicle != "":
+		kemudi.sudut = Kemudi.dari16(int(a.s.vehicles[vehicle].get("arah", 4)))
+	_dress()
 	position = pos.round()
+
+
+func afloat() -> bool:
+	return vehicle != "" and Db.get_def("vehicle", vehicle).get("air", false)
 
 
 func _half() -> Vector2:
 	if vehicle == "":
 		return HALF
 	var b: Array = Db.get_def("vehicle", vehicle).badan
-	return Vector2(b[0], b[1]) * 0.62
+	return Vector2(b[0], b[1])
 
 
-## Kembali pesan kalau tidak bisa.
+## Pilih gambar kendaraan menurut muatan.
+static func varian_of(id: String, kg: float, rider: bool) -> String:
+	var loaded := kg > 4.0
+	if not rider:
+		if id in ["pickup", "mobil", "truk"]:
+			return id + "_i" if loaded else id
+		return id + ("_pi" if loaded and Art.has("k/%s_pi/0/0" % id) else "_p")
+	return id + "_i" if loaded and Art.has("k/%s_i/0/0" % id) else id
+
+
+func _dress() -> void:
+	varian = "" if vehicle == "" else varian_of(vehicle, sim.s.bag.total_kg(), true)
+	arah16 = kemudi.arah16()
+
+
+## Naik ("id") atau turun (""). Kembali pesan kalau tidak bisa.
 func mount(id: String) -> String:
+	var was := vehicle
 	var why := sim.set_vehicle(id)
-	if why == "":
+	if why != "":
+		return why
+	duduk = false
+	if id == "" and was == "":
+		return ""
+	if sim.s.vehicles.has(was):
+		sim.s.vehicles[was].x = pos.x
+		sim.s.vehicles[was].y = pos.y
+		sim.s.vehicles[was].arah = kemudi.arah16()
+	if id == "":
+		vehicle = ""
+		varian = ""
+		half = HALF
+		var side: Vector2 = Vector2.from_angle(kemudi.sudut + PI * 0.5) * (Db.get_def("vehicle", was).badan[1] + 14.0)
+		if side.y < 0.0:
+			side = -side
+		face(-side, true)
+		pos = grid.unstuck(pos + side, half)
+		kemudi.stop()
+	else:
 		vehicle = id
 		half = _half()
-		pos = grid.unstuck(pos, half)
-		path.clear()
-	return why
+		kemudi.stop()
+		var v: Dictionary = sim.s.vehicles[id]
+		if v.has("x") and Vector2(v.x, v.y).distance_to(pos) < 110.0:
+			pos = Vector2(v.x, v.y)
+			kemudi.sudut = Kemudi.dari16(int(v.get("arah", 4)))
+		else:
+			kemudi.sudut = (Vector2.RIGHT if facing().x >= 0.0 else Vector2.LEFT).angle()
+		pos = grid.unstuck(pos, half, afloat())
+		_dress()
+	path.clear()
+	sim.s.player_pos = pos
+	return ""
 
 
 func go_to(p: Vector2) -> bool:
-	path = grid.path(pos, p)
+	duduk = false
+	path = PackedVector2Array([p]) if afloat() else grid.path(pos, p)
 	_stuck = 0.0
 	return not path.is_empty()
 
@@ -60,68 +121,143 @@ func stop() -> void:
 
 
 func play_action(a: String, secs: float) -> void:
+	duduk = false
+	hadap = tuju
 	set_anim(a)
 	busy = secs
+	_long = secs
 	path.clear()
 
 
+func sit(at: Vector2) -> void:
+	path.clear()
+	duduk = true
+	pos = at
+	tuju = 0
+	set_anim("duduk")
+
+
+func carrying() -> bool:
+	return sim.s.bag.total_kg() >= 8.0
+
+
 func tick(delta: float, wish: Vector2, run: bool) -> void:
+	muka = grid.surface(pos)
 	if busy > 0.0:
 		busy -= delta
-		advance(delta, Art.frames("petani/%s/%s" % [anim, dir]) / 0.5)
-		if busy <= 0.0:
-			set_anim("idle")
+		advance(delta, _count(anim) / maxf(0.1, _long) * 0.98)
 		speed_now = 0.0
+		if busy <= 0.0:
+			set_anim("diam")
+		_store()
 		return
 	var auto := false
 	if wish.length() > 0.12:
 		path.clear()
+		duduk = false
 	elif not path.is_empty():
 		var to := path[0] - pos
-		if to.length() < maxf(5.0, speed_now * delta * 1.2):
+		if to.length() < maxf(5.0 if vehicle == "" else 20.0, speed_now * delta * 1.2):
 			path.remove_at(0)
 			if path.is_empty():
 				sampai.emit()
 			else:
 				to = path[0] - pos
 		wish = to.normalized() if not path.is_empty() else Vector2.ZERO
+		if vehicle != "" and path.size() == 1:
+			wish *= clampf(to.length() / 90.0, 0.3, 1.0)
 		run = true
 		auto = true
-	var road := grid.on_road(pos)
-	var top: float
+	var before := pos
 	if vehicle != "":
-		top = sim.vehicle_speed(road)
-	else:
-		top = Db.bal.pemain.kecepatan_lari if run else Db.bal.pemain.kecepatan
-		top *= 1.06 if road else 1.0
-	var goal := top * minf(1.0, wish.length())
-	speed_now = move_toward(speed_now, goal, delta * (900.0 if vehicle == "" else 420.0))
-	if wish.length() > 0.12:
-		face(wish)
-		var before := pos
-		pos = grid.slide(pos, half, wish.normalized() * speed_now * delta)
-		var moved := pos.distance_to(before)
-		if vehicle != "":
-			sim.drive(moved)
-		if auto:
-			_stuck = _stuck + delta if moved < speed_now * delta * 0.25 else 0.0
-			if _stuck > 0.5:
-				path.clear()
-				_stuck = 0.0
-				sampai.emit()
-		_step += moved
-		if vehicle == "" and _step > 26.0:
-			_step = 0.0
-			Sfx.play("langkah", 0.35, 0.15)
-		set_anim("run" if speed_now > Db.bal.pemain.kecepatan * 1.15 and vehicle == "" else "walk")
-		advance(delta, clampf(speed_now / 13.0, 6.0, 14.0))
-	else:
+		_drive(delta, wish)
+	elif duduk:
 		speed_now = 0.0
-		set_anim("idle")
-		advance(delta, 1.6)
-	if vehicle != "":
-		bob += delta * (speed_now * 0.12 + 6.0)
-		body.position.y = -absf(sin(bob)) * (1.0 if speed_now > 10.0 else 0.35)
+		advance(delta)
+		_store()
+		return
 	else:
-		body.position.y = 0.0
+		_walk(delta, wish, run)
+	var moved := pos.distance_to(before)
+	if auto:
+		_stuck = _stuck + delta if moved < maxf(speed_now, 40.0) * delta * 0.25 else 0.0
+		if _stuck > 0.6:
+			path.clear()
+			_stuck = 0.0
+			sampai.emit()
+	_store()
+
+
+func _store() -> void:
 	sim.s.player_pos = pos
+
+
+func _walk(delta: float, wish: Vector2, run: bool) -> void:
+	var angkat := carrying()
+	var b: Dictionary = Db.bal.pemain
+	var top: float = b.kecepatan_lari if run else b.kecepatan
+	if angkat:
+		top = b.kecepatan_bawa * (1.18 if run else 1.0)
+	top *= sim.foot_speed(muka)
+	var goal := top * minf(1.0, wish.length())
+	speed_now = move_toward(speed_now, goal, delta * (620.0 if goal > speed_now else 900.0))
+	body.position.y = 0.0
+	if wish.length() > 0.12:
+		_idle = 0.0
+		face(wish)
+		var want := wish.normalized() * speed_now * delta
+		var before := pos
+		pos = grid.slide(pos, half, want)
+		var moved := pos.distance_to(before)
+		set_anim("bawa" if angkat else ("lari" if speed_now > b.kecepatan * 1.22 else "jalan"))
+		if moved < want.length() * 0.12 and want.length() > 0.2:
+			set_anim("bawa_diam" if angkat else "diam")         # mendorong tembok: berdiri, bukan berjalan di tempat
+			advance(delta)
+			return
+		_step += moved
+		if _step > JARAK[anim] * 0.5:
+			_step = 0.0
+			Sfx.step(muka, sim.s.basah)
+		advance_walk(delta, moved)
+	else:
+		_idle += delta
+		if hadap != tuju and not angkat:
+			set_anim("putar")
+		elif bicara:
+			set_anim("bicara")
+		elif anim == "seka":
+			if advance(delta):
+				set_anim("diam")
+				_idle = 0.0
+			return
+		elif _idle > 9.0 and not angkat and (sim.s.energy < 35.0 or sim.s.weather == "kemarau"):
+			tuju = 0
+			hadap = 0
+			set_anim("seka")
+		else:
+			set_anim("bawa_diam" if angkat else "diam")
+		advance(delta)
+
+
+func _drive(delta: float, wish: Vector2) -> void:
+	var def := Db.get_def("vehicle", vehicle)
+	var v: Dictionary = sim.s.vehicles[vehicle]
+	var top := sim.vehicle_speed(muka)
+	if v.get("mogok", false):
+		wish = Vector2.ZERO
+	var want := kemudi.tick(delta, wish, top, def, sim.grip(muka))
+	var before := pos
+	pos = grid.slide(pos, half, want, def.get("air", false)) if want.length() > 0.001 else pos
+	var moved := pos - before
+	var hit := kemudi.benturan(want, moved)
+	if hit > 0.22:
+		benturan.emit(hit)
+	speed_now = moved.length() / maxf(delta, 0.0001)
+	if sim.drive(moved.length(), muka):
+		mogok.emit()
+	arah16 = kemudi.arah16()
+	_roda = fposmod(_roda + moved.length() / (4.5 if vehicle != "sepeda" else 11.0) * signf(kemudi.laju + 0.001), 64.0)
+	bob += delta * (speed_now * 0.11 + (0.0 if vehicle == "sepeda" or v.get("mogok", false) else 9.0))
+	var rough: float = sim.rough(muka)
+	body.position.y = -roundf(absf(sin(bob)) * (rough * 2.2 if speed_now > 12.0 else (0.6 if def.get("suara", "") != "" and not v.get("mogok", false) else 0.0)))
+	show_frame()

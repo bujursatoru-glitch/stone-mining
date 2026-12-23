@@ -13,6 +13,34 @@ static func place(s: GameState, npc: Dictionary) -> String:
 	return at
 
 
+## Rencana lengkap saat ini: [tempat, kegiatan]. Hujan deras membuat orang berteduh, malam membuat orang pulang.
+static func plan(s: GameState, d: Dictionary, tokoh := true) -> Array:
+	var at := ""
+	var act := ""
+	if tokoh:
+		at = place(s, d)
+		act = Db.folk.kegiatan.get(d.id, {}).get(at, "")
+	else:
+		at = d.jadwal[-1][1]
+		act = d.jadwal[-1][2]
+		for e in d.jadwal:
+			if s.hour >= e[0]:
+				at = e[1]
+				act = e[2]
+	if at == "peron_desa":
+		at = "lapak"
+	var rumah: String = Db.folk.rumah.get(d.id, "") if tokoh else d.rumah
+	if (s.hour >= (21.5 if tokoh else 20.0) or s.hour < 5.0) and rumah != "":
+		return ["pulang:" + rumah, ""]
+	if s.weather in ["deras", "petir"]:
+		if Db.folk.teduh.has(at):
+			at = Db.folk.teduh[at]
+			act = Db.folk.kegiatan.get(d.id, {}).get(at, "") if tokoh else ""
+		elif not tokoh and at in ["kebun_inti", "peron", "dermaga_desa", "menara", "hutan", "sumur"]:
+			return ["pulang:" + rumah, ""]
+	return [at, act]
+
+
 static func is_open(s: GameState, npc: Dictionary) -> bool:
 	if not npc.has("buka"):
 		return true

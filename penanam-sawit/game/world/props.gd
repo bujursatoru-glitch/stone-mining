@@ -3,12 +3,14 @@ extends Node
 ## Benda dekoratif dimuat per potongan peta di sekitar kamera dan memakai ulang Sprite2D dari kolam.
 
 const C := 256
-const SWAY := ["pohon", "semak", "pakis", "ilalang", "bunga", "pisang", "bambu", "padi"]
+const SWAY := ["pohon", "semak", "pakis", "ilalang", "rumput", "pisang", "bambu", "keladi", "sawit"]
 
 var sorted: Node2D
 var flat: Node2D
 var plant_mat: ShaderMaterial
 var active := {}                  ## Vector2i -> Array[Sprite2D]
+var flags: Array[Sprite2D] = []   ## bendera yang sedang terlihat, dikibarkan oleh World
+var mark := 0                     ## bertambah tiap isi berubah
 var _by_chunk := {}
 var _pool: Array[Sprite2D] = []
 var _view := Rect2i()
@@ -31,19 +33,25 @@ func _exit_tree() -> void:
 	_pool.clear()
 
 
+static func key(nm: String) -> String:
+	return nm if nm.begins_with("sawit/") else "obj/" + nm
+
+
 func update_view(r: Rect2) -> void:
-	r = r.grow_individual(80, 40, 80, 150)
+	r = r.grow_individual(90, 90, 90, 150)
 	var a := Vector2i((r.position / C).floor())
 	var b := Vector2i((r.end / C).floor())
 	var v := Rect2i(a, b - a)
 	if v == _view:
 		return
 	_view = v
+	mark += 1
 	for k in active.keys():
 		if k.x < a.x or k.x > b.x or k.y < a.y or k.y > b.y:
 			for sp in active[k]:
 				sp.get_parent().remove_child(sp)
 				_pool.append(sp)
+				flags.erase(sp)
 			active.erase(k)
 	for y in range(a.y, b.y + 1):
 		for x in range(a.x, b.x + 1):
@@ -53,12 +61,14 @@ func update_view(r: Rect2) -> void:
 			var list: Array[Sprite2D] = []
 			for e in _by_chunk[k]:
 				var sp: Sprite2D = _pool.pop_back() if not _pool.is_empty() else Sprite2D.new()
-				Art.put(sp, "obj/" + e[0])
+				var nm: String = e[0]
+				Art.put(sp, key(nm))
 				sp.position = Vector2(e[1], e[2])
 				sp.modulate.a = 1.0
-				var nm: String = e[0]
 				sp.material = plant_mat if SWAY.any(func(s): return nm.begins_with(s)) else null
-				sp.flip_h = false
+				sp.z_index = 0
+				if nm.begins_with("bendera"):
+					flags.append(sp)
 				(sorted if int(e[3]) == 0 else flat).add_child(sp)
 				list.append(sp)
 			active[k] = list
@@ -67,10 +77,14 @@ func update_view(r: Rect2) -> void:
 ## Benda tinggi yang menutupi pemain menjadi tembus pandang.
 func fade_over(p: Vector2, delta: float) -> void:
 	for k in active:
+		if absf(k.x * C + 128.0 - p.x) > 340.0 or k.y * C + C < p.y or k.y * C > p.y + 180.0:
+			for sp: Sprite2D in active[k]:
+				sp.modulate.a = 1.0
+			continue
 		for sp: Sprite2D in active[k]:
 			if sp.region_rect.size.y < 50.0 or sp.region_rect.size.x < 26.0:
 				continue
-			var hide := sp.position.y > p.y + 2.0 and Rect2(sp.position + sp.offset, sp.region_rect.size).grow(-8).has_point(p - Vector2(0, 14))
+			var hide := sp.position.y > p.y + 2.0 and Rect2(sp.position + sp.offset, sp.region_rect.size).grow(-9).has_point(p - Vector2(0, 18))
 			var goal := 0.42 if hide else 1.0
 			if sp.modulate.a != goal:
 				sp.modulate.a = move_toward(sp.modulate.a, goal, delta * 4.0)

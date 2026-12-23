@@ -168,7 +168,8 @@ func _awal() -> void:
 		await act_on(k, "auto", func(): return s.palms.has(k), "tanam " + k)
 	yes(s.palms.size() == 7, "tujuh pohon")
 	# tidur lewat pintu rumah
-	await tap(Vector2(Db.map.tempat.rumah[0], Db.map.tempat.rumah[1] - 20))
+	var door: Dictionary = Db.map.bangunan.filter(func(b): return b.id == "rumah")[0]
+	await tap(Vector2(door.pintu[0], door.pintu[1] - 12))
 	await until(func(): return ui.busy(), "masuk rumah", 90.0)
 	await click("Tidur")
 	await until(func(): return s.day == 2 and ui.busy() and ui.stack[-1] is Layar, "laporan pagi")
@@ -283,14 +284,14 @@ func _kendaraan() -> void:
 	s.money = 900000000
 	s.level = 20
 	for d in Db.docs: s.docs[d.id] = 0
-	for f in Db.facilities: s.facilities[f.id] = {"lv": 1, "kondisi": 100.0}
+	for f in Db.facilities: s.facilities[f.id] = {"lv": 1, "kondisi": 100.0, "mogok": false}
 	# jembatan rusak menahan pejalan
 	yes(not s.flags.get("jembatan", false), "jembatan masih rusak")
 	w.player.pos = w.grid.unstuck(Vector2(Db.map.tempat.jembatan[0] - 60, Db.map.tempat.jembatan[1]), w.player.half)
 	Kendali.stick = Vector2.RIGHT
 	var x0 := w.player.pos.x
 	await _secs(8.0)
-	yes(w.player.pos.x < x0 + 130.0, "tidak bisa menyeberang jembatan rusak")
+	yes(w.player.pos.x < Db.map.jembatan.x0 * 32.0 + 130.0, "tidak bisa menyeberang jembatan rusak")
 	Kendali.stick = Vector2.ZERO
 	s.flags["jembatan"] = true
 	w.refresh_bridge()
@@ -318,11 +319,11 @@ func _kendaraan() -> void:
 			await _secs(1.3)
 			travelled += from.distance_to(w.player.pos)
 			var here := w.player.pos
-			if w.grid.slide(here, w.player.half, Vector2.ZERO).distance_to(here) > 0.5: stuck += 1
+			if w.grid.slide(here, w.player.half, Vector2.ZERO, w.player.afloat()).distance_to(here) > 0.5: stuck += 1
 			# dari mana pun harus ada arah keluar
 			var free := false
 			for a in 8:
-				if w.grid.slide(here, w.player.half, Vector2.from_angle(a * TAU / 8) * 6.0).distance_to(here) > 3.0: free = true
+				if w.grid.slide(here, w.player.half, Vector2.from_angle(a * TAU / 8) * 6.0, w.player.afloat()).distance_to(here) > 3.0: free = true
 			if not free: stuck += 1
 		Kendali.stick = Vector2.ZERO
 		yes(stuck == 0, "%s macet %d kali" % [v.id, stuck])
@@ -339,7 +340,37 @@ func _kendaraan() -> void:
 	Kendali.stick = Vector2.ZERO
 	s.bag.add("bbm", 1)
 	yes(Game.sim.refuel() and s.vehicles.motor.bbm > 0.0, "isi bahan bakar")
-	yes(w.player.mount("") == "", "turun")
+	# turun lewat tombol, kendaraan tinggal di tempatnya, lalu naik lagi dengan mendekat
+	w.toggle_vehicle()
+	await until(func(): return w.player.vehicle == "" and w.player.busy <= 0.0, "turun dari motor")
+	yes(w.parked.has("motor") and w.parked.motor.pos.distance_to(w.player.pos) < 70.0, "motor terparkir di dekat pemain")
+	w.toggle_vehicle()
+	yes(w.player.vehicle == "motor" and not w.parked.has("motor"), "naik lagi ke motor yang sama")
+	# mogok di jalan, lalu diperbaiki dengan kit
+	s.vehicles.motor.mogok = true
+	Kendali.stick = Vector2.LEFT
+	await _secs(1.0)
+	p0 = w.player.pos
+	await _secs(1.0)
+	yes(w.player.pos.distance_to(p0) < 2.0, "kendaraan mogok tidak jalan")
+	Kendali.stick = Vector2.ZERO
+	s.bag.add("kit_servis", 1)
+	main._ask("mogok", "motor")
+	await click("Perbaiki")
+	yes(not s.vehicles.motor.mogok, "mogok diperbaiki")
+	await close_all()
+	# perahu hanya bisa ditinggalkan di tepi
+	w._dismount()
+	await until(func(): return w.player.busy <= 0.0, "turun lagi")
+	yes(w.player.mount("perahu") == "" and w.player.afloat() and w.grid.is_water(w.player.pos), "perahu di air")
+	w.player.pos = w.grid.unstuck(Vector2(Db.map.sungai[30][0], 30 * 64), w.player.half, true)
+	yes(not w._dismount(), "tidak bisa turun di tengah sungai")
+	Kendali.stick = Vector2.LEFT
+	for i in 40:
+		await _secs(0.3)
+		if w._shore(): break
+	Kendali.stick = Vector2.ZERO
+	yes(w._dismount() and not w.grid.is_water(w.player.pos), "turun di tepi sungai")
 
 
 func _secs(t: float) -> void:

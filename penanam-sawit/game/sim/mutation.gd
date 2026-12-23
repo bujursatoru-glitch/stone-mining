@@ -11,7 +11,7 @@ static func chance(m: Dictionary, p: Palm, env: Dictionary) -> float:
 	if m.has("kondisi") and _met(m.kondisi, p, env):
 		c *= m.kondisi.kali
 	if p != null:
-		c *= Db.get_def("seed", p.seed_type).mutasi
+		c *= Db.get_def("seed", p.seed_type).mutasi * p.luck
 	return minf(c, Db.bal.mutasi.peluang_maks)
 
 
@@ -47,17 +47,25 @@ static func roll(p: Palm, env: Dictionary, rng: RandomNumberGenerator) -> Array:
 
 ## Hasil kali seluruh pengali, dengan batas atas dari konfigurasi.
 static func multiplier(ids: Array) -> float:
+	return minf(_raw(ids), Db.bal.mutasi.batas_pengali)
+
+
+static func _raw(ids: Array) -> float:
 	var k := 1.0
 	for id in ids:
 		k *= Db.get_def("mut", id).kali
-	return minf(k, Db.bal.mutasi.batas_pengali)
+	for c in pairs(ids):
+		k *= c.kali
+	return k
+
+
+## Kombinasi bernama yang ada di dalam daftar mutasi ini.
+static func pairs(ids: Array) -> Array:
+	return Db.pairs.filter(func(c): return c.isi.all(func(m): return ids.has(m)))
 
 
 static func is_capped(ids: Array) -> bool:
-	var k := 1.0
-	for id in ids:
-		k *= Db.get_def("mut", id).kali
-	return k > Db.bal.mutasi.batas_pengali
+	return _raw(ids) > Db.bal.mutasi.batas_pengali
 
 
 static func grade(q: float) -> String:
@@ -89,4 +97,5 @@ static func label(ids: Array) -> String:
 	var names: Array = []
 	for id in ids:
 		names.append(Db.get_def("mut", id).nama)
-	return " + ".join(names)
+	var named := pairs(ids)
+	return " + ".join(names) if named.is_empty() else "%s (%s)" % [named[-1].nama, " + ".join(names)]

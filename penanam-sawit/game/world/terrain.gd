@@ -1,58 +1,93 @@
 class_name Terrain
 extends Node2D
-## Tanah dan air, digambar per potongan 16 x 16 petak. Potongan di luar layar tidak dikirim ke GPU.
+## Tanah lukis, dipotong 512 x 512 px. Potongan di sekitar kamera dimuat di latar belakang, yang jauh dilepas,
+## jadi seluruh peta tidak pernah berada di memori sekaligus.
 
-const T := 32
-const N := 16
-const TERR := ["hutan", "jalan", "kebun", "bata", "air"]
-const WATER := preload("res://world/air.gdshader")
+const C := 512
+const SIMPAN := 14                 ## potongan yang boleh tinggal di memori
 
-var _water_mat := ShaderMaterial.new()
-
-
-func _ready() -> void:
-	_water_mat.shader = WATER
-	for cy in range(0, ceili(float(Db.map.h) / N)):
-		for cx in range(0, ceili(float(Db.map.w) / N)):
-			var g := Chunk.new()
-			g.setup(cx, cy, false)
-			add_child(g)
-			var a := Chunk.new()
-			a.setup(cx, cy, true)
-			a.material = _water_mat
-			a.z_index = 1
-			if not a.jobs.is_empty():
-				add_child(a)
-			else:
-				a.free()
+var mat := ShaderMaterial.new()
+var _nx: int
+var _ny: int
+var _node := {}                    ## Vector2i -> Sprite2D
+var _wait := {}                    ## Vector2i -> path yang sedang dimuat
+var _used := {}                    ## Vector2i -> kapan terakhir terlihat
+var _tick := 0
 
 
-class Chunk extends Node2D:
-	var jobs: Array = []        ## [posisi, daerah sumber]
+func _init() -> void:
+	_nx = ceili(Db.map.w * 32.0 / C)
+	_ny = ceili(Db.map.h * 32.0 / C)
+	mat.shader = preload("res://world/bumi.gdshader")
+	var noise := FastNoiseLite.new()
+	noise.seed = 7
+	noise.frequency = 0.045
+	noise.fractal_octaves = 2
+	mat.set_shader_parameter("derau", ImageTexture.create_from_image(noise.get_seamless_image(128, 128)))
 
-	func setup(cx: int, cy: int, water: bool) -> void:
-		var m: Dictionary = Db.map
-		position = Vector2(cx, cy) * N * T
-		for y in range(cy * N, mini((cy + 1) * N, m.h)):
-			for x in range(cx * N, mini((cx + 1) * N, m.w)):
-				var at := Vector2(x - cx * N, y - cy * N) * T
-				if not water:
-					jobs.append([at, _src(0, x, y)])
-				for ti in TERR.size():
-					if (ti == 4) != water:
-						continue
-					var rows: Array = m.medan[TERR[ti]]
-					var mask := _v(rows, x, y) + _v(rows, x + 1, y) * 2 + _v(rows, x + 1, y + 1) * 4 + _v(rows, x, y + 1) * 8
-					if mask > 0:
-						jobs.append([at, _src(1 + ti * 15 + mask - 1, x, y)])
 
-	static func _v(rows: Array, x: int, y: int) -> int:
-		return 1 if (rows[y] as String).unicode_at(x) == 49 else 0
+func weather(basah: float, hujan: float, siang: float) -> void:
+	mat.set_shader_parameter("basah", basah)
+	mat.set_shader_parameter("hujan", hujan)
+	mat.set_shader_parameter("siang", siang)
 
-	static func _src(row: int, x: int, y: int) -> Rect2:
-		var phase := (y % 4) * 4 + x % 4
-		return Rect2((0 if row < 38 else 512) + phase * T, (row % 38) * T, T, T)
 
-	func _draw() -> void:
-		for j in jobs:
-			draw_texture_rect_region(Art.tiles, Rect2(j[0], Vector2(T, T)), j[1])
+static func _path(k: Vector2i) -> String:
+	return "res://art/bumi/%d_%d.png" % [k.x, k.y]
+
+
+## Pastikan semua yang terlihat sudah ada. `snap` memuat langsung, dipakai saat masuk dunia dan berpindah jauh.
+func update_view(r: Rect2, snap := false) -> void:
+	_tick += 1
+	var a := Vector2i((r.position / C).floor()).clamp(Vector2i.ZERO, Vector2i(_nx - 1, _ny - 1))
+	var b := Vector2i((r.end / C).floor()).clamp(Vector2i.ZERO, Vector2i(_nx - 1, _ny - 1))
+	var g := r.grow(190)
+	var ga := Vector2i((g.position / C).floor()).clamp(Vector2i.ZERO, Vector2i(_nx - 1, _ny - 1))
+	var gb := Vector2i((g.end / C).floor()).clamp(Vector2i.ZERO, Vector2i(_nx - 1, _ny - 1))
+	var asked := 0
+	for y in range(ga.y, gb.y + 1):
+		for x in range(ga.x, gb.x + 1):
+			var k := Vector2i(x, y)
+			_used[k] = _tick
+			if _node.has(k):
+				continue
+			var must := snap or (x >= a.x and x <= b.x and y >= a.y and y <= b.y)
+			if must:
+				if _wait.has(k):
+					_wait.erase(k)
+					_put(k, ResourceLoader.load_threaded_get(_path(k)))
+				else:
+					_put(k, load(_path(k)))
+			elif not _wait.has(k) and asked == 0:
+				asked += 1
+				if ResourceLoader.load_threaded_request(_path(k)) == OK:
+					_wait[k] = true
+	for k in _wait.keys():
+		if ResourceLoader.load_threaded_get_status(_path(k)) == ResourceLoader.THREAD_LOAD_LOADED:
+			_wait.erase(k)
+			_put(k, ResourceLoader.load_threaded_get(_path(k)))
+			break                                  # satu unggahan ke GPU per frame
+	if _node.size() > SIMPAN:
+		var old: Vector2i = _node.keys()[0]
+		for k in _node:
+			if _used.get(k, 0) < _used.get(old, 0):
+				old = k
+		if _used.get(old, 0) < _tick:
+			_node[old].queue_free()
+			_node.erase(old)
+
+
+func _put(k: Vector2i, t: Texture2D) -> void:
+	if _node.has(k) or t == null:
+		return
+	var sp := Sprite2D.new()
+	sp.texture = t
+	sp.centered = false
+	sp.position = Vector2(k * C)
+	sp.material = mat
+	add_child(sp)
+	_node[k] = sp
+
+
+func loaded() -> int:
+	return _node.size()

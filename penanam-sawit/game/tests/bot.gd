@@ -144,6 +144,7 @@ func invest() -> void:
 			note("lahan " + id)
 	for id in ["sepeda", "motor", "pickup", "truk"]:
 		if s.money - int(Db.get_def("vehicle", id).harga) > keep * (1 if id == "sepeda" else 3) and not s.vehicles.has(id) and Business.buy_vehicle(s, id) == "":
+			s.active_vehicle = id
 			note("kendaraan " + id)
 	if not s.vehicles.is_empty():
 		sim.drive(12 * 700)

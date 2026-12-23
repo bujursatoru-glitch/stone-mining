@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Seluruh keadaan permainan yang disimpan. Hanya data: aturan ada di berkas sim lain.
 
-const VERSION := 2
+const VERSION := 3
 
 var player_name := "Petani"
 var farm_name := "Kebun Sotek"
@@ -15,12 +15,23 @@ var hour := 6.0            ## 0..24
 var weather := "cerah"
 var weather_next := "cerah"
 var weather_prev := "cerah"
+var basah := 0.0           ## kebasahan tanah 0..1
 
 var money := 0
 var energy := 100.0
 var xp := 0
 var level := 1
-var reputation := 10.0
+var reputation := 30.0          ## rata-rata lima unsur di `rep`
+var rep := {"mutu": 30.0, "patuh": 30.0, "warga": 25.0, "pekerja": 40.0, "alam": 30.0}
+var mutu_jual := 55.0          ## rata-rata berjalan mutu tandan yang dijual, 0..100
+var karier := 0                ## jenjang di data/karier.json
+var jenjang: Array = [1]       ## hari setiap jenjang dicapai
+var putusan: Array = []        ## persoalan yang menunggu: {id, sisa}
+var jejak: Array = []          ## keputusan yang pernah diambil: {h, id, i}
+var tunda: Array = []          ## akibat yang belum jatuh tempo: {id, i, h}
+var tiket: Array = []          ## 24 nota timbang terakhir
+var no_tiket := 0
+var harian: Array = []         ## catatan 40 hari terakhir untuk grafik: {h, u, m, k, p}
 var lestari := 35.0
 
 var bag := Inventory.new()
@@ -42,7 +53,7 @@ var settings_work := {"jual_ke": "", "rawat": true, "pupuk": true}
 var docs := {}                   ## id -> 0 selesai, >0 hari tersisa
 var tax := {"bulan": 0, "tagihan": 0, "tenggat": 0, "omzet": 0, "tunggakan": 0}
 
-var vehicles := {}               ## id -> {bbm, kondisi}
+var vehicles := {}               ## id -> {bbm, kondisi, mogok, x, y, arah, lots}
 var active_vehicle := ""
 
 var quests := {}                 ## id -> {st: "aktif"|"selesai", dasar: {}, serah: {}, temui: []}
@@ -65,8 +76,8 @@ var bank := {}                   ## indeks sempadan -> hari ditanam
 var player_pos := Vector2.ZERO
 var news: Array = []
 
-const PLAIN := ["player_name", "farm_name", "seed_value", "rng_state", "play_seconds", "day", "hour", "weather", "weather_next", "weather_prev",
-	"money", "energy", "xp", "level", "reputation", "lestari", "tools", "parcels", "spots", "next_palm_id", "market", "events", "contract", "offer",
+const PLAIN := ["player_name", "farm_name", "seed_value", "rng_state", "play_seconds", "day", "hour", "weather", "weather_next", "weather_prev", "basah",
+	"money", "energy", "xp", "level", "reputation", "rep", "mutu_jual", "karier", "jenjang", "putusan", "jejak", "tunda", "tiket", "no_tiket", "harian", "lestari", "tools", "parcels", "spots", "next_palm_id", "market", "events", "contract", "offer",
 	"facilities", "workers", "candidates", "settings_work", "docs", "tax", "vehicles", "active_vehicle", "quests", "tracked", "stats", "flags",
 	"relations", "talked", "gifted", "dex", "combos", "achievements", "ledger", "ledger_month", "ledger_last", "forage", "trash", "bank", "news"]
 
@@ -125,6 +136,21 @@ func has_fac(id: String) -> bool:
 
 func max_energy() -> float:
 	return Db.get_def("fac", "rumah").kapasitas[int(fac("rumah").get("lv", 0))]
+
+
+## Keadaan badan pemain untuk HUD: segar, lelah, letih, atau kuyup.
+func condition() -> String:
+	if WeatherLogic.is_wet(weather) and stat("jas_hujan") < 1:
+		return "kuyup"
+	var k := energy / max_energy()
+	return "segar" if k > 0.5 else ("lelah" if k > 0.2 else "letih")
+
+
+func palm_count(f: Callable) -> int:
+	var n := 0
+	for p: Palm in palms.values():
+		n += int(f.call(p))
+	return n
 
 
 func capacity() -> float:

@@ -92,10 +92,10 @@ func _draw_stage() -> void:
 		var me: bool = who[i] == "petani"
 		var x := c.x + (i - 5) * minf(46.0, z.x / 12.0)
 		var hop := absf(sin(_t * 5.0 + i * 1.3)) * (6.0 if _i >= 3 else 0.0)
-		_blit("%s/idle/d/%d" % [who[i], int(_t * 1.6 + i) % 2], Vector2(x, c.y + (22 if me else 6) - hop), 1.5 if me else 1.15)
+		_blit("%s/diam/d/%d" % [who[i], int(_t * 2.0 + i) % 4], Vector2(x, c.y + (22 if me else 6) - hop), 1.5 if me else 1.15)
 	if _i >= 4:
 		var src := Art.rect("ikon/piala")
-		_stage.draw_texture_rect_region(Art.atlas, Rect2(c + Vector2(-24, -110 - absf(sin(_t * 2.0)) * 5.0), Vector2(48, 48)), src)
+		_stage.draw_texture_rect_region(Art.sheet("ikon/piala"), Rect2(c + Vector2(-24, -110 - absf(sin(_t * 2.0)) * 5.0), Vector2(48, 48)), src)
 	if _i >= 3:
 		for i in 60:
 			var k := fposmod(_t * (0.18 + (i % 7) * 0.03) + i * 0.171, 1.0)
@@ -104,7 +104,7 @@ func _draw_stage() -> void:
 
 func _blit(n: String, at: Vector2, k: float) -> void:
 	var r: Array = Art.rec[n]
-	_stage.draw_texture_rect_region(Art.atlas, Rect2((at + Vector2(r[4], r[5]) * k).round(), Vector2(r[2], r[3]) * k), Rect2(r[0], r[1], r[2], r[3]))
+	_stage.draw_texture_rect_region(Art.sheets[int(r[0])], Rect2((at + Vector2(r[5], r[6]) * k).round(), Vector2(r[3], r[4]) * k), Rect2(r[1], r[2], r[3], r[4]))
 
 
 func close() -> void:

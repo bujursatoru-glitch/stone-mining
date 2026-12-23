@@ -73,6 +73,26 @@ func ambience(n: String, level: float) -> void:
 	_amb_goal[n] = level
 
 
+## Langkah kaki menurut permukaan: tanah, rumput, papan atau aspal, dan becek saat basah.
+func step(muka: String, basah: float) -> void:
+	var n := "langkah"
+	if muka in ["l", "p"] or (basah > 0.45 and muka in ["t", "s", "k", "y"]):
+		n = "langkah_becek"
+	elif muka in ["r", "h", "k"]:
+		n = "langkah_rumput"
+	elif muka in ["a", "b"]:
+		n = "langkah_keras"
+	play(n, 0.32, 0.14)
+
+
+## Mesin yang terus berbunyi. Nadanya mengikuti laju.
+func engine(kind: String, level: float, pitch: float) -> void:
+	_amb_goal["mesin_" + kind] = level
+	if _amb.has("mesin_" + kind):
+		var a: AudioStreamPlayer = _amb["mesin_" + kind]
+		a.pitch_scale = lerpf(a.pitch_scale, pitch, 0.12)
+
+
 func _process(delta: float) -> void:
 	if not enabled:
 		return

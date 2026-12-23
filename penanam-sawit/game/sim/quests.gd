@@ -10,7 +10,10 @@ static func check(s: GameState, what: String) -> float:
 		return 1.0 if s.has_fac(what.substr(9)) else 0.0
 	if what.begins_with("punya:"):
 		return 1.0 if s.parcels.has(what.substr(6)) else 0.0
+	if what.begins_with("stat:"):
+		return s.stat(what.substr(5))
 	match what:
+		"karier": return s.karier
 		"uang": return s.money
 		"dex": return s.dex_count()
 		"lestari": return floorf(s.lestari)
@@ -86,7 +89,10 @@ static func finish(s: GameState, qid: String) -> bool:
 		Economy.earn(s, int(r.uang), "Hadiah misi", false)
 	for id in r.get("item", {}):
 		s.bag.add(id, int(r.item[id]))
-	s.reputation = minf(100.0, s.reputation + r.get("rep", 0.0))
+	if r.has("rep"):
+		var main: String = {"pak_budi": "mutu", "pak_rahmat": "patuh", "bu_maya": "alam", "dimas": "pekerja"}.get(def.pemberi, "warga")
+		for k in Reputasi.UNSUR:
+			Reputasi.add(s, k, r.rep * (2.0 if k == main else 0.75))
 	if r.has("relasi"):
 		s.relations[def.pemberi] = minf(100.0, s.relations.get(def.pemberi, 0.0) + r.relasi)
 	if def.has("efek"):

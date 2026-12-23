@@ -7,6 +7,7 @@ var who := ""
 var speaker := ""
 var role := ""
 var bond := -1.0
+var raut := "biasa"               ## biasa, senang, cemas
 var lines: Array = []
 var options: Array = []           ## [teks, Callable, ikon, jenis]
 var _i := 0
@@ -33,11 +34,11 @@ func _ready() -> void:
 	add_child(_panel)
 	var h := Kit.row(9)
 	_panel.add_child(h)
-	if Art.has("potret/" + who):
+	if Art.has("potret/%s/biasa" % who):
 		var f := Kit.card("kartu", 4)
 		f.size_flags_horizontal = SIZE_SHRINK_BEGIN
 		f.size_flags_vertical = SIZE_SHRINK_BEGIN
-		f.add_child(Kit.picture("potret/" + who, 0.7 if Kit.sempit else 1.0))
+		f.add_child(Kit.picture("potret/%s/%s" % [who, raut], 1.0))
 		h.add_child(f)
 	var v := Kit.col(3)
 	h.add_child(v)

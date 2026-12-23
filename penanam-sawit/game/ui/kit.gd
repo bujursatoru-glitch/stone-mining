@@ -18,7 +18,7 @@ static var _theme: Theme
 
 static func box(n: String, m: Array, pad: Array) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
-	s.texture = Art.atlas
+	s.texture = Art.sheet("ui/" + n)
 	s.region_rect = Art.rect("ui/" + n)
 	for i in 4:
 		s.set_texture_margin(i, m[i] if m.size() == 4 else m[0])

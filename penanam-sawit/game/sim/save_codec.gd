@@ -45,6 +45,14 @@ static func migrate(d: Dictionary) -> Dictionary:
 				b[str(int(i))] = 1
 			d["bank"] = b
 		d["v"] = 2
+	# v2 -> v3: reputasi menjadi lima unsur, jenjang karier, kendaraan punya tempat parkir dan bak sendiri
+	if int(d.get("v", 0)) == 2:
+		var r := float(d.get("reputation", 30.0))
+		d["rep"] = {"mutu": r, "patuh": r, "warga": r, "pekerja": r, "alam": r}
+		for id in d.get("vehicles", {}):
+			d.vehicles[id]["mogok"] = false
+			d.vehicles[id]["lots"] = []
+		d["v"] = 3
 	return d
 
 
@@ -97,8 +105,20 @@ static func from_dict(d: Dictionary) -> GameState:
 	for id in s.vehicles.keys():
 		if not Db.has_def("vehicle", id):
 			s.vehicles.erase(id)
+		else:
+			var v: Dictionary = s.vehicles[id]
+			v.lots = Inventory.from_dict({"lots": v.get("lots", [])}).lots
+			v.mogok = bool(v.get("mogok", false))
+			if not v.has("x") or not is_finite(float(v.get("x", 0.0))) or not is_finite(float(v.get("y", 0.0))):
+				Business.park(s, id)
 	if not s.vehicles.has(s.active_vehicle):
 		s.active_vehicle = ""
+	s.karier = clampi(s.karier, 0, Db.career.size() - 1)
+	for k in Reputasi.UNSUR:
+		s.rep[k] = clampf(float(s.rep.get(k, 30.0)), 0.0, 100.0)
+	Reputasi.recount(s)
+	s.putusan = s.putusan.filter(func(x): return Db.has_def("putusan", str(x.get("id", ""))))
+	s.tunda = s.tunda.filter(func(x): return Db.has_def("putusan", str(x.get("id", ""))) and int(x.i) >= 0 and int(x.i) < Db.get_def("putusan", x.id).pilihan.size())
 	for id in s.quests.keys():
 		if not Db.has_def("quest", id):
 			s.quests.erase(id)

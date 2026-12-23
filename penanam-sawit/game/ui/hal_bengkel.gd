@@ -22,7 +22,7 @@ func isi() -> void:
 			if s.level < int(v.level): why = Db.t("Butuh level %d") % int(v.level)
 			elif v.has("perlu") and not s.has_fac(v.perlu): why = Db.t("Butuh ") + Db.get_def("fac", v.perlu).nama
 			elif s.money < int(v.harga): why = Db.t("Uang belum cukup")
-			var pic := Kit.picture(v.id + "/s", 1.0)
+			var pic := Kit.picture("k/%s/4/0" % Pemain.varian_of(v.id, 0.0, false), 0.7)
 			add_child(Kit.item(pic, v.nama, Db.t("%s Muatan %s, laju %d%s.%s") % [v.teks, Fmt.kg(v.muatan), int(v.laju / 4.0), Db.t(" km/jam"), "\n" + why if why != "" else ""], [Kit.button(Fmt.rp(v.harga), _buy.bind(v.id), "Emas", "", why)], "kartu" if why == "" else "kartu_mati"))
 		return
 	for t in Db.tools:
@@ -52,22 +52,20 @@ func _mine(v: Dictionary) -> Control:
 	var right := []
 	if st.kondisi < 98.5:
 		right.append(Kit.button(Db.t("Servis %s") % Fmt.rp_short(Business.service_cost(s, v.id)), func(): coba("" if Business.service(s, v.id) else Db.t("Uang belum cukup"), Db.t("%s selesai diservis") % v.nama, "kendaraan", "bangun"), "Krem"))
-	if s.active_vehicle != v.id:
-		right.append(Kit.button(Db.t("Pakai"), func(): coba(ui.world.player.mount(v.id), Db.t("Naik %s") % v.nama, "kendaraan", "naik"), "Hijau"))
-	else:
+	if st.get("mogok", false):
+		right.push_front(Kit.strong(Db.t("Mogok"), 12, Kit.RED))
+	elif s.active_vehicle == v.id:
 		right.append(Kit.strong(Db.t("Dipakai"), 12, Kit.GREEN))
-	return Kit.item(Kit.picture(v.id + "/s"), v.nama, Db.t("Milikmu. Kondisi %d%%.") % int(st.kondisi), right)
+	return Kit.item(Kit.picture("k/%s/4/0" % Pemain.varian_of(v.id, 0.0, false), 0.7), v.nama, Db.t("Milikmu. Kondisi %d%%.") % int(st.kondisi), right)
 
 
 func _buy(id: String) -> void:
 	var why := Business.buy_vehicle(s, id)
 	if why == "":
-		var p := ui.world.player
-		p.vehicle = id
-		p.half = p._half()
-		p.pos = ui.world.grid.unstuck(p.pos, p.half)
 		sim.after()
-	coba(why, Db.t("%s siap jalan") % Db.get_def("vehicle", id).nama, "kendaraan", "naik_level")
+		ui.world.refresh_parked()
+	var air: bool = Db.get_def("vehicle", id).get("air", false)
+	coba(why, (Db.t("%s menunggu di dermaga desa") if air else Db.t("%s menunggu di depan bengkel")) % Db.get_def("vehicle", id).nama, "kendaraan", "naik_level")
 
 
 func _up(t: String) -> void:

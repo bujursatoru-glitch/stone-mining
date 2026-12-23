@@ -60,7 +60,7 @@ func uji_data_saling_cocok() -> bool:
 		yes(Db.items.has(n.suka), n.id + " kesukaan")
 		yes(n.dialog.any(func(d): return not d.has("jika")), n.id + " punya dialog umum")
 		for d in n.dialog: NpcLogic.matches(GameState.new(), d.get("jika", {}), n.id)
-		yes(Art.has("potret/" + n.id) and Art.has(n.id + "/walk/s/0"), n.id + " gambar")
+		yes(Art.has("potret/" + n.id) and Art.has(n.id + "/jalan/s/0"), n.id + " gambar")
 	for id in Db.items: yes(Art.has("ikon/" + id), "ikon " + id)
 	for m in Db.muts:
 		yes(Art.has("ikon/tbs_" + m.id), "ikon mutasi " + m.id)
@@ -343,14 +343,20 @@ func uji_kendaraan_dan_muatan() -> bool:
 	var s := sim.s
 	s.money = 5000000
 	s.level = 4
+	yes(Business.buy_vehicle(s, "motor") != "", "motor menunggu jenjang")
+	s.karier = 1
 	eq(Business.buy_vehicle(s, "motor"), "", "beli motor")
 	yes(Business.buy_vehicle(s, "truk") != "", "truk butuh syarat")
 	s.bag.lots = []
 	s.bag.add_lot({"m": [], "q": "B", "kg": 380.0, "n": 30})
-	yes(sim.set_vehicle("") != "", "tidak bisa turun saat muatan terlalu berat")
-	sim.drive(12.0 * 1000 * 40)
+	eq(sim.set_vehicle("motor"), "", "naik motor")
+	eq(sim.set_vehicle(""), "", "turun: kelebihan muatan tinggal di motor")
+	yes(sim.s.bag.total_kg() <= s.capacity() and s.vehicles.motor.lots.size() == 1, "muatan terbagi: %s" % s.bag.total_kg())
+	eq(sim.set_vehicle("motor"), "", "naik lagi")
+	eq(s.bag.total_kg(), 380.0, "muatan utuh saat naik lagi")
+	sim.drive(12.0 * 1000 * 40, "t")
 	eq(s.vehicles.motor.bbm, 0.0, "bensin habis")
-	yes(sim.vehicle_speed(true) > 0.0, "tetap bisa didorong, tidak terjebak")
+	yes(sim.vehicle_speed("t") > 0.0, "tetap bisa didorong, tidak terjebak")
 	s.bag.add("bbm", 1)
 	yes(sim.refuel(), "isi bensin")
 	return true

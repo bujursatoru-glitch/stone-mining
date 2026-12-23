@@ -1,0 +1,14 @@
+[
+  {"id": "truk_tbs", "varian": "truk_a", "rute": "aspal", "i": 0, "laju": 128, "jam": [6, 18], "mulai": 0.12, "suara": "diesel"},
+  {"id": "truk_kosong", "varian": "truk_ak", "rute": "aspal", "i": 0, "laju": 138, "jam": [6, 18], "mulai": 0.66, "suara": "diesel"},
+  {"id": "mobil_kota", "varian": "mobil_a", "rute": "aspal", "i": 1, "laju": 150, "jam": [6, 21], "mulai": 0.4, "suara": "mobil"},
+  {"id": "motor_kota", "varian": "motor_b", "rute": "aspal", "i": 1, "laju": 164, "jam": [6, 22], "mulai": 0.8, "suara": "motor"},
+  {"id": "truk_pabrik", "varian": "truk_a", "rute": "pabrik", "i": 0, "laju": 92, "jam": [6, 18], "mulai": 0.2, "suara": "diesel"},
+  {"id": "motor_desa", "varian": "motor_a", "rute": "utama", "i": 0, "laju": 128, "jam": [6, 21], "mulai": 0.3, "suara": "motor"},
+  {"id": "sepeda_anak", "varian": "sepeda_a", "rute": "utama", "i": 0, "laju": 74, "jam": [6, 18], "mulai": 0.55, "suara": ""},
+  {"id": "pickup_joko", "varian": "pickup_a", "rute": "utama", "i": 0, "laju": 108, "jam": [7, 17], "mulai": 0.8, "suara": "mobil"},
+  {"id": "motor_panen", "varian": "motor_kebun_a", "rute": "kebun", "i": 1, "laju": 92, "jam": [7, 16], "mulai": 0.5, "suara": "motor"},
+  {"id": "motor_inti", "varian": "motor_kebun_a", "rute": "kebun", "i": 5, "laju": 96, "jam": [7, 16], "mulai": 0.2, "suara": "motor"},
+  {"id": "truk_inti", "varian": "truk_a", "rute": "kebun", "i": 7, "laju": 84, "jam": [7, 16], "mulai": 0.4, "suara": "diesel"},
+  {"id": "ces_hulu", "varian": "perahu_a", "rute": "sungai", "i": 0, "laju": 62, "jam": [6, 18], "mulai": 0.35, "suara": "perahu"}
+]

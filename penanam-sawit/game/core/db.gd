@@ -17,8 +17,13 @@ var quests: Array
 var npcs: Array
 var achievements: Array
 var map: Dictionary
+var traffic: Array
+var folk: Dictionary
+var career: Array
+var decisions: Array
+var pairs: Array
 
-const CODE_KEYS := ["id", "ikon", "warna", "pemberi", "jenis", "toko", "perlu", "suara"]
+const CODE_KEYS := ["id", "ikon", "warna", "pemberi", "jenis", "toko", "perlu", "suara", "sprite", "rumah", "muka", "rute", "varian", "benda", "jadwal", "kas", "dari", "cek", "tanda", "hitung", "sapa"]
 
 var _index := {}
 var _words := {}                    ## teks Indonesia -> terjemahan; kosong untuk bahasa Indonesia
@@ -72,7 +77,12 @@ func _load_all() -> void:
 	npcs = _translated(load_json("npcs"))
 	achievements = _translated(load_json("achievements"))
 	map = _translated(load_json("map"))
-	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot]]:
+	traffic = load_json("lalin")
+	folk = _translated(load_json("warga"))
+	career = _translated(load_json("karier"))
+	decisions = _translated(load_json("putusan"))
+	pairs = _translated(load_json("kombinasi"))
+	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs]]:
 		var d := {}
 		for e in pair[1]:
 			d[e.id] = e
@@ -92,6 +102,11 @@ static func load_json(name: String) -> Variant:
 ## Ambil satu entri menurut jenis dan id, misalnya Db.get_def("seed", "rakyat").
 func get_def(kind: String, id: String) -> Dictionary:
 	return _index[kind].get(id, {})
+
+
+## Sifat permukaan menurut hurufnya di peta. Tebing dan luar peta dianggap rumput.
+func ground(muka: String) -> Dictionary:
+	return bal.medan.get(muka, bal.medan.r)
 
 
 func has_def(kind: String, id: String) -> bool:

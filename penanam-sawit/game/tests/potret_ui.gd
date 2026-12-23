@@ -1,0 +1,60 @@
+extends Node
+## Ambil gambar banyak layar sekaligus untuk diperiksa mata. Jalankan dengan layar (xvfb):
+## godot --path . res://tests/potret_ui.tscn --resolution 1280x720 -- folder [nama layar ...]
+
+
+func _ready() -> void:
+	get_tree().root.set_meta("tes", true)
+	var a := OS.get_cmdline_user_args()
+	var out: String = a[0]
+	SaveStore.dir = "user://potret_ui"
+	if a.has("en"): Settings.put("bahasa", "en")
+	var main: Node = load("res://main.tscn").instantiate()
+	add_child(main)
+	await _wait(8)
+	var want := a.slice(1)
+	if want.is_empty() or want.has("judul"): await _shot(out, "judul")
+	var sim := Sim.new_game("Uji", "Kebun Uji", 3)
+	Bot.new(sim).play(34)
+	var s := sim.s
+	s.hour = 9.3
+	s.weather = "cerah"
+	s.bag.add_lot({"m": ["golden", "giant"], "q": "A", "kg": 48.4, "n": 2})
+	s.bag.add_lot({"m": [], "q": "B", "kg": 86.0, "n": 6})
+	s.dex["golden"] = {"hari": 12, "n": 2, "kg": 61.0}
+	s.combos["giant+golden"] = 12
+	s.money = maxi(s.money, 6400000)
+	s.putusan = [{"id": "api_tetangga", "sisa": 1}, {"id": "batas_lahan", "sisa": 2}]
+	s.level = maxi(s.level, 8)
+	for v in ["motor", "pickup"]:
+		if not s.vehicles.has(v):
+			s.vehicles[v] = {"bbm": 7.0, "kondisi": 62.0, "mogok": v == "motor", "lots": []}
+			Business.park(s, v)
+	s.active_vehicle = ""
+	Game.sim = sim
+	main._enter()
+	await _wait(12)
+	var ui: Antarmuka = main.ui
+	var palm: String = s.palms.keys()[2]
+	var list := {"hud": func(): pass, "putusan": main._ask.bind("putusan", ""), "dialog": main._talk.bind("rina"), "pohon": main._ask.bind("titik", palm), "toko": main._service.bind("bu_sari"), "jual": main._service.bind("pak_joko"), "bengkel": main._service.bind("andi"), "spbu": main._door.bind("spbu"), "warung": main._door.bind("warung"), "mogok": main._ask.bind("mogok", "motor"), "temuan": func(): ui.open(Temuan.new(ui, ["golden"])), "rumah": main._door.bind("rumah")}
+	for t in ["tas", "misi", "peta", "kebun", "pasar", "dex", "kendaraan", "usaha", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
+		list["m_" + t] = ui.menu.bind(t)
+	for k in list:
+		if not want.is_empty() and not want.has(k): continue
+		if (list[k] as Callable).is_null(): continue
+		list[k].call()
+		await _wait(50 if k in ["temuan", "hud"] else 14)
+		await _shot(out, k)
+		while ui.busy(): ui.closed(ui.stack[-1])
+		await _wait(2)
+	get_tree().quit()
+
+
+func _shot(out: String, n: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, n])
+
+
+func _wait(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame

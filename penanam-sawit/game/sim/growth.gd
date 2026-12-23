@@ -28,7 +28,7 @@ static func tick_hour(p: Palm, env: Dictionary, rng: RandomNumberGenerator) -> S
 	var c := care(p)
 	var target := 25.0 + 75.0 * c
 	p.health = clampf(move_toward(p.health, target, 0.9), 5.0, 100.0)
-	p.productivity = snappedf(lerpf(0.65, 1.2, c) * seed_def.hasil, 0.01)
+	p.productivity = snappedf(lerpf(0.65, 1.2, c) * seed_def.hasil * (1.1 if p.elder else 1.0), 0.01)
 	var rate: float = clampf(lerpf(b.laju_min, b.laju_maks, c), b.laju_min, b.laju_maks) * seed_def.tumbuh
 	p.stage_hours += rate
 	var need: float = b.durasi_jam[p.growth_stage]
@@ -51,6 +51,7 @@ static func tick_hour(p: Palm, env: Dictionary, rng: RandomNumberGenerator) -> S
 			if before < 0.5 and p.fruit >= 0.5 and not p.rolled:
 				p.rolled = true
 				p.mutation_ids = Mutation.roll(p, env, rng)
+				p.luck = 1.0
 				if not p.mutation_ids.is_empty():
 					out = "mutasi"
 			if p.fruit >= 1.0:
@@ -82,7 +83,7 @@ static func harvest(p: Palm, day: int, quality_bonus: float, rng: RandomNumberGe
 	var kg := 0.0
 	for i in n:
 		kg += rng.randf_range(b.berat_tandan[0], b.berat_tandan[1])
-	kg = snappedf(kg * p.productivity, 0.1)
+	kg = snappedf(kg * p.productivity * (1.6 if p.mutation_ids.has("giant") else 1.0), 0.1)
 	var q := clampf(p.fruit_quality + quality_bonus, 0.0, 100.0)
 	var lot := {"m": p.mutation_ids.duplicate(), "q": Mutation.grade(q), "kg": kg, "n": n}
 	p.harvest_count += 1

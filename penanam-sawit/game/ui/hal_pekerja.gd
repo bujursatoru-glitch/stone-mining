@@ -16,7 +16,7 @@ func isi() -> void:
 		var w: Dictionary = s.workers[i]
 		var r: Dictionary = Db.workers.peran[w.peran]
 		var st := Db.t("sedang libur memulihkan tenaga") if w.libur else Db.t("tenaga %d%%") % int(w.tenaga)
-		add_child(Kit.item(Kit.picture("%s/idle/d/0" % r.sprite, 0.9), "%s, %s" % [w.nama, r.nama], Db.t("Keahlian %d, %s, %s per hari") % [int(w.skill), st, Fmt.rp(w.gaji)],
+		add_child(Kit.item(Kit.picture("%s/diam/d/0" % Pekerja.sprite_of(w), 0.8), "%s, %s" % [w.nama, r.nama], Db.t("Keahlian %d, %s, %s per hari") % [int(w.skill), st, Fmt.rp(w.gaji)],
 			[Kit.bar(w.tenaga, 100, Kit.bar_color(w.tenaga), 46), Kit.button(Db.t("Berhentikan"), _fire.bind(i), "Krem")]))
 	if not s.workers.is_empty():
 		_rules()
@@ -28,7 +28,7 @@ func isi() -> void:
 	for i in s.candidates.size():
 		var c: Dictionary = s.candidates[i]
 		var r: Dictionary = Db.workers.peran[c.peran]
-		add_child(Kit.item(Kit.picture("%s/idle/d/0" % r.sprite, 0.9), "%s, %s" % [c.nama, r.nama], Db.t("%s Keahlian %d, %s per hari.") % [r.teks, int(c.skill), Fmt.rp(c.gaji)], [Kit.button(Db.t("Rekrut"), _hire.bind(i), "Emas")]))
+		add_child(Kit.item(Kit.picture("%s/diam/d/0" % Pekerja.sprite_of(c), 0.8), "%s, %s" % [c.nama, r.nama], Db.t("%s Keahlian %d, %s per hari.") % [r.teks, int(c.skill), Fmt.rp(c.gaji)], [Kit.button(Db.t("Rekrut"), _hire.bind(i), "Emas")]))
 	add_child(Kit.label(Db.t("Pekerja yang lelah bekerja lebih lambat, lalu libur sampai pulih. Tiga hari tanpa gaji, mereka pergi."), 11, Kit.SOFT, true))
 
 

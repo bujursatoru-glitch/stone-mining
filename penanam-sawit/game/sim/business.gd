@@ -10,6 +10,8 @@ static func plot_block(s: GameState, id: String) -> String:
 		return Db.t("Sudah milikmu")
 	if s.level < int(p.level):
 		return Db.t("Butuh level %d") % int(p.level)
+	if Karier.block(s, "plot", id) != "":
+		return Karier.block(s, "plot", id)
 	if p.has("perlu") and not s.has_doc(p.perlu):
 		return Db.t("Butuh ") + Db.get_def("doc", p.perlu).nama
 	if id == "timur" and not s.flags.get("jembatan", false):
@@ -59,6 +61,8 @@ static func fac_block(s: GameState, id: String) -> String:
 		return Db.t("Sudah maksimal")
 	if s.level < int(f.level) + (maxi(0, lv + 1) * 2 if id != "rumah" else (lv + 1) * 4):
 		return Db.t("Butuh level %d") % (int(f.level) + (maxi(0, lv + 1) * 2 if id != "rumah" else (lv + 1) * 4))
+	if not s.has_fac(id) and Karier.block(s, "fac", id) != "":
+		return Karier.block(s, "fac", id)
 	if f.has("perlu") and not s.has_doc(f.perlu):
 		return Db.t("Butuh ") + Db.get_def("doc", f.perlu).nama
 	if f.has("perlu_bangunan") and not s.has_fac(f.perlu_bangunan):
@@ -100,14 +104,14 @@ static func repair(s: GameState, id: String) -> bool:
 
 # ---------------------------------------------------------------- pekerja
 static func worker_limit(s: GameState) -> int:
-	return int(Db.workers.batas_awal) + (4 if s.has_fac("kantor") else 0) + (6 if s.has_fac("mess") else 0)
+	return int(Db.workers.batas_awal) + (4 if s.has_fac("kantor") else 0) + (6 if s.has_fac("mess") else 0) + int(Karier.effect(s, "pekerja", 0.0))
 
 
 static func make_candidates(s: GameState, rng: RandomNumberGenerator) -> void:
 	s.candidates = []
 	var roles: Array = []
 	for r in Db.workers.peran:
-		if s.level >= int(Db.workers.peran[r].level):
+		if s.level >= int(Db.workers.peran[r].level) and Karier.block(s, "role", r) == "":
 			roles.append(r)
 	var used: Array = s.workers.map(func(w): return w.nama)
 	for i in mini(4, roles.size() + 1):
@@ -119,11 +123,11 @@ static func make_candidates(s: GameState, rng: RandomNumberGenerator) -> void:
 		used.append(nm)
 		var skill := 1 + (1 if rng.randf() < 0.35 else 0) + (1 if rng.randf() < 0.12 else 0)
 		var r: String = roles[i % roles.size()] if i < roles.size() else roles[rng.randi() % roles.size()]
-		s.candidates.append({"nama": nm, "peran": r, "skill": skill, "gaji": wage(r, skill)})
+		s.candidates.append({"nama": nm, "peran": r, "skill": skill, "gaji": wage(r, skill, float(s.flags.get("upah", 1.0)))})
 
 
-static func wage(role: String, skill: int) -> int:
-	return int(round(Db.workers.peran[role].gaji * (1.0 + Db.workers.upah_naik_per_skill * (skill - 1)) / 500.0)) * 500
+static func wage(role: String, skill: int, k := 1.0) -> int:
+	return int(round(Db.workers.peran[role].gaji * k * (1.0 + Db.workers.upah_naik_per_skill * (skill - 1)) / 500.0)) * 500
 
 
 static func hire(s: GameState, i: int) -> String:
@@ -178,7 +182,8 @@ static func workers_day(s: GameState, rng: RandomNumberGenerator) -> Dictionary:
 			if int(w.tunggak) >= 3:
 				rep.keluar = w.nama
 				s.workers.remove_at(i)
-				s.reputation = maxf(0.0, s.reputation - 4.0)
+				Reputasi.add(s, "pekerja", -14.0)
+				Reputasi.add(s, "warga", -5.0)
 			continue
 		w.erase("tunggak")
 		rep.gaji += int(w.gaji)
@@ -217,7 +222,7 @@ static func workers_day(s: GameState, rng: RandomNumberGenerator) -> Dictionary:
 		if int(w.kerja) >= int(w.skill) * 160 and int(w.skill) < 5:
 			w.skill = int(w.skill) + 1
 			w.kerja = 0
-			w.gaji = wage(w.peran, w.skill)
+			w.gaji = wage(w.peran, w.skill, float(s.flags.get("upah", 1.0)))
 		if w.tenaga <= (25.0 if manager else 8.0):
 			w.libur = true
 			if w.tenaga <= 8.0:
@@ -249,6 +254,7 @@ static func _tend(s: GameState, limit: int) -> int:
 					used = true
 					break
 		if used:
+			p.note(s.day, "pekerja")
 			n += 1
 	return n
 
@@ -266,6 +272,8 @@ static func _harvest(s: GameState, limit: int, rng: RandomNumberGenerator) -> Di
 			if not lot.m.is_empty():
 				out.m.append(lot.m)
 			s.bump("panen_pekerja")
+			s.bump("panen_pekerja_kg", lot.kg)
+			p.note(s.day, "panen")
 	return out
 
 
@@ -274,7 +282,7 @@ static func _haul(s: GameState, limit: float) -> int:
 	if buyer == "" or (Db.bal.pembeli[buyer].jauh and not s.flags.get("jembatan", false)):
 		return 0
 	var total := 0
-	var left := minf(limit * (3.0 if s.vehicles.has("truk") else (1.6 if s.vehicles.has("pickup") else 1.0)), Db.bal.pembeli[buyer].kuota - s.market.terjual.get(buyer, 0.0))
+	var left := minf(limit * (3.0 if s.vehicles.has("truk") else (1.6 if s.vehicles.has("pickup") else (1.3 if s.vehicles.has("traktor") else 1.0))), Db.bal.pembeli[buyer].kuota - s.market.terjual.get(buyer, 0.0))
 	for i in range(s.store.lots.size() - 1, -1, -1):
 		if left <= 0.0:
 			break
@@ -337,7 +345,8 @@ static func make_offer(s: GameState, rng: RandomNumberGenerator) -> void:
 			trees += 1
 	var days := rng.randi_range(4, 7)
 	var size := maxf(60.0, trees * 11.0 * days * 0.5 * rng.randf_range(0.7, 1.05))
-	s.offer = {"kg": int(round(size / 10.0)) * 10, "hari": days, "bonus": snappedf(rng.randf_range(1.15, 1.32), 0.01)}
+	var k := Karier.effect(s, "kontrak", 1.0)
+	s.offer = {"kg": int(round(size / 10.0)) * 10, "hari": days, "bonus": snappedf(rng.randf_range(1.15, 1.32) + (k - 1.0) * 0.12, 0.01)}
 
 
 static func accept_offer(s: GameState) -> bool:
@@ -357,11 +366,13 @@ static func check_contract(s: GameState) -> String:
 		s.contract = {}
 		Economy.earn(s, bonus, "Kontrak pabrik")
 		s.bump("kontrak")
-		s.reputation = minf(100.0, s.reputation + 4.0)
+		Reputasi.add(s, "mutu", 7.0)
+		Reputasi.add(s, "patuh", 4.0)
 		return "selesai"
 	if s.day > int(s.contract.tenggat):
 		s.contract = {}
-		s.reputation = maxf(0.0, s.reputation - 5.0)
+		Reputasi.add(s, "mutu", -14.0)
+		Reputasi.add(s, "patuh", -8.0)
 		return "gagal"
 	return ""
 
@@ -373,13 +384,24 @@ static func buy_vehicle(s: GameState, id: String) -> String:
 		return Db.t("Sudah punya")
 	if s.level < int(v.level):
 		return Db.t("Butuh level %d") % int(v.level)
+	if Karier.block(s, "vehicle", id) != "":
+		return Karier.block(s, "vehicle", id)
 	if v.has("perlu") and not s.has_fac(v.perlu):
 		return Db.t("Butuh ") + Db.get_def("fac", v.perlu).nama
 	if not Economy.pay(s, int(v.harga), "Kendaraan"):
 		return Db.t("Uang belum cukup")
-	s.vehicles[id] = {"bbm": float(v.tangki), "kondisi": 100.0}
-	s.active_vehicle = id
+	s.vehicles[id] = {"bbm": float(v.tangki), "kondisi": 100.0, "mogok": false, "lots": []}
+	park(s, id)
 	return ""
+
+
+## Taruh kendaraan di tempat parkirnya: perahu di dermaga desa, yang lain di depan bengkel.
+static func park(s: GameState, id: String) -> void:
+	var v: Dictionary = s.vehicles[id]
+	var at: Array = Db.map.tambat[1] if Db.get_def("vehicle", id).get("air", false) else [Db.map.tempat.bengkel[0] + 96, Db.map.tempat.bengkel[1] + 16]
+	v.x = float(at[0])
+	v.y = float(at[1])
+	v.arah = 4
 
 
 static func service_cost(s: GameState, id: String) -> int:
@@ -390,4 +412,5 @@ static func service(s: GameState, id: String) -> bool:
 	if not s.vehicles.has(id) or s.vehicles[id].kondisi > 99.0 or not Economy.pay(s, service_cost(s, id), "Perawatan"):
 		return false
 	s.vehicles[id].kondisi = 100.0
+	s.vehicles[id].mogok = false
 	return true

@@ -10,6 +10,7 @@ var tint := Color.WHITE
 var night := 0.0
 var flash := 0.0
 var lights: Array = []            ## [posisi layar, jari-jari, warna]
+var halos: Array = []             ## pendar di bohlam dan lampu depan, ditambahkan di atas segalanya
 var cloud := 0.0
 var camera_pos := Vector2.ZERO
 var _vp := SubViewport.new()
@@ -18,6 +19,7 @@ var _spots := Node2D.new()
 var _clouds := Node2D.new()
 var _view := TextureRect.new()
 var _soft: GradientTexture2D
+var _halo := Node2D.new()
 var _cloud_tex: Texture2D
 var _wtint := Color.WHITE
 var _t := 0.0
@@ -67,6 +69,12 @@ func _init() -> void:
 	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_view)
+	_halo.material = add_mat
+	_halo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_halo.draw.connect(func():
+		for l in halos:
+			_halo.draw_texture_rect(_soft, Rect2(l[0] - Vector2(l[1], l[1]), Vector2(l[1], l[1]) * 2.0), false, l[2]))
+	add_child(_halo)
 
 
 static func sky(h: float) -> Color:
@@ -93,6 +101,7 @@ func tick(delta: float, s: GameState, size: Vector2) -> void:
 	var needed := tint.get_luminance() < 0.985 or cloud > 0.0 or not lights.is_empty()
 	_view.visible = needed
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if needed else SubViewport.UPDATE_DISABLED
+	_halo.queue_redraw()
 	if needed:
 		_spots.queue_redraw()
 		_clouds.queue_redraw()

@@ -12,7 +12,7 @@ var _font: Font = preload("res://fonts/tebal.woff2")
 func add(img: String, at: Vector2, vel: Vector2, life: float, color := Color.WHITE, grav := 0.0, scale_ := 1.0, floor_ := INF) -> void:
 	if _p.size() >= MAX:
 		_p.pop_front()
-	_p.append({"src": Art.rect(img), "p": at, "v": vel, "l": life, "m": life, "c": color, "g": grav, "s": scale_, "f": floor_})
+	_p.append({"src": Art.rect(img), "tex": Art.sheet(img), "p": at, "v": vel, "l": life, "m": life, "c": color, "g": grav, "s": scale_, "f": floor_})
 
 
 func burst(img: String, at: Vector2, n: int, color := Color.WHITE, speed := 50.0, life := 0.7, grav := 90.0, scale_ := 1.0) -> void:
@@ -26,11 +26,11 @@ func dust(at: Vector2) -> void:
 
 
 ## Teks melayang di dunia.
-func say(t: String, at: Vector2, color := Color("fff3d6")) -> void:
+func say(t: String, at: Vector2, color := Color("fff3d6"), life := 1.5) -> void:
 	for e in _text:
 		if e.p.distance_to(at) < 14.0:
 			e.p.y -= 13.0
-	_text.append({"t": t, "p": at, "l": 1.5, "c": color})
+	_text.append({"t": t, "p": at, "l": life, "m": life, "c": color})
 	if _text.size() > 12:
 		_text.pop_front()
 
@@ -52,7 +52,7 @@ func _process(delta: float) -> void:
 	for i in range(_text.size() - 1, -1, -1):
 		var e: Dictionary = _text[i]
 		e.l -= delta
-		e.p.y -= delta * (30.0 if e.l > 1.1 else 9.0)
+		e.p.y -= delta * (30.0 if e.l > e.m - 0.4 else (9.0 if e.m < 2.0 else 1.0))
 		if e.l <= 0.0:
 			_text.remove_at(i)
 	queue_redraw()
@@ -64,7 +64,7 @@ func _draw() -> void:
 		var size: Vector2 = src.size * e.s
 		var c: Color = e.c
 		c.a *= clampf(e.l / e.m * 2.2, 0.0, 1.0)
-		draw_texture_rect_region(Art.atlas, Rect2((e.p - size * 0.5).round(), size), src, c)
+		draw_texture_rect_region(e.tex, Rect2((e.p - size * 0.5).round(), size), src, c)
 	for e in _text:
 		var a := clampf(e.l * 2.5, 0.0, 1.0)
 		var w := _font.get_string_size(e.t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x

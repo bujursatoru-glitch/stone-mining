@@ -100,6 +100,7 @@ static func sell_lot(s: GameState, inv: Inventory, index: int, buyer: String, kg
 	var out := inv.take_lot(index, amount)
 	if out.is_empty():
 		return {}
+	s.mutu_jual = lerpf(s.mutu_jual, {"A": 100.0, "B": 66.0, "C": 25.0}[out.q], clampf(out.kg / 260.0, 0.02, 0.5))
 	earn(s, q.total, "Penjualan TBS" if (out.m as Array).is_empty() else "Penjualan mutasi")
 	s.market.terjual[buyer] = s.market.terjual.get(buyer, 0.0) + out.kg
 	s.bump("jual_kg", out.kg)
@@ -109,6 +110,24 @@ static func sell_lot(s: GameState, inv: Inventory, index: int, buyer: String, kg
 	if buyer == "pabrik" and not s.contract.is_empty():
 		s.contract.sisa = maxf(0.0, s.contract.sisa - out.kg)
 	return {"lot": out, "uang": q.total}
+
+
+## Nota timbang untuk satu kali penjualan. Bruto = tara kendaraan atau keranjang + netto.
+static func ticket(s: GameState, buyer: String, sold: Array, veh := "") -> Dictionary:
+	var kg := 0.0
+	var uang := 0
+	var rows := []
+	for r in sold:
+		kg += r.lot.kg
+		uang += r.uang
+		rows.append([Mutation.label(r.lot.m), r.lot.q, snappedf(r.lot.kg, 0.1), r.uang])
+	var tara: float = Db.get_def("vehicle", veh).get("tara", 3.0) if veh != "" else 3.0
+	s.no_tiket += 1
+	var t := {"no": s.no_tiket, "h": s.day, "j": snappedf(s.hour, 0.01), "b": buyer, "bruto": snappedf(tara + kg, 0.1), "tara": tara, "netto": snappedf(kg, 0.1), "uang": uang, "isi": rows.slice(0, 6), "k": veh}
+	s.tiket.append(t)
+	if s.tiket.size() > 24:
+		s.tiket.pop_front()
+	return t
 
 
 ## Harga produk olahan di pelabuhan.
@@ -130,6 +149,12 @@ static func sell_product(s: GameState, id: String, kg: float) -> int:
 static func new_day(s: GameState, rng: RandomNumberGenerator) -> void:
 	var ps: Dictionary = Db.bal.pasar
 	var m := s.market
+	var last: Dictionary = {"m": 0, "k": 0, "p": 0.0} if s.harian.is_empty() else s.harian[-1].get("total", {"m": 0, "k": 0, "p": 0.0})
+	var now := {"m": s.stat("pemasukan"), "k": s.stat("pengeluaran"), "p": s.stat("panen_kg") + s.stat("panen_pekerja_kg")}
+	s.harian.append({"h": s.day, "u": s.money, "m": now.m - last.m, "k": now.k - last.k, "p": snappedf(now.p - last.p, 0.1), "r": s.reputation, "total": now})
+	if s.harian.size() > 1: s.harian[-2].erase("total")
+	while s.harian.size() > 40:
+		s.harian.pop_front()
 	m.riwayat.append(snappedf(price_index(s), 0.001))
 	while m.riwayat.size() > 30:
 		m.riwayat.pop_front()
@@ -157,7 +182,7 @@ static func tax_day(s: GameState) -> String:
 			return Db.t("Tagihan pajak bulan lalu %s. Bayar sebelum %d hari lagi.") % [Fmt.rp(s.tax.tagihan), int(t.tenggat_hari)]
 	if int(s.tax.tagihan) > 0 and s.day > int(s.tax.tenggat):
 		s.tax.tagihan = int(s.tax.tagihan * (1.0 + t.denda_harian)) + 1
-		s.reputation = maxf(0.0, s.reputation - 0.5)
+		Reputasi.add(s, "patuh", -2.5)
 		return Db.t("Pajak lewat tenggat. Denda hariannya berjalan.")
 	return ""
 

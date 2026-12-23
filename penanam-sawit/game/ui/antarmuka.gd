@@ -178,8 +178,8 @@ func menu(tab := "tas") -> void:
 	if world == null or busy():
 		return
 	Sfx.play("buka", 0.7)
-	var pages := [HalTas.new(), HalMisi.new(), HalPeta.new(), HalKebun.new(), HalPasar.new(), HalDex.new(), HalUsaha.new(), HalPekerja.new(), HalDokumen.new(), HalCapaian.new(), HalAtur.new()]
-	var at := {"tas": 0, "misi": 1, "peta": 2, "kebun": 3, "pasar": 4, "dex": 5, "usaha": 6, "pekerja": 7, "dokumen": 8, "capaian": 9, "atur": 10}
+	var pages := [HalTas.new(), HalMisi.new(), HalPeta.new(), HalKebun.new(), HalPasar.new(), HalDex.new(), HalKendaraan.new(), HalUsaha.new(), HalPekerja.new(), HalDokumen.new(), HalCapaian.new(), HalAtur.new()]
+	var at := {"tas": 0, "misi": 1, "peta": 2, "kebun": 3, "pasar": 4, "dex": 5, "kendaraan": 6, "usaha": 7, "pekerja": 8, "dokumen": 9, "capaian": 10, "atur": 11}
 	window(pages, at.get(tab, 0), Vector2(596, 336))
 
 

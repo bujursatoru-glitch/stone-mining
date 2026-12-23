@@ -18,6 +18,6 @@ for t in "${ALL[@]}"; do
 	wait "${pid[$t]}"; c=$?
 	err=$(grep -c "SCRIPT ERROR" "$T/$t")
 	if [ $c -ne 0 ] || [ "$err" -gt 0 ]; then bad=1; echo "GAGAL $t (kode $c, $err galat skrip)"; else echo "lulus $t"; fi
-	grep -E "SALAH|benar|GAGAL|MUAT|TUMPUK|TERTINGGAL|Hasil|pemeriksaan|rata-rata|tamat hari|SCRIPT ERROR|  at: .*res://" "$T/$t" | cut -c1-320 | head -${BARIS:-16} | sed 's/^/    /'
+	grep -E "SALAH|benar|GAGAL|MUAT|TUMPUK|TERTINGGAL|Hasil|pemeriksaan|rata-rata|tamat hari|SCRIPT ERROR|  at: .*res://" "$T/$t" | cut -c1-320 | awk '!lihat[$0]++' | head -${BARIS:-16} | sed 's/^/    /'
 done
 exit $bad

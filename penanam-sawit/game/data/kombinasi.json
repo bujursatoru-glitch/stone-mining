@@ -1,0 +1,12 @@
+[
+  {"id": "embun_emas", "nama": "Embun Emas", "isi": ["fresh", "golden"], "kali": 1.15, "teks": "Emas yang masih basah. Paling cantik sebelum pukul tujuh pagi."},
+  {"id": "raja_kebun", "nama": "Raja Kebun", "isi": ["giant", "golden"], "kali": 1.25, "teks": "Tandan emas sebesar tong. Pak Joko melepas topinya."},
+  {"id": "raksasa_segar", "nama": "Raksasa Segar", "isi": ["fresh", "giant"], "kali": 1.15, "teks": "Berat, hijau, dan menetes. Bawa handuk."},
+  {"id": "kaca_langit", "nama": "Kaca Langit", "isi": ["celestial", "crystal"], "kali": 1.5, "teks": "Bening di siang hari, penuh bintang di malam hari."},
+  {"id": "badai_warna", "nama": "Badai Warna", "isi": ["electric", "rainbow"], "kali": 1.5, "teks": "Petir tujuh warna di dalam satu tandan."},
+  {"id": "lampu_kristal", "nama": "Lampu Kristal", "isi": ["crystal", "electric"], "kali": 1.4, "teks": "Menyala sendiri. Bu Sari menawarnya untuk warung."},
+  {"id": "moyang", "nama": "Moyang Sotek", "isi": ["ancient", "giant"], "kali": 1.6, "teks": "Tetua kebun. Orang menurunkan suara di dekatnya."},
+  {"id": "fajar_purba", "nama": "Fajar Purba", "isi": ["ancient", "golden"], "kali": 1.6, "teks": "Emas yang lebih tua daripada desa."},
+  {"id": "pelangi_embun", "nama": "Pelangi Embun", "isi": ["fresh", "rainbow"], "kali": 1.35, "teks": "Tujuh warna dan bau tanah basah."},
+  {"id": "malam_abadi", "nama": "Malam Abadi", "isi": ["ancient", "celestial"], "kali": 2.0, "teks": "Baru ada satu catatan tentang ini, dan tulisannya sudah pudar."}
+]

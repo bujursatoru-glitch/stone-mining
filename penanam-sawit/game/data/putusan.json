@@ -1,0 +1,167 @@
+[
+  {"id": "harga_jatuh", "judul": "Harga Turun di Musim Panen", "ikon": "pasar", "dari": "pak_joko", "bobot": 10, "jeda": 18, "syarat": {"kabar": ["harga_turun"]},
+   "teks": "Pabrik di hulu kebanjiran buah. Pak Joko menurunkan papan harganya sambil menghela napas. Beberapa petani mengajakmu bergabung menjual bersama lewat kelompok tani.",
+   "fakta": "Di Indonesia, harga TBS pekebun yang bermitra ditetapkan berkala oleh tim penetapan harga di tingkat provinsi.",
+   "pilihan": [
+     {"teks": "Jual bersama kelompok tani", "biaya": 40000, "kas": "Keputusan", "kabar": "Kamu ikut iuran timbang bersama. Muatan kelompok penuh, ongkos angkutnya terbagi.", "akibat": {"rep": {"warga": 5}, "relasi": {"pak_joko": 3}, "hitung": "kelompok"}, "tunda": {"hari": 1, "peluang": 0.7, "kabar": "Kelompok tani mendapat harga yang lebih baik dari pabrik. Bagianmu sudah dibayar.", "akibat": {"uang": 95000, "kas": "Keputusan"}, "lain": {"kabar": "Harga kelompok tani hanya naik sedikit. Iuranmu kembali.", "akibat": {"uang": 40000, "kas": "Keputusan"}}}},
+     {"teks": "Tahan panen di gudang sampai harga pulih", "bangunan": "gudang", "kabar": "Tandan kamu simpan. Buah yang menginap terlalu lama tetap susut.", "akibat": {"rep": {"mutu": -1}}, "tunda": {"hari": 3, "kabar": "Tandan yang menginap di gudang susut sedikit, tetapi harga mulai membaik.", "akibat": {"tandan": -0.06}}},
+     {"teks": "Jual seperti biasa dan hemat pengeluaran", "kabar": "Kamu mencoret beberapa belanja dari daftar. Dapur tetap mengepul.", "akibat": {"rep": {"patuh": 1}}}],
+   "diam": {"kabar": "Tawaran kelompok tani berlalu. Kamu menjual sendiri dengan harga papan."}},
+
+  {"id": "pupuk_mahal", "judul": "Pupuk Naik Lagi", "ikon": "pupuk", "dari": "bu_sari", "bobot": 9, "jeda": 20, "mulai_hari": 7,
+   "teks": "Bu Sari menunjukkan nota dari distributor. Harga pupuk akan naik sepertiga mulai besok. Stok lamanya tinggal sedikit.",
+   "fakta": "Janjang kosong, pelepah, dan kompos lazim dikembalikan ke piringan sawit untuk mengurangi kebutuhan pupuk.",
+   "pilihan": [
+     {"teks": "Borong 12 karung stok lama", "biaya": 190000, "kas": "Belanja", "kabar": "Dua belas karung masuk tas. Bu Sari menulis lunas dengan spidol merah.", "akibat": {"barang": {"pupuk": 12}, "relasi": {"bu_sari": 4}, "kabar_pasar": "pupuk_naik"}},
+     {"teks": "Buat kompos dari pelepah dan janjang", "energi": 25, "jam": 3, "kabar": "Tiga jam mencacah pelepah. Bau kompos menempel sampai sore, tetapi gratis.", "akibat": {"barang": {"kompos": 6}, "lestari": 3, "rep": {"alam": 3}, "kabar_pasar": "pupuk_naik"}},
+     {"teks": "Beli seperlunya nanti", "kabar": "Kamu memilih menunggu. Harga pupuk naik mulai hari ini.", "akibat": {"kabar_pasar": "pupuk_naik"}}],
+   "diam": {"kabar": "Harga pupuk naik sepertiga selama beberapa hari.", "akibat": {"kabar_pasar": "pupuk_naik"}}},
+
+  {"id": "jalan_desa", "judul": "Jalan Panen Berlubang", "ikon": "kendaraan", "dari": "pak_kades", "bobot": 10, "jeda": 16, "mulai_hari": 8, "syarat": {"cuaca": ["hujan", "deras", "petir"]},
+   "teks": "Hujan semalam membuat lubang baru di jalan desa. Truk pengangkut mulai menolak masuk. Pak Kades mengumpulkan warga di balai.",
+   "pilihan": [
+     {"teks": "Sumbang satu truk batu pecah", "biaya": 350000, "kas": "Sumbangan desa", "kabar": "Batu datang sebelum siang. Anak-anak menonton alat perata lewat seperti menonton pawai.", "akibat": {"rep": {"warga": 8}, "hapus_kabar": "jalan_rusak", "hitung": "sumbangan"}},
+     {"teks": "Ikut gotong royong menimbun lubang", "energi": 40, "jam": 4, "kabar": "Tanganmu lecet, tetapi jalannya rata. Bu Sari mengirim teh manis satu teko.", "akibat": {"rep": {"warga": 6}, "relasi": {"pak_kades": 5, "pak_tani": 3}, "hapus_kabar": "jalan_rusak"}},
+     {"teks": "Lewat jalan memutar saja", "kabar": "Kamu memutar lewat pinggir sawah. Kendaraan lebih cepat aus.", "akibat": {"kondisi": -8, "rep": {"warga": -3}}}],
+   "diam": {"kabar": "Lubang di jalan desa dibiarkan. Warga menambalnya tanpa kamu.", "akibat": {"rep": {"warga": -3}, "kondisi": -4}}},
+
+  {"id": "siaga_banjir", "judul": "Air Sungai Naik", "ikon": "air", "dari": "bu_maya", "bobot": 12, "jeda": 14, "mulai_hari": 9, "tenggat": 1, "syarat": {"cuaca": ["deras", "petir"], "lahan": ["tua", "selatan"]},
+   "teks": "Papan ukur di dermaga menunjukkan air naik dua jengkal sejak subuh. Bu Maya memperkirakan puncaknya datang besok.",
+   "fakta": "Tumbuhan di sempadan sungai membantu menahan tebing dan menyaring air yang masuk ke sungai.",
+   "pilihan": [
+     {"teks": "Gali parit pembuangan di kebun sungai", "energi": 45, "jam": 4, "kabar": "Parit selesai saat hujan mulai lagi. Sekarang airnya punya jalan keluar.", "akibat": {"rep": {"mutu": 2}}, "tunda": {"hari": 1, "peluang": 0.8, "kabar": "Air sempat masuk, lalu surut lewat parit. Kebun dekat sungai selamat.", "akibat": {"pohon": {"lahan": ["tua", "selatan"], "water": 30}}, "lain": {"kabar": "Air melewati parit, tetapi kerusakannya jauh berkurang.", "akibat": {"pohon": {"lahan": ["tua", "selatan"], "water": 60, "health": -10}}}}},
+     {"teks": "Sewa pompa dan karung pasir", "biaya": 450000, "kas": "Keputusan", "kabar": "Dua pompa berdengung semalaman. Pekerja bergantian jaga.", "akibat": {"tenaga": -10}, "tunda": {"hari": 1, "kabar": "Pompa bekerja sampai pagi. Tidak ada pohon yang terendam.", "akibat": {"pohon": {"lahan": ["tua", "selatan"], "water": 15}}}},
+     {"teks": "Bantu warga tepi sungai mengungsikan barang", "energi": 30, "jam": 3, "kabar": "Kulkas, ayam, dan ijazah selamat di balai desa. Kebunmu belum sempat diurus.", "akibat": {"rep": {"warga": 10}, "relasi": {"pak_kades": 6, "bu_maya": 4}}, "tunda": {"hari": 1, "kabar": "Kebun dekat sungai terendam semalam. Warga yang kemarin kamu bantu datang membantu membersihkannya.", "akibat": {"pohon": {"lahan": ["tua", "selatan"], "water": 80, "health": -16, "fertility": -10}}}}],
+   "diam": {"kabar": "Air naik ke kebun dekat sungai tanpa persiapan apa pun.", "akibat": {"pohon": {"lahan": ["tua", "selatan"], "water": 80, "health": -28, "fertility": -20}}}},
+
+  {"id": "kemarau", "judul": "Sumur Mulai Surut", "ikon": "air", "dari": "pak_tani", "bobot": 9, "jeda": 18, "mulai_hari": 8, "syarat": {"kabar": ["kering", "siaga_api"]},
+   "teks": "Sudah berhari-hari tidak hujan. Pak Tani menurunkan ember dan hanya mendapat lumpur. Kebun dan dapur sama-sama butuh air.",
+   "pilihan": [
+     {"teks": "Sewa pompa dari sungai untuk kebun", "biaya": 260000, "kas": "Keputusan", "kabar": "Selang panjang menjalar sampai ke piringan paling ujung.", "akibat": {"pohon": {"water": 45}, "lestari": -1}},
+     {"teks": "Tutup piringan dengan pelepah kering", "energi": 30, "jam": 3, "kabar": "Tanah di bawah pelepah tetap lembap. Gulma pun malas tumbuh.", "akibat": {"pohon": {"water": 22, "weeds": -20, "fertility": 5}, "lestari": 2, "rep": {"alam": 2}}},
+     {"teks": "Kirim dua tangki air untuk warga", "biaya": 220000, "kas": "Sumbangan desa", "kabar": "Antrean ember sampai ke jalan. Kebunmu harus menunggu hujan.", "akibat": {"rep": {"warga": 9}, "hitung": "sumbangan"}}],
+   "diam": {"kabar": "Kemarau berjalan tanpa persiapan. Pohon semakin haus.", "akibat": {"pohon": {"water": -15}}}},
+
+  {"id": "api_tetangga", "judul": "Asap di Batas Kebun", "ikon": "api", "dari": "pak_tani", "bobot": 11, "jeda": 20, "mulai_hari": 10, "tenggat": 1, "syarat": {"cuaca": ["kemarau", "angin", "cerah"]},
+   "teks": "Seorang pemilik ladang di sebelah berniat membersihkan lahannya dengan api. Angin bertiup ke arah kebunmu dan ke arah hutan.",
+   "fakta": "Membuka lahan dengan cara membakar pada umumnya dilarang undang-undang di Indonesia (UU 32 Tahun 2009). Kebakaran lahan juga merusak kesehatan warga.",
+   "pilihan": [
+     {"teks": "Datangi, pinjamkan mesin pencacah", "energi": 20, "jam": 2, "kabar": "Kalian mencacah semak bersama. Ranting yang tadinya mau dibakar sekarang jadi mulsa.", "akibat": {"rep": {"alam": 6, "warga": 5}, "lestari": 3, "barang": {"kompos": 2}}},
+     {"teks": "Laporkan ke pos siaga dan buat sekat bakar", "energi": 30, "jam": 2, "kabar": "Petugas pos datang memberi penjelasan. Sekat selebar tiga meter sekarang memutari kebunmu.", "akibat": {"rep": {"patuh": 5, "alam": 4}, "lestari": 1, "hapus_kabar": "siaga_api"}},
+     {"teks": "Siapkan ember dan berharap angin berbalik", "energi": 5, "kabar": "Kamu duduk di beranda dengan enam ember air dan perasaan tidak enak.", "akibat": {"rep": {"alam": -4}}, "tunda": {"hari": 1, "peluang": 0.45, "kabar": "Angin berbalik. Kali ini kebunmu beruntung.", "akibat": {}, "lain": {"kabar": "Percikan api melompati batas dan membakar gulma di kebunmu. Warga membantu memadamkannya.", "akibat": {"pohon": {"bagian": 0.25, "health": -35, "weeds": -60}, "lestari": -5}}}}],
+   "diam": {"kabar": "Api dari ladang sebelah sempat menjalar. Beberapa pohon hangus di bagian bawah.", "akibat": {"pohon": {"bagian": 0.25, "health": -35, "weeds": -60}, "lestari": -5, "rep": {"alam": -6}}}},
+
+  {"id": "minta_upah", "judul": "Bicara Soal Upah", "ikon": "pekerja", "dari": "dimas", "bobot": 9, "jeda": 22, "syarat": {"pekerja": 2},
+   "teks": "Dimas menyampaikan titipan para pekerja. Harga beras naik, dan mereka ingin membicarakan upah tanpa ribut-ribut.",
+   "fakta": "Upah minimum di Indonesia ditetapkan pemerintah daerah dan diperbarui setiap tahun.",
+   "pilihan": [
+     {"teks": "Naikkan upah semua orang 10%", "kabar": "Tidak ada tepuk tangan, hanya senyum lega. Besoknya mereka datang lebih pagi.", "akibat": {"rep": {"pekerja": 12}, "tenaga": 20, "relasi": {"dimas": 6}, "upah": 1.1}},
+     {"teks": "Beri tunjangan beras bulan ini", "biaya": 240000, "kas": "Gaji", "kabar": "Karung beras berjajar di depan mess. Dapur umum langsung wangi.", "akibat": {"rep": {"pekerja": 6}, "tenaga": 15}},
+     {"teks": "Jelaskan keuangan kebun apa adanya", "energi": 8, "jam": 1, "kabar": "Kamu membuka buku kas di depan mereka. Mereka mengerti, walau berharap.", "akibat": {"rep": {"pekerja": -2, "patuh": 2}}}],
+   "diam": {"kabar": "Pembicaraan upah tidak pernah terjadi. Pekerja mulai saling berbisik.", "akibat": {"rep": {"pekerja": -10}, "tenaga": -15}}},
+
+  {"id": "jaminan", "judul": "Alat Pelindung dan Jaminan Kerja", "ikon": "pekerja", "dari": "dimas", "bobot": 7, "sekali": true, "syarat": {"pekerja": 3, "karier": 3},
+   "teks": "Seorang pemanen hampir tertimpa pelepah. Dimas mengusulkan helm, sepatu, sarung tangan, dan pendaftaran jaminan kerja untuk semua orang.",
+   "pilihan": [
+     {"teks": "Lengkapi semuanya sekarang", "biaya": 900000, "kas": "Gaji", "kabar": "Helm kuning dibagikan. Ada yang langsung berfoto.", "akibat": {"rep": {"pekerja": 15, "patuh": 6}, "tanda": "jaminan"}},
+     {"teks": "Beli helm dulu, sisanya bertahap", "biaya": 300000, "kas": "Gaji", "kabar": "Helm datang lebih dulu. Dimas mencatat sisanya di papan kantor supaya tidak lupa.", "akibat": {"rep": {"pekerja": 6}}}],
+   "diam": {"kabar": "Usulan alat pelindung terlewat. Seorang pekerja terkilir dan harus istirahat.", "akibat": {"rep": {"pekerja": -10}, "tenaga": -20}}},
+
+  {"id": "lembur", "judul": "Buah Matang Serentak", "ikon": "tbs_normal", "dari": "dimas", "bobot": 7, "jeda": 16, "syarat": {"pekerja": 2, "bangunan": "gudang"},
+   "teks": "Hampir separuh kebun matang bersamaan. Kalau tidak dipanen cepat, brondolannya habis di tanah.",
+   "pilihan": [
+     {"teks": "Bayar pemanen musiman dari desa", "biaya": 280000, "kas": "Gaji", "kabar": "Delapan orang datang dengan egrek masing-masing. Kebun seperti pasar.", "akibat": {"rep": {"warga": 5, "mutu": 4}}, "tunda": {"hari": 1, "kabar": "Pemanen musiman menyelesaikan bloknya sebelum sore. Mutu buah terjaga.", "akibat": {"uang": 360000, "kas": "Penjualan TBS"}}},
+     {"teks": "Minta lembur dengan upah lembur", "biaya": 160000, "kas": "Gaji", "kabar": "Lampu kepala berkelip di antara pelepah sampai malam.", "akibat": {"tenaga": -30, "rep": {"mutu": 3}}, "tunda": {"hari": 1, "kabar": "Hasil lembur sudah terjual. Pekerjanya butuh libur.", "akibat": {"uang": 260000, "kas": "Penjualan TBS"}}},
+     {"teks": "Panen semampunya", "kabar": "Kalian memanen blok terdekat dulu. Sisanya menunggu giliran.", "akibat": {"rep": {"mutu": -3}}}],
+   "diam": {"kabar": "Sebagian buah lewat matang di pohon.", "akibat": {"rep": {"mutu": -4}}}},
+
+  {"id": "batas_lahan", "judul": "Patok yang Bergeser", "ikon": "peta", "dari": "pak_rahmat", "bobot": 8, "jeda": 40, "syarat": {"lahan": ["barat", "selatan", "tua", "timur"]},
+   "teks": "Seorang tetangga merasa patok kebunmu masuk dua meter ke tanahnya. Suaranya mulai tinggi, dan orang mulai menonton.",
+   "fakta": "Batas dan hak atas tanah di Indonesia dicatat dalam sertifikat yang diterbitkan kantor pertanahan.",
+   "pilihan": [
+     {"teks": "Ukur ulang bersama petugas dan saksi", "biaya": 200000, "kas": "Administrasi", "kabar": "Meteran ditarik di depan semua orang. Patok lama ternyata tertabrak sapi.", "akibat": {"rep": {"patuh": 8, "warga": 4}, "relasi": {"pak_rahmat": 5}}},
+     {"teks": "Musyawarah di balai desa", "energi": 12, "jam": 2, "kabar": "Tiga jam, dua teko kopi, satu kesepakatan. Patoknya digeser setengah meter.", "akibat": {"rep": {"warga": 7}, "relasi": {"pak_kades": 4}}},
+     {"teks": "Bersikeras patokmu yang benar", "kabar": "Kamu menang suara, tetapi kalah tetangga.", "akibat": {"rep": {"warga": -9}}, "tunda": {"hari": 3, "kabar": "Tetangga membawa sengketa patok ke kantor kabupaten. Kamu harus membayar pengukuran ulang.", "akibat": {"uang": -260000, "kas": "Administrasi", "rep": {"patuh": -4}}}}],
+   "diam": {"kabar": "Sengketa patok berlarut-larut dan menjadi bahan obrolan warung.", "akibat": {"rep": {"warga": -6, "patuh": -3}}}},
+
+  {"id": "tanah_murah", "judul": "Tanah yang Terlalu Murah", "ikon": "pohon_hutan", "dari": "pak_rahmat", "bobot": 7, "jeda": 40, "mulai_hari": 12, "syarat": {"level": 4},
+   "teks": "Orang asing bersepatu mengilap menawarkan tanah luas di utara dengan harga miring. Suratnya fotokopi. Letaknya persis di tepi hutan lindung.",
+   "fakta": "Hutan lindung tidak boleh dibuka menjadi kebun. Kawasan hutan diatur dalam UU 41 Tahun 1999 tentang Kehutanan.",
+   "pilihan": [
+     {"teks": "Tolak dan laporkan ke pos jaga hutan", "energi": 6, "jam": 1, "kabar": "Penjaga hutan mencatat ciri-cirinya. Ternyata ini desa ketiga yang ia datangi.", "akibat": {"rep": {"patuh": 7, "alam": 7}, "lestari": 2}},
+     {"teks": "Bawa fotokopinya ke Pak Rahmat", "energi": 4, "jam": 1, "kabar": "Pak Rahmat meletakkan kacamatanya. Nomor suratnya milik sebuah masjid di kota lain.", "akibat": {"rep": {"patuh": 6}, "relasi": {"pak_rahmat": 5}}},
+     {"teks": "Tolak saja dan lanjut bekerja", "kabar": "Orang itu pergi mencari pembeli lain.", "akibat": {"rep": {"patuh": 1}}, "tunda": {"hari": 4, "kabar": "Seorang warga desa sebelah tertipu tanah hutan yang sempat ditawarkan kepadamu.", "akibat": {"rep": {"warga": -2}}}}],
+   "diam": {"kabar": "Penjual tanah misterius itu menghilang sebelum kamu menjawab."}},
+
+  {"id": "jasa_pajak", "judul": "Jasa Mengurangi Pajak", "ikon": "dokumen", "dari": "pak_rahmat", "bobot": 6, "jeda": 50, "mulai_hari": 16, "syarat": {"karier": 2},
+   "teks": "Seseorang mengaku konsultan dan berjanji mengecilkan pajakmu dengan pembukuan kedua. Kartu namanya hanya berisi nomor telepon.",
+   "fakta": "Membuat pembukuan ganda untuk menghindari pajak adalah tindak pidana. Kantor pajak menyediakan konsultasi resmi tanpa biaya.",
+   "pilihan": [
+     {"teks": "Tolak dan rapikan pembukuan bersama Pak Rahmat", "energi": 10, "jam": 2, "kabar": "Tiga nota ganda ketemu, semuanya nota kopi. Pembukuanmu sekarang rapi.", "akibat": {"rep": {"patuh": 9}, "relasi": {"pak_rahmat": 5}}},
+     {"teks": "Tolak dan peringatkan petani lain", "energi": 8, "jam": 1, "kabar": "Kamu bercerita di warung. Dua orang langsung membatalkan janji temu mereka.", "akibat": {"rep": {"patuh": 5, "warga": 5}}}],
+   "diam": {"kabar": "Orang itu berhenti menelepon. Kabarnya ia sedang dicari kantor pajak."}},
+
+  {"id": "psr", "judul": "Program Peremajaan Sawit Rakyat", "ikon": "remaja", "dari": "rina", "bobot": 12, "jeda": 30, "tenggat": 3, "syarat": {"tua": 4, "dok": "buku_usaha"},
+   "teks": "Rina membawa map tebal. Kelompok tani desa boleh mengajukan bantuan peremajaan untuk kebun rakyat yang pohonnya sudah tua. Syaratnya surat lahan lengkap dan bersedia tidak membakar.",
+   "fakta": "Program Peremajaan Sawit Rakyat benar-benar ada di Indonesia. Jumlah bantuan dan syarat di permainan ini rekaan.",
+   "pilihan": [
+     {"teks": "Ikut program dengan bibit bersertifikat", "energi": 15, "jam": 2, "kabar": "Berkasmu lolos. Bibit unggul datang dengan label, dan bantuan cair untuk masa tunggu.", "akibat": {"uang": 900000, "kas": "Bantuan peremajaan", "barang": {"bibit_unggul": 6}, "rep": {"patuh": 5, "mutu": 4}, "lestari": 3}},
+     {"teks": "Remajakan sendiri sedikit demi sedikit", "kabar": "Kamu memilih jalan pelan. Pohon tua dan muda berbagi lahan untuk sementara.", "akibat": {"lestari": 1}}],
+   "diam": {"kabar": "Pendaftaran peremajaan ditutup. Rina bilang tahun depan mungkin dibuka lagi."}},
+
+  {"id": "satwa", "judul": "Tamu dari Hutan", "ikon": "pohon_hutan", "dari": "bu_maya", "bobot": 7, "jeda": 24, "mulai_hari": 9, "tenggat": 1,
+   "teks": "Seekor orangutan duduk di pohon paling pinggir, makan brondolan dengan tenang. Pekerja berkerumun, sebagian memegang kayu.",
+   "fakta": "Orangutan adalah satwa dilindungi. Melukai, menangkap, atau memeliharanya melanggar hukum.",
+   "pilihan": [
+     {"teks": "Jauhkan orang dan panggil petugas satwa", "energi": 8, "jam": 2, "kabar": "Petugas menggiringnya pulang ke hutan. Ia sempat menoleh, seperti mau pesan buah lagi.", "akibat": {"rep": {"alam": 9, "patuh": 3}, "lestari": 2}},
+     {"teks": "Biarkan makan, tanam pohon buah di batas hutan", "biaya": 120000, "kas": "Keputusan", "energi": 12, "jam": 2, "kabar": "Sepuluh pohon buah ditanam sebagai pagar hidup. Lain kali ia tidak perlu masuk kebun.", "akibat": {"rep": {"alam": 11}, "lestari": 5}},
+     {"teks": "Usir dengan bunyi kentungan", "kabar": "Ia pergi dengan panik dan mematahkan beberapa pelepah.", "akibat": {"rep": {"alam": -7}, "pohon": {"bagian": 0.1, "health": -12}}}],
+   "diam": {"kabar": "Kerumunan mengusir satwa itu sebelum kamu datang. Bu Maya kecewa.", "akibat": {"rep": {"alam": -6}}}},
+
+  {"id": "limbah", "judul": "Kolam Limbah Penuh", "ikon": "air", "dari": "bu_maya", "bobot": 10, "jeda": 22, "tenggat": 1, "syarat": {"bangunan": "pabrik_mini"},
+   "teks": "Kolam limbah pabrik mini tinggal sejengkal dari bibir tanggul. Kalau hujan deras datang, isinya turun ke sungai.",
+   "fakta": "Limbah cair pabrik sawit harus diolah dulu sebelum dilepas. Sebagian pabrik menangkap gasnya untuk energi.",
+   "pilihan": [
+     {"teks": "Tambah satu kolam pengolahan", "biaya": 1800000, "kas": "Perawatan", "kabar": "Kolam baru dilapisi dan diuji. Air keluarannya cukup jernih untuk ikan.", "akibat": {"rep": {"alam": 10, "patuh": 5}, "lestari": 6}},
+     {"teks": "Kurangi olahan dan sedot lumpurnya", "biaya": 500000, "kas": "Perawatan", "kabar": "Truk tangki bolak-balik dua hari. Lumpurnya jadi pupuk.", "akibat": {"rep": {"alam": 4}, "barang": {"kompos": 8}}},
+     {"teks": "Perkuat tanggul dengan karung", "energi": 25, "jam": 3, "kabar": "Tanggulnya naik dua jengkal. Semoga cukup.", "akibat": {}, "tunda": {"hari": 2, "peluang": 0.5, "kabar": "Tanggul darurat bertahan. Kolamnya tetap harus diperbesar suatu hari.", "akibat": {}, "lain": {"kabar": "Tanggul rembes dan limbah masuk ke sungai. Ikan mengambang di dermaga desa.", "akibat": {"lestari": -12, "rep": {"alam": -14, "warga": -8}, "uang": -600000, "kas": "Denda lingkungan"}}}}],
+   "diam": {"kabar": "Kolam limbah meluap ke sungai. Kabupaten menjatuhkan denda.", "akibat": {"lestari": -14, "rep": {"alam": -16, "patuh": -8, "warga": -8}, "uang": -900000, "kas": "Denda lingkungan"}}},
+
+  {"id": "tandan_hilang", "judul": "Tandan Hilang Semalam", "ikon": "tbs_normal", "dari": "pak_joko", "bobot": 7, "jeda": 26, "syarat": {"bangunan": "gudang"},
+   "teks": "Pintu gudang terbuka dan beberapa tandan hilang. Jejak gerobak mengarah ke desa. Pak Joko merasa tahu siapa orangnya.",
+   "pilihan": [
+     {"teks": "Bicarakan baik-baik lewat Pak Kades", "energi": 6, "jam": 1, "kabar": "Pelakunya anak muda yang sedang kesulitan. Ia minta maaf dan minta pekerjaan.", "akibat": {"rep": {"warga": 7, "pekerja": 3}, "tandan": -0.05}},
+     {"teks": "Pasang lampu dan gembok baru", "biaya": 180000, "kas": "Perawatan", "kabar": "Gudang sekarang terang. Kunang-kunang pindah ke sana.", "akibat": {"tandan": -0.05, "rep": {"mutu": 2}}},
+     {"teks": "Umumkan nama orang yang dicurigai", "kabar": "Ternyata salah orang. Kamu harus meminta maaf di depan banyak orang.", "akibat": {"rep": {"warga": -11}, "tandan": -0.05}}],
+   "diam": {"kabar": "Tandan yang hilang tidak pernah ditemukan.", "akibat": {"tandan": -0.08}}},
+
+  {"id": "sekolah", "judul": "Kunjungan Anak Sekolah", "ikon": "hati", "dari": "bu_maya", "bobot": 7, "jeda": 24, "mulai_hari": 10, "syarat": {"reputasi": 30},
+   "teks": "Bu Maya ingin membawa dua kelas ke kebunmu untuk belajar tentang tanaman, tanah, dan sungai.",
+   "pilihan": [
+     {"teks": "Sambut dan ajak menanam pohon sungai", "energi": 25, "jam": 3, "biaya": 60000, "kas": "Sumbangan desa", "kabar": "Tiga puluh anak, tiga puluh bibit, dan satu anak yang jatuh ke lumpur dengan bahagia.", "akibat": {"rep": {"warga": 7, "alam": 6}, "lestari": 5, "relasi": {"bu_maya": 6}, "hitung": "sumbangan"}},
+     {"teks": "Sumbang buku dan bibit ke sekolah", "biaya": 250000, "kas": "Sumbangan desa", "kabar": "Perpustakaan sekolah punya rak baru. Ada papan kecil bertuliskan nama kebunmu.", "akibat": {"rep": {"warga": 8}, "hitung": "sumbangan"}},
+     {"teks": "Minta tunda karena sedang panen", "kabar": "Bu Maya mengerti. Anak-anaknya kecewa sebentar, lalu lupa.", "akibat": {"rep": {"warga": -1}}}],
+   "diam": {"kabar": "Undangan sekolah tidak sempat kamu jawab.", "akibat": {"rep": {"warga": -2}}}},
+
+  {"id": "audit", "judul": "Tim Audit Datang", "ikon": "stempel", "dari": "bu_maya", "bobot": 9, "jeda": 30, "syarat": {"dok": "ispo"},
+   "teks": "Tim penilai kebun lestari datang tanpa pemberitahuan. Mereka ingin melihat gudang pupuk, mess, dan catatan panen.",
+   "fakta": "ISPO singkatan dari Indonesian Sustainable Palm Oil, sistem sertifikasi kebun sawit berkelanjutan di Indonesia.",
+   "pilihan": [
+     {"teks": "Tunjukkan semuanya, termasuk yang belum rapi", "energi": 15, "jam": 3, "kabar": "Ada tiga catatan perbaikan. Penilainya bilang jarang ada yang sejujur ini.", "akibat": {"rep": {"patuh": 8, "mutu": 4}}},
+     {"teks": "Rapikan dulu dengan bantuan konsultan resmi", "biaya": 700000, "kas": "Administrasi", "kabar": "Semua label terpasang lurus. Laporan auditnya bersih.", "akibat": {"rep": {"patuh": 6, "mutu": 8}}}],
+   "diam": {"kabar": "Tim audit pulang tanpa ditemui. Mereka mencatatnya.", "akibat": {"rep": {"patuh": -8}}}},
+
+  {"id": "alat_rusak", "judul": "Sabuk Mesin Bersuara Aneh", "ikon": "pabrik", "dari": "andi", "bobot": 8, "jeda": 20, "syarat": {"bangunan": "pabrik_mini"},
+   "teks": "Andi menempelkan telinga ke mesin pres dan mengernyit. Menurutnya, sabuk itu tinggal menunggu hari.",
+   "pilihan": [
+     {"teks": "Matikan sehari dan ganti sekarang", "biaya": 650000, "kas": "Perawatan", "kabar": "Mesin diam sehari. Suara barunya halus seperti kipas angin.", "akibat": {"rep": {"mutu": 3, "pekerja": 3}}},
+     {"teks": "Jalankan terus sampai akhir pekan", "kabar": "Mesin tetap berputar. Andi menggeleng.", "akibat": {}, "tunda": {"hari": 2, "peluang": 0.4, "kabar": "Sabuknya bertahan. Andi sendiri heran.", "akibat": {}, "lain": {"kabar": "Sabuk putus di tengah malam dan merusak rol pres.", "akibat": {"kabar_pasar": "mesin_rusak", "uang": -900000, "kas": "Perawatan", "rep": {"pekerja": -4}}}}}],
+   "diam": {"kabar": "Tidak ada yang mengurus sabuk mesin. Kondisi pabrik menurun.", "akibat": {"kabar_pasar": "mesin_rusak"}}},
+
+  {"id": "tetangga_belajar", "judul": "Petani Lain Ingin Belajar", "ikon": "pekerja", "dari": "pak_tani", "bobot": 9, "jeda": 18, "syarat": {"karier": 5},
+   "teks": "Enam petani dari desa hulu datang naik perahu. Mereka ingin tahu bagaimana kebunmu bisa sebaik ini tanpa membuka hutan.",
+   "pilihan": [
+     {"teks": "Buka kebun sebagai tempat belajar", "energi": 20, "jam": 3, "biaya": 300000, "kas": "Sumbangan desa", "kabar": "Papan tulis digantung di gudang. Pelajaran pertama: jangan pernah mendiamkan gulma.", "akibat": {"rep": {"warga": 9, "mutu": 5}, "lestari": 3, "hitung": "binaan"}},
+     {"teks": "Ajak mereka menjadi pemasok tetap", "energi": 10, "jam": 1, "kabar": "Kalian sepakat soal mutu dan harga yang adil. Tidak ada kontrak yang tulisannya kecil-kecil.", "akibat": {"rep": {"mutu": 5, "warga": 4}, "hitung": "binaan"}, "tunda": {"hari": 3, "kabar": "Kiriman pertama dari petani binaan datang. Bagi hasilnya masuk buku kas.", "akibat": {"uang": 1200000, "kas": "Kemitraan petani"}}}],
+   "diam": {"kabar": "Tamu dari hulu pulang membawa oleh-oleh, bukan ilmu."}}
+]

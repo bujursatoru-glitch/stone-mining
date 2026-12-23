@@ -62,7 +62,7 @@ func _draw() -> void:
 	for i in 26:
 		var k := fposmod(_t * (0.25 + (i % 5) * 0.05) + i * 0.137, 1.0)
 		var p := c + Vector2.from_angle(i * 2.4) * k * 240.0
-		draw_texture_rect_region(Art.atlas, Rect2(p.round() - Vector2(4, 4), Vector2(7, 7)), Art.rect("ui/kilau"), Color(1, 1, 0.85, 1.0 - k))
+		draw_texture_rect_region(Art.sheet("ui/kilau"), Rect2(p.round() - Vector2(4, 4), Vector2(7, 7)), Art.rect("ui/kilau"), Color(1, 1, 0.85, 1.0 - k))
 
 
 func close() -> void:

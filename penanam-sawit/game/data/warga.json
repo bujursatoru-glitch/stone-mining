@@ -1,0 +1,33 @@
+{
+  "kegiatan": {
+    "pak_tani": {"kebun": "cangkul", "sawah": "cangkul", "lapak": "duduk", "rumah_tani": "duduk", "warung": "duduk"},
+    "bu_sari": {"toko": "sapu", "lapangan": "lambai"},
+    "pak_joko": {"lapak": "catat", "warung": "duduk"},
+    "rina": {"pembibitan": "siram", "kebun": "tanam"},
+    "andi": {"bengkel": "palu", "warung": "duduk"},
+    "pak_kades": {"balai": "catat", "lapangan": "lambai"},
+    "pak_rahmat": {"balai": "catat", "kantor_kab": "catat"},
+    "bu_maya": {"penyuluh": "catat", "sungai": "tanam", "kebun": "catat"},
+    "dimas": {"warung": "duduk", "kebun_barat": "ambil", "lapangan": "ambil"},
+    "pak_budi": {"pabrik": "catat", "pasar_kab": "lambai"}
+  },
+  "teduh": {"kebun": "warung", "sawah": "warung", "lapangan": "balai", "sungai": "penyuluh", "kebun_barat": "warung", "lapak": "lapak"},
+  "rumah": {"pak_tani": "rumah_tani", "bu_sari": "toko", "pak_joko": "rumah_a", "rina": "rumah_c", "andi": "bengkel", "pak_kades": "rumah_d", "pak_rahmat": "rumah_b", "bu_maya": "penyuluh", "dimas": "rumah_i", "pak_budi": "rumah_g"},
+  "orang": [
+    {"id": "mak_ijah", "sprite": "warga_c", "nama": "Mak Ijah", "rumah": "warung", "jadwal": [[5, "warung", "sapu"], [9, "warung", "duduk"], [15, "warung", "sapu"]], "ujar": ["Teh panas masih ada.", "Gorengannya baru diangkat.", "Utang boleh, lupa jangan."]},
+    {"id": "nurul", "sprite": "warga_a", "nama": "Bu Nurul", "rumah": "rumah_a", "jadwal": [[6, "@2230,1452", "sapu"], [9, "sumur", "sapu"], [11, "warung", ""], [15, "@2230,1452", "sapu"], [18, "surau", ""]], "ujar": ["Debu jalan ini tidak ada habisnya.", "Jemuran sudah kering belum, ya."]},
+    {"id": "ucup", "sprite": "warga_b", "nama": "Ucup", "rumah": "rumah_d", "jadwal": [[6, "balai", "lambai"], [12, "lapangan", "lari"], [17, "surau", "lambai"]], "ujar": ["Kak, lihat layanganku!", "Aku mau jadi sopir truk!", "Tadi ada bekantan di seberang!"]},
+    {"id": "ayu", "sprite": "gadis", "nama": "Ayu", "rumah": "rumah_i", "jadwal": [[6, "balai", "lambai"], [12, "lapangan", "lari"], [17, "rumah_i", "lambai"]], "ujar": ["Ucup curang larinya.", "Kucing Bu Sari beranak tiga."]},
+    {"id": "kai_badrun", "sprite": "warga_d", "nama": "Kai Badrun", "rumah": "rumah_b", "jadwal": [[5, "dermaga_desa", "pancing"], [11, "warung", "duduk"], [15, "dermaga_desa", "pancing"], [18, "surau", ""]], "ujar": ["Sssst. Ikannya lagi berpikir.", "Dulu sungai ini sampai ke pagar surau.", "Umpan paling manjur itu sabar."]},
+    {"id": "bang_jali", "sprite": "warga_e", "nama": "Bang Jali", "rumah": "rumah_i", "jadwal": [[6, "peron_desa", "ambil"], [12, "warung", "duduk"], [13, "lapak", "ambil"], [18, "warung", "duduk"]], "ujar": ["Angkat dari kaki, bukan dari pinggang.", "Truk berikutnya jam dua."]},
+    {"id": "krani", "sprite": "pekerja_a", "nama": "Mandor Salim", "rumah": "barak", "jadwal": [[6, "peron", "dorong"], [12, "barak", "duduk"], [13, "peron", "dorong"], [17, "barak", "duduk"]], "ujar": ["Tandan mentah kami kembalikan.", "Sepatu bot dulu, baru masuk pelataran."]},
+    {"id": "pemuat", "sprite": "pekerja_b", "nama": "Kak Mina", "rumah": "barak", "jadwal": [[6, "peron", "bawa"], [12, "barak", "ambil"], [13, "peron", "ambil"], [17, "barak", ""]], "ujar": ["Sehari dua puluh ton lewat tangan ini.", "Brondolan jangan ditinggal."]},
+    {"id": "perawat", "sprite": "pekerja_c", "nama": "Mas Tejo", "rumah": "barak", "jadwal": [[6, "kebun_inti", "sabit"], [10, "kebun_inti", "pupuk"], [14, "kebun_inti", "semprot"], [17, "barak", ""]], "ujar": ["Gawangan bersih, ular pun permisi.", "Masker jangan lupa kalau menyemprot."]},
+    {"id": "pemanen", "sprite": "pekerja_a", "nama": "Bang Udin", "rumah": "barak", "jadwal": [[6, "kebun_inti", "panen"], [12, "kebun_inti", "duduk"], [13, "kebun_inti", "panen"], [17, "barak", "duduk"]], "ujar": ["Kalau brondolnya jatuh, baru saya panen.", "Galah ini enam meter. Leher saya juga hampir."]},
+    {"id": "pedagang", "sprite": "warga_c", "nama": "Bu Tuti", "rumah": "rumah_e", "jadwal": [[5, "@4883,1452", "sapu"], [9, "@4826,1330", "duduk"], [14, "@4883,1452", "sapu"]], "ujar": ["Sayur habis jam sembilan, jangan kesiangan.", "Ikan asin dari pesisir, asinnya jujur."]},
+    {"id": "pembeli", "sprite": "warga_a", "nama": "Mbak Rini", "rumah": "rumah_f", "jadwal": [[6, "@4750,1462", ""], [10, "kota", ""], [15, "@4940,1332", ""], [18, "rumah_f", ""]], "ujar": ["Harga cabai naik lagi.", "Pasar paling ramai hari ke-5."]},
+    {"id": "pegawai_spbu", "sprite": "warga_e", "nama": "Bang Reza", "rumah": "spbu", "jadwal": [[6, "@3530,1440", "ambil"], [12, "spbu", "duduk"], [13, "@3630,1440", "ambil"]], "ujar": ["Mulai dari nol, ya.", "Truk lewat kiri, motor lewat kanan."]},
+    {"id": "polhut", "sprite": "pekerja_c", "nama": "Pak Yoga", "rumah": "pos_hutan", "jadwal": [[6, "pos_hutan", ""], [9, "menara", ""], [13, "hutan", ""], [17, "pos_hutan", ""]], "ujar": ["Dari menara kelihatan kalau ada asap.", "Yang boleh dibawa pulang: rotan, madu, cerita."]},
+    {"id": "buruh_pelabuhan", "sprite": "pekerja_b", "nama": "Bang Fajar", "rumah": "gudang_pelabuhan", "jadwal": [[6, "pelabuhan", "bawa"], [12, "pelabuhan", ""], [13, "pelabuhan", "ambil"]], "ujar": ["Klotok hulu datang kalau air pasang.", "Muatannya CPO, jangan merokok di sini."]}
+  ]
+}

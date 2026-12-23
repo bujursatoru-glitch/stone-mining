@@ -1,70 +1,130 @@
 class_name Orang
 extends Node2D
-## Sprite orang atau kendaraan beserta animasinya. Dipakai pemain, warga, dan pekerja.
+## Sprite orang beserta animasinya: delapan arah, langkah mengikuti jarak tempuh, dan berputar lewat arah antara.
+## Dipakai pemain, warga, dan pekerja.
+
+const NAMA := ["d", "sd", "s", "su", "u", "su", "s", "sd"]           ## 0 bawah, 2 kanan, 4 atas, 6 kiri
+const DEKAT := {"d": ["d", "sd", "s"], "sd": ["sd", "s", "d"], "s": ["s", "sd", "d"], "su": ["su", "s", "u"], "u": ["u", "su", "s"]}
+const JARAK := {"jalan": 34.0, "lari": 62.0, "bawa": 30.0, "dorong": 30.0}         ## pixel per putaran kaki, sama dengan gerak.py
+const LAJU := {"diam": 2.0, "bawa_diam": 1.6, "duduk": 1.4, "bicara": 6.5, "catat": 5.0, "palu": 9.0, "sapu": 7.0, "pancing": 1.6, "lambai": 8.0, "seka": 6.0,
+	"cangkul": 10.0, "tanam": 8.0, "sabit": 10.0, "siram": 8.0, "pupuk": 8.0, "semprot": 8.0, "panen": 9.0, "ambil": 9.0, "naik": 12.0, "putar": 10.0}
 
 var who := "petani"
-var dir := "d"
-var flip := false
-var anim := "idle"
+var hadap := 0                    ## arah gambar sekarang, 0..7
+var tuju := 0                     ## arah yang diinginkan
+var anim := "diam"
 var body := Sprite2D.new()
-var vehicle := ""
+var varian := ""                  ## gambar kendaraan yang sedang dikendarai, misalnya "motor"
+var arah16 := 4
 var _t := 0.0
 var _shown := ""
 var _blink := 0.0
+var _turn := 0.0
+var _roda := 0.0
 
 
 func _init(w := "petani") -> void:
 	who = w
 	add_child(body)
 	_blink = randf_range(1.0, 4.0)
+	_t = randf() * 6.0
 	show_frame()
 
 
-func face(v: Vector2) -> void:
+static func kunci_arah(v: Vector2) -> int:
+	return posmod(int(round((PI * 0.5 - v.angle()) / (PI * 0.25))), 8)
+
+
+func face(v: Vector2, snap := false) -> void:
 	if v.length_squared() < 0.0001:
 		return
-	if absf(v.x) >= absf(v.y) * 0.9:
-		dir = "s"
-		flip = v.x < 0.0
-	else:
-		dir = "d" if v.y > 0.0 else "u"
-		flip = false
+	var a := PI * 0.5 - v.angle()
+	# histeresis kecil supaya arah tidak bergetar di batas dua gambar
+	if absf(angle_difference(tuju * PI * 0.25, a)) > PI * 0.145:
+		tuju = kunci_arah(v)
+	if snap:
+		hadap = tuju
 
 
 func facing() -> Vector2:
-	return {"d": Vector2.DOWN, "u": Vector2.UP}.get(dir, Vector2.LEFT if flip else Vector2.RIGHT)
+	if varian != "":
+		return Vector2.from_angle(PI * 0.5 - arah16 * PI / 8.0)
+	return Vector2.from_angle(PI * 0.5 - tuju * PI * 0.25)
 
 
 func set_anim(a: String) -> void:
 	if a != anim:
+		# pindah antar gerak kaki tetap di fase yang sama supaya langkah tidak tersendat
+		_t = _t / maxf(1.0, _count(anim)) * _count(a) if JARAK.has(a) and JARAK.has(anim) else 0.0
 		anim = a
-		_t = 0.0
 
 
-## Majukan animasi. fps menurut jenis gerak. Kembali true kalau satu putaran selesai.
-func advance(delta: float, fps: float) -> bool:
-	_t += delta * fps
+func _dir_of(a: String, d: String) -> String:
+	for x in DEKAT[d]:
+		if Art.frames("%s/%s/%s" % [who, a, x]) > 0:
+			return x
+	return ""
+
+
+func _count(a: String) -> int:
+	var d := _dir_of(a, NAMA[hadap])
+	return maxi(1, Art.frames("%s/%s/%s" % [who, a, d])) if d != "" else 1
+
+
+## Putar badan selangkah demi selangkah menuju arah tujuan.
+func turn(delta: float) -> void:
+	if hadap == tuju:
+		_turn = 0.0
+		return
+	_turn += delta
+	while _turn > 0.045 and hadap != tuju:
+		_turn -= 0.045
+		hadap = posmod(hadap + (1 if posmod(tuju - hadap, 8) <= 4 else -1), 8)
+
+
+## Majukan animasi menurut waktu. Kembali true kalau satu putaran selesai.
+func advance(delta: float, fps := -1.0) -> bool:
+	turn(delta)
+	var n := _count(anim)
+	_t += delta * (fps if fps >= 0.0 else LAJU.get(anim, 6.0))
 	_blink -= delta
 	show_frame()
-	return _t >= Art.frames("%s/%s/%s" % [who, anim, dir])
+	if _t >= n:
+		_t = fmod(_t, n)
+		return true
+	return false
+
+
+## Majukan langkah menurut jarak yang benar-benar ditempuh, jadi telapak tidak meluncur.
+func advance_walk(delta: float, moved: float) -> void:
+	turn(delta)
+	_t = fmod(_t + moved / JARAK.get(anim, 34.0) * _count(anim), _count(anim))
+	_blink -= delta
+	show_frame()
 
 
 func show_frame() -> void:
 	var img: String
-	if vehicle != "":
-		img = "%s/%s" % [vehicle, dir]
+	var flip := false
+	if varian != "":
+		var a := arah16 if arah16 <= 8 else 16 - arah16
+		flip = arah16 > 8
+		var n := maxi(1, Art.frames("k/%s/%d" % [varian, a]))
+		img = "k/%s/%d/%d" % [varian, a, int(_roda) % n]
 	else:
-		var pre := "%s/%s/%s" % [who, anim, dir]
-		var n := Art.frames(pre)
-		if n == 0:
-			pre = "%s/idle/%s" % [who, dir]
-			n = Art.frames(pre)
-		img = "%s/%d" % [pre, int(_t) % maxi(1, n)]
-		if anim == "idle" and _blink < 0.0:
+		var d := _dir_of(anim, NAMA[hadap])
+		var a := anim
+		if d == "":
+			a = "diam"
+			d = _dir_of(a, NAMA[hadap])
+		flip = hadap > 4 and d not in ["d", "u"]
+		var pre := "%s/%s/%s" % [who, a, d]
+		img = "%s/%d" % [pre, int(_t) % maxi(1, Art.frames(pre))]
+		if a == "diam" and _blink < 0.0:
 			if _blink < -0.13:
 				_blink = randf_range(1.8, 5.0)
-			elif dir != "u" and Art.has("%s/blink/%s/0" % [who, dir]):
-				img = "%s/blink/%s/0" % [who, dir]
+			elif Art.has("%s/kedip/%s/0" % [who, d]):
+				img = "%s/kedip/%s/0" % [who, d]
 	if img != _shown:
 		_shown = img
 		Art.put(body, img)

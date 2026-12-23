@@ -1,32 +1,52 @@
 extends Node
-## Satu atlas untuk semua sprite, ikon, dan UI, supaya jumlah draw call kecil.
+## Semua gambar: beberapa lembar atlas dan satu daftar isi. Satu lembar per golongan (antarmuka, dunia, orang,
+## kendaraan) supaya jumlah draw call kecil dan urutan gambar di layar tetap bisa digabung oleh GPU.
 
-var atlas: Texture2D = preload("res://art/atlas.png")
-var tiles: Texture2D = preload("res://art/tiles.png")
-var rec := {}
+var rec := {}                       ## nama -> [lembar, x, y, w, h, ox, oy]
+var sheets: Array[Texture2D] = []
+var houses := {}                    ## sprite bangunan -> {tapak, asap, muka}
 var _tex := {}
 var _frames := {}
 
 
 func _init() -> void:
-	rec = JSON.parse_string(FileAccess.get_file_as_string("res://art/atlas.json"))
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/atlas.json"))
+	rec = d.rec
+	houses = d.bangunan
+	for n in d.lembar:
+		sheets.append(load("res://art/%s.png" % n))
 
 
 func has(n: String) -> bool:
 	return rec.has(n)
 
 
+func _rec(n: String) -> Array:
+	if not rec.has(n):
+		push_error("Gambar tidak ada: " + n)
+		return rec["ui/titik"]
+	return rec[n]
+
+
 func rect(n: String) -> Rect2:
-	var r: Array = rec.get(n, rec["ui/titik"])
-	return Rect2(r[0], r[1], r[2], r[3])
+	var r := _rec(n)
+	return Rect2(r[1], r[2], r[3], r[4])
+
+
+## Jangkar gambar: sudut kiri atas relatif terhadap kaki benda.
+func offset(n: String) -> Vector2:
+	var r := _rec(n)
+	return Vector2(r[5], r[6])
+
+
+func sheet(n: String) -> Texture2D:
+	return sheets[int(_rec(n)[0])]
 
 
 func tex(n: String) -> AtlasTexture:
 	if not _tex.has(n):
-		if not rec.has(n):
-			push_error("Gambar tidak ada: " + n)
 		var t := AtlasTexture.new()
-		t.atlas = atlas
+		t.atlas = sheet(n)
 		t.region = rect(n)
 		_tex[n] = t
 	return _tex[n]
@@ -38,15 +58,12 @@ func icon(n: String) -> AtlasTexture:
 
 ## Pasang gambar pada Sprite2D dengan jangkar di kaki benda.
 func put(sp: Sprite2D, n: String) -> void:
-	var r: Array = rec.get(n, [])
-	if r.is_empty():
-		push_error("Gambar tidak ada: " + n)
-		return
-	sp.texture = atlas
+	var r := _rec(n)
+	sp.texture = sheets[int(r[0])]
 	sp.region_enabled = true
 	sp.centered = false
-	sp.region_rect = Rect2(r[0], r[1], r[2], r[3])
-	sp.offset = Vector2(r[4], r[5])
+	sp.region_rect = Rect2(r[1], r[2], r[3], r[4])
+	sp.offset = Vector2(r[5], r[6])
 
 
 func sprite(n: String) -> Sprite2D:
@@ -55,7 +72,7 @@ func sprite(n: String) -> Sprite2D:
 	return sp
 
 
-## Jumlah frame animasi, misalnya frames("petani/walk/s").
+## Jumlah frame animasi, misalnya frames("petani/jalan/s").
 func frames(prefix: String) -> int:
 	if not _frames.has(prefix):
 		var n := 0
@@ -65,15 +82,23 @@ func frames(prefix: String) -> int:
 	return _frames[prefix]
 
 
-func palm_name(p: Palm) -> String:
+## Gambar pohon. `ragam` memilih salah satu dari dua bentuk tajuk supaya barisan tidak seragam.
+func palm_name(p: Palm, ragam := false) -> String:
 	var st: String = Db.bal.tumbuh.tahap[p.growth_stage]
+	var n: String
 	if not p.bears():
-		return "sawit/%s/normal/0" % st
-	var m := Mutation.top(p.mutation_ids)
-	var f := 2 if p.fruit >= 1.0 else (1 if p.fruit >= 0.35 else 0)
-	if m != "normal" and f == 0:
-		f = 1
-	return "sawit/%s/%s/%d" % [st, m, f]
+		n = "sawit/%s/normal/0" % st
+		if p.growth_stage < Palm.PEREMAJAAN and (p.water < 12.0 or p.health < 30.0) and rec.has("sawit/%s/kering/0" % st):
+			return "sawit/%s/kering/0" % st
+	else:
+		var m := Mutation.top(p.mutation_ids)
+		var f := 2 if p.fruit >= 1.0 else (1 if p.fruit >= 0.35 else 0)
+		if m != "normal" and f == 0:
+			f = 1
+		elif m == "normal" and (p.water < 12.0 or p.health < 30.0) and f == 0 and rec.has("sawit/%s/kering/0" % st):
+			return "sawit/%s/kering/0" % st
+		n = "sawit/%s/%s/%d" % [st, m, f]
+	return n + "b" if ragam and rec.has(n + "b") else n
 
 
 func item_icon(id: String) -> AtlasTexture:

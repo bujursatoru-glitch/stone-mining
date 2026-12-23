@@ -9,7 +9,7 @@ var qty := 1
 func _init(id: String) -> void:
 	super()
 	seller = id
-	judul = {"sari": Db.t("Toko Bu Sari"), "rina": Db.t("Pembibitan Rina"), "andi": Db.t("Bahan bakar")}[id]
+	judul = {"sari": Db.t("Toko Bu Sari"), "rina": Db.t("Pembibitan Rina"), "andi": Db.t("Suku cadang")}[id]
 	ikon = {"sari": "pasar", "rina": "bibit_rakyat", "andi": "bbm"}[id]
 
 
