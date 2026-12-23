@@ -10,7 +10,7 @@ var _isi := 0                      ## jumlah layanan yang tersusun, dipakai tes
 func _init(id_: String) -> void:
 	super()
 	id = id_
-	judul = Tempat.nama(id)
+	judul = Tempat.nama(id).left(1).to_upper() + Tempat.nama(id).substr(1)
 	ikon = Tempat.ikon(id)
 
 
@@ -31,7 +31,24 @@ func isi() -> void:
 	for l in d.get("layanan", []):
 		call("_l_" + str(l[0]), l)
 		_isi += 1
+	_kerja()
 	_orang()
+
+
+## Pekerjaan sampingan yang ditawarkan di sini.
+func _kerja() -> void:
+	var l := Kerja.di(id)
+	if l.is_empty() or Tugas.ada(s):
+		return
+	var h := HalKerja.new(id)
+	h.ui = ui
+	h.sim = sim
+	h.s = s
+	add_child(Kit.head(Db.t("Kerja sampingan")))
+	for d in l:
+		add_child(h.kartu(d, 0 if Kerja.syarat(s, d.id) == "" else 2))
+	h.visible = false
+	add_child(h)
 
 
 ## Siapa yang sedang ada di dalam. Semuanya bisa disapa.
@@ -297,7 +314,7 @@ func _l_sewa(_l: Array) -> void:
 func _l_servis(_l: Array) -> void:
 	add_child(Kit.head(Db.t("Servis kendaraan")))
 	var ada := false
-	for v in s.vehicles:
+	for v in s.garasi():
 		var st: Dictionary = s.vehicles[v]
 		if v != s.active_vehicle and Vector2(st.get("x", 1e6), st.get("y", 1e6)).distance_to(s.player_pos) > 460.0:
 			continue
@@ -337,6 +354,22 @@ func _l_mitra(l: Array) -> void:
 
 func _l_cari_pekerja(_l: Array) -> void:
 	add_child(Kit.item(Kit.icon("pekerja"), Db.t("Cari pekerja"), Db.t("Beberapa orang di barak ini sedang mencari kerja."), [Kit.button(Db.t("Lihat pelamar"), func(): ui.stack[-1].close(); ui.menu("pekerja"), "Krem")]))
+
+
+const TAHAP := ["Pondasi", "Tembok", "Kuda-kuda atap", "Genting dan plester", "Siap dihuni"]
+
+
+func _l_griya(_l: Array) -> void:
+	add_child(Kit.head(Db.t("Kemajuan pembangunan")))
+	var g := Kit.flow(5)
+	add_child(g)
+	for i in Griya.banyak():
+		var t := Griya.tahap(s, i)
+		g.add_child(Kit.tile(Db.t("Rumah %d") % (i + 1), Db.t(TAHAP[t]), "rumah" if t == Griya.JADI else "batu_bata", Kit.GREEN if t == Griya.JADI else Kit.INK))
+	if Griya.jadi(s) == Griya.banyak():
+		add_child(Kit.label(Db.t("Semua rumah sudah dihuni. Tukangnya tinggal merawat."), 12, Kit.INK, true))
+	else:
+		add_child(Kit.label(Db.t("Tukang bekerja setiap hari. Kalau kamu ikut, rumahnya selesai lebih cepat."), 12, Kit.INK, true))
 
 
 func _l_stok_kopdes(_l: Array) -> void:

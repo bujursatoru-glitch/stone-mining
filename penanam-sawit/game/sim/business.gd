@@ -208,7 +208,7 @@ static func workers_day(s: GameState, rng: RandomNumberGenerator) -> Dictionary:
 					f.kondisi = minf(100.0, f.kondisi + power * 0.5)
 					if f.kondisi > 45.0:
 						f.mogok = false
-				for v in s.vehicles:
+				for v in s.garasi():
 					s.vehicles[v].kondisi = minf(100.0, s.vehicles[v].kondisi + power * 0.5)
 				done = 1
 			"admin":

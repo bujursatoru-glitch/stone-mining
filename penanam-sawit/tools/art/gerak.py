@@ -387,6 +387,12 @@ def f_kotak(u):
     return p, al
 
 
+def f_kotak_diam(u):
+    p = diam(u); p['tl'] = ('dad', (5.8, -8.4, -8.0), (1, .7, -.4)); p['tk'] = ('dad', (-5.8, -8.4, -8.0), (-1, .7, -.4))
+    def al(g, J, b): kardus(g, b, (J['tL'] + J['tK']) / 2 + np.array([0, -2.6, 2.4]))
+    return p, al
+
+
 def f_aduk(u):
     s, c = math.sin(TAU * u), math.cos(TAU * u); q = np.array([2.6 * s, -15 + 2.0 * c, 12.5]); P = np.array([1.2 * s, -8.5 + .8 * c, 24.0]); D = P - q; D /= np.linalg.norm(D)
     p = pose(h=(.4 * s, .8, -.8), pr=(.05 * s, .10, 0), cr=(.08 * s, .16, 0), hr=(0, .16, 0), kl=(4, -2.4, 0, 0), kk=(-3.8, 2.4, 0, 0), tk=('ik', P + D * 4, (-1, .5, -.4)), tl=('ik', P - D * 1.5, (1, .5, -.4)))
@@ -456,7 +462,7 @@ LAGI = {      # kegiatan tambahan supaya tidak ada jadwal yang hanya berdiri dia
     'duduk': 'damkar_b guru_a guru_b kebersihan koki_a koki_b kopdes_a kopdes_b murid_sd_l murid_sd_p murid_sd_q murid_smp_l pabrik pedagang_b pekerja_b pekerja_c perawat_a tukang warga_a',
     'lambai': 'bapak_b ibu_b ibu_c kantor_a kantor_b koki_a koki_b kopdes_b murid_sd_l murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p pekerja_a pekerja_b penambang perawat_b remaja_a warga_a',
     'sapu': 'ibu_b petani', 'senam': 'ibu_a', 'tanam': 'pedagang_a warga_a', 'palu': 'pekerja_a petani', 'pupuk': 'pekerja_b', 'tinju': 'warga_e petani', 'lari': 'warga_e murid_smp_p', 'tendang': 'murid_sd_q petani', 'catat': 'sopir_b polisi_a pejabat petani', 'hormat': 'pengawal petani',
-    'kotak': 'petani', 'aduk': 'petani', 'selang': 'petani', 'pancing': 'petani', 'poster': 'pekerja_a nelayan', 'bendera': 'ibu_a',
+    'kotak': 'petani', 'kotak_diam': 'petani', 'foto': 'petani', 'atur': 'petani', 'aduk': 'petani', 'selang': 'petani', 'pancing': 'petani', 'poster': 'pekerja_a nelayan', 'bendera': 'ibu_a',
 }
 for _k, _v in LAGI.items():
     for _n in _v.split():
@@ -464,7 +470,7 @@ for _k, _v in LAGI.items():
 LENGKAP = {'pak_tani', 'pak_kades', 'bu_sari', 'pak_joko', 'pak_budi', 'rina', 'andi', 'pak_rahmat', 'bu_maya', 'dimas', 'vina', 'tio', 'afan', 'reza', 'ariski', 'bian', 'riski', 'geral'}      # tokoh: berjalan dalam lima arah
 TAMBAH = {'sapu': (lambda: seri(f_sapu, 6), DUA), 'catat': (lambda: seri(f_catat, 6), DUA), 'palu': (lambda: seri(f_palu, 6), DUA), 'pancing': (lambda: seri(f_pancing, 4), DUA), 'dorong': (lambda: seri(f_dorong, 8), TIGA),
           'tinju': (lambda: seri(f_tinju, 8), DUA), 'hormat': (lambda: seri(f_hormat, 2), TIGA), 'tendang': (lambda: seri(f_tendang, 6), DUA), 'senam': (lambda: seri(f_senam, 8), ('d', 'u')), 'foto': (lambda: seri(f_foto, 4), TIGA), 'selang': (lambda: seri(f_selang, 4), TIGA), 'atur': (lambda: seri(f_atur, 4), DUA),
-          'poster': (lambda: seri(f_poster, 4), TIGA), 'bendera': (lambda: seri(f_bendera, 6), TIGA), 'kelereng': (lambda: seri(f_kelereng, 6), DUA), 'kotak': (lambda: seri(f_kotak, 8), TIGA), 'aduk': (lambda: seri(f_aduk, 8), DUA), 'gerobak': (lambda: seri(f_gerobak, 8), TIGA), 'baca': (lambda: seri(f_baca, 3), DUA)}
+          'poster': (lambda: seri(f_poster, 4), TIGA), 'bendera': (lambda: seri(f_bendera, 6), TIGA), 'kelereng': (lambda: seri(f_kelereng, 6), DUA), 'kotak': (lambda: seri(f_kotak, 8), TIGA), 'kotak_diam': (lambda: seri(f_kotak_diam, 4), TIGA), 'aduk': (lambda: seri(f_aduk, 8), DUA), 'gerobak': (lambda: seri(f_gerobak, 8), TIGA), 'baca': (lambda: seri(f_baca, 3), DUA)}
 
 
 def semua(nama):

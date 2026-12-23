@@ -12,7 +12,7 @@ func _init() -> void:
 func isi() -> void:
 	add_child(Kit.label(Db.t("Harga hari ini %s per liter. Jeriken untuk perjalanan jauh dijual Andi.") % Fmt.rp(sim.fuel_price()), 12, Kit.SOFT, true))
 	var any := false
-	for id in s.vehicles:
+	for id in s.garasi():
 		var def := Db.get_def("vehicle", id)
 		if def.tangki <= 0 or def.get("air", false):
 			continue

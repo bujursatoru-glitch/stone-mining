@@ -155,7 +155,7 @@
 		{"id": "t6", "a": ["nelayan"], "b": ["nelayan"], "baris": [[0, "Angin barat besok."], [1, "Jaring dilipat, kopi diseduh."]], "tempat": ["dermaga_nelayan", "pelelangan", "kampung_nelayan"]},
 		{"id": "t7", "a": ["nelayan"], "b": ["nelayan"], "baris": [[0, "Tadi hampir dapat yang sebesar pintu."], [1, "Pintunya makin besar tiap kamu cerita."]]},
 		{"id": "t8", "a": ["tukang"], "b": ["tukang"], "baris": [[0, "Ukur dua kali, potong sekali."], [1, "Aku ukur sekali, potong dua kali."], [0, "Makanya jadi rak sepatu."]]},
-		{"id": "t9", "a": ["reza"], "b": ["tukang"], "baris": [[0, "Dinding ini miring?"], [1, "Tidak, Pak. Tanahnya yang santai."], [0, "Luruskan sebelum pembelinya ikut santai."]], "tempat": ["perumahan"]},
+		{"id": "t9", "a": ["reza"], "b": ["tukang"], "baris": [[0, "Dinding ini miring?"], [1, "Tidak, Pak. Tanahnya yang santai."], [0, "Luruskan sebelum pembelinya ikut santai."]], "tempat": ["proyek"]},
 		{"id": "t10", "a": ["andi"], "b": ["sopir", "tukang", "petani"], "baris": [[0, "Remnya bunyi sejak kapan?"], [1, "Sejak musim durian."], [0, "Durian yang mana?"]]},
 		{"id": "t11", "a": ["bersih"], "b": ["bersih"], "baris": [[0, "Daunnya jatuh lagi."], [1, "Pohonnya rajin."], [0, "Kita juga."]]},
 		{"id": "t12", "a": ["bersih"], "b": ["remaja", "murid_sma"], "baris": [[0, "Botolnya di tong, ya, bukan di sampingnya."], [1, "Maaf, Bu. Meleset."], [0, "Coba lagi. Saya tunggu."]]},
@@ -257,6 +257,7 @@
 		"bangun": ["{0} membangun {1}.", "{1} punya {0} besar sekali.", "{0} mau membangun {1} bertingkat."],
 		"jabatan": ["{0} sekarang disebut {1}.", "{0} sudah jadi {1}, padahal kemarin masih pinjam cangkul.", "{0} jadi {1} dan sebentar lagi masuk koran."],
 		"bantu": ["{0} membantu {1}.", "{0} membantu {1} tanpa diminta.", "{0} membantu {1} sampai tidak tidur."],
+		"kerja": ["{0} ikut bekerja jadi {1}.", "{0} jadi {1} sekarang, katanya upahnya besar.", "{0} meninggalkan kebun demi jadi {1}."],
 		"pingsan": ["{0} tertidur di luar semalam.", "{0} ditemukan tidur di pinggir jalan.", "{0} tidur di luar dan dibangunkan kambing."],
 		"jembatan": ["jembatan sudah bisa dilewati, berkat {0}.", "{0} mengangkat papan jembatan sendirian.", "{0} membangun jembatan itu dalam semalam."]
 	},

@@ -13,6 +13,7 @@ const CATATAN := {
 	"janji": "Kamu menepati janji: %s.",
 	"ingkar": "Kamu mengingkari janji: %s.",
 	"kecewa": "Dia kecewa: %s.",
+	"tinggal": "Kamu meninggalkan pekerjaan di tengah jalan: %s.",
 	"beli": "Kamu membeli dagangannya.",
 	"kerja": "Kalian bekerja bersama: %s.",
 	"cerita": "Dia bercerita tentang hidupnya.",

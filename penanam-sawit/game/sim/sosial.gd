@@ -178,6 +178,8 @@ static func sebut(s: GameState, a: String) -> String:
 			"$item": return Db.items.get(id, {}).get("nama", id)
 			"$karier": return Db.career[clampi(int(id), 0, Db.career.size() - 1)].nama
 		var d := Db.get_def(a.get_slice(":", 0).substr(1), id)
+		if a.begins_with("$kerja"):               # nama pekerjaan berada di tengah kalimat
+			return Sapaan._kecil(d.get("nama", id))
 		return d.get("nama", d.get("judul", id))
 	return Db.t(a)
 

@@ -10,6 +10,7 @@ var index := 0
 var want := Vector2(560, 318)
 var can_close := true
 var on_close := Callable()
+var jaga := Callable()            ## ditanya sebelum menutup; kembali false berarti jendela tetap terbuka
 var _panel := PanelContainer.new()
 var _head: Label
 var _head_icon: TextureRect
@@ -123,7 +124,7 @@ func _fit() -> void:
 	# di layar lebar jendela besar ikut melebar supaya isinya tidak perlu banyak digulung
 	var w := minf(maxf(want.x, room.x * 0.86) if want.x >= 540.0 else want.x, minf(room.x, 720.0))
 	# jendela kecil setinggi isinya, supaya tombol utamanya tidak pernah tersembunyi di bawah gulungan
-	var tinggi := maxf(want.y, room.y * 0.9) if want.y >= 300.0 else maxf(want.y, _pad.get_combined_minimum_size().y + (120.0 if _foot.visible else 84.0))
+	var tinggi := maxf(want.y, room.y * 0.9) if want.y >= 300.0 else maxf(want.y, _pad.get_combined_minimum_size().y + (130.0 if _foot.visible else 84.0))
 	_panel.size = Vector2(w, minf(tinggi, minf(room.y, 460.0)) if size.x > size.y else minf(maxf(want.y, 520.0), room.y))
 	_panel.position = ((size - _panel.size) * 0.5).round()
 	_build_tabs()
@@ -247,7 +248,7 @@ func next_tab(d: int) -> void:
 
 
 func close() -> void:
-	if _closed or not can_close:
+	if _closed or not can_close or (jaga.is_valid() and not jaga.call()):
 		return
 	_closed = true
 	ui.closed(self)

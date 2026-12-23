@@ -20,7 +20,7 @@ static func check(s: GameState, what: String) -> float:
 		"reputasi": return floorf(s.reputation)
 		"lahan": return s.parcels.size()
 		"pohon": return s.palms.size()
-		"kendaraan": return s.vehicles.size()
+		"kendaraan": return s.garasi().size()
 		"pekerja": return s.workers.size()
 	push_error("Pemeriksaan misi tidak dikenal: " + what)
 	return 0.0

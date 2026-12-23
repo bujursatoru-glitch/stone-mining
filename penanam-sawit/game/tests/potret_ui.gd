@@ -50,7 +50,7 @@ func _ready() -> void:
 	list["panduan"] = ui.panduan
 	list["kredit"] = func(): ui.window([HalKredit.new()], 0, Vector2(480, 330))
 	list["pc"] = func(): Settings.put("sentuh", "mati")
-	for t in ["tas", "misi", "peta", "warga", "kalender", "kebun", "pasar", "dex", "kendaraan", "usaha", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
+	for t in ["tas", "misi", "kerja", "peta", "warga", "kalender", "kebun", "pasar", "dex", "kendaraan", "usaha", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
 		list["m_" + t] = ui.menu.bind(t)
 	for k in want:
 		if (k as String).begins_with("t:"):           # t:<id tempat> membuka pintu itu
@@ -64,6 +64,53 @@ func _ready() -> void:
 			list[k] = func():
 				main._ask("orang", k.substr(2))
 				main._sapaan._kabar()
+		elif (k as String).begins_with("g:"):         # g:<jenis>.<isi>[.main|.hasil] permainan keterampilan
+			var e := (k as String).substr(2).split(".")
+			list[k] = func():
+				s.tugas = {"id": "kerja:" + ("petani" if s.kerja.is_empty() else str(s.kerja.keys()[0])), "judul": "", "ikon": "kerja", "langkah": [{"k": "ke", "at": [0, 0], "teks": "", "ikon": "kerja", "w": 0.0}], "i": 0, "nilai": [], "warna": "c8553d"}
+				var g := Gim.buka(ui, e[0], e[1], func(_n): pass)
+				if e.size() > 2:
+					g.rng.seed = 4
+					g.mulai()
+				if e.size() > 2 and e[2] == "hasil":
+					while g.hasil.size() < g.n: g.hasil.append(0.9)
+					g._tamat()
+				s.tugas = {}
+		elif (k as String).begins_with("j:"):         # j:<id pekerjaan> hasil kerja, b:<id tempat> papan kerja di sana
+			list[k] = func():
+				var h := Kerja.selesai(sim, k.substr(2), 95.0)
+				h["naik"] = 1
+				ui.open(Layar.new(ui, [HalHasil.new(h)], 0, Vector2(470, 240)))
+		elif (k as String).begins_with("l:"):         # l:<id pekerjaan>[.langkah] sedang bekerja di dunia
+			var e := (k as String).substr(2).split(".")
+			list[k] = func():
+				if Tugas.ada(s): Tugas.batal(sim)
+				var d := Kerja.def(e[0])
+				s.flags["jembatan"] = true
+				s.level = 12
+				s.reputation = 80.0
+				s.energy = 100.0
+				s.kerja.clear()
+				s.hour = d.jam[0] + 1.0
+				var w: World = main.world
+				w.player.mount("")
+				w.player.pos = Tempat.titik(d.tempat)
+				print(k, " ", Kerja.mulai(sim, e[0]))
+				while e.size() > 1 and Tugas.ada(s) and int(s.tugas.i) < int(e[1]):
+					if Tugas.kini(s).k == "gim": Tugas.nilai_gim(sim, 90.0)
+					else: Tugas.tandai(sim, maxi(0, int(Tugas.sasaran(s)[0].i)))
+				var t0: Dictionary = Tugas.sasaran(s)[0]
+				if t0.i < 0:
+					w.player.pos = t0.at
+					w._mount(s.tugas.dinas)
+					t0 = Tugas.sasaran(s)[0]
+					w.player.pos = t0.at + Vector2(-150, 0)
+				else:
+					w.player.pos = w.grid.unstuck(t0.at + Vector2(34, 10), Pemain.HALF)
+				w.penduduk.atur_ulang()
+				w._camera(0.0, true)
+		elif (k as String).begins_with("b:"):
+			list[k] = func(): ui.window([HalKerja.new(k.substr(2))], 0, Vector2(480, 220))
 		elif (k as String).begins_with("d:"):
 			list[k] = func(): ui.window([HalDagang.new(k.substr(2))], 0, Vector2(470, 280))
 		elif (k as String).begins_with("h:"):
@@ -80,7 +127,7 @@ func _ready() -> void:
 		if not want.is_empty() and not want.has(k): continue
 		if (list[k] as Callable).is_null(): continue
 		list[k].call()
-		await _wait(50 if k in ["temuan", "hud"] else 14)
+		await _wait(50 if k in ["temuan", "hud"] or (k as String).begins_with("l:") else 14)
 		await _shot(out, k)
 		while ui.busy(): ui.closed(ui.stack[-1])
 		for c in ui.root.get_children():

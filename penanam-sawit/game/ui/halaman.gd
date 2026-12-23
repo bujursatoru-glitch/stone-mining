@@ -45,7 +45,7 @@ func ulang() -> void:
 
 
 func _buttons() -> Array:
-	return find_children("*", "Button", true, false).filter(func(b): return not b.disabled and not b.is_queued_for_deletion())
+	return find_children("*", "Button", true, false).filter(func(b): return not b.disabled and b.focus_mode != FOCUS_NONE and not b.is_queued_for_deletion())
 
 
 func puas(teks: String, ikon_ := "cek") -> void:

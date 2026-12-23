@@ -32,7 +32,7 @@ static func eligible(s: GameState, d: Dictionary) -> bool:
 			"tua":
 				if s.palms.values().filter(func(p): return p.growth_stage == Palm.TUA).size() < int(v): return false
 			"berkendara":
-				if s.vehicles.is_empty(): return false
+				if s.garasi().is_empty(): return false
 			_:
 				if not NpcLogic.matches(s, {k: v}, d.dari): return false
 	return true

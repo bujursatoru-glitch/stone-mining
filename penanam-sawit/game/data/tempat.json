@@ -91,5 +91,6 @@
 "pelelangan": {"ikon": "ikan", "buka": [4, 15], "teks": "Pelelangan Ikan. Harga diteriakkan, senyum tidak dihitung.", "layanan": [["jual_barang", ["ikan"], 1.25], ["beli", {"ikan": 0.9, "pancing": 1.0}]]},
 "saung": {"ikon": "istirahat", "teks": "Saung Sawah. Angin lewat dari empat arah.", "layanan": [["duduk", "Berbaring di saung", 14]]},
 "saung2": {"ikon": "istirahat", "teks": "Saung Sawah. Angin lewat dari empat arah.", "layanan": [["duduk", "Berbaring di saung", 14]]},
+"proyek": {"ikon": "batu_bata", "teks": "Griya Etam, rumah terjangkau untuk pekerja kebun dan tambang. Dibangun bertahap, satu demi satu.", "layanan": [["griya"]]},
 "panggung": {"ikon": "lonceng", "teks": "Panggung Desa. Dipakai untuk musyawarah, festival, dan lomba tujuh belasan.", "halaman": "agenda"}
 }

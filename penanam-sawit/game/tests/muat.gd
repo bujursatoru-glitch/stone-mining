@@ -108,6 +108,14 @@ func _tempat(main: Node, ui: Antarmuka) -> void:
 func _screens(main: Node, ui: Antarmuka) -> Array:
 	var out := [["menu", ui.menu.bind("tas")], ["rumah", main._door.bind("rumah")], ["pelabuhan", main._door.bind("gudang_pelabuhan")], ["gudang", main._ask.bind("lot", "gudang")], ["pohon", main._ask.bind("titik", "pemula:7")], ["papan", main._ask.bind("papan", "timur")],
 		["slot", func(): ui.window([HalSlot.new("muat")], 0, Vector2(500, 230))], ["baru", func(): ui.window([HalBaru.new()], 0, Vector2(400, 250))], ["kredit", func(): ui.window([HalKredit.new()], 0, Vector2(480, 310))], ["tanya", ui.confirm.bind("Hapus slot 1 beserta cadangannya? Ini tidak bisa dibatalkan.", "Hapus dan mulai baru", func(): pass)]]
+	for j in Db.gims:
+		for id in Db.gims[j]:
+			out.append(["permainan " + id, func(): Gim.buka(ui, j, id, func(_n): pass)])
+			out.append(["permainan %s dimainkan" % id, func(): Gim.buka(ui, j, id, func(_n): pass).mulai()])
+	for id in ["sopir", "kebersihan", "polisi"]:
+		out.append(["hasil " + id, func(): ui.open(Layar.new(ui, [HalHasil.new({"kerja": id, "bintang": 3, "upah": 184000, "naik": 3, "bonus": Kerja.def(id).get("bonus", {}), "pesan": Kerja.def(id).kesan[2], "tahu": Kerja.def(id).tahu[0]})], 0, Vector2(470, 240)))])
+	for id in ["warung", "sawah_barat"]:
+		out.append(["kerja di " + id, func(): ui.window([HalKerja.new(id)], 0, Vector2(480, 220))])
 	for n in ["bu_sari", "rina", "andi", "pak_joko", "pak_budi", "pak_rahmat"]:
 		out.append([n, main._service.bind(n)])
 	for n in Db.npcs:

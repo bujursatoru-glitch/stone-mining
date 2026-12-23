@@ -292,6 +292,45 @@ def rumah_beton(c, lis, atap, w=140, naik=32, teras=22, sumbu='y'):
     g.limas(a - 9, b + 9, -12, 97, 54, naik, H, .4); g.pelana(a + 4, a + 70, -26, 44, 54, 24, H, sumbu='y', dinding=D, dx=5); [g.k(x - 1.8, x + 1.8, -teras, -teras + 3.6, 6, 54, PUTIH) for x in (a + 9, a + 65)]; g.k(a + 4, a + 70, -teras - 2, 0, 0, 6, BETON); pot(g, b - 26, -7); return g
 
 
+BATA = Bahan(ramp('5f2c22 85402f a9583e c27356 d99a7a'), lambda u, v, x, y, z: np.where(np.mod(z, 4) < .9, -1.0, np.where(np.mod(x + y + np.floor(z / 4) * 4, 8) < 1., -.8, .12)))
+
+
+def proyek(t):
+    """Rumah beton yang sedang dibangun: 0 pondasi, 1 tembok setengah, 2 tembok dan kuda-kuda, 3 genteng dan perancah."""
+    g = Bgn(); a, b = -67, 67; BS = polos('8c5a3a'); SP = polos('c99a5c'); g.k(a - 2, b + 2, 0, 88, 0, 6, BETON); tinggi = (0, 24, 54, 54)[t]; tiang = (a + 2, a + 48, b - 48, b - 2)
+    if t == 0:
+        for x in (a - 7, b + 7):
+            for y in (-8, 92): g.k(x - 1, x + 1, y - 1, y + 1, 0, 13, SP)
+        for y in (-8, 92): g.bagian(); g.kapsul((a - 7, y, 11), (b + 7, y, 11), .45, .45, PUTIH, 4)
+        for x in (a - 7, b + 7): g.bagian(); g.kapsul((x, -8, 11), (x, 92, 11), .45, .45, PUTIH, 4)
+    for y in ((82, 2) if t < 3 else ()):                                      # besi kolom
+        for x in tiang:
+            g.k(x - 2.6, x + 2.6, y - 2.8, y + 3, 6, (15, 36, 54)[t], SEMEN)
+            for q in (-1.4, 1.4): g.bagian(); g.kapsul((x + q, y, 6), (x + q, y, (27, 48, 61)[t]), .5, .5, BS, 4)
+    if t:
+        g.k(a, b, 82, 86, 6, 6 + tinggi, BATA); g.k(a, a + 4, 2, 84, 6, 6 + tinggi, BATA); g.k(b - 4, b, 2, 84, 6, 6 + tinggi, BATA)
+        lubang = ((a + 26, a + 46, 0), (a + 68, a + 92, 18), (b - 37, b - 15, 18))
+        x = a
+        for p0, p1, dasar in lubang:                                           # tembok depan dengan lubang pintu dan jendela
+            g.k(x, p0, 0, 4, 6, 6 + tinggi, BATA)
+            if dasar: g.k(p0, p1, 0, 4, 6, 6 + min(tinggi, dasar), BATA)
+            if t > 1: g.k(p0 - 3, p1 + 3, -.6, 4, 48, 6 + tinggi, SEMEN); g.k(p0, p1, 3, 4.6, 6 + dasar, 48, GELAPB); [g.k(q - 1, q + 1, -.8, 3, 6 + dasar, 48, polos('b98d5c')) for q in (p0 + 1, p1 - 1)]
+            x = p1
+        g.k(x, b, 0, 4, 6, 6 + tinggi, BATA)
+        if t > 1: g.k(a - .6, b + .6, -.8, 4, 6 + tinggi - 3, 6 + tinggi, SEMEN); g.k(a, b, 4, 82, 6, 8, GELAPB)
+    if t == 2:                                                                # kuda-kuda atap
+        z = 60; r = lambda p, q, d=1.5: (g.bagian(), g.kapsul(p, q, d, d, SP, 5))
+        for x in (-44, -15, 15, 44): r((x, -8, z), (x, 43, z + 32)); r((x, 94, z), (x, 43, z + 32)); r((x, -4, z), (x, 90, z), 1.1); r((x, 43, z), (x, 43, z + 32), 1.1)
+        for y, h in ((-8, 0), (14, 14), (43, 32)): r((-46, y, z + h), (46, y, z + h), 1.2)
+        for s in (-1, 1): r((s * 74, -8, z), (s * 46, 43, z + 32)); r((s * 74, 94, z), (s * 46, 43, z + 32)); r((s * 74, -8, z), (s * 46, -8, z), 1.2)
+    if t == 3:
+        g.limas(a - 9, b + 9, -12, 97, 60, 32, genteng('a5502f'), .4); g.k(a + 1, a + 24, -.6, 0, 8, 58, SEMEN)
+        for x in (a - 4, a + 28, a + 62, b - 24, b + 4): g.bagian(); g.kapsul((x, -13, 0), (x, -13, 66), 1.2, 1.1, polos('b7a052'), 6)
+        for z in (24, 46): g.k(a - 8, b + 8, -17, -8, z, z + 1.8, KAYU_P); g.bagian(); g.kapsul((a - 8, -13.6, z + 9), (b + 8, -13.6, z + 9), .8, .8, polos('b7a052'), 5)
+        g.k(a + 70, a + 78, -15, -10, 25.8, 31, SEMEN)
+    return g
+
+
 def rumah_vina():
     g = rumah_kayu('d98aa0', genteng('8a4a6a'), 148, 90, 12, 48, 30, jend=(-50, -22), pintu=36, teras=24, lebar_teras=(8, 68), tirai='f0d8b0', cp='8a3a58', daun='f6e6ea')
     for x in (-62, -48, -34, -20): pot(g, x, -8, 0, 'c86a8a')
@@ -308,6 +347,7 @@ TAMBAHAN = dict(
     kantor_tio=lambda: kantor_tinggi('ETAM MINERAL', 'c9cdc8', '3a4048', 5, 'd9a02f'), kantor_bian=lambda: kantor_tinggi('BIAN AGRO', 'e0dcc8', '3f6a3c', 4, 'e0672a'),
     rumah_mewah=lambda: rumah_mewah('efe6cc', '7a3a2c', '8a7258'), rumah_mewah2=lambda: rumah_mewah('d6dcd8', '3f4f5a', '5a6a72'), kantor_kebun=lambda: kantor_kebun('KEBUN RISKI'), kantor_bian2=lambda: kantor_kebun('KEBUN BIAN', 'c98a3a', '7a4a1c'), kantor_dinas=lambda: kantor_kebun('KEBERSIHAN', '4f7fa0', '2f4f6a'), gudang_tbs=gudang_besar, gudang_tani=lambda: gudang_besar('GUDANG TANI', '4f7f6a', 'c9c4b0'),
     kantor_tambang=kantor_tambang, pemecah=pemecah, nelayan_a=lambda: rumah_nelayan('6f8fa0', seng('8f9693', .5)), nelayan_b=lambda: rumah_nelayan('a5845c', rumbia(), 96, 'y'), nelayan_c=lambda: rumah_nelayan('7f9a7a', seng('a04a42', .4), 110), pelelangan=pelelangan, saung=saung, pos_konservasi=pos_konservasi,
+    **{f'proyek{i}': (lambda i=i: proyek(i)) for i in range(4)},
     rumah_f=lambda: rumah_beton('cfdde0', '4f7f9c', '9a4a30'), rumah_g=lambda: rumah_beton('ead9a0', 'a5702f', '6a4a3a', 148), rumah_h=lambda: rumah_beton('c4d8bc', '4f7a4c', 'a5502f', 134), rumah_i=lambda: rumah_kayu('a5603c', seng('5f7a8c', .3), 132, 84, 14, 48, 30, jend=(-38, 38), pintu=0, daun='e6dcc0', cp='4a3226'), rumah_j=lambda: rumah_kayu('d9d2bc', seng('b0563f', .2), 124, 80, 12, 46, 34, 'y', jend=(30,), pintu=-22, tirai='7fa0b0', daun='7fa0b0'), rumah_vina=rumah_vina,
     los_desa=lambda: pasar_los_(('PASAR DESA', '4f7f6a')), kios3=lambda: kios(0), kios4=lambda: kios(1), kios5=lambda: kios(2))
 

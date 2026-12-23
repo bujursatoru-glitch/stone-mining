@@ -94,6 +94,10 @@ for x, y in ((230.4, 25.4), (242.8, 25.2), (204, 72.6), (214.8, 72.4), (243, 72.
 S('tumpuk_tbs', 243.4, 86, (40, 10)); S('karung', 252, 86.2, (28, 9)); S('peti', 244.6, 86.4, (30, 9))
 # kebun sayur kota di selatan jalan
 for x in np.arange(188, 208, 5.4): KEBUNAN.append((x, 92.6, x + 4.6, 99.6, (RUMPUT,))); blok(x, 92.6, x + 4.6, 99.6); [S('bibit_rak', x + 2.3, y, (52, 12), .4) for y in (94.6, 97.4)]
+# Griya Etam: tiga rumah yang dibangun selama permainan berjalan. Gambarnya diganti dunia menurut tahapnya
+PROYEK = [(191.2, 103.6, 'rumah_h'), (198.4, 103.6, 'rumah_g'), (205.6, 103.6, 'rumah_f')]; HALAMAN_.append((187.8, 100.2, 211.4, 106.7)); blok(187.6, 100, 211.6, 107)
+for x, y, _ in PROYEK: padat(x * T - 68, y * T - 40, 136, 40)
+S('papan_griya', 188.6, 106.2, (62, 7)); S('bata', 209.4, 102.4, (44, 14)); S('bata1', 209.8, 103.8, (44, 14)); S('semen', 209.2, 106.1, (52, 14)); S('molen', 194.8, 105.9, (34, 12)); S('gerobak', 202.2, 106.3, (28, 8)); S('kerucut', 187.4, 104.2); S('kerucut', 187.4, 102.6); objs.append(['pasir', round(207.4 * T), round(105.6 * T), 1]); lampu(201.8, 103.8)
 # alun-alun kota
 S('bianglala/0', 221.4, 97.8, (90, 26), 2.2); lingkar(231.4, 98, 2.6); [S(f'tenda{i}', x, 93.9, (54, 20), 1.1) for i, x in enumerate((227.6, 230.4, 233.2, 236))]; [S('bangku', x, y, (32, 7)) for x, y in ((217, 101), (226.6, 101.2), (236, 101.2), (227, 97.6))]; [S(f'umbul{i % 3}', x, y, (6, 5), .5) for i, (x, y) in enumerate(((215.6, 93), (225.8, 93), (237.4, 93), (215.6, 101.6), (237.4, 101.6)))]; [lampu(x, y) for x, y in ((216, 96.6), (226, 95), (237, 97.4), (231.4, 101.6))]; S('pot_besar', 229, 99.8, (30, 9)); S('pot_besar', 234, 96.4, (30, 9)); S('tong_sampah', 224.6, 101.4, (30, 8))
 

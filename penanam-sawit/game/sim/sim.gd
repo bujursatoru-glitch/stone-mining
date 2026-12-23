@@ -188,8 +188,12 @@ func sleep(fainted := false, tempat := "rumah") -> Dictionary:
 
 
 func _new_day() -> void:
+	var giliran := Tugas.dari(s, "kerja")
+	Tugas.hari(self)
 	s.day += 1
 	report = {"hari": s.day, "kabar": []}
+	if giliran != "":
+		report.kabar.append(Db.t("Giliran kerja kemarin tidak selesai: %s.") % Kerja.def(giliran).nama)
 	s.weather_prev = s.weather
 	s.weather = s.weather_next
 	report.kabar.append_array(Musim.hari(s, rng))
@@ -200,6 +204,9 @@ func _new_day() -> void:
 		_record_mutations(m, 0.0)
 	Economy.new_day(s, rng)
 	Sosial.hari(s)
+	var griya := Griya.maju(s, Griya.HARIAN)
+	if griya != "":
+		report.kabar.append(griya)
 	report.kabar.append_array(Layanan.hari(s, rng))
 	var mt := Layanan.mitra_cek(s)
 	if mt != "":
@@ -864,7 +871,7 @@ func _unload_to(id: String) -> void:
 
 ## Kendaraan terparkir yang bisa dijangkau dengan berjalan sebentar.
 func near_vehicles(reach := 330.0) -> Array:
-	var out := s.vehicles.keys().filter(func(id): return id != s.active_vehicle and s.vehicles[id].has("x") and Vector2(s.vehicles[id].x, s.vehicles[id].y).distance_to(s.player_pos) < reach)
+	var out := s.garasi().filter(func(id): return id != s.active_vehicle and s.vehicles[id].has("x") and Vector2(s.vehicles[id].x, s.vehicles[id].y).distance_to(s.player_pos) < reach)
 	out.sort_custom(func(a, b): return Vector2(s.vehicles[a].x, s.vehicles[a].y).distance_squared_to(s.player_pos) < Vector2(s.vehicles[b].x, s.vehicles[b].y).distance_squared_to(s.player_pos))
 	return out
 
@@ -913,7 +920,7 @@ func drive(px: float, muka := "a") -> bool:
 	s.bump("jarak", km * 1000.0)
 	v.bbm = maxf(0.0, v.bbm - km * def.liter_km * lerpf(1.0, 1.35, 1.0 - Db.ground(muka).laju))
 	v.kondisi = maxf(0.0, v.kondisi - km * 1.1 * def.get("aus", 1.0) * Db.ground(muka).aus * (0.5 if s.has_fac("garasi") else 1.0))
-	if def.tangki > 0 and v.kondisi < Db.bal.mogok.batas and rng.randf() < km * Db.bal.mogok.peluang_per_km * (1.0 + (Db.bal.mogok.batas - v.kondisi) / 4.0):
+	if def.tangki > 0 and not v.get("dinas", false) and v.kondisi < Db.bal.mogok.batas and rng.randf() < km * Db.bal.mogok.peluang_per_km * (1.0 + (Db.bal.mogok.batas - v.kondisi) / 4.0):
 		v.mogok = true
 		s.bump("mogok")
 		return true
@@ -932,7 +939,7 @@ func vehicle_speed(muka := "a") -> float:
 	if muka in ["t", "a", "u", "l"]:
 		k *= lerpf(s.event_effect("jalan"), 1.0, def.tangguh * 0.6)
 	var full: float = def.muatan
-	k *= 1.0 - 0.22 * clampf(s.bag.total_kg() / full, 0.0, 1.0)
+	k *= 1.0 - 0.22 * clampf(1.0 if v.get("penuh", false) else s.bag.total_kg() / full, 0.0, 1.0)
 	if def.tangki > 0 and v.bbm <= 0.0:
 		return 42.0                                      # habis bensin: didorong
 	return maxf(48.0, k * (1.0 if v.kondisi > 25.0 else 0.7))
@@ -956,7 +963,8 @@ func foot_speed(muka: String) -> float:
 
 func hurt_vehicle(n: float) -> void:
 	if s.active_vehicle != "":
-		s.vehicles[s.active_vehicle].kondisi = maxf(0.0, s.vehicles[s.active_vehicle].kondisi - n)
+		var v: Dictionary = s.vehicles[s.active_vehicle]
+		v.kondisi = maxf(40.0 if v.get("dinas", false) else 0.0, v.kondisi - n)       # kendaraan dinas dirawat pemiliknya, jadi tidak sampai mogok
 
 
 ## Minta kendaraan diantar ke dekat pemain. Perahu hanya bisa dipanggil ke tepi sungai.

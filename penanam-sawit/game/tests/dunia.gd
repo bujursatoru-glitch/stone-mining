@@ -12,6 +12,8 @@ func uji_tempat_punya_isi() -> bool:
 		elif b.nama != "":
 			pintu[b.id] = true
 	yes(pintu.size() >= 140, "pintu di peta: %d" % pintu.size())
+	for b in Db.map.benda:
+		if World.PAPAN.has(b[0]): pintu[World.PAPAN[b[0]]] = true
 	for id in pintu:
 		if Tempat.hunian(id) or id == "rumah":
 			continue

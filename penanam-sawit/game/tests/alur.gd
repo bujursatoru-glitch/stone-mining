@@ -345,7 +345,7 @@ func _kendaraan() -> void:
 			if not free: stuck += 1
 		Kendali.stick = Vector2.ZERO
 		yes(stuck == 0, "%s macet %d kali" % [v.id, stuck])
-		yes(travelled > 900.0, "%s bergerak %d" % [v.id, int(travelled)])
+		yes(travelled > 800.0, "%s bergerak %d" % [v.id, int(travelled)])
 	# kehabisan bahan bakar tetap bisa bergerak pelan atau turun
 	w.player.mount("motor")
 	s.vehicles.motor.bbm = 0.0

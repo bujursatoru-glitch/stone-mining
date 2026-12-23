@@ -70,7 +70,20 @@ func _tampil(kalimat: Array, raut := "", tambahan: Array = []) -> void:
 
 ## Urusan yang sedang berjalan dengan orang ini. Diisi oleh cerita dan kejadian.
 func _urusan() -> Array:
-	return []
+	var o := []
+	for j in Kerja.milik(id):
+		if Kerja.tutup(s, j.id) == "":
+			o.append([Db.t("Minta kerja: %s") % j.nama, tawaran.bind(ui, j), "kerja", "Emas"])
+	return o
+
+
+## Tawaran kerja dari orang yang punya pekerjaannya.
+static func tawaran(ui_: Antarmuka, j: Dictionary) -> void:
+	var si := Game.sim
+	ui_.open(Dialog.new(ui_, j.bos, [j.teks, Db.t("Upahnya %s, lebih kalau rapi. Bagaimana?") % Fmt.rp(Kerja.upah(si.s, j.id))], [[Db.t("Siap, mulai sekarang"), func():
+		var why := Kerja.mulai(si, j.id)
+		if why != "": ui_.toast(why, "kunci")
+		else: Sfx.play("misi", 0.7), "cek", "Emas"]]))
 
 
 func _belanja() -> void:

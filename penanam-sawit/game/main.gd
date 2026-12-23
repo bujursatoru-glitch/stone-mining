@@ -174,6 +174,11 @@ func _ask(kind: String, id: String) -> void:
 		"mogok": ui.window([HalMogok.new(id)], 0, Vector2(430, 210))
 		"pintu": _door(id)
 		"jual": _loaded([HalJual.new(id)])
+		"kerja": ui.window([HalKerja.new(Kerja.def(id).tempat)], 0, Vector2(480, 220))
+		"gim":
+			var l := Tugas.kini(Game.sim.s)
+			if l.get("k", "") == "gim":
+				Gim.buka(ui, l.gim, l.isi, func(n): Tugas.nilai_gim(Game.sim, n))
 
 
 func _door(id: String) -> void:
@@ -200,7 +205,7 @@ func _door(id: String) -> void:
 		if why != "":
 			ui.toast(why, "kunci")
 		elif id == "warung":
-			ui.window([HalWarung.new()], 0, Vector2(480, 290))
+			ui.window([HalWarung.new(), HalKerja.new("warung")], 0, Vector2(480, 290))
 		else:
 			_service(d.npc)
 	else:
@@ -226,9 +231,9 @@ func _service(npc: String) -> void:
 			var u := HalUsaha.new()
 			u.bangunan_saja = true
 			u.judul = Db.t("Bangunan")
-			ui.window([HalBengkel.new("kendaraan"), HalBengkel.new("alat"), u, HalToko.new("andi")], 0, Vector2(596, 330))
+			ui.window([HalBengkel.new("kendaraan"), HalBengkel.new("alat"), u, HalToko.new("andi"), HalKerja.new("bengkel")], 0, Vector2(596, 330))
 		"pak_joko": _loaded([HalJual.new("joko")])
-		"pak_budi": _loaded([HalJual.new("pabrik")])
+		"pak_budi": _loaded([HalJual.new("pabrik"), HalKerja.new("pabrik")])
 		"pak_rahmat": ui.window([HalDokumen.new(true)], 0, Vector2(560, 322))
 
 
@@ -252,6 +257,9 @@ func _talk(id: String) -> void:
 	if def.has("toko") or def.has("pembeli") or def.has("kantor"):
 		if NpcLogic.is_open(s, def):
 			opts.append([{"bu_sari": Db.t("Belanja"), "rina": Db.t("Lihat bibit"), "andi": Db.t("Bengkel"), "pak_joko": Db.t("Jual tandan"), "pak_budi": Db.t("Jual dan kontrak"), "pak_rahmat": Db.t("Urus berkas")}[id], _service.bind(id), "pasar"])
+	for j in Kerja.milik(id):
+		if Kerja.tutup(s, j.id) == "":
+			opts.append([Db.t("Minta kerja: %s") % j.nama, Sapaan.tawaran.bind(ui, j), "kerja"])
 	if not Layanan.sudah(s, "gosip_" + id):
 		opts.append([Db.t("Ada berita apa?"), _gossip.bind(id), "gosip"])
 	if int(s.gifted.get(id, 0)) != s.day and s.bag.items.keys().any(boleh_hadiah):
@@ -382,6 +390,16 @@ func _news(kind: String, d: Dictionary) -> void:
 		"misi_siap":
 			Sfx.play("misi", 0.6)
 			ui.toast(Db.t("%s selesai. Temui %s.") % [Db.get_def("quest", d.id).judul, Db.get_def("npc", Db.get_def("quest", d.id).pemberi).nama], "seru")
+		"tugas":
+			match d.apa:
+				"mulai": ui.toast(Db.t("Mulai: %s. Ikuti penanda kuning.") % Game.sim.s.tugas.judul, Game.sim.s.tugas.ikon)
+				"langkah": Sfx.play("betul", 0.6)
+				"batal": ui.toast(Db.t("Pekerjaan ditinggalkan."), "tutup")
+				"selesai":
+					Sfx.play("misi")
+					if d.has("kerja"):
+						world.refresh_griya()
+						ui.later.call_deferred(Layar.new(ui, [HalHasil.new(d)], 0, Vector2(470, 240)))
 		"misi_selesai":
 			world.refresh_bridge()
 			for n in world.npcs:

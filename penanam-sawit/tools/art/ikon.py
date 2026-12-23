@@ -205,6 +205,21 @@ def ikon():
     ic('ambulans', lambda c: (c.rect(1, 6, 15, 12, PT), c.rect(1, 6, 15, 1, rgb('ffffff')), c.poly([(16, 8), (19, 8), (23, 13), (23, 18), (16, 18)], C[4]), c.poly([(17, 9), (19, 9), (21, 13), (17, 13)], rgb('9fd0ea')), c.rect(6, 8, 2, 6, MR), c.rect(4, 10, 6, 2, MR), c.rect(10, 4, 4, 2, BR), c.rect(1, 15, 22, 1, MR), c.ell(6, 18, 2.8, 2.8, HT), c.ell(18, 18, 2.8, 2.8, HT), c.ell(6, 18, 1, 1, M[3]), c.ell(18, 18, 1, 1, M[3])))
     ic('medali', lambda c: (c.poly([(6, 2), (11, 2), (14, 11), (10, 12)], MR), c.poly([(18, 2), (13, 2), (10, 11), (14, 12)], BR), c.ell(12, 16, 6, 6, KUN[1]), c.ell(12, 16, 4.8, 4.8, KN), c.ell(10, 14, 1.8, 1.6, KUN[5]), c.rect(11, 14, 2, 5, KUN[1])))
     ic('gergaji', lambda c: (c.poly([(2, 8), (16, 12), (16, 16), (2, 12)], M[3]), c.line(2, 8, 16, 12, M[4]), [c.rect(3 + i * 3, 12 + i * .8, 1, 2, M[1]) for i in range(5)], c.poly([(15, 9), (22, 11), (21, 19), (15, 17)], W[4]), c.poly([(17, 12), (20, 13), (19, 16), (17, 15)], KERTAS[2])))
+    # sortir tandan, tempat sampah, murid, dan wajah gembira
+    def tandan(warna, bercak=None):
+        def f(c):
+            import palms
+            c.rect(11, 2, 3, 5, W[4]); palms.bunch(c, 12, 13, 8.6, 8.2, [rgb(w) for w in warna], 5)
+            for x, y in bercak or (): c.ell(x, y, 1.6, 1.4, rgb(bercak_warna)); c.px(int(x), int(y) - 1, rgb('dfe6d0'))
+        return f
+    bercak_warna = '9fae8c'
+    ic('tbs_matang', tandan(('5a1f16', '8c2f1c', 'b9432a', 'd9622f', 'f08c3c', 'ffc266')))
+    ic('tbs_mentah', tandan(('15121c', '241d2e', '352a42', '4a3b58', '6b5878', '9a86a6')))
+    ic('tbs_busuk', tandan(('2a2018', '40321f', '5a472a', '6f5a34', '8a7346', 'a8935e'), ((8, 11), (15, 15), (13, 9), (9, 17))))
+    ic('tong', lambda c: (c.poly([(5, 8), (19, 8), (17, 22), (7, 22)], HJ), c.poly([(5, 8), (9, 8), (9.6, 22), (7, 22)], rgb('6fb07c')), c.rect(4, 5, 16, 3, rgb('2f6b48')), c.rect(4, 5, 16, 1, rgb('6fb07c')), c.rect(10, 3, 4, 2, rgb('2f6b48')), [c.rect(9 + i * 3, 11, 1, 9, rgb('2f6b48')) for i in range(3)]))
+    ic('anak', lambda c: (c.poly([(5, 22), (7, 15), (17, 15), (19, 22)], PT), c.rect(11, 15, 2, 5, MR), c.ell(12, 9, 5.6, 6, R['skin'][3]), c.ell(12, 5.6, 6, 3.4, HT), c.rect(9, 9, 1, 2, HT), c.rect(14, 9, 1, 2, HT), c.rect(11, 12, 3, 1, rgb('a9452f'))))
+    ic('senang', lambda c: (c.ell(12, 12, 9.6, 9.6, KUN[1]), c.ell(12, 12, 8.6, 8.6, KN), c.ell(10, 9, 5, 4, KUN[4]), c.rect(8, 9, 2, 3, HT), c.rect(14, 9, 2, 3, HT), c.poly([(7, 14), (17, 14), (14, 18), (10, 18)], HT), c.rect(9, 14, 6, 1, PT)))
+    ic('ompreng', lambda c: (c.rect(2, 6, 20, 14, M[1]), c.rect(2, 6, 20, 13, M[4]), c.rect(4, 8, 8, 5, M[3]), c.ell(8, 10, 3, 2, PT), c.rect(13, 8, 7, 5, M[3]), c.ell(16, 10, 2.6, 1.8, rgb('d98a3c')), c.rect(4, 14, 5, 4, M[3]), c.rect(5, 15, 3, 2, HJ), c.rect(10, 14, 4, 4, M[3]), c.ell(12, 16, 1.6, 1.4, MR), c.rect(15, 14, 5, 4, M[3]), c.rect(16, 15, 3, 2, rgb('9fd0ea'))))
     ic('tutup', lambda c: (c.line(7, 7, 16, 16, C[4], 3), c.line(16, 7, 7, 16, C[4], 3)))
     return o
 

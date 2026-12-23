@@ -56,19 +56,19 @@ static func tingkat(c: Color) -> Array:
 
 
 ## Bahan yang mengganti warna baju. null berarti warna aslinya.
-static func kain(i: int, ikon := false) -> ShaderMaterial:
-	if i == 0 and not ikon:
+static func kain(i: int, ikon := false, seragam := "") -> ShaderMaterial:
+	if i == 0 and not ikon and seragam == "":
 		return null
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://world/kain.gdshader")
 	var a: Array = IKON_BAJU.map(func(h): return Color(h)) if ikon else tingkat(Color(BAJU[0]))
 	m.set_shader_parameter("asal", PackedColorArray(a))
-	m.set_shader_parameter("jadi", PackedColorArray(tingkat(Color(BAJU[clampi(i, 0, BAJU.size() - 1)]))))
+	m.set_shader_parameter("jadi", PackedColorArray(tingkat(Color(seragam if seragam != "" else BAJU[clampi(i, 0, BAJU.size() - 1)]))))
 	return m
 
 
 func pakai_baju() -> void:
-	body.material = kain(sim.s.warna)
+	body.material = kain(sim.s.warna, false, sim.s.tugas.get("warna", ""))
 
 
 func afloat() -> bool:
@@ -85,6 +85,9 @@ func _half() -> Vector2:
 ## Pilih gambar kendaraan menurut muatan.
 static func varian_of(id: String, kg: float, rider: bool) -> String:
 	var loaded := kg > 4.0
+	var def := Db.get_def("vehicle", id)
+	if def.has("gambar"):                    # kendaraan dinas memakai gambar kendaraan warga
+		return def.isi if loaded and def.has("isi") else def.gambar
 	if not rider:
 		if id in ["pickup", "mobil", "truk"]:
 			return id + "_i" if loaded else id
@@ -93,7 +96,7 @@ static func varian_of(id: String, kg: float, rider: bool) -> String:
 
 
 func _dress() -> void:
-	varian = "" if vehicle == "" else varian_of(vehicle, sim.s.bag.total_kg(), true)
+	varian = "" if vehicle == "" else varian_of(vehicle, 999.0 if sim.s.vehicles[vehicle].get("penuh", false) else sim.s.bag.total_kg(), true)
 	arah16 = kemudi.arah16()
 
 
@@ -167,7 +170,14 @@ func sit(at: Vector2) -> void:
 
 
 func carrying() -> bool:
-	return sim.s.bag.total_kg() >= 8.0
+	return beban() != ""
+
+
+## Yang sedang dibawa: "" tidak ada, "bawa" tandan di bahu, "kotak" barang tugas di kedua tangan.
+func beban() -> String:
+	if Tugas.kini(sim.s).get("pegang", false):
+		return "kotak"
+	return "bawa" if sim.s.bag.total_kg() >= 8.0 else ""
 
 
 func tick(delta: float, wish: Vector2, run: bool) -> void:
@@ -222,7 +232,8 @@ func _store() -> void:
 
 
 func _walk(delta: float, wish: Vector2, run: bool) -> void:
-	var angkat := carrying()
+	var beban_ := beban()
+	var angkat := beban_ != ""
 	var b: Dictionary = Db.bal.pemain
 	var top: float = b.kecepatan_lari if run else b.kecepatan
 	if angkat:
@@ -238,9 +249,9 @@ func _walk(delta: float, wish: Vector2, run: bool) -> void:
 		var before := pos
 		pos = lalin.halangi(pos, grid.slide(pos, half, want), half)
 		var moved := pos.distance_to(before)
-		set_anim("bawa" if angkat else ("lari" if speed_now > b.kecepatan * 1.22 else "jalan"))
+		set_anim(beban_ if angkat else ("lari" if speed_now > b.kecepatan * 1.22 else "jalan"))
 		if moved < want.length() * 0.12 and want.length() > 0.2:
-			set_anim("bawa_diam" if angkat else "diam")         # mendorong tembok: berdiri, bukan berjalan di tempat
+			set_anim(beban_ + "_diam" if angkat else "diam")         # mendorong tembok: berdiri, bukan berjalan di tempat
 			advance(delta)
 			return
 		_step += moved
@@ -264,7 +275,7 @@ func _walk(delta: float, wish: Vector2, run: bool) -> void:
 			hadap = 0
 			set_anim("seka")
 		else:
-			set_anim("bawa_diam" if angkat else "diam")
+			set_anim(beban_ + "_diam" if angkat else "diam")
 		advance(delta)
 
 

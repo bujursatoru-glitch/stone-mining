@@ -23,6 +23,7 @@ var _weather: TextureRect
 var _sun: Control
 var _quest := PanelContainer.new()
 var _quest_title: Label
+var _quest_icon: TextureRect
 var _quest_steps := VBoxContainer.new()
 var _prompt := PanelContainer.new()
 var _prompt_icon: TextureRect
@@ -208,13 +209,14 @@ func _build_quest() -> void:
 	_quest.add_theme_stylebox_override("panel", Kit.box("gelap", [6], [8, 4, 8, 5]))
 	_quest.mouse_filter = MOUSE_FILTER_STOP
 	_quest.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	_quest.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed: ui.menu("misi"))
+	_quest.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed: ui.menu("kerja" if ui.world != null and Tugas.dari(ui.world.sim.s, "kerja") != "" else "misi"))
 	add_child(_quest)
 	var qv := Kit.col(1)
 	_quest.add_child(qv)
 	var qh := Kit.row(4)
 	qv.add_child(qh)
-	qh.add_child(Kit.icon("misi", 0.7))
+	_quest_icon = Kit.icon("misi", 0.7)
+	qh.add_child(_quest_icon)
 	_quest_title = Kit.strong("", 11, Color("ffd76a"), true)
 	_quest_title.custom_minimum_size.x = 142
 	qh.add_child(_quest_title)
@@ -355,12 +357,18 @@ func refresh() -> void:
 
 
 func _refresh_quest(s: GameState) -> void:
+	if Tugas.ada(s):
+		_quest.visible = not quiet
+		var papan := Tugas.papan(s)
+		if papan.size() > 3:                              # langkah yang sudah lewat cukup satu
+			papan = papan.slice(clampi(int(s.tugas.i) - 1, 0, papan.size() - 3), clampi(int(s.tugas.i) - 1, 0, papan.size() - 3) + 3)
+		_tulis_misi(s.tugas.judul, s.tugas.ikon, papan)
+		return
 	var id := s.tracked
 	_quest.visible = id != "" and Db.has_def("quest", id) and not quiet
 	if not _quest.visible:
 		return
 	var def := Db.get_def("quest", id)
-	var key := id
 	var lines := []
 	if s.quests.get(id, {}).get("st", "") == "aktif" and Quests.ready_to_finish(s, id):
 		lines.append([Db.t("Temui ") + Db.get_def("npc", def.pemberi).nama, true])
@@ -371,11 +379,18 @@ func _refresh_quest(s: GameState) -> void:
 			if p[0] >= p[1] and def.langkah.size() > 2:
 				continue                                # misi panjang: hanya langkah yang belum selesai
 			lines.append([def.langkah[i].teks + (" (%s/%s)" % [Fmt.num(p[0]), Fmt.num(p[1])] if many else ""), p[0] >= p[1]])
+	_tulis_misi(def.judul, "misi", lines)
+
+
+## Judul dan langkah di papan misi: [[teks, selesai], ...]. Disusun ulang hanya kalau isinya berubah.
+func _tulis_misi(judul_: String, ikon_: String, lines: Array) -> void:
+	var key := judul_
 	for l in lines: key += l[0] + str(l[1])
 	if key == _quest_key:
 		return
 	_quest_key = key
-	_quest_title.text = def.judul
+	_quest_title.text = judul_
+	_quest_icon.texture = Art.tex("ikon_k/" + ikon_)
 	for c in _quest_steps.get_children():
 		_quest_steps.remove_child(c)
 		c.queue_free()

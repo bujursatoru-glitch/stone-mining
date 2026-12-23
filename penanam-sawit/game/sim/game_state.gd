@@ -106,12 +106,14 @@ var kerja := {}            ## pekerjaan sampingan -> {n, hari, bintang}
 var kopdes := {}           ## keanggotaan, simpanan, dan pinjaman koperasi
 var laku := {}             ## dagangan warga yang sudah terjual hari ini: {hari, x: {"orang:urutan": jumlah}}
 var lapor: Array = []      ## laporan ke polisi dan pemadam: {jenis, h, st}
+var griya := 0.0           ## kemajuan perumahan Griya Etam, lihat sim/griya.gd
+var tugas := {}            ## tugas lapangan yang sedang dikerjakan, lihat sim/tugas.gd
 
 const PLAIN := ["player_name", "farm_name", "seed_value", "rng_state", "play_seconds", "day", "hour", "weather", "weather_next", "weather_prev", "basah", "sungai", "gersang", "ekstrem", "jaga", "utang", "rehat", "sakit", "vitamin", "tenaga", "rapi", "warna", "lemari", "sekali",
 	"tabungan", "emas", "asuransi", "sewa", "mitra", "pulih_hutan", "money", "energy", "xp", "level", "reputation", "rep", "mutu_jual", "karier", "jenjang", "putusan", "jejak", "tunda", "tiket", "no_tiket", "harian", "lestari", "tools", "parcels", "spots", "next_palm_id", "market", "events", "contract", "offer",
 	"facilities", "workers", "candidates", "settings_work", "docs", "tax", "vehicles", "active_vehicle", "quests", "tracked", "stats", "flags",
 	"relations", "talked", "gifted", "dex", "combos", "achievements", "ledger", "ledger_month", "ledger_last", "forage", "trash", "bank", "news", "penanda",
-	"percaya", "riwayat", "akrab", "gosip", "cerita", "kejadian", "agenda", "kerja", "kopdes", "laku", "lapor"]
+	"percaya", "riwayat", "akrab", "gosip", "cerita", "kejadian", "agenda", "kerja", "kopdes", "laku", "lapor", "tugas", "griya"]
 
 
 func to_dict() -> Dictionary:
@@ -165,6 +167,11 @@ func stat(id: String) -> float:
 
 func bump(id: String, n: float = 1) -> void:
 	stats[id] = stats.get(id, 0) + n
+
+
+## Kendaraan milik sendiri. Kendaraan dinas yang sedang dipinjam tidak dihitung.
+func garasi() -> Array:
+	return vehicles.keys().filter(func(id): return not vehicles[id].get("dinas", false))
 
 
 func has_doc(id: String) -> bool:

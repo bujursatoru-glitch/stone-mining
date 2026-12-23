@@ -74,6 +74,38 @@ def papan_proyek():
     return cv
 
 
+def papan_griya():
+    g = Bgn(); [g.k(x - 1.2, x + 1.2, -1, 1, 0, 20, TIANG) for x in (-26, 26)]; g.k(-34, 34, -2, 0, 18, 46, polos('e9e5d6')); g.k(-34, 34, -2.6, -2, 38, 46, polos('2f7a5a')); g.tulis += [(0, -3, 42, 'GRIYA ETAM', rgb('fff4d8')), (0, -3, 32, 'RUMAH WARGA', rgb('33404a')), (0, -3, 24, 'TAHAP DUA', rgb('a8382c'))]; h = rupa(g, 90, 80, 45, 60); cv = h.cv
+    for x, y, z, t, w in g.tulis: a, b, _ = h.titik((x, y, z)); tulis(cv, a, b, t, w)
+    return cv
+
+
+def bata(n=3):
+    import kota
+    g = Bgn(); r = random.Random(n); g.k(-19, 19, -8, 8, 0, 2.4, KAYU_P)
+    for z in range(n): d = z * 2.2; g.k(-17 + d, 17 - d * (1 + z % 2), -7, 7, 2.4 + z * 5, 7.4 + z * 5, kota.BATA)
+    for x, y in ((-24, -4), (23, -7), (25, 3)): g.k(x - 3.6, x + 3.6, y - 1.8, y + 1.8, 0, 3, kota.BATA, )
+    return R(g)
+
+
+def semen():
+    g = Bgn(); b = polos('b9b3a4'); g.k(-20, 6, -8, 8, 0, 2.4, KAYU_P)
+    for i, (x, y, z) in enumerate(((-13, 0, 5), (0, 0, 5), (-7, 0, 10))): g.bagian(); g.elips((x, y, z), (7.4, 6, 3.2), b); g.k(x - 4, x + 4, y - 6.4, y - 5, z - 1, z + 1, polos('3f7fae'))
+    g.k(10, 30, -7, 7, 0, 5, polos('6b4a36')); g.k(12, 28, -5, 5, 3, 5.6, SEMEN); return R(g)
+
+
+def molen():
+    g = Bgn(); m = polos('d9892f'); k = Bahan(m.ramp, lambda u, v, x, y, z: np.where(np.mod(np.arctan2(y, x + 1e-6) * 3, 2) < .35, -1.6, .1))
+    for x in (-10, 10): g.bagian(); g.kapsul((x, 7, 0), (x * .7, 0, 17), 1.4, 1.2, HITAM, 5); g.bagian(); g.kapsul((x, -7, 0), (x * .7, 0, 17), 1.4, 1.2, HITAM, 5)
+    g.bagian(); g.putar([(0, 3), (3, 9), (11, 11.6), (18, 8.4), (22, 5.4)], (-6, 0, 17), (.5, -.34, .8), k, 20); g.bagian(); g.putar([(21, 5.2), (21.2, .2)], (-6, 0, 17), (.5, -.34, .8), HITAM, 20)
+    g.k(8, 18, 1, 9, 6, 15, polos('3f6f9c')); g.bagian(); g.silinder((-13, -7.5, 4.4), (-13, -5, 4.4), 4.4, HITAM, 14); g.bagian(); g.silinder((13, -7.5, 4.4), (13, -5, 4.4), 4.4, HITAM, 14); return R(g)
+
+
+def _pasir(A, x, y, r):
+    n = vnoise(64, 64, 5, 31); q = np.hypot(x, y) / r + (n[(y.astype(int)) % 64, x.astype(int) % 64] - .5) * .3
+    for k, c in ((.92, '9a7f4e'), (.8, 'bd9f66'), (.6, 'd3b87c'), (.34, 'e6d09a')): A[q + np.clip(y / r, -.4, .4) * .5 < k] = (*rgb(c), 255)
+
+
 def papan_bunga():
     g = Bgn(); [g.k(x - 1, x + 1, 0, 8, 0, 14, TIANG) for x in (-24, 24)]; g.k(-32, 32, -1.6, 0, 8, 48, polos('2f7a5a')); r = random.Random(8)
     for i in range(46): a = i * TAU / 46; x, z = math.cos(a) * 30, 28 + math.sin(a) * 19; g.bagian(); g.elips((x, -2.4, z), (2.6, 1.4, 2.6), polos(r.choice(('d84a5a', 'f2c94c', 'f3eee0', 'e8862f'))))
@@ -99,5 +131,6 @@ def perabot_acara():
     for f in range(4): A(f'bola/{f}', bola(f), (12, 18)); A(f'api_besar/{f}', api_besar(f), (28, 62))
     A('karung_pasir', karung_pasir()); A('lubang_jalan', datar(40, 24, _lubang), (20, 12)); A('genangan0', datar(96, 56, _genangan), (48, 28)); A('genangan1', datar(56, 34, _genangan), (28, 17)); A('gosong', datar(72, 44, _gosong), (36, 22)); A('karpet', datar(32, 32, _karpet), (16, 16))
     A('podium', podium()); A('kursi', kursi()); A('kotak_mbg', kotak_mbg()); A('kamera_tv', kamera_tv(), (25, 46)); A('tiang_tumbang', tiang_tumbang(), (60, 56)); A('papan_proyek', papan_proyek(), (45, 60)); A('papan_bunga', papan_bunga(), (45, 66)); A('dompet', dompet(), (15, 16))
+    A('papan_griya', papan_griya(), (45, 60)); A('bata', bata()); A('bata1', bata(2)); A('semen', semen()); A('molen', molen()); A('pasir', datar(58, 30, _pasir), (29, 20))
     A('spanduk_kerja', spanduk('KERJA BAKTI WARGA', '2f6a4c', 'ffe9a8'), (75, 70)); A('spanduk_jalan', spanduk('PERBAIKI JALAN KAMI', 'f0ead8', 'a8241f'), (75, 70)); A('spanduk_hutan', spanduk('JAGA HUTAN KITA', 'f0ead8', '24603a'), (75, 70)); A('spanduk_tinju', spanduk('LAGA TINJU AMAL', '24456a', 'ffe9a8'), (75, 70)); A('spanduk_kunjungan', spanduk('SELAMAT DATANG PRESIDEN', 'c5342e'), (75, 70))
     return o

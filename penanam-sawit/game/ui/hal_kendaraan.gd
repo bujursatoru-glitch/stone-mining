@@ -10,9 +10,9 @@ func _init() -> void:
 
 
 func isi() -> void:
-	if s.vehicles.is_empty():
+	if s.garasi().is_empty():
 		add_child(Kit.label(Db.t("Belum punya kendaraan. Andi menjual sepeda, motor, sampai truk di bengkel. Perahunya bersandar di dermaga desa."), 12, Kit.SOFT, true))
-	for id in s.vehicles:
+	for id in s.garasi():
 		add_child(kartu(id))
 	add_child(Kit.label(Db.t("Kendaraan tetap berada di tempat kamu meninggalkannya. Jalan basah, berlumpur, atau rusak membuatnya lebih lambat dan lebih cepat aus. Di bawah %d%% kendaraan bisa mogok.") % int(Db.bal.mogok.batas), 11, Kit.SOFT, true))
 

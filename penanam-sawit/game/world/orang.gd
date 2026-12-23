@@ -6,7 +6,7 @@ extends Node2D
 const NAMA := ["d", "sd", "s", "su", "u", "su", "s", "sd"]           ## 0 bawah, 2 kanan, 4 atas, 6 kiri
 const DEKAT := {"d": ["d", "sd", "s"], "sd": ["sd", "s", "d"], "s": ["s", "sd", "d"], "su": ["su", "s", "u"], "u": ["u", "su", "s"]}
 const JARAK := {"jalan": 34.0, "lari": 62.0, "bawa": 30.0, "dorong": 30.0, "kotak": 30.0, "gerobak": 28.0}         ## pixel per putaran kaki, sama dengan gerak.py
-const LAJU := {"diam": 2.0, "bawa_diam": 1.6, "duduk": 1.4, "bicara": 6.5, "catat": 5.0, "palu": 9.0, "sapu": 7.0, "pancing": 1.6, "lambai": 8.0, "seka": 6.0,
+const LAJU := {"diam": 2.0, "bawa_diam": 1.6, "kotak_diam": 1.6, "duduk": 1.4, "bicara": 6.5, "catat": 5.0, "palu": 9.0, "sapu": 7.0, "pancing": 1.6, "lambai": 8.0, "seka": 6.0,
 	"cangkul": 10.0, "tanam": 8.0, "sabit": 10.0, "siram": 8.0, "pupuk": 8.0, "semprot": 8.0, "panen": 9.0, "ambil": 9.0, "naik": 12.0, "putar": 10.0,
 	"tinju": 11.0, "hormat": 1.2, "tendang": 13.0, "senam": 6.0, "foto": 3.0, "selang": 9.0, "atur": 3.0, "poster": 5.0, "bendera": 8.0, "kelereng": 5.0, "aduk": 7.0, "baca": 0.7}
 ## Kegiatan pengganti kalau gambarnya tidak ada untuk seseorang.

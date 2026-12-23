@@ -27,6 +27,8 @@ static func titik(w: World, id: String) -> Vector2:
 
 static func of(w: World) -> Vector2:
 	var s := w.sim.s
+	if Tugas.ada(s):
+		return w.lapangan.terdekat()
 	var id := s.tracked
 	if id == "" or s.quests.get(id, {}).get("st", "") != "aktif":
 		# tidak ada misi aktif: tunjuk pemberi misi utama berikutnya

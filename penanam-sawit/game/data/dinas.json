@@ -1,0 +1,7 @@
+[
+	{"id": "d_truk", "dasar": "truk", "nama": "Truk Riski", "gambar": "truk_ck", "isi": "truk_c"},
+	{"id": "d_tambang", "dasar": "truk", "nama": "Dump truck", "gambar": "truk_tambang_k", "isi": "truk_tambang", "laju": 215, "badan": [30, 17]},
+	{"id": "d_angkot", "dasar": "pickup", "nama": "Angkot", "gambar": "angkot"},
+	{"id": "d_pickup", "dasar": "pickup", "nama": "Pikap Kopdes", "gambar": "pickup_kopdes"},
+	{"id": "d_van", "dasar": "pickup", "nama": "Van MBG", "gambar": "van_mbg"}
+]

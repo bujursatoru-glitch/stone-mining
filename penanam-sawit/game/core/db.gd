@@ -26,6 +26,8 @@ var places: Dictionary               ## id bangunan atau toko -> data/tempat.jso
 var talks: Dictionary                ## obrolan warga, sapaan, dan kabar: data/obrolan.json
 var vendors: Dictionary              ## dagangan perorangan: data/dagang.json
 var shops: Dictionary                ## toko di dalam ruko: id -> {nama, x, y}
+var jobs: Array                      ## kerja sampingan: data/kerja.json
+var gims: Dictionary                 ## isi permainan keterampilan: jenis -> {id: isi}, data/gim.json
 
 const CODE_KEYS := ["id", "ikon", "warna", "pemberi", "jenis", "toko", "perlu", "suara", "sprite", "rumah", "muka", "rute", "varian", "benda", "jadwal", "kas", "dari", "cek", "tanda", "hitung", "sapa", "npc", "halaman", "sekolah", "mutu", "gaya", "a", "b", "tempat", "urusan", "peran_id"]
 
@@ -101,11 +103,15 @@ func _load_all() -> void:
 	career = _translated(load_json("karier"))
 	decisions = _translated(load_json("putusan"))
 	pairs = _translated(load_json("kombinasi"))
-	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs], ["orang", folk.orang]]:
+	jobs = _translated(load_json("kerja"))
+	gims = _translated(load_json("gim"))
+	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs], ["orang", folk.orang], ["kerja", jobs]]:
 		var d := {}
 		for e in pair[1]:
 			d[e.id] = e
 		_index[pair[0]] = d
+	for d in _translated(load_json("dinas")):                  # kendaraan dinas meniru kendaraan yang dijual, tetapi tidak ikut dijual
+		_index.vehicle[d.id] = d.merged(get_def("vehicle", d.dasar))
 	for s in seeds:
 		items[s.item] = {"nama": s.nama, "harga": s.harga, "level": s.level, "toko": "rina", "teks": s.teks, "bibit": s.id}
 
