@@ -1,5 +1,5 @@
 // Menyimpan berkas permainan supaya bisa dimainkan tanpa internet setelah kunjungan pertama.
-const VERSI = 'sawit-7449395f81';
+const VERSI = 'sawit-3aaec8736b';
 const BERKAS = ['./', 'index.html', 'index.js', 'index.pck', 'index.wasm.gz', 'index.icon.png', 'index.audio.worklet.js', 'index.audio.position.worklet.js', 'manifest.json'];
 
 self.addEventListener('install', (e) => {

@@ -18,6 +18,7 @@ func _ready() -> void:
 	add_child(ui)
 	ui.keluar.connect(show_title)
 	ui.tidur.connect(_sleep.bind(false))
+	Settings.ganti_bahasa.connect(_relang)
 	show_title()
 
 
@@ -49,7 +50,7 @@ func show_title() -> void:
 	ui.detach()
 	Game.sim = null
 	Game.paused = true
-	var demo := Sim.new_game("Petani", "Kebun", 12)
+	var demo := Sim.new_game(Db.t("Petani"), Db.t("Kebun"), 12)
 	demo.s.hour = 16.9
 	for k in ["pemula:10", "pemula:6", "pemula:11"]:
 		demo.s.palms[k].fruit = 1.0
@@ -99,7 +100,7 @@ func _new_form(slot: int) -> void:
 		while ui.busy(): ui.closed(ui.stack[-1])
 		Game.start_new(slot, a, b)
 		_enter()
-		ui.open(Dialog.new(ui, "pak_tani", ["Kamu %s, ya? Wajahmu mirip ayahmu. Selamat datang kembali di Desa Sotek." % a, "Lima sawit peninggalan keluargamu masih berdiri di sebelah barat rumah. Dua sudah matang, buahnya merah.", "Panen itu dulu. Dekati pohonnya, lalu tekan %s. Alatnya terpilih sendiri." % ("tombol emas di kanan bawah" if Settings.use_touch() else Settings.key_name("interaksi"))]))
+		ui.open(Dialog.new(ui, "pak_tani", [Db.t("Kamu %s, ya? Wajahmu mirip ayahmu. Selamat datang kembali di Desa Sotek.") % a, Db.t("Lima sawit peninggalan keluargamu masih berdiri di sebelah barat rumah. Dua sudah matang, buahnya merah."), Db.t("Panen itu dulu. Dekati pohonnya, lalu tekan %s. Alatnya terpilih sendiri.") % (Db.t("tombol emas di kanan bawah") if Settings.use_touch() else Settings.key_name("interaksi"))]))
 	)
 	ui.window([f], 0, Vector2(400, 250))
 
@@ -123,8 +124,26 @@ func _enter() -> void:
 	world.minta.connect(_ask)
 	world.pesan.connect(ui.toast)
 	world.panen.connect(_harvested)
-	Game.sim.kabar.connect(_news)
+	if not Game.sim.kabar.is_connected(_news):
+		Game.sim.kabar.connect(_news)
 	ui._sync()
+
+
+## Bahasa diganti: susun ulang dunia dan antarmuka, permainan yang berjalan tetap sama.
+func _relang() -> void:
+	var again := ui.busy()
+	if title != null:
+		while ui.busy(): ui.closed(ui.stack[-1])
+		title.queue_free()
+		title = null
+		show_title()
+		if again:
+			_title_pick("atur")
+		return
+	ui.detach()
+	_enter()
+	if again:
+		ui.menu("atur")
 
 
 # ---------------------------------------------------------------- permintaan dari dunia
@@ -150,7 +169,7 @@ func _door(id: String) -> void:
 	elif id == "balai" and Game.sim.award_ready():
 		ui.open(Penghargaan.new(ui))
 	elif id == "penyuluh":
-		ui.open(Dialog.new(ui, "bu_maya", ["Pos penyuluh terbuka. Nilai lestari kebunmu %d dari 100." % int(s.lestari), "Naikkan dengan memungut sampah sungai, menanam pohon sempadan, dan meremajakan sawit tua. Limbah pabrik dan pekerja yang kelelahan menurunkannya."]))
+		ui.open(Dialog.new(ui, "bu_maya", [Db.t("Pos penyuluh terbuka. Nilai lestari kebunmu %d dari 100.") % int(s.lestari), Db.t("Naikkan dengan memungut sampah sungai, menanam pohon sempadan, dan meremajakan sawit tua. Limbah pabrik dan pekerja yang kelelahan menurunkannya.")]))
 	elif id == "gudang_pelabuhan":
 		ui.window([HalPelabuhan.new()], 0, Vector2(500, 250))
 	elif id.begins_with("kios"):
@@ -158,11 +177,11 @@ func _door(id: String) -> void:
 	elif npc != "":
 		var d := Db.get_def("npc", npc)
 		if not NpcLogic.is_open(s, d):
-			ui.toast("Tutup. Buka pukul %02d.00 sampai %02d.00." % [int(d.buka[0]), int(d.buka[1])], "kunci")
+			ui.toast(Db.t("Tutup. Buka pukul %02d.00 sampai %02d.00.") % [int(d.buka[0]), int(d.buka[1])], "kunci")
 			return
 		_service(npc)
 	else:
-		ui.toast(["Tidak ada jawaban. Dari dalam tercium ikan goreng.", "Terdengar suara radio, lalu pura-pura sepi.", "Pintunya dikunci. Sandalnya ada tiga pasang."][absi(id.hash()) % 3], "rumah")
+		ui.toast([Db.t("Tidak ada jawaban. Dari dalam tercium ikan goreng."), Db.t("Terdengar suara radio, lalu pura-pura sepi."), Db.t("Pintunya dikunci. Sandalnya ada tiga pasang.")][absi(id.hash()) % 3], "rumah")
 
 
 func _service(npc: String) -> void:
@@ -186,14 +205,14 @@ func _talk(id: String) -> void:
 	for m in r.misi:
 		var q := Db.get_def("quest", m[0])
 		if m[1] == "selesai":
-			opts.append(["Selesaikan: " + q.judul, _finish.bind(m[0], id), "cek", "Emas"])
+			opts.append([Db.t("Selesaikan: ") + q.judul, _finish.bind(m[0], id), "cek", "Emas"])
 		else:
-			opts.append(["Misi: " + q.judul, _offer.bind(m[0], id), "tanya", "Emas"])
+			opts.append([Db.t("Misi: ") + q.judul, _offer.bind(m[0], id), "tanya", "Emas"])
 	if def.has("toko") or def.has("pembeli") or def.has("kantor"):
 		if NpcLogic.is_open(s, def):
-			opts.append([{"bu_sari": "Belanja", "rina": "Lihat bibit", "andi": "Bengkel", "pak_joko": "Jual tandan", "pak_budi": "Jual dan kontrak", "pak_rahmat": "Urus berkas"}[id], _service.bind(id), "pasar"])
+			opts.append([{"bu_sari": Db.t("Belanja"), "rina": Db.t("Lihat bibit"), "andi": Db.t("Bengkel"), "pak_joko": Db.t("Jual tandan"), "pak_budi": Db.t("Jual dan kontrak"), "pak_rahmat": Db.t("Urus berkas")}[id], _service.bind(id), "pasar"])
 	if int(s.gifted.get(id, 0)) != s.day and s.bag.items.keys().any(_giftable):
-		opts.append(["Beri hadiah", _gift_menu.bind(id), "hati"])
+		opts.append([Db.t("Beri hadiah"), _gift_menu.bind(id), "hati"])
 	var d := Dialog.new(ui, id, [r.teks], opts)
 	d.bond = s.relations.get(id, 0.0)
 	ui.open(d)
@@ -208,7 +227,7 @@ func _gift_menu(id: String) -> void:
 	var opts := []
 	for i in s.bag.items.keys().filter(_giftable):
 		opts.append(["%s (%d)" % [Db.items[i].nama, int(s.bag.count(i))], _gift.bind(id, i), i])
-	ui.open(Dialog.new(ui, id, ["Untuk saya? Coba lihat."], opts))
+	ui.open(Dialog.new(ui, id, [Db.t("Untuk saya? Coba lihat.")], opts))
 
 
 func _gift(id: String, item: String) -> void:
@@ -217,14 +236,14 @@ func _gift(id: String, item: String) -> void:
 		ui.toast(r.pesan, "hati")
 		return
 	Sfx.play("hati")
-	var d := Dialog.new(ui, id, ["Wah, %s! Ini kesukaan saya. Kok kamu tahu?" % (Db.items[item].nama as String).to_lower() if r.suka else "Terima kasih, akan saya pakai baik-baik."])
+	var d := Dialog.new(ui, id, [Db.t("Wah, %s! Ini kesukaan saya. Kok kamu tahu?") % (Db.items[item].nama as String).to_lower() if r.suka else Db.t("Terima kasih, akan saya pakai baik-baik.")])
 	d.bond = Game.sim.s.relations.get(id, 0.0)
 	ui.open(d)
 
 
 func _offer(q: String, npc: String) -> void:
 	var def := Db.get_def("quest", q)
-	ui.open(Dialog.new(ui, npc, [def.buka], [["Siap, saya kerjakan", func():
+	ui.open(Dialog.new(ui, npc, [def.buka], [[Db.t("Siap, saya kerjakan"), func():
 		Game.sim.start_quest(q)
 		Game.sim.after(), "cek", "Emas"]]))
 
@@ -237,36 +256,36 @@ func _finish(q: String, npc: String) -> void:
 	var next := Quests.for_npc(Game.sim.s, npc).filter(func(m): return m[1] == "baru")
 	var opts := []
 	for m in next:
-		opts.append(["Misi: " + Db.get_def("quest", m[0]).judul, _offer.bind(m[0], npc), "tanya", "Emas"])
-	ui.open(Dialog.new(ui, npc, [def.tutup if def.tutup != "" else "Terima kasih."], opts))
-	ui.toast("Hadiah: " + HalMisi.reward(def.hadiah), "misi")
+		opts.append([Db.t("Misi: ") + Db.get_def("quest", m[0]).judul, _offer.bind(m[0], npc), "tanya", "Emas"])
+	ui.open(Dialog.new(ui, npc, [def.tutup if def.tutup != "" else Db.t("Terima kasih.")], opts))
+	ui.toast(Db.t("Hadiah: ") + HalMisi.reward(def.hadiah), "misi")
 
 
 func _sign(id: String) -> void:
 	var t: Array = {
-		"jembatan": ["Jembatan Sotek rusak diterjang banjir. Dilarang menyeberang. Yang ingin membantu perbaikan, temui Pak Kades di Balai Desa."],
-		"papan_hutan": ["Hutan Lindung Sotek. Kawasan ini tidak bisa dibeli atau dibuka. Mengambil rotan, madu, damar, dan jamur secukupnya diperbolehkan."],
-		"petunjuk": ["Barat: kebunmu dan pekarangan usaha. Timur: sungai dan jembatan. Utara: Hutan Lindung. Selatan: perkebunan rakyat."],
-		"papan_info": _notice()}.get(id, ["Tulisannya sudah luntur."])
+		"jembatan": [Db.t("Jembatan Sotek rusak diterjang banjir. Dilarang menyeberang. Yang ingin membantu perbaikan, temui Pak Kades di Balai Desa.")],
+		"papan_hutan": [Db.t("Hutan Lindung Sotek. Kawasan ini tidak bisa dibeli atau dibuka. Mengambil rotan, madu, damar, dan jamur secukupnya diperbolehkan.")],
+		"petunjuk": [Db.t("Barat: kebunmu dan pekarangan usaha. Timur: sungai dan jembatan. Utara: Hutan Lindung. Selatan: perkebunan rakyat.")],
+		"papan_info": _notice()}.get(id, [Db.t("Tulisannya sudah luntur.")])
 	var d := Dialog.new(ui, "", t)
-	d.speaker = "Papan pengumuman" if id == "papan_info" else "Papan"
+	d.speaker = Db.t("Papan pengumuman") if id == "papan_info" else Db.t("Papan")
 	ui.open(d)
 
 
 func _notice() -> Array:
 	var s := Game.sim.s
-	var out := ["Harga TBS hari ini %s/kg. Besok diperkirakan %s." % [Fmt.rp(Db.bal.pasar.harga_dasar * Economy.price_index(s)), (Db.weather.jenis[s.weather_next].nama as String).to_lower()]]
+	var out := [Db.t("Harga TBS hari ini %s/kg. Besok diperkirakan %s.") % [Fmt.rp(Db.bal.pasar.harga_dasar * Economy.price_index(s)), (Db.weather.jenis[s.weather_next].nama as String).to_lower()]]
 	for e in s.events:
 		out.append(Db.get_def("event", e.id).teks)
 	if s.month() < 7 or (s.month() == 7 and s.date() < 8):
-		out.append("Festival Panen Sotek: 8 Agustus di lapangan Balai Desa. Semua warga diundang.")
+		out.append(Db.t("Festival Panen Sotek: 8 Agustus di lapangan Balai Desa. Semua warga diundang."))
 	return out
 
 
 # ---------------------------------------------------------------- kabar dari aturan main
 func _harvested(r: Dictionary, _at: Vector2) -> void:
 	if r.baru.kombinasi:
-		ui.toast("Kombinasi baru: %s, nilai %s" % [Mutation.label(r.lot.m), Fmt.times(Mutation.multiplier(r.lot.m))], "bintang")
+		ui.toast(Db.t("Kombinasi baru: %s, nilai %s") % [Mutation.label(r.lot.m), Fmt.times(Mutation.multiplier(r.lot.m))], "bintang")
 
 
 func _news(kind: String, d: Dictionary) -> void:
@@ -277,10 +296,10 @@ func _news(kind: String, d: Dictionary) -> void:
 			if not ids.is_empty():
 				ui.later.call_deferred(Temuan.new(ui, ids))
 		"misi_baru":
-			ui.toast("Misi baru: " + Db.get_def("quest", d.id).judul, "misi")
+			ui.toast(Db.t("Misi baru: ") + Db.get_def("quest", d.id).judul, "misi")
 		"misi_siap":
 			Sfx.play("misi", 0.6)
-			ui.toast("%s selesai. Temui %s." % [Db.get_def("quest", d.id).judul, Db.get_def("npc", Db.get_def("quest", d.id).pemberi).nama], "seru")
+			ui.toast(Db.t("%s selesai. Temui %s.") % [Db.get_def("quest", d.id).judul, Db.get_def("npc", Db.get_def("quest", d.id).pemberi).nama], "seru")
 		"misi_selesai":
 			world.refresh_bridge()
 			for n in world.npcs:
@@ -289,10 +308,10 @@ func _news(kind: String, d: Dictionary) -> void:
 			Sfx.play("naik_level")
 			world.fx.burst("ui/kilau", world.player.pos + Vector2(0, -30), 26, Color("ffd84d"), 90.0, 1.2, 40.0)
 			world.fx.say("Level %d!" % d.level, world.player.pos + Vector2(0, -62), Color("ffd84d"))
-			ui.toast("Level %d. %s" % [d.level, "Terbuka: " + ", ".join(d.buka) if not d.buka.is_empty() else "Terus bertani!"], "bintang")
+			ui.toast("Level %d. %s" % [d.level, Db.t("Terbuka: ") + ", ".join(d.buka) if not d.buka.is_empty() else Db.t("Terus bertani!")], "bintang")
 		"capaian":
 			Sfx.play("misi")
-			ui.toast("Pencapaian: %s" % Db.get_def("ach", d.id).nama, "piala")
+			ui.toast(Db.t("Pencapaian: %s") % Db.get_def("ach", d.id).nama, "piala")
 
 
 func _sleep(faint: bool) -> void:
@@ -336,6 +355,6 @@ func _process(delta: float) -> void:
 		var h := Game.sim.s.hour
 		if h >= 22.0 and not _night_warned:
 			_night_warned = true
-			ui.toast("Sudah larut. Lewat pukul 02.00 kamu akan tertidur di mana saja.", "tidur")
+			ui.toast(Db.t("Sudah larut. Lewat pukul 02.00 kamu akan tertidur di mana saja."), "tidur")
 		elif h >= 2.0 and h < 5.5:
 			_sleep(true)

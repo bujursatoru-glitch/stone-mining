@@ -5,13 +5,13 @@ extends Halaman
 
 func _init() -> void:
 	super()
-	judul = "Tas"
+	judul = Db.t("Tas")
 	ikon = "tas"
 
 
 func isi() -> void:
 	var h := Kit.flow(8)
-	h.add_child(Kit.strong("Muatan %s dari %s" % [Fmt.kg(s.bag.total_kg()), Fmt.kg(s.capacity())]))
+	h.add_child(Kit.strong(Db.t("Muatan %s dari %s") % [Fmt.kg(s.bag.total_kg()), Fmt.kg(s.capacity())]))
 	h.add_child(Kit.bar(s.bag.total_kg(), s.capacity(), "merah" if s.bag.total_kg() > s.capacity() * 0.95 else "hijau", 90))
 	var e := Kit.row(6)
 	h.add_child(e)
@@ -19,34 +19,34 @@ func isi() -> void:
 	e.add_child(Kit.bar(s.energy, s.max_energy(), Kit.bar_color(s.energy), 70))
 	e.add_child(Kit.label("%d/%d" % [int(s.energy), int(s.max_energy())], 11, Kit.SOFT))
 	add_child(h)
-	add_child(Kit.head("Tandan"))
+	add_child(Kit.head(Db.t("Tandan")))
 	if s.bag.lots.is_empty():
-		add_child(Kit.label("Belum ada tandan. Panen sawit yang buahnya merah.", 12, Kit.SOFT, true))
+		add_child(Kit.label(Db.t("Belum ada tandan. Panen sawit yang buahnya merah."), 12, Kit.SOFT, true))
 	for l in s.bag.lots:
 		var q := Economy.quote(s, "joko", l)
-		add_child(Kit.item(_lot_icon(l), Mutation.label(l.m), "Mutu %s, %s, sekitar %s" % [l.q, Fmt.kg(l.kg), Fmt.rp(q.total)]))
-	add_child(Kit.head("Barang"))
+		add_child(Kit.item(_lot_icon(l), Mutation.label(l.m), Db.t("Mutu %s, %s, sekitar %s") % [l.q, Fmt.kg(l.kg), Fmt.rp(q.total)]))
+	add_child(Kit.head(Db.t("Barang")))
 	var g := Kit.flow(5)
 	add_child(g)
 	for id in s.bag.items:
 		var it: Dictionary = Db.items[id]
 		var right := [Kit.strong("×%s" % Fmt.num(s.bag.count(id)), 13, Kit.GREEN)]
 		if it.has("energi"):
-			right.append(Kit.button("Makan" if id != "kopi" else "Minum", _eat.bind(id), "Hijau", "", "penuh" if s.energy >= s.max_energy() else ""))
+			right.append(Kit.button(Db.t("Makan") if id != "kopi" else Db.t("Minum"), _eat.bind(id), "Hijau", "", "penuh" if s.energy >= s.max_energy() else ""))
 		if id == "bbm" and s.active_vehicle != "":
-			right.append(Kit.button("Isi", _fuel, "Hijau"))
+			right.append(Kit.button(Db.t("Isi"), _fuel, "Hijau"))
 		if it.has("bibit"):
-			right.append(Kit.button("Dipakai" if sim.selected_seed == it.bibit else "Pakai", _seed.bind(it.bibit), "Emas" if sim.selected_seed == it.bibit else "Krem"))
+			right.append(Kit.button(Db.t("Dipakai") if sim.selected_seed == it.bibit else Db.t("Pakai"), _seed.bind(it.bibit), "Emas" if sim.selected_seed == it.bibit else "Krem"))
 		var c := Kit.item(_icon(id), it.nama, it.get("teks", ""), right)
 		c.custom_minimum_size.x = 228
 		g.add_child(c)
 	if s.bag.items.is_empty():
-		g.add_child(Kit.label("Tas kosong.", 12, Kit.SOFT))
+		g.add_child(Kit.label(Db.t("Tas kosong."), 12, Kit.SOFT))
 	if s.active_vehicle != "":
 		var def := Db.get_def("vehicle", s.active_vehicle)
 		var v: Dictionary = s.vehicles[s.active_vehicle]
-		add_child(Kit.head("Kendaraan"))
-		add_child(Kit.item(Kit.icon("kendaraan"), def.nama, "Bahan bakar %s dari %d liter, kondisi %d%%" % [Fmt.dec(v.bbm), int(def.tangki), int(v.kondisi)] if def.tangki > 0 else "Kondisi %d%%" % int(v.kondisi)))
+		add_child(Kit.head(Db.t("Kendaraan")))
+		add_child(Kit.item(Kit.icon("kendaraan"), def.nama, Db.t("Bahan bakar %s dari %d liter, kondisi %d%%") % [Fmt.dec(v.bbm), int(def.tangki), int(v.kondisi)] if def.tangki > 0 else Db.t("Kondisi %d%%") % int(v.kondisi)))
 
 
 static func _icon(id: String) -> TextureRect:
@@ -64,7 +64,7 @@ func _eat(id: String) -> void:
 
 
 func _fuel() -> void:
-	coba("" if sim.refuel() else "Tangki masih penuh", "Bahan bakar terisi", "bbm", "siram")
+	coba("" if sim.refuel() else Db.t("Tangki masih penuh"), Db.t("Bahan bakar terisi"), "bbm", "siram")
 
 
 func _seed(id: String) -> void:

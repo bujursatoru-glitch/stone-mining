@@ -162,6 +162,17 @@ const tests = {
 		await g.shot('misi');
 		return g;
 	},
+	async bahasa() {
+		const g = await open('bahasa', { viewport: { width: 960, height: 540 } });
+		await g.press('English');
+		await g.until('judul berbahasa Inggris', (s) => s.judul && s.tombol.some((b) => b[0] === 'New game'));
+		await g.page.reload();                        // pengaturan harus langsung tersimpan
+		await g.until('tetap Inggris setelah dimuat ulang', (s) => s.judul && s.tombol.some((b) => b[0] === 'New game'), 60000);
+		await g.shot('judul');
+		await g.press('Bahasa Indonesia');
+		await g.until('kembali ke Indonesia', (s) => s.judul && s.tombol.some((b) => b[0] === 'Permainan baru'));
+		return g;
+	},
 };
 
 let bad = 0;

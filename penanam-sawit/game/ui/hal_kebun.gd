@@ -5,7 +5,7 @@ extends Halaman
 
 func _init() -> void:
 	super()
-	judul = "Kebun"
+	judul = Db.t("Kebun")
 	ikon = "kebun"
 
 
@@ -33,30 +33,31 @@ func isi() -> void:
 		v.add_child(h)
 		h.add_child(Kit.icon("kebun", 0.8))
 		h.add_child(Kit.strong(Db.get_def("petak", pid).nama, 13, Kit.INK, true))
-		h.add_child(Kit.label(("%d/%d titik" if Kit.sempit else "%d dari %d titik terisi") % [list.size(), n], 11, Kit.SOFT))
+		h.add_child(Kit.label((Db.t("%d/%d titik") if Kit.sempit else Db.t("%d dari %d titik terisi")) % [list.size(), n], 11, Kit.SOFT))
 		if not list.is_empty():
 			h.add_child(Kit.icon("hati", 0.7))
 			h.add_child(Kit.bar(health / list.size(), 100, Kit.bar_color(health / list.size()), 56))
 		var f := Kit.flow(8)
 		v.add_child(f)
-		for e in [["tbs_normal", ripe, "matang"], ["kilau_", mut, "bermutasi"], ["air", dry, "haus"], ["gulma_i", weed, "bergulma"], ["hama_i", pest, "diserang hama"], ["pohon_", old, "tua"]]:
+		for e in [["tbs_normal", ripe, Db.t("matang")], ["kilau_", mut, Db.t("bermutasi")], ["air", dry, Db.t("haus")], ["gulma_i", weed, Db.t("bergulma")], ["hama_i", pest, Db.t("diserang hama")], ["pohon_", old, Db.t("tua")]]:
 			if e[1] > 0:
 				var r := Kit.row(3)
 				r.add_child(Kit.icon({"kilau_": "bintang", "pohon_": "daun"}.get(e[0], e[0]), 0.65))
-				r.add_child(Kit.label("%d %s" % [e[1], e[2]], 12, Kit.RED if e[2] in ["haus", "diserang hama"] else Kit.INK))
+				r.add_child(Kit.label("%d %s" % [e[1], e[2]], 12, Kit.RED if e[0] in ["air", "hama_i"] else Kit.INK))
 				f.add_child(r)
 		var parts := []
 		for st in range(8):
 			if stages.has(st):
-				parts.append("%d %s" % [stages[st], (Db.bal.tumbuh.nama[st] as String).to_lower()])
+				var nm: String = Db.bal.tumbuh.nama[st]
+				parts.append("%s ×%d" % [nm, stages[st]] if Fmt.en else "%d %s" % [stages[st], nm.to_lower()])
 		if not parts.is_empty():
 			v.add_child(Kit.label(", ".join(parts), 11, Kit.SOFT, true))
 	var more := Db.plots.filter(func(p): return not s.parcels.has(p.id))
 	if not more.is_empty():
-		add_child(Kit.head("Lahan yang dijual"))
+		add_child(Kit.head(Db.t("Lahan yang dijual")))
 		for p in more:
 			add_child(kartu_lahan(p.id))
-	add_child(Kit.label("Hutan Lindung di utara tidak dijual dan tidak bisa dibuka. Kebun tumbuh di lahan yang memang sudah untuk kebun.", 11, Kit.SOFT, true))
+	add_child(Kit.label(Db.t("Hutan Lindung di utara tidak dijual dan tidak bisa dibuka. Kebun tumbuh di lahan yang memang sudah untuk kebun."), 11, Kit.SOFT, true))
 
 
 func kartu_lahan(id: String) -> Control:
@@ -64,11 +65,11 @@ func kartu_lahan(id: String) -> Control:
 	var why := Business.plot_block(s, id)
 	var b := Kit.button(Fmt.rp(p.harga), _buy.bind(id), "Emas", "", why)
 	var pt := Db.get_def("petak", id)
-	return Kit.item(Kit.icon("kebun"), "%s, %d titik tanam" % [pt.nama, pt.titik.size()], p.teks + ("" if why == "" else "\n" + why), [b], "kartu" if why == "" else "kartu_mati")
+	return Kit.item(Kit.icon("kebun"), Db.t("%s, %d titik tanam") % [pt.nama, pt.titik.size()], p.teks + ("" if why == "" else "\n" + why), [b], "kartu" if why == "" else "kartu_mati")
 
 
 func _buy(id: String) -> void:
 	var ok := sim.buy_plot(id)
-	coba("" if ok else Business.plot_block(s, id), "%s sekarang milikmu" % Db.get_def("petak", id).nama, "kebun", "naik_level")
+	coba("" if ok else Business.plot_block(s, id), Db.t("%s sekarang milikmu") % Db.get_def("petak", id).nama, "kebun", "naik_level")
 	if ok:
 		ui.world.refresh_everything()

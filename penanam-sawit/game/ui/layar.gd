@@ -54,7 +54,7 @@ func _ready() -> void:
 		h.add_child(_money)
 	if can_close:
 		var x := Kit.button("", close, "Merah", "tutup")
-		x.tooltip_text = "Tutup"
+		x.tooltip_text = Db.t("Tutup")
 		h.add_child(x)
 	_split = BoxContainer.new()
 	_split.size_flags_vertical = SIZE_EXPAND_FILL

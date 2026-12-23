@@ -2,6 +2,7 @@ extends Node
 ## Pengaturan pemain, pemetaan tombol, dan skala layar. Disimpan terpisah dari simpanan permainan.
 
 signal berubah
+signal ganti_bahasa
 
 const PATH := "user://pengaturan.cfg"
 const ACTIONS := {
@@ -10,19 +11,24 @@ const ACTIONS := {
 	"tas": ["Tas", [KEY_I]], "peta": ["Peta", [KEY_M]], "misi": ["Misi", [KEY_J]], "dex": ["SAWITDEX", [KEY_K]], "menu": ["Menu dan jeda", [KEY_ESCAPE]],
 }
 
-var values := {"musik": 0.7, "efek": 0.85, "suasana": 0.6, "skala_ui": 1.0, "skala_tombol": 1.0, "getar": true, "kilat": true, "goyang": true, "fps": 60, "sentuh": "otomatis", "tombol": {}}
+var values := {"musik": 0.7, "efek": 0.85, "suasana": 0.6, "skala_ui": 1.0, "skala_tombol": 1.0, "getar": true, "kilat": true, "goyang": true, "fps": 60, "sentuh": "otomatis", "bahasa": "id", "tombol": {}}
 var pixel_scale := 2
 var touch_seen := false
 
 
 func _ready() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(PATH) == OK:
+	# di peramban, salinan localStorage lebih baru daripada berkas (lihat SaveStore)
+	var twin := ""
+	if OS.has_feature("web"):
+		twin = str(JavaScriptBridge.eval("(() => { try { return localStorage.getItem('sawit_atur') || '' } catch (e) { return '' } })()"))
+	if (twin != "" and cfg.parse(twin) == OK) or cfg.load(PATH) == OK:
 		for k in values:
 			var v: Variant = cfg.get_value("umum", k, values[k])
 			if typeof(v) == typeof(values[k]) or (v is float and values[k] is int) or (v is int and values[k] is float):
 				values[k] = v
 	touch_seen = DisplayServer.is_touchscreen_available() and (OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"))
+	Db.set_language(values.bahasa)
 	apply_keys()
 	get_window().size_changed.connect(apply_display)
 	apply_display()
@@ -34,6 +40,9 @@ func put(k: String, v: Variant) -> void:
 	if k == "fps":
 		Engine.max_fps = int(v)
 	save()
+	if k == "bahasa":
+		Db.set_language(v)
+		ganti_bahasa.emit()
 	berubah.emit()
 
 
@@ -42,6 +51,8 @@ func save() -> void:
 	for k in values:
 		cfg.set_value("umum", k, values[k])
 	cfg.save(PATH)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("try { localStorage.setItem('sawit_atur', %s) } catch (e) {}" % JSON.stringify(cfg.encode_to_text()))
 
 
 func apply_keys() -> void:
@@ -60,7 +71,7 @@ func apply_keys() -> void:
 func rebind(action: String, key: int) -> String:
 	for a in ACTIONS:
 		if a != action and key_of(a) == key:
-			return ACTIONS[a][0]
+			return Db.t(ACTIONS[a][0])
 	values.tombol[action] = key
 	apply_keys()
 	save()

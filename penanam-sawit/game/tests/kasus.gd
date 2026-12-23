@@ -506,6 +506,45 @@ func uji_simpan_berulang() -> bool:
 	return true
 
 
+# ---------------------------------------------------------------- bahasa
+func uji_terjemahan() -> bool:
+	var words: Dictionary = Db.load_json("en")
+	var code := RegEx.create_from_string("%[0-9.+]*[a-z%]")
+	yes(words.size() > 850, "%d teks" % words.size())
+	for k: String in words:
+		var a := code.search_all(k).map(func(m): return m.get_string())
+		var b := code.search_all(words[k]).map(func(m): return m.get_string())
+		if a != b: eq(b, a, "kode format: " + k)
+		if (words[k] as String).strip_edges() == "" and k.strip_edges() != "": yes(false, "kosong: " + k)
+	# semua teks data dan semua Db.t("...") di kode punya terjemahan, kecuali nama diri yang memang sama
+	var lit := RegEx.create_from_string("Db\\.t\\(\"((?:[^\"\\\\]|\\\\.)*)\"\\)")
+	var lost := []
+	for dir in ["res://ui", "res://sim", "res://core", "res://world"]:
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".gd"):
+				for m in lit.search_all(FileAccess.get_file_as_string(dir + "/" + f)):
+					if not words.has(m.get_string(1).c_unescape()): lost.append(m.get_string(1))
+	eq(lost, [], "teks kode tanpa terjemahan")
+	return true
+
+
+func uji_angka_dan_data_dua_bahasa() -> bool:
+	Db.set_language("id")
+	eq([Fmt.num(1234567), Fmt.rp_short(2500000), Fmt.dec(1.5), Fmt.clock(9.5)], ["1.234.567", "Rp2,5 jt", "1,5", "09.30"], "Indonesia")
+	var a := JSON.stringify([Db.muts.map(func(m): return [m.id, m.get("kondisi", m.get("jika", ""))]), Db.get_def("npc", "rina").id, Db.items.keys()])
+	var w: String = Db.get_def("quest", Db.quests[0].id).judul
+	Db.set_language("en")
+	eq([Fmt.num(1234567), Fmt.rp_short(2500000), Fmt.dec(1.5), Fmt.clock(9.5)], ["1,234,567", "Rp2.5M", "1.5", "09:30"], "Inggris")
+	yes(Db.quests[0].judul != w, "judul misi berganti")
+	eq(JSON.stringify([Db.muts.map(func(m): return [m.id, m.get("kondisi", m.get("jika", ""))]), Db.get_def("npc", "rina").id, Db.items.keys()]), a, "penanda data tetap")
+	var g := game()
+	for i in 6: g.sleep()
+	eq(g.s.day, 7, "simulasi berjalan dalam bahasa Inggris")
+	Db.set_language("id")
+	eq(Db.quests[0].judul, w, "kembali ke bahasa Indonesia")
+	return true
+
+
 # ---------------------------------------------------------------- performa
 func uji_banyak_pohon() -> bool:
 	var sim := game()

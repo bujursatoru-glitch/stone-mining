@@ -104,11 +104,11 @@ func _finish_line() -> void:
 	if _opts.get_child_count() > 0:
 		return
 	if _i < lines.size() - 1:
-		_opts.add_child(Kit.button("Lanjut", _next, "Hijau"))
+		_opts.add_child(Kit.button(Db.t("Lanjut"), _next, "Hijau"))
 	else:
 		for o in options:
 			_opts.add_child(Kit.button(o[0], _choose.bind(o[1]), o[3] if o.size() > 3 else "Krem", o[2] if o.size() > 2 else ""))
-		_opts.add_child(Kit.button("Selesai" if options.is_empty() else "Dadah", close, "Hijau"))
+		_opts.add_child(Kit.button(Db.t("Selesai") if options.is_empty() else Db.t("Dadah"), close, "Hijau"))
 	if not Settings.use_touch():
 		grab_first()
 	_fit.call_deferred()

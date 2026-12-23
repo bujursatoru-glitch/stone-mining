@@ -9,9 +9,24 @@ var checks := 0
 
 func _ready() -> void:
 	SaveStore.dir = "user://muat_simpanan"
+	if OS.get_cmdline_user_args().has("inggris"):
+		Settings.values.bahasa = "en"
+		Db.set_language("en")
 	var main: Node = load("res://main.tscn").instantiate()
 	add_child(main)
 	await _wait(3)
+	SaveStore.write(1, Sim.new_game("Rani", "Kebun Rani", 4).s)
+	for scale_ in [1.0, 1.3]:
+		Settings.values.skala_ui = scale_
+		for sz: Vector2i in SIZES:
+			get_window().size = sz
+			get_window().content_scale_size = sz
+			Settings.berubah.emit()
+			main.title.queue_free()
+			main.show_title()
+			await _wait(3)
+			for c in main.title.get_children():
+				_fits(c, main.ui, "judul %s ×%s" % [sz, scale_])
 	main.title.queue_free()
 	main.title = null
 	var sim := Sim.new_game("Rani", "Kebun Rani", 4)
@@ -65,7 +80,7 @@ func _screens(main: Node, ui: Antarmuka) -> Array:
 
 func _fits(p: Control, ui: Antarmuka, what: String) -> void:
 	checks += 1
-	var r := Rect2(p.position, p.size)
+	var r := Rect2(p.position, p.size * p.scale)
 	if r.position.x < -0.5 or r.position.y < -0.5 or r.end.x > ui.root.size.x + 0.5 or r.end.y > ui.root.size.y + 0.5:
 		fails += 1
 		print("TIDAK MUAT ", what, " ", r, " layar ", ui.root.size)

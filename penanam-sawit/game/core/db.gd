@@ -18,26 +18,60 @@ var npcs: Array
 var achievements: Array
 var map: Dictionary
 
+const CODE_KEYS := ["id", "ikon", "warna", "pemberi", "jenis", "toko", "perlu", "suara"]
+
 var _index := {}
+var _words := {}                    ## teks Indonesia -> terjemahan; kosong untuk bahasa Indonesia
 
 
 func _init() -> void:
-	bal = load_json("balance")
-	seeds = load_json("seeds")
-	muts = load_json("mutations")
-	items = load_json("items")
-	tools = load_json("tools")
-	vehicles = load_json("vehicles")
-	plots = load_json("plots")
-	facilities = load_json("facilities")
-	workers = load_json("workers")
-	weather = load_json("weather")
-	events = load_json("events")
-	docs = load_json("docs")
-	quests = load_json("quests")
-	npcs = load_json("npcs")
-	achievements = load_json("achievements")
-	map = load_json("map")
+	_load_all()
+
+
+## Muat ulang semua data dalam bahasa "id" atau "en".
+func set_language(l: String) -> void:
+	var words: Dictionary = load_json("en") if l == "en" else {}
+	if words == _words:
+		return
+	_words = words
+	Fmt.en = l == "en"
+	_load_all()
+
+
+## Terjemahan satu teks antarmuka. Kunci tidak dikenal kembali apa adanya.
+func t(text: String) -> String:
+	return _words.get(text, text)
+
+
+## Hanya teks tampilan yang diterjemahkan. Penanda seperti "tua" atau "badai" dibiarkan karena dipakai logika.
+func _translated(v: Variant, key := "") -> Variant:
+	if v is String:
+		return t(v) if not key in CODE_KEYS and (v.contains(" ") or v.left(1) != v.left(1).to_lower()) else v
+	if v is Array:
+		return v.map(func(e): return _translated(e, key))
+	if v is Dictionary:
+		for k in v:
+			v[k] = _translated(v[k], str(k))
+	return v
+
+
+func _load_all() -> void:
+	bal = _translated(load_json("balance"))
+	seeds = _translated(load_json("seeds"))
+	muts = _translated(load_json("mutations"))
+	items = _translated(load_json("items"))
+	tools = _translated(load_json("tools"))
+	vehicles = _translated(load_json("vehicles"))
+	plots = _translated(load_json("plots"))
+	facilities = _translated(load_json("facilities"))
+	workers = _translated(load_json("workers"))
+	weather = _translated(load_json("weather"))
+	events = _translated(load_json("events"))
+	docs = _translated(load_json("docs"))
+	quests = _translated(load_json("quests"))
+	npcs = _translated(load_json("npcs"))
+	achievements = _translated(load_json("achievements"))
+	map = _translated(load_json("map"))
 	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot]]:
 		var d := {}
 		for e in pair[1]:

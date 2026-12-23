@@ -23,8 +23,8 @@ func _ready() -> void:
 	v.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(v)
 	var m := Db.get_def("mut", ids[0])
-	for e in [[Kit.outline(Kit.title("Masuk SAWITDEX", 16, Kit.CREAM)), 0], [Kit.picture("sawit/produktif/%s/2" % m.id, 1.6), 0], [Kit.outline(Kit.title(m.nama, 34, Color(m.warna).lightened(0.35)), Color("12211f"), 8), 0],
-		[Kit.outline(Kit.strong("%s, nilai jual %s" % [m.rarity, Fmt.times(m.kali)], 14, Kit.CREAM)), 0], [Kit.outline(Kit.label(m.teks, 13, Kit.CREAM)), 0]]:
+	for e in [[Kit.outline(Kit.title(Db.t("Masuk SAWITDEX"), 16, Kit.CREAM)), 0], [Kit.picture("sawit/produktif/%s/2" % m.id, 1.6), 0], [Kit.outline(Kit.title(m.nama, 34, Color(m.warna).lightened(0.35)), Color("12211f"), 8), 0],
+		[Kit.outline(Kit.strong(Db.t("%s, nilai jual %s") % [m.rarity, Fmt.times(m.kali)], 14, Kit.CREAM)), 0], [Kit.outline(Kit.label(m.teks, 13, Kit.CREAM)), 0]]:
 		var c: Control = e[0]
 		c.size_flags_horizontal = SIZE_SHRINK_CENTER
 		if c is Label:
@@ -33,7 +33,7 @@ func _ready() -> void:
 				c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				c.custom_minimum_size.x = size.x - 40
 		v.add_child(c)
-	var b := Kit.button("Mantap", close, "Emas", "cek")
+	var b := Kit.button(Db.t("Mantap"), close, "Emas", "cek")
 	b.size_flags_horizontal = SIZE_SHRINK_CENTER
 	v.add_child(b)
 	v.pivot_offset = size * 0.5

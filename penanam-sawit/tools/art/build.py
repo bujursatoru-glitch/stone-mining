@@ -60,4 +60,14 @@ if __name__ == '__main__':
     # ikon aplikasi
     p = palms.palm('produktif', 'golden', 2); ic = Cv(128, 128); ic.d.rounded_rectangle([0, 0, 127, 127], 26, fill=(*R['green'][1], 255)); ic.d.rounded_rectangle([5, 5, 122, 122], 22, fill=(*R['green'][3], 255)); ic.ell(64, 60, 44, 44, rgb('f6d98a')); ic.rect(5, 104, 118, 12, R['laterit'][2]); ic.im.alpha_composite(palms.palm('produktif', 'normal', 2).im.crop((0, 10, 112, 136)), (8, -16)); im = ic.im.resize((512, 512), Image.NEAREST)
     im.save(out + '/ikon.png')
+    # ikon adaptif Android: isi aman di lingkaran tengah, latar terpisah
+    full = im.convert('RGBA')
+    depan = Image.new('RGBA', (432, 432), (0, 0, 0, 0))
+    inti = full.crop((52, 52, 460, 460)).resize((272, 272), Image.NEAREST)
+    mask = Image.new('L', (272, 272), 0)
+    from PIL import ImageDraw
+    ImageDraw.Draw(mask).ellipse((0, 0, 271, 271), fill=255)
+    depan.paste(inti, (80, 80), mask)
+    depan.save(out + '/ikon_depan.png')
+    Image.new('RGBA', (432, 432), full.getpixel((60, 60))).save(out + '/ikon_latar.png')
     print('atlas', at.size, len(rec), 'tiles', tl.size, 'baris', half)

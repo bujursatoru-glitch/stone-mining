@@ -7,6 +7,8 @@ func _ready() -> void:
 	get_tree().root.set_meta("tes", true)
 	SaveStore.dir = "user://layar_simpanan"
 	var a := OS.get_cmdline_user_args()
+	Settings.values.bahasa = "en" if a.has("inggris") else "id"
+	Db.set_language(Settings.values.bahasa)
 	if a.has("sentuh"):
 		Settings.values.sentuh = "selalu"
 	var main: Node = load("res://main.tscn").instantiate()

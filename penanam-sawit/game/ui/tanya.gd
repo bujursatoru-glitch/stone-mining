@@ -32,7 +32,7 @@ func _ready() -> void:
 	var h := Kit.row(6)
 	h.alignment = BoxContainer.ALIGNMENT_END
 	v.add_child(h)
-	_no = Kit.button("Batal", close, "Krem")
+	_no = Kit.button(Db.t("Batal"), close, "Krem")
 	h.add_child(_no)
 	h.add_child(Kit.button(_yes, func(): ui.closed(self); _cb.call(), "Hijau"))
 	resized.connect(_fit)

@@ -14,7 +14,7 @@ func _init(pid: String) -> void:
 
 func isi() -> void:
 	if s.parcels.has(id):
-		add_child(Kit.label("Lahan ini milikmu. Bersihkan titik semak, lalu tanam bibit di lubangnya.", 13, Kit.INK, true))
+		add_child(Kit.label(Db.t("Lahan ini milikmu. Bersihkan titik semak, lalu tanam bibit di lubangnya."), 13, Kit.INK, true))
 		return
 	var k := HalKebun.new()
 	k.ui = ui; k.sim = sim; k.s = s
@@ -25,11 +25,11 @@ func isi() -> void:
 		for c in b[0].pressed.get_connections():
 			b[0].pressed.disconnect(c.callable)
 		b[0].pressed.connect(_buy)
-	add_child(Kit.label("Suratnya bersih: bekas lahan kebun, bukan kawasan hutan. Pak Rahmat mencatat pembeliannya.", 12, Kit.SOFT, true))
+	add_child(Kit.label(Db.t("Suratnya bersih: bekas lahan kebun, bukan kawasan hutan. Pak Rahmat mencatat pembeliannya."), 12, Kit.SOFT, true))
 
 
 func _buy() -> void:
 	var ok := sim.buy_plot(id)
-	coba("" if ok else Business.plot_block(s, id), "%s sekarang milikmu" % judul, "kebun", "naik_level")
+	coba("" if ok else Business.plot_block(s, id), Db.t("%s sekarang milikmu") % judul, "kebun", "naik_level")
 	if ok:
 		ui.world.refresh_everything()

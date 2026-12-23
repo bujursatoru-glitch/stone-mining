@@ -7,37 +7,37 @@ extends RefCounted
 static func plot_block(s: GameState, id: String) -> String:
 	var p := Db.get_def("plot", id)
 	if s.parcels.has(id):
-		return "Sudah milikmu"
+		return Db.t("Sudah milikmu")
 	if s.level < int(p.level):
-		return "Butuh level %d" % int(p.level)
+		return Db.t("Butuh level %d") % int(p.level)
 	if p.has("perlu") and not s.has_doc(p.perlu):
-		return "Butuh " + Db.get_def("doc", p.perlu).nama
+		return Db.t("Butuh ") + Db.get_def("doc", p.perlu).nama
 	if id == "timur" and not s.flags.get("jembatan", false):
-		return "Jembatan belum diperbaiki"
+		return Db.t("Jembatan belum diperbaiki")
 	if s.money < int(p.harga):
-		return "Uang belum cukup"
+		return Db.t("Uang belum cukup")
 	return ""
 
 
 static func doc_block(s: GameState, id: String) -> String:
 	var d := Db.get_def("doc", id)
 	if s.docs.has(id):
-		return "Selesai" if int(s.docs[id]) == 0 else "Diproses, %d hari lagi" % int(s.docs[id])
+		return Db.t("Selesai") if int(s.docs[id]) == 0 else Db.t("Diproses, %d hari lagi") % int(s.docs[id])
 	if s.level < int(d.level):
-		return "Butuh level %d" % int(d.level)
+		return Db.t("Butuh level %d") % int(d.level)
 	for k in d.get("perlu", []):
 		if not s.has_doc(k):
-			return "Butuh " + Db.get_def("doc", k).nama
+			return Db.t("Butuh ") + Db.get_def("doc", k).nama
 	if s.lestari < d.get("lestari", 0.0):
-		return "Nilai lestari %d dari %d" % [int(s.lestari), int(d.lestari)]
+		return Db.t("Nilai lestari %d dari %d") % [int(s.lestari), int(d.lestari)]
 	if s.bank.size() < int(d.get("sempadan", 0)):
-		return "Pohon sempadan %d dari %d" % [s.bank.size(), int(d.sempadan)]
+		return Db.t("Pohon sempadan %d dari %d") % [s.bank.size(), int(d.sempadan)]
 	if s.reputation < d.get("reputasi", 0.0):
-		return "Reputasi %d dari %d" % [int(s.reputation), int(d.reputasi)]
+		return Db.t("Reputasi %d dari %d") % [int(s.reputation), int(d.reputasi)]
 	if d.get("pajak", false) and int(s.tax.tagihan) > 0:
-		return "Lunasi pajak dulu"
+		return Db.t("Lunasi pajak dulu")
 	if s.money < int(d.harga):
-		return "Uang belum cukup"
+		return Db.t("Uang belum cukup")
 	return ""
 
 
@@ -56,15 +56,15 @@ static func fac_block(s: GameState, id: String) -> String:
 	if id == "rumah":
 		lv = int(s.fac(id).get("lv", 0))
 	if lv + 1 >= (f.kapasitas as Array).size():
-		return "Sudah maksimal"
+		return Db.t("Sudah maksimal")
 	if s.level < int(f.level) + (maxi(0, lv + 1) * 2 if id != "rumah" else (lv + 1) * 4):
-		return "Butuh level %d" % (int(f.level) + (maxi(0, lv + 1) * 2 if id != "rumah" else (lv + 1) * 4))
+		return Db.t("Butuh level %d") % (int(f.level) + (maxi(0, lv + 1) * 2 if id != "rumah" else (lv + 1) * 4))
 	if f.has("perlu") and not s.has_doc(f.perlu):
-		return "Butuh " + Db.get_def("doc", f.perlu).nama
+		return Db.t("Butuh ") + Db.get_def("doc", f.perlu).nama
 	if f.has("perlu_bangunan") and not s.has_fac(f.perlu_bangunan):
-		return "Butuh " + Db.get_def("fac", f.perlu_bangunan).nama
+		return Db.t("Butuh ") + Db.get_def("fac", f.perlu_bangunan).nama
 	if s.money < fac_price(s, id):
-		return "Uang belum cukup"
+		return Db.t("Uang belum cukup")
 	return ""
 
 
@@ -128,11 +128,11 @@ static func wage(role: String, skill: int) -> int:
 
 static func hire(s: GameState, i: int) -> String:
 	if i < 0 or i >= s.candidates.size():
-		return "Pelamar tidak ada"
+		return Db.t("Pelamar tidak ada")
 	if s.workers.size() >= worker_limit(s):
-		return "Tempat kerja penuh. Kantor dan mess menambah batas."
+		return Db.t("Tempat kerja penuh. Kantor dan mess menambah batas.")
 	if s.candidates[i].peran in ["kebun", "panen", "angkut"] and not s.has_fac("gudang"):
-		return "Bangun gudang dulu supaya pekerja punya tempat menaruh barang"
+		return Db.t("Bangun gudang dulu supaya pekerja punya tempat menaruh barang")
 	var c: Dictionary = s.candidates.pop_at(i)
 	s.workers.append({"nama": c.nama, "peran": c.peran, "skill": int(c.skill), "gaji": int(c.gaji), "tenaga": 100.0, "kerja": 0, "libur": false})
 	s.bump("rekrut")
@@ -370,13 +370,13 @@ static func check_contract(s: GameState) -> String:
 static func buy_vehicle(s: GameState, id: String) -> String:
 	var v := Db.get_def("vehicle", id)
 	if s.vehicles.has(id):
-		return "Sudah punya"
+		return Db.t("Sudah punya")
 	if s.level < int(v.level):
-		return "Butuh level %d" % int(v.level)
+		return Db.t("Butuh level %d") % int(v.level)
 	if v.has("perlu") and not s.has_fac(v.perlu):
-		return "Butuh " + Db.get_def("fac", v.perlu).nama
+		return Db.t("Butuh ") + Db.get_def("fac", v.perlu).nama
 	if not Economy.pay(s, int(v.harga), "Kendaraan"):
-		return "Uang belum cukup"
+		return Db.t("Uang belum cukup")
 	s.vehicles[id] = {"bbm": float(v.tangki), "kondisi": 100.0}
 	s.active_vehicle = id
 	return ""

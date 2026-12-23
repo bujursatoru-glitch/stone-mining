@@ -7,7 +7,7 @@ var _wait := ""                    ## tindakan yang sedang menunggu tombol baru
 
 func _init() -> void:
 	super()
-	judul = "Atur"
+	judul = Db.t("Atur")
 	ikon = "atur"
 
 
@@ -15,31 +15,32 @@ func isi() -> void:
 	if Game.sim != null:
 		var h := Kit.flow(5)
 		add_child(h)
-		h.add_child(Kit.button("Simpan sekarang", _save, "Hijau", "simpan"))
-		h.add_child(Kit.button("Ke layar judul", _title, "Krem", "rumah"))
-	add_child(Kit.head("Suara"))
-	_slide("Musik", "musik", 0.0, 1.0)
-	_slide("Efek", "efek", 0.0, 1.0)
-	_slide("Suasana alam", "suasana", 0.0, 1.0)
-	add_child(Kit.head("Tampilan"))
-	_pick("Ukuran antarmuka", "skala_ui", [[0.85, "Kecil"], [1.0, "Sedang"], [1.15, "Besar"], [1.3, "Sangat besar"]])
-	_pick("Batas laju gambar", "fps", [[60, "60 FPS"], [30, "30 FPS, hemat baterai"]])
-	_flag("Kilat saat badai", "kilat")
-	_flag("Goyangan tanaman dan layar", "goyang")
+		h.add_child(Kit.button(Db.t("Simpan sekarang"), _save, "Hijau", "simpan"))
+		h.add_child(Kit.button(Db.t("Ke layar judul"), _title, "Krem", "rumah"))
+	add_child(Kit.head(Db.t("Suara")))
+	_slide(Db.t("Musik"), "musik", 0.0, 1.0)
+	_slide(Db.t("Efek"), "efek", 0.0, 1.0)
+	_slide(Db.t("Suasana alam"), "suasana", 0.0, 1.0)
+	add_child(Kit.head(Db.t("Tampilan")))
+	_pick("Bahasa / Language", "bahasa", [["id", "Indonesia"], ["en", "English"]])
+	_pick(Db.t("Ukuran antarmuka"), "skala_ui", [[0.85, Db.t("Kecil")], [1.0, Db.t("Sedang")], [1.15, Db.t("Besar")], [1.3, Db.t("Sangat besar")]])
+	_pick(Db.t("Batas laju gambar"), "fps", [[60, "60 FPS"], [30, Db.t("30 FPS, hemat baterai")]])
+	_flag(Db.t("Kilat saat badai"), "kilat")
+	_flag(Db.t("Goyangan tanaman dan layar"), "goyang")
 	if not OS.has_feature("mobile"):
-		add_child(Kit.button("Layar penuh", _full, "Krem"))
-	add_child(Kit.head("Kontrol sentuh"))
-	_pick("Tampilkan", "sentuh", [["otomatis", "Otomatis"], ["selalu", "Selalu"], ["mati", "Tidak"]])
-	_pick("Ukuran tombol", "skala_tombol", [[0.85, "Kecil"], [1.0, "Sedang"], [1.2, "Besar"], [1.4, "Sangat besar"]])
-	_flag("Getar", "getar")
-	add_child(Kit.head("Tombol keyboard"))
-	add_child(Kit.label("Tekan satu baris, lalu tekan tombol baru. Angka 1 sampai 8 memilih alat. Klik tanah untuk berjalan ke sana.", 11, Kit.SOFT, true))
+		add_child(Kit.button(Db.t("Layar penuh"), _full, "Krem"))
+	add_child(Kit.head(Db.t("Kontrol sentuh")))
+	_pick(Db.t("Tampilkan"), "sentuh", [["otomatis", Db.t("Otomatis")], ["selalu", Db.t("Selalu")], ["mati", Db.t("Tidak")]])
+	_pick(Db.t("Ukuran tombol"), "skala_tombol", [[0.85, Db.t("Kecil")], [1.0, Db.t("Sedang")], [1.2, Db.t("Besar")], [1.4, Db.t("Sangat besar")]])
+	_flag(Db.t("Getar"), "getar")
+	add_child(Kit.head(Db.t("Tombol keyboard")))
+	add_child(Kit.label(Db.t("Tekan satu baris, lalu tekan tombol baru. Angka 1 sampai 8 memilih alat. Klik tanah untuk berjalan ke sana."), 11, Kit.SOFT, true))
 	for a in Settings.ACTIONS:
 		var h := Kit.row()
-		h.add_child(Kit.label(Settings.ACTIONS[a][0], 12, Kit.INK, true))
-		h.add_child(Kit.button("Tekan tombol..." if _wait == a else Settings.key_name(a), _rebind.bind(a), "Emas" if _wait == a else "Krem"))
+		h.add_child(Kit.label(Db.t(Settings.ACTIONS[a][0]), 12, Kit.INK, true))
+		h.add_child(Kit.button(Db.t("Tekan tombol...") if _wait == a else Settings.key_name(a), _rebind.bind(a), "Emas" if _wait == a else "Krem"))
 		add_child(h)
-	add_child(Kit.button("Kembalikan tombol awal", func(): Settings.reset_keys(); ulang(), "Krem"))
+	add_child(Kit.button(Db.t("Kembalikan tombol awal"), func(): Settings.reset_keys(); ulang(), "Krem"))
 
 
 func _slide(name_: String, k: String, a: float, b: float) -> void:
@@ -78,7 +79,7 @@ func _pick(name_: String, k: String, opts: Array) -> void:
 
 
 func _flag(name_: String, k: String) -> void:
-	_pick(name_, k, [[true, "Nyala"], [false, "Mati"]])
+	_pick(name_, k, [[true, Db.t("Nyala")], [false, Db.t("Mati")]])
 
 
 func _rebind(a: String) -> void:
@@ -95,16 +96,16 @@ func _input(e: InputEvent) -> void:
 	if e.physical_keycode != KEY_ESCAPE or a == "menu":
 		var clash := Settings.rebind(a, e.physical_keycode)
 		if clash != "":
-			ui.toast("Tombol itu sudah dipakai untuk %s" % clash.to_lower(), "kunci")
+			ui.toast(Db.t("Tombol itu sudah dipakai untuk %s") % clash.to_lower(), "kunci")
 	ulang()
 
 
 func _save() -> void:
-	coba(Game.save_now(), "Tersimpan di slot %d" % Game.slot, "simpan", "stempel")
+	coba(Game.save_now(), Db.t("Tersimpan di slot %d") % Game.slot, "simpan", "stempel")
 
 
 func _title() -> void:
-	ui.confirm("Kembali ke layar judul? Permainan disimpan dulu.", "Simpan dan keluar", func():
+	ui.confirm(Db.t("Kembali ke layar judul? Permainan disimpan dulu."), Db.t("Simpan dan keluar"), func():
 		var err := Game.save_now()
 		if err == "":
 			ui.keluar.emit()

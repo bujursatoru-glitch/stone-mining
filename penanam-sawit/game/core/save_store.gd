@@ -16,27 +16,27 @@ static func path(slot: int) -> String:
 ## Kembali "" kalau berhasil, atau pesan kesalahan.
 static func write(slot: int, s: GameState) -> String:
 	if s == null or s.palms.is_empty() and s.day <= 1 and s.money <= 0:
-		return "Tidak ada yang bisa disimpan"
+		return Db.t("Tidak ada yang bisa disimpan")
 	DirAccess.make_dir_recursive_absolute(dir)
 	var text := SaveCodec.encode(s)
 	if not SaveCodec.decode(text).ok:
-		return "Data permainan tidak lolos pemeriksaan"
+		return Db.t("Data permainan tidak lolos pemeriksaan")
 	var p := path(slot)
 	var f := FileAccess.open(p + ".tmp", FileAccess.WRITE)
 	if f == null:
-		return "Penyimpanan tidak bisa ditulis"
+		return Db.t("Penyimpanan tidak bisa ditulis")
 	f.store_string(text)
 	f.close()
 	if FileAccess.get_file_as_string(p + ".tmp") != text:
 		DirAccess.remove_absolute(p + ".tmp")
-		return "Penyimpanan penuh atau terganggu"
+		return Db.t("Penyimpanan penuh atau terganggu")
 	if FileAccess.file_exists(p) and SaveCodec.decode(FileAccess.get_file_as_string(p)).ok:
 		DirAccess.copy_absolute(p, p + ".bak")
 	if DirAccess.rename_absolute(p + ".tmp", p) != OK:
 		# sebagian sistem berkas menolak menimpa lewat ganti nama
 		DirAccess.remove_absolute(p)
 		if DirAccess.rename_absolute(p + ".tmp", p) != OK:
-			return "Simpanan tidak bisa diganti"
+			return Db.t("Simpanan tidak bisa diganti")
 	_mirror(slot, text)
 	return ""
 
@@ -75,7 +75,7 @@ static func _restore_mirror() -> void:
 static func read(slot: int) -> Dictionary:
 	_restore_mirror()
 	var p := path(slot)
-	var main := {"ok": false, "pesan": "Slot kosong"}
+	var main := {"ok": false, "pesan": Db.t("Slot kosong")}
 	if FileAccess.file_exists(p):
 		main = SaveCodec.decode(FileAccess.get_file_as_string(p))
 		if main.ok:
@@ -86,7 +86,7 @@ static func read(slot: int) -> Dictionary:
 		var b := SaveCodec.decode(FileAccess.get_file_as_string(p + ".bak"))
 		if b.ok:
 			b["cadangan"] = true
-			b.pesan = "Simpanan utama tidak terbaca. Memakai cadangan hari ke-%d." % b.state.day
+			b.pesan = Db.t("Simpanan utama tidak terbaca. Memakai cadangan hari ke-%d.") % b.state.day
 			return b
 	return main
 

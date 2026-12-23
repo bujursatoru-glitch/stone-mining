@@ -24,7 +24,7 @@ func _ready() -> void:
 	_picker.add_theme_constant_override("v_separation", 4)
 	add_child(_picker)
 	for t in Sim.TOOL_ORDER:
-		var b := Kit.button(Hud.TOOL_NAME[t], _pick.bind(t), "Tab", Hud.TOOL_ICON[t])
+		var b := Kit.button(Db.t(Hud.TOOL_NAME[t]), _pick.bind(t), "Tab", Hud.TOOL_ICON[t])
 		b.custom_minimum_size = Vector2(92, 36)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_picker.add_child(b)

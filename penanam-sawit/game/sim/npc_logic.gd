@@ -65,7 +65,7 @@ static func line(s: GameState, npc: Dictionary, turn: int) -> String:
 
 
 static func bond_name(v: float) -> String:
-	return "Sahabat" if v >= 75.0 else ("Akrab" if v >= 40.0 else ("Kenal" if v >= 10.0 else "Baru kenal"))
+	return Db.t("Sahabat") if v >= 75.0 else (Db.t("Akrab") if v >= 40.0 else (Db.t("Kenal") if v >= 10.0 else Db.t("Baru kenal")))
 
 
 static func discount(s: GameState, npc_id: String) -> float:

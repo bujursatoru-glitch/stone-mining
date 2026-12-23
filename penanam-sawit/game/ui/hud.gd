@@ -111,7 +111,7 @@ func _ready() -> void:
 	for i in Sim.TOOL_ORDER.size():
 		var t: String = Sim.TOOL_ORDER[i]
 		var b := Kit.button("", ui.set_tool.bind(t), "Tab", TOOL_ICON[t])
-		b.tooltip_text = "%s (%d)" % [TOOL_NAME[t], i + 1]
+		b.tooltip_text = "%s (%d)" % [Db.t(TOOL_NAME[t]), i + 1]
 		b.focus_mode = FOCUS_NONE
 		b.custom_minimum_size = Vector2(33, 31)
 		_tools.add_child(b)
@@ -121,7 +121,7 @@ func _ready() -> void:
 	for d in [["tas", "tas"], ["misi", "misi"], ["peta", "peta"], ["dex", "dex"], ["atur", "menu"]]:
 		var b := Kit.button("", ui.menu.bind(d[0]), "Tab", d[0])
 		b.focus_mode = FOCUS_NONE
-		b.tooltip_text = Settings.ACTIONS[d[1]][0]
+		b.tooltip_text = Db.t(Settings.ACTIONS[d[1]][0])
 		b.custom_minimum_size = Vector2(34, 32)
 		_menu.add_child(b)
 
@@ -181,7 +181,7 @@ func refresh_tools() -> void:
 func refresh() -> void:
 	var s := ui.world.sim.s
 	_clock.text = Fmt.clock(s.hour)
-	_date.text = "%s, tahun %d" % [s.date_text(), s.year()]
+	_date.text = Db.t("%s, tahun %d") % [s.date_text(), s.year()]
 	_weather.texture = Art.icon(Db.weather.jenis[s.weather].ikon)
 	_energy.max_value = s.max_energy()
 	_energy.value = s.energy
@@ -203,7 +203,7 @@ func _refresh_quest(s: GameState) -> void:
 	var key := id
 	var lines := []
 	if s.quests.get(id, {}).get("st", "") == "aktif" and Quests.ready_to_finish(s, id):
-		lines.append(["Temui " + Db.get_def("npc", def.pemberi).nama, true])
+		lines.append([Db.t("Temui ") + Db.get_def("npc", def.pemberi).nama, true])
 	else:
 		for i in def.langkah.size():
 			var p := Quests.progress(s, id, i)

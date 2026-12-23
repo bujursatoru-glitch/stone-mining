@@ -170,12 +170,12 @@ func _new_day() -> void:
 		if int(s.docs[id]) > 0:
 			s.docs[id] = int(s.docs[id]) - 1
 			if int(s.docs[id]) == 0:
-				report.kabar.append("%s selesai diurus." % Db.get_def("doc", id).nama)
+				report.kabar.append(Db.t("%s selesai diurus.") % Db.get_def("doc", id).nama)
 	match Business.check_contract(s):
 		"selesai":
-			report.kabar.append("Kontrak pabrik selesai. Bonus sudah masuk.")
+			report.kabar.append(Db.t("Kontrak pabrik selesai. Bonus sudah masuk."))
 		"gagal":
-			report.kabar.append("Kontrak pabrik lewat tenggat. Reputasi turun 5.")
+			report.kabar.append(Db.t("Kontrak pabrik lewat tenggat. Reputasi turun 5."))
 	if s.contract.is_empty() and (s.offer.is_empty() or rng.randf() < 0.3):
 		Business.make_offer(s, rng)
 	if s.day % 3 == 0 or s.candidates.is_empty():
@@ -243,7 +243,7 @@ func _start_event(e: Dictionary) -> void:
 		var w: Dictionary = s.workers[rng.randi() % s.workers.size()]
 		w.tenaga = minf(w.tenaga, 20.0)
 		w.libur = true
-		report.kabar[-1] = "%s demam dan istirahat dulu." % w.nama
+		report.kabar[-1] = Db.t("%s demam dan istirahat dulu.") % w.nama
 	if e.has("rusak") and s.has_fac("pabrik_mini"):
 		s.facilities.pabrik_mini.kondisi = maxf(5.0, s.facilities.pabrik_mini.kondisi - e.rusak)
 
@@ -266,7 +266,7 @@ func _fire_check() -> void:
 				p.fruit = minf(p.fruit, 0.4) if p.fruit < 1.0 else 0.4
 				p.weeds = 0.0
 			s.lestari = maxf(0.0, s.lestari - 5.0)
-			report.kabar.append("Api kecil di %s sempat membakar gulma dan melukai beberapa pohon. Warga membantu memadamkan." % Db.get_def("petak", id).nama)
+			report.kabar.append(Db.t("Api kecil di %s sempat membakar gulma dan melukai beberapa pohon. Warga membantu memadamkan.") % Db.get_def("petak", id).nama)
 			return
 
 
@@ -373,36 +373,36 @@ func neighbours(key: String, radius := 110.0) -> Array:
 func blocked(key: String, action: String) -> String:
 	var p: Palm = s.palms.get(key)
 	if not can_reach_parcel(key):
-		return "Lahan ini belum milikmu"
+		return Db.t("Lahan ini belum milikmu")
 	if action in ["sabit", "siram", "pupuk", "semprot", "panen", "remaja"] and p == null:
-		return "Belum ada pohon"
+		return Db.t("Belum ada pohon")
 	if action != "periksa" and s.energy < energy_cost(action):
-		return "Energi habis. Makan sesuatu atau tidur dulu."
+		return Db.t("Energi habis. Makan sesuatu atau tidur dulu.")
 	match action:
 		"bersihkan":
 			if int(s.spots.get(key, 0)) != 0:
-				return "Sudah bersih"
+				return Db.t("Sudah bersih")
 		"tanam":
 			if int(s.spots.get(key, 0)) != 1:
-				return "Titik ini belum siap"
+				return Db.t("Titik ini belum siap")
 			if seed_in_bag() == "":
-				return "Bibit habis. Rina menjualnya di pembibitan."
+				return Db.t("Bibit habis. Rina menjualnya di pembibitan.")
 		"pupuk":
 			if fertilizer() == "":
-				return "Pupuk habis. Bu Sari menjualnya."
+				return Db.t("Pupuk habis. Bu Sari menjualnya.")
 		"semprot":
 			if p.pests <= 0.0:
-				return "Tidak ada hama"
+				return Db.t("Tidak ada hama")
 			if s.bag.count("pestisida") < 1:
-				return "Pengendali hama habis. Bu Sari menjualnya."
+				return Db.t("Pengendali hama habis. Bu Sari menjualnya.")
 		"panen":
 			if not p.is_ripe():
-				return "Belum matang"
+				return Db.t("Belum matang")
 			if s.bag.total_kg() >= s.capacity():
-				return "Muatan penuh. Jual atau simpan dulu."
+				return Db.t("Muatan penuh. Jual atau simpan dulu.")
 		"remaja":
 			if p.growth_stage != Palm.TUA:
-				return "Hanya sawit tua yang diremajakan"
+				return Db.t("Hanya sawit tua yang diremajakan")
 	return ""
 
 
@@ -514,7 +514,7 @@ func _record_mutations(ids: Array, kg: float) -> Dictionary:
 		kabar.emit("mutasi_baru", {"ids": fresh})
 		if s.dex.size() == Db.muts.size():
 			s.flags["gelar_dex"] = true
-			kabar.emit("toast", {"teks": "SAWITDEX lengkap! Gelar baru: Penjaga Warna Sotek", "ikon": "mahkota"})
+			kabar.emit("toast", {"teks": Db.t("SAWITDEX lengkap! Gelar baru: Penjaga Warna Sotek"), "ikon": "mahkota"})
 	return {"jenis": fresh, "kombinasi": combo}
 
 
@@ -523,7 +523,7 @@ func pick_forage(i: int) -> Dictionary:
 	for f in s.forage:
 		if int(f.i) == i:
 			if s.energy < Db.bal.energi.pungut:
-				return {"ok": false, "pesan": "Energi habis"}
+				return {"ok": false, "pesan": Db.t("Energi habis")}
 			s.forage.erase(f)
 			s.energy -= Db.bal.energi.pungut
 			s.bag.add(f.id, 1)
@@ -538,7 +538,7 @@ func pick_trash(i: int) -> Dictionary:
 	if not s.trash.has(i):
 		return {"ok": false, "pesan": ""}
 	if s.energy < Db.bal.energi.pungut:
-		return {"ok": false, "pesan": "Energi habis"}
+		return {"ok": false, "pesan": Db.t("Energi habis")}
 	s.trash.erase(i)
 	s.energy -= Db.bal.energi.pungut
 	s.lestari = minf(100.0, s.lestari + Db.bal.lestari.per_sampah)
@@ -552,9 +552,9 @@ func plant_bank(i: int) -> Dictionary:
 	if s.bank.has(str(i)):
 		return {"ok": false, "pesan": ""}
 	if s.bag.count("bibit_pohon") < 1:
-		return {"ok": false, "pesan": "Butuh bibit pohon sungai. Rina menjualnya."}
+		return {"ok": false, "pesan": Db.t("Butuh bibit pohon sungai. Rina menjualnya.")}
 	if s.energy < Db.bal.energi.tanam_sempadan:
-		return {"ok": false, "pesan": "Energi habis"}
+		return {"ok": false, "pesan": Db.t("Energi habis")}
 	s.bag.take("bibit_pohon", 1)
 	s.energy -= Db.bal.energi.tanam_sempadan
 	s.bank[str(i)] = s.day
@@ -585,13 +585,13 @@ func price_of(id: String) -> int:
 func buy(id: String, n: int, to_store := false) -> String:
 	var it: Dictionary = Db.items.get(id, {})
 	if n <= 0 or not it.has("harga") or it.get("toko", "") == "":
-		return "Barang tidak dijual"
+		return Db.t("Barang tidak dijual")
 	if s.level < int(it.level):
-		return "Butuh level %d" % int(it.level)
+		return Db.t("Butuh level %d") % int(it.level)
 	if to_store and not s.has_fac("gudang"):
-		return "Belum punya gudang"
+		return Db.t("Belum punya gudang")
 	if not Economy.pay(s, price_of(id) * n, "Bibit" if it.has("bibit") else ("Bahan bakar" if id == "bbm" else "Belanja")):
-		return "Uang belum cukup"
+		return Db.t("Uang belum cukup")
 	(s.store if to_store else s.bag).add(id, n)
 	after()
 	return ""
@@ -635,7 +635,7 @@ func sell_all(inv: Inventory, buyer: String, mutated := true) -> Dictionary:
 
 func _finish_contract() -> void:
 	if Business.check_contract(s) == "selesai":
-		kabar.emit("toast", {"teks": "Kontrak pabrik selesai. Bonus masuk!", "ikon": "cek"})
+		kabar.emit("toast", {"teks": Db.t("Kontrak pabrik selesai. Bonus masuk!"), "ikon": "cek"})
 
 
 ## Pindahkan lot antara tas dan gudang dengan batas muatan.
@@ -668,10 +668,10 @@ func upgrade_block(id: String) -> String:
 	var lv := int(s.tools.get(id, 0)) + 1
 	var t: Array = Db.tools[id].tingkat
 	if lv >= t.size():
-		return "Sudah maksimal"
+		return Db.t("Sudah maksimal")
 	if s.level < int(t[lv].get("level", 1)):
-		return "Butuh level %d" % int(t[lv].level)
-	return "" if s.money >= int(t[lv].harga) else "Uang belum cukup"
+		return Db.t("Butuh level %d") % int(t[lv].level)
+	return "" if s.money >= int(t[lv].harga) else Db.t("Uang belum cukup")
 
 
 func upgrade_tool(id: String) -> bool:
@@ -721,12 +721,12 @@ func request_doc(id: String) -> bool:
 
 func set_vehicle(id: String) -> String:
 	if id != "" and not s.vehicles.has(id):
-		return "Belum punya"
+		return Db.t("Belum punya")
 	var before := s.active_vehicle
 	s.active_vehicle = id
 	if s.bag.total_kg() > s.capacity() + 0.05:
 		s.active_vehicle = before
-		return "Muatanmu terlalu berat untuk pindah. Jual atau simpan dulu."
+		return Db.t("Muatanmu terlalu berat untuk pindah. Jual atau simpan dulu.")
 	return ""
 
 
@@ -796,9 +796,9 @@ func talk(npc_id: String, turn := 0) -> Dictionary:
 
 func gift(npc_id: String, item: String) -> Dictionary:
 	if int(s.gifted.get(npc_id, 0)) == s.day:
-		return {"ok": false, "pesan": "Cukup satu hadiah sehari"}
+		return {"ok": false, "pesan": Db.t("Cukup satu hadiah sehari")}
 	if not s.bag.take(item, 1):
-		return {"ok": false, "pesan": "Barangnya tidak ada"}
+		return {"ok": false, "pesan": Db.t("Barangnya tidak ada")}
 	s.gifted[npc_id] = s.day
 	var loved: bool = Db.get_def("npc", npc_id).suka == item
 	s.relations[npc_id] = minf(100.0, s.relations.get(npc_id, 0.0) + (12.0 if loved else 4.0))
@@ -861,7 +861,7 @@ static func unlocks(lv: int) -> Array:
 		if int(Db.workers.peran[r].level) == lv: out.append(Db.workers.peran[r].nama)
 	for t in Db.tools:
 		for l in Db.tools[t].tingkat.size():
-			if int(Db.tools[t].tingkat[l].get("level", 0)) == lv: out.append("%s tingkat %d" % [Db.tools[t].nama, l + 1])
+			if int(Db.tools[t].tingkat[l].get("level", 0)) == lv: out.append(Db.t("%s tingkat %d") % [Db.tools[t].nama, l + 1])
 	return out
 
 

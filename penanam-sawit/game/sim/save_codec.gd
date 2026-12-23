@@ -11,24 +11,24 @@ static func encode(s: GameState) -> String:
 ## Kembali {ok, state, pesan, migrasi}.
 static func decode(text: String) -> Dictionary:
 	if text.strip_edges() == "":
-		return {"ok": false, "pesan": "Berkas simpanan kosong"}
+		return {"ok": false, "pesan": Db.t("Berkas simpanan kosong")}
 	var json := JSON.new()
 	if json.parse(text) != OK or not json.data is Dictionary:
-		return {"ok": false, "pesan": "Berkas simpanan rusak"}
+		return {"ok": false, "pesan": Db.t("Berkas simpanan rusak")}
 	var wrap: Dictionary = json.data
 	if wrap.get("game", "") != "aku-sang-penanam-sawit" or not wrap.get("body") is String:
-		return {"ok": false, "pesan": "Ini bukan simpanan permainan ini"}
+		return {"ok": false, "pesan": Db.t("Ini bukan simpanan permainan ini")}
 	if str(wrap.get("sum", "")) != (wrap.body as String).sha256_text():
-		return {"ok": false, "pesan": "Isi simpanan tidak cocok dengan tandanya"}
+		return {"ok": false, "pesan": Db.t("Isi simpanan tidak cocok dengan tandanya")}
 	var inner := JSON.new()
 	if inner.parse(wrap.body) != OK or not inner.data is Dictionary:
-		return {"ok": false, "pesan": "Isi simpanan rusak"}
+		return {"ok": false, "pesan": Db.t("Isi simpanan rusak")}
 	var d: Dictionary = inner.data
 	var from := int(d.get("v", 0))
 	if from < 1:
-		return {"ok": false, "pesan": "Versi simpanan tidak dikenal"}
+		return {"ok": false, "pesan": Db.t("Versi simpanan tidak dikenal")}
 	if from > GameState.VERSION:
-		return {"ok": false, "pesan": "Simpanan ini dari versi permainan yang lebih baru"}
+		return {"ok": false, "pesan": Db.t("Simpanan ini dari versi permainan yang lebih baru")}
 	d = migrate(d)
 	return {"ok": true, "state": from_dict(d), "pesan": "", "migrasi": from != GameState.VERSION}
 

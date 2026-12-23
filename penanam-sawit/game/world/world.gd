@@ -293,28 +293,28 @@ func describe(t: Dictionary) -> Dictionary:
 			var ic: String = {"panen": "egrek", "sabit": "sabit", "siram": "gembor", "pupuk": "pupuk", "semprot": "semprot", "periksa": "periksa"}.get(a, "cangkul")
 			if a == "tanam":
 				ic = "bibit_" + (sim.seed_in_bag() if sim.seed_in_bag() != "" else "rakyat")
-			return t.merged({"aksi": a, "teks": LABEL[a], "ikon": ic}, true)
+			return t.merged({"aksi": a, "teks": Db.t(LABEL[a]), "ikon": ic}, true)
 		"warga":
-			return t.merged({"teks": "Bicara dengan " + t.nama, "ikon": "bicara"}, true)
+			return t.merged({"teks": Db.t("Bicara dengan ") + t.nama, "ikon": "bicara"}, true)
 		"pintu":
 			if t.id == "rumah":
-				return t.merged({"teks": "Masuk rumah", "ikon": "tidur"}, true)
+				return t.merged({"teks": Db.t("Masuk rumah"), "ikon": "tidur"}, true)
 			if t.id in SERVIS:
 				return t.merged({"teks": t.nama, "ikon": "rumah"}, true)
-			return t.merged({"teks": "Ketuk pintu", "ikon": "rumah"}, true)
+			return t.merged({"teks": Db.t("Ketuk pintu"), "ikon": "rumah"}, true)
 		"lot":
 			var f := Db.get_def("fac", t.id)
-			return t.merged({"teks": f.nama if s.has_fac(t.id) else "Lahan kosong: " + f.nama, "ikon": "usaha"}, true)
+			return t.merged({"teks": f.nama if s.has_fac(t.id) else Db.t("Lahan kosong: ") + f.nama, "ikon": "usaha"}, true)
 		"papan":
-			return t.merged({"teks": "Baca papan " + t.nama, "ikon": "kebun"}, true)
+			return t.merged({"teks": Db.t("Baca papan ") + t.nama, "ikon": "kebun"}, true)
 		"petunjuk":
-			return t.merged({"teks": "Baca papan", "ikon": "tanya"}, true)
+			return t.merged({"teks": Db.t("Baca papan"), "ikon": "tanya"}, true)
 		"hutan":
-			return t.merged({"teks": "Ambil " + Db.items[_forage_id(int(t.id))].nama, "ikon": _forage_id(int(t.id))}, true) if _forage.has(int(t.id)) else {}
+			return t.merged({"teks": Db.t("Ambil ") + Db.items[_forage_id(int(t.id))].nama, "ikon": _forage_id(int(t.id))}, true) if _forage.has(int(t.id)) else {}
 		"sampah":
-			return t.merged({"teks": "Pungut sampah", "ikon": "daun"}, true) if _trash.has(int(t.id)) else {}
+			return t.merged({"teks": Db.t("Pungut sampah"), "ikon": "daun"}, true) if _trash.has(int(t.id)) else {}
 		"sempadan":
-			return t.merged({"teks": "Tanam pohon sempadan", "ikon": "bibit_pohon"}, true) if not s.bank.has(t.id) and (s.level >= 2 or s.bag.count("bibit_pohon") > 0) else {}
+			return t.merged({"teks": Db.t("Tanam pohon sempadan"), "ikon": "bibit_pohon"}, true) if not s.bank.has(t.id) and (s.level >= 2 or s.bag.count("bibit_pohon") > 0) else {}
 	return {}
 
 
@@ -403,7 +403,7 @@ func use(t: Dictionary) -> void:
 			var r := sim.pick_trash(int(t.id))
 			if r.ok:
 				_hand("ambil")
-				fx.say("Lestari +%s" % Fmt.dec(Db.bal.lestari.per_sampah), player.pos - Vector2(0, 50), Color("b7e07a"))
+				fx.say(Db.t("Lestari +%s") % Fmt.dec(Db.bal.lestari.per_sampah), player.pos - Vector2(0, 50), Color("b7e07a"))
 				sync_world()
 			elif r.pesan != "":
 				pesan.emit(r.pesan, "energi")
@@ -411,7 +411,7 @@ func use(t: Dictionary) -> void:
 			var r := sim.plant_bank(int(t.id))
 			if r.ok:
 				_hand("tanam", "plant")
-				fx.say("Lestari +%d" % int(Db.bal.lestari.per_sempadan), player.pos - Vector2(0, 50), Color("b7e07a"))
+				fx.say(Db.t("Lestari +%d") % int(Db.bal.lestari.per_sempadan), player.pos - Vector2(0, 50), Color("b7e07a"))
 				sync_world()
 			elif r.pesan != "":
 				pesan.emit(r.pesan, "bibit_pohon")
@@ -433,7 +433,7 @@ func _work(t: Dictionary) -> void:
 		return
 	var why := sim.blocked(t.id, a)
 	if why != "":
-		pesan.emit(why, "energi" if why.begins_with("Energi") else ("tas" if why.begins_with("Muatan") else t.ikon))
+		pesan.emit(why, "energi" if why.begins_with(Db.t("Energi")) else ("tas" if why.begins_with(Db.t("Muatan")) else t.ikon))
 		Sfx.play("tolak", 0.6)
 		return
 	if player.vehicle != "":
@@ -464,9 +464,9 @@ func _work(t: Dictionary) -> void:
 	for k in r.juga:
 		refresh_palm(k)
 		palms[k].shake(0.4)
-	if a == "siram": fx.say("Air %d%%" % int(sim.s.palms[t.id].water), at - Vector2(0, 30), Color("a9e2f5"))
-	elif a == "pupuk": fx.say("Subur %d%%" % int(sim.s.palms[t.id].fertility), at - Vector2(0, 30), Color("b7e07a"))
-	elif a == "tanam": fx.say("Tertanam", at - Vector2(0, 24), Color("b7e07a"))
+	if a == "siram": fx.say(Db.t("Air %d%%") % int(sim.s.palms[t.id].water), at - Vector2(0, 30), Color("a9e2f5"))
+	elif a == "pupuk": fx.say(Db.t("Subur %d%%") % int(sim.s.palms[t.id].fertility), at - Vector2(0, 30), Color("b7e07a"))
+	elif a == "tanam": fx.say(Db.t("Tertanam"), at - Vector2(0, 24), Color("b7e07a"))
 
 
 func _harvest_fx(v: PalmView, r: Dictionary) -> void:
@@ -490,7 +490,7 @@ func toggle_vehicle() -> void:
 		return
 	var s := sim.s
 	if s.vehicles.is_empty():
-		pesan.emit("Belum punya kendaraan. Andi menjualnya di bengkel.", "kendaraan")
+		pesan.emit(Db.t("Belum punya kendaraan. Andi menjualnya di bengkel."), "kendaraan")
 		return
 	var id := ""
 	if player.vehicle == "":
@@ -681,9 +681,9 @@ func _sound() -> void:
 	var where := area()
 	var tune := "desa"
 	if light.night > 0.75: tune = "malam"
-	elif s.events.any(func(e): return e.id == "festival") and where == "Desa Sotek": tune = "event"
-	elif where in ["Kota Kabupaten", "Pelabuhan", "Pabrik"]: tune = "pasar"
-	elif where in ["Kebun Pemula", "Perkebunan Rakyat", "Pekarangan Usaha", "Lahan Timur", "Hutan Lindung"]: tune = "perkebunan"
+	elif s.events.any(func(e): return e.id == "festival") and where == Db.t("Desa Sotek"): tune = "event"
+	elif where in [Db.t("Kota Kabupaten"), Db.t("Pelabuhan"), Db.t("Pabrik")]: tune = "pasar"
+	elif where in [Db.t("Kebun Pemula"), Db.t("Perkebunan Rakyat"), Db.t("Pekarangan Usaha"), Db.t("Lahan Timur"), Db.t("Hutan Lindung")]: tune = "perkebunan"
 	Sfx.music(tune)
 
 

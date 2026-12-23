@@ -46,7 +46,7 @@ func load_slot(i: int) -> String:
 
 func save_now() -> String:
 	if sim == null:
-		return "Belum ada permainan"
+		return Db.t("Belum ada permainan")
 	sim.settle()
 	sim.s.rng_state = sim.rng.state
 	var err := SaveStore.write(slot, sim.s)

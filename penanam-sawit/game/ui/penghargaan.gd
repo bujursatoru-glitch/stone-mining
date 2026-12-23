@@ -20,12 +20,12 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	Sfx.music("penghargaan")
 	var s := Game.sim.s
-	_lines = ["Balai Desa Sotek belum pernah seramai ini. Lampu dinyalakan semua, termasuk yang biasanya dihemat Pak Kades.",
-		"Panitia Penghargaan Perkebunan Nasional membuka map merah: \"%s, dikelola oleh %s.\"" % [s.farm_name, s.player_name],
-		"\"Lima pohon warisan. Hari ini %d pohon, %s tandan terjual, %d pohon sempadan menjaga sungai.\"" % [s.palms.size(), Fmt.kg(s.stat("jual_kg")), s.bank.size()],
-		"Pak Tani bertepuk tangan paling keras. Bu Sari menangis dan menyalahkan bawang goreng.",
-		"Trofi itu berat. Lebih berat dari satu tandan Giant, kata Pak Joko, yang bersikeras menimbangnya.",
-		"%s, Legenda Perkebunan Indonesia." % s.player_name]
+	_lines = [Db.t("Balai Desa Sotek belum pernah seramai ini. Lampu dinyalakan semua, termasuk yang biasanya dihemat Pak Kades."),
+		Db.t("Panitia Penghargaan Perkebunan Nasional membuka map merah: \"%s, dikelola oleh %s.\"") % [s.farm_name, s.player_name],
+		Db.t("\"Lima pohon warisan. Hari ini %d pohon, %s tandan terjual, %d pohon sempadan menjaga sungai.\"") % [s.palms.size(), Fmt.kg(s.stat("jual_kg")), s.bank.size()],
+		Db.t("Pak Tani bertepuk tangan paling keras. Bu Sari menangis dan menyalahkan bawang goreng."),
+		Db.t("Trofi itu berat. Lebih berat dari satu tandan Giant, kata Pak Joko, yang bersikeras menimbangnya."),
+		Db.t("%s, Legenda Perkebunan Indonesia.") % s.player_name]
 	add_child(_stage)
 	_stage.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_stage.mouse_filter = MOUSE_FILTER_IGNORE
@@ -38,7 +38,7 @@ func _ready() -> void:
 	_text = Kit.label("", 14, Kit.INK, true)
 	_text.custom_minimum_size.y = 42
 	v.add_child(_text)
-	_btn = Kit.button("Lanjut", _next, "Emas")
+	_btn = Kit.button(Db.t("Lanjut"), _next, "Emas")
 	_btn.size_flags_horizontal = SIZE_SHRINK_END
 	v.add_child(_btn)
 	resized.connect(func(): _place(p))
@@ -63,11 +63,11 @@ func _next() -> void:
 	if _i < _lines.size():
 		_text.text = _lines[_i]
 		if _i == _lines.size() - 1:
-			_btn.text = "Kembali ke kebun"
+			_btn.text = Db.t("Kembali ke kebun")
 	else:
 		Game.sim.receive_award()
 		ui.closed(self)
-		ui.toast("Kebunmu tetap berjalan. Mainkan selama kamu mau.", "mahkota")
+		ui.toast(Db.t("Kebunmu tetap berjalan. Mainkan selama kamu mau."), "mahkota")
 
 
 func _process(d: float) -> void:

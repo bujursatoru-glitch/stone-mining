@@ -48,36 +48,36 @@ static func quote(s: GameState, buyer: String, lot: Dictionary, kg := -1.0) -> D
 	if kg < 0.0:
 		kg = lot.kg
 	var f: Array = []
-	f.append(["Permintaan pasar", s.market.d])
+	f.append([Db.t("Permintaan pasar"), s.market.d])
 	var ev := s.event_effect("harga")
 	if not is_equal_approx(ev, 1.0):
-		f.append(["Kabar pasar", ev])
+		f.append([Db.t("Kabar pasar"), ev])
 	if s.day % int(ps.hari_pasar) == 0:
-		f.append(["Hari pasar", ps.bonus_hari_pasar])
+		f.append([Db.t("Hari pasar"), ps.bonus_hari_pasar])
 	f.append([by.nama, by.faktor])
 	if by.jauh:
 		var jh := s.event_effect("jauh")
 		if not is_equal_approx(jh, 1.0):
-			f.append(["Jalan rusak", jh])
-	f.append(["Mutu %s" % lot.q, ps.mutu[lot.q]])
+			f.append([Db.t("Jalan rusak"), jh])
+	f.append([Db.t("Mutu %s") % lot.q, ps.mutu[lot.q]])
 	if s.has_fac("timbang") and not s.fac("timbang").get("mogok", false):
-		f.append(["Timbangan sendiri", ps.bonus_timbang])
+		f.append([Db.t("Timbangan sendiri"), ps.bonus_timbang])
 	var used: float = s.market.terjual.get(buyer, 0.0)
 	var room := maxf(0.0, by.kuota - used)
 	if kg > room:
 		var over := (room + (kg - room) * float(ps.lewat_kuota)) / kg
-		f.append(["Lewat kuota harian", snappedf(over, 0.01)])
+		f.append([Db.t("Lewat kuota harian"), snappedf(over, 0.01)])
 	if buyer == "pabrik" and not s.contract.is_empty():
 		var part := minf(kg, s.contract.sisa) / kg
-		f.append(["Bonus kontrak", snappedf(1.0 + (s.contract.bonus - 1.0) * part, 0.01)])
+		f.append([Db.t("Bonus kontrak"), snappedf(1.0 + (s.contract.bonus - 1.0) * part, 0.01)])
 	if not (lot.m as Array).is_empty():
 		var m := Mutation.multiplier(lot.m)
-		f.append(["Mutasi " + Mutation.label(lot.m), m])
+		f.append([Db.t("Mutasi ") + Mutation.label(lot.m), m])
 		if not is_equal_approx(by.mutasi, 1.0):
-			f.append(["Minat kolektor", by.mutasi])
+			f.append([Db.t("Minat kolektor"), by.mutasi])
 		var st := saturation(s, lot.m)
 		if st < 0.995:
-			f.append(["Kolektor mulai jenuh", snappedf(st, 0.01)])
+			f.append([Db.t("Kolektor mulai jenuh"), snappedf(st, 0.01)])
 	var unit: float = ps.harga_dasar
 	for e in f:
 		unit *= e[1]
@@ -154,11 +154,11 @@ static func tax_day(s: GameState) -> String:
 		if due > 0:
 			s.tax.tagihan = int(s.tax.tagihan) + due
 			s.tax.tenggat = s.day + int(t.tenggat_hari)
-			return "Tagihan pajak bulan lalu %s. Bayar sebelum %d hari lagi." % [Fmt.rp(s.tax.tagihan), int(t.tenggat_hari)]
+			return Db.t("Tagihan pajak bulan lalu %s. Bayar sebelum %d hari lagi.") % [Fmt.rp(s.tax.tagihan), int(t.tenggat_hari)]
 	if int(s.tax.tagihan) > 0 and s.day > int(s.tax.tenggat):
 		s.tax.tagihan = int(s.tax.tagihan * (1.0 + t.denda_harian)) + 1
 		s.reputation = maxf(0.0, s.reputation - 0.5)
-		return "Pajak lewat tenggat. Denda hariannya berjalan."
+		return Db.t("Pajak lewat tenggat. Denda hariannya berjalan.")
 	return ""
 
 
