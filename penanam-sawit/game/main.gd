@@ -168,13 +168,16 @@ func _ask(kind: String, id: String) -> void:
 		"putusan": ui.window([HalPutusan.new(id)], 0, Vector2(560, 330))
 		"mogok": ui.window([HalMogok.new(id)], 0, Vector2(430, 210))
 		"pintu": _door(id)
+		"jual": _loaded([HalJual.new(id)])
 
 
 func _door(id: String) -> void:
 	var s := Game.sim.s
-	var npc: String = {"toko": "bu_sari", "pembibitan": "rina", "bengkel": "andi", "lapak": "pak_joko", "balai": "pak_rahmat", "kantor_kab": "pak_rahmat", "pabrik": "pak_budi", "peron": "pak_budi"}.get(id, "")
+	var d := Tempat.def(id)
 	if id == "rumah":
-		ui.window([HalRumah.new()], 0, Vector2(480, 270))
+		ui.window([HalRumah.new(), HalDapur.new()], 0, Vector2(500, 290))
+	elif Tempat.hunian(id):
+		ui.window([HalTamu.new(id)], 0, Vector2(470, 210))
 	elif id == "balai" and Game.sim.award_ready():
 		ui.open(Penghargaan.new(ui))
 	elif id == "penyuluh":
@@ -183,32 +186,21 @@ func _door(id: String) -> void:
 		ui.window([HalPelabuhan.new()], 0, Vector2(500, 250))
 	elif id == "spbu":
 		ui.window([HalSpbu.new()], 0, Vector2(500, 260))
-	elif id == "warung":
-		if s.hour < 6.0 or s.hour >= 21.0:
-			ui.toast(Db.t("Tutup. Buka pukul %02d.00 sampai %02d.00.") % [6, 21], "kunci")
-		else:
-			ui.window([HalWarung.new()], 0, Vector2(480, 290))
-	elif id == "surau":
-		if Istirahat.malam(s):
-			ui.window([HalSinggah.new("surau")], 0, Vector2(470, 220))
-		else:
-			ui.toast(Db.t("Serambi surau teduh dan bersih. Sandalmu kamu rapikan dulu."), "hati")
-	elif id == "barak":
-		ui.toast(Db.t("Barak pekerja kebun inti. Dari dapur umum tercium bawang goreng."), "rumah")
 	elif id == "pos_hutan":
 		ui.window([HalSinggah.new("pos_hutan")], 0, Vector2(470, 220))
 	elif id == "menara":
 		_sign("menara")
-	elif id.begins_with("kios"):
-		_loaded([HalJual.new("pasar")])
-	elif npc != "":
-		var d := Db.get_def("npc", npc)
-		if not NpcLogic.is_open(s, d):
-			ui.toast(Db.t("Tutup. Buka pukul %02d.00 sampai %02d.00.") % [int(d.buka[0]), int(d.buka[1])], "kunci")
-			return
-		_service(npc)
+	elif d.has("npc") or id == "warung":
+		var why := Tempat.tutup(s, id)
+		if why != "":
+			ui.toast(why, "kunci")
+		elif id == "warung":
+			ui.window([HalWarung.new()], 0, Vector2(480, 290))
+		else:
+			_service(d.npc)
 	else:
-		ui.toast([Db.t("Tidak ada jawaban. Dari dalam tercium ikan goreng."), Db.t("Terdengar suara radio, lalu pura-pura sepi."), Db.t("Pintunya dikunci. Sandalnya ada tiga pasang.")][absi(id.hash()) % 3], "rumah")
+		Sfx.play("buka", 0.6)
+		ui.window([HalTempat.new(id)], 0, Vector2(500, 230 if (d.get("layanan", []) as Array).size() < 2 else 312))
 
 
 ## Jendela jual dan gudang: muatan kendaraan di dekat pemain ikut terhitung, sisanya dikembalikan ke bak saat ditutup.

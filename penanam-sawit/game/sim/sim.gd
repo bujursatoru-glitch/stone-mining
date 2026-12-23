@@ -103,6 +103,7 @@ func _hour() -> void:
 		_new_day()
 	if not _tidur:
 		Istirahat.jam(s)
+		_kesehatan()
 	Musim.jam(s)
 	s.basah = WeatherLogic.wetness(s)
 	_env = WeatherLogic.env(s)
@@ -110,6 +111,24 @@ func _hour() -> void:
 	for id in s.vehicles:
 		s.vehicles[id].kondisi = maxf(0.0, s.vehicles[id].kondisi - 0.02 * (0.5 if s.has_fac("garasi") else 1.0))
 	kabar.emit("jam", {})
+
+
+## Kehujanan tanpa jas hujan, kurang tidur, dan bekerja sampai habis tenaga bisa berujung demam.
+func _kesehatan() -> void:
+	if not s.sakit.is_empty() or s.vitamin >= s.day or s.day < 4:
+		return
+	var p := 0.0
+	if s.condition() == "kuyup": p += 0.012
+	if s.utang >= 2.0: p += 0.008
+	if s.energy < s.max_energy() * 0.12: p += 0.010
+	if p > 0.0 and rng.randf() < p:
+		jatuh_sakit("demam", 3)
+
+
+func jatuh_sakit(jenis: String, hari: int) -> void:
+	s.sakit = {"jenis": jenis, "sisa": hari, "ringan": false}
+	s.energy = minf(s.energy, s.max_energy())
+	kabar.emit("toast", {"teks": Db.t("Badanmu panas dan pegal. Berobat ke puskesmas atau minum obat.") if jenis == "demam" else Db.t("Kamu cedera ringan. Berobat ke puskesmas atau rumah sakit."), "ikon": "kesehatan"})
 
 
 func _drain(n: int) -> void:
@@ -150,6 +169,8 @@ func sleep(fainted := false, tempat := "rumah") -> Dictionary:
 	var pulih := Istirahat.pulih(s, lama, float(Istirahat.TEMPAT.get(tempat, 1.0)), fainted)
 	if not fainted:
 		s.bump("tidur")
+	elif s.sakit.is_empty() and s.vitamin < s.day and rng.randf() < 0.45:
+		jatuh_sakit("demam", 2)
 	if s.day == before and int(report.get("hari", 0)) != s.day:
 		report = {"ringkas": true}
 	report["pingsan"] = fainted
@@ -175,6 +196,10 @@ func _new_day() -> void:
 	for m in report.pekerja.mutasi:
 		_record_mutations(m, 0.0)
 	Economy.new_day(s, rng)
+	report.kabar.append_array(Layanan.hari(s, rng))
+	var mt := Layanan.mitra_cek(s)
+	if mt != "":
+		report.kabar.append(mt)
 	var tax := Economy.tax_day(s)
 	if tax != "":
 		report.kabar.append(tax)
@@ -674,6 +699,7 @@ func sell(inv: Inventory, index: int, buyer: String, kg := INF) -> Dictionary:
 	var r := Economy.sell_lot(s, inv, index, buyer, kg)
 	if not r.is_empty():
 		r["tiket"] = Economy.ticket(s, buyer, [r], _weighed())
+		_cek_mitra()
 		gain_xp(r.uang / 10000.0 * Db.bal.xp.jual_per_10rb)
 		_finish_contract()
 		after()
@@ -695,10 +721,16 @@ func sell_all(inv: Inventory, buyer: String, mutated := true) -> Dictionary:
 			sold.append(r)
 	if uang > 0:
 		Economy.ticket(s, buyer, sold, _weighed())
+		_cek_mitra()
 		gain_xp(minf(400.0, uang / 10000.0 * Db.bal.xp.jual_per_10rb))
 		_finish_contract()
 		after()
 	return {"kg": kg, "uang": uang, "tiket": s.tiket[-1] if uang > 0 else {}}
+
+
+func _cek_mitra() -> void:
+	if not s.mitra.is_empty() and float(s.mitra.sisa) <= 0.05:
+		kabar.emit("toast", {"teks": Layanan.mitra_cek(s), "ikon": "jabat"})
 
 
 func _finish_contract() -> void:
@@ -1018,11 +1050,19 @@ func refuel() -> bool:
 	return true
 
 
+## Ojek dekat memakai tarif dasar, yang jauh bertambah menurut jaraknya.
+func ojek_harga(place: String) -> int:
+	var d := Tempat.titik(place).distance_to(s.player_pos)
+	return int(Db.bal.ojek.harga) + maxi(0, int((d - 3200.0) / 900.0)) * 1500
+
+
 func ojek(place: String) -> bool:
-	if not Economy.pay(s, int(Db.bal.ojek.harga), "Ojek"):
+	var n := ojek_harga(place)
+	var d := Tempat.titik(place).distance_to(s.player_pos)
+	if not Economy.pay(s, n, "Ojek"):
 		return false
-	advance(Db.bal.ojek.jam * Db.bal.waktu.detik_per_hari / 24.0, 1 << 30)
-	s.player_pos = Vector2(Db.map.tempat[place][0], Db.map.tempat[place][1])
+	advance((Db.bal.ojek.jam + maxf(0.0, d - 3200.0) / 9000.0) * Db.bal.waktu.detik_per_hari / 24.0, 1 << 30)
+	s.player_pos = Tempat.titik(place)
 	return true
 
 
@@ -1034,7 +1074,7 @@ func talk(npc_id: String, turn := 0) -> Dictionary:
 	if first:
 		s.talked[npc_id] = s.day
 		var fest := s.events.any(func(e): return e.id == "festival")
-		s.relations[npc_id] = minf(100.0, s.relations.get(npc_id, 0.0) + (8.0 if fest else 3.0))
+		s.relations[npc_id] = minf(100.0, s.relations.get(npc_id, 0.0) + (8.0 if fest else 3.0) * (1.4 if s.rapi >= s.day else 1.0))
 		s.bump("sapa")
 		if fest:
 			Reputasi.add(s, "warga", 2.0)

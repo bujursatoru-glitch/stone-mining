@@ -52,6 +52,12 @@ func _ready() -> void:
 	list["pc"] = func(): Settings.put("sentuh", "mati")
 	for t in ["tas", "misi", "peta", "kalender", "kebun", "pasar", "dex", "kendaraan", "usaha", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
 		list["m_" + t] = ui.menu.bind(t)
+	for k in want:
+		if (k as String).begins_with("t:"):           # t:<id tempat> membuka pintu itu
+			s.flags["jembatan"] = true
+			list[k] = func():
+				s.player_pos = Tempat.titik(k.substr(2))
+				main._door(k.substr(2))
 	for k in list:
 		if not want.is_empty() and not want.has(k): continue
 		if (list[k] as Callable).is_null(): continue
@@ -67,7 +73,7 @@ func _ready() -> void:
 
 func _shot(out: String, n: String) -> void:
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, n])
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, n.replace(":", "_")])
 
 
 func _wait(n: int) -> void:

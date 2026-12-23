@@ -33,6 +33,10 @@ func isi() -> void:
 		var right := [Kit.strong("×%s" % Fmt.num(s.bag.count(id)), 13, Kit.GREEN)]
 		if it.has("energi"):
 			right.append(Kit.button(Db.t("Makan") if id != "kopi" else Db.t("Minum"), _eat.bind(id), "Hijau", "", "penuh" if s.energy >= s.max_energy() else ""))
+		if id in ["obat", "vitamin"]:
+			right.append(Kit.button(Db.t("Minum"), _obat.bind(id), "Hijau", "", "x" if id == "obat" and s.sakit.is_empty() or id == "vitamin" and s.vitamin >= s.day + 4 else ""))
+		if id == "buku":
+			right.append(Kit.button(Db.t("Baca"), _baca, "Hijau", "", "x" if Layanan.sudah(s, "baca") else ""))
 		if id == "bbm" and s.active_vehicle != "":
 			right.append(Kit.button(Db.t("Isi"), _fuel, "Hijau"))
 		if it.has("bibit"):
@@ -42,6 +46,15 @@ func isi() -> void:
 		g.add_child(c)
 	if s.bag.items.is_empty():
 		g.add_child(Kit.label(Db.t("Tas kosong."), 12, Kit.SOFT))
+	var milik := Layanan.MILIK.filter(func(i): return s.stat(i) > 0)
+	if not milik.is_empty():
+		add_child(Kit.head(Db.t("Perlengkapan")))
+		var mg := Kit.flow(5)
+		add_child(mg)
+		for i in milik:
+			var mc := Kit.item(_icon(i), Db.items[i].nama, Db.items[i].teks, [])
+			mc.custom_minimum_size.x = 228
+			mg.add_child(mc)
 	if s.active_vehicle != "":
 		var def := Db.get_def("vehicle", s.active_vehicle)
 		var v: Dictionary = s.vehicles[s.active_vehicle]
@@ -61,6 +74,14 @@ func _eat(id: String) -> void:
 	if sim.eat(id):
 		Sfx.play("makan")
 	ulang()
+
+
+func _obat(id: String) -> void:
+	coba(Layanan.minum_obat(sim, id), Db.t("Terlindung dari demam sampai hari ke-%d") % s.vitamin if id == "vitamin" else Db.t("Badan terasa lebih ringan"), id, "makan")
+
+
+func _baca() -> void:
+	coba(Layanan.baca(sim), Db.t("Ilmu bertambah, +70 XP"), "buku")
 
 
 func _fuel() -> void:

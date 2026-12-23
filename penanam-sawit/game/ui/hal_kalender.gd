@@ -2,7 +2,7 @@ class_name HalKalender
 extends Halaman
 ## Kalender bulan berjalan, musim, sungai, bahaya api, dan jam buka tempat-tempat penting.
 
-const TEMPAT := [["Toko Bu Sari", "bu_sari"], ["Lapak Pak Joko", "pak_joko"], ["Pembibitan", "rina"], ["Bengkel Andi", "andi"], ["Balai Desa", "pak_rahmat"], ["Pabrik", "pak_budi"]]
+const TEMPAT := ["toko", "lapak", "pembibitan", "bengkel", "balai", "warung", "kopdes", "puskesmas", "los_desa", "dapur_mbg", "kantor_riski", "pabrik", "bank", "swalayan", "pelelangan", "kantor_bian"]
 const WARNA := {"hujan": Color("4f86a8"), "peralihan": Color("8a9a5b"), "kemarau": Color("d39a3a")}
 
 
@@ -33,21 +33,18 @@ func isi() -> void:
 		var h := Kit.row(5)
 		h.size_flags_horizontal = SIZE_EXPAND_FILL
 		g.add_child(h)
-		var on: bool = e[3]
-		h.add_child(Kit.label(e[0], 12, Kit.INK))
-		h.add_child(Kit.spacer())
-		h.add_child(Kit.label("%02d.00-%02d.00" % [e[1], e[2]], 12, Kit.SOFT))
+		var on: bool = e[2]
+		var nm := Kit.label(e[0], 12, Kit.INK)
+		nm.clip_text = true
+		nm.size_flags_horizontal = SIZE_EXPAND_FILL
+		h.add_child(nm)
+		h.add_child(Kit.label(e[1], 11, Kit.SOFT))
 		h.add_child(Kit.strong(Db.t("Buka") if on else Db.t("Tutup"), 11, Kit.GREEN if on else Kit.RED))
 
 
-## [nama, buka, tutup, sedang buka]
+## [nama, jam, sedang buka]
 static func jam_buka(st: GameState) -> Array:
-	var out := []
-	for e in TEMPAT:
-		var n := Db.get_def("npc", e[1])
-		out.append([Db.t(e[0]), int(n.buka[0]), int(n.buka[1]), NpcLogic.is_open(st, n)])
-	out.append([Db.t("Warung Mak Ijah"), 6, 21, st.hour >= 6.0 and st.hour < 21.0])
-	return out
+	return TEMPAT.map(func(id): return [Tempat.nama(id), Tempat.jam_teks(id), Tempat.buka(st, id)])
 
 
 func _bulan() -> void:

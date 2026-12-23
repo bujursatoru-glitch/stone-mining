@@ -7,8 +7,8 @@ const C := 512
 const SIMPAN := 14                 ## potongan yang boleh tinggal di memori
 
 var mat := ShaderMaterial.new()
-var _nx: int
-var _ny: int
+var _a := Vector2i.ZERO             ## potongan paling kiri atas dan kanan bawah
+var _b := Vector2i.ZERO
 var _node := {}                    ## Vector2i -> Sprite2D
 var _wait := {}                    ## Vector2i -> path yang sedang dimuat
 var _used := {}                    ## Vector2i -> kapan terakhir terlihat
@@ -16,8 +16,8 @@ var _tick := 0
 
 
 func _init() -> void:
-	_nx = ceili(Db.map.w * 32.0 / C)
-	_ny = ceili(Db.map.h * 32.0 / C)
+	_a = Vector2i(floori(Db.map.x0 * 32.0 / C), floori(Db.map.y0 * 32.0 / C))
+	_b = Vector2i(ceili((Db.map.x0 + Db.map.w) * 32.0 / C), ceili((Db.map.y0 + Db.map.h) * 32.0 / C)) - Vector2i.ONE
 	mat.shader = preload("res://world/bumi.gdshader")
 	var noise := FastNoiseLite.new()
 	noise.seed = 7
@@ -34,18 +34,19 @@ func weather(basah: float, hujan: float, siang: float, gersang := 0.35, sungai :
 	mat.set_shader_parameter("siang", siang)
 
 
-static func _path(k: Vector2i) -> String:
-	return "res://art/bumi/%d_%d.png" % [k.x, k.y]
+## Nama berkas dihitung dari sudut peta supaya tidak ada angka negatif.
+func _path(k: Vector2i) -> String:
+	return "res://art/bumi/%d_%d.png" % [k.x - _a.x, k.y - _a.y]
 
 
 ## Pastikan semua yang terlihat sudah ada. `snap` memuat langsung, dipakai saat masuk dunia dan berpindah jauh.
 func update_view(r: Rect2, snap := false) -> void:
 	_tick += 1
-	var a := Vector2i((r.position / C).floor()).clamp(Vector2i.ZERO, Vector2i(_nx - 1, _ny - 1))
-	var b := Vector2i((r.end / C).floor()).clamp(Vector2i.ZERO, Vector2i(_nx - 1, _ny - 1))
+	var a := Vector2i((r.position / C).floor()).clamp(_a, _b)
+	var b := Vector2i((r.end / C).floor()).clamp(_a, _b)
 	var g := r.grow(190)
-	var ga := Vector2i((g.position / C).floor()).clamp(Vector2i.ZERO, Vector2i(_nx - 1, _ny - 1))
-	var gb := Vector2i((g.end / C).floor()).clamp(Vector2i.ZERO, Vector2i(_nx - 1, _ny - 1))
+	var ga := Vector2i((g.position / C).floor()).clamp(_a, _b)
+	var gb := Vector2i((g.end / C).floor()).clamp(_a, _b)
 	var asked := 0
 	for y in range(ga.y, gb.y + 1):
 		for x in range(ga.x, gb.x + 1):

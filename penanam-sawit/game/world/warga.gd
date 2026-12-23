@@ -14,6 +14,8 @@ var talking := 0.0
 var home := Vector2.ZERO
 var mark := Sprite2D.new()
 var inside := false               ## sedang di dalam rumah, tidak terlihat dan tidak bisa disapa
+var di := ""                      ## id bangunan yang sedang ditempati saat `inside`
+var rumah := ""                   ## id rumahnya
 var _work := ""
 var _wait := 0.0
 var _slot := Vector2.ZERO
@@ -28,6 +30,7 @@ func _init(d: Dictionary, g: WorldGrid, index: int, tokoh_ := true) -> void:
 	id = d.id
 	tokoh = tokoh_
 	grid = g
+	rumah = Db.folk.rumah.get(id, "") if tokoh else d.rumah
 	_slot = Vector2((index % 5 - 2) * 27, 10 + (index / 5) % 3 * 21)
 	mark.visible = false
 	add_child(mark)
@@ -51,14 +54,21 @@ func reset(s: GameState) -> void:
 	pos = home
 	position = pos.round()
 	path.clear()
-	inside = place.begins_with("pulang:")
+	_masuk(place.begins_with("pulang:"))
 	tuju = 0
 	hadap = 0
 	set_anim("diam")
 
 
-func hidden() -> bool:
-	return inside
+func _masuk(ya: bool) -> void:
+	inside = ya
+	di = place.trim_prefix("pulang:") if ya else ""
+
+
+## Nama tempat yang sedang dituju atau ditempati, untuk ditanyakan ke tetangga.
+func nama_tempat() -> String:
+	var p := place.trim_prefix("pulang:")
+	return Tempat.nama(p) if not Db.get_def("bangunan", p).is_empty() or Db.shops.has(p) else Db.t("sekitar desa")
 
 
 ## Kegiatan yang gambarnya memang ada untuk orang ini.
@@ -71,12 +81,12 @@ func tick(delta: float, s: GameState, near: bool) -> void:
 	if want[0] != place:
 		place = want[0]
 		_work = want[1]
-		inside = false
+		_masuk(false)
 		home = spot_of(place)
 		path = grid.path(pos, home)
 		if path.is_empty():
 			pos = home
-			inside = place.begins_with("pulang:")
+			_masuk(place.begins_with("pulang:"))
 	elif want[1] != _work:
 		_work = want[1]
 	if inside:
@@ -97,7 +107,7 @@ func tick(delta: float, s: GameState, near: bool) -> void:
 				_hop = []
 				_wait = randf_range(0.4, 1.4)
 				if place.begins_with("pulang:"):
-					inside = true
+					_masuk(true)
 					return
 		else:
 			pos += to.normalized() * step

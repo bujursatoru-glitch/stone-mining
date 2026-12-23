@@ -11,7 +11,10 @@ const LABEL := {"bersihkan": "Bersihkan lahan", "tanam": "Tanam bibit", "sabit":
 const GERAK := {"bersihkan": ["cangkul", 0.92, 0.55], "tanam": ["tanam", 0.95, 0.55], "sabit": ["sabit", 0.72, 0.5], "siram": ["siram", 0.95, 0.35], "pupuk": ["pupuk", 0.9, 0.45], "semprot": ["semprot", 0.9, 0.3], "panen": ["panen", 1.05, 0.6], "remaja": ["cangkul", 1.0, 0.55]}
 const SUARA := {"bersihkan": "cangkul", "tanam": "tanam", "sabit": "sabit", "siram": "siram", "pupuk": "tabur", "semprot": "semprot", "panen": "panen", "remaja": "cangkul"}
 const GARAPAN := ["titik", "hutan", "sampah", "sempadan"]
-const SERVIS := ["rumah", "toko", "balai", "lapak", "bengkel", "pembibitan", "penyuluh", "kantor_kab", "pabrik", "kios0", "kios1", "kios2", "gudang_pelabuhan", "warung", "spbu", "surau", "barak", "peron", "pos_hutan", "menara"]
+const EMBER := 128.0                 ## sasaran dan bangunan dikelompokkan per kotak ini supaya yang jauh tidak pernah diperiksa
+const DUDUKAN := ["bangku", "sumur"]
+const RAMAI := ["pasar_kab", "pasar_baru", "alun_alun", "swalayan", "terminal", "pelelangan"]
+const MESIN := ["pabrik", "tambang"]
 
 var sim: Sim
 var grid := WorldGrid.new()
@@ -45,7 +48,10 @@ var view := Rect2(0, 0, 640, 360)
 var _t := 0.0
 var _mau := ""                        ## tombol yang ditekan saat pemain masih sibuk: dijalankan begitu selesai
 var _mau_sisa := 0.0
-var _targets: Array = []
+var _targets := {}                    ## Vector2i(ember) -> Array sasaran diam
+var _rumah := {}                      ## Vector2i(ember 512 px) -> Array id bangunan
+var _rumah_view := Rect2i()
+var _rumah_dekat := []
 var _scan := 0.0
 var _trunk := {}
 var _lot_solid := {}
@@ -63,7 +69,8 @@ var _forage := {}
 var _trash := {}
 var _bank := {}
 var _cam_pos := Vector2.ZERO
-var _place := ""
+var _daerah := {}                     ## {nama, kotak, suasana} daerah tempat pemain berada
+var _daerah_t := 0.0
 var _shake := 0.0
 
 
@@ -99,12 +106,20 @@ func setup(a: Sim) -> void:
 	add_child(light)
 	sky = Langit.new(light)
 	add_child(sky)
+	var kabel := Kabel.new()
+	kabel.z_index = 6
+	kabel.w = self
+	add_child(kabel)
 	for d in Db.map.dermaga:
 		var plank := Art.sprite("obj/papan_dermaga")
 		plank.position = Vector2(d[0], d[1]) * 32.0
 		flat.add_child(plank)
 	for b in Db.map.bangunan:
 		houses[b.id] = _building(b.sprite, Vector2(b.x, b.y), b.id)
+		var eb := Vector2i(floori(b.x / 512.0), floori(b.y / 512.0))
+		if not _rumah.has(eb):
+			_rumah[eb] = []
+		_rumah[eb].append(b.id)
 	for p in Db.map.petak:
 		for i in p.titik.size():
 			var v := PalmView.new()
@@ -149,6 +164,23 @@ func setup(a: Sim) -> void:
 	ground.update_view(view, true)
 
 
+## Bangunan yang mungkin terlihat atau bercahaya di sekitar layar. Daftarnya hanya dihitung ulang kalau kamera berpindah ember.
+func _dekat_rumah() -> Array:
+	var r := view.grow_individual(200, 60, 200, 260)
+	var a := Vector2i((r.position / 512.0).floor())
+	var b := Vector2i((r.end / 512.0).floor())
+	var k := Rect2i(a, b - a)
+	if k == _rumah_view and not _rumah_dekat.is_empty():
+		return _rumah_dekat
+	_rumah_view = k
+	_rumah_dekat = []
+	_mark_n += 1                         # bayangan bangunan yang baru masuk layar perlu digambar
+	for y in range(a.y, b.y + 1):
+		for x in range(a.x, b.x + 1):
+			_rumah_dekat.append_array(_rumah.get(Vector2i(x, y), []))
+	return _rumah_dekat
+
+
 ## Bangunan beserta jendela menyala yang baru terlihat malam hari.
 func _building(img: String, at: Vector2, id: String) -> Sprite2D:
 	var sp := Art.sprite("bgn/" + img)
@@ -183,9 +215,9 @@ func _still_shadows(pen: Bayangan) -> void:
 		var v: PalmView = palms[k]
 		if v.shown != "obj/lubang":
 			pen.cast_sprite(v.body, v.position)
-	for h in [houses, lots]:
-		for id in h:
-			var sp: Sprite2D = h[id]
+	for h in [[houses, _dekat_rumah()], [lots, lots.keys()]]:
+		for id in h[1]:
+			var sp: Sprite2D = h[0][id]
 			var img: String = sp.get_meta("sprite")
 			var d: Dictionary = Art.houses.get(img, {})
 			if d.is_empty() or d.tapak[2] < 20:
@@ -381,6 +413,30 @@ func refresh_crew() -> void:
 		crew.append(c)
 
 
+## Pindah jauh sekaligus: naik ojek, angkutan, atau bangun di tempat lain.
+func pindah(p: Vector2) -> void:
+	player.pos = grid.unstuck(p, player.half, player.afloat())
+	sim.s.player_pos = player.pos
+	player.stop()
+	_camera(0.0, true)
+	ground.update_view(view, true)
+
+
+## Orang yang tinggal di rumah ini.
+func penghuni(id: String) -> Array:
+	return (npcs + folk).filter(func(n): return n.rumah == id)
+
+
+## Orang yang sedang berada di dalam bangunan ini.
+func di_dalam(id: String) -> Array:
+	return (npcs + folk).filter(func(n): return n.inside and n.di == id)
+
+
+## Menyapa seseorang tanpa harus mencarinya di jalan, misalnya saat bertamu.
+func sapa(n: Warga) -> void:
+	minta.emit("warga" if n.tokoh else "orang", n.id)
+
+
 ## Setelah tidur, memuat, atau perubahan besar.
 func refresh_everything() -> void:
 	refresh_all_palms()
@@ -395,31 +451,47 @@ func refresh_everything() -> void:
 
 
 # ---------------------------------------------------------------- sasaran interaksi
+func _sasaran(t: Dictionary) -> void:
+	var k := Vector2i((t.pos / EMBER).floor())
+	if not _targets.has(k):
+		_targets[k] = []
+	_targets[k].append(t)
+
+
+## Sasaran diam di sekitar titik ini.
+func _sekitar(p: Vector2) -> Array:
+	var out := []
+	var c := Vector2i((p / EMBER).floor())
+	for y in range(c.y - 1, c.y + 2):
+		for x in range(c.x - 1, c.x + 2):
+			out.append_array(_targets.get(Vector2i(x, y), []))
+	return out
+
+
 func _build_targets() -> void:
-	_targets = []
+	_targets = {}
 	for k in palms:
-		_targets.append({"jenis": "titik", "id": k, "pos": palms[k].position, "r": 46.0})
+		_sasaran({"jenis": "titik", "id": k, "pos": palms[k].position, "r": 46.0})
 	for b in Db.map.bangunan:
-		if b.id in SERVIS or b.id.begins_with("rumah"):
-			_targets.append({"jenis": "pintu", "id": b.id, "pos": Vector2(b.pintu[0], b.pintu[1]), "r": 38.0, "nama": b.nama})
+		for k in b.get("toko", []):
+			_sasaran({"jenis": "pintu", "id": k[0], "pos": Vector2(k[2], k[3]), "r": 36.0, "nama": k[1]})
+		if not b.has("toko") and b.nama != "":
+			_sasaran({"jenis": "pintu", "id": b.id, "pos": Vector2(b.pintu[0], b.pintu[1]), "r": 38.0, "nama": b.nama})
 	for l in Db.map.lot:
-		_targets.append({"jenis": "lot", "id": l.id, "pos": Vector2(l.x, l.y + 4), "r": 46.0})
+		_sasaran({"jenis": "lot", "id": l.id, "pos": Vector2(l.x, l.y + 4), "r": 46.0})
 	for p in Db.map.petak:
 		if not sim.s.parcels.has(p.id):
-			_targets.append({"jenis": "papan", "id": p.id, "pos": Vector2(p.papan[0], p.papan[1]), "r": 40.0, "nama": p.nama})
+			_sasaran({"jenis": "papan", "id": p.id, "pos": Vector2(p.papan[0], p.papan[1]), "r": 40.0, "nama": p.nama})
 	for b in Db.map.benda:
 		if b[0] in ["petunjuk", "papan_info", "papan_hutan"]:
-			_targets.append({"jenis": "petunjuk", "id": b[0], "pos": Vector2(b[1], b[2]), "r": 36.0})
-		elif b[0] in ["bangku", "sumur"]:
-			_targets.append({"jenis": b[0], "id": b[0], "pos": Vector2(b[1], b[2]), "r": 34.0})
-	for i in Db.map.sempadan.size():
-		_targets.append({"jenis": "sempadan", "id": str(i), "pos": Vector2(Db.map.sempadan[i][0], Db.map.sempadan[i][1]), "r": 38.0})
-	for i in Db.map.hutan.size():
-		_targets.append({"jenis": "hutan", "id": str(i), "pos": Vector2(Db.map.hutan[i][0], Db.map.hutan[i][1]), "r": 38.0})
-	for i in Db.map.sampah.size():
-		_targets.append({"jenis": "sampah", "id": str(i), "pos": Vector2(Db.map.sampah[i][0], Db.map.sampah[i][1]), "r": 38.0})
+			_sasaran({"jenis": "petunjuk", "id": b[0], "pos": Vector2(b[1], b[2]), "r": 36.0})
+		elif b[0] in DUDUKAN:
+			_sasaran({"jenis": b[0], "id": b[0], "pos": Vector2(b[1], b[2]), "r": 34.0})
+	for e in [["sempadan", Db.map.sempadan], ["hutan", Db.map.hutan], ["sampah", Db.map.sampah]]:
+		for i in e[1].size():
+			_sasaran({"jenis": e[0], "id": str(i), "pos": Vector2(e[1][i][0], e[1][i][1]), "r": 38.0})
 	if not sim.s.flags.get("jembatan", false):
-		_targets.append({"jenis": "petunjuk", "id": "jembatan", "pos": Vector2(Db.map.tempat.jembatan[0], Db.map.tempat.jembatan[1]), "r": 44.0})
+		_sasaran({"jenis": "petunjuk", "id": "jembatan", "pos": Vector2(Db.map.tempat.jembatan[0], Db.map.tempat.jembatan[1]), "r": 44.0})
 
 
 ## Lengkapi sasaran dengan teks dan ikon. Kembali {} kalau tidak bisa dipakai sekarang.
@@ -447,9 +519,9 @@ func describe(t: Dictionary) -> Dictionary:
 		"pintu":
 			if t.id == "rumah":
 				return t.merged({"teks": Db.t("Masuk rumah"), "ikon": "tidur"}, true)
-			if t.id in SERVIS:
-				return t.merged({"teks": t.nama, "ikon": "rumah"}, true)
-			return t.merged({"teks": Db.t("Ketuk pintu"), "ikon": "rumah"}, true)
+			if Tempat.hunian(t.id):
+				return t.merged({"teks": Db.t("Ketuk pintu"), "ikon": "rumah"}, true)
+			return t.merged({"teks": t.nama, "ikon": Tempat.ikon(t.id)}, true)
 		"lot":
 			var f := Db.get_def("fac", t.id)
 			return t.merged({"teks": f.nama if s.has_fac(t.id) else Db.t("Lahan kosong: ") + f.nama, "ikon": "usaha"}, true)
@@ -492,7 +564,7 @@ func _find_target(lahan := false, lebih := 0.0) -> Dictionary:
 	var best := {}
 	var top := INF
 	var f := player.facing()
-	for t in _targets + ([] if lahan else _npc_targets()):
+	for t in _sekitar(player.pos) + ([] if lahan else _npc_targets()):
 		if lahan and not t.jenis in GARAPAN:
 			continue
 		var to: Vector2 = t.pos - player.pos
@@ -513,7 +585,7 @@ func _find_target(lahan := false, lebih := 0.0) -> Dictionary:
 func _target_at(p: Vector2) -> Dictionary:
 	var best := {}
 	var top := INF
-	for t in _targets + _npc_targets():
+	for t in _sekitar(p) + _sekitar(p + Vector2(0, 90)).filter(func(e): return e.pos.y > p.y + EMBER) + _npc_targets():
 		var tall: float = {"warga": 54.0, "orang": 54.0, "kendaraan": 44.0, "pintu": 54.0, "lot": 50.0, "papan": 34.0}.get(t.jenis, 20.0)
 		if t.jenis == "titik" and palms[t.id].tall:
 			tall = 92.0
@@ -855,6 +927,10 @@ func _process(delta: float) -> void:
 	props.fade_over(player.pos, delta)
 	for sp in props.flags:
 		Art.put(sp, "obj/bendera/%d" % (int(_t * (9.0 if sim.s.weather == "angin" else 5.0)) % 4))
+	for sp in props.putar:
+		if sim.s.hour >= 9.0 and sim.s.hour < 23.0: Art.put(sp, "obj/bianglala/%d" % (int(_t * 1.6) % 4))
+	for sp in props.lampu:
+		Art.put(sp, "obj/lampu_merah/%d" % Lalin.lampu(_t, sp.get_meta("tegak")))
 	var near := view.grow_individual(40, 20, 40, 70)
 	var live := not Game.paused
 	for n in npcs:
@@ -881,7 +957,7 @@ func _process(delta: float) -> void:
 			v.fade(player.pos, delta)
 			if v.glow.a > 0.0 and randf() < delta * 2.2:
 				fx.add("ui/kilau", v.position + Vector2(randf_range(-30, 30), randf_range(-84, -44)), Vector2(0, -7), 1.0, v.glow.lightened(0.3))
-	for id in houses:
+	for id in _dekat_rumah():
 		_fade_house(houses[id], delta)
 	for id in lots:
 		if sim.s.has_fac(id): _fade_house(lots[id], delta)
@@ -968,8 +1044,8 @@ func _smokes(delta: float) -> void:
 		if view.grow(60).has_point(p):
 			fx.add("ui/debu", p, Vector2(randf_range(6, 14), -20), 2.6, Color(0.80, 0.80, 0.78, 0.5), 0.0, 1.5)
 	if (h > 5.0 and h < 7.5 or h > 16.5 and h < 19.5) and sky.rain <= 0.05:
-		for id in houses:
-			if id.begins_with("rumah") and id != "rumah_tani" or id == "warung":
+		for id in _dekat_rumah():
+			if Tempat.hunian(id) and id != "rumah_tani" or id in ["rumah", "warung", "kantin", "rumah_makan"]:
 				var p: Vector2 = houses[id].position + Vector2(38, -70)
 				if randf() < 0.6 and view.grow(40).has_point(p):
 					fx.add("ui/debu", p, Vector2(randf_range(4, 10), -13), 2.4, Color(0.86, 0.86, 0.84, 0.34), 0.0, 1.1)
@@ -992,9 +1068,10 @@ func _camera(delta: float, snap: bool) -> void:
 		look += player.facing() * minf(70.0, player.speed_now * 0.24)
 	_cam_pos = look if snap else _cam_pos.lerp(look, 1.0 - exp(-delta * 7.0))
 	var tl := _cam_pos - size * 0.5
-	var lim := Vector2(Db.map.w, Db.map.h) * 32.0 - size
-	tl.x = clampf(tl.x, 0.0, lim.x) if lim.x > 0.0 else lim.x * 0.5
-	tl.y = clampf(tl.y, 0.0, lim.y) if lim.y > 0.0 else lim.y * 0.5
+	var a := Vector2(Db.map.x0, Db.map.y0) * 32.0
+	var b := a + Vector2(Db.map.w, Db.map.h) * 32.0 - size
+	tl.x = clampf(tl.x, a.x, b.x) if b.x > a.x else (a.x + b.x) * 0.5
+	tl.y = clampf(tl.y, a.y, b.y) if b.y > a.y else (a.y + b.y) * 0.5
 	_shake = maxf(0.0, _shake - delta * 3.0)
 	if _shake > 0.0 and Settings.values.goyang:
 		tl += Vector2(sin(_t * 61.0), cos(_t * 47.0)) * 2.4 * _shake
@@ -1011,11 +1088,11 @@ func _lights() -> void:
 	var o := view.position
 	var h := sim.s.hour
 	var awake := h < 22.5 and h > 5.0
-	for set_ in [houses, lots]:
-		for id in set_:
-			var sp: Sprite2D = set_[id]
+	for set_ in [[houses, _dekat_rumah()], [lots, lots.keys()]]:
+		for id in set_[1]:
+			var sp: Sprite2D = set_[0][id]
 			var lamp: Sprite2D = _lit[id]
-			var on: bool = n > 0.2 and lamp.get_meta("ada", false) and (awake or id in ["pabrik", "spbu", "pos_hutan"])
+			var on: bool = n > 0.2 and lamp.get_meta("ada", false) and (awake or Tempat.malam(id))
 			lamp.visible = on
 			if on:
 				lamp.modulate.a = clampf(n * 1.6, 0.0, 1.0)
@@ -1024,13 +1101,19 @@ func _lights() -> void:
 					light.lights.append([c - o, maxf(74.0, lamp.region_rect.size.x * 0.62), _dim(Color(1.0, 0.72, 0.36), n * 0.95)])
 					light.lights.append([sp.position + Vector2(0, 14) - o, lamp.region_rect.size.x * 0.75, _dim(Color(0.62, 0.42, 0.20), n * 0.6)])
 	if n > 0.12:
+		var lebar := view.grow(130)
 		for l in Db.map.lampu:
+			if absf(l[0] - player.pos.x) > 900.0:
+				continue
 			var p := Vector2(l[0], l[1] + 7)        # data sudah menyimpan letak bohlam, bukan kaki tiang
-			if view.grow(130).has_point(p):
+			if lebar.has_point(p):
 				light.lights.append([p - o, 46.0, _dim(Color(1.0, 0.86, 0.58), n)])
 				light.halos.append([p - o, 26.0, _dim(Color(1.0, 0.78, 0.42), n * 0.75)])
 				light.lights.append([p + Vector2(0, 50) - o, 150.0, _dim(Color(0.92, 0.66, 0.36), n * 0.9)])
 		light.lights.append([player.pos - Vector2(0, 16) - o, 112.0, _dim(Color(0.50, 0.42, 0.32), n)])
+		if sim.s.stat("senter") > 0 and player.vehicle == "" and not player.duduk:
+			for i in 3:
+				light.lights.append([player.pos + player.facing() * (44.0 + 52.0 * i) - Vector2(0, 12) - o, 40.0 + 26.0 * i, _dim(Color(0.95, 0.93, 0.78), n * (0.8 - 0.18 * i))])
 		if player.vehicle not in ["", "sepeda"]:
 			_headlamp(player.pos, player.facing(), n, Pemain.varian_of(player.vehicle, 0.0, false))
 		for c in traffic.cars:
@@ -1064,14 +1147,15 @@ func _sound() -> void:
 	var p := player.pos
 	var calm := 0.0 if sky.rain > 0.1 else 1.0
 	var row: Array = Db.map.sungai[clampi(int(p.y / 64.0), 0, Db.map.sungai.size() - 1)]
+	var alam := _suasana()
 	Sfx.ambience("hujan", sky.rain * 0.9)
 	Sfx.ambience("sungai", clampf(1.0 - (absf(p.x - row[0]) - row[1]) / 260.0, 0.0, 1.0) * 0.8)
-	Sfx.ambience("burung", (1.0 if p.y < 864.0 else 0.5) * (1.0 - light.night) * calm)
+	Sfx.ambience("burung", (1.0 if alam == "hutan" else 0.5) * (1.0 - light.night) * calm)
 	Sfx.ambience("jangkrik", light.night * 0.7 * calm)
 	Sfx.ambience("angin", {"angin": 0.9, "petir": 0.7, "deras": 0.35}.get(s.weather, 0.0))
 	var day := s.hour >= 6.0 and s.hour < 18.0
-	Sfx.ambience("pasar", clampf(1.0 - p.distance_to(Vector2(4883, 1400)) / 420.0, 0.0, 1.0) * (0.8 if day else 0.0))
-	Sfx.ambience("pabrik", clampf(1.0 - p.distance_to(Vector2(4659, 840)) / 620.0, 0.0, 1.0) * (0.75 if day else 0.25))
+	Sfx.ambience("pasar", _dengar(p, RAMAI, 460.0) * (0.8 if day else 0.0))
+	Sfx.ambience("pabrik", _dengar(p, MESIN, 620.0) * (0.75 if day else 0.25))
 	# satu suara mesin per jenis: milik pemain didahulukan, lalu lintas hanya mengisi jenis lain
 	var mine: String = Db.get_def("vehicle", player.vehicle).get("suara", "") if player.vehicle != "" else ""
 	if mine != "" and s.vehicles[player.vehicle].get("mogok", false):
@@ -1084,21 +1168,69 @@ func _sound() -> void:
 			Sfx.engine(k, other.kuat * other.kuat * 0.5, 0.75 + 0.45 * clampf(other.laju, 0.0, 1.0))
 		else:
 			Sfx.engine(k, 0.0, 1.0)
-	var where := area()
-	var tune := "desa"
+	area()
+	var tune: String = {"kota": "pasar", "hutan": "hutan", "kebun": "perkebunan"}.get(alam, "desa")
 	if light.night > 0.75: tune = "malam"
-	elif s.events.any(func(e): return e.id == "festival") and where == Db.t("Desa Sotek"): tune = "event"
-	elif where in [Db.t("Kota Kabupaten"), Db.t("Pelabuhan"), Db.t("Pabrik")]: tune = "pasar"
-	elif where == Db.t("Sungai Sotek") and player.afloat(): tune = "sungai"
-	elif where in [Db.t("Hutan Lindung"), Db.t("Bukit Utara")]: tune = "hutan"
-	elif where in [Db.t("Kebun Pemula"), Db.t("Perkebunan Rakyat"), Db.t("Pekarangan Usaha"), Db.t("Lahan Timur"), Db.t("Kebun Inti")]: tune = "perkebunan"
+	elif s.events.any(func(e): return e.id == "festival") and _daerah.get("suasana", "desa") == "desa": tune = "event"
+	elif player.afloat(): tune = "sungai"
 	Sfx.music(tune)
 
 
+## Kuat suara satu golongan tempat dari titik ini, 0..1.
+func _dengar(p: Vector2, tempat: Array, jauh: float) -> float:
+	var k := 0.0
+	for id in tempat:
+		k = maxf(k, 1.0 - p.distance_to(Tempat.titik(id)) / jauh)
+	return clampf(k, 0.0, 1.0)
+
+
+func _suasana() -> String:
+	return _daerah.get("suasana", "desa")
+
+
+## Nama daerah tempat pemain berada. Di sela-sela daerah, nama terakhir dipertahankan.
 func area() -> String:
-	for w in Db.map.wilayah:
-		var r: Array = w.rect
-		if Rect2(r[0], r[1], r[2], r[3]).has_point(player.pos):
-			_place = w.nama
-			return w.nama
-	return _place
+	if _daerah.is_empty() or not (_daerah.kotak as Rect2).has_point(player.pos) or _t - _daerah_t > 0.5:
+		_daerah_t = _t
+		for w in Db.map.wilayah:
+			var r: Array = w.rect
+			if Rect2(r[0], r[1], r[2], r[3]).has_point(player.pos):
+				_daerah = {"nama": w.nama, "kotak": Rect2(r[0], r[1], r[2], r[3]), "suasana": w.get("suasana", "desa")}
+				break
+	return _daerah.get("nama", "")
+
+
+## Kabel listrik antar tiang, melengkung karena beratnya sendiri. Hanya yang terlihat yang digambar.
+class Kabel extends Node2D:
+	const EMBER_K := 768.0
+	var w: World
+	var _per := {}
+	var _lihat := Rect2i()
+
+	func _init() -> void:
+		for k in Db.map.kabel:
+			var a := Vector2(k[0], k[1])
+			var b := Vector2(k[2], k[3])
+			var e := Vector2i(((a + b) * 0.5 / EMBER_K).floor())
+			if not _per.has(e):
+				_per[e] = []
+			_per[e].append([a, b])
+
+	func _process(_d: float) -> void:
+		var r := w.view.grow(420.0)
+		var a := Vector2i((r.position / EMBER_K).floor())
+		var v := Rect2i(a, Vector2i((r.end / EMBER_K).floor()) - a)
+		if v != _lihat:
+			_lihat = v
+			queue_redraw()
+
+	func _draw() -> void:
+		for y in range(_lihat.position.y, _lihat.end.y + 1):
+			for x in range(_lihat.position.x, _lihat.end.x + 1):
+				for e in _per.get(Vector2i(x, y), []):
+					var turun := clampf(e[0].distance_to(e[1]) * 0.05, 4.0, 18.0)
+					var pts := PackedVector2Array()
+					for i in 13:
+						var t := i / 12.0
+						pts.append((e[0].lerp(e[1], t) + Vector2(0, 4.0 * turun * t * (1.0 - t))).round())
+					draw_polyline(pts, Color(0.10, 0.11, 0.13, 0.62), 1.0)

@@ -39,6 +39,11 @@ func _ready() -> void:
 	main._enter()
 	await _wait(2)
 	var ui: Antarmuka = main.ui
+	if OS.get_cmdline_user_args().has("tempat"):
+		await _tempat(main, ui)
+		print("%d pemeriksaan, %d gagal" % [checks, fails])
+		get_tree().quit(1 if fails > 0 else 0)
+		return
 	for scale_ in [1.0, 1.3]:
 		Settings.values.skala_ui = scale_
 		for touch in ["mati", "selalu"]:
@@ -67,6 +72,37 @@ func _ready() -> void:
 					while ui.busy(): ui.closed(ui.stack[-1])
 	print("%d pemeriksaan, %d gagal" % [checks, fails])
 	get_tree().quit(1 if fails > 0 else 0)
+
+
+## Buka setiap pintu di peta, di layar mendatar paling sempit dan di layar tegak, siang dan malam.
+func _tempat(main: Node, ui: Antarmuka) -> void:
+	var s := Game.sim.s
+	s.flags["jembatan"] = true
+	s.sakit = {"jenis": "demam", "sisa": 2, "ringan": false}
+	s.bag.add("ikan", 2)
+	s.bag.add("madu", 1)
+	s.sewa = s.day + 5
+	for sz: Vector2i in [SIZES[0], SIZES[1]]:
+		Settings.values.skala_ui = 1.3 if sz.x > sz.y else 1.0
+		get_window().size = sz
+		get_window().content_scale_size = sz
+		Settings.berubah.emit()
+		await _wait(2)
+		for jam in [10.5, 23.0]:
+			s.hour = jam
+			for id in Db.places.keys() + ["rumah_a", "rumah_vina"]:
+				s.player_pos = Tempat.titik(id)
+				main._door(id)
+				await _wait(1)
+				if not ui.busy():
+					continue                                  # tutup: hanya pesan singkat
+				var top: Control = ui.stack[-1]
+				var p: Control = top.get("_panel") if top.get("_panel") != null else top.get("_box")
+				if p != null: _fits(p, ui, "%s pukul %s %s" % [id, jam, sz])
+				if top is Layar and top.pages[0] is HalTempat and Tempat.buka(s, id) and not Tempat.def(id).get("layanan", []).is_empty() and top.pages[0]._isi == 0:
+					fails += 1
+					print("GAGAL %s: tidak ada layanan yang tampil" % id)
+				while ui.busy(): ui.closed(ui.stack[-1])
 
 
 func _screens(main: Node, ui: Antarmuka) -> Array:

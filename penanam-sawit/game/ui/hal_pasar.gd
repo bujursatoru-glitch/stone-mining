@@ -40,8 +40,8 @@ func isi() -> void:
 		var shut: bool = by.jauh and not s.flags.get("jembatan", false)
 		var q := Economy.quote(s, b, lot)
 		var note := Db.t("Kuota hari ini %s dari %s. ") % [Fmt.kg(maxf(0.0, by.kuota - s.market.terjual.get(b, 0.0))), Fmt.kg(by.kuota)]
-		note += {"joko": Db.t("Terdekat dengan kebun."), "pabrik": Db.t("Harga terbaik untuk tandan normal, menerima kontrak."), "pasar": Db.t("Kolektor di sini membayar mutasi 20% lebih mahal.")}[b]
-		add_child(Kit.item(Kit.icon("pasar"), by.nama, Db.t("Di seberang sungai. Jembatan belum bisa dilewati.") if shut else note, [Kit.strong("" if shut else Fmt.rp(q.unit) + "/kg", 13, Kit.GOLD)], "kartu_mati" if shut else "kartu"))
+		note += str(by.ket)
+		add_child(Kit.item(Kit.icon(by.ikon), by.nama, Db.t("Di seberang sungai. Jembatan belum bisa dilewati.") if shut else note, [Kit.strong("" if shut else Fmt.rp(q.unit) + "/kg", 13, Kit.GOLD)], "kartu_mati" if shut else "kartu"))
 	if s.has_fac("pabrik_mini") or s.level >= 8:
 		add_child(Kit.head(Db.t("Produk olahan di pelabuhan")))
 		for id in ["cpo", "kernel"]:

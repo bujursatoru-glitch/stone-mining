@@ -318,8 +318,8 @@ func refresh() -> void:
 	_energy.value = s.energy
 	_energy.color = Kit.bar_color(s.energy / s.max_energy() * 100.0)
 	var c := s.condition()
-	_mood.text = {"segar": Db.t("Segar"), "lelah": Db.t("Lelah"), "letih": Db.t("Letih"), "kuyup": Db.t("Kuyup")}[c]
-	_mood.add_theme_color_override("font_color", {"segar": Color("a9d38a"), "lelah": Color("ffd76a"), "letih": Color("ff9d7a"), "kuyup": Color("9fd0ea")}[c])
+	_mood.text = {"segar": Db.t("Segar"), "lelah": Db.t("Lelah"), "letih": Db.t("Letih"), "kuyup": Db.t("Kuyup"), "sakit": Db.t("Sakit")}[c]
+	_mood.add_theme_color_override("font_color", {"segar": Color("a9d38a"), "lelah": Color("ffd76a"), "letih": Color("ff9d7a"), "kuyup": Color("9fd0ea"), "sakit": Color("ff8f8f")}[c])
 	var kantuk := Istirahat.kantuk(s)
 	if kantuk > 0 and c != "letih":
 		_mood.text = Db.t("Mengantuk") if kantuk == 1 else Db.t("Sangat mengantuk")
@@ -451,7 +451,10 @@ class Panah extends Control:
 	func _draw() -> void:
 		if ui.world == null:
 			return
-		var g := Tujuan.of(ui.world)
+		_tunjuk(Tujuan.of(ui.world), Color("ffd84d"))
+		_tunjuk(Tujuan.penanda(ui.world), Color("7fd4f2"))
+
+	func _tunjuk(g: Vector2, warna: Color) -> void:
 		if g == Vector2.INF:
 			return
 		var k := ui.root.scale.x
@@ -459,18 +462,18 @@ class Panah extends Control:
 		var bob := absf(sin(Time.get_ticks_msec() / 260.0)) * 4.0
 		if Rect2(Vector2(20, 60), size - Vector2(40, 110)).has_point(p):
 			var q := p + Vector2(0, -52 - bob)
-			_tri(q, Vector2.DOWN)
+			_tri(q, Vector2.DOWN, warna)
 			return
 		var c := size * 0.5
 		var d := (p - c).normalized()
 		var e := size * 0.5 - Vector2(26, 60)
 		var m := minf(e.x / maxf(0.001, absf(d.x)), e.y / maxf(0.001, absf(d.y)))
-		_tri(c + d * (m - bob), d)
+		_tri(c + d * (m - bob), d, warna)
 
-	func _tri(at: Vector2, d: Vector2) -> void:
+	func _tri(at: Vector2, d: Vector2, warna: Color) -> void:
 		var n := d.orthogonal()
 		draw_colored_polygon(PackedVector2Array([at + d * 11, at - d * 6 + n * 10, at - d * 6 - n * 10]), Color("12211f"))
-		draw_colored_polygon(PackedVector2Array([at + d * 8, at - d * 4 + n * 7, at - d * 4 - n * 7]), Color("ffd84d"))
+		draw_colored_polygon(PackedVector2Array([at + d * 8, at - d * 4 + n * 7, at - d * 4 - n * 7]), warna)
 
 
 ## Busur kecil yang menunjukkan letak matahari atau bulan.

@@ -156,3 +156,14 @@ func loudest(ear: Vector2) -> Dictionary:
 			top = d
 			best = {"suara": c.def.suara, "kuat": 1.0 - d / 320.0, "laju": c.v / 150.0}
 	return best
+
+
+## Gambar lampu lalu lintas saat ini: 1 hijau, 0 merah. `tegak` menghadap jalan utara-selatan.
+static func lampu(t: float, tegak: bool) -> int:
+	return int(hijau(t, tegak) == 2)
+
+
+## 2 hijau, 1 kuning, 0 merah. Satu putaran 24 detik, kedua arah tidak pernah hijau bersamaan.
+static func hijau(t: float, tegak: bool) -> int:
+	var f := fmod(t + (12.0 if tegak else 0.0), 24.0)
+	return 2 if f < 9.0 else (1 if f < 10.8 else 0)

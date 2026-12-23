@@ -22,8 +22,10 @@ var folk: Dictionary
 var career: Array
 var decisions: Array
 var pairs: Array
+var places: Dictionary               ## id bangunan atau toko -> data/tempat.json
+var shops: Dictionary                ## toko di dalam ruko: id -> {nama, x, y}
 
-const CODE_KEYS := ["id", "ikon", "warna", "pemberi", "jenis", "toko", "perlu", "suara", "sprite", "rumah", "muka", "rute", "varian", "benda", "jadwal", "kas", "dari", "cek", "tanda", "hitung", "sapa"]
+const CODE_KEYS := ["id", "ikon", "warna", "pemberi", "jenis", "toko", "perlu", "suara", "sprite", "rumah", "muka", "rute", "varian", "benda", "jadwal", "kas", "dari", "cek", "tanda", "hitung", "sapa", "npc", "halaman", "sekolah", "mutu"]
 
 var _index := {}
 var _words := {}                    ## teks Indonesia -> terjemahan; kosong untuk bahasa Indonesia
@@ -76,7 +78,20 @@ func _load_all() -> void:
 	quests = _translated(load_json("quests"))
 	npcs = _translated(load_json("npcs"))
 	achievements = _translated(load_json("achievements"))
-	map = _translated(load_json("map"))
+	if map.is_empty() or map.get("bahasa", "id") != "id":       # peta besar: hanya namanya yang perlu bahasa
+		map = load_json("map")
+	map["bahasa"] = "en" if Fmt.en else "id"
+	for b in map.bangunan:
+		b.nama = t(b.nama)
+		for k in b.get("toko", []):
+			k[1] = t(k[1])
+	for w in map.petak + map.wilayah:
+		w.nama = t(w.nama)
+	shops = {}
+	for b in map.bangunan:
+		for k in b.get("toko", []):
+			shops[k[0]] = {"nama": k[1], "x": k[2], "y": k[3]}
+	places = _translated(load_json("tempat"))
 	traffic = load_json("lalin")
 	folk = _translated(load_json("warga"))
 	career = _translated(load_json("karier"))

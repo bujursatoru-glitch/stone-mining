@@ -78,8 +78,17 @@ func _ready() -> void:
 			if top is Penghargaan: _check(" ".join(top._lines), e[0])
 			_scan(ui, e[0])
 		while ui.busy(): ui.closed(ui.stack[-1])
-	for x in main.world._targets:
-		_check(main.world.describe(x).get("teks", ""), "sasaran")
+	for ember in main.world._targets.values():
+		for x in ember:
+			_check(main.world.describe(x).get("teks", ""), "sasaran")
+	var s := sim.s
+	s.flags["jembatan"] = true
+	s.hour = 10.5
+	for id in Db.places:
+		main._door(id)
+		await _wait(1)
+		if main.ui.busy(): _scan(main.ui, "tempat " + id)
+		while main.ui.busy(): main.ui.closed(main.ui.stack[-1])
 	for a in ["panen", "tanam", "sabit", "siram", "pupuk", "semprot", "bersihkan", "remaja"]:
 		for k in sim.s.palms.keys().slice(0, 12): _check(sim.blocked(k, a), "alasan")
 	Settings.put("bahasa", "id")

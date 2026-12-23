@@ -7,6 +7,8 @@ signal benturan(kuat: float)
 signal mogok
 
 const HALF := Vector2(7, 4)
+const BAJU := ["5b8a78", "b0553f", "4f7fae", "d0a13c", "d8d2c0", "8a6242", "7c5a8c", "45464e"]      ## urutannya sama dengan Layanan.WARNA
+const IKON_BAJU := ["1f4a3b", "2b6550", "3a8064", "56a07c", "8cc9a0"]                                ## hijau pada gambar ikon
 
 var grid: WorldGrid
 var sim: Sim
@@ -40,7 +42,32 @@ func setup(g: WorldGrid, a: Sim) -> void:
 	if vehicle != "":
 		kemudi.sudut = Kemudi.dari16(int(a.s.vehicles[vehicle].get("arah", 4)))
 	_dress()
+	pakai_baju()
 	position = pos.round()
+
+
+## Lima tingkat warna kain dari satu warna, sama dengan `kain()` di tools/art/pahat.py.
+static func tingkat(c: Color) -> Array:
+	var out := []
+	for e in [[Color8(22, 20, 44), 0.66], [Color8(30, 28, 58), 0.40], [Color8(40, 34, 58), 0.14], [Color8(255, 236, 190), 0.16], [Color8(255, 244, 212), 0.38]]:
+		out.append(c.lerp(e[0], e[1]))
+	return out
+
+
+## Bahan yang mengganti warna baju. null berarti warna aslinya.
+static func kain(i: int, ikon := false) -> ShaderMaterial:
+	if i == 0 and not ikon:
+		return null
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://world/kain.gdshader")
+	var a: Array = IKON_BAJU.map(func(h): return Color(h)) if ikon else tingkat(Color(BAJU[0]))
+	m.set_shader_parameter("asal", PackedColorArray(a))
+	m.set_shader_parameter("jadi", PackedColorArray(tingkat(Color(BAJU[clampi(i, 0, BAJU.size() - 1)]))))
+	return m
+
+
+func pakai_baju() -> void:
+	body.material = kain(sim.s.warna)
 
 
 func afloat() -> bool:

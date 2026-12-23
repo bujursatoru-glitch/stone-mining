@@ -4,6 +4,8 @@ extends RefCounted
 ## Permukaan disimpan per sel 16 px di map.json: a aspal, b beton atau papan, t jalan tanah, l lumpur, s setapak, u rusak,
 ## y halaman, r rumput, k kebun, h hutan, p sawah, i pasir, w air, x tebing.
 
+## Peta boleh mulai dari koordinat negatif: titik (0, 0) tetap sudut lama supaya simpanan lama berlaku.
+
 const T := 32
 const CELL := 16
 const AIR := 119                 ## "w"
@@ -15,6 +17,8 @@ var bounds: Rect2
 var astar := AStarGrid2D.new()
 var _nx: int
 var _ny: int
+var _ox: int                     ## sel paling kiri
+var _oy: int
 var _muka := PackedByteArray()
 var _solid := {}                 ## Vector2i(ember 64 px) -> Array[Rect2]
 var _open: Array[Rect2] = []     ## bagian air yang bisa dilewati: dermaga dan jembatan
@@ -22,30 +26,30 @@ var _open: Array[Rect2] = []     ## bagian air yang bisa dilewati: dermaga dan j
 
 func _init() -> void:
 	var m: Dictionary = Db.map
-	w = m.w
-	h = m.h
+	w = int(m.w)
+	h = int(m.h)
 	_nx = w * 2
 	_ny = h * 2
-	bounds = Rect2(4, 40, w * T - 8, h * T - 48)
+	_ox = int(m.x0) * 2
+	_oy = int(m.y0) * 2
+	bounds = Rect2(m.x0 * T + 4, m.y0 * T + 40, w * T - 8, h * T - 48)
 	for row: String in m.muka:
 		_muka.append_array(row.to_ascii_buffer())
 	for d in m.dermaga:
 		_open.append(Rect2(d[0] * T, d[1] * T, T, T))
 	for r in m.buka:
 		_open.append(Rect2(r[0], r[1], r[2], r[3]))
-	astar.region = Rect2i(0, 0, _nx, _ny)
+	astar.region = Rect2i(_ox, _oy, _nx, _ny)
 	astar.cell_size = Vector2(CELL, CELL)
 	astar.offset = Vector2(CELL, CELL) * 0.5
 	astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	astar.update()
 	astar.fill_weight_scale_region(astar.region, 1.7)
-	for y in _ny:
-		for x in _nx:
-			var c := _muka[y * _nx + x]
-			if c == AIR or c == TEBING:
-				astar.set_point_solid(Vector2i(x, y), true)
-			elif _jalan(c):
-				astar.set_point_weight_scale(Vector2i(x, y), 1.0)
+	# persegi siap pakai dari alat peta: air dan tebing, lalu jalan dan halaman
+	for r in m.buntu:
+		astar.fill_solid_region(Rect2i(r[0], r[1], r[2], r[3]), true)
+	for r in m.jalur:
+		astar.fill_weight_scale_region(Rect2i(r[0], r[1], r[2], r[3]), 1.0)
 	for r in m.padat:
 		var q := Rect2(r[0], r[1], r[2], r[3])
 		add_solid(q)
@@ -58,13 +62,20 @@ static func _jalan(c: int) -> bool:
 	return c in [97, 98, 116, 108, 115, 117, 121]
 
 
+## Sel yang tersentuh kotak ini, dipotong pada batas peta.
+func _sel(r: Rect2) -> Rect2i:
+	var a := Vector2i((r.position / CELL).floor()).clamp(astar.region.position, astar.region.end)
+	var b := (Vector2i((r.end / CELL).floor()) + Vector2i.ONE).clamp(astar.region.position, astar.region.end)
+	return Rect2i(a, b - a)
+
+
 ## Tandai sel jalur yang tertutup satu benda padat, tanpa memeriksa ulang benda lain.
 func _mark(r: Rect2) -> void:
 	var q := r.grow_individual(7, 5, 7, 5)
-	for cy in range(maxi(0, int((q.position.y - 8) / CELL)), mini(_ny, int((q.end.y - 8) / CELL) + 2)):
-		for cx in range(maxi(0, int((q.position.x - 8) / CELL)), mini(_nx, int((q.end.x - 8) / CELL) + 2)):
-			if q.has_point(Vector2(cx * CELL + 8, cy * CELL + 8)):
-				astar.set_point_solid(Vector2i(cx, cy), true)
+	var a := Vector2i(((q.position - Vector2(8, 8)) / CELL).ceil()).clamp(astar.region.position, astar.region.end)
+	var b := (Vector2i(((q.end - Vector2(8, 8)) / CELL).ceil())).clamp(astar.region.position, astar.region.end)
+	if b.x > a.x and b.y > a.y:
+		astar.fill_solid_region(Rect2i(a, b - a), true)
 
 
 static func bridge_rect() -> Rect2:
@@ -78,9 +89,15 @@ func open_bridge() -> void:
 	refresh_path(r.grow(40))
 
 
+static func _ember(r: Rect2) -> Rect2i:
+	var a := Vector2i((r.position / 64.0).floor())
+	return Rect2i(a, Vector2i((r.end / 64.0).floor()) - a + Vector2i.ONE)
+
+
 func add_solid(r: Rect2) -> void:
-	for by in range(int(r.position.y) >> 6, (int(r.end.y) >> 6) + 1):
-		for bx in range(int(r.position.x) >> 6, (int(r.end.x) >> 6) + 1):
+	var e := _ember(r)
+	for by in range(e.position.y, e.end.y):
+		for bx in range(e.position.x, e.end.x):
 			var k := Vector2i(bx, by)
 			if not _solid.has(k):
 				_solid[k] = []
@@ -88,16 +105,18 @@ func add_solid(r: Rect2) -> void:
 
 
 func remove_solid(r: Rect2) -> void:
-	for by in range(int(r.position.y) >> 6, (int(r.end.y) >> 6) + 1):
-		for bx in range(int(r.position.x) >> 6, (int(r.end.x) >> 6) + 1):
+	var e := _ember(r)
+	for by in range(e.position.y, e.end.y):
+		for bx in range(e.position.x, e.end.x):
 			var k := Vector2i(bx, by)
 			if _solid.has(k):
 				_solid[k].erase(r)
 
 
 func refresh_path(r: Rect2) -> void:
-	for cy in range(maxi(0, int(r.position.y) / CELL), mini(_ny, int(r.end.y) / CELL + 1)):
-		for cx in range(maxi(0, int(r.position.x) / CELL), mini(_nx, int(r.end.x) / CELL + 1)):
+	var e := _sel(r)
+	for cy in range(e.position.y, e.end.y):
+		for cx in range(e.position.x, e.end.x):
 			var p := Vector2(cx * CELL + 8, cy * CELL + 8)
 			var id := Vector2i(cx, cy)
 			var hit := blocked(p, Vector2(7, 5))
@@ -107,8 +126,8 @@ func refresh_path(r: Rect2) -> void:
 
 
 func _kode(p: Vector2) -> int:
-	var x := int(p.x) >> 4
-	var y := int(p.y) >> 4
+	var x := floori(p.x / 16.0) - _ox
+	var y := floori(p.y / 16.0) - _oy
 	if x < 0 or y < 0 or x >= _nx or y >= _ny:
 		return TEBING
 	return _muka[y * _nx + x]
@@ -147,8 +166,8 @@ func blocked(p: Vector2, half: Vector2, air := false) -> bool:
 	var box := Rect2(p - half, half * 2.0)
 	if not bounds.encloses(box):
 		return true
-	for by in range(int(box.position.y) >> 6, (int(box.end.y) >> 6) + 1):
-		for bx in range(int(box.position.x) >> 6, (int(box.end.x) >> 6) + 1):
+	for by in range(floori(box.position.y / 64.0), floori(box.end.y / 64.0) + 1):
+		for bx in range(floori(box.position.x / 64.0), floori(box.end.x / 64.0) + 1):
 			for r: Rect2 in _solid.get(Vector2i(bx, by), []):
 				if r.intersects(box):
 					return true
@@ -201,7 +220,7 @@ func unstuck(p: Vector2, half: Vector2, air := false) -> Vector2:
 
 
 func _cell(p: Vector2) -> Vector2i:
-	var c := Vector2i((p / CELL).floor()).clamp(Vector2i.ZERO, astar.region.size - Vector2i.ONE)
+	var c := Vector2i((p / CELL).floor()).clamp(astar.region.position, astar.region.end - Vector2i.ONE)
 	if not astar.is_point_solid(c):
 		return c
 	for ring in range(1, 9):

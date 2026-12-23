@@ -269,11 +269,12 @@ func _usaha() -> void:
 		await close_all()
 		yes(int(s.gifted.get(d.id, 0)) == s.day, "hadiah untuk " + d.id)
 	# semua papan, pintu, dan lahan
-	for x in w._targets.duplicate():
-		if x.jenis in ["petunjuk", "papan", "lot", "pintu"]:
-			main._ask(x.jenis, x.id)
-			await _wait(1)
-			await close_all()
+	for ember in w._targets.values():
+		for x in ember.duplicate():
+			if x.jenis in ["petunjuk", "papan", "lot", "pintu"]:
+				main._ask(x.jenis, x.id)
+				await _wait(1)
+				await close_all()
 	yes(true, "semua pintu dan papan terbuka tanpa galat")
 	# gudang: pindah semua bolak-balik
 	s.bag.add_lot({"m": [], "q": "B", "kg": 20.0, "n": 1})

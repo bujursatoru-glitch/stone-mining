@@ -59,6 +59,9 @@ static func migrate(d: Dictionary) -> Dictionary:
 			d.vehicles[id]["mogok"] = false
 			d.vehicles[id]["lots"] = []
 		d["v"] = 3
+	# v3 -> v4: dunia diperluas. Semua keadaan baru punya nilai awal, jadi yang lama cukup diteruskan
+	if int(d.get("v", 0)) == 3:
+		d["v"] = 4
 	return d
 
 
@@ -131,6 +134,15 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.jaga = clampf(s.jaga, 0.0, 48.0)
 	if not Musim.EKSTREM.has(str(s.ekstrem.get("id", ""))) or int(s.ekstrem.get("sisa", 0)) <= 0:
 		s.ekstrem = {}
+	s.lemari = s.lemari.map(func(i): return clampi(int(i), 0, Layanan.WARNA.size() - 1))
+	if not s.lemari.has(0): s.lemari.push_front(0)
+	s.warna = s.warna if s.lemari.has(s.warna) else 0
+	s.tenaga = clampf(s.tenaga, 0.0, 20.0)
+	s.pulih_hutan = clampf(s.pulih_hutan, 0.0, 100.0)
+	s.tabungan = clampi(s.tabungan, 0, 999_999_999_999)
+	s.emas = clampi(s.emas, 0, 1_000_000)
+	if not s.mitra.is_empty() and not Db.bal.layanan.mitra.has(s.mitra.get("siapa", "")):
+		s.mitra = {}
 	s.karier = clampi(s.karier, 0, Db.career.size() - 1)
 	for k in Reputasi.UNSUR:
 		s.rep[k] = clampf(float(s.rep.get(k, 30.0)), 0.0, 100.0)

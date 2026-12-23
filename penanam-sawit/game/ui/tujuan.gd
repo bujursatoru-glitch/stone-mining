@@ -3,6 +3,20 @@ extends RefCounted
 ## Tempat yang perlu didatangi untuk misi yang dilacak.
 
 
+## Titik yang ditandai pemain di peta. Terhapus sendiri setelah sampai.
+static func penanda(w: World) -> Vector2:
+	var id := w.sim.s.penanda
+	if id == "":
+		return Vector2.INF
+	var p := Tempat.titik(id)
+	if p == Vector2.INF or p.distance_to(w.player.pos) < 100.0:
+		w.sim.s.penanda = ""
+		if p != Vector2.INF:
+			w.pesan.emit(Db.t("Sampai di tempat yang kamu tandai"), "seru")
+		return Vector2.INF
+	return p
+
+
 static func of(w: World) -> Vector2:
 	var s := w.sim.s
 	var id := s.tracked
@@ -25,8 +39,7 @@ static func of(w: World) -> Vector2:
 				for n in st.temui:
 					if not s.quests[id].temui.has(n):
 						return _npc(w, n)
-			var a: Array = Db.map.tempat[st.tuju]
-			return Vector2(a[0], a[1])
+			return Tempat.titik(st.tuju)
 	return Vector2.INF
 
 

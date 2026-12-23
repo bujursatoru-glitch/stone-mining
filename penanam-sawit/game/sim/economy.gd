@@ -24,6 +24,15 @@ static func earn(s: GameState, amount: int, category: String, taxable := true) -
 		s.tax.omzet = int(s.tax.omzet) + amount
 
 
+## Uang berpindah antara dompet dan tabungan. Tercatat di buku kas, tetapi bukan pemasukan atau pengeluaran.
+static func pindah(s: GameState, amount: int, category: String) -> bool:
+	if s.money + amount < 0:
+		return false
+	s.money += amount
+	_log(s, category, amount)
+	return true
+
+
 static func _log(s: GameState, category: String, n: int) -> void:
 	s.ledger_month[category] = int(s.ledger_month.get(category, 0)) + n
 	if not s.ledger.is_empty() and s.ledger[-1].k == category and int(s.ledger[-1].h) == s.day:
@@ -109,6 +118,7 @@ static func sell_lot(s: GameState, inv: Inventory, index: int, buyer: String, kg
 		s.market.jenuh[k] = minf(1.0, s.market.jenuh.get(k, 0.0) + out.kg * Db.bal.mutasi.jenuh_per_kg)
 	if buyer == "pabrik" and not s.contract.is_empty():
 		s.contract.sisa = maxf(0.0, s.contract.sisa - out.kg)
+	Layanan.mitra_catat(s, buyer, out)
 	return {"lot": out, "uang": q.total}
 
 

@@ -10,6 +10,8 @@ var flat: Node2D
 var plant_mat: ShaderMaterial
 var active := {}                  ## Vector2i -> Array[Sprite2D]
 var flags: Array[Sprite2D] = []   ## bendera yang sedang terlihat, dikibarkan oleh World
+var putar: Array[Sprite2D] = []   ## bianglala yang sedang terlihat
+var lampu: Array[Sprite2D] = []   ## lampu lalu lintas yang sedang terlihat; meta "tegak" = menghadap jalan utara-selatan
 var mark := 0                     ## bertambah tiap isi berubah
 var _by_chunk := {}
 var _pool: Array[Sprite2D] = []
@@ -21,7 +23,7 @@ func setup(sorted_: Node2D, flat_: Node2D, mat: ShaderMaterial) -> void:
 	flat = flat_
 	plant_mat = mat
 	for b in Db.map.benda:
-		var k := Vector2i(int(b[1]) / C, int(b[2]) / C)
+		var k := Vector2i(floori(b[1] / float(C)), floori(b[2] / float(C)))
 		if not _by_chunk.has(k):
 			_by_chunk[k] = []
 		_by_chunk[k].append(b)
@@ -52,6 +54,8 @@ func update_view(r: Rect2) -> void:
 				sp.get_parent().remove_child(sp)
 				_pool.append(sp)
 				flags.erase(sp)
+				putar.erase(sp)
+				lampu.erase(sp)
 			active.erase(k)
 	for y in range(a.y, b.y + 1):
 		for x in range(a.x, b.x + 1):
@@ -69,6 +73,11 @@ func update_view(r: Rect2) -> void:
 				sp.z_index = 0
 				if nm.begins_with("bendera"):
 					flags.append(sp)
+				elif nm.begins_with("bianglala"):
+					putar.append(sp)
+				elif nm.begins_with("lampu_merah"):
+					sp.set_meta("tegak", nm.ends_with("1"))
+					lampu.append(sp)
 				(sorted if int(e[3]) == 0 else flat).add_child(sp)
 				list.append(sp)
 			active[k] = list

@@ -27,17 +27,24 @@ for p in sorted((G / "data").glob("*.json")):
 m = json.loads((G / "data/map.json").read_text())
 for a in m["wilayah"] + m["petak"] + m["bangunan"]:
     if a.get("nama") and a["nama"] not in EN: lost.setdefault(a["nama"], "map.json")
+for b in m["bangunan"]:
+    for k in b.get("toko", []):
+        if k[1] not in EN: lost.setdefault(k[1], "map.json")
 lit = re.compile(r'Db\.t\(\s*("(?:[^"\\]|\\.)*")')
 for d in ("ui", "sim", "core", "world", "."):
     for p in sorted((G / d).glob("*.gd")):
         for q in lit.findall(p.read_text()):
             s = ast.literal_eval(q)
             if s not in EN: lost.setdefault(s, p.name)
+        # golongan buku kas ditampilkan lewat Db.t(peubah)
+        for baris in re.findall(r"Economy\.(?:pay|earn|pindah)\(.*", p.read_text()):
+            for s in re.findall(r'"([A-Z][^"%.]+)"', re.sub(r'Db\.t\("[^"]*"\)', "", baris)):
+                if s not in EN: lost.setdefault(s, p.name)
         # tabel tetap: isi "nama", "teks", dan "judul" ditampilkan lewat Db.t(peubah)
         for s in re.findall(r'"(?:nama|teks|judul)": "((?:[^"\\\\]|\\\\.)*)"', p.read_text()):
             if s and s[0].isupper() and s not in EN: lost.setdefault(s, p.name)
 # daftar tetap di kode yang diterjemahkan lewat peubah
-for f, nm in (("ui/hal_peta.gd", "STOPS"), ("ui/hal_warung.gd", "MENU"), ("ui/hal_pohon.gd", "RAWAT"), ("core/settings.gd", "ACTIONS"), ("ui/hal_kalender.gd", "TEMPAT")):
+for f, nm in (("ui/hal_peta.gd", "STOPS"), ("ui/hal_warung.gd", "MENU"), ("ui/hal_pohon.gd", "RAWAT"), ("core/settings.gd", "ACTIONS"), ("sim/layanan.gd", "WARNA"), ("sim/layanan.gd", "TUJUAN_ANGKUTAN")):
     isi = re.search(r"const " + nm + r" := (.*?)\n(?=\n|const|var)", (G / f).read_text(), re.S)[1]
     for s in re.findall(r'"([^"]+)"', isi):
         if s[0].isupper() and s not in EN: lost.setdefault(s, f)
