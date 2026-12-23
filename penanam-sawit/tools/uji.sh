@@ -2,7 +2,7 @@
 # Semua uji tanpa layar, berjalan bersamaan. tools/uji.sh [nama...]   Contoh: tools/uji.sh uji alur:awal
 cd "$(dirname "$0")/../game" || exit 1
 GODOT=${GODOT:-godot}
-ALL=(uji bahasa muat muat:inggris laju tahan alur:awal alur:usaha alur:kendaraan alur:akhir tamat:1 tamat:2 tamat:3)
+ALL=(uji kontrol bahasa muat muat:inggris laju tahan alur:awal alur:usaha alur:kendaraan alur:akhir tamat:1 tamat:2 tamat:3)
 [ $# -gt 0 ] && ALL=("$@")
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 "$GODOT" --headless --path . --import > "$T/impor" 2>&1
@@ -10,11 +10,12 @@ if grep -q "Parse Error\|SCRIPT ERROR" "$T/impor"; then grep -A1 "Parse Error\|S
 bad=0; declare -A pid
 for t in "${ALL[@]}"; do
 	n=${t%%:*}; a=${t#*:}; [ "$a" = "$t" ] && a=""
-	if "$GODOT" --headless --path . --check-only --script "tests/$n.gd" 2>&1 | grep -q "Parse Error"; then "$GODOT" --headless --path . --check-only --script "tests/$n.gd" 2>&1 | grep -A1 "Parse Error"; [ "$n" = "${t}" ] || true; fi
+	if "$GODOT" --headless --path . --check-only --script "tests/$n.gd" > "$T/cek" 2>&1; grep -q "Parse Error" "$T/cek"; then grep -A1 "Parse Error" "$T/cek"; echo "GAGAL $t"; bad=1; continue; fi
 	mkdir -p "$T/data_$t"   # tiap uji punya folder simpanan dan pengaturan sendiri
 	XDG_DATA_HOME="$T/data_$t" timeout ${BATAS:-90} "$GODOT" --headless --path . "res://tests/$n.tscn" -- $a > "$T/$t" 2>&1 & pid[$t]=$!
 done
 for t in "${ALL[@]}"; do
+	[ -z "${pid[$t]}" ] && continue
 	wait "${pid[$t]}"; c=$?
 	err=$(grep -c "SCRIPT ERROR" "$T/$t")
 	if [ $c -ne 0 ] || [ "$err" -gt 0 ]; then bad=1; echo "GAGAL $t (kode $c, $err galat skrip)"; else echo "lulus $t"; fi

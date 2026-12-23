@@ -90,9 +90,19 @@ func start(seed_ := 5, days := 0) -> void:
 	await _wait(3)
 
 
-## Ketuk satu sasaran di dunia, seperti pemain menunjuknya. Berjalan sendiri bila jauh.
+## Datangi satu sasaran lalu pakai. Bot berjalan lewat `go_to`; pemain sungguhan memakai WASD atau analog.
 func tap(p: Vector2) -> void:
-	w.tap(p)
+	var t := w._target_at(p)
+	if t.is_empty():
+		yes(false, "tidak ada sasaran di %s" % p)
+		return
+	if w.player.pos.distance_to(t.pos) > t.r:
+		var side: Vector2 = (w.player.pos - t.pos).normalized() * 20.0 if t.jenis == "titik" else Vector2(0, 14)
+		w.player.go_to(t.pos + side)
+		await until(func(): return w.player.path.is_empty(), "berjalan ke sasaran", 90.0)
+	if not ui.busy():
+		var full := w.describe(t)
+		if not full.is_empty(): w.use(full)
 	await _wait(2)
 
 
@@ -297,9 +307,9 @@ func _kendaraan() -> void:
 	Kendali.stick = Vector2.ZERO
 	s.flags["jembatan"] = true
 	w.refresh_bridge()
-	w.tap(Vector2(Db.map.tempat.pelabuhan[0], Db.map.tempat.pelabuhan[1] + 10))
+	w.player.go_to(Vector2(Db.map.tempat.pelabuhan[0], Db.map.tempat.pelabuhan[1] + 10))
 	await until(func(): return w.player.pos.x > 2500.0, "menyeberang lewat jalur otomatis", 90.0)
-	w._pending = {}
+	w.player.stop()
 	await close_all()
 	main._service("andi")
 	for v in Db.vehicles:

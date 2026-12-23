@@ -115,7 +115,7 @@ func _split(t: String) -> PackedStringArray:
 
 func _check(t: String, where: String) -> void:
 	if _local.is_empty(): _learn()
-	if t.contains("Penanam Sawit") or t == "Aku Sang":  # nama permainan tidak diterjemahkan
+	if t.to_lower().contains("penanam sawit") or t == "Aku Sang":  # nama permainan tidak diterjemahkan
 		return
 	for w in _split(t):
 		if _local.has(w):

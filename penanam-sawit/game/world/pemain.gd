@@ -1,6 +1,6 @@
 class_name Pemain
 extends Orang
-## Gerak pemain: jalan, lari, membawa tandan, bekerja, duduk, berkendara, dan ketuk untuk berjalan.
+## Gerak pemain: jalan, lari, membawa tandan, bekerja, duduk, dan berkendara.
 
 signal sampai
 signal benturan(kuat: float)
@@ -109,6 +109,7 @@ func mount(id: String) -> String:
 	return ""
 
 
+## Berjalan sendiri ke satu titik. Hanya untuk adegan cerita dan bot uji; pemain bergerak dengan WASD atau analog.
 func go_to(p: Vector2) -> bool:
 	duduk = false
 	path = PackedVector2Array([p]) if afloat() else grid.path(pos, p)

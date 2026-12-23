@@ -106,6 +106,9 @@ func tick(delta: float, s: GameState, view: Rect2, player: Vector2, wide: float)
 				c.dir = -c.dir
 		else:
 			var top: float = d.laju * (0.72 if bad else 1.0) * (0.75 + 0.25 * Db.ground(grid.surface(k.pos)).laju)
+			if c.get("dorong", 0.0) > 0.0:
+				c.dorong -= delta
+				top *= 1.35
 			var ahead := Vector2.from_angle(c.ang)
 			var gap := _gap(k.pos, ahead, player, 26.0 + wide)
 			for o in cars:
@@ -125,6 +128,13 @@ func tick(delta: float, s: GameState, view: Rect2, player: Vector2, wide: float)
 		if seen:
 			k.position = k.pos.round()
 			k.roll(delta, c.v * delta, Db.ground(grid.surface(k.pos)).kasar)
+
+
+## Klakson pemain: kendaraan di dekatnya memberi jalan dengan melaju lebih cepat sebentar.
+func klakson(at: Vector2) -> void:
+	for c in cars:
+		if not c.out and c.node.pos.distance_to(at) < 180.0:
+			c["dorong"] = 2.5
 
 
 ## Jarak ke benda di depan pada lajur yang sama, INF kalau tidak menghalangi.

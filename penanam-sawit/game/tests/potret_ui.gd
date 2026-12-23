@@ -46,6 +46,10 @@ func _ready() -> void:
 		var bed := AdeganTidur.new(false, 9.0)
 		bed._t = 8.0
 		ui.root.add_child(bed)}
+	list["jeda"] = ui.jeda
+	list["panduan"] = ui.panduan
+	list["kredit"] = func(): ui.window([HalKredit.new()], 0, Vector2(480, 330))
+	list["pc"] = func(): Settings.put("sentuh", "mati")
 	for t in ["tas", "misi", "peta", "kebun", "pasar", "dex", "kendaraan", "usaha", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
 		list["m_" + t] = ui.menu.bind(t)
 	for k in list:

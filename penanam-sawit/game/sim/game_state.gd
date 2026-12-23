@@ -114,6 +114,19 @@ func date_text() -> String:
 	return "%d %s" % [date(), Db.weather.bulan[month()]]
 
 
+## Nama hari dalam pekan tujuh hari. Hari pertama permainan jatuh pada hari Senin.
+func weekday() -> int:
+	return (day - 1) % 7
+
+
+func weekday_name() -> String:
+	return Db.t(["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"][weekday()])
+
+
+func long_date() -> String:
+	return "%s, %s %s" % [weekday_name(), date_text(), Db.t("Tahun %d") % year()]
+
+
 func stat(id: String) -> float:
 	return stats.get(id, 0)
 

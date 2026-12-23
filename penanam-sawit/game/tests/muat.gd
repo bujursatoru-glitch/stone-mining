@@ -12,6 +12,7 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("inggris"):
 		Settings.values.bahasa = "en"
 		Db.set_language("en")
+	Settings.values.goyang = false          # ukur letak akhir, bukan di tengah gerak membuka
 	var main: Node = load("res://main.tscn").instantiate()
 	add_child(main)
 	await _wait(3)

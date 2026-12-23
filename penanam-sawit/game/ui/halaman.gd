@@ -10,6 +10,9 @@ var ikon := ""
 var tab := ""                      ## nama pendek di rel menu, kosong berarti sama dengan judul
 
 
+var kaki: Array = []               ## tombol yang selalu terlihat di bawah isi: [[teks, Callable, jenis, ikon], ...]
+
+
 func _init() -> void:
 	add_theme_constant_override("separation", 5)
 	size_flags_horizontal = SIZE_EXPAND_FILL

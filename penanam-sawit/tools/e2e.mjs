@@ -37,7 +37,13 @@ class Main {
 	}
 	async press(text, touch) {
 		const s = await this.until(`tombol ${text}`, (s) => s.tombol.some((b) => b[0].startsWith(text)));
-		const b = s.tombol.find((b) => b[0].startsWith(text));
+		let b = s.tombol.find((b) => b[0].startsWith(text));
+		for (let i = 0; i < 20; i++) {              // jendela sedang membuka: tunggu sampai tombolnya diam
+			await this.page.waitForTimeout(220);
+			const c = (await this.st()).tombol.find((b) => b[0].startsWith(text));
+			if (c && c[1] === b[1] && c[2] === b[2]) break;
+			b = c || b;
+		}
 		if (touch) await this.page.touchscreen.tap(b[1], b[2]); else await this.page.mouse.click(b[1], b[2]);
 		await this.page.waitForTimeout(180);
 	}
@@ -60,10 +66,11 @@ class Main {
 	shot(n) { return this.page.screenshot({ path: path.join(OUT, `e2e_${this.name}_${n}.png`) }); }
 }
 
+const buka = {};
 async function open(name, opts, url = URL_) {
 	const ctx = await browser.newContext(opts);
 	const page = await ctx.newPage();
-	const g = new Main(name, page);
+	const g = buka[name] = new Main(name, page);
 	page.on('pageerror', (e) => g.errors.push('pageerror ' + e.message));
 	page.on('console', (m) => { if (m.type() === 'error' || /SCRIPT ERROR|ERROR:/.test(m.text())) g.errors.push(m.text().slice(0, 300)); });
 	await page.goto(url);
@@ -77,6 +84,10 @@ async function newGame(g, touch) {
 	await g.press('Permainan baru', touch);
 	await g.press('Mulai', touch);
 	await g.press('Mulai bertani', touch);
+	// permainan pertama membuka panduan kontrol sesuai perangkat
+	await g.until('panduan kontrol', (s) => s.layar[0] === 'Layar' && s.tombol.some((b) => b[0] === 'Mengerti'));
+	await g.shot('panduan');
+	await g.press('Mengerti', touch);
 	await g.until('dialog pembuka', (s) => s.layar[0] === 'Dialog');
 	for (let i = 0; i < 60; i++) {                 // perangkat lunak lambat: tunggu tiap baris selesai mengetik
 		const s = await g.st();
@@ -96,7 +107,17 @@ const tests = {
 		ok(a.uang === 500000, 'uang awal ' + a.uang);
 		await g.shot('mulai');
 		await g.hold('KeyA', (s) => s.x < a.x - 40, 'berjalan ke kiri');
-		// klik tanah di samping pohon matang, lalu tekan E sampai panen
+		// ketuk dua kali lalu tahan berarti lari, sekali tahan berarti jalan
+		await g.page.keyboard.down('KeyD');
+		await g.until('berjalan', (s) => s.gerak === 'jalan' && !s.lari);
+		await g.page.keyboard.up('KeyD');
+		await g.page.waitForTimeout(700);
+		await g.page.keyboard.press('KeyA', { delay: 50 });
+		await g.page.waitForTimeout(60);
+		await g.page.keyboard.down('KeyA');
+		await g.until('lari dengan ketuk dua kali', (s) => s.gerak === 'lari' && s.lari);
+		await g.page.keyboard.up('KeyA');
+		await g.until('berhenti lari', (s) => !s.lari && s.gerak === 'diam');
 		for (const key of ['KeyI', 'KeyM', 'KeyJ', 'KeyK', 'Escape']) {
 			await g.page.keyboard.press(key);
 			await g.until('jendela ' + key, (s) => s.layar.length === 1);
@@ -139,10 +160,13 @@ const tests = {
 		await g.page.waitForTimeout(700);
 		await g.shot('laporan');
 		await g.press('Mulai hari');
-		// klik tanah: berjalan sendiri ke jalan desa
+		// klik tanah tidak boleh menggerakkan karakter
 		const p = await g.until('kebun', (s) => !s.layar.length);
 		await g.page.mouse.click(860, 420);
-		await g.until('berjalan dengan klik', (s) => Math.hypot(s.x - p.x, s.y - p.y) > 60);
+		await g.page.mouse.click(300, 520);
+		await g.page.waitForTimeout(1500);
+		const q = await g.st();
+		ok(Math.hypot(q.x - p.x, q.y - p.y) < 2, 'karakter bergerak karena klik tetikus');
 		return g;
 	},
 	async sentuh_mendatar() {
@@ -151,18 +175,69 @@ const tests = {
 		await g.shot('mulai');
 		const cdp = await g.ctx.newCDPSession(g.page);
 		const send = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
-		await send('touchStart', [{ x: 90, y: 300, id: 1 }]);
-		await send('touchMove', [{ x: 60, y: 300, id: 1 }]);
-		await send('touchMove', [{ x: 30, y: 300, id: 1 }]);
+		const T = (await g.st()).sentuh;
+		const at = (n, id) => ({ x: T[n][0], y: T[n][1], id });
+		const A = at('analog', 1), L = { ...A, x: A.x - 60 };
+		await send('touchStart', [A]);
+		await send('touchMove', [{ ...A, x: A.x - 30 }]);
+		await send('touchMove', [L]);
 		await g.until('joystick ke kiri', (s) => s.x < a.x - 50);
+		// jari kedua: tombol lari, lalu tas, sementara jari pertama tidak pernah diangkat
+		await send('touchStart', [L, at('lari', 2)]);
+		await g.page.waitForTimeout(80);
+		await send('touchEnd', [at('lari', 2)]);    // titik yang disebut adalah jari yang diangkat
+		await g.until('lari dengan dua jari', (s) => s.gerak === 'lari' && s.analog > 0.9);
 		await g.shot('joystick');
+		await send('touchStart', [L, at('tas', 3)]);
+		await g.page.waitForTimeout(80);
+		await send('touchEnd', [at('tas', 3)]);
+		await g.until('tas terbuka oleh jari kedua', (s) => s.layar.length === 1);
+		await g.page.waitForTimeout(300);
+		const x = (await g.st()).tombol.find((b) => b[0] === 'Tutup');
+		await send('touchStart', [L, { x: x[1], y: x[2], id: 4 }]);
+		await g.page.waitForTimeout(80);
+		await send('touchEnd', [{ x: x[1], y: x[2], id: 4 }]);
+		await g.until('tas tertutup oleh jari kedua', (s) => !s.layar.length);
+		const m = await g.st();
+		await g.until('analog tetap hidup tanpa diangkat', (s) => s.analog > 0.9);
 		await send('touchEnd', []);
 		await g.page.waitForTimeout(400);
 		const b = await g.st(); await g.page.waitForTimeout(400); const c = await g.st();
 		ok(Math.abs(b.x - c.x) < 2, 'karakter tetap berjalan setelah joystick dilepas');
-		await g.press('Tas', true);
+		await g.page.touchscreen.tap(T.tas[0], T.tas[1]);
 		await g.until('tas terbuka', (s) => s.layar.length === 1);
 		await g.shot('tas');
+		return g;
+	},
+	async ketik_ponsel() {
+		// papan ketik ponsel: layar menyusut, tulisan masuk, tombol Selesai dan Kembali tidak menutup formulir
+		const g = await open('ketik_ponsel', { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/140 Mobile Safari/537.36' });
+		await g.press('Permainan baru', true);
+		await g.press('Mulai', true);
+		const f = await g.until('formulir', (s) => s.tombol.some((b) => b[0].startsWith('Mulai bertani')));
+		let kolom = f.isian[0];
+		for (let i = 0; i < 20; i++) {
+			await g.page.waitForTimeout(250);
+			const k = (await g.st()).isian[0];
+			if (k[2] === kolom[2]) break;
+			kolom = k;
+		}
+		await g.page.touchscreen.tap(kolom[1], kolom[2]);
+		await g.until('papan ketik terbuka', (s) => s.ketik);
+		await g.page.setViewportSize({ width: 844, height: 170 });
+		await g.page.waitForTimeout(500);
+		await g.page.keyboard.press('End');
+		await g.page.keyboard.type('Sari');
+		await g.until('huruf masuk', (s) => /Sari/.test(s.isian[0][0]));
+		await g.shot('mengetik');
+		const m = await g.st();
+		ok(m.layar.length === f.layar.length && !m.putar && m.skala === f.skala, 'tampilan berubah saat papan ketik muncul');
+		await g.page.setViewportSize({ width: 844, height: 390 });
+		await g.page.keyboard.press('Enter');
+		await g.page.keyboard.press('Enter');
+		await g.page.waitForTimeout(500);
+		ok((await g.st()).tombol.some((b) => b[0].startsWith('Mulai bertani')), 'formulir tertutup oleh tombol Selesai');
+		await g.shot('selesai');
 		return g;
 	},
 	async putar_layar() {
@@ -203,7 +278,7 @@ await Promise.all(names.filter((n) => tests[n]).map(async (n) => {
 		if (g.errors.length) throw new Error('galat konsol: ' + [...new Set(g.errors)].slice(0, 4).join(' | '));
 		console.log(`lulus ${n} (${((Date.now() - t) / 1000).toFixed(0)} dtk, ${s.fps} fps perangkat lunak, proses ${s.proses_ms.toFixed(1)} ms, ${s.gambar} panggilan gambar)`);
 		await g.ctx.close();
-	} catch (e) { bad++; console.log(`GAGAL ${n}: ${e.message}`); }
+	} catch (e) { bad++; console.log(`GAGAL ${n}: ${e.message} ${[...new Set(buka[n]?.errors || [])].slice(0, 6).join(" | ")}`); }
 }));
 if (!only.length || only.includes('luring')) {
 	try {

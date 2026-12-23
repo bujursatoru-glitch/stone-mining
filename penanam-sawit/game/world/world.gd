@@ -10,6 +10,7 @@ const LABEL := {"bersihkan": "Bersihkan lahan", "tanam": "Tanam bibit", "sabit":
 ## Tindakan -> [animasi, lama detik, saat alat mengenai sasaran 0..1]
 const GERAK := {"bersihkan": ["cangkul", 0.92, 0.55], "tanam": ["tanam", 0.95, 0.55], "sabit": ["sabit", 0.72, 0.5], "siram": ["siram", 0.95, 0.35], "pupuk": ["pupuk", 0.9, 0.45], "semprot": ["semprot", 0.9, 0.3], "panen": ["panen", 1.05, 0.6], "remaja": ["cangkul", 1.0, 0.55]}
 const SUARA := {"bersihkan": "cangkul", "tanam": "tanam", "sabit": "sabit", "siram": "siram", "pupuk": "tabur", "semprot": "semprot", "panen": "panen", "remaja": "cangkul"}
+const GARAPAN := ["titik", "hutan", "sampah", "sempadan"]
 const SERVIS := ["rumah", "toko", "balai", "lapak", "bengkel", "pembibitan", "penyuluh", "kantor_kab", "pabrik", "kios0", "kios1", "kios2", "gudang_pelabuhan", "warung", "spbu", "surau", "barak", "peron", "pos_hutan", "menara"]
 
 var sim: Sim
@@ -35,18 +36,20 @@ var crew: Array[Pekerja] = []
 var palms := {}                       ## "lahan:titik" -> PalmView
 var lots := {}                        ## id bangunan -> Sprite2D
 var houses := {}
-var target := {}                      ## {jenis, id, pos, teks, ikon}
+var target := {}                      ## sasaran tombol interaksi: {jenis, id, pos, teks, ikon}
+var garapan := {}                     ## sasaran tombol aksi: pohon, barang hutan, sampah, atau sempadan
+var dekat_kendaraan := false
 var tool := "auto"
 var control := true                   ## false saat ada layar terbuka
 var view := Rect2(0, 0, 640, 360)
 var _t := 0.0
-var _pending := {}
+var _mau := ""                        ## tombol yang ditekan saat pemain masih sibuk: dijalankan begitu selesai
+var _mau_sisa := 0.0
 var _targets: Array = []
 var _scan := 0.0
 var _trunk := {}
 var _lot_solid := {}
 var _ring := Sprite2D.new()
-var _walk_mark := Vector2.INF
 var _bridge := Node2D.new()
 var _lit := {}                        ## id bangunan -> jendela menyala
 var _later: Array = []                ## [detik tersisa, Callable]
@@ -126,7 +129,6 @@ func setup(a: Sim) -> void:
 	add_child(traffic)
 	traffic.setup(sorted, grid, sim.s.flags.get("jembatan", false))
 	player.setup(grid, sim)
-	player.sampai.connect(_arrived)
 	player.benturan.connect(_bump)
 	player.mogok.connect(_broke)
 	sorted.add_child(player)
@@ -481,14 +483,17 @@ func _npc_targets() -> Array:
 	return out
 
 
-func _find_target() -> Dictionary:
+## Sasaran terbaik di depan pemain. `lahan` hanya melihat yang bisa digarap; `lebih` melonggarkan jangkauan.
+func _find_target(lahan := false, lebih := 0.0) -> Dictionary:
 	var best := {}
 	var top := INF
 	var f := player.facing()
-	for t in _targets + _npc_targets():
+	for t in _targets + ([] if lahan else _npc_targets()):
+		if lahan and not t.jenis in GARAPAN:
+			continue
 		var to: Vector2 = t.pos - player.pos
 		var d := to.length()
-		var reach: float = t.r + (player.half.x - 7.0)
+		var reach: float = t.r + (player.half.x - 7.0) + lebih
 		if d > reach:
 			continue
 		var score := d - 16.0 * f.dot(to.normalized()) - (8.0 if t.jenis == "warga" else 0.0) + (14.0 if t.jenis in ["bangku", "sumur"] else 0.0)
@@ -521,12 +526,44 @@ func _target_at(p: Vector2) -> Dictionary:
 
 
 # ---------------------------------------------------------------- tindakan
+## Tombol interaksi (E): bicara, buka pintu, baca papan, naik kendaraan, atau garap yang ada di depan.
 func interact() -> void:
-	if not control or player.busy > 0.0:
+	if not control:
+		return
+	if player.busy > 0.0:
+		_ingat("interaksi")
 		return
 	target = _find_target()
+	if target.is_empty():
+		target = _find_target(false, 12.0)          # baru saja lewat selangkah: tetap dianggap kena
 	if not target.is_empty():
 		use(target)
+	else:
+		_ingat("interaksi")
+
+
+## Tombol aksi (Spasi): pakai alat pada pohon atau barang di dekat pemain. Di kendaraan menjadi klakson.
+func act() -> void:
+	if not control:
+		return
+	if player.vehicle != "":
+		if player.vehicle != "sepeda" and not player.afloat():
+			Sfx.play("klakson", 0.7)
+			traffic.klakson(player.pos)
+		return
+	if player.busy > 0.0:
+		_ingat("aksi")
+		return
+	garapan = _find_target(true)
+	if not garapan.is_empty():
+		use(garapan)
+	else:
+		interact()
+
+
+func _ingat(apa: String) -> void:
+	_mau = apa
+	_mau_sisa = 0.45
 
 
 func use(t: Dictionary) -> void:
@@ -754,47 +791,21 @@ func _broke() -> void:
 	minta.emit("mogok", player.vehicle)
 
 
-func _arrived() -> void:
-	_walk_mark = Vector2.INF
-	if _pending.is_empty():
-		return
-	var t := _pending
-	_pending = {}
-	if t.jenis in ["warga", "orang"]:
-		for n in npcs + folk:
-			if n.id == t.id:
-				t.pos = n.pos
-	if player.pos.distance_to(t.pos) < t.r + 16.0:
-		var full := describe(t)
-		if not full.is_empty():
-			use(full)
-
-
+## Klik atau ketuk langsung pada orang, pintu, atau pohon. Hanya berlaku bila sudah terjangkau: klik tidak pernah menggerakkan pemain.
 func _unhandled_input(e: InputEvent) -> void:
 	if not control or not (e is InputEventMouseButton) or not e.pressed or e.button_index != MOUSE_BUTTON_LEFT:
 		return
-	tap(get_canvas_transform().affine_inverse() * e.position)
+	klik(get_canvas_transform().affine_inverse() * e.position)
 
 
-## Ketuk dunia: berjalan ke sana, dan berinteraksi kalau yang diketuk sebuah sasaran.
-func tap(p: Vector2) -> void:
+func klik(p: Vector2) -> bool:
 	if player.busy > 0.0:
-		return
+		return false
 	var t := _target_at(p)
-	_pending = {}
-	if not t.is_empty():
-		if player.pos.distance_to(t.pos) <= t.r:
-			use(t)
-			return
-		_pending = t
-		var side := Vector2(0, 14)
-		if t.jenis == "titik":
-			side = (player.pos - t.pos).normalized() * 20.0
-		p = t.pos + side
-	if player.go_to(p):
-		_walk_mark = p
-	else:
-		_pending = {}
+	if t.is_empty() or player.pos.distance_to(t.pos) > t.r + 14.0 + (player.half.x - 7.0):
+		return false
+	use(t)
+	return true
 
 
 # ---------------------------------------------------------------- tiap frame
@@ -810,9 +821,17 @@ func _process(delta: float) -> void:
 			_later.remove_at(i)
 			cb.call()
 	var wish := Kendali.move() if control else Vector2.ZERO
-	if wish.length() > 0.12:
-		_pending = {}
-		_walk_mark = Vector2.INF
+	if _mau != "":
+		_mau_sisa -= delta
+		if player.busy <= 0.0 and control:
+			var apa := _mau
+			_mau = ""
+			if not _find_target(apa == "aksi", 12.0).is_empty():
+				act() if apa == "aksi" else interact()
+			elif _mau_sisa > 0.0:
+				_mau = apa
+		elif _mau_sisa <= -1.2 or not control:
+			_mau = ""
 	if control:
 		player.bicara = false
 		player.tick(delta, wish, Kendali.run())
@@ -866,9 +885,11 @@ func _process(delta: float) -> void:
 	if _scan <= 0.0:
 		_scan = 0.08
 		target = _find_target() if control else {}
-	_ring.visible = not target.is_empty() or _walk_mark != Vector2.INF
+		garapan = _find_target(true) if control and player.vehicle == "" else {}
+		dekat_kendaraan = control and player.vehicle == "" and _nearest_parked() != ""
+	_ring.visible = not target.is_empty()
 	if _ring.visible:
-		_ring.position = (target.pos if _walk_mark == Vector2.INF else _walk_mark) + Vector2(0, 2)
+		_ring.position = target.pos + Vector2(0, 2)
 		_ring.modulate.a = 0.65 + 0.3 * sin(_t * 5.0)
 	life.tick(delta, view, light.night, grid, WeatherLogic.is_wet(sim.s.weather), player.pos, fx)
 	_lights()

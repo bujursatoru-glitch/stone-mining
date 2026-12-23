@@ -5,6 +5,10 @@ extends CanvasLayer
 signal keluar                     ## kembali ke layar judul
 signal tidur
 
+## Kelompok menu utama: nama, ikon, lalu halaman-halamannya
+const MENU := [["Diri", "tas", ["tas", "statistik", "capaian"]], ["Misi", "misi", ["misi"]], ["Dunia", "peta", ["peta"]], ["Kebun", "kebun", ["kebun", "pasar", "dex"]], ["Usaha", "usaha", ["usaha", "pekerja", "dokumen"]], ["Garasi", "kendaraan", ["kendaraan"]], ["Atur", "atur", ["atur"]]]
+const TITIPAN := 77               ## penanda klik yang diteruskan dari jari kedua
+
 var world: World
 var root := Control.new()
 var hud: Hud
@@ -13,6 +17,13 @@ var stack: Array = []             ## Layar atau Dialog yang terbuka
 var _toasts := VBoxContainer.new()
 var _turn: Putar                  ## penutup layar saat ponsel dipegang tegak
 var _queue: Array = []            ## layar yang menunggu giliran, misalnya temuan mutasi
+var _tikus := -1                  ## jari yang dijadikan tetikus tiruan oleh mesin
+var _titip := -1                  ## jari lain yang klik-nya diteruskan sendiri, misalnya saat analog masih dipegang
+var _ketik := false
+var _ketik_usai := -10000
+var _angkat_web := 0.0
+var _dasar := Vector2.ZERO
+var _angkat := 0.0                ## antarmuka digeser naik supaya kolom tulisan tidak tertutup papan ketik
 
 
 func _init() -> void:
@@ -33,12 +44,15 @@ func _ready() -> void:
 
 
 func fit() -> void:
+	if Settings.mengetik():              # papan ketik sedang terbuka: susunan layar dibiarkan, cukup digeser
+		return
 	var area := _safe_area()
 	# ukuran antarmuka dari pengaturan, dibatasi supaya jendela tetap muat di layar kecil
 	var k: float = minf(Settings.values.skala_ui, minf(area.size.x / 342.0, area.size.y / 270.0))
 	k = maxf(k, 0.5)
 	root.scale = Vector2(k, k)
 	root.position = area.position
+	_dasar = area.position
 	root.size = area.size / k
 	var tall := root.size.y > root.size.x
 	Kit.sempit = root.size.x < (440.0 if tall else 510.0)
@@ -86,6 +100,8 @@ func attach(w: World) -> void:
 
 func detach() -> void:
 	world = null
+	if touch != null:
+		touch.lepas()
 	for n in [hud, touch]:
 		if n != null:
 			n.queue_free()
@@ -113,7 +129,6 @@ func _sync() -> void:
 		hud.quiet = open
 	if touch != null:
 		touch.refresh()
-	Kendali.stick = Vector2.ZERO
 
 
 func open(l: Control) -> void:
@@ -125,21 +140,35 @@ func open(l: Control) -> void:
 		l.grab_first.call_deferred()
 
 
-func window(pages: Array, at := 0, size := Vector2(560, 318)) -> Layar:
-	var l := Layar.new(self, pages, at, size)
+func window(pages: Array, at := 0, size := Vector2(560, 318), grup: Array = []) -> Layar:
+	var l := Layar.new(self, pages, at, size, grup)
 	open(l)
 	return l
 
 
 func closed(l: Control) -> void:
 	stack.erase(l)
-	l.queue_free()
+	_pudar(l)
 	if stack.is_empty() and not _queue.is_empty():
 		open(_queue.pop_front())
 	else:
 		_sync()
 	if world != null and stack.is_empty():
 		world.sync_world()
+
+
+## Jendela yang ditutup memudar sebentar. Selama itu tidak bisa disentuh.
+func _pudar(l: Control) -> void:
+	if not Settings.values.goyang or get_tree().root.has_meta("tes") or not l.is_inside_tree():
+		l.queue_free()
+		return
+	for c in l.find_children("*", "Control", true, false) + [l]:
+		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		(c as Control).focus_mode = Control.FOCUS_NONE
+	l.process_mode = Node.PROCESS_MODE_DISABLED
+	var tw := create_tween()
+	tw.tween_property(l, "modulate:a", 0.0, 0.11)
+	tw.tween_callback(l.queue_free)
 
 
 ## Tampilkan sekarang kalau kosong, atau setelah layar yang terbuka ditutup.
@@ -175,7 +204,97 @@ func toast(text: String, ico := "cek") -> void:
 		_toasts.get_child(0).queue_free()
 
 
+# ---------------------------------------------------------------- sentuhan dan papan ketik
+func _input(e: InputEvent) -> void:
+	if e.device == TITIPAN:
+		return
+	if touch != null and world != null and touch.terima(e):
+		get_viewport().set_input_as_handled()
+		if e is InputEventScreenTouch and not e.pressed and e.index == _tikus:
+			_tikus = -1
+		elif e is InputEventScreenTouch and e.pressed and _tikus < 0:
+			_tikus = e.index
+		return
+	# mesin hanya menirukan tetikus untuk jari pertama. Jari lain diteruskan di sini, jadi semua tombol tetap bisa disentuh
+	if e is InputEventScreenTouch:
+		if e.pressed and _tikus < 0:
+			_tikus = e.index
+		elif e.pressed and _titip < 0 and e.index != _tikus:
+			_titip = e.index
+			_kirim_klik(e.position, true)
+		elif not e.pressed and e.index == _tikus:
+			_tikus = -1
+		elif not e.pressed and e.index == _titip:
+			_titip = -1
+			_kirim_klik(e.position, false)
+	elif e is InputEventScreenDrag and e.index == _titip:
+		var m := InputEventMouseMotion.new()
+		m.device = TITIPAN
+		m.position = e.position
+		m.global_position = e.position
+		m.relative = e.relative
+		m.button_mask = MOUSE_BUTTON_MASK_LEFT
+		get_viewport().push_input.call_deferred(m, true)
+
+
+func _kirim_klik(p: Vector2, pressed: bool) -> void:
+	var m := InputEventMouseButton.new()
+	m.device = TITIPAN
+	m.position = p
+	m.global_position = p
+	m.button_index = MOUSE_BUTTON_LEFT
+	m.pressed = pressed
+	m.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	get_viewport().push_input.call_deferred(m, true)
+
+
+## Tutup papan ketik saja, tanpa menutup jendela. Kembali true kalau memang sedang (atau baru saja) terbuka.
+func tutup_ketik() -> bool:
+	var f := get_viewport().gui_get_focus_owner()
+	if f is LineEdit or f is TextEdit:
+		f.release_focus()
+		DisplayServer.virtual_keyboard_hide()
+		return true
+	return Time.get_ticks_msec() - _ketik_usai < 450
+
+
+func _jaga_ketik() -> void:
+	var on := Settings.mengetik()
+	if on:
+		var full := get_viewport().get_visible_rect().size
+		var win := Vector2(get_window().size)
+		var kb := float(DisplayServer.virtual_keyboard_get_height()) if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) and not OS.has_feature("web") else 0.0
+		if OS.has_feature("web") and Engine.get_process_frames() % 12 == 0:
+			_angkat_web = float(JavaScriptBridge.eval("window.visualViewport ? Math.max(0, (innerHeight - visualViewport.height) * devicePixelRatio) : 0"))
+		kb = maxf(kb, _angkat_web)
+		var room := full.y - kb * full.y / maxf(1.0, win.y)
+		var f: Control = get_viewport().gui_get_focus_owner()
+		var low := f.get_global_rect().end.y + _angkat + 10.0
+		_angkat = clampf(low - room, 0.0, full.y * 0.7)
+		root.position.y = _dasar.y - roundf(_angkat)
+	elif _ketik:
+		_ketik_usai = Time.get_ticks_msec()
+		_angkat = 0.0
+		_angkat_web = 0.0
+		Settings.apply_display()
+		fit()
+	_ketik = on
+
+
+func _notification(what: int) -> void:
+	# aplikasi ditinggalkan: tidak boleh ada tombol yang tertinggal. Papan ketik terbuka tidak termasuk
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT] and not _ketik and is_inside_tree():
+		_tikus = -1
+		_titip = -1
+		if touch != null:
+			touch.lepas()
+		else:
+			Kendali.lepas()
+
+
 func _process(delta: float) -> void:
+	Kendali.jaga()
+	_jaga_ketik()
 	for c in _toasts.get_children():
 		var left: float = c.get_meta("sisa") - delta
 		c.set_meta("sisa", left)
@@ -194,14 +313,38 @@ func menu(tab := "tas") -> void:
 	if world == null or busy():
 		return
 	Sfx.play("buka", 0.7)
-	var pages := [HalTas.new(), HalMisi.new(), HalPeta.new(), HalKebun.new(), HalPasar.new(), HalDex.new(), HalKendaraan.new(), HalUsaha.new(), HalPekerja.new(), HalDokumen.new(), HalStatistik.new(), HalCapaian.new(), HalAtur.new()]
-	var at := {"tas": 0, "misi": 1, "peta": 2, "kebun": 3, "pasar": 4, "dex": 5, "kendaraan": 6, "usaha": 7, "pekerja": 8, "dokumen": 9, "statistik": 10, "capaian": 11, "atur": 12}
-	window(pages, at.get(tab, 0), Vector2(612, 340))
+	var isi := {}
+	var pages := []
+	var grup := []
+	for g in MENU:
+		grup.append([Db.t(g[0]), g[1], g[2].size()])
+		for k in g[2]:
+			isi[k] = pages.size()
+			pages.append(_halaman(k))
+	window(pages, isi.get(tab, 0), Vector2(612, 340), grup)
+
+
+func _halaman(k: String) -> Halaman:
+	return {"tas": HalTas, "misi": HalMisi, "peta": HalPeta, "kebun": HalKebun, "pasar": HalPasar, "dex": HalDex, "kendaraan": HalKendaraan, "usaha": HalUsaha, "pekerja": HalPekerja, "dokumen": HalDokumen, "statistik": HalStatistik, "capaian": HalCapaian, "atur": HalAtur}[k].new()
+
+
+## Menu jeda: tombol Esc di PC, tombol kembali di Android.
+func jeda() -> void:
+	if world == null or busy():
+		return
+	Sfx.play("buka", 0.7)
+	window([HalJeda.new()], 0, Vector2(430, 330))
+
+
+func panduan() -> void:
+	window([HalPanduan.new()], 0, Vector2(470, 340))
 
 
 func _unhandled_input(e: InputEvent) -> void:
 	if not e.is_pressed() or e.is_echo():
 		return
+	if world != null and world.control:
+		Kendali.catat(e)
 	if busy():
 		var top: Control = stack[-1]
 		if e.is_action("menu") or e.is_action("ui_cancel"):
@@ -218,13 +361,16 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if world == null:
 		return
-	for a in {"tas": "tas", "peta": "peta", "misi": "misi", "dex": "dex", "menu": "atur"}:
+	for a in {"tas": "tas", "peta": "peta", "misi": "misi", "dex": "dex", "menu": "jeda"}:
 		if e.is_action(a):
-			menu({"menu": "atur"}.get(a, a))
+			if a == "menu": jeda()
+			else: menu(a)
 			get_viewport().set_input_as_handled()
 			return
 	if e.is_action("interaksi"):
 		world.interact()
+	elif e.is_action("aksi"):
+		world.act()
 	elif e.is_action("alat"):
 		cycle_tool(1)
 	elif e.is_action("kendaraan"):

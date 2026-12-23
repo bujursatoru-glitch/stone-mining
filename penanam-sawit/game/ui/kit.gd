@@ -42,11 +42,11 @@ static func theme() -> Theme:
 	var pad := [8, 4, 8, 6]
 	var press := [8, 6, 8, 4]            # isi tombol ikut turun saat ditekan
 	var skins := {"Button": "tombol", "Hijau": "tombol", "Emas": "tombol_emas", "Merah": "tombol_merah", "Krem": "tombol_krem"}
-	for k in ["Button", "Hijau", "Emas", "Merah", "Krem", "Tab", "TabAktif", "Kartu", "KartuPilih"]:
+	for k in ["Button", "Hijau", "Emas", "Merah", "Krem", "Tab", "TabAktif", "Kartu", "KartuPilih", "Grup", "GrupAktif", "Pilihan"]:
 		if k != "Button":
 			t.set_type_variation(k, "Button")
-		var n: Array = [skins[k], skins[k] + "_sorot", skins[k] + "_tekan"] if skins.has(k) else {"Tab": ["tab", "tab_sorot", "tab_sorot"], "TabAktif": ["tab_aktif", "tab_aktif", "tab_aktif"], "Kartu": ["kartu", "kartu_pilih", "kartu_pilih"], "KartuPilih": ["kartu_pilih", "kartu_pilih", "kartu_pilih"]}[k]
-		var dark: bool = k in ["Emas", "Krem", "TabAktif", "Kartu", "KartuPilih"]
+		var n: Array = [skins[k], skins[k] + "_sorot", skins[k] + "_tekan"] if skins.has(k) else {"Tab": ["tab", "tab_sorot", "tab_sorot"], "TabAktif": ["tab_aktif", "tab_aktif", "tab_aktif"], "Kartu": ["kartu", "kartu_pilih", "kartu_pilih"], "KartuPilih": ["kartu_pilih", "kartu_pilih", "kartu_pilih"], "Grup": ["tab_grup", "tab_grup_sorot", "tab_grup_sorot"], "GrupAktif": ["tab_grup_aktif", "tab_grup_aktif", "tab_grup_aktif"], "Pilihan": ["pilihan", "pilihan_sorot", "pilihan_sorot"]}[k]
+		var dark: bool = k in ["Emas", "Krem", "TabAktif", "Kartu", "KartuPilih", "GrupAktif", "Pilihan"]
 		for i in 3:
 			t.set_stylebox(["normal", "hover", "pressed"][i], k, box(n[i], [5], press if i == 2 and skins.has(k) else pad))
 		t.set_stylebox("hover_pressed", k, box(n[1], [5], pad))
@@ -198,19 +198,24 @@ static func button(text: String, cb: Callable, kind := "Hijau", ico := "", why :
 	return b
 
 
-## Tombol mengecil sedikit saat ditekan lalu memantul kembali.
+## Tombol membesar dan terang saat disorot tetikus, mengecil saat ditekan, lalu memantul kembali.
 static func alive(b: Button) -> void:
-	b.button_down.connect(_pulse.bind(b, 0.94, 0.05))
-	b.button_up.connect(_pulse.bind(b, 1.0, 0.16))
-	b.mouse_entered.connect(func(): if not b.disabled: Sfx.play("ketik", 0.12))
+	b.button_down.connect(_pulse.bind(b, 0.94, 0.05, Color(1.12, 1.12, 1.08)))
+	b.button_up.connect(_pulse.bind(b, 1.0, 0.16, Color.WHITE))
+	b.mouse_entered.connect(func():
+		if not b.disabled and not Settings.use_touch():
+			Sfx.play("ketik", 0.12)
+			_pulse(b, 1.035, 0.09, Color(1.07, 1.07, 1.04)))
+	b.mouse_exited.connect(func(): if b.scale != Vector2.ONE: _pulse(b, 1.0, 0.12, Color.WHITE))
 
 
-static func _pulse(b: Button, k: float, sec: float) -> void:
+static func _pulse(b: Button, k: float, sec: float, c: Color) -> void:
 	if not b.is_inside_tree() or not Settings.values.goyang:
 		return
 	b.pivot_offset = b.size * 0.5
-	var tw := b.create_tween()
+	var tw := b.create_tween().set_parallel()
 	tw.tween_property(b, "scale", Vector2(k, k), sec).set_trans(Tween.TRANS_BACK if k == 1.0 else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(b, "self_modulate", c, sec)
 
 
 ## Jendela muncul dengan membesar sebentar.
@@ -218,10 +223,13 @@ static func pop(c: Control) -> void:
 	if not Settings.values.goyang:
 		return
 	c.pivot_offset = c.size * 0.5
-	c.scale = Vector2(0.93, 0.93)
+	c.scale = Vector2(0.95, 0.95)
 	c.modulate.a = 0.0
+	var y := c.position.y
+	c.position.y = y + 14.0
 	var tw := c.create_tween().set_parallel()
-	tw.tween_property(c, "scale", Vector2.ONE, 0.17).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(c, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(c, "position:y", y, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(c, "modulate:a", 1.0, 0.1)
 
 

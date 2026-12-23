@@ -1,10 +1,11 @@
 class_name Layar
 extends Control
-## Jendela berbingkai kayu: papan judul, tombol tutup, isi yang bisa digulung, dan rel tab bila lebih dari satu halaman.
-## Dirancang untuk layar mendatar. Jendela peramban yang sempit tetap dilayani dengan tab di atas isi.
+## Jendela berbingkai kayu: kepala gelap berukir, tombol tutup, isi yang bisa digulung.
+## Lebih dari satu halaman memakai tab di atas isi; menu utama mengelompokkannya di rel kiri.
 
 var ui: Antarmuka
 var pages: Array = []             ## Halaman, dibuat saat pertama dibuka
+var grup: Array = []              ## [[nama, ikon, jumlah halaman], ...] berurutan, kosong kalau tanpa rel
 var index := 0
 var want := Vector2(560, 318)
 var can_close := true
@@ -14,8 +15,10 @@ var _head: Label
 var _head_icon: TextureRect
 var _money: Label
 var _scroll := ScrollContainer.new()
-var _tabs: Container
-var _tab_scroll := ScrollContainer.new()
+var _foot := HBoxContainer.new()
+var _rail: Container
+var _rail_box := MarginContainer.new()
+var _tabs := HFlowContainer.new()
 var _split: BoxContainer
 var _closed := false
 var _pad := MarginContainer.new()
@@ -23,28 +26,33 @@ var _page: Halaman
 var _narrow := Kit.sempit
 
 
-func _init(u: Antarmuka, pages_: Array, at := 0, size_ := Vector2(560, 318)) -> void:
+func _init(u: Antarmuka, pages_: Array, at := 0, size_ := Vector2(560, 318), grup_: Array = []) -> void:
 	ui = u
 	pages = pages_
 	index = at
 	want = size_
+	grup = grup_
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var dim := ColorRect.new()
-	dim.color = Color(0.05, 0.06, 0.05, 0.55)
+	dim.color = Color(0.05, 0.06, 0.05, 0.58)
 	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	dim.gui_input.connect(func(e):
-		if can_close and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: close())
+		if can_close and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and not ui.tutup_ketik(): close())
 	add_child(dim)
+	_panel.add_theme_stylebox_override("panel", Kit.box("panel", [12], [7, 7, 7, 9]))
 	add_child(_panel)
-	var v := Kit.col(6)
+	var v := Kit.col(0)
 	_panel.add_child(v)
+	var top := PanelContainer.new()
+	top.add_theme_stylebox_override("panel", Kit.box("kepala", [3, 2, 3, 4], [8, 3, 5, 6]))
+	v.add_child(top)
 	var h := Kit.row(7)
-	v.add_child(h)
+	top.add_child(h)
 	_head_icon = Kit.icon("tas")
-	_head = Kit.title("", 19)
+	_head = Kit.title("", 18, Color("ffe3a0"))
 	_head.clip_text = true
 	_head.size_flags_horizontal = SIZE_EXPAND_FILL
 	h.add_child(_head_icon)
@@ -64,23 +72,43 @@ func _ready() -> void:
 		var x := Kit.button("", close, "Merah", "tutup")
 		x.tooltip_text = Db.t("Tutup")
 		h.add_child(x)
+	var trim := PanelContainer.new()
+	trim.add_theme_stylebox_override("panel", Kit.box("kepala", [3, 2, 3, 4], [4, 1, 4, 3]))
+	trim.mouse_filter = MOUSE_FILTER_IGNORE
+	trim.add_child(Motif.new(0.85))
+	v.add_child(trim)
+	var body := MarginContainer.new()
+	body.size_flags_vertical = SIZE_EXPAND_FILL
+	for m in ["left", "right", "top", "bottom"]:
+		body.add_theme_constant_override("margin_" + m, 6)
+	v.add_child(body)
 	_split = BoxContainer.new()
-	_split.size_flags_vertical = SIZE_EXPAND_FILL
 	_split.add_theme_constant_override("separation", 8)
-	v.add_child(_split)
-	if pages.size() > 1:
-		_split.add_child(_tab_scroll)
+	body.add_child(_split)
+	if not grup.is_empty():
+		_split.add_child(_rail_box)
 	else:
-		_tab_scroll.free()
+		_rail_box.free()
+	var inner := Kit.col(5)
+	inner.size_flags_vertical = SIZE_EXPAND_FILL
+	_split.add_child(inner)
+	_tabs.add_theme_constant_override("h_separation", 3)
+	_tabs.add_theme_constant_override("v_separation", 3)
+	inner.add_child(_tabs)
 	_scroll.size_flags_horizontal = SIZE_EXPAND_FILL
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
-	_split.add_child(_scroll)
+	inner.add_child(_scroll)
+	_foot.alignment = BoxContainer.ALIGNMENT_CENTER
+	_foot.add_theme_constant_override("separation", 6)
+	inner.add_child(_foot)
 	_pad.add_theme_constant_override("margin_right", 6)
 	_pad.size_flags_horizontal = SIZE_EXPAND_FILL
 	_scroll.add_child(_pad)
 	resized.connect(_fit)
+	if want.y < 300.0:
+		_pad.minimum_size_changed.connect(func(): _fit.call_deferred())
 	show_page(index)
 	_fit.call_deferred()
 	Kit.pop.call_deferred(_panel)
@@ -94,57 +122,74 @@ func _fit() -> void:
 	_panel.custom_minimum_size = Vector2.ZERO
 	# di layar lebar jendela besar ikut melebar supaya isinya tidak perlu banyak digulung
 	var w := minf(maxf(want.x, room.x * 0.86) if want.x >= 540.0 else want.x, minf(room.x, 720.0))
-	_panel.size = Vector2(w, minf(maxf(want.y, room.y * 0.9) if want.y >= 300.0 else want.y, minf(room.y, 460.0)) if size.x > size.y else minf(maxf(want.y, 520.0), room.y))
+	# jendela kecil setinggi isinya, supaya tombol utamanya tidak pernah tersembunyi di bawah gulungan
+	var tinggi := maxf(want.y, room.y * 0.9) if want.y >= 300.0 else maxf(want.y, _pad.get_combined_minimum_size().y + (120.0 if _foot.visible else 84.0))
+	_panel.size = Vector2(w, minf(tinggi, minf(room.y, 460.0)) if size.x > size.y else minf(maxf(want.y, 520.0), room.y))
 	_panel.position = ((size - _panel.size) * 0.5).round()
-	if pages.size() > 1:
-		_build_tabs()
+	_build_tabs()
 
 
-## Rel tab. Menu utama memakai dua lajur kotak berikon supaya semua halaman terlihat tanpa menggulung.
+## Kelompok halaman yang memuat halaman ke-i: [urutan kelompok, halaman pertama, jumlah].
+func _kelompok(i: int) -> Array:
+	var at := 0
+	for g in grup.size():
+		if i < at + int(grup[g][2]):
+			return [g, at, int(grup[g][2])]
+		at += int(grup[g][2])
+	return [0, 0, pages.size()]
+
+
 func _build_tabs() -> void:
+	if pages.size() < 2:
+		_tabs.visible = false
+		return
 	var wide := size.x > size.y
-	var grid := wide and pages.size() > 7
-	for c in _tab_scroll.get_children():
-		_tab_scroll.remove_child(c)
+	var k := _kelompok(index)
+	for c in _tabs.get_children():
+		_tabs.remove_child(c)
 		c.queue_free()
-	_split.vertical = not wide
-	if grid:
-		_tabs = GridContainer.new()
-		(_tabs as GridContainer).columns = 2
-	else:
-		_tabs = VBoxContainer.new() if wide else HFlowContainer.new()
-	for k in ["separation", "h_separation", "v_separation"]:
-		_tabs.add_theme_constant_override(k, 2 if grid else 3)
-	_tabs.size_flags_horizontal = SIZE_EXPAND_FILL
-	_tab_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_tab_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER if wide else ScrollContainer.SCROLL_MODE_DISABLED
-	_tab_scroll.custom_minimum_size = Vector2(118 if grid else 108, 0) if wide else Vector2.ZERO
-	_tab_scroll.add_child(_tabs)
-	var room := _panel.size.y - 70.0
-	var tall := clampf(floorf(room / ceilf(pages.size() / 2.0)) - 2.0, 34.0, 42.0)
-	for i in pages.size():
+	_tabs.visible = k[2] > 1
+	for i in range(k[1], k[1] + k[2]):
 		var p: Halaman = pages[i]
 		var on := i == index
-		var b := Kit.button("" if grid or not wide else p.judul, show_page.bind(i), "TabAktif" if on else "Tab", "" if grid else p.ikon)
+		var b := Kit.button(p.tab if p.tab != "" else p.judul, show_page.bind(i), "TabAktif" if on else "Tab")
+		b.icon = Art.tex("ikon_k/" + p.ikon)
 		b.tooltip_text = p.judul
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT if wide else HORIZONTAL_ALIGNMENT_CENTER
-		b.custom_minimum_size = Vector2(58, tall) if grid else (Vector2(105, 33) if wide else Vector2(37, 32))
-		if grid:
-			b.clip_text = true
-			var v := VBoxContainer.new()
-			v.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-			v.alignment = BoxContainer.ALIGNMENT_CENTER
-			v.add_theme_constant_override("separation", -3)
-			v.mouse_filter = MOUSE_FILTER_IGNORE
-			var ic := Kit.icon(p.ikon, 1.0 if tall >= 37.0 else 0.7)
-			ic.size_flags_horizontal = SIZE_SHRINK_CENTER
-			v.add_child(ic)
-			var l := Kit.strong(p.tab if p.tab != "" else p.judul, 9, Kit.INK if on else Kit.CREAM)
+		b.custom_minimum_size = Vector2(0, 27)
+		_tabs.add_child(b)
+	if grup.is_empty():
+		return
+	_split.vertical = not wide
+	for c in _rail_box.get_children():
+		_rail_box.remove_child(c)
+		c.queue_free()
+	_rail = VBoxContainer.new() if wide else HFlowContainer.new()
+	for s in ["separation", "h_separation", "v_separation"]:
+		_rail.add_theme_constant_override(s, 3)
+	_rail_box.add_child(_rail)
+	var tall := clampf(floorf((_panel.size.y - 86.0) / grup.size()) - 3.0, 22.0, 46.0)
+	var at := 0
+	for g in grup.size():
+		var on: bool = g == k[0]
+		var b := Kit.button("", show_page.bind(at), "GrupAktif" if on else "Grup")
+		at += int(grup[g][2])
+		b.tooltip_text = grup[g][0]
+		b.custom_minimum_size = Vector2(62 if tall >= 28.0 else 40, tall) if wide else Vector2(40, 34)
+		var v := VBoxContainer.new()
+		v.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.add_theme_constant_override("separation", -3)
+		v.mouse_filter = MOUSE_FILTER_IGNORE
+		var ic := Kit.icon(grup[g][1], 1.0 if tall >= 38.0 else 0.7)
+		ic.size_flags_horizontal = SIZE_SHRINK_CENTER
+		v.add_child(ic)
+		if wide and tall >= 28.0:
+			var l := Kit.strong(grup[g][0], 9, Kit.INK if on else Kit.CREAM)
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l.clip_text = true
 			v.add_child(l)
-			b.add_child(v)
-		_tabs.add_child(b)
+		b.add_child(v)
+		_rail.add_child(b)
 
 
 func show_page(i: int) -> void:
@@ -157,9 +202,17 @@ func show_page(i: int) -> void:
 	_pad.add_child(p)
 	p.pasang(ui)
 	_scroll.scroll_vertical = 0
+	for c in _foot.get_children():
+		_foot.remove_child(c)
+		c.queue_free()
+	_foot.visible = not p.kaki.is_empty()
+	for k in p.kaki:
+		var b := Kit.button(k[0], k[1], k[2], k[3])
+		b.custom_minimum_size.x = 170
+		_foot.add_child(b)
 	_head.text = p.judul
 	_head_icon.texture = Art.icon(p.ikon)
-	if pages.size() > 1 and _tabs != null:
+	if pages.size() > 1 and is_node_ready():
 		_build_tabs.call_deferred()
 	if fresh and Settings.values.goyang:
 		_pad.modulate.a = 0.0
@@ -175,10 +228,13 @@ func _process(_d: float) -> void:
 
 func grab_first() -> void:
 	var b := _scroll.find_children("*", "Button", true, false).filter(func(x): return not x.disabled and x.focus_mode != FOCUS_NONE)
-	if pages.size() > 1 and _tabs != null and index < _tabs.get_child_count():
-		(_tabs.get_child(index) as Button).grab_focus()
+	var at := index - int(_kelompok(index)[1])
+	if pages.size() > 1 and _tabs.visible and at < _tabs.get_child_count():
+		(_tabs.get_child(at) as Button).grab_focus()
 	elif not b.is_empty():
 		b[0].grab_focus()
+	elif _foot.get_child_count() > 0:
+		(_foot.get_child(0) as Button).grab_focus()
 	await get_tree().process_frame
 	if is_instance_valid(self) and not _closed:
 		_scroll.scroll_vertical = 0

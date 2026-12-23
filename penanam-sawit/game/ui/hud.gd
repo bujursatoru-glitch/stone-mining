@@ -42,6 +42,10 @@ var _last_area := ""
 var _mini: Control
 var _mini_frame := Panel.new()
 var _arrow: Control
+var _prompt2 := PanelContainer.new()  ## tombol aksi, bila sasarannya berbeda dengan tombol interaksi
+var _prompt2_icon: TextureRect
+var _prompt2_text: Label
+var _prompt2_key: Label
 var _menu := HBoxContainer.new()
 var _shown_money := -1.0
 var _tick := 0.0
@@ -61,21 +65,31 @@ func _ready() -> void:
 	_build_quest()
 	_build_ride()
 
-	_prompt.add_theme_stylebox_override("panel", Kit.box("gelap", [6], [8, 4, 10, 5]))
-	_prompt.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(_prompt)
-	var ph := Kit.row(6)
-	_prompt.add_child(ph)
-	_prompt_key = Kit.strong("E", 12, Kit.INK)
-	var kc := Kit.card("tombol_krem", 5)
-	kc.size_flags_horizontal = SIZE_SHRINK_CENTER
-	kc.mouse_filter = MOUSE_FILTER_IGNORE
-	kc.add_child(_prompt_key)
-	ph.add_child(kc)
-	_prompt_icon = Kit.icon("cek")
-	ph.add_child(_prompt_icon)
-	_prompt_text = Kit.strong("", 12, Kit.CREAM)
-	ph.add_child(_prompt_text)
+	for p in [_prompt, _prompt2]:
+		p.add_theme_stylebox_override("panel", Kit.box("gelap", [6], [8, 4, 10, 5]))
+		p.mouse_filter = MOUSE_FILTER_IGNORE
+		p.visible = false
+		add_child(p)
+		var ph := Kit.row(6)
+		p.add_child(ph)
+		var key := Kit.strong("E", 12, Kit.INK)
+		var kc := Kit.card("tombol_krem", 5)
+		kc.size_flags_horizontal = SIZE_SHRINK_CENTER
+		kc.mouse_filter = MOUSE_FILTER_IGNORE
+		kc.add_child(key)
+		ph.add_child(kc)
+		var ic := Kit.icon("cek")
+		ph.add_child(ic)
+		var tx := Kit.strong("", 12, Kit.CREAM)
+		ph.add_child(tx)
+		if p == _prompt:
+			_prompt_key = key
+			_prompt_icon = ic
+			_prompt_text = tx
+		else:
+			_prompt2_key = key
+			_prompt2_icon = ic
+			_prompt2_text = tx
 
 	_tools.add_theme_constant_override("separation", 2)
 	add_child(_tools)
@@ -89,8 +103,8 @@ func _ready() -> void:
 
 	_menu.add_theme_constant_override("separation", 3)
 	add_child(_menu)
-	for d in [["tas", "tas"], ["misi", "misi"], ["peta", "peta"], ["dex", "dex"], ["atur", "menu"]]:
-		var b := Kit.button("", ui.menu.bind(d[0]), "Tab", d[0])
+	for d in [["tas", "tas"], ["misi", "misi"], ["atur", "menu"]]:
+		var b := Kit.button("", ui.jeda if d[1] == "menu" else ui.menu.bind(d[0]), "Tab", d[0])
 		b.focus_mode = FOCUS_NONE
 		b.tooltip_text = Db.t(Settings.ACTIONS[d[1]][0])
 		b.custom_minimum_size = Vector2(36, 34)
@@ -237,6 +251,7 @@ func _layout() -> void:
 		return
 	var touch := Settings.use_touch()
 	var tall := size.y > size.x
+	(_menu.get_child(0) as Control).visible = not touch     # di layar sentuh tas ada di dekat ibu jari
 	for p in [_menu, _box, _time, _ride, _choice]:
 		p.reset_size()
 	_mini.size = Vector2(98, 62)
@@ -270,6 +285,16 @@ func _layout() -> void:
 	_place_area()
 	_prompt_key.get_parent().visible = not touch
 	_prompt_key.text = Settings.key_name("interaksi")
+	_prompt2_key.get_parent().visible = not touch
+	_prompt2_key.text = Db.t("Spasi") if Settings.key_of("aksi") == KEY_SPACE else Settings.key_name("aksi")
+
+
+## Titik ini tertutup bagian HUD yang bisa disentuh, jadi analog tidak boleh merebutnya.
+func menutupi(p: Vector2) -> bool:
+	for c: Control in [_quest, _menu, _mini, _choice]:
+		if c.is_visible_in_tree() and c.get_rect().has_point(p):
+			return true
+	return false
 
 
 func _place_area() -> void:
@@ -287,7 +312,7 @@ func refresh_tools() -> void:
 func refresh() -> void:
 	var s := ui.world.sim.s
 	_clock.text = Fmt.clock(s.hour)
-	_date.text = "%s\n%s" % [s.date_text(), Db.t("Tahun %d") % s.year()]
+	_date.text = "%s, %s\n%s" % [s.weekday_name(), s.date_text(), Db.t("Tahun %d") % s.year()]
 	_weather.texture = Art.icon(Db.weather.jenis[s.weather].ikon)
 	_energy.max_value = s.max_energy()
 	_energy.value = s.energy
@@ -382,6 +407,13 @@ func _process(delta: float) -> void:
 		_prompt.position = Vector2((size.x - _prompt.size.x) * 0.5, size.y - _prompt.size.y - under).round()
 		if not _tools.visible and size.y > size.x:
 			_prompt.position.y = roundf(size.y * 0.5 + 58)
+	var g: Dictionary = ui.world.garapan
+	_prompt2.visible = _prompt.visible and not g.is_empty() and (g.id != t.id or g.jenis != t.jenis)
+	if _prompt2.visible:
+		_prompt2_text.text = g.teks
+		_prompt2_icon.texture = Art.icon(g.ikon)
+		_prompt2.reset_size()
+		_prompt2.position = Vector2((size.x - _prompt2.size.x) * 0.5, _prompt.position.y - _prompt2.size.y - 3).round()
 	var where := ui.world.area()
 	if where != _last_area:
 		_last_area = where

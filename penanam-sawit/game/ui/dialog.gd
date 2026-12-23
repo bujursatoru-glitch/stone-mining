@@ -10,10 +10,12 @@ var bond := -1.0
 var raut := "biasa"               ## biasa, senang, cemas
 var lines: Array = []
 var options: Array = []           ## [teks, Callable, ikon, jenis]
+var boleh_pergi := true           ## false: pemain harus memilih salah satu
 var _i := 0
 var _shown := 0.0
 var _text: Label
-var _opts: HFlowContainer
+var _opts: GridContainer
+var _nama := PanelContainer.new()
 var _panel := PanelContainer.new()
 var _blip := 0.0
 
@@ -31,37 +33,45 @@ func _init(u: Antarmuka, who_: String, lines_: Array, options_: Array = []) -> v
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
+	_panel.add_theme_stylebox_override("panel", Kit.box("panel", [12], [13, 15, 13, 13]))
 	add_child(_panel)
-	var h := Kit.row(9)
+	var h := Kit.row(10)
 	_panel.add_child(h)
 	if Art.has("potret/%s/biasa" % who):
-		var f := Kit.card("kartu", 4)
+		var f := PanelContainer.new()
+		f.add_theme_stylebox_override("panel", Kit.box("bingkai", [4], [3]))
 		f.size_flags_horizontal = SIZE_SHRINK_BEGIN
 		f.size_flags_vertical = SIZE_SHRINK_BEGIN
+		f.mouse_filter = MOUSE_FILTER_IGNORE
 		f.add_child(Kit.picture("potret/%s/%s" % [who, raut], 1.0))
 		h.add_child(f)
-	var v := Kit.col(3)
+	var v := Kit.col(5)
 	h.add_child(v)
-	var top: Container = Kit.flow(6) if Kit.sempit else Kit.row(8)
-	v.add_child(top)
-	top.add_child(Kit.title(speaker, 17, Kit.GREEN))
-	if role != "":
-		var rl := Kit.label(role, 11, Kit.SOFT)
-		rl.size_flags_vertical = SIZE_SHRINK_CENTER
-		top.add_child(rl)
-	if not Kit.sempit:
+	if role != "" or bond >= 0.0:
+		var top := Kit.row(6)
+		v.add_child(top)
+		top.add_child(Kit.label(role, 11, Kit.SOFT))
 		top.add_child(Kit.spacer())
-	if bond >= 0.0:
-		top.add_child(Kit.icon("hati", 0.7))
-		top.add_child(Kit.bar(bond, 100, "merah", 50, 9))
-		top.add_child(Kit.label(NpcLogic.bond_name(bond), 11, Kit.SOFT))
+		if bond >= 0.0:
+			top.add_child(Kit.icon("hati", 0.7))
+			top.add_child(Kit.bar(bond, 100, "merah", 50, 9))
+			if not Kit.sempit:
+				top.add_child(Kit.label(NpcLogic.bond_name(bond), 11, Kit.SOFT))
 	_text = Kit.label("", 13, Kit.INK, true)
 	_text.custom_minimum_size = Vector2(100, 50)
 	_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	v.add_child(_text)
-	_opts = Kit.flow(5)
-	_opts.alignment = FlowContainer.ALIGNMENT_END
+	_opts = GridContainer.new()
+	_opts.add_theme_constant_override("h_separation", 5)
+	_opts.add_theme_constant_override("v_separation", 4)
+	_opts.size_flags_horizontal = SIZE_EXPAND_FILL
 	v.add_child(_opts)
+	# papan nama menumpang di tepi atas kotak
+	_nama.add_theme_stylebox_override("panel", Kit.box("nama", [5], [12, 3, 12, 5]))
+	_nama.mouse_filter = MOUSE_FILTER_IGNORE
+	_nama.add_child(Kit.title(speaker, 16, Color("ffe3a0")))
+	_nama.visible = speaker != ""
+	add_child(_nama)
 	gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: _next())
 	resized.connect(_fit)
 	_panel.minimum_size_changed.connect(_fit)
@@ -70,10 +80,12 @@ func _ready() -> void:
 
 
 func _fit() -> void:
-	_panel.size = Vector2(minf(560, size.x - 12), 0)
+	_panel.size = Vector2(minf(580, size.x - 12), 0)
 	_panel.reset_size()
-	_panel.size.x = minf(560, size.x - 12)
+	_panel.size.x = minf(580, size.x - 12)
 	_panel.position = Vector2((size.x - _panel.size.x) * 0.5, size.y - _panel.size.y - 8).round()
+	_nama.reset_size()
+	_nama.position = _panel.position + Vector2(18, -15)
 
 
 func _start() -> void:
@@ -103,12 +115,31 @@ func _finish_line() -> void:
 	_text.visible_characters = -1
 	if _opts.get_child_count() > 0:
 		return
-	if _i < lines.size() - 1:
-		_opts.add_child(Kit.button(Db.t("Lanjut"), _next, "Hijau"))
+	if _i < lines.size() - 1 or options.is_empty():
+		_opts.columns = 1
+		var go := Kit.button(Db.t("Lanjut") if _i < lines.size() - 1 else Db.t("Selesai"), _next, "Hijau")
+		go.size_flags_horizontal = SIZE_SHRINK_END | SIZE_EXPAND
+		_opts.add_child(go)
 	else:
-		for o in options:
-			_opts.add_child(Kit.button(o[0], _choose.bind(o[1]), o[3] if o.size() > 3 else "Krem", o[2] if o.size() > 2 else ""))
-		_opts.add_child(Kit.button(Db.t("Selesai") if options.is_empty() else Db.t("Dadah"), close, "Hijau"))
+		var list := options.duplicate()
+		if boleh_pergi:
+			list.append([Db.t("Dadah"), Callable(), "keluar"])
+		_opts.columns = 1 if list.size() < 4 or Kit.sempit else 2
+		for i in list.size():
+			var o: Array = list[i]
+			var b := Kit.button(o[0], _choose.bind(o[1]), "Pilihan", o[2] if o.size() > 2 else "bicara")
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.size_flags_horizontal = SIZE_EXPAND_FILL
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.custom_minimum_size.x = 120
+			if o.size() > 3 and o[3] == "Emas":
+				b.add_theme_color_override("font_color", Kit.GOLD)
+			if not Settings.use_touch() and i < 9:
+				var n := Kit.label(str(i + 1), 10, Kit.SOFT)
+				n.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
+				n.position = Vector2(-12, 1)
+				b.add_child(n)
+			_opts.add_child(b)
 	if not Settings.use_touch():
 		grab_first()
 	_fit.call_deferred()
@@ -134,15 +165,24 @@ func _next() -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e.is_action_pressed("interaksi") and ui.stack[-1] == self:
+	if ui.stack.is_empty() or ui.stack[-1] != self:
+		return
+	if e.is_action_pressed("interaksi"):
 		get_viewport().set_input_as_handled()
 		_next()
+	elif e is InputEventKey and e.pressed and not e.echo and e.physical_keycode >= KEY_1 and e.physical_keycode <= KEY_9 and _text.visible_characters < 0 and _i == lines.size() - 1:
+		var n: int = e.physical_keycode - KEY_1
+		if n < _opts.get_child_count():
+			get_viewport().set_input_as_handled()
+			(_opts.get_child(n) as Button).pressed.emit()
 
 
 func _choose(cb: Callable) -> void:
 	ui.closed(self)
-	cb.call()
+	if cb.is_valid():
+		cb.call()
 
 
 func close() -> void:
-	ui.closed(self)
+	if boleh_pergi or options.is_empty():
+		ui.closed(self)

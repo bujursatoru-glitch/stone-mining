@@ -26,13 +26,15 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
+	if ui.tutup_ketik():                 # papan ketik terbuka: tombol kembali hanya menutup papan ketiknya
+		return
 	if ui.busy():
 		if ui.stack[-1].has_method("close"):
 			ui.stack[-1].close()
 	elif title != null:
 		get_tree().quit()
 	else:
-		ui.menu("atur")
+		ui.jeda()
 
 
 func _build(sim: Sim) -> void:
@@ -100,7 +102,7 @@ func _new_form(slot: int) -> void:
 		while ui.busy(): ui.closed(ui.stack[-1])
 		Game.start_new(slot, a, b)
 		_enter()
-		ui.open(Dialog.new(ui, "pak_tani", [Db.t("Kamu %s, ya? Wajahmu mirip ayahmu. Selamat datang kembali di Desa Sotek.") % a, Db.t("Lima sawit peninggalan keluargamu masih berdiri di sebelah barat rumah. Dua sudah matang, buahnya merah."), Db.t("Panen itu dulu. Dekati pohonnya, lalu tekan %s. Alatnya terpilih sendiri.") % (Db.t("tombol emas di kanan bawah") if Settings.use_touch() else Settings.key_name("interaksi"))]))
+		ui.later(Dialog.new(ui, "pak_tani", [Db.t("Kamu %s, ya? Wajahmu mirip ayahmu. Selamat datang kembali di Desa Sotek.") % a, Db.t("Lima sawit peninggalan keluargamu masih berdiri di sebelah barat rumah. Dua sudah matang, buahnya merah."), Db.t("Panen itu dulu. Dekati pohonnya, lalu tekan %s. Alatnya terpilih sendiri.") % (Db.t("tombol emas di kanan bawah") if Settings.use_touch() else Settings.key_name("interaksi"))]))
 	)
 	ui.window([f], 0, Vector2(400, 250))
 
@@ -127,6 +129,9 @@ func _enter() -> void:
 	if not Game.sim.kabar.is_connected(_news):
 		Game.sim.kabar.connect(_news)
 	ui._sync()
+	# pertama kali bermain di perangkat ini: tunjukkan kontrol yang sesuai
+	if not Settings.values["panduan_sentuh" if Settings.use_touch() else "panduan_pc"] and not get_tree().root.has_meta("tes"):
+		ui.panduan()
 
 
 ## Bahasa diganti: susun ulang dunia dan antarmuka, permainan yang berjalan tetap sama.

@@ -7,11 +7,11 @@ signal ganti_bahasa
 const PATH := "user://pengaturan.cfg"
 const ACTIONS := {
 	"atas": ["Gerak ke atas", [KEY_W, KEY_UP]], "bawah": ["Gerak ke bawah", [KEY_S, KEY_DOWN]], "kiri": ["Gerak ke kiri", [KEY_A, KEY_LEFT]], "kanan": ["Gerak ke kanan", [KEY_D, KEY_RIGHT]],
-	"interaksi": ["Interaksi", [KEY_E, KEY_SPACE]], "lari": ["Lari", [KEY_SHIFT]], "alat": ["Ganti alat", [KEY_Q]], "kendaraan": ["Naik atau turun kendaraan", [KEY_V]],
+	"interaksi": ["Interaksi", [KEY_E]], "aksi": ["Aksi sesuai alat", [KEY_SPACE]], "lari": ["Lari", [KEY_SHIFT]], "alat": ["Ganti alat", [KEY_Q]], "kendaraan": ["Naik atau turun kendaraan", [KEY_F]],
 	"tas": ["Tas", [KEY_I]], "peta": ["Peta", [KEY_M]], "misi": ["Misi", [KEY_J]], "dex": ["SAWITDEX", [KEY_K]], "menu": ["Menu dan jeda", [KEY_ESCAPE]],
 }
 
-var values := {"musik": 0.7, "efek": 0.85, "suasana": 0.6, "skala_ui": 1.0, "skala_tombol": 1.0, "getar": true, "kilat": true, "goyang": true, "bayangan": true, "mutu": "otomatis", "fps": 60, "sentuh": "otomatis", "bahasa": "id", "tombol": {}}
+var values := {"musik": 0.7, "efek": 0.85, "suasana": 0.6, "skala_ui": 1.0, "skala_tombol": 1.0, "getar": true, "kilat": true, "goyang": true, "bayangan": true, "mutu": "otomatis", "fps": 60, "sentuh": "otomatis", "bahasa": "id", "analog": "tetap", "panduan_pc": false, "panduan_sentuh": false, "tombol": {}}
 var pixel_scale := 2
 var touch_seen := false
 var auto_tier := 2                 ## mutu yang sedang dipakai saat pilihannya "otomatis"
@@ -140,6 +140,9 @@ func apply_display() -> void:
 	var size := Vector2(win.size)
 	if size.x < 2 or size.y < 2:
 		return
+	if mengetik():                       # papan ketik ponsel memotong tinggi layar: skala gambar tidak ikut berubah
+		win.content_scale_size = Vector2i((size / pixel_scale).ceil())
+		return
 	var s: float
 	if size.x >= size.y:
 		s = minf(size.x / 600.0, size.y / 330.0)
@@ -153,10 +156,25 @@ func use_touch() -> bool:
 	return values.sentuh == "selalu" or (values.sentuh == "otomatis" and touch_seen)
 
 
+func ponsel() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+
+
+## Pemain sedang mengisi kolom tulisan dengan papan ketik layar.
+func mengetik() -> bool:
+	var f := get_window().gui_get_focus_owner()
+	return use_touch() and (f is LineEdit or f is TextEdit)
+
+
+## Profil kontrol mengikuti alat yang terakhir dipakai. Papan ketik layar ponsel tidak pernah mengubahnya.
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and not touch_seen:
 		touch_seen = true
 		berubah.emit()
+	elif event is InputEventKey and touch_seen and event.pressed and not ponsel() and not mengetik():
+		if Kendali.ARAH.any(func(a): return event.is_action(a)):
+			touch_seen = false
+			berubah.emit()
 
 
 func vibrate(ms: int) -> void:

@@ -80,7 +80,22 @@ def kulit():
     b = kotak(24, 24, rgb('5c8a86'), rgb('8fb8ae'), rgb('3a5f60'), INK, 2, 0); b.d.rectangle((1, 1, 22, 22), outline=(*KUN[2], 255)); b.d.rectangle((2, 2, 21, 21), outline=(*KUN[0], 255)); o['bingkai'] = b
     l = Cv(16, 16); l.ell(7.5, 7.5, 7.4, 7.4, INK); l.ell(7.5, 7.5, 6.4, 6.4, rgb('c94a35')); l.ell(6.5, 6, 4, 3, rgb('e8795a')); o['lencana'] = l
     o['bar_bg'] = kotak(12, 10, rgb('2a2320'), rgb('17110f'), rgb('4b3d34'), INK, 1, 1)
-    # stempel untuk layar
+    # ukiran sulur khas Kalimantan untuk kepala jendela, dan pita kepala dari kayu gelap
+    pola = ('..####....####..', '.#....#..#....#.', '#..##.#..#.##..#', '#.#...#..#...#.#', '#..###.##.###..#', '.#.....##.....#.', '..#####..#####..')
+    m = Cv(16, 8)
+    for y, b in enumerate(pola):
+        for x, q in enumerate(b):
+            if q == '#': m.px(x, y + 1, KUN[1])
+    for y, b in enumerate(pola):
+        for x, q in enumerate(b):
+            if q == '#': m.px(x, y, KUN[4] if y < 2 else KUN[3])
+    for x, y in ((7, 3), (8, 3), (7, 2), (8, 2)): m.px(x, y, rgb('c4422f'))
+    o['motif'] = m
+    h = Cv(32, 32); lapis(h, 0, 0, 32, 32, KAYU[1], 1); serat(h, 1, 2, 30, 26, KAYU[0], KAYU[2], 9, 1.1); h.rect(1, 0, 30, 1, KAYU[4]); h.rect(0, 29, 32, 1, KUN[2]); h.rect(0, 30, 32, 1, KUN[1]); h.rect(0, 31, 32, 1, KAYU[0]); o['kepala'] = h
+    n = kotak(24, 22, KAYU[2], KUN[3], KAYU[0], INK, 2, 1); n.d.rectangle((2, 2, 21, 18), outline=(*KUN[2], 255)); o['nama'] = n
+    for nm, f, te in (('tab_grup', KAYU[2], KAYU[4]), ('tab_grup_sorot', KAYU[3], KUN[3]), ('tab_grup_aktif', KUN[3], KUN[5])):
+        o[nm] = kotak(20, 20, f, te, KAYU[0] if 'aktif' not in nm else KUN[1], INK, 2, 2)
+    o['pilihan'] = kotak(20, 20, KERTAS[4], KERTAS[5], KERTAS[1], KUN[1], 2, 2); o['pilihan_sorot'] = kotak(20, 20, rgb('ffe9a8'), KERTAS[5], KUN[3], KUN[0], 2, 2)
     return o
 
 
@@ -116,6 +131,32 @@ def ikon():
     ic('lari', lambda c: (c.ell(14, 4, 2.6, 2.6, R['skin'][2]), c.poly([(9, 7), (15, 7), (14, 14), (10, 14)], rgb('4c8f7a')), c.line(14, 8, 19, 11, rgb('4c8f7a'), 2), c.line(10, 8, 6, 11, rgb('4c8f7a'), 2), c.line(13, 14, 17, 18, W[2], 3), c.line(11, 14, 6, 19, W[2], 3), c.line(2, 8, 5, 8, C[4]), c.line(1, 13, 5, 13, C[4])))
     ic('kombinasi', lambda c: (c.ell(8, 12, 6, 7, rgb('dcab45')), c.ell(16, 12, 6, 7, rgb('5aa9dc')), c.ell(12, 12, 2.4, 5, rgb('c9f0b0')), c.ell(6, 9, 2, 2, rgb('fbe08c')), c.ell(18, 9, 2, 2, rgb('bfe3f8'))))
     ic('jalan', lambda c: (c.poly([(9, 2), (15, 2), (21, 22), (3, 22)], S[1]), c.poly([(9, 2), (10, 2), (5, 22), (3, 22)], G[2]), c.poly([(15, 2), (14, 2), (19, 22), (21, 22)], G[2]), [c.rect(11, 4 + k * 5, 2, 3, C[4]) for k in range(4)]))
+    BR, KN, HJ, MR, PT, HT = rgb('3a7fae'), rgb('dcab45'), rgb('3a8064'), rgb('c4422f'), rgb('fdf8e8'), rgb('2a2320')
+    ic('klakson', lambda c: (c.poly([(3, 9), (8, 9), (15, 4), (15, 19), (8, 14), (3, 14)], KN), c.rect(3, 9, 5, 1, KUN[5]), c.poly([(8, 9), (15, 4), (15, 6), (8, 10)], KUN[5]), c.line(18, 8, 20, 6, PT, 2), c.line(18, 12, 21, 12, PT, 2), c.line(18, 16, 20, 18, PT, 2)))
+    ic('keluar', lambda c: (c.rect(3, 3, 11, 18, W[2]), c.rect(4, 4, 9, 16, W[4]), c.rect(11, 11, 1, 3, KN), c.rect(13, 10, 6, 4, HJ), c.poly([(18, 7), (23, 12), (18, 17)], HJ), c.rect(13, 10, 6, 1, LUMUT[5])))
+    ic('sekolah', lambda c: (c.poly([(12, 2), (22, 9), (2, 9)], MR), c.rect(4, 9, 16, 12, C[3]), c.rect(4, 9, 16, 1, C[4]), c.rect(10, 14, 4, 7, W[2]), c.rect(6, 12, 3, 3, BR), c.rect(15, 12, 3, 3, BR), c.ell(12, 7, 1.6, 1.6, PT)))
+    ic('kesehatan', lambda c: (c.rect(3, 3, 18, 18, PT), c.rect(3, 19, 18, 2, C[2]), c.rect(10, 5, 4, 13, MR), c.rect(6, 9, 12, 5, MR), c.rect(10, 5, 4, 1, rgb('e58f75'))))
+    ic('polisi', lambda c: (c.poly([(12, 2), (21, 5), (20, 14), (12, 22), (4, 14), (3, 5)], rgb('2f4f7c')), c.poly([(12, 4), (18, 6), (17, 13), (12, 18), (7, 13), (6, 6)], rgb('4b78ad')), c.poly([(12, 6), (13.4, 9.6), (17, 10), (14.2, 12.2), (15, 15.6), (12, 13.6), (9, 15.6), (9.8, 12.2), (7, 10), (10.6, 9.6)], KN)))
+    ic('pemadam', lambda c: (c.ell(12, 10, 9, 7, MR), c.rect(2, 12, 20, 4, rgb('8a2a20')), c.rect(3, 12, 18, 1, rgb('e58f75')), c.poly([(12, 4), (15, 9), (12, 14), (9, 9)], KN), c.ell(8, 7, 2.4, 1.6, rgb('e58f75')), c.rect(6, 16, 12, 3, HT)))
+    ic('kopdes', lambda c: (c.poly([(3, 9), (6, 3), (18, 3), (21, 9)], MR), c.poly([(8, 9), (9, 3), (15, 3), (16, 9)], PT), c.rect(4, 9, 16, 12, W[4]), c.rect(4, 9, 16, 1, W[5]), c.rect(6, 12, 6, 5, rgb('9fd0ea')), c.rect(14, 12, 4, 9, W[2]), c.rect(3, 20, 18, 2, S[2])))
+    ic('mbg', lambda c: (c.rect(3, 8, 18, 12, M[3]), c.rect(3, 8, 18, 1, M[4]), c.rect(3, 18, 18, 2, M[1]), c.rect(5, 10, 6, 7, PT), c.ell(8, 13, 2.4, 2, C[2]), c.rect(13, 10, 6, 3, rgb('6cb45a')), c.rect(13, 14, 3, 3, rgb('d9742f')), c.rect(17, 14, 2, 3, rgb('c8503c')), c.line(8, 5, 9, 3, PT), c.line(12, 6, 13, 3, PT), c.line(16, 5, 17, 3, PT)))
+    ic('kerja', lambda c: (c.line(5, 20, 14, 9, W[4], 3), c.poly([(10, 3), (20, 9), (18, 13), (8, 7)], M[2]), c.line(10, 3, 20, 9, M[4]), c.line(19, 20, 9, 10, M[3], 2), c.ell(19, 20, 2.4, 2.4, M[2])))
+    ic('lonceng', lambda c: (c.poly([(8, 5), (16, 5), (18, 16), (6, 16)], KN), c.rect(4, 16, 16, 3, KUN[2]), c.poly([(8, 5), (10, 5), (9, 16), (6, 16)], KUN[5]), c.ell(12, 20, 2, 2, KUN[1]), c.rect(11, 2, 2, 3, KUN[2])))
+    ic('kalender', lambda c: (c.rect(3, 4, 18, 17, PT), c.rect(3, 4, 18, 5, MR), c.rect(3, 4, 18, 1, rgb('e58f75')), c.rect(7, 2, 2, 4, M[2]), c.rect(15, 2, 2, 4, M[2]), [c.rect(5 + (i % 4) * 4, 11 + (i // 4) * 3, 2, 2, KN if i == 6 else C[2]) for i in range(11)]))
+    ic('kamera', lambda c: (c.rect(2, 7, 20, 13, HT), c.rect(2, 7, 20, 1, M[2]), c.rect(8, 4, 8, 4, HT), c.ell(12, 13, 5, 5, M[2]), c.ell(12, 13, 3.6, 3.6, rgb('24506a')), c.ell(11, 12, 1.4, 1.4, rgb('9fd0ea')), c.rect(18, 9, 2, 2, KN)))
+    ic('percaya', lambda c: (c.poly([(12, 2), (20, 5), (19, 14), (12, 21), (5, 14), (4, 5)], rgb('5aa9dc')), c.poly([(12, 4), (12, 18), (7, 13), (6, 6)], rgb('9fd0ea')), c.line(8, 11, 11, 14, PT, 2), c.line(11, 14, 17, 7, PT, 2)))
+    ic('makan', lambda c: (c.ell(12, 14, 9, 6, PT), c.ell(12, 13, 7, 4.4, C[2]), c.ell(12, 11, 5, 3.4, PT), c.ell(9, 13, 2, 1.4, rgb('6cb45a')), c.ell(15, 13, 2, 1.4, MR), c.line(10, 6, 11, 3, PT), c.line(14, 6, 15, 3, PT)))
+    ic('tinju', lambda c: (c.ell(13, 9, 8, 7, MR), c.ell(6, 11, 3.4, 4, rgb('9f3224')), c.rect(8, 14, 11, 4, MR), c.rect(8, 17, 11, 4, PT), c.rect(8, 19, 11, 1, C[2]), c.ell(11, 6, 3, 2, rgb('e8795a'))))
+    ic('tambang', lambda c: (c.poly([(2, 20), (8, 9), (13, 14), (17, 8), (22, 20)], HT), c.poly([(8, 9), (10, 12), (6, 17), (4, 17)], rgb('4a443a')), c.line(5, 15, 15, 5, W[4], 2), c.d.arc([8, 1, 22, 15], 230, 40, fill=(*M[3], 255), width=2)))
+    ic('apartemen', lambda c: (c.rect(5, 2, 14, 20, rgb('b9a58a')), c.rect(5, 2, 14, 1, C[4]), c.rect(5, 2, 1, 20, C[4]), [c.rect(7 + (i % 3) * 4, 4 + (i // 3) * 4, 2, 2, rgb('ffe07a') if i % 4 == 1 else rgb('3f6070')) for i in range(12)], c.rect(10, 19, 4, 3, W[2])))
+    ic('kantor', lambda c: (c.rect(3, 6, 18, 15, rgb('6f8a8c')), c.rect(3, 6, 18, 1, rgb('b4d6da')), [c.rect(5 + (i % 4) * 4, 8 + (i // 4) * 4, 3, 2, rgb('b4d6da')) for i in range(8)], c.rect(10, 16, 4, 5, HT), c.rect(8, 2, 8, 4, rgb('4f6f86'))))
+    ic('koran', lambda c: (c.rect(3, 4, 18, 17, PT), c.rect(5, 6, 14, 3, HT), c.rect(5, 11, 6, 6, M[2]), [c.rect(13, 11 + i * 2, 6, 1, C[1]) for i in range(4)], c.rect(5, 18, 14, 1, C[1])))
+    ic('uang', lambda c: (c.rect(2, 6, 20, 12, rgb('5a9f6c')), c.rect(2, 6, 20, 1, rgb('8cc9a0')), c.rect(2, 17, 20, 1, rgb('2b6550')), c.ell(12, 12, 4, 4, rgb('8cc9a0')), c.ell(12, 12, 2, 2.6, rgb('2b6550')), c.rect(4, 8, 2, 2, PT), c.rect(18, 14, 2, 2, PT)))
+    ic('demo', lambda c: (c.rect(3, 3, 18, 10, PT), c.rect(3, 3, 18, 1, MR), c.rect(5, 6, 14, 1, HT), c.rect(5, 9, 10, 1, HT), c.rect(6, 13, 2, 9, W[3]), c.rect(16, 13, 2, 9, W[3])))
+    ic('banjir', lambda c: (c.poly([(12, 3), (20, 9), (4, 9)], MR), c.rect(6, 9, 12, 8, C[3]), c.rect(10, 11, 4, 6, W[2]), c.poly([(1, 14), (6, 12), (12, 15), (18, 12), (23, 14), (23, 22), (1, 22)], BR), c.line(2, 17, 7, 16, rgb('bfe3f8')), c.line(12, 19, 18, 18, rgb('bfe3f8'))))
+    ic('koper', lambda c: (c.rect(3, 8, 18, 12, W[2]), c.rect(3, 8, 18, 1, W[4]), c.rect(3, 13, 18, 1, W[1]), c.rect(9, 5, 6, 3, W[1]), c.rect(10, 6, 4, 2, W[4]), c.rect(11, 12, 3, 3, KN)))
+    ic('ikan', lambda c: (c.ell(10, 12, 8, 4.6, rgb('5aa9dc')), c.poly([(16, 12), (22, 7), (22, 17)], rgb('3a7fae')), c.ell(9, 14, 6, 2.2, rgb('bfe3f8')), c.rect(5, 10, 2, 2, HT), c.poly([(9, 8), (13, 4), (14, 9)], rgb('3a7fae'))))
+    ic('garis_polisi', lambda c: (c.poly([(1, 7), (23, 11), (23, 16), (1, 12)], KN), [c.poly([(2 + i * 6, 7.4 + i), (5 + i * 6, 8 + i), (4 + i * 6, 12.6 + i), (1 + i * 6, 12 + i)], HT) for i in range(4)], c.rect(2, 3, 2, 18, M[2]), c.rect(20, 5, 2, 16, M[2])))
     ic('tutup', lambda c: (c.line(7, 7, 16, 16, C[4], 3), c.line(16, 7, 7, 16, C[4], 3)))
     return o
 

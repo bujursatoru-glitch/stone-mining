@@ -12,6 +12,7 @@ func _init() -> void:
 	super()
 	judul = Db.t("Kebun baru")
 	ikon = "bibit_rakyat"
+	kaki = [[Db.t("Mulai bertani"), _go, "Emas", "cek"]]
 
 
 func isi() -> void:
@@ -20,7 +21,6 @@ func isi() -> void:
 	_a = _edit(Db.t("Petani"))
 	add_child(Kit.strong(Db.t("Nama kebun")))
 	_b = _edit(Db.t("Kebun Sotek Jaya"))
-	add_child(Kit.button(Db.t("Mulai bertani"), _go, "Emas", "cek"))
 
 
 func _edit(hint: String) -> LineEdit:
@@ -28,7 +28,11 @@ func _edit(hint: String) -> LineEdit:
 	e.placeholder_text = hint
 	e.max_length = 20
 	e.custom_minimum_size.y = 32
-	e.text_submitted.connect(func(_t): _go())
+	# Enter di papan ketik ponsel tidak langsung memulai permainan: pindah ke kolom berikutnya, lalu tutup papan ketiknya
+	e.text_submitted.connect(func(_t):
+		if e == _a: _b.grab_focus()
+		elif Settings.use_touch(): ui.tutup_ketik()
+		else: _go())
 	add_child(e)
 	return e
 
