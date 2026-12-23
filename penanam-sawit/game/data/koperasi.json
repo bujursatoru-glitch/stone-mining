@@ -1,0 +1,38 @@
+{
+	"pokok": 100000,
+	"wajib": 20000,
+	"jasa_simpan": 0.01,
+	"anggota": 214,
+	"potongan": 0.95,
+	"bonus": 1.03,
+	"shu_belanja": 0.03,
+	"shu_jual": 0.012,
+	"kirim": [0, 3],
+	"stok": {
+		"pupuk": [60, 0.97],
+		"pupuk_super": [16, 0.97],
+		"kompos": [30, 1.0],
+		"pestisida": [24, 0.97],
+		"beras": [80, 0.95],
+		"telur": [120, 0.95],
+		"sayur": [40, 1.0],
+		"bumbu": [50, 0.95],
+		"susu": [30, 0.95],
+		"obat": [18, 1.0],
+		"bibit_pohon": [24, 0.9]
+	},
+	"kompos": 6000,
+	"pangan": {"sayur": 0.7, "telur": 0.7, "buah": 0.7, "ikan": 0.75},
+	"pinjam": {"kali": 5, "maks": 5000000, "min": 100000, "jasa": 0.01, "selang": 5, "denda": 5000, "tenggang": 1, "denda_hari": 10, "tenor": [2, 4, 6], "gabung": 5},
+	"pupuk": {"potong": 0.8, "hari": 3, "min": 10, "maks": 60},
+	"bibit": {"potong": 0.5, "maks": 5, "hari": 10},
+	"jemput": {"ongkos": 100},
+	"usul": [
+		{"id": "pupuk", "ikon": "pupuk", "nama": "Pupuk lebih murah", "teks": "Pupuk, pupuk super, dan pengendali hama turun 15% selama sebulan. Bagi hasil anggota berkurang sepertiga.", "efek": {"pupuk": 0.85, "shu": 0.67}, "bobot": 9, "kata": [["pak_karto", "Padi saya tidak bisa makan bagi hasil. Padi makan pupuk."], ["bu_siti", "Turun lima belas persen itu sama dengan uang jajan anak sebulan."], ["mbak_sri", "Boleh saja, asal semua sadar kasnya menipis."]], "kalau": {"event": "pupuk_naik", "tambah": 12}},
+		{"id": "kuota", "ikon": "timbang", "nama": "Tampung tandan lebih banyak", "teks": "Kuota tandan harian naik dari 900 kg menjadi 1.500 kg. Upah angkut bertambah, jadi harga anggota hanya 1% di atas harga umum.", "efek": {"kuota": 1500, "bonus": 1.01}, "bobot": 8, "kata": [["pak_tani", "Kalau panen barengan, antreannya sampai pagar. Kuotanya yang kurang."], ["bang_ucok", "Boleh ditambah. Punggung saya sudah saya beri tahu."], ["bu_haji_mar", "Yang punya kebun besar senang. Yang punya tiga pohon bagaimana?"]], "kalau": {"event": "permintaan_naik", "tambah": 10}},
+		{"id": "darurat", "ikon": "hati", "nama": "Dana darurat anggota", "teks": "Anggota yang kebunnya terkena api atau banjir, atau yang jatuh sakit, dibantu Rp250.000. Bagi hasil bulan itu dipotong separuh.", "efek": {"darurat": 250000, "shu": 0.5}, "bobot": 7, "kata": [["bu_ningsih", "Tahun lalu dapur saya terendam. Yang datang pertama tetangga, bukan bank."], ["bang_hadi", "Semoga tidak pernah terpakai. Justru itu yang saya suka dari dana ini."], ["pak_wagino", "Setuju, asal syaratnya jelas dan bukunya terbuka."]], "kalau": {"event": "banjir", "tambah": 14}},
+		{"id": "shu", "ikon": "koin", "nama": "Bagi hasil lebih besar", "teks": "Bagi hasil anggota bulan depan 1,6 kali. Belanja barang dikurangi, jadi rak toko hanya terisi separuh.", "efek": {"shu": 1.6, "stok": 0.5}, "bobot": 6, "kata": [["bude_warti", "Uangnya sudah kelihatan di mata saya. Bentuknya kompor baru."], ["mbak_sri", "Kalau raknya kosong, orang belanja ke kota. Bulan depannya bagi hasilnya ikut kosong."], ["mang_darto", "Sekali-sekali senang boleh, kan?"]]},
+		{"id": "pangan", "ikon": "sayur", "nama": "Tampung hasil pekarangan", "teks": "Sayur, telur, buah, dan ikan warga dibeli 15% lebih mahal, lalu diteruskan ke Dapur MBG. Pupuk naik 5%.", "efek": {"pangan": 1.15, "pupuk": 1.05}, "bobot": 7, "kata": [["bu_yati", "Dapur butuh sayur setiap pagi. Kenapa harus dari jauh kalau pekarangan sini hijau?"], ["bu_kasih", "Bayam saya tumbuh tanpa disuruh. Tinggal disuruh laku."], ["pak_karto", "Asal pupuknya jangan ikut naik terus."]]},
+		{"id": "jalan", "ikon": "jalan", "nama": "Tambal jalan kebun", "teks": "Koperasi membayar batu dan solar untuk menambal jalan tanah. Kendaraan warga tidak cepat aus selama sebulan. Bagi hasil berkurang seperempat.", "efek": {"aus": 0.55, "shu": 0.75}, "bobot": 7, "kata": [["bang_otong", "Lubang dekat gudang itu sudah saya beri nama."], ["pak_joko", "Pikap saya setuju. Bunyinya saja sudah setuju."], ["nek_aminah", "Dulu jalan ditambal ramai-ramai, sekarang ramai-ramai mengeluh."]], "kalau": {"event": "jalan_rusak", "tambah": 14}}
+	]
+}

@@ -122,7 +122,7 @@ func _makan(m: Array) -> void:
 func _l_jual_tbs(l: Array) -> void:
 	var b: String = l[1]
 	var by: Dictionary = Db.bal.pembeli[b]
-	add_child(Kit.item(Kit.icon("timbang"), Db.t("Jual tandan"), Db.t("Harga tandan normal mutu B: %s/kg. Kuota tersisa %s.") % [Fmt.rp(Db.bal.pasar.harga_dasar * Economy.price_index(s) * by.faktor), Fmt.kg(maxf(0.0, by.kuota - s.market.terjual.get(b, 0.0)))], [Kit.button(Db.t("Timbang"), _timbang.bind(b), "Emas")]))
+	add_child(Kit.item(Kit.icon("timbang"), Db.t("Jual tandan"), Db.t("Harga tandan normal mutu B: %s/kg. Kuota tersisa %s.") % [Fmt.rp(Db.bal.pasar.harga_dasar * Economy.price_index(s) * by.faktor), Fmt.kg(maxf(0.0, Economy.kuota(s, b) - s.market.terjual.get(b, 0.0)))], [Kit.button(Db.t("Timbang"), _timbang.bind(b), "Emas")]))
 
 
 func _timbang(b: String) -> void:
@@ -373,4 +373,11 @@ func _l_griya(_l: Array) -> void:
 
 
 func _l_stok_kopdes(_l: Array) -> void:
-	add_child(Kit.item(Kit.icon("kotak"), Db.t("Isi gudang koperasi"), Db.t("Tandan anggota hari ini %s dari batas %s.") % [Fmt.kg(s.market.terjual.get("kopdes", 0.0)), Fmt.kg(Db.bal.pembeli.kopdes.kuota)], [Kit.bar(s.market.terjual.get("kopdes", 0.0), Db.bal.pembeli.kopdes.kuota, "hijau", 60)]))
+	Kopdes.siapkan(s)
+	var k := Economy.kuota(s, "kopdes")
+	add_child(Kit.item(Kit.icon("kotak"), Db.t("Isi gudang koperasi"), Db.t("Tandan anggota hari ini %s dari batas %s.") % [Fmt.kg(s.market.terjual.get("kopdes", 0.0)), Fmt.kg(k)], [Kit.bar(s.market.terjual.get("kopdes", 0.0), k, "hijau", 60)]))
+	var f := Kit.flow(5)
+	add_child(f)
+	for id in Db.kopdes.stok:
+		f.add_child(Kit.tile(Db.items[id].nama, "%d" % Kopdes.stok(s, id), "", Kit.INK if Kopdes.stok(s, id) > 5 else Kit.RED))
+	add_child(Kit.label(Db.t("Kiriman berikutnya hari %s.") % Kopdes.hari_kirim(s), 11, Kit.SOFT, true))

@@ -129,6 +129,9 @@ func _kesehatan() -> void:
 func jatuh_sakit(jenis: String, hari: int) -> void:
 	s.sakit = {"jenis": jenis, "sisa": hari, "ringan": false}
 	s.energy = minf(s.energy, s.max_energy())
+	var dana := Kopdes.darurat(s)
+	if dana > 0:
+		s.news.append(Db.t("Dana darurat koperasi %s sudah kamu terima.") % Fmt.rp(dana))
 	kabar.emit("toast", {"teks": Db.t("Badanmu panas dan pegal. Berobat ke puskesmas atau minum obat.") if jenis == "demam" else Db.t("Kamu cedera ringan. Berobat ke puskesmas atau rumah sakit."), "ikon": "kesehatan"})
 
 
@@ -214,6 +217,7 @@ func _new_day() -> void:
 	var tax := Economy.tax_day(s)
 	if tax != "":
 		report.kabar.append(tax)
+	report.kabar.append_array(Kopdes.hari(s))
 	for id in s.docs:
 		if int(s.docs[id]) > 0:
 			s.docs[id] = int(s.docs[id]) - 1
@@ -293,6 +297,7 @@ func _start_event(e: Dictionary) -> void:
 				p.water = 100.0
 				p.health = maxf(10.0, p.health - 32.0 * (1.0 - 0.85 * guard_))
 				p.fertility = maxf(0.0, p.fertility - 25.0 * (1.0 - 0.7 * guard_))
+		_dana_darurat()
 	if e.has("sakit") and not s.workers.is_empty():
 		var w: Dictionary = s.workers[rng.randi() % s.workers.size()]
 		w.tenaga = minf(w.tenaga, 20.0)
@@ -322,7 +327,14 @@ func _fire_check() -> void:
 			s.lestari = maxf(0.0, s.lestari - 5.0)
 			Reputasi.add(s, "alam", -4.0)
 			report.kabar.append(Db.t("Api kecil di %s sempat membakar gulma dan melukai beberapa pohon. Warga membantu memadamkan.") % Db.get_def("petak", id).nama)
+			_dana_darurat()
 			return
+
+
+func _dana_darurat() -> void:
+	var dana := Kopdes.darurat(s)
+	if dana > 0:
+		report.kabar.append(Db.t("Dana darurat koperasi %s sudah kamu terima.") % Fmt.rp(dana))
 
 
 func _spawn_world(first: bool) -> void:
@@ -919,7 +931,7 @@ func drive(px: float, muka := "a") -> bool:
 	var km := px / 12000.0
 	s.bump("jarak", km * 1000.0)
 	v.bbm = maxf(0.0, v.bbm - km * def.liter_km * lerpf(1.0, 1.35, 1.0 - Db.ground(muka).laju))
-	v.kondisi = maxf(0.0, v.kondisi - km * 1.1 * def.get("aus", 1.0) * Db.ground(muka).aus * (0.5 if s.has_fac("garasi") else 1.0))
+	v.kondisi = maxf(0.0, v.kondisi - km * 1.1 * def.get("aus", 1.0) * Db.ground(muka).aus * (0.5 if s.has_fac("garasi") else 1.0) * (Kopdes.efek(s, "aus", 1.0) if muka in ["t", "u", "l"] else 1.0))
 	if def.tangki > 0 and not v.get("dinas", false) and v.kondisi < Db.bal.mogok.batas and rng.randf() < km * Db.bal.mogok.peluang_per_km * (1.0 + (Db.bal.mogok.batas - v.kondisi) / 4.0):
 		v.mogok = true
 		s.bump("mogok")

@@ -31,7 +31,11 @@ static func dagangan(tempat: String) -> Dictionary:
 
 
 static func harga(s: GameState, tempat: String, id: String) -> int:
-	var k: float = dagangan(tempat).get(id, 1.0)
+	return hitung(s, id, dagangan(tempat).get(id, 1.0))
+
+
+## Harga eceran hari ini kali `k`, sudah termasuk kabar yang memengaruhinya.
+static func hitung(s: GameState, id: String, k: float) -> int:
 	if id == "bbm": k *= s.event_effect("bbm")
 	elif id in ["pupuk", "pupuk_super"]: k *= s.event_effect("pupuk")
 	elif id in ["beras", "sayur", "telur", "buah", "ikan", "bumbu"]: k *= s.event_effect("pangan")

@@ -19,7 +19,7 @@ func _init(id: String, store := false) -> void:
 func isi() -> void:
 	var by: Dictionary = Db.bal.pembeli[buyer]
 	var idx := Economy.price_index(s)
-	add_child(Kit.label(Db.t("Harga tandan normal mutu B: %s/kg. Kuota tersisa %s.") % [Fmt.rp(Db.bal.pasar.harga_dasar * idx * by.faktor), Fmt.kg(maxf(0.0, by.kuota - s.market.terjual.get(buyer, 0.0)))], 12, Kit.SOFT, true))
+	add_child(Kit.label(Db.t("Harga tandan normal mutu B: %s/kg. Kuota tersisa %s.") % [Fmt.rp(Db.bal.pasar.harga_dasar * idx * by.faktor), Fmt.kg(maxf(0.0, Economy.kuota(s, buyer) - s.market.terjual.get(buyer, 0.0)))], 12, Kit.SOFT, true))
 	if s.has_fac("gudang") and s.vehicles.keys().any(func(v): return v in ["pickup", "truk", "traktor"]):
 		var h := Kit.row(4)
 		h.add_child(Kit.button(Db.t("Dari tas"), _src.bind(false), "Krem" if from_store else "Emas"))

@@ -50,14 +50,28 @@ func _ready() -> void:
 	list["panduan"] = ui.panduan
 	list["kredit"] = func(): ui.window([HalKredit.new()], 0, Vector2(480, 330))
 	list["pc"] = func(): Settings.put("sentuh", "mati")
+	list["anggota"] = func():                      # anggota koperasi yang sudah memilih usul
+		s.day += 1
+		Kopdes.siapkan(s)
+		Kopdes.gabung(sim)
+		Kopdes.setor(sim, 400000)
+		s.kopdes.gabung = s.day - 12
+		s.kopdes.belanja = 640000
+		s.kopdes.jual = 2100000
+		s.docs["buku_usaha"] = 0
+		Kopdes.pilih(sim, Kopdes.daftar_usul(s)[1].id)
+	list["pinjam"] = func(): Kopdes.pinjam(sim, 1000000, 4)
 	for t in ["tas", "misi", "kerja", "peta", "warga", "kalender", "kebun", "pasar", "dex", "kendaraan", "usaha", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
 		list["m_" + t] = ui.menu.bind(t)
 	for k in want:
-		if (k as String).begins_with("t:"):           # t:<id tempat> membuka pintu itu
+		if (k as String).begins_with("t:"):           # t:<id tempat>[.halaman] membuka pintu itu
 			s.flags["jembatan"] = true
+			var e := (k as String).substr(2).split(".")
 			list[k] = func():
-				s.player_pos = Tempat.titik(k.substr(2))
-				main._door(k.substr(2))
+				s.player_pos = Tempat.titik(e[0])
+				while Tempat.libur(s, e[0]): s.day += 1
+				main._door(e[0])
+				if e.size() > 1 and ui.busy(): ui.stack[-1].show_page(int(e[1]))
 		elif (k as String).begins_with("w:"):         # w:<id warga> menyapa warga itu, h:<id warga> membuka halaman hubungannya
 			list[k] = main._ask.bind("orang", k.substr(2))
 		elif (k as String).begins_with("k:"):

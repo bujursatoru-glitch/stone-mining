@@ -39,7 +39,7 @@ func isi() -> void:
 		var by: Dictionary = Db.bal.pembeli[b]
 		var shut: bool = by.jauh and not s.flags.get("jembatan", false)
 		var q := Economy.quote(s, b, lot)
-		var note := Db.t("Kuota hari ini %s dari %s. ") % [Fmt.kg(maxf(0.0, by.kuota - s.market.terjual.get(b, 0.0))), Fmt.kg(by.kuota)]
+		var note := Db.t("Kuota hari ini %s dari %s. ") % [Fmt.kg(maxf(0.0, Economy.kuota(s, b) - s.market.terjual.get(b, 0.0))), Fmt.kg(Economy.kuota(s, b))]
 		note += str(by.ket)
 		add_child(Kit.item(Kit.icon(by.ikon), by.nama, Db.t("Di seberang sungai. Jembatan belum bisa dilewati.") if shut else note, [Kit.strong("" if shut else Fmt.rp(q.unit) + "/kg", 13, Kit.GOLD)], "kartu_mati" if shut else "kartu"))
 	if s.has_fac("pabrik_mini") or s.level >= 8:

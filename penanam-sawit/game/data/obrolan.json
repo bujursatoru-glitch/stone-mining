@@ -249,6 +249,7 @@
 		["Sehat, {b}?", "Alhamdulillah, sehat."]
 	],
 	"gosip": {
+		"anggota": ["{0} sekarang anggota {1}.", "{0} masuk {1}, katanya mau menaikkan harga tandan.", "{0} mau jadi ketua {1}."],
 		"akrab": ["{0} dan {1} sering kelihatan berdua di {2}.", "{0} dan {1} sekarang ke mana-mana bareng.", "{0} dan {1} mau buka usaha bersama, katanya."],
 		"cekcok": ["{0} dan {1} sempat adu suara di {2}.", "{0} dan {1} tidak saling sapa seharian.", "{0} dan {1} hampir lempar-lemparan sandal."],
 		"damai": ["{0} dan {1} sudah berbaikan.", "{0} dan {1} makan semeja lagi.", "{0} dan {1} berbaikan sampai menangis berdua."],

@@ -64,6 +64,8 @@ static func quote(s: GameState, buyer: String, lot: Dictionary, kg := -1.0) -> D
 	if s.day % int(ps.hari_pasar) == 0:
 		f.append([Db.t("Hari pasar"), ps.bonus_hari_pasar])
 	f.append([by.nama, by.faktor])
+	if buyer == "kopdes" and Kopdes.bonus(s) > 1.0:
+		f.append([Db.t("Harga anggota koperasi"), Kopdes.bonus(s)])
 	if by.jauh:
 		var jh := s.event_effect("jauh")
 		if not is_equal_approx(jh, 1.0):
@@ -72,7 +74,7 @@ static func quote(s: GameState, buyer: String, lot: Dictionary, kg := -1.0) -> D
 	if s.has_fac("timbang") and not s.fac("timbang").get("mogok", false):
 		f.append([Db.t("Timbangan sendiri"), ps.bonus_timbang])
 	var used: float = s.market.terjual.get(buyer, 0.0)
-	var room := maxf(0.0, by.kuota - used)
+	var room := maxf(0.0, kuota(s, buyer) - used)
 	if kg > room:
 		var over := (room + (kg - room) * float(ps.lewat_kuota)) / kg
 		f.append([Db.t("Lewat kuota harian"), snappedf(over, 0.01)])
@@ -91,6 +93,12 @@ static func quote(s: GameState, buyer: String, lot: Dictionary, kg := -1.0) -> D
 	for e in f:
 		unit *= e[1]
 	return {"unit": unit, "total": int(round(unit * kg)), "faktor": f, "kg": kg, "dasar": ps.harga_dasar}
+
+
+## Berat tandan yang ditampung pembeli ini dalam sehari dengan harga penuh.
+static func kuota(s: GameState, buyer: String) -> float:
+	var k := float(Db.bal.pembeli[buyer].kuota)
+	return Kopdes.efek(s, "kuota", k) if buyer == "kopdes" else k
 
 
 static func saturation(s: GameState, m: Array) -> float:
@@ -116,6 +124,8 @@ static func sell_lot(s: GameState, inv: Inventory, index: int, buyer: String, kg
 	if not (out.m as Array).is_empty():
 		var k := Mutation.combo_key(out.m)
 		s.market.jenuh[k] = minf(1.0, s.market.jenuh.get(k, 0.0) + out.kg * Db.bal.mutasi.jenuh_per_kg)
+	if buyer == "kopdes":
+		Kopdes.catat_jual(s, q.total)
 	if buyer == "pabrik" and not s.contract.is_empty():
 		s.contract.sisa = maxf(0.0, s.contract.sisa - out.kg)
 	Layanan.mitra_catat(s, buyer, out)

@@ -202,6 +202,11 @@ func _door(id: String) -> void:
 		ui.window([HalSinggah.new("pos_hutan")], 0, Vector2(470, 220))
 	elif id == "menara":
 		_sign("menara")
+	elif id == "kopdes" and Tempat.buka(s, id):
+		Sfx.play("buka", 0.6)
+		var jual := HalJual.new("kopdes")
+		jual.tab = Db.t("Jual tandan")
+		_loaded([HalKopdes.new("koperasi"), HalKopdes.new("toko"), jual, HalKopdes.new("pinjam"), HalKopdes.new("rapat")])
 	elif d.has("npc") or id == "warung":
 		var why := Tempat.tutup(s, id)
 		if why != "":

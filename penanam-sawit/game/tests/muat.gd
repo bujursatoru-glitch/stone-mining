@@ -118,6 +118,18 @@ func _screens(main: Node, ui: Antarmuka) -> Array:
 		out.append(["naik " + id, func(): ui.window([HalAngkut.new(id)], 0, Vector2(480, 230))])
 	for id in ["warung", "sawah_barat"]:
 		out.append(["kerja di " + id, func(): ui.window([HalKerja.new(id)], 0, Vector2(480, 220))])
+	out.append(["kopdes", main._door.bind("kopdes")])
+	out.append(["kopdes anggota", func():
+		var s := Game.sim.s
+		if not Kopdes.anggota(s):
+			s.money += 3000000
+			Kopdes.gabung(Game.sim)
+			Kopdes.setor(Game.sim, 1000000)
+			s.kopdes.gabung = s.day - 12
+			s.bag.add("sayur", 4)
+			Kopdes.pesan_pupuk(Game.sim, 10)
+		main._door("kopdes")])
+	out.append(["kopdes meminjam", func(): Kopdes.pinjam(Game.sim, 1000000, 4); main._door("kopdes")])
 	for n in ["bu_sari", "rina", "andi", "pak_joko", "pak_budi", "pak_rahmat"]:
 		out.append([n, main._service.bind(n)])
 	for n in Db.npcs:

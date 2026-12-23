@@ -282,7 +282,7 @@ static func _haul(s: GameState, limit: float) -> int:
 	if buyer == "" or (Db.bal.pembeli[buyer].jauh and not s.flags.get("jembatan", false)):
 		return 0
 	var total := 0
-	var left := minf(limit * (3.0 if s.vehicles.has("truk") else (1.6 if s.vehicles.has("pickup") else (1.3 if s.vehicles.has("traktor") else 1.0))), Db.bal.pembeli[buyer].kuota - s.market.terjual.get(buyer, 0.0))
+	var left := minf(limit * (3.0 if s.vehicles.has("truk") else (1.6 if s.vehicles.has("pickup") else (1.3 if s.vehicles.has("traktor") else 1.0))), Economy.kuota(s, buyer) - s.market.terjual.get(buyer, 0.0))
 	for i in range(s.store.lots.size() - 1, -1, -1):
 		if left <= 0.0:
 			break
