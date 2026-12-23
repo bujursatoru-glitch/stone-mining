@@ -191,7 +191,7 @@ if (!only.length || only.includes('luring')) {
 	try {
 		const g = await open('luring', { viewport: { width: 800, height: 450 } });
 		await g.page.evaluate(() => navigator.serviceWorker.ready);
-		await g.page.waitForFunction(async () => { for (const k of await caches.keys()) if ((await (await caches.open(k)).keys()).length >= 9) return true; return false; }, null, { timeout: 30000 });
+		await g.page.waitForFunction(async () => { for (const k of await caches.keys()) if ((await (await caches.open(k)).keys()).length >= 10) return true; return false; }, null, { timeout: 30000 });
 		online = false; server.closeAllConnections();
 		await g.page.reload();
 		await g.until('judul tanpa internet', (s) => s.judul, 60000);

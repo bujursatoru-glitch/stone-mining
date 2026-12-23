@@ -9,9 +9,9 @@ var want := Vector2(560, 318)
 var can_close := true
 var on_close := Callable()
 var _panel := PanelContainer.new()
-var _head := Label.new()
-var _head_icon := TextureRect.new()
-var _money := Label.new()
+var _head: Label
+var _head_icon: TextureRect
+var _money: Label
 var _scroll := ScrollContainer.new()
 var _tabs: Container
 var _tab_scroll := ScrollContainer.new()
@@ -62,6 +62,8 @@ func _ready() -> void:
 	v.add_child(_split)
 	if pages.size() > 1:
 		_split.add_child(_tab_scroll)
+	else:
+		_tab_scroll.free()
 	_scroll.size_flags_horizontal = SIZE_EXPAND_FILL
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -125,7 +127,7 @@ func show_page(i: int) -> void:
 
 
 func _process(_d: float) -> void:
-	if Game.sim != null:
+	if _money != null and Game.sim != null:
 		_money.text = Fmt.rp(Game.sim.s.money)
 	if _head.text != pages[index].judul:
 		_head.text = pages[index].judul

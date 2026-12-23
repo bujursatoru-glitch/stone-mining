@@ -1,6 +1,6 @@
 // Menyimpan berkas permainan supaya bisa dimainkan tanpa internet setelah kunjungan pertama.
-const VERSI = 'sawit-3aaec8736b';
-const BERKAS = ['./', 'index.html', 'index.js', 'index.pck', 'index.wasm.gz', 'index.icon.png', 'index.audio.worklet.js', 'index.audio.position.worklet.js', 'manifest.json'];
+const VERSI = 'sawit-f19ead6c1d';
+const BERKAS = ['./', 'index.html', 'index.js', 'index.pck', 'index.wasm.gz', 'index.icon.png', 'index.apple-touch-icon.png', 'index.audio.worklet.js', 'index.audio.position.worklet.js', 'manifest.json'];
 
 self.addEventListener('install', (e) => {
 	e.waitUntil(caches.open(VERSI).then((c) => c.addAll(BERKAS)).then(() => self.skipWaiting()));

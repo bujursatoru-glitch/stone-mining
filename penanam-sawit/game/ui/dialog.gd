@@ -11,9 +11,8 @@ var lines: Array = []
 var options: Array = []           ## [teks, Callable, ikon, jenis]
 var _i := 0
 var _shown := 0.0
-var _text := Label.new()
-var _more := Label.new()
-var _opts := HFlowContainer.new()
+var _text: Label
+var _opts: HFlowContainer
 var _panel := PanelContainer.new()
 var _blip := 0.0
 

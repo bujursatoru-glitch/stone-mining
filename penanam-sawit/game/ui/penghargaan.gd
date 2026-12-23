@@ -6,7 +6,7 @@ var ui: Antarmuka
 var _t := 0.0
 var _i := 0
 var _lines: Array = []
-var _text := Label.new()
+var _text: Label
 var _btn: Button
 var _stage := Control.new()
 

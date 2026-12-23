@@ -7,23 +7,23 @@ const TOOL_NAME := {"auto": "Otomatis", "cangkul": "Cangkul", "sabit": "Sabit", 
 
 var ui: Antarmuka
 var quiet := false
-var _date := Label.new()
-var _clock := Label.new()
-var _money := Label.new()
-var _weather := TextureRect.new()
+var _date: Label
+var _clock: Label
+var _money: Label
+var _weather: TextureRect
 var _energy: Batang
-var _level := Label.new()
+var _level: Label
 var _xp: Batang
-var _load := Label.new()
+var _load: Label
 var _quest := PanelContainer.new()
-var _quest_title := Label.new()
+var _quest_title: Label
 var _quest_steps := VBoxContainer.new()
 var _prompt := PanelContainer.new()
-var _prompt_icon := TextureRect.new()
-var _prompt_text := Label.new()
-var _prompt_key := Label.new()
+var _prompt_icon: TextureRect
+var _prompt_text: Label
+var _prompt_key: Label
 var _tools := HBoxContainer.new()
-var _area := Label.new()
+var _area: Label
 var _area_t := 0.0
 var _last_area := ""
 var _mini: Control

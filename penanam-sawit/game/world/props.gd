@@ -25,6 +25,12 @@ func setup(sorted_: Node2D, flat_: Node2D, mat: ShaderMaterial) -> void:
 		_by_chunk[k].append(b)
 
 
+func _exit_tree() -> void:
+	for sp in _pool:
+		sp.free()
+	_pool.clear()
+
+
 func update_view(r: Rect2) -> void:
 	r = r.grow_individual(80, 40, 80, 150)
 	var a := Vector2i((r.position / C).floor())

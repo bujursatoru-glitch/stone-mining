@@ -11,5 +11,5 @@ cp tools/web/manifest.json "$T/"
 V=$(cat "$T"/index.html "$T"/index.pck "$T"/index.wasm.gz | sha256sum | cut -c1-10)
 sed "s/@VERSI@/$V/" tools/web/sw.js > "$T/sw.js"
 rm -f index.*  sw.js manifest.json
-cp "$T"/index.html "$T"/index.js "$T"/index.pck "$T"/index.wasm.gz "$T"/index.icon.png "$T"/index*.worklet.js "$T"/sw.js "$T"/manifest.json .
+cp "$T"/index.html "$T"/index.js "$T"/index.pck "$T"/index.wasm.gz "$T"/index.icon.png "$T"/index.apple-touch-icon.png "$T"/index*.worklet.js "$T"/sw.js "$T"/manifest.json .
 echo "versi $V"; ls -la index.* sw.js
