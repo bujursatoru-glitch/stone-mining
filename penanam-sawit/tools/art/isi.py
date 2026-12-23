@@ -95,6 +95,8 @@ S('tumpuk_tbs', 243.4, 86, (40, 10)); S('karung', 252, 86.2, (28, 9)); S('peti',
 # kebun sayur kota di selatan jalan
 for x in np.arange(188, 208, 5.4): KEBUNAN.append((x, 92.6, x + 4.6, 99.6, (RUMPUT,))); blok(x, 92.6, x + 4.6, 99.6); [S('bibit_rak', x + 2.3, y, (52, 12), .4) for y in (94.6, 97.4)]
 # Griya Etam: tiga rumah yang dibangun selama permainan berjalan. Gambarnya diganti dunia menurut tahapnya
+BEDENG = [('rumah%d' % i, x, y) for i, (x, y) in enumerate(((10.9, 42.7), (12.6, 42.7), (10.9, 43.7), (12.6, 43.7)))] + [('sd%d' % i, -33 + i * 1.75, 44.75) for i in range(4)]
+for _, x, y in BEDENG: padat(x * T - 22, y * T - 8, 44, 14)
 PROYEK = [(191.2, 103.6, 'rumah_h'), (198.4, 103.6, 'rumah_g'), (205.6, 103.6, 'rumah_f')]; HALAMAN_.append((187.8, 100.2, 211.4, 106.7)); blok(187.6, 100, 211.6, 107)
 for x, y, _ in PROYEK: padat(x * T - 68, y * T - 40, 136, 40)
 S('papan_griya', 188.6, 106.2, (62, 7)); S('bata', 209.4, 102.4, (44, 14)); S('bata1', 209.8, 103.8, (44, 14)); S('semen', 209.2, 106.1, (52, 14)); S('molen', 194.8, 105.9, (34, 12)); S('gerobak', 202.2, 106.3, (28, 8)); S('kerucut', 187.4, 104.2); S('kerucut', 187.4, 102.6); objs.append(['pasir', round(207.4 * T), round(105.6 * T), 1]); lampu(201.8, 103.8)

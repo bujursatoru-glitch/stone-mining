@@ -11,6 +11,9 @@ extends RefCounted
 ##   "patroli:kota"        berkeliling menurut daftar rute
 ##   "keliling:desa"       berjualan keliling menurut daftar rute
 ##   "kendara:mbg"         ikut di kendaraan
+##   "acara:rapat:0:3"     peserta ke-3 peran ke-0 sebuah acara, lihat sim/acara.gd
+
+const ANAK := ["murid_sd", "murid_smp", "murid_sma", "kecil"]
 
 
 ## Jadwal yang berlaku hari ini: hari libur, sesudah jembatan terbuka, atau hari biasa.
@@ -45,11 +48,14 @@ static func _entri(s: GameState, list: Array, jam: float) -> Array:
 
 ## Nama tempat tanpa susunannya: "taman:lingkar" -> "taman".
 static func pokok(at: String) -> String:
-	return at.get_slice(":", 0)
+	return Acara.def(at.get_slice(":", 1)).tempat if at.begins_with("acara:") else at.get_slice(":", 0)
 
 
 ## Rencana lengkap saat ini: [tempat, kegiatan]. `geser` membuat tiap orang berangkat sedikit lebih awal atau lambat.
 static func plan(s: GameState, d: Dictionary, tokoh := true, geser := 0.0) -> Array:
+	var undangan := Acara.panggil(s, d.id, fposmod(s.hour + geser, 24.0))
+	if not undangan.is_empty():
+		return undangan
 	var e := _entri(s, jadwal(s, d, tokoh), fposmod(s.hour + geser, 24.0))
 	var at: String = e[1]
 	var act: String = e[2] if e.size() > 2 else (Db.folk.kegiatan.get(d.id, {}).get(at, "") if tokoh else "")

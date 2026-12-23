@@ -249,7 +249,7 @@ func cari_tepi(ke: Vector2, m: Mobil) -> Dictionary:
 	if x.is_empty():
 		return {}
 	var r: Jaringan.Ruas = x.r
-	var dekat := _pintu.filter(func(q): return absf(q.x - ke.x) < 760.0 and absf(q.y - ke.y) < 760.0)
+	var dekat := (_pintu + Array(Acara.lokasi(w.sim.s))).filter(func(q): return absf(q.x - ke.x) < 760.0 and absf(q.y - ke.y) < 760.0)
 	var lain := cars.filter(func(o): return o != m and o.st == "parkir" and o.pos.distance_to(ke) < 860.0)
 	for i in 30:
 		var s: float = x.at + ceilf(i / 2.0) * 44.0 * (1.0 if i % 2 == 1 else -1.0)
@@ -447,7 +447,7 @@ func _tugas(m: Mobil) -> void:
 		_layar(m)
 		return
 	var j := _jendela(m)
-	if j < 0:
+	if j < 0 or m.varian.begins_with("truk") and Acara.truk_menunggu(w.sim.s):
 		return
 	if m.def.has("tepi"):
 		_melintas(m)
@@ -590,6 +590,8 @@ func _tiba(m: Mobil) -> void:
 		_parkirkan(m)
 		return
 	m.st = "singgah"
+	if m.id == "mbg":                                  # kotak makannya diturunkan di sini
+		Mbg.tiba(w.sim.s, m.henti[m.ke])
 	m.wait = float(m.def.get("lama", 5.0)) * randf_range(0.8, 1.2) * (1.0 if m.dekat else 0.6)
 	if Db.has_def("umum", m.id) and w.player.visible and w.player.pos.distance_to(m.pos) < 300.0:
 		m.wait = maxf(m.wait, 9.0)                     # pemain di halte sempat naik
@@ -707,7 +709,7 @@ func _lihat(m: Mobil) -> void:
 		if n._work != "atur" and n.pos.distance_squared_to(m.pos) < 30000.0:
 			benda.append([n.pos, 7.0, "orang", n])
 	for o in tampak:
-		if o != m and o.pos.distance_squared_to(m.pos) < 44100.0 and (o.nekat <= 0.0 or o.st != "jalan"):
+		if o != m and not o.def.has("sungai") and o.pos.distance_squared_to(m.pos) < 44100.0 and (o.nekat <= 0.0 or o.st != "jalan"):      # perahu lewat di bawah jembatan
 			for t in [-0.8, 0.0, 0.8]: benda.append([o.pos + o.depan() * o.badan.x * t, o.badan.y * 0.8, "mobil", o])
 			if o.st == "jalan" and absf(o.depan().dot(f)) < 0.75 and (o.v > m.v + 6.0 or absf(o.v - m.v) <= 6.0 and o.id < m.id):
 				for t in [0.35, 0.7]: benda.append([o.pos + o.depan() * (o.badan.x * 0.5 + o.v * t), o.badan.y * 0.8, "mobil", o])      # yang memotong jalan dan lebih laju didahulukan
@@ -737,7 +739,7 @@ func _lihat(m: Mobil) -> void:
 		m.penghalang = "orang"
 		m.orang = tindih
 	for o in tampak:                                   # sudah terlanjur berimpit: yang di belakang menunggu
-		if o != m and o.st == "jalan" and o.nekat <= 0.0 and o.depan().dot(f) > 0.4 and (o.pos - m.pos).dot(f) > 0.0 and m.kotak().intersects(o.kotak()):
+		if o != m and not o.def.has("sungai") and o.st == "jalan" and o.nekat <= 0.0 and o.depan().dot(f) > 0.4 and (o.pos - m.pos).dot(f) > 0.0 and m.kotak().intersects(o.kotak()):
 			m.celah = 0.0
 			m.penghalang = "mobil"
 			m.di_depan = o
@@ -865,9 +867,10 @@ func awas(at: Vector2, dir: Vector2) -> bool:
 ## Gerak pemain yang menabrak kendaraan ditahan. Kembali tempat yang boleh.
 func halangi(dari: Vector2, ke: Vector2, half: Vector2) -> Vector2:
 	var lama := Rect2(dari - half, half * 2.0)
+	var di_air := w.player.afloat()
 	for m in tampak:
-		if m.st == "parkir" or m.pos.distance_squared_to(ke) > 12000.0:
-			continue                                   # yang terparkir sudah menjadi benda padat
+		if m.st == "parkir" or m.def.has("sungai") != di_air or m.pos.distance_squared_to(ke) > 12000.0:
+			continue                                   # yang terparkir sudah menjadi benda padat, dan perahu lewat di bawah jembatan
 		var b := m.kotak()
 		if b.intersects(lama) or not b.intersects(Rect2(ke - half, half * 2.0)):
 			continue

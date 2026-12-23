@@ -133,6 +133,26 @@ func uji_sehari_sesudah_jembatan() -> bool:
 	return true
 
 
+## Sesudah tidur, yang jadwalnya di luar harus benar-benar terlihat di luar.
+func uji_bangun_tidur() -> bool:
+	var sim := Sim.new_game("Uji", "Kebun Uji", 5)
+	var w := dunia(sim)
+	for h in [6.0, 6.9, 7.3, 9.6, 16.2, 18.9]:
+		sim.s.hour = 23.0
+		w.penduduk.atur_ulang()
+		yes(w.penduduk.semua.filter(func(n): return n.inside).size() > 100, "tengah malam hampir semua orang di rumah")
+		sim.s.day += 1
+		sim.s.hour = h
+		w.penduduk.atur_ulang()
+		var salah := []
+		for n in w.penduduk.semua:
+			if n.inside != (n.place.begins_with("dalam:") or n.place.begins_with("pulang:")):
+				salah.append(n.def.id)
+		eq(salah, [], "pukul %s: yang jadwalnya di luar tidak boleh tertinggal di dalam" % h)
+	tutup(w)
+	return true
+
+
 func uji_hari_libur() -> bool:
 	_sehari(true, 6)
 	_sehari(true, 7)

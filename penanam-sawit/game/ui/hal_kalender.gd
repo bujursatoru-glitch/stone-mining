@@ -15,6 +15,13 @@ func _init() -> void:
 func isi() -> void:
 	add_child(Kit.item(Kit.icon(Db.weather.jenis[s.weather].ikon), "%s, %s" % [s.long_date(), Fmt.clock(s.hour)], Db.t("Hari ini %s. Besok %s.") % [(Db.weather.jenis[s.weather].nama as String).to_lower(), (Db.weather.jenis[s.weather_next].nama as String).to_lower()]))
 	_bulan()
+	var l := Acara.mendatang(s, 7).filter(func(e): return e[0] > s.day or s.hour < e[1].jam[1])
+	if not l.is_empty():
+		add_child(Kit.head(Db.t("Kegiatan terdekat")))
+		for e in l.slice(0, 5):
+			var a: Dictionary = (e[1] as Dictionary).duplicate()
+			a["nama"] = "%s: %s" % [HalAgenda.nama_hari(s, e[0]), a.nama]
+			add_child(HalAgenda.baris(self, e[0], a))
 	add_child(Kit.head(Musim.nama(s)))
 	add_child(Kit.label(Musim.teks(s), 12, Kit.INK, true))
 	_pita_musim()
@@ -59,6 +66,10 @@ func _bulan() -> void:
 		if e.has("tanggal") and int(e.tanggal[1]) - 1 == s.month():
 			acara[int(e.tanggal[0])] = e.nama
 	acara[int(Db.bal.waktu.hari_purnama)] = acara.get(int(Db.bal.waktu.hari_purnama), Db.t("Purnama"))
+	var ramai := {}                                      # kegiatan warga hanya diberi tanda, daftarnya ada di bawah
+	for i in int(Db.bal.waktu.hari_per_bulan):
+		if Acara.pada(s, first + i).any(func(a): return not a.get("rutin", false)):
+			ramai[i + 1] = true
 	if int(s.tax.tagihan) > 0 and int(s.tax.tenggat) >= first and int(s.tax.tenggat) < first + 10:
 		acara[int(s.tax.tenggat) - first + 1] = Db.t("Tenggat pajak")
 	for i in int(Db.bal.waktu.hari_per_bulan):
@@ -76,11 +87,17 @@ func _bulan() -> void:
 		var n := Kit.strong(str(i + 1), 14, Kit.INK if d >= s.day else Kit.SOFT)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(n)
-		var t := ColorRect.new()
-		t.custom_minimum_size = Vector2(6, 3)
+		var t := HBoxContainer.new()
+		t.add_theme_constant_override("separation", 2)
 		t.size_flags_horizontal = SIZE_SHRINK_CENTER
-		t.color = Kit.GOLD if acara.has(i + 1) else Color(0, 0, 0, 0)
+		t.custom_minimum_size = Vector2(6, 3)
 		v.add_child(t)
+		for w in [[acara, Kit.GOLD], [ramai, Kit.GREEN]]:
+			if w[0].has(i + 1):
+				var r := ColorRect.new()
+				r.custom_minimum_size = Vector2(6, 3)
+				r.color = w[1]
+				t.add_child(r)
 		g.add_child(c)
 	var tanda := []
 	var urut := acara.keys()

@@ -8,9 +8,8 @@ const GEGAS := 70.0
 const LARI := 118.0
 const LEBAT := ["deras", "petir"]
 const BADAN := Vector2(8, 6)
-const ANAK := ["murid_sd", "murid_smp", "murid_sma", "kecil"]
 const ANGKUT := ["bawa", "dorong", "kotak"]
-const DUDUK := ["duduk", "baca", "kelereng"]
+const DUDUK := ["duduk", "baca", "kelereng", "gendang", "gambus"]
 const DEPAN := [0, 1, 2, 6, 7]                 ## arah yang punya gambar bicara
 
 var def: Dictionary
@@ -21,7 +20,7 @@ var grid: WorldGrid
 var p: Penduduk
 var pos := Vector2.ZERO
 var place := ""                   ## tempat menurut rencana, lengkap dengan susunannya
-var mode := ""                    ## baris, pimpin, lingkar, main, kerja, patroli, keliling, atau ""
+var mode := ""                    ## baris, pimpin, lingkar, main, kerja, patroli, keliling, hadir, atau ""
 var path := PackedVector2Array()
 var talking := 0.0
 var home := Vector2.ZERO          ## titik berdirinya di tempat itu
@@ -53,6 +52,10 @@ var _tunggu := 0.0                 ## detik menunggu kendaraan lewat di tepi jal
 var _minggir := 0.0                ## detik tersisa untuk menyingkir dari depan kendaraan
 var _sisi := Vector2.ZERO
 var ke_mobil := false             ## sedang berjalan ke kendaraannya sendiri
+var peran := {}                   ## perannya di acara yang dihadiri, dari data/acara.json
+var alas := 0.0                   ## berdiri sekian pixel lebih tinggi, misalnya di atas panggung
+var _santai := false              ## acaranya tanpa naskah, jadi yang hadir bebas mengobrol
+var _arah_untuk := ""             ## kegiatan dan tempat yang sudah dihitung arahnya
 var _awal := []                    ## [rencana sekarang, rencana berikutnya, kegiatan] kalau turun dari tumpangan lebih awal
 
 
@@ -70,17 +73,17 @@ func _init(d: Dictionary, g: WorldGrid, tokoh_ := true) -> void:
 
 
 func anak() -> bool:
-	return gaya in ANAK
+	return gaya in NpcLogic.ANAK
 
 
 ## Tinggi badan dalam pixel, untuk letak balon ucapan.
 func tinggi() -> float:
-	return (40.0 if gaya in ["murid_sd", "kecil"] else 50.0) - (12.0 if anim in DUDUK else 0.0)
+	return (40.0 if gaya in ["murid_sd", "kecil"] else 50.0) - (12.0 if anim in DUDUK else 0.0) + alas
 
 
 ## Siap diajak mengobrol: diam di tempat, tidak sibuk, dan tidak sedang menjalankan tugas mendadak.
 func bebas() -> bool:
-	return visible and not inside and not naik and talking <= 0.0 and not cakap and path.is_empty() and not antre and tugas.is_empty() and (mode in ["", "lingkar", "kerja"] or mode in ["patroli", "keliling"] and _wait > 1.0)
+	return visible and not inside and not naik and talking <= 0.0 and not cakap and path.is_empty() and not antre and tugas.is_empty() and (mode in ["", "lingkar", "kerja"] or mode == "hadir" and _santai or mode in ["patroli", "keliling"] and _wait > 1.0)
 
 
 ## Duduk atau memegang gerobak: berbicara tanpa berputar badan.
@@ -103,8 +106,7 @@ func reset(s: GameState) -> void:
 	pos = home
 	position = pos.round()
 	path = PackedVector2Array()
-	if place.begins_with("pulang:") or place.begins_with("dalam:"):
-		_masuk(true)
+	_masuk(place.begins_with("pulang:") or place.begins_with("dalam:"))      # yang tadinya di dalam rumah harus keluar lagi
 	tuju = 0
 	hadap = 0
 	_wait = randf_range(0.0, 2.0)
@@ -161,6 +163,10 @@ func _mulai(want: Array) -> void:
 	mode = "" if place.begins_with("pulang:") or place.begins_with("dalam:") or place.begins_with("@") else place.get_slice(":", 1) if place.contains(":") else ""
 	if place.begins_with("patroli:") or place.begins_with("keliling:"):
 		mode = place.get_slice(":", 0)
+	elif place.begins_with("acara:"):
+		mode = "hadir"
+		_arah_untuk = ""
+		_santai = not Acara.def(place.get_slice(":", 1)).has("naskah")
 	elif place.begins_with("kendara:"):
 		mode = ""
 		p.menunggu(self)
@@ -237,6 +243,10 @@ func tick(delta: float, s: GameState, near: bool) -> void:
 	if _cek <= 0.0:
 		_cek = randf_range(0.5, 0.9) if near else randf_range(1.2, 2.4)
 		rencana(s)
+	var tinggi_ := float(peran.get("tinggi", 0.0)) if mode == "hadir" and path.is_empty() and not antre and not inside else 0.0
+	if tinggi_ != alas:
+		alas = tinggi_
+		body.position.y = -alas
 	if inside or naik:
 		return
 	if _minggir > 0.0:
@@ -261,6 +271,7 @@ func tick(delta: float, s: GameState, near: bool) -> void:
 			match mode:
 				"baris", "pimpin": _berbaris()
 				"lingkar": _melingkar(delta)
+				"hadir": _hadir(delta)
 				"main": _bermain(delta)
 				"kerja": _bekerja(delta)
 				_: _busy(delta, s)
@@ -460,13 +471,54 @@ func _melingkar(delta: float) -> void:
 			tuju = 0 if pusat.y >= pos.y - 4.0 else (2 if pusat.x > pos.x else 6)
 		set_anim(a)
 	elif _on <= 0.0:
-		if randf() < 0.3 and punya("lambai"):
+		if a != "" and randf() < 0.75 and Art.has("%s/%s/%s/0" % [who, a, NAMA[tuju]]):
+			set_anim(a)
+			_on = _count(a) / float(LAJU.get(a, 6.0)) * randi_range(2, 4)
+		elif randf() < 0.3 and punya("lambai") and tuju in DEPAN:
 			set_anim("lambai")
 			_on = _count("lambai") / 8.0
 		else:
 			set_anim("diam")
 			_on = randf_range(1.5, 4.0)
 	advance(delta)
+
+
+## Menghadiri acara: menghadap ke arah perannya dan mengerjakan bagiannya. Yang serempak mengikuti irama Penduduk.
+func _hadir(delta: float) -> void:
+	var a := bisa(_work)
+	if _arah_untuk != a + place:
+		_arah_untuk = a + place
+		tuju = _arah_terdekat(a, pusat - pos)
+	if peran.get("serempak", false) and a != "":
+		hadap = tuju
+		set_anim(a)
+		_t = fmod(p.waktu * float(LAJU.get(anim, 2.0)), _count(anim))
+		show_frame()
+		return
+	if a in DUDUK or a in ["pancing", "gambus", "gendang", "tari", "aduk"]:
+		set_anim(a)
+	elif _on <= 0.0:
+		if a != "" and not a in ["lari", "jalan"] and anim == "diam":
+			set_anim(a)
+			_on = _count(a) / float(LAJU.get(a, 6.0)) * randi_range(2, 4 if a in ["tepuk", "lambai", "hormat"] else 7)
+		else:
+			set_anim("diam")
+			_on = randf_range(1.2, 4.0)
+	advance(delta)
+
+
+## Arah yang punya gambar untuk kegiatan ini dan paling dekat dengan yang dipandang.
+func _arah_terdekat(a: String, ke: Vector2) -> int:
+	var sudut := PI * 0.5 - ke.angle()
+	var best := kunci_arah(ke)
+	var top := INF
+	for i in 8:
+		if a != "" and Art.has("%s/%s/%s/0" % [who, a, NAMA[i]]):
+			var d := absf(angle_difference(i * PI * 0.25, sudut))
+			if d < top:
+				top = d
+				best = i
+	return best
 
 
 func _bekerja(delta: float) -> void:

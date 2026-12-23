@@ -32,7 +32,7 @@ static func isi(s: GameState, id: String) -> Array:
 			out.append({"nama": e[1], "ikon": e[4], "harga": _bulat(float(e[2]) * k), "energi": float(e[3]), "item": "", "sisa": int(e[5]) - laku, "teks": Db.t("Dimakan di sini. Energi +%d.") % int(e[3])})
 		else:
 			var it: Dictionary = Db.items[e[1]]
-			out.append({"nama": it.nama, "ikon": e[1], "harga": _bulat(float(it.harga) * float(e[2]) * k), "energi": 0.0, "item": e[1], "sisa": int(e[3]) - laku, "teks": it.teks})
+			out.append({"nama": it.nama, "ikon": e[1], "harga": _bulat(maxf(float(it.harga) * float(e[2]) * k, Layanan.lantai(s, e[1]) + 240.0)), "energi": 0.0, "item": e[1], "sisa": int(e[3]) - laku, "teks": it.teks})
 	return out
 
 

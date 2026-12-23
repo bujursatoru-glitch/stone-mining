@@ -225,6 +225,33 @@ def ikon():
     ic('suara', lambda c: (c.poly([(4, 10), (9, 10), (17, 4), (17, 20), (9, 14), (4, 14)], MR), c.rect(4, 10, 3, 4, KN), c.rect(8, 14, 3, 6, HT), c.line(19, 9, 21, 7, KN, 1), c.line(19, 12, 22, 12, KN, 1), c.line(19, 15, 21, 17, KN, 1)))
     ic('tangga', lambda c: (c.line(7, 21, 9, 2, W[4], 2), c.line(16, 21, 14, 2, W[4], 2), *[c.rect(8, y, 8, 1, W[3]) for y in (5, 9, 13, 17)]))
     ic('tutup', lambda c: (c.line(7, 7, 16, 16, C[4], 3), c.line(16, 7, 7, 16, C[4], 3)))
+
+    def daun_bayam(c, x, y, k=1.):
+        for dx, dy, w in ((-5, 2, '3f8a48'), (5, 2, '4f9f52'), (0, -2, '6cb45a'), (-3, 5, '57a855'), (3, 5, '3f8a48')): c.ell(x + dx * k, y + dy * k, 3.4 * k, 3.2 * k, rgb(w))
+        c.line(x, y + 9 * k, x, y - 2 * k, rgb('bfe08a'))
+
+    def polong(c, x, y, k=1.):
+        for i, (dx, w) in enumerate(((-5, '7cb84c'), (-1, '98cf60'), (3, '6aa840'), (6, '8cc456'))): c.line(x + dx * k, y - 7 * k + i % 2, x + (dx - 2 + i) * k, y + 7 * k - i % 2, rgb(w), max(1, round(2 * k)))
+        c.ell(x, y - 7 * k, 5 * k, 2 * k, rgb('3f8a48'))
+
+    def lombok(c, x, y, k=1.):
+        for dx, dy, w in ((-4, 1, 'c5342e'), (2, -1, 'e04a38'), (6, 3, 'a8282a')): c.poly([(x + (dx - 2) * k, y + (dy - 5) * k), (x + (dx + 2) * k, y + (dy - 5) * k), (x + (dx + 1) * k, y + (dy + 3) * k), (x + (dx - 2) * k, y + (dy + 7) * k)], rgb(w)); c.line(x + dx * k, y + (dy - 5) * k, x + (dx + 2) * k, y + (dy - 8) * k, rgb('4f9f52'), max(1, round(1.6 * k)))
+
+    def irisan(c, x, y, k=1.): c.d.pieslice([x - 9 * k, y - 11 * k, x + 9 * k, y + 7 * k], 0, 180, fill=(*rgb('2f7a3f'), 255)); c.d.pieslice([x - 7.6 * k, y - 9.6 * k, x + 7.6 * k, y + 5.6 * k], 0, 180, fill=(*rgb('d9f0b8'), 255)); c.d.pieslice([x - 6.6 * k, y - 8.6 * k, x + 6.6 * k, y + 4.6 * k], 0, 180, fill=(*rgb('e0483f'), 255)); [c.rect(round(x + dx * k), round(y + dy * k), 1, max(1, round(1.6 * k)), HT) for dx, dy in ((-4, 0), (0, 1), (4, 0), (-2, 2.6), (2, 2.6))]
+    for n, f, w in (('bayam', daun_bayam, '6fb14c'), ('kacang', polong, '5a9a5a'), ('cabai', lombok, 'd9742f'), ('semangka', irisan, '3f7fae')):
+        ic(n, lambda c: f(c, 12, 11 if n != 'bayam' else 10))
+        ic('benih_' + n, lambda c: (c.rect(5, 2, 14, 20, rgb('ece6d2')), c.rect(5, 2, 14, 4, rgb(w)), c.rect(5, 18, 14, 4, rgb(w)), c.rect(5, 5, 14, 1, rgb('b9a77c')), c.rect(6, 3, 12, 1, rgb('fff4d8')), f(c, 12, 11 if n != 'semangka' else 12, .52)))
+    ic('lampu', lambda c: (c.ell(12, 9, 7, 7.4, KUN[1]), c.ell(12, 9, 6, 6.4, KN), c.ell(10, 7, 3, 3, KUN[4]), c.line(10, 9, 12, 13, HT), c.line(14, 9, 12, 13, HT), c.rect(9, 15, 6, 4, M[2]), c.rect(9, 16, 6, 1, M[4]), c.rect(10, 19, 4, 2, M[1])))
+    ic('jembatan', lambda c: (c.d.arc([3, 4, 21, 26], 180, 360, fill=(*rgb('b8503a'), 255), width=2), c.rect(1, 14, 22, 3, W[3]), c.rect(1, 14, 22, 1, W[4]), *[c.rect(x, 7 + abs(x - 12) // 3, 1, 8 - abs(x - 12) // 3, M[3]) for x in (6, 9, 12, 15, 18)], c.rect(3, 17, 3, 5, M[2]), c.rect(18, 17, 3, 5, M[2]), c.rect(7, 20, 10, 1, BR)))
+    ic('selang', lambda c: (c.d.ellipse([3, 7, 17, 21], outline=(*rgb('c5342e'), 255), width=3), c.d.ellipse([7, 11, 13, 17], outline=(*rgb('8f2420'), 255), width=1), c.line(14, 9, 19, 5, rgb('c5342e'), 3), c.poly([(17, 2), (22, 6), (19, 8), (15, 4)], KN), c.line(21, 3, 23, 1, rgb('9fd8ee'), 1)))
+    ic('tenda', lambda c: (c.poly([(12, 3), (22, 20), (2, 20)], rgb('dc7a2a')), c.poly([(12, 3), (12, 20), (2, 20)], rgb('f09a48')), c.poly([(12, 9), (16, 20), (8, 20)], rgb('5a3420')), c.rect(1, 20, 22, 2, rgb('6b4a36'))))
+    ic('topi', lambda c: (c.ell(12, 11, 8, 7, MR), c.rect(3, 12, 18, 4, MR), c.poly([(3, 15), (17, 15), (13, 20), (1, 18)], rgb('8f2420')), c.ell(10, 8, 4, 3, rgb('e06a58')), c.rect(10, 10, 5, 4, PT), c.rect(11, 4, 2, 1, rgb('8f2420'))))
+    ic('ransel', lambda c: (c.d.arc([8, 1, 16, 9], 180, 360, fill=(*M[2], 255), width=2), c.rect(5, 5, 14, 17, BR), c.rect(5, 5, 14, 6, rgb('2f5f8a')), c.rect(5, 10, 14, 1, KN), c.rect(7, 14, 10, 6, rgb('6fb0d6')), c.rect(7, 14, 10, 1, rgb('2f5f8a')), c.rect(11, 9, 2, 4, KN)))
+    ic('botol', lambda c: (c.rect(9, 2, 6, 3, rgb('2f5f8a')), c.rect(8, 5, 8, 2, rgb('8fd0ee')), c.rect(6, 7, 12, 15, rgb('8fd0ee')), c.rect(7, 8, 2, 13, rgb('d8f2fc')), c.rect(6, 12, 12, 5, KN), c.rect(6, 12, 12, 1, KUN[4])))
+    ic('sirene', lambda c: (c.d.pieslice([5, 5, 19, 21], 180, 360, fill=(*MR, 255)), c.rect(5, 13, 14, 3, MR), c.rect(8, 8, 2, 7, rgb('f4a090')), c.rect(3, 16, 18, 4, M[2]), c.rect(3, 16, 18, 1, M[4]), c.line(12, 1, 12, 3, KN, 1), c.line(4, 4, 6, 6, KN, 1), c.line(20, 4, 18, 6, KN, 1)))
+    ic('karung_pasir', lambda c: (c.ell(7, 18, 6, 4, W[4]), c.ell(17, 18, 6, 4, W[3]), c.ell(12, 11, 7, 4.4, W[4]), c.ell(11, 10, 4, 2, rgb('ebdcb8')), c.line(5, 11, 3, 9, W[2], 1), c.line(19, 11, 21, 9, W[2], 1), c.rect(4, 17, 4, 1, rgb('ebdcb8')), c.rect(15, 17, 4, 1, W[2])))
+    ic('radio', lambda c: (c.rect(15, 1, 2, 8, HT), c.rect(6, 7, 12, 15, HT), c.rect(7, 8, 10, 13, M[1]), c.rect(8, 9, 8, 4, rgb('9fd8a0')), *[c.rect(8, y, 8, 1, M[3]) for y in (15, 17, 19)], c.rect(9, 5, 3, 2, MR)))
+    ic('tandu', lambda c: (c.rect(1, 12, 22, 2, W[3]), c.rect(4, 9, 16, 5, PT), c.rect(4, 13, 16, 1, M[3]), c.rect(11, 9, 2, 5, MR), c.rect(9, 11, 6, 1, MR), c.line(6, 14, 4, 20, M[2], 1), c.line(18, 14, 20, 20, M[2], 1), c.ell(3, 21, 1.4, 1.4, HT), c.ell(20, 21, 1.4, 1.4, HT)))
     return o
 
 

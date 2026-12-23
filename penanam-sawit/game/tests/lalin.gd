@@ -153,17 +153,16 @@ func uji_pemain_di_jalan() -> bool:
 
 func uji_mbg_dan_bus() -> bool:
 	for buka in [false, true]:
-		await _dunia(9.0, buka)
+		await _dunia(7.4, buka)
 		var m: Mobil = w.traffic.per_id["mbg"]
 		eq(m.st, "parkir", "mobil MBG menunggu di dapur")
 		var singgah := []
 		var orang := {}
-		_jalan(135.0, func(_d):
+		_jalan(215.0 if buka else 145.0, func(_d):
 			if m.st == "singgah" and m.ke >= 0 and (singgah.is_empty() or singgah[-1] != m.henti[m.ke]): singgah.append(m.henti[m.ke])
 			for n in m.penumpang: orang[n.id] = true
 			return false, 0.1)
-		if buka: _jalan(26.0, Callable(), 0.1)
-		eq(singgah, ["sd_gerbang", "smp_gerbang", "sma_gerbang"] if buka else ["sd_gerbang", "balai", "puskesmas"], "mobil MBG mengantar ke semua sekolah")
+		eq(singgah, ["sd_gerbang", "smp_gerbang", "sma_gerbang"] if buka else ["sd_gerbang", "puskesmas", "balai"], "mobil MBG mengantar ke semua sekolah")
 		eq(m.st, "parkir", "mobil MBG kembali ke dapur")
 		yes(orang.has("pak_slamet") and orang.has("mbak_fitri"), "sopir dan petugas ikut: %s" % [orang.keys()])
 		yes(not w.penduduk.per_id["pak_slamet"].naik, "sopirnya sudah turun")

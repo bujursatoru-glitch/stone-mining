@@ -12,7 +12,7 @@ const CINCIN := [Vector2(-30, 14), Vector2(30, 14), Vector2(-54, 30), Vector2(54
 const LUAS := {"tambang": [4256, 3744, 560, 150], "tambang_timbun": [4990, 3730, 300, 110], "sawah_barat": [-2560, 2250, 300, 110], "sawah_barat2": [-1540, 2200, 280, 100], "ladang": [-1230, 2700, 300, 120], "kebun_riski": [-2010, 3660, 300, 150], "kebun_riski2": [-780, 4360, 290, 130], "kebun_bian2": [6470, 3740, 290, 130], "kampung_nelayan": [3560, 4400, 240, 130], "pasar_baru": [-600, 1828, 520, 66]}
 
 ## Tempat duduk melingkar yang tidak menghalangi lapangan bermain.
-const LINGKAR := {"lapangan_desa": Vector2(-1215, 1836), "taman": Vector2(6960, 1800), "smp_lapangan": Vector2(3560, 1850), "sma_lapangan": Vector2(6260, 640)}
+const LINGKAR := {"lapangan_desa": Vector2(-1215, 1836), "sd_main": Vector2(-1236, 1300), "taman": Vector2(6960, 1800), "smp_lapangan": Vector2(3560, 1850), "sma_lapangan": Vector2(6260, 640)}
 
 var w: World
 var grid: WorldGrid
@@ -110,6 +110,8 @@ func tersambung(a: Vector2, b: Vector2) -> bool:
 
 # ---------------------------------------------------------------- tempat berdiri
 static func titik(at: String) -> Vector2:
+	if at.begins_with("acara:"):
+		return Acara.letak(at)[0]
 	if at.begins_with("@"):
 		return Tempat.titik(at)
 	return Tempat.titik(NpcLogic.pokok(at.trim_prefix("pulang:").trim_prefix("dalam:")))
@@ -186,6 +188,11 @@ func _letak(n: Warga) -> Vector2:
 	var c := titik(at)
 	if at.begins_with("pulang:") or at.begins_with("dalam:"):
 		return grid.unstuck(c + Vector2(0, 6), Warga.BADAN)
+	if n.mode == "hadir":
+		var l := Acara.letak(at)
+		n.pusat = l[1]
+		n.peran = l[2]
+		return grid.unstuck(c, Warga.BADAN)
 	if at.begins_with("@"):
 		return grid.unstuck(c + CINCIN[n.slot % CINCIN.size()] * 0.4, Warga.BADAN)
 	var pokok := NpcLogic.pokok(at)

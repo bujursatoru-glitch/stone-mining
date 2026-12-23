@@ -29,6 +29,10 @@ var shops: Dictionary                ## toko di dalam ruko: id -> {nama, x, y}
 var umum: Dictionary                 ## angkutan umum: ongkos, sopir, tujuan, obrolan di dalamnya
 var jobs: Array                      ## kerja sampingan: data/kerja.json
 var kopdes: Dictionary               ## aturan dan usul koperasi: data/koperasi.json
+var acara: Array                     ## kegiatan bersama: data/acara.json
+var sekolah: Dictionary              ## tiga sekolah dan urusannya: data/sekolah.json
+var mbg: Dictionary                  ## menu dan tahap kerja dapur: data/mbg.json
+var kebun_sayur: Dictionary          ## tanaman bedengan: data/bedeng.json
 var gims: Dictionary                 ## isi permainan keterampilan: jenis -> {id: isi}, data/gim.json
 
 const CODE_KEYS := ["id", "ikon", "warna", "pemberi", "jenis", "toko", "perlu", "suara", "sprite", "rumah", "muka", "rute", "varian", "benda", "jadwal", "kas", "dari", "cek", "tanda", "hitung", "sapa", "npc", "halaman", "sekolah", "mutu", "gaya", "a", "b", "tempat", "urusan", "peran_id"]
@@ -109,7 +113,11 @@ func _load_all() -> void:
 	jobs = _translated(load_json("kerja"))
 	gims = _translated(load_json("gim"))
 	kopdes = _translated(load_json("koperasi"))
-	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs], ["orang", folk.orang], ["kerja", jobs], ["umum", umum.angkutan]]:
+	acara = _translated(load_json("acara"))
+	sekolah = _translated(load_json("sekolah"))
+	mbg = _translated(load_json("mbg"))
+	kebun_sayur = _translated(load_json("bedeng"))
+	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs], ["orang", folk.orang], ["kerja", jobs], ["umum", umum.angkutan], ["acara", acara], ["sekolah", sekolah.sekolah]]:
 		var d := {}
 		for e in pair[1]:
 			d[e.id] = e

@@ -107,13 +107,17 @@ var kopdes := {}           ## keanggotaan, simpanan, dan pinjaman koperasi
 var laku := {}             ## dagangan warga yang sudah terjual hari ini: {hari, x: {"orang:urutan": jumlah}}
 var lapor: Array = []      ## laporan ke polisi dan pemadam: {jenis, h, st}
 var griya := 0.0           ## kemajuan perumahan Griya Etam, lihat sim/griya.gd
+var acara := {}            ## acara hari ini dan yang pernah diikuti, lihat sim/acara.gd
+var bedeng := {}           ## bedengan sayur -> {jenis, umur, air, kering}
+var sekolah := {}          ## sekolah -> {dekat, buku, hari, n}
+var mbg := {}              ## dapur makan bergizi: menu, bahan, dan kepuasan murid
 var tugas := {}            ## tugas lapangan yang sedang dikerjakan, lihat sim/tugas.gd
 
 const PLAIN := ["player_name", "farm_name", "seed_value", "rng_state", "play_seconds", "day", "hour", "weather", "weather_next", "weather_prev", "basah", "sungai", "gersang", "ekstrem", "jaga", "utang", "rehat", "sakit", "vitamin", "tenaga", "rapi", "warna", "lemari", "sekali",
 	"tabungan", "emas", "asuransi", "sewa", "mitra", "pulih_hutan", "money", "energy", "xp", "level", "reputation", "rep", "mutu_jual", "karier", "jenjang", "putusan", "jejak", "tunda", "tiket", "no_tiket", "harian", "lestari", "tools", "parcels", "spots", "next_palm_id", "market", "events", "contract", "offer",
 	"facilities", "workers", "candidates", "settings_work", "docs", "tax", "vehicles", "active_vehicle", "quests", "tracked", "stats", "flags",
 	"relations", "talked", "gifted", "dex", "combos", "achievements", "ledger", "ledger_month", "ledger_last", "forage", "trash", "bank", "news", "penanda",
-	"percaya", "riwayat", "akrab", "gosip", "cerita", "kejadian", "agenda", "kerja", "kopdes", "laku", "lapor", "tugas", "griya"]
+	"percaya", "riwayat", "akrab", "gosip", "cerita", "kejadian", "agenda", "kerja", "kopdes", "laku", "lapor", "tugas", "griya", "acara", "bedeng", "sekolah", "mbg"]
 
 
 func to_dict() -> Dictionary:

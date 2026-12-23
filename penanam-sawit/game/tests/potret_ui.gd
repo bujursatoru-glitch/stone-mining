@@ -149,6 +149,53 @@ func _ready() -> void:
 						w.player.position = w.player.pos
 						w._camera(0.05, false)
 					ui.hud.refresh()
+		elif (k as String).begins_with("a:"):         # a:<id acara>[.dunia|.ikut|.hasil] halaman acaranya, suasananya, sedang ikut, atau hasilnya
+			list[k] = func():
+				var id: String = k.substr(2).get_slice(".", 0)
+				var cara: String = k.get_slice(".", 1) if k.contains(".") else ""
+				_hari_acara(s, id)
+				s.tugas = {}
+				s.acara["ikut"] = {}
+				var a_ := Acara.def(id)
+				var w: World = main.world
+				w.player.pos = w.grid.unstuck(Acara.pusat(a_) + Vector2(10, 34), Pemain.HALF)
+				s.player_pos = w.player.pos
+				w.dekor.segarkan()
+				w.penduduk.atur_ulang()
+				for i in 240:
+					w._process(0.05)
+					w._camera(0.05, false)
+				if cara == "dunia":                              # suasananya saja, tanpa panel dan pemberitahuan
+					ui.hud.visible = false
+					ui._toasts.visible = false
+					for x in ["dafa", "citra", "bu_ratna"]:
+						var nn: Warga = w.penduduk.per_id[x]
+						print("%s %s %s %s mode %s dalam %s tampak %s jalan %d view %s" % [id, x, nn.pos.round(), nn.place, nn.mode, nn.inside, nn.visible, nn.path.size(), w.view])
+				match cara:
+					"": main._ask("acara", id)
+					"ikut": Acara.ikut(sim, id)
+					"hasil": ui.open(Layar.new(ui, [HalHasil.new(Acara.selesai(sim, id, 92.0))], 0, Vector2(470, 240)))
+				for i in 10:
+					w._process(0.05)
+				ui.hud.refresh()
+		elif (k as String).begins_with("s:"):         # s:<sekolah|dapur>.<halaman>[.<hari pekan>[.<jam>]]
+			list[k] = func():
+				var b: PackedStringArray = k.substr(2).split(".")
+				while s.weekday() != (int(b[2]) if b.size() > 2 else 1):
+					s.day += 1
+				s.hour = float(b[3]) if b.size() > 3 else 9.2
+				s.flags["jembatan"] = true
+				s.mbg["saran"] = {"id": Db.mbg.saran[2].id, "hari": s.day}
+				s.bag.add("sayur", 20)
+				s.bag.add("buku", 3)
+				Sekolah.dekati(s, "sd", 22.0)
+				main._door("dapur_mbg" if b[0] == "dapur" else b[0] + "_kelas")
+				ui.stack[-1].show_page(int(b[1]) if b.size() > 1 else 0)
+		elif (k as String).begins_with("p:"):         # p:<id bedengan> pilihan tanamnya
+			list[k] = func():
+				s.bedeng.erase(k.substr(2))
+				s.bag.add("benih_cabai", 2)
+				main._ask("bedeng", k.substr(2))
 		elif (k as String).begins_with("b:"):
 			list[k] = func(): ui.window([HalKerja.new(k.substr(2))], 0, Vector2(480, 220))
 		elif (k as String).begins_with("d:"):
@@ -174,6 +221,16 @@ func _ready() -> void:
 			if c is AdeganTidur: c.queue_free()
 		await _wait(2)
 	get_tree().quit()
+
+
+func _hari_acara(s: GameState, id: String) -> void:
+	s.flags["jembatan"] = true
+	while not Acara.pada(s, s.day).any(func(a): return a.id == id):
+		s.day += 1
+		if id == "kunjungan_kebun":
+			Acara.jadwalkan(s, id, s.day)
+	s.hour = float(Acara.def(id).jam[0]) + 0.5
+	s.weather = "cerah"
 
 
 func _shot(out: String, n: String) -> void:

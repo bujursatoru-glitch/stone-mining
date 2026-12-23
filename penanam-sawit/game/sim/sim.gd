@@ -36,6 +36,7 @@ static func new_game(player: String, farm: String, seed_value: int) -> Sim:
 		st.tools[t] = 0
 	st.parcels = ["pemula"]
 	st.bag.items = {"pupuk": 4, "nasi": 1, "bibit_rakyat": 1}
+	Bedeng.piket_tanam(st)
 	var rumah: Array = Db.map.tempat.rumah
 	st.player_pos = Vector2(rumah[0], rumah[1] + 8)
 	var sim := Sim.new(st)
@@ -106,6 +107,7 @@ func _hour() -> void:
 		_kesehatan()
 	Musim.jam(s)
 	Sosial.jam(s)
+	Acara.jam(self)
 	s.basah = WeatherLogic.wetness(s)
 	_env = WeatherLogic.env(s)
 	_queue = s.palms.keys()
@@ -218,6 +220,10 @@ func _new_day() -> void:
 	if tax != "":
 		report.kabar.append(tax)
 	report.kabar.append_array(Kopdes.hari(s))
+	report.kabar.append_array(Bedeng.hari(s, WeatherLogic.is_wet(s.weather_prev)))
+	report.kabar.append_array(Mbg.hari(s))
+	report.kabar.append_array(Sekolah.hari(s))
+	report.kabar.append_array(Acara.hari(s))
 	for id in s.docs:
 		if int(s.docs[id]) > 0:
 			s.docs[id] = int(s.docs[id]) - 1
@@ -697,14 +703,16 @@ func buy(id: String, n: int, to_store := false) -> String:
 		return Db.t("Butuh level %d") % int(it.level)
 	if it.has("bibit") and Karier.block(s, "seed", it.bibit) != "":
 		return Karier.block(s, "seed", it.bibit)
-	if id == "jas_hujan" and s.stat("jas_hujan") > 0:
-		return Db.t("Sudah punya")
+	if id in Layanan.MILIK:                            # cukup punya satu
+		n = 1
+		if s.stat(id) > 0:
+			return Db.t("Sudah punya")
 	if to_store and not s.has_fac("gudang"):
 		return Db.t("Belum punya gudang")
 	if not Economy.pay(s, price_of(id) * n, "Bibit" if it.has("bibit") else ("Bahan bakar" if id == "bbm" else "Belanja")):
 		return Db.t("Uang belum cukup")
-	if id == "jas_hujan":
-		s.bump("jas_hujan")
+	if id in Layanan.MILIK:
+		s.bump(id)
 	else:
 		(s.store if to_store else s.bag).add(id, n)
 	after()

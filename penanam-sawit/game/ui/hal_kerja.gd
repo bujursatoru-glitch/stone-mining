@@ -15,8 +15,8 @@ func _init(tempat_ := "") -> void:
 
 func isi() -> void:
 	var kini := Tugas.dari(s, "kerja")
-	if kini != "":
-		_berjalan(kini)
+	if Tugas.ada(s):
+		_berjalan()
 	var l := Db.jobs.filter(func(d): return (tempat == "" or d.tempat == tempat) and d.id != kini)
 	if tempat == "":
 		var h := Kit.flow(5)
@@ -43,17 +43,17 @@ func _jauh(d: Dictionary) -> float:
 	return Tempat.titik(d.tempat).distance_squared_to(s.player_pos)
 
 
-func _berjalan(id: String) -> void:
-	var d := Kerja.def(id)
+## Yang sedang dikerjakan: giliran kerja, bagian di acara, atau bantuan untuk sekolah.
+func _berjalan() -> void:
 	var c := Kit.card("kartu_pilih")
 	add_child(c)
 	var v := Kit.col(2)
 	c.add_child(v)
 	var h := Kit.row()
 	v.add_child(h)
-	h.add_child(Kit.icon(d.ikon))
-	h.add_child(Kit.strong(Db.t("Sedang bekerja: %s") % d.nama, 13, Kit.INK, true))
-	h.add_child(Kit.button(Db.t("Berhenti"), _berhenti.bind(d), "Merah"))
+	h.add_child(Kit.icon(s.tugas.ikon))
+	h.add_child(Kit.strong((Db.t("Sedang bekerja: %s") if Tugas.dari(s, "kerja") != "" else Db.t("Sedang dikerjakan: %s")) % s.tugas.judul, 13, Kit.INK, true))
+	h.add_child(Kit.button(Db.t("Berhenti"), _berhenti, "Merah"))
 	for l in Tugas.papan(s):
 		var r := Kit.row(5)
 		r.add_child(Kit.icon("cek" if l[1] else "seru", 0.55))
@@ -61,8 +61,9 @@ func _berjalan(id: String) -> void:
 		v.add_child(r)
 
 
-func _berhenti(d: Dictionary) -> void:
-	ui.confirm(Db.t("Berhenti bekerja sekarang? Giliran hari ini hangus tanpa upah, dan %s akan kecewa.") % Db.orang(d.bos).nama, Db.t("Berhenti"), func():
+func _berhenti() -> void:
+	var id := Tugas.dari(s, "kerja")
+	ui.confirm(Db.t("Berhenti bekerja sekarang? Giliran hari ini hangus tanpa upah, dan %s akan kecewa.") % Db.orang(Kerja.def(id).bos).nama if id != "" else Db.t("Tinggalkan yang sedang dikerjakan? Kamu bisa mulai lagi dari awal selama waktunya belum lewat."), Db.t("Berhenti"), func():
 		Tugas.batal(sim)
 		ulang())
 

@@ -238,6 +238,8 @@ static func _seruan(n: Warga) -> String:
 	if not n.path.is_empty() and n.mode != "main":
 		return ""
 	for k in [n.gaya + ":" + n._work, n.gaya + ":" + n.mode, n.gaya]:
+		if k == "ronda" and n.p.w.sim.s.hour > 5.0 and n.p.w.sim.s.hour < 18.0:
+			return ""                                  # seruan ronda hanya malam hari
 		if Db.talks.seru.has(k):
 			return k if n._work != "duduk" or k.contains(":") else ""
 	return ""

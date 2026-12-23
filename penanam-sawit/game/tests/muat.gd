@@ -1,15 +1,19 @@
 extends Node
 ## Buka setiap jendela pada beberapa ukuran layar dan pastikan semuanya muat dan tidak ada galat.
-## godot --headless --path . res://tests/muat.tscn
+## godot --headless --path . res://tests/muat.tscn -- [tempat | inggris][1 | 2]    Angka 1 dan 2: separuh ukuran layar, supaya bisa berjalan bersamaan.
 
 const SIZES := [Vector2i(640, 360), Vector2i(360, 733), Vector2i(780, 351), Vector2i(960, 540)]
+var ukuran := SIZES
 var fails := 0
 var checks := 0
 
 
 func _ready() -> void:
 	SaveStore.dir = "user://muat_simpanan"
-	if OS.get_cmdline_user_args().has("inggris"):
+	var pilih: String = (OS.get_cmdline_user_args() + PackedStringArray([""]))[0]
+	if pilih.right(1) in ["1", "2"]:
+		ukuran = SIZES.slice(0, 2) if pilih.ends_with("1") else SIZES.slice(2)
+	if pilih.begins_with("inggris"):
 		Settings.values.bahasa = "en"
 		Db.set_language("en")
 	Settings.values.goyang = false          # ukur letak akhir, bukan di tengah gerak membuka
@@ -19,7 +23,7 @@ func _ready() -> void:
 	SaveStore.write(1, Sim.new_game("Rani", "Kebun Rani", 4).s)
 	for scale_ in [1.0, 1.3]:
 		Settings.values.skala_ui = scale_
-		for sz: Vector2i in SIZES:
+		for sz: Vector2i in ukuran:
 			get_window().size = sz
 			get_window().content_scale_size = sz
 			Settings.berubah.emit()
@@ -39,7 +43,7 @@ func _ready() -> void:
 	main._enter()
 	await _wait(2)
 	var ui: Antarmuka = main.ui
-	if OS.get_cmdline_user_args().has("tempat"):
+	if pilih == "tempat":
 		await _tempat(main, ui)
 		print("%d pemeriksaan, %d gagal" % [checks, fails])
 		get_tree().quit(1 if fails > 0 else 0)
@@ -48,7 +52,7 @@ func _ready() -> void:
 		Settings.values.skala_ui = scale_
 		for touch in ["mati", "selalu"]:
 			Settings.values.sentuh = touch
-			for sz: Vector2i in SIZES:
+			for sz: Vector2i in ukuran:
 				get_window().size = sz
 				get_window().content_scale_size = sz
 				Settings.berubah.emit()
@@ -130,11 +134,51 @@ func _screens(main: Node, ui: Antarmuka) -> Array:
 			Kopdes.pesan_pupuk(Game.sim, 10)
 		main._door("kopdes")])
 	out.append(["kopdes meminjam", func(): Kopdes.pinjam(Game.sim, 1000000, 4); main._door("kopdes")])
+	for a in Db.acara:                                     # di tengah acaranya, dan sebelum mulai
+		out.append(["acara " + a.id, func(): _hari_acara(a.id); main._ask("acara", a.id)])
+		if a.has("ikut"):
+			out.append(["hasil acara " + a.id, func():
+				var s := Game.sim.s
+				_hari_acara(a.id)
+				s.acara["ikut"] = {}
+				var h := Acara.selesai(Game.sim, a.id, 92.0)
+				ui.open(Layar.new(ui, [HalHasil.new(h)], 0, Vector2(470, 240)))])
+	out.append(["acara belum mulai", func(): Game.sim.s.hour = 5.0; main._ask("acara", "bazar")])
+	out.append(["papan kegiatan", func(): Game.sim.s.hour = 9.0; main._door("panggung")])
+	for d in Db.sekolah.sekolah:
+		for hari in [1, 5]:
+			out.append(["sekolah %s hari %d" % [d.id, hari], func(): _hari_ke(hari); main._door(d.id + "_kelas")])
+	for hari in [1, 5]:
+		out.append(["dapur hari %d" % hari, func(): _hari_ke(hari); main._door("dapur_mbg")])
+	out.append(["kotak saran", func(): _hari_ke(2); Game.sim.s.mbg["saran"] = {"id": Db.mbg.saran[0].id, "hari": Game.sim.s.day}; main._door("dapur_mbg")])
+	for id in ["rumah0", "sd0"]:
+		out.append(["bedengan " + id, func(): Game.sim.s.bedeng.erase(id); Game.sim.s.bag.add("benih_cabai", 2); main._ask("bedeng", id)])
 	for n in ["bu_sari", "rina", "andi", "pak_joko", "pak_budi", "pak_rahmat"]:
 		out.append([n, main._service.bind(n)])
 	for n in Db.npcs:
 		out.append(["bicara " + n.id, main._talk.bind(n.id)])
 	return out
+
+
+## Pindah ke hari kerja ke-`h` dalam pekan ini, pukul sembilan.
+func _hari_ke(h: int) -> void:
+	var s := Game.sim.s
+	s.tugas = {}
+	while s.weekday() != h:
+		s.day += 1
+	s.hour = 9.0
+
+
+func _hari_acara(id: String) -> void:
+	var s := Game.sim.s
+	s.tugas = {}
+	s.flags["jembatan"] = true
+	while not Acara.pada(s, s.day).any(func(a): return a.id == id):
+		s.day += 1
+		if id == "kunjungan_kebun":
+			Acara.jadwalkan(s, id, s.day)
+	var a := Acara.def(id)
+	s.hour = (float(a.jam[0]) + float(a.jam[1])) * 0.5
 
 
 func _fits(p: Control, ui: Antarmuka, what: String) -> void:
@@ -162,5 +206,6 @@ func _hud(ui: Antarmuka, what: String) -> void:
 
 
 func _wait(n: int) -> void:
+	Engine.max_fps = 0                       # pengaturan mengembalikannya ke 60; uji tidak perlu menunggu layar
 	for i in n:
 		await get_tree().process_frame

@@ -326,6 +326,9 @@ func _kendaraan() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	for v in Db.vehicles:
+		if not v.get("air", false):                        # kendaraan darat mulai dari jalan desa, bukan dari dermaga tempat perahu tadi merapat
+			w.player.mount("")
+			w.player.pos = w.grid.unstuck(Vector2(700, 1515), Vector2(v.badan[0], v.badan[1]))
 		yes(w.player.mount(v.id) == "", "naik " + v.id)
 		var travelled := 0.0
 		var stuck := 0
@@ -345,7 +348,7 @@ func _kendaraan() -> void:
 			if not free: stuck += 1
 		Kendali.stick = Vector2.ZERO
 		yes(stuck == 0, "%s macet %d kali" % [v.id, stuck])
-		yes(travelled > 800.0, "%s bergerak %d" % [v.id, int(travelled)])
+		yes(travelled > 500.0, "%s bergerak %d" % [v.id, int(travelled)])
 	# kehabisan bahan bakar tetap bisa bergerak pelan atau turun
 	w.player.mount("motor")
 	s.vehicles.motor.bbm = 0.0

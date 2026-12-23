@@ -58,7 +58,7 @@ func _mulai() -> void:
 		w.traffic.pinjam(t.lalin)
 	for l in t.langkah:
 		match l.k:
-			"titik": l.at = rapikan(l.at)
+			"titik", "cari": l.at = rapikan(l.at)
 			"ke", "gim": l.at = aman(l.at)
 			"bawa":
 				l.dari = aman(l.dari)
@@ -130,6 +130,9 @@ func pakai(t: Dictionary) -> void:
 	if l.k == "gim":
 		w.minta.emit("gim", "")
 		return
+	if l.k == "temui":
+		_temui(l)
+		return
 	var g := Tugas.gerak(w.sim.s)
 	_sibuk = true
 	w.player.face(t.pos - w.player.pos, true)
@@ -139,8 +142,43 @@ func pakai(t: Dictionary) -> void:
 
 func _usai(i: int, at: Vector2) -> void:
 	_sibuk = false
-	w.fx.burst("ui/kilau", at - Vector2(0, 10), 8, Color("ffd84d"), 42.0, 0.7, 30.0)
+	var l := Tugas.kini(w.sim.s)
+	if l.get("k", "") != "cari" or int(l.ada) == i:
+		w.fx.burst("ui/kilau", at - Vector2(0, 10), 8, Color("ffd84d"), 42.0, 0.7, 30.0)
+	else:
+		w.fx.burst("ui/debu", at, 5, Color("a06f42"), 30.0, 0.5, 40.0, 0.7)
 	Tugas.tandai(w.sim, i)
+
+
+## Bicara dengan orang yang dicari. Yang sudah di rumah dipanggil lewat pintunya, asal belum terlalu malam.
+func _temui(l: Dictionary) -> void:
+	var n: Warga = w.penduduk.per_id[l.orang]
+	var h := w.sim.s.hour
+	if n.inside and (h >= 22.0 or h < 5.0):
+		w.pesan.emit(Db.t("Sudah larut. %s sudah tidur.") % n.def.nama, "tidur")
+		return
+	if n.naik:
+		w.pesan.emit(Db.t("%s sedang di kendaraan. Tunggu sampai turun.") % n.def.nama, "kendaraan")
+		return
+	w.penduduk.obrolan.putus(n)
+	w.penduduk.balon.diam(n)
+	n.talking = 1.0
+	if not n.inside and not n.terpaku():
+		n.face(w.player.pos - n.pos)
+	w.player.face(n.pos - w.player.pos)
+	w.player.bicara = true
+	w.minta.emit("temui", "")
+
+
+## Penanda langkah bicara menempel pada orangnya, ke mana pun ia pergi.
+func _ikuti() -> void:
+	var l := Tugas.kini(w.sim.s)
+	if l.k != "temui" or titik.is_empty():
+		return
+	var n: Warga = w.penduduk.per_id[l.orang]
+	titik[0].at = n.pos
+	titik[0]["naik"] = 0.0 if n.inside else n.tinggi() - 22.0
+	l.at = [roundf(n.pos.x), roundf(n.pos.y)]
 
 
 # ---------------------------------------------------------------- tiap frame
@@ -153,6 +191,7 @@ func tick(delta: float) -> void:
 			_alas.visible = false
 		return
 	Tugas.tick(s, delta)
+	_ikuti()
 	if not proses.is_empty():
 		proses.sisa -= delta
 		if w.player.vehicle != s.tugas.get("dinas", "") or w.player.pos.distance_to(proses.at) > 34.0:
@@ -192,7 +231,7 @@ func _draw() -> void:
 	for t in titik:
 		if not lihat.has_point(t.at):
 			continue
-		var p: Vector2 = (t.at - Vector2(0, 40 + absf(sin(_t * 2.8 + t.at.x * 0.02)) * 4.0)).round()
+		var p: Vector2 = (t.at - Vector2(0, 40 + t.get("naik", 0.0) + absf(sin(_t * 2.8 + t.at.x * 0.02)) * 4.0)).round()
 		draw_colored_polygon(PackedVector2Array([p + Vector2(-5, 11), p + Vector2(5, 11), p + Vector2(0, 18)]), Color("1b1412"))
 		draw_rect(Rect2(p.x - 12, p.y - 11, 24, 22), Color("1b1412"))
 		draw_rect(Rect2(p.x - 11, p.y - 12, 22, 24), Color("1b1412"))

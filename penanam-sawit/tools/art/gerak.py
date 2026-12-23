@@ -357,6 +357,46 @@ def f_poster(u):
     return p, al
 
 
+_PL = {}
+
+
+def polos_(c):
+    if c not in _PL: _PL[c] = Bahan(kain(c))
+    return _PL[c]
+
+
+def f_tepuk(u):
+    a = abs(math.sin(math.pi * u * 2)); p = diam(u); p['tk'] = ('ik', (-.9 - 3.6 * a, -8.4, 30.5), (-1, .4, -.8)); p['tl'] = ('ik', (.9 + 3.6 * a, -8.4, 30.5), (1, .4, -.8)); p['mulut'] = 1; return p, None
+
+
+def f_tari(u):
+    """Tari pesisir: pinggul mengayun, tangan bergantian naik turun."""
+    s, c = math.sin(TAU * u), math.cos(TAU * u); j = max(0, -s)
+    return pose(h=(2.0 * s, 0, -1.4 - .6 * abs(c)), pr=(.12 * c, 0, .06 * s), cr=(-.10 * c, 0, -.10 * s), hr=(.12 * s, 0, .10 * s), kl=(3.6, -2.6 * max(0, s), 1.6 * max(0, s), 0), kk=(-3.6, -2.6 * j, 1.6 * j, 0), tk=('ik', (-11.0 + 1.5 * c, -4.5, 33 + 8.5 * s), (-1, .3, -.6)), tl=('ik', (11.0 + 1.5 * c, -4.5, 33 - 8.5 * s), (1, .3, -.6)), mulut=1), None
+
+
+def f_gendang(u):
+    s = math.sin(TAU * u * 2); p, _ = f_duduk(u); p['tk'] = ('ik', (-7.4, -7.6, 20.5 + 3.4 * max(0, s)), (-1, .4, .2)); p['tl'] = ('ik', (7.4, -7.6, 20.5 + 3.4 * max(0, -s)), (1, .4, .2)); p['hr'] = (.06 * s, .10, .04 * s)
+    def al(g, J, b): kulit = polos_('e6d6b0'); g.bagian(); g.silinder((-6.4, -8.4, 17.6), (6.4, -8.4, 17.6), 4.7, polos_('8a3f2c'), 14); g.silinder((-6.9, -8.4, 17.6), (-6.4, -8.4, 17.6), 4.5, kulit, 14); g.silinder((6.4, -8.4, 17.6), (6.9, -8.4, 17.6), 4.5, kulit, 14)
+    return p, al
+
+
+def f_gambus(u):
+    s = math.sin(TAU * u * 2); p, _ = f_duduk(u); p['tk'] = ('ik', (-3.4 + 1.0 * s, -8.8, 21.5 + 1.8 * s), (-1, .4, .1)); p['tl'] = ('ik', (11.4, -7.2, 27.5 + .5 * s), (1, .5, -.2)); p['hr'] = (-.10, .14, .03 * s); p['mulut'] = 1 if u < .5 else 0
+    def al(g, J, b): k = polos_('b9793a'); g.bagian(); g.elips((-3.4, -7.4, 20.6), (5.0, 2.4, 4.2), k); g.elips((-2.6, -9.6, 21), (1.3, .5, 1.3), b['gelap']); g.kapsul((0, -7.6, 22), (15.4, -7.4, 29.4), .95, .7, polos_('6b4226'), 6); g.kapsul((15.4, -7.4, 29.4), (17.2, -6.4, 28), .9, .8, b['gelap'], 5)
+    return p, al
+
+
+def f_pidato(u):
+    s, c = math.sin(TAU * u), math.cos(TAU * u); p = diam(u); p['mulut'] = [1, 2, 0, 1, 2, 1][int(u * 6) % 6]; p['tk'] = ('kep', (-1.4, -7.4, -5.6), (-1, .3, -.8)); p['tl'] = ('ik', (7.6 + 2 * s, -7.4, 27.5 + 3 * c), (1, .4, -.8)); p['hr'] = (.10 * s, .02, 0)
+    def al(g, J, b): a = J['tK']; g.bagian(); g.kapsul(a + (0, 0, -2.2), a + (.4, .6, 2.2), .6, .6, b['gelap'], 6); g.elips(a + (.5, .8, 3.2), (1.2, 1.2, 1.3), polos_('6a7078'))
+    return p, al
+
+
+def f_salam(u):
+    b = .5 - .5 * math.cos(TAU * u); p = diam(u); p['tk'] = ('ik', (-.8, -8.2, 31.5 + .5 * b), (-1, .4, -.7)); p['tl'] = ('ik', (.8, -8.2, 31.5 + .5 * b), (1, .4, -.7)); p['cr'] = (0, .08 + .16 * b, 0); p['hr'] = (0, .10 * b, 0); p['mulut'] = 1; return p, None
+
+
 def f_bendera(u):
     s = math.sin(TAU * u); p = diam(u); p['tk'] = ('kep', (-8.5 + 1.8 * s, -3.5, 4.0), (-1, .2, -.6)); p['mulut'] = 1
     def al(g, J, b):
@@ -458,17 +498,21 @@ KEGIATAN.update({
     'ibu_a': ('duduk', 'sapu', 'lambai'), 'ibu_b': ('duduk', 'senam', 'bendera'), 'ibu_c': ('duduk', 'senam', 'poster'), 'bapak_a': ('duduk', 'lambai'), 'bapak_b': ('duduk', 'cangkul', 'poster'), 'nenek': ('duduk',), 'kakek': ('duduk', 'baca'), 'remaja_a': ('duduk', 'lari', 'tendang', 'poster'), 'remaja_b': ('duduk', 'lambai', 'baca', 'poster'),
     'presiden': ('lambai',), 'pejabat': ('lambai',), 'pengawal': (),
 })
-LAGI = {      # kegiatan tambahan supaya tidak ada jadwal yang hanya berdiri diam
+LAGI = {
+    'tepuk': 'ibu_a ibu_b ibu_c bapak_a bapak_b nenek kakek remaja_a remaja_b murid_sd_l murid_sd_p murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p guru_a guru_b kepsek kopdes_a kopdes_b petani kantor_a kantor_b warga_a warga_b warga_c warga_d gadis pekerja_a pekerja_b nelayan pedagang_a pedagang_b vina reza pak_kades pak_tani bu_sari tukang',
+    'tari': 'murid_sd_p murid_smp_p murid_sma_p gadis ibu_b remaja_b vina', 'gendang': 'remaja_a bapak_a', 'gambus': 'kakek bapak_b', 'pidato': 'kepsek pak_kades guru_a guru_b kopdes_a kopdes_b pejabat presiden vina ibu_b bapak_b remaja_b bian riski perawat_a', 'salam': 'presiden pejabat pak_kades petani ibu_a bapak_a kopdes_b', 'cangkul': 'bapak_a remaja_a nelayan',
+    'ambil': 'murid_sd_l murid_sd_p murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p ibu_a bapak_a remaja_a',      # kegiatan tambahan supaya tidak ada jadwal yang hanya berdiri diam
     'duduk': 'damkar_b guru_a guru_b kebersihan koki_a koki_b kopdes_a kopdes_b murid_sd_l murid_sd_p murid_sd_q murid_smp_l pabrik pedagang_b pekerja_b pekerja_c perawat_a tukang warga_a',
     'lambai': 'bapak_b ibu_b ibu_c kantor_a kantor_b koki_a koki_b kopdes_b murid_sd_l murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p pekerja_a pekerja_b penambang perawat_b remaja_a warga_a',
-    'sapu': 'ibu_b petani', 'senam': 'ibu_a', 'tanam': 'pedagang_a warga_a', 'palu': 'pekerja_a petani', 'pupuk': 'pekerja_b', 'tinju': 'warga_e petani', 'lari': 'warga_e murid_smp_p', 'tendang': 'murid_sd_q petani', 'catat': 'sopir_b polisi_a pejabat petani', 'hormat': 'pengawal petani',
+    'sapu': 'ibu_b petani ibu_c bapak_a remaja_b murid_sd_l murid_sd_p murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p', 'senam': 'ibu_a bapak_a remaja_b petani', 'tanam': 'pedagang_a warga_a murid_smp_l murid_smp_p murid_sma_l murid_sma_p remaja_a remaja_b', 'palu': 'pekerja_a petani', 'pupuk': 'pekerja_b', 'tinju': 'warga_e petani', 'lari': 'warga_e murid_smp_p', 'tendang': 'murid_sd_q petani', 'catat': 'sopir_b polisi_a pejabat petani', 'hormat': 'pengawal petani',
     'kotak': 'petani', 'kotak_diam': 'petani', 'foto': 'petani', 'atur': 'petani', 'aduk': 'petani', 'selang': 'petani', 'pancing': 'petani', 'poster': 'pekerja_a nelayan', 'bendera': 'ibu_a',
 }
 for _k, _v in LAGI.items():
     for _n in _v.split():
         if _k not in KEGIATAN.get(_n, ()): KEGIATAN[_n] = KEGIATAN.get(_n, ()) + (_k,)
 LENGKAP = {'pak_tani', 'pak_kades', 'bu_sari', 'pak_joko', 'pak_budi', 'rina', 'andi', 'pak_rahmat', 'bu_maya', 'dimas', 'vina', 'tio', 'afan', 'reza', 'ariski', 'bian', 'riski', 'geral'}      # tokoh: berjalan dalam lima arah
-TAMBAH = {'sapu': (lambda: seri(f_sapu, 6), DUA), 'catat': (lambda: seri(f_catat, 6), DUA), 'palu': (lambda: seri(f_palu, 6), DUA), 'pancing': (lambda: seri(f_pancing, 4), DUA), 'dorong': (lambda: seri(f_dorong, 8), TIGA),
+TAMBAH = {'tepuk': (lambda: seri(f_tepuk, 4), TIGA), 'tari': (lambda: seri(f_tari, 8), ('d',)), 'gendang': (lambda: seri(f_gendang, 6), ('d',)), 'gambus': (lambda: seri(f_gambus, 6), ('d',)), 'pidato': (lambda: seri(f_pidato, 6), DUA), 'salam': (lambda: seri(f_salam, 4), DUA),
+          'sapu': (lambda: seri(f_sapu, 6), DUA), 'catat': (lambda: seri(f_catat, 6), DUA), 'palu': (lambda: seri(f_palu, 6), DUA), 'pancing': (lambda: seri(f_pancing, 4), DUA), 'dorong': (lambda: seri(f_dorong, 8), TIGA),
           'tinju': (lambda: seri(f_tinju, 8), DUA), 'hormat': (lambda: seri(f_hormat, 2), TIGA), 'tendang': (lambda: seri(f_tendang, 6), DUA), 'senam': (lambda: seri(f_senam, 8), ('d', 'u')), 'foto': (lambda: seri(f_foto, 4), TIGA), 'selang': (lambda: seri(f_selang, 4), TIGA), 'atur': (lambda: seri(f_atur, 4), DUA),
           'poster': (lambda: seri(f_poster, 4), TIGA), 'bendera': (lambda: seri(f_bendera, 6), TIGA), 'kelereng': (lambda: seri(f_kelereng, 6), DUA), 'kotak': (lambda: seri(f_kotak, 8), TIGA), 'kotak_diam': (lambda: seri(f_kotak_diam, 4), TIGA), 'aduk': (lambda: seri(f_aduk, 8), DUA), 'gerobak': (lambda: seri(f_gerobak, 8), TIGA), 'baca': (lambda: seri(f_baca, 3), DUA)}
 

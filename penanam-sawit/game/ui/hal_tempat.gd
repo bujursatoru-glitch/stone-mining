@@ -53,9 +53,11 @@ func _kerja() -> void:
 
 ## Siapa yang sedang ada di dalam. Semuanya bisa disapa.
 func _orang() -> void:
-	if ui.world == null:
-		return
-	var l: Array = ui.world.di_dalam(id)
+	if ui.world != null:
+		_daftar_orang(ui.world.di_dalam(id))
+
+
+func _daftar_orang(l: Array) -> void:
 	if l.is_empty():
 		return
 	add_child(Kit.head(Db.t("Orang di sini")))

@@ -7,7 +7,7 @@
 	"pak_naryo": {"teks": "Buah dari kebun sendiri, dipetik pagi.", "jual": [["barang", "buah", 0.9, 20], ["barang", "pisang", 0.85, 24]]},
 	"mbok_jum": {"teks": "Sayur segar Mbok Jum. Yang layu dikasih ke ayam.", "jual": [["barang", "sayur", 0.85, 24], ["barang", "telur", 0.95, 30]]},
 	"bu_rukmini": {"teks": "Bumbu dapur Bu Rukmini, ditumbuk sendiri.", "jual": [["barang", "bumbu", 0.8, 30], ["barang", "beras", 0.98, 20]]},
-	"bu_romlah": {"teks": "Kebutuhan harian Bu Romlah.", "jual": [["barang", "beras", 0.97, 20], ["barang", "kopi", 0.95, 20], ["barang", "roti", 0.95, 12], ["barang", "senter", 1.0, 2]]},
+	"bu_romlah": {"teks": "Kebutuhan harian Bu Romlah.", "jual": [["barang", "beras", 0.97, 20], ["barang", "kopi", 0.95, 20], ["barang", "roti", 0.95, 12], ["barang", "senter", 1.0, 2], ["barang", "buku", 1.0, 3]]},
 	"bu_hamsiah": {"teks": "Ikan Bu Hamsiah. Semalam masih berenang.", "jual": [["barang", "ikan", 0.78, 16]]},
 	"bu_ijum": {"teks": "Kantin SDN 005. Jajanan sehat, harga anak sekolah.", "jual": [["makan", "Bakwan jagung", 2000, 7, "makan", 30], ["makan", "Nasi kuning kecil", 7000, 24, "nasi", 16], ["barang", "susu", 0.85, 16]]},
 	"bu_tatik": {"teks": "Kantin SMPN 7. Antre dari kiri.", "jual": [["makan", "Mi goreng telur", 9000, 28, "makan", 20], ["makan", "Tahu isi", 2500, 8, "makan", 30], ["barang", "roti", 0.9, 14]]},

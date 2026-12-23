@@ -31,8 +31,12 @@ func isi() -> void:
 		if it.get("toko", "") != seller:
 			continue
 		var locked: bool = s.level < int(it.level)
-		var price := sim.price_of(id) * qty
-		var sub: String = it.teks + (Db.t(" Butuh level %d.") % int(it.level) if locked else Db.t(" Punya %s.") % Fmt.num(s.bag.count(id) + s.store.count(id)))
+		var satu: bool = id in Layanan.MILIK
+		if satu and s.stat(id) > 0:
+			add_child(Kit.item(HalTas._icon(id), it.nama, it.teks, [Kit.strong(Db.t("Sudah punya"), 12, Kit.GREEN)]))
+			continue
+		var price := sim.price_of(id) * (1 if satu else qty)
+		var sub: String = it.teks + (Db.t(" Butuh level %d.") % int(it.level) if locked else ("" if satu else Db.t(" Punya %s.") % Fmt.num(s.bag.count(id) + s.store.count(id))))
 		var right := [Kit.button(Fmt.rp(price), _buy.bind(id, false), "Emas", "", "x" if locked or s.money < price else "")]
 		if s.has_fac("gudang") and id in ["pupuk", "pupuk_super", "pestisida"]:
 			right.append(Kit.button(Db.t("Kirim ke gudang"), _buy.bind(id, true), "Krem", "", "x" if locked or s.money < price else ""))
@@ -54,7 +58,7 @@ func _qty(n: int) -> void:
 
 
 func _buy(id: String, store: bool) -> void:
-	coba(sim.buy(id, qty, store), "%d %s %s" % [qty, Db.items[id].nama, Db.t("dikirim ke gudang") if store else Db.t("masuk tas")], id if Art.has("ikon/" + id) else "tas")
+	coba(sim.buy(id, qty, store), "%d %s %s" % [1 if id in Layanan.MILIK else qty, Db.items[id].nama, Db.t("dikirim ke gudang") if store else Db.t("masuk tas")], id if Art.has("ikon/" + id) else "tas")
 
 
 func _sell(id: String, n: int) -> void:

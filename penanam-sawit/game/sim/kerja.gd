@@ -121,8 +121,17 @@ static func langkah(s: GameState, asal: Array, bibit: int) -> Array:
 				var h := []
 				for e in l.henti:
 					if e.get("jembatan", s.flags.get("jembatan", false)) == s.flags.get("jembatan", false):
-						h.append({"at": _xy(Tempat.titik(e.di)), "teks": e.teks, "ikon": e.get("ikon", l.ikon), "detik": e.get("detik", 1.2), "muat": e.get("muat", -1)})
+						h.append({"at": _xy(Tempat.titik(e.di)), "teks": e.teks, "ikon": e.get("ikon", l.ikon), "detik": e.get("detik", 1.2), "muat": e.get("muat", -1), "tiba": e.get("tiba", "")})
 				l["henti"] = h
+			"temui": l["at"] = _xy(Tempat.titik(Acara.rumah(l.orang)))     # digeser terus ke tempat orangnya berada
+			"cari":
+				l["at"] = l.di.map(func(e): return _xy(Tempat.titik(e)))
+				l["ada"] = rng.randi() % l.at.size()
+				for j in range(out.size() - 1, -1, -1):                       # petunjuknya diucapkan orang yang ditemui sebelumnya
+					if out[j].k == "temui":
+						out[j].kata.append(l.petunjuk[l.ada])
+						break
+				l.erase("petunjuk")
 		l.erase("di")
 		out.append(l)
 	return out
@@ -192,6 +201,8 @@ static func selesai(sim: Sim, id: String, nilai: float) -> Dictionary:
 	for i in d.get("bonus", {}):
 		if b >= 2:
 			s.bag.add(i, int(d.bonus[i]))
+	if d.has("mbg"):                                     # dapur yang dikerjakan rapi terasa di sekolah
+		Mbg.senangkan(s, float(d.mbg) * b / 3.0)
 	if d.get("lestari", 0) > 0:
 		s.lestari = clampf(s.lestari + float(d.lestari) * (0.5 + b * 0.25), 0.0, 100.0)
 	Sosial.tentang_pemain(s, "kerja", ["$kerja:" + id], d.bos)
@@ -204,5 +215,7 @@ static func ditinggal(sim: Sim, id: String) -> void:
 	var c := catatan(sim.s, id).duplicate()
 	c.hari = sim.s.day
 	sim.s.kerja[id] = c
+	if id == "mbg_antar":
+		Mbg.terlambat(sim.s)
 	Hubungan.tambah(sim.s, def(id).bos, -1.0, -3.0)
 	Hubungan.catat(sim.s, def(id).bos, "tinggal", "$kerja:" + id)

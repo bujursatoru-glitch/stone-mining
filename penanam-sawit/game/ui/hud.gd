@@ -210,7 +210,7 @@ func _build_quest() -> void:
 	_quest.add_theme_stylebox_override("panel", Kit.box("gelap", [6], [8, 4, 8, 5]))
 	_quest.mouse_filter = MOUSE_FILTER_STOP
 	_quest.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	_quest.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed: ui.menu("kerja" if ui.world != null and Tugas.dari(ui.world.sim.s, "kerja") != "" else "misi"))
+	_quest.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed: ui.menu("kerja" if ui.world != null and Tugas.ada(ui.world.sim.s) and Tugas.dari(ui.world.sim.s, "cerita") == "" else "misi"))
 	add_child(_quest)
 	var qv := Kit.col(1)
 	_quest.add_child(qv)

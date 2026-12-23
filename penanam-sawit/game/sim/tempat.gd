@@ -18,7 +18,7 @@ static func nama(id: String) -> String:
 	if Db.shops.has(id):
 		return Db.shops[id].nama
 	var n: String = Db.get_def("bangunan", id).get("nama", "")
-	return n if n != "" else Db.folk.nama.get(id, "")
+	return n if n != "" else Db.t(Db.folk.nama.get(id, ""))
 
 
 static func ikon(id: String) -> String:

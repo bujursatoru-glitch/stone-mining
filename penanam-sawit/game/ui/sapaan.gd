@@ -70,11 +70,17 @@ func _tampil(kalimat: Array, raut := "", tambahan: Array = []) -> void:
 
 ## Urusan yang sedang berjalan dengan orang ini. Diisi oleh cerita dan kejadian.
 func _urusan() -> Array:
-	var o := []
+	var o := tugas(ui, id)
 	for j in Kerja.milik(id):
 		if Kerja.tutup(s, j.id) == "":
 			o.append([Db.t("Minta kerja: %s") % j.nama, tawaran.bind(ui, j), "kerja", "Emas"])
 	return o
+
+
+## Pemain sedang mencari orang ini untuk satu langkah tugas.
+static func tugas(ui_: Antarmuka, orang: String) -> Array:
+	var l := Tugas.kini(Game.sim.s)
+	return [[l.teks, func(): ui_.world.minta.emit("temui", ""), l.ikon if Art.has("ikon/" + l.ikon) else "bicara", "Emas"]] if l.get("k", "") == "temui" and l.orang == orang else []
 
 
 ## Tawaran kerja dari orang yang punya pekerjaannya.

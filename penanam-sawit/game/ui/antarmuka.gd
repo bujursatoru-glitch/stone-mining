@@ -192,9 +192,10 @@ func toast(text: String, ico := "cek") -> void:
 	p.add_child(h)
 	h.add_child(Kit.icon(ico if Art.has("ikon/" + ico) else "cek"))
 	var l := Kit.label(text, 12, Kit.CREAM)
-	if l.get_minimum_size().x > root.size.x * 0.62:
+	var lebar := l.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+	if lebar > root.size.x * 0.56:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = root.size.x * 0.62
+		l.custom_minimum_size.x = clampf(lebar * 0.56, root.size.x * 0.4, root.size.x * 0.56)      # dua baris yang kira-kira sama panjang
 	h.add_child(l)
 	p.set_meta("teks", text)
 	p.set_meta("sisa", 2.0 + text.length() * 0.035)

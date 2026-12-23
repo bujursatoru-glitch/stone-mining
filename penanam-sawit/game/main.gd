@@ -181,11 +181,86 @@ func _ask(kind: String, id: String) -> void:
 			var l := Tugas.kini(Game.sim.s)
 			if l.get("k", "") == "gim":
 				Gim.buka(ui, l.gim, l.isi, func(n): Tugas.nilai_gim(Game.sim, n))
+		"temui": _temui()
+		"acara":
+			var pintu: String = Acara.def(id).get("pintu", "")
+			if pintu == "kopdes":
+				_kopdes(4)
+			else:
+				ui.window([HalAcara.new(id)], 0, Vector2(500, 300))
+		"bedeng": ui.window([HalBedeng.new(id)], 0, Vector2(480, 290))
+		"kail": Gim.buka(ui, "tahan", "pancing", func(n: float):
+			var r := Mancing.tarik(Game.sim, id, n)
+			Sfx.play("temuan" if r.ikan > 0 else "cipak", 0.8)
+			ui.toast(r.pesan, "ikan" if r.ikan > 0 else "pancing"))
+
+
+## Bicara dengan orang yang dicari pada langkah tugas sekarang.
+func _temui() -> void:
+	var s := Game.sim.s
+	var l := Tugas.kini(s)
+	if l.get("k", "") != "temui":
+		return
+	var o := []
+	for i in l.get("pilihan", []).size():
+		o.append([l.pilihan[i].teks, _jawab.bind(l, i), "bicara"])
+	var bebas := o.is_empty()
+	if bebas:
+		o.append([Db.t("Baik, terima kasih"), func(): Tugas.jawab(Game.sim, -1), "cek", "Emas"])
+	var d := Dialog.new(ui, l.orang, l.kata, o)
+	d.boleh_pergi = not bebas
+	d.bond = Hubungan.teman(s, l.orang)
+	d.raut = l.get("raut", "senang" if d.bond >= 40.0 else "biasa")
+	ui.open(d)
+
+
+## Jawaban pemain langsung berlaku, lalu orangnya menanggapi. Halaman hasil menunggu tanggapannya selesai dibaca.
+func _jawab(l: Dictionary, i: int) -> void:
+	Tugas.jawab(Game.sim, i)
+	var kata: Variant = l.pilihan[i].get("jawab", "")
+	if kata is String and kata == "":
+		return
+	var d := Dialog.new(ui, l.orang, kata if kata is Array else [kata])
+	d.raut = l.pilihan[i].get("raut", "biasa")
+	ui.open(d)
+
+
+## Kantor koperasi. `at` = lembar yang terbuka lebih dulu.
+func _kopdes(at := 0) -> void:
+	Sfx.play("buka", 0.6)
+	var jual := HalJual.new("kopdes")
+	jual.tab = Db.t("Jual tandan")
+	_loaded([HalKopdes.new("koperasi"), HalKopdes.new("toko"), jual, HalKopdes.new("pinjam"), HalKopdes.new("rapat")], at)
+
+
+## Tempat yang punya halaman sendiri. Kembali false kalau pintunya dilayani cara biasa.
+func _halaman(d: Dictionary) -> bool:
+	var s := Game.sim.s
+	match d.get("halaman", ""):
+		"sekolah":
+			if s.hour < 5.5 or s.hour >= 18.0:
+				Sfx.play("tolak", 0.6)
+				ui.toast(Db.t("Gerbang sekolah dikunci. Satpam membukanya pukul 05.30."), "kunci")
+				return true
+			Sekolah.siapkan(s)
+			(s.sekolah.get_or_add("mampir", {}) as Dictionary)[d.sekolah] = s.day
+			Sfx.play("buka", 0.6)
+			ui.window([HalSekolah.new(d.sekolah, "hari"), HalSekolah.new(d.sekolah, "bantu"), HalSekolah.new(d.sekolah, "sahabat")], 0, Vector2(520, 310))
+		"mbg":
+			Sfx.play("buka", 0.6)
+			ui.window([HalMbg.new("hari"), HalMbg.new("bahan"), HalMbg.new("saran")], 0, Vector2(520, 310))
+		"agenda":
+			ui.window([HalAgenda.new()], 0, Vector2(500, 300))
+		_:
+			return false
+	return true
 
 
 func _door(id: String) -> void:
 	var s := Game.sim.s
 	var d := Tempat.def(id)
+	if _halaman(d):
+		return
 	if id == "rumah":
 		ui.window([HalRumah.new(), HalDapur.new()], 0, Vector2(500, 290))
 	elif Tempat.hunian(id):
@@ -203,10 +278,7 @@ func _door(id: String) -> void:
 	elif id == "menara":
 		_sign("menara")
 	elif id == "kopdes" and Tempat.buka(s, id):
-		Sfx.play("buka", 0.6)
-		var jual := HalJual.new("kopdes")
-		jual.tab = Db.t("Jual tandan")
-		_loaded([HalKopdes.new("koperasi"), HalKopdes.new("toko"), jual, HalKopdes.new("pinjam"), HalKopdes.new("rapat")])
+		_kopdes()
 	elif d.has("npc") or id == "warung":
 		var why := Tempat.tutup(s, id)
 		if why != "":
@@ -221,9 +293,9 @@ func _door(id: String) -> void:
 
 
 ## Jendela jual dan gudang: muatan kendaraan di dekat pemain ikut terhitung, sisanya dikembalikan ke bak saat ditutup.
-func _loaded(pages: Array) -> void:
+func _loaded(pages: Array, at := 0) -> void:
 	Game.sim.gather()
-	var w := ui.window(pages, 0, Vector2(550, 318))
+	var w := ui.window(pages, at, Vector2(550, 318))
 	w.on_close = func():
 		Game.sim.settle_load()
 		world.refresh_parked()
@@ -250,7 +322,7 @@ func _talk(id: String) -> void:
 	var turn: int = _turn.get(id, 0) if int(s.talked.get(id, 0)) == s.day else 0
 	_turn[id] = turn + 1
 	var r := Game.sim.talk(id, turn)
-	var opts := []
+	var opts := Sapaan.tugas(ui, id)
 	for m in r.misi:
 		var q := Db.get_def("quest", m[0])
 		if m[1] == "selesai":
@@ -374,6 +446,8 @@ func _notice() -> Array:
 	out.append("%s. %s" % [Musim.nama(s), Musim.teks(s)])
 	for e in s.events:
 		out.append(Db.get_def("event", e.id).teks)
+	for e in Acara.mendatang(s, 4).slice(0, 3):
+		out.append(Db.t("%s: %s, pukul %s di %s.") % [HalAgenda.nama_hari(s, e[0]), e[1].nama, Fmt.clock(e[1].jam[0]), Acara.di(e[1])])
 	if s.month() < 7 or (s.month() == 7 and s.date() < 8):
 		out.append(Db.t("Festival Panen Sotek: 8 Agustus di lapangan Balai Desa. Semua warga diundang."))
 	return out
@@ -401,11 +475,18 @@ func _news(kind: String, d: Dictionary) -> void:
 			match d.apa:
 				"mulai": ui.toast(Db.t("Mulai: %s. Ikuti penanda kuning.") % Game.sim.s.tugas.judul, Game.sim.s.tugas.ikon)
 				"langkah": Sfx.play("betul", 0.6)
-				"batal": ui.toast(Db.t("Pekerjaan ditinggalkan."), "tutup")
+				"ketemu":
+					Sfx.play("temuan", 0.8)
+					ui.toast(d.teks, d.ikon)
+				"kosong":
+					ui.toast(d.teks, "tutup")
+				"batal": ui.toast(Db.t("Pekerjaan ditinggalkan.") if (d.id as String).begins_with("kerja:") else Db.t("Kali ini kamu tidak ikut sampai selesai."), "tutup")
 				"selesai":
 					Sfx.play("misi")
+					world.dekor.segarkan()
 					if d.has("kerja"):
 						world.refresh_griya()
+					if d.has("kerja") or d.has("hasil"):
 						ui.later.call_deferred(Layar.new(ui, [HalHasil.new(d)], 0, Vector2(470, 240)))
 		"misi_selesai":
 			world.refresh_bridge()
@@ -463,6 +544,7 @@ func _sleep(faint: bool, tempat := "rumah") -> void:
 	var home: Array = Db.map.tempat["rumah" if faint else tempat]
 	world.player.pos = world.grid.unstuck(Vector2(home[0], home[1] + 6), world.player.half)
 	Game.sim.s.player_pos = world.player.pos
+	world.dekor.segarkan()
 	world.penduduk.atur_ulang()
 	world.refresh_everything()
 	world._camera(0.0, true)

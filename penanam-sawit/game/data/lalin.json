@@ -1,6 +1,6 @@
 {
 "tugas": [
-  {"id": "mbg", "varian": "van_mbg", "parkir": "mbg", "jam": [[9.5, 12.2]], "hari": [0, 1, 2, 3, 4], "sekali": true, "sopir": true, "lama": 14, "henti": ["sd_gerbang", "balai", "puskesmas"], "jembatan": ["sd_gerbang", "smp_gerbang", "sma_gerbang"]},
+  {"id": "mbg", "varian": "van_mbg", "parkir": "mbg", "jam": [[8, 12.2]], "hari": [0, 1, 2, 3, 4], "sekali": true, "sopir": true, "laju": 146, "lama": 8, "henti": ["sd_gerbang", "puskesmas", "balai"], "jembatan": ["sd_gerbang", "smp_gerbang", "sma_gerbang"]},
   {"id": "kopdes", "varian": "pickup_kopdes", "parkir": "pickup_kopdes", "jam": [[7.6, 9.6], [13, 15.4]], "hari": [0, 1, 2, 3, 4, 5], "sekali": true, "lama": 9, "henti": ["los_desa", "toko", "warung", "masjid"]},
   {"id": "truk_riski", "varian": "truk_ck", "isi": "truk_c", "parkir": "truk_riski", "jam": [[7, 17]], "lama": 11, "muat": [0], "kering": true, "henti": ["@-700,4941", "timbang_riski"], "jembatan": ["@-700,4941", "peron"]},
   {"id": "pickup_joko", "varian": "pickup", "isi": "pickup_a", "jam": [[7, 17]], "lama": 9, "muat": [0, 1], "henti": ["@2208,3240", "@448,3700", "lapak"]},

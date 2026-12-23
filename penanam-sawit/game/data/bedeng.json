@@ -1,0 +1,9 @@
+{
+	"kering_mati": 4,
+	"tanaman": {
+		"bayam": {"nama": "Bayam", "benih": "benih_bayam", "hari": 3, "hasil": ["sayur", 3], "teks": "Cepat besar dan tahan becek. Dipotong seikat demi seikat."},
+		"kacang": {"nama": "Kacang panjang", "benih": "benih_kacang", "hari": 5, "hasil": ["sayur", 6], "teks": "Merambat di lanjaran bambu dan menyuburkan tanah untuk tanaman berikutnya."},
+		"cabai": {"nama": "Cabai", "benih": "benih_cabai", "hari": 7, "hasil": ["bumbu", 7], "teks": "Paling manja soal air, tetapi satu bedeng cukup untuk bumbu berminggu-minggu."},
+		"semangka": {"nama": "Semangka", "benih": "benih_semangka", "hari": 8, "hasil": ["buah", 7], "teks": "Menjalar rendah dan manis kalau disiram teratur. Jangan kebanyakan air saat berbuah."}
+	}
+}

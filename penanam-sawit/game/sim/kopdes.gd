@@ -149,7 +149,13 @@ static func pilih(sim: Sim, id: String) -> String:
 
 
 static func tanggal_rapat(s: GameState) -> int:
-	return TANGGAL_RAPAT - (1 if (s.weekday() + TANGGAL_RAPAT - s.date() + 70) % 7 == 6 else 0)
+	return hari_rapat(s.day) - s.day + s.date()
+
+
+## Hari rapat pada bulan yang memuat hari itu.
+static func hari_rapat(hari: int) -> int:
+	var h := hari - (hari - 1) % int(Db.bal.waktu.hari_per_bulan) + TANGGAL_RAPAT - 1
+	return h - (1 if (h - 1) % 7 == 6 else 0)
 
 
 ## Rapat berlangsung sore hari di depan kantor koperasi.

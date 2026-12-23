@@ -4,6 +4,7 @@ extends RefCounted
 
 const MILIK := ["jas_hujan", "senter", "pancing"]        ## cukup punya satu, tidak menempati tas
 const WARNA := ["Hijau kebun", "Merah bata", "Biru sungai", "Kuning kunyit", "Putih kapur", "Cokelat kayu", "Ungu manggis", "Hitam arang"]
+static var _laku := {}                                    ## barang -> pengali harga jual terbaik di pasar mana pun
 const HARGA_BAJU := 85000
 const KOPER := 0.03                                       ## selisih harga jual dan beli emas
 const TUJUAN_ANGKUTAN := [["halte_desa", "Halte Desa", 5000, 0.35], ["pabrik", "Pabrik", 7000, 0.6], ["halte", "Halte Kota", 8000, 0.8], ["halte2", "Halte Taman", 8000, 0.85], ["terminal", "Terminal Etam", 9000, 0.95], ["pelabuhan", "Pelabuhan", 9000, 0.9], ["sma", "SMAN 10 Penajam", 7000, 0.7]]
@@ -34,12 +35,30 @@ static func harga(s: GameState, tempat: String, id: String) -> int:
 	return hitung(s, id, dagangan(tempat).get(id, 1.0))
 
 
+## Batas bawah harga beli bahan pangan: sedikit di atas harga jual terbaik pemain di mana pun, jadi memborong untuk dijual lagi tidak pernah untung.
+static func lantai(s: GameState, id: String) -> float:
+	var best := 0.0
+	if Db.kopdes.pangan.has(id):
+		best = Kopdes.harga_pangan(s, id)
+	if Db.mbg.harga.has(id):
+		best = maxf(best, Mbg.harga(s, id) + float(Db.mbg.bonus))
+	if Db.items[id].get("jual", 0) > 0:
+		if _laku.is_empty():
+			for t in Db.places:
+				for l in Db.places[t].get("layanan", []):
+					if l[0] == "jual_barang":
+						for i in l[1]:
+							_laku[i] = maxf(_laku.get(i, 1.0), float(l[2]))
+		best = maxf(best, float(Db.items[id].jual) * float(_laku.get(id, 1.0)))
+	return best * 1.04 if best > 0.0 else 0.0
+
+
 ## Harga eceran hari ini kali `k`, sudah termasuk kabar yang memengaruhinya.
 static func hitung(s: GameState, id: String, k: float) -> int:
 	if id == "bbm": k *= s.event_effect("bbm")
 	elif id in ["pupuk", "pupuk_super"]: k *= s.event_effect("pupuk")
 	elif id in ["beras", "sayur", "telur", "buah", "ikan", "bumbu"]: k *= s.event_effect("pangan")
-	return maxi(100, int(round(Db.items[id].get("harga", 0) * k / 100.0)) * 100)
+	return maxi(100, int(ceilf(maxf(roundf(Db.items[id].get("harga", 0) * k / 100.0), lantai(s, id) / 100.0))) * 100)
 
 
 static func beli(sim: Sim, tempat: String, id: String, n: int) -> String:
