@@ -42,6 +42,7 @@ var ruas: Array[Ruas] = []
 var kaki := Graf.new()
 var mobil := Graf.new()
 var _dekat := {}                     ## Vector2i -> Array [ruas, urutan titik]
+var _bagian := {}                    ## simpul -> nomor kelompok yang saling tersambung untuk pejalan kaki
 var _pasangan := {}                  ## a * 8192 + b -> ruas terpendek di antara keduanya
 
 
@@ -131,6 +132,21 @@ func _satukan() -> void:
 		_tambah(x, y, "kaki", 12.0, PackedVector2Array([simpul[x], simpul[y]]), false)
 
 
+## Nomor kelompok tempat ruas ini berada. Dua ruas berbeda kelompok berarti tidak ada jalan di antaranya, misalnya jembatan masih putus.
+func bagian(r: Ruas) -> int:
+	if _bagian.is_empty():
+		for awal in simpul.size():
+			if _bagian.has(awal): continue
+			_bagian[awal] = awal
+			var antre := [awal]
+			while not antre.is_empty():
+				for n in kaki.get_point_connections(antre.pop_back()):
+					if not _bagian.has(n):
+						_bagian[n] = awal
+						antre.append(n)
+	return _bagian[r.a]
+
+
 func _pasang(r: Ruas) -> void:
 	for k in [r.a * 8192 + r.b, r.b * 8192 + r.a]:
 		var lama: Ruas = _pasangan.get(k)
@@ -147,6 +163,7 @@ func _pasang(r: Ruas) -> void:
 ## Buka atau tutup satu ruas, misalnya jembatan yang selesai diperbaiki atau jalan yang longsor.
 func atur(r: Ruas, buka: bool) -> void:
 	r.tutup = not buka
+	_bagian = {}
 	if buka:
 		_pasang(r)
 	else:
@@ -248,6 +265,37 @@ func rute(p: Vector2, q: Vector2, roda := false, lewat: Array = []) -> PackedVec
 	out.append_array(potong(y.r, 0.0 if maju else y.r.panjang, y.at).slice(1))
 	lewat.append([y.r, maju])
 	return rapikan(out)
+
+
+## Rute pejalan kaki di sisi kiri jalan. `sisi` px dari tepi supaya orang tidak berjalan berbaris tepat di garis yang sama.
+func trotoar(p: Vector2, q: Vector2, grid: WorldGrid, sisi := 9.0) -> PackedVector2Array:
+	var lewat := []
+	var l := rute(p, q, false, lewat)
+	if l.size() < 2:
+		return l
+	var out := PackedVector2Array()
+	var k := 0
+	for i in range(1, l.size()):
+		var u := (l[i] - l[i - 1]).normalized()
+		var n := maxi(1, int(ceil(l[i].distance_to(l[i - 1]) / 72.0)))
+		for j in range(0 if i == 1 else 1, n + 1):
+			var c := l[i - 1].lerp(l[i], float(j) / n)
+			while k < lewat.size() - 1 and _jauh_ruas(lewat[k][0], c) > 4.0:
+				k += 1
+			var off := maxf(0.0, (lewat[k][0] as Ruas).lebar - sisi)
+			while off > 0.0 and grid.blocked(c + Vector2(u.y, -u.x) * off, Vector2(8, 6)):
+				off -= 9.0
+			var t := c + Vector2(u.y, -u.x) * maxf(0.0, off)
+			if out.is_empty() or out[-1].distance_squared_to(t) > 16.0:
+				out.append(t)
+	return out
+
+
+static func _jauh_ruas(r: Ruas, p: Vector2) -> float:
+	var top := INF
+	for i in range(1, r.titik.size()):
+		top = minf(top, Geometry2D.get_closest_point_to_segment(p, r.titik[i - 1], r.titik[i]).distance_squared_to(p))
+	return sqrt(top)
 
 
 ## Buang titik yang berimpit supaya arah setiap potongan selalu jelas.

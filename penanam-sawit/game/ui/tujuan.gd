@@ -8,13 +8,21 @@ static func penanda(w: World) -> Vector2:
 	var id := w.sim.s.penanda
 	if id == "":
 		return Vector2.INF
-	var p := Tempat.titik(id)
-	if p == Vector2.INF or p.distance_to(w.player.pos) < 100.0:
+	var p := titik(w, id)
+	if p == Vector2.INF or p.distance_to(w.player.pos) < (56.0 if id.begins_with("orang:") else 100.0):
 		w.sim.s.penanda = ""
 		if p != Vector2.INF:
-			w.pesan.emit(Db.t("Sampai di tempat yang kamu tandai"), "seru")
+			w.pesan.emit(Db.t("%s ada di dekatmu") % Db.orang(id.substr(6)).nama if id.begins_with("orang:") else Db.t("Sampai di tempat yang kamu tandai"), "seru")
 		return Vector2.INF
 	return p
+
+
+## Letak tempat atau orang ("orang:vina"). Orang yang sedang di dalam bangunan ditunjuk di pintunya.
+static func titik(w: World, id: String) -> Vector2:
+	if not id.begins_with("orang:"):
+		return Tempat.titik(id)
+	var n: Warga = w.penduduk.per_id.get(id.substr(6))
+	return n.pos if n != null else Vector2.INF
 
 
 static func of(w: World) -> Vector2:
@@ -44,10 +52,7 @@ static func of(w: World) -> Vector2:
 
 
 static func _npc(w: World, id: String) -> Vector2:
-	for n in w.npcs:
-		if n.id == id:
-			return n.pos
-	return Vector2.INF
+	return titik(w, "orang:" + id)
 
 
 static func _palm(w: World, need: String) -> Vector2:

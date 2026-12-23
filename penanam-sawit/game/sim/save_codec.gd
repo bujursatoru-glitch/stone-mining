@@ -62,6 +62,13 @@ static func migrate(d: Dictionary) -> Dictionary:
 	# v3 -> v4: dunia diperluas. Semua keadaan baru punya nilai awal, jadi yang lama cukup diteruskan
 	if int(d.get("v", 0)) == 3:
 		d["v"] = 4
+	# v4 -> v5: hubungan antarwarga, cerita, kejadian, kerja sampingan, dan koperasi. Yang sudah dikenal langsung agak dipercaya
+	if int(d.get("v", 0)) == 4:
+		var kenal := {}
+		for id in d.get("relations", {}):
+			kenal[id] = clampf(20.0 + float(d.relations[id]) * 0.4, 0.0, 100.0)
+		d["percaya"] = kenal
+		d["v"] = 5
 	return d
 
 
@@ -155,6 +162,11 @@ static func from_dict(d: Dictionary) -> GameState:
 	for id in s.dex.keys():
 		if not Db.has_def("mut", id):
 			s.dex.erase(id)
+	s.gosip = s.gosip.filter(func(g): return g is Dictionary and g.has("t") and Db.talks.gosip.has(str(g.get("k", ""))))
+	for id in s.percaya:
+		s.percaya[id] = clampf(float(s.percaya[id]), 0.0, 100.0)
+	for id in s.relations:
+		s.relations[id] = clampf(float(s.relations[id]), 0.0, 100.0)
 	s.events = s.events.filter(func(e): return Db.has_def("event", str(e.id)))
 	s.workers = s.workers.filter(func(w): return Db.workers.peran.has(w.get("peran", "")))
 	s.candidates = s.candidates.filter(func(w): return Db.workers.peran.has(w.get("peran", "")))

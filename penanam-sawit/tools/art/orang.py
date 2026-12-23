@@ -75,6 +75,12 @@ def _ik(a, c, l1, l2, pole):
     return a + u * x + p * h, a + u * L2
 
 
+# ------------------------------------------------------------------ sambungan untuk seragam.py
+KEPALA = {}         # nama tutup kepala -> fungsi(g, sp, b, at, Rh, hs, mw)
+PAKAIAN = []        # fungsi(g, sp, b, J, pose): lapisan luar, tas punggung, dan sejenisnya
+RINCI = []          # fungsi(cap, sp, J, menghadap): pixel kecil di dada
+
+
 # ------------------------------------------------------------------ tubuh
 def pose(**k):
     """geser panggul, putaran (belok, condong, miring), kaki [x, y, z, ujung], lengan ('fk', ayun, buka, siku) atau ('ik', titik, kutub)"""
@@ -114,8 +120,10 @@ def rangka(sp, p):
             D2 = Rc @ np.array([math.sin(op * .35) * sg, -math.sin(sw_ + el), -math.cos(sw_ + el)])
             hnd = e + D2 / np.linalg.norm(D2) * a2
         else:
-            pole = q[2] if len(q) > 2 else (.8 * sg, .7, -.8)
-            e, hnd = _ik(sh, q[1], a1, a2, Rc @ np.asarray(pole, float))
+            pole = q[2] if len(q) > 2 else (.8 * sg, .7, -.8); v = np.asarray(q[1], float)
+            if q[0] == 'kep': v = J['K'] + Rh @ v * hs
+            elif q[0] == 'dad': v = C + Rc @ v * t
+            e, hnd = _ik(sh, v, a1, a2, Rc @ np.asarray(pole, float))
         J['e' + s], J['t' + s] = e, hnd
     return J
 
@@ -124,7 +132,7 @@ _B = {}
 
 
 def bahan(sp):
-    k = id(sp)
+    k = tuple(sorted((a, str(v)) for a, v in sp.items()))      # isi, bukan id(): alamat memori bisa terpakai ulang
     if k in _B: return _B[k]
     b = {}
     b['kulit'] = Bahan(KULIT[sp['kulit']], dasar=.55, teduh=.35)
@@ -199,6 +207,7 @@ def tubuh(sp, p):
         g.bagian(); q = H + Rp @ np.array([5.6, .8, 2]); r = H + Rp @ np.array([6.4, 5.2, -7]); g.kapsul(q, r, .95, .8, b['kayu']); g.kapsul(q, q + (q - r) * .28, .7, .8, b['gelap'])
     if p['alat'] == 'semprot':
         g.bagian(); g.kapsul(C + Rc @ np.array([0, 5.8, -8]), C + Rc @ np.array([0, 5.6, -1.6]), 3.4, 3.2, b['tangki']); g.kapsul(C + Rc @ np.array([0, 5.6, 1]), C + Rc @ np.array([0, 5.6, 2]), 1.3, 1.3, b['gelap'])
+    for f in PAKAIAN: f(g, sp, b, J, p)
     # leher dan kepala
     K, Rh = J['K'], J['Rh']; mw = sp['muka']
     g.bagian(); g.kapsul(C + Rc @ np.array([0, .2, .6]), K + Rh @ np.array([0, .8, -4.0 * hs]), 2.1, 2.0, b['kulit'])
@@ -220,6 +229,7 @@ def tubuh(sp, p):
         g.kapsul(S, e, 2.35 * rw, 2.0 * rw, baju)
         if lg == 'panjang': g.kapsul(e, e + (h - e) * .82, 1.95 * rw, 1.7, baju); g.kapsul(e + (h - e) * .82, h, 1.35, 1.35, st)
         elif lg == 'gulung': g.kapsul(e, e + (h - e) * .25, 2.1 * rw, 2.1 * rw, baju); g.kapsul(e, h, 1.55, 1.35, b['kulit'])
+        elif lg == 'buntung': g.kapsul(S, e, 2.5 * rw, 2.15 * rw, b['kulit']); g.kapsul(e, h, 1.95 * rw, 1.4, b['kulit'])
         else: g.kapsul(S, S + (e - S) * .72, 2.55 * rw, 2.6 * rw, baju); g.kapsul(S + (e - S) * .7, e, 1.7, 1.6, b['kulit']); g.kapsul(e, h, 1.6, 1.35, b['kulit'])
         u = (h - e) / (np.linalg.norm(h - e) + 1e-9)
         g.kapsul(h, h + u * 1.5, 1.6, 1.45, st)
@@ -233,7 +243,8 @@ def kep(g, sp, b, K, Rh, hs, mw, C, Rc):
         # rambut membungkus belakang dan atas kepala, dahi tetap terbuka
         g.elips(at(0, .9, 1.4), np.array([5.35 * mw, 5.2, 5.6 * tebal]) * hs, r, Rh)
         for sg in (-1, 1): g.elips(at(sg * 4.7 * mw, -.2, .6), np.array([.9, 1.7, 2.4]) * hs, r, Rh)
-    if hd in ('rambut', 'belah', 'jambul', 'cepak', 'kuncir', 'sanggul', 'kepang'):
+    if hd in KEPALA: g.bagian(); topi_rambut(); g.bagian(); KEPALA[hd](g, sp, b, at, Rh, hs, mw)
+    elif hd in ('rambut', 'belah', 'jambul', 'cepak', 'kuncir', 'sanggul', 'kepang'):
         g.bagian(); topi_rambut()
         if hd == 'belah': g.elips(at(1.6, -2.3, 4.6), np.array([3.9 * mw, 3.0, 2.0]) * hs, r, Rh @ ry(.25)); g.elips(at(-3, -2, 4.3), np.array([2.4, 2.8, 1.7]) * hs, r, Rh)
         elif hd == 'jambul': g.elips(at(0, -2.4, 5.4), np.array([4.3 * mw, 3.2, 2.5]) * hs, r, Rh); g.elips(at(1.4, -3.4, 6.2), np.array([2.6, 1.9, 1.9]) * hs, r, Rh)
@@ -306,7 +317,10 @@ def wajah(h, sp, p, J):
             if sp.get('lentik'): cap(x - k, y, mix(iris, sk[1], .5))
         naik = 2 if p['mata'] != 'kaget' else 3
         cap(x, y - naik, mix(alis, sk[1], .2)); x2 is not None and cap(x2, y - naik, mix(alis, sk[1], .1)); near and cap(x - k, y - naik + (0 if sp.get('lentik') else 0), mix(alis, sk[1], .45))
-        if sp.get('kaca'):
+        if sp.get('kaca') == 'hitam':
+            for q in (-k, 0, k, 2 * k):
+                for w_ in (0, 1): cap(x + q, y + w_, (22, 25, 33) if (q + w_) != 0 else (70, 82, 100))
+        elif sp.get('kaca'):
             fr = (52, 56, 66)
             for q in (0, k): cap(x + q, y + 2, fr)
             cap(x - k, y, fr); cap(x - k, y + 1, fr); cap(x + 2 * k, y, fr); cap(x + 2 * k, y + 1, fr); cap(x2 if x2 is not None else x, y, (214, 232, 236))
@@ -320,6 +334,10 @@ def wajah(h, sp, p, J):
         for q in range(-1 - (0 if not w else 0), 1 + w): cap(x + q, y, bib if not sp.get('lentik') else mix(bib, rgb('c24a4a'), .4))
     else:
         for q in range(-1, 1 + w): cap(x + q, y, rgb('4a1a1c')); cap(x + q, y + 1, rgb('4a1a1c') if p['mulut'] > 1 else bib)
+    if 'janggut' in sp:
+        c = RAMBUT[sp['janggut']]
+        for q in range(-2, 3 if w else 2): cap(x + q, y + 1 + (abs(q) < 2), c[2]); cap(x + q, y + 2, c[1 if abs(q) == 2 else 2])
+        cap(x - 2, y, c[1]); cap(x + 2, y, c[1])
     if 'kumis' in sp:
         c = RAMBUT[sp['kumis']]
         for q in range(-2, 3 if w else 2): cap(x + q, y - 1, c[2 if abs(q) < 2 else 1])
@@ -352,24 +370,31 @@ def gambar(nama, p, arah='d', tambahan=None, kanvas=(96, 132, 48, 112), miring=N
     return h.cv
 
 
-def kancing(h, sp, p, J):
+def kancing(h, sp, p, J, blok=1):
     """Detail kecil pakaian: kancing, kerah, saku, noda oli, garis pantul rompi."""
     cv = h.cv; Rc, C, W_ = J['Rc'], J['C'], J['W']; fw = h.R @ Rc @ np.array([0, -1, 0]); dep = -fw[1]
     b = kain(sp['baju'])
     def cap(v, c, tol=2.2):
         x, y, z = h.titik(v); x, y = int(math.floor(x)), int(math.floor(y))
-        if 0 <= x < cv.w and 0 <= y < cv.h and abs(h.Z[y, x] - z) < tol: cv.px(x, y, c)
+        for i in range(blok):                      # potret besar: satu titik menjadi kotak kecil supaya garisnya menyambung
+            for j in range(blok):
+                X, Y = x + i - blok // 2, y + j - blok // 2
+                if 0 <= X < cv.w and 0 <= Y < cv.h and abs(h.Z[Y, X] - z) < tol * (1 + .8 * (blok - 1)): cv.px(X, Y, c)
     if dep > .5 and 'celemek' not in sp and 'rompi' not in sp and sp['kepala'] != 'kerudung' and 'kaos' not in sp:
         for z in (-9.5, -7, -4.5): cap(C + Rc @ np.array([0, -4.2 - sp['perut'] * .7, z]), b[0], 3)
         cap(C + Rc @ np.array([-1.2, -3.4, .6]), b[4], 3); cap(C + Rc @ np.array([1.2, -3.4, .6]), b[1], 3)
         if sp.get('saku'):
             for x in (2.2, 3.2, 4.2): cap(C + Rc @ np.array([x, -3.6, -3.6]), b[0], 3)
         if 'tanda' in sp: cap(C + Rc @ np.array([-3, -3.8, -3.2]), rgb(sp['tanda']), 3); cap(C + Rc @ np.array([-2, -3.8, -3.2]), rgb(sp['tanda']), 3)
-    if 'rompi' in sp:
+    if 'rompi' in sp and not sp.get('polos'):
         lebar = np.linspace(-6.4, 6.4, 27)
         for x in lebar:
             for sy in (-1, 1): cap(W_ + Rc @ np.array([x, sy * 4.5 * math.sqrt(max(0, 1 - (x / 6.6) ** 2)), 3.2]), rgb('f1ecc4'), 2.4)
     if sp.get('noda'):
         for x, z in ((-2, 1), (2.6, 3), (.6, -2)): cap(W_ + Rc @ np.array([x, -4.1, z]), b[0], 3)
-    if 'celemek' not in sp and not sp.get('rok') and dep > .3:
+    for f in RINCI: f(cap, sp, J, dep)
+    if 'celemek' not in sp and not sp.get('rok') and 'jas_panjang' not in sp and dep > .3:
         for x in (-4, -3, -2, -1, 0, 1, 2, 3, 4): cap(J['H'] + J['Rp'] @ np.array([x * sp['lebar'], -3.9 - sp['perut'] * .6, .1]), rgb('2a1d18') if x not in (0,) else rgb('c9a65a'), 2.6)
+
+
+import seragam      # mendaftarkan seragam dan orang-orang kota ke ORANG, KEPALA, PAKAIAN, RINCI

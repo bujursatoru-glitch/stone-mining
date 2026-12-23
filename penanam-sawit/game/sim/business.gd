@@ -392,6 +392,7 @@ static func buy_vehicle(s: GameState, id: String) -> String:
 		return Db.t("Uang belum cukup")
 	s.vehicles[id] = {"bbm": float(v.tangki), "kondisi": 100.0, "mogok": false, "lots": []}
 	park(s, id)
+	Sosial.tentang_pemain(s, "kendaraan", ["$vehicle:" + id], "andi")
 	return ""
 
 

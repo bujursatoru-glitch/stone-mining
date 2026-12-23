@@ -14,7 +14,10 @@ func uji_data_saling_cocok() -> bool:
 		for it in q.hadiah.get("item", {}): yes(Db.items.has(it), q.id + " hadiah " + it)
 	for n in Db.npcs:
 		for plan in [n.jadwal, n.get("jadwal_jembatan", [])]:
-			for e in plan: yes(Db.map.tempat.has(e[1]), "%s tempat %s" % [n.id, e[1]])
+			for e in plan:
+				if e[1] in ["rumah", "@rumah", "peron_desa"] or e[1].get_slice(":", 0) in ["patroli", "keliling", "kendara"]:
+					continue
+				yes(Penduduk.titik(e[1]) != Vector2.INF, "%s tempat %s" % [n.id, e[1]])
 		yes(Db.items.has(n.suka), n.id + " kesukaan")
 		yes(n.dialog.any(func(d): return not d.has("jika")), n.id + " punya dialog umum")
 		for d in n.dialog: NpcLogic.matches(GameState.new(), d.get("jika", {}), n.id)

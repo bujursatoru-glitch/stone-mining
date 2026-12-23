@@ -1,0 +1,155 @@
+class_name Sapaan
+extends RefCounted
+## Percakapan dengan warga biasa: berkenalan, bertanya kabar, mendengar gosip, mengenal keluarga dan temannya, memberi hadiah, dan berbelanja.
+
+var ui: Antarmuka
+var w: World
+var sim: Sim
+var s: GameState
+var id := ""
+var n: Warga
+var d: Dictionary
+var tanya := {}                     ## yang sudah ditanyakan dalam percakapan ini
+var _putar := 0
+
+
+func _init(ui_: Antarmuka, id_: String) -> void:
+	ui = ui_
+	w = ui.world
+	sim = w.sim
+	s = sim.s
+	id = id_
+	n = w.penduduk.per_id[id]
+	d = n.def
+
+
+func mulai() -> void:
+	var baru := not Hubungan.kenal(s, id)
+	var buka := Obrolan.pembuka(s, n)
+	sim.sapa(id)
+	sim.after()
+	var kalimat := [buka]
+	if baru:
+		kalimat.append((Db.t("Aku %s, %s.") if n.anak() else Db.t("Saya %s, %s.")) % [d.nama, _kecil(NpcLogic.sebutan(d))])
+	else:
+		kalimat[0] += " " + _celoteh()
+	_tampil(kalimat)
+
+
+static func _kecil(t: String) -> String:
+	if t.length() > 1 and t[1] == t[1].to_upper() and t[1] != t[1].to_lower():       # singkatan seperti SDN tetap besar
+		return t
+	return t.left(1).to_lower() + t.substr(1)
+
+
+## Kalimat khas orang ini, bergantian dengan kalimat khas pekerjaannya.
+func _celoteh() -> String:
+	var l: Array = d.ujar + Db.folk.ujar.get(n.gaya, [])
+	_putar += 1
+	return l[(s.day + _putar - 1 + absi(id.hash())) % l.size()]
+
+
+func _tampil(kalimat: Array, raut := "", tambahan: Array = []) -> void:
+	var o := tambahan.duplicate()
+	if Dagang.buka(n):
+		o.append([Db.t("Lihat dagangan"), _belanja, "pasar", "Emas"])
+	o.append_array(_urusan())
+	if not tanya.has("kabar"):
+		o.append([Db.t("Apa kabar?"), _kabar, "senang" if Art.has("ikon/senang") else "bicara"])
+	if not tanya.has("gosip"):
+		o.append([Db.t("Ada berita apa?"), _gosip, "gosip"])
+	if not tanya.has("diri") and Hubungan.kenal(s, id):
+		o.append([Db.t("Cerita tentang dirimu"), _diri, "teman"])
+	if int(s.gifted.get(id, 0)) != s.day and s.bag.items.keys().any(Main.boleh_hadiah):
+		o.append([Db.t("Beri hadiah"), _hadiah, "hati"])
+	var g := Dialog.new(ui, id, kalimat, o)
+	g.raut = raut if raut != "" else ("senang" if Hubungan.teman(s, id) >= 40.0 else "biasa")
+	g.bond = Hubungan.teman(s, id)
+	ui.open(g)
+
+
+## Urusan yang sedang berjalan dengan orang ini. Diisi oleh cerita dan kejadian.
+func _urusan() -> Array:
+	return []
+
+
+func _belanja() -> void:
+	ui.window([HalDagang.new(id)], 0, Vector2(470, 280))
+
+
+func _kabar() -> void:
+	tanya["kabar"] = true
+	var t: Dictionary = Db.talks.tanya
+	var i := Economy.price_index(s)
+	var k := "baik"
+	if n.anak(): k = "anak"
+	elif WeatherLogic.is_wet(s.weather): k = "hujan"
+	elif s.weather == "kemarau": k = "kemarau"
+	elif s.hour >= 15.5 and randf() < 0.6: k = "lelah"
+	elif i >= 1.12: k = "harga_naik"
+	elif i <= 0.9: k = "harga_turun"
+	var out := [t[k][randi() % t[k].size()]]
+	if not Layanan.sudah(s, "kabar_" + id):
+		Layanan.tandai(s, "kabar_" + id)
+		Hubungan.tambah(s, id, 1.0, 1.0)
+	if Hubungan.percaya(s, id) >= 35.0:
+		var m := Sosial.lawan(s, id)
+		if m != "":
+			out.append(Db.t("Cuma sedang tidak enak dengan %s. Sudahlah.") % Db.orang(m).nama)
+	_tampil(out, "cemas" if out.size() > 1 else "")
+
+
+func _gosip() -> void:
+	tanya["gosip"] = true
+	var g := Sosial.untuk(s, id)
+	if g.is_empty():
+		_tampil([Db.t("Belum ada yang baru. Coba tanya Vina, biasanya dia sudah tahu besok.") if not n.anak() else Db.t("Tadi ada kucing masuk kelas. Itu saja.")])
+		return
+	var t := Sosial.teks(s, g)
+	var o := []
+	if g.a.has(Sosial.PEMAIN) and int(g.n) > 0:
+		o.append([Db.t("Luruskan ceritanya"), _luruskan.bind(g), "bicara", "Emas"])
+	_tampil([Db.t("Katanya, ") + t], "", o)
+
+
+## Kabar tentang pemain yang sudah melebar dikembalikan ke cerita sebenarnya.
+func _luruskan(g: Dictionary) -> void:
+	g.n = 0
+	Hubungan.tambah(s, id, 0.0, 4.0)
+	Reputasi.add(s, "warga", 0.4)
+	_tampil([Db.t("Oh, begitu ceritanya. Yang sampai ke sini sudah ke mana-mana. Nanti saya sampaikan yang benar.")])
+
+
+func _diri() -> void:
+	tanya["diri"] = true
+	var out := []
+	var serumah: Array = w.penghuni(d.rumah).filter(func(m): return m != n).map(func(m): return m.def.nama)
+	if serumah.size() > 0 and not d.rumah in ["barak", "barak_riski", "apartemen", "sasana"]:
+		out.append(Db.t("Saya tinggal serumah dengan %s.") % _dan(serumah) if not n.anak() else Db.t("Aku tinggal sama %s.") % _dan(serumah))
+	var dekat := Sosial.terdekat(s, id)
+	if dekat != "":
+		out.append(Db.t("Paling sering ngobrol dengan %s.") % Db.orang(dekat).nama if not n.anak() else Db.t("Teman mainku %s.") % Db.orang(dekat).nama)
+	out.append(_celoteh())
+	Hubungan.catat(s, id, "cerita")
+	Hubungan.tambah(s, id, 0.5, 1.0)
+	_tampil([" ".join(out.slice(0, 2)), out[-1]] if out.size() > 2 else out)
+
+
+static func _dan(l: Array) -> String:
+	return l[0] if l.size() == 1 else Db.t("%s dan %s") % [", ".join(l.slice(0, -1)), l[-1]]
+
+
+func _hadiah() -> void:
+	var o := []
+	for i in s.bag.items.keys().filter(Main.boleh_hadiah):
+		o.append(["%s (%d)" % [Db.items[i].nama, int(s.bag.count(i))], _beri.bind(i), i])
+	ui.open(Dialog.new(ui, id, [Db.t("Untuk saya? Coba lihat.") if not n.anak() else Db.t("Buat aku? Mana, mana?")], o))
+
+
+func _beri(item: String) -> void:
+	var r := sim.gift(id, item)
+	if not r.ok:
+		ui.toast(r.pesan, "hati")
+		return
+	Sfx.play("hati")
+	_tampil([Db.t("Wah, %s! Ini kesukaan saya. Kok kamu tahu?") % (Db.items[item].nama as String).to_lower() if r.suka else Db.t("Terima kasih, akan saya pakai baik-baik.")], "senang")

@@ -31,6 +31,30 @@ func isi() -> void:
 	for l in d.get("layanan", []):
 		call("_l_" + str(l[0]), l)
 		_isi += 1
+	_orang()
+
+
+## Siapa yang sedang ada di dalam. Semuanya bisa disapa.
+func _orang() -> void:
+	if ui.world == null:
+		return
+	var l: Array = ui.world.di_dalam(id)
+	if l.is_empty():
+		return
+	add_child(Kit.head(Db.t("Orang di sini")))
+	var f := Kit.flow(5)
+	add_child(f)
+	for n: Warga in l:
+		var b := Kit.button(n.def.nama, _sapa.bind(n), "Krem")
+		if Art.has("potret/%s/biasa" % n.who):
+			b.icon = Kit.face_tex(n.who, "biasa", 32)
+		b.tooltip_text = NpcLogic.jabatan(n.def)
+		f.add_child(b)
+
+
+func _sapa(n: Warga) -> void:
+	ui.stack[-1].close()
+	ui.world.sapa(n)
 
 
 # ---------------------------------------------------------------- belanja dan makan

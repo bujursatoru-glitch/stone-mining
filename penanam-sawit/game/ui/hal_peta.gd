@@ -93,6 +93,7 @@ func _rinci() -> void:
 func _nama(id: String) -> String:
 	for e in STOPS:
 		if e[0] == id: return Db.t(e[1])
+	if id.begins_with("orang:"): return Db.orang(id.substr(6)).nama
 	return Db.t("Titik pilihanmu") if id.begins_with("@") else Tempat.nama(id)
 
 

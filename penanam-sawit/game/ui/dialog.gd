@@ -4,6 +4,7 @@ extends Control
 
 var ui: Antarmuka
 var who := ""
+var wajah := ""                   ## nama potret
 var speaker := ""
 var role := ""
 var bond := -1.0
@@ -25,9 +26,10 @@ func _init(u: Antarmuka, who_: String, lines_: Array, options_: Array = []) -> v
 	who = who_
 	lines = lines_
 	options = options_
-	var d := Db.get_def("npc", who)
+	var d := Db.orang(who)
 	speaker = d.get("nama", "")
-	role = d.get("peran", "")
+	role = NpcLogic.jabatan(d)
+	wajah = d.get("sprite", who)
 
 
 func _ready() -> void:
@@ -37,21 +39,24 @@ func _ready() -> void:
 	add_child(_panel)
 	var h := Kit.row(10)
 	_panel.add_child(h)
-	if Art.has("potret/%s/biasa" % who):
+	if Art.has("potret/%s/biasa" % wajah):
 		var f := PanelContainer.new()
 		f.add_theme_stylebox_override("panel", Kit.box("bingkai", [4], [3]))
 		f.size_flags_horizontal = SIZE_SHRINK_BEGIN
 		f.size_flags_vertical = SIZE_SHRINK_BEGIN
 		f.mouse_filter = MOUSE_FILTER_IGNORE
-		f.add_child(Kit.picture("potret/%s/%s" % [who, raut], 1.0))
+		f.add_child(Kit.picture("potret/%s/%s" % [wajah, raut], 1.0))
 		h.add_child(f)
 	var v := Kit.col(5)
 	h.add_child(v)
 	if role != "" or bond >= 0.0:
 		var top := Kit.row(6)
 		v.add_child(top)
-		top.add_child(Kit.label(role, 11, Kit.SOFT))
-		top.add_child(Kit.spacer())
+		var r := Kit.label(role, 11, Kit.SOFT)
+		r.size_flags_horizontal = SIZE_EXPAND_FILL
+		r.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		r.clip_text = true
+		top.add_child(r)
 		if bond >= 0.0:
 			top.add_child(Kit.icon("hati", 0.7))
 			top.add_child(Kit.bar(bond, 100, "merah", 50, 9))

@@ -43,9 +43,11 @@ static func alasan(s: GameState, k: String) -> Array:
 			if int(s.tax.tagihan) > 0 and s.day > int(s.tax.tenggat): out.append([Db.t("Pajak menunggak"), -45.0])
 			elif s.stat("pajak_dibayar") > 0: out.append([Db.t("Pajak dibayar"), 20.0])
 		"warga":
+			var dekat := s.relations.values()
+			dekat.sort()
 			var t := 0.0
-			for n in Db.npcs: t += s.relations.get(n.id, 0.0)
-			out.append([Db.t("Kedekatan dengan warga"), t / Db.npcs.size() * 0.7])
+			for i in mini(10, dekat.size()): t += float(dekat[-1 - i])          # sepuluh orang terdekat
+			out.append([Db.t("Kedekatan dengan warga"), t / 10.0 * 0.7])
 			out.append([Db.t("%d misi dan bantuan") % int(s.stat("misi")), minf(40.0, s.stat("misi") * 3.0)])
 			if s.flags.get("jembatan", false): out.append([Db.t("Jembatan desa"), 12.0])
 			if s.stat("sumbangan") > 0: out.append([Db.t("Sumbangan desa"), minf(12.0, s.stat("sumbangan") * 3.0)])

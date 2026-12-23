@@ -1,0 +1,306 @@
+extends DasarUji
+## Uji penduduk: jadwal, perjalanan sehari penuh, obrolan tanpa pemain, kabar, hubungan, dan dagangan.
+## godot --headless --path . res://tests/penduduk.tscn
+
+const MALAM := ["polisi_malam", "rs_malam", "ronda"]      ## yang memang bekerja malam
+
+
+func dunia(sim: Sim, lihat := Vector2(544, 1440)) -> World:
+	Game.sim = sim
+	Game.paused = false
+	var w := World.new()
+	add_child(w)
+	w.setup(sim)
+	w.set_process(false)
+	w.player.pos = w.grid.unstuck(lihat, w.player.half)
+	w.view = Rect2(w.player.pos - Vector2(320, 200), Vector2(640, 360))
+	return w
+
+
+func tutup(w: World) -> void:
+	w.free()
+	Game.sim = null
+
+
+## Jalankan dunia `detik` tanpa menunggu waktu sebenarnya.
+func jalankan(w: World, detik: float, langkah := 0.1, tiap := Callable()) -> void:
+	var t := 0.0
+	while t < detik:
+		w.sim.advance(langkah)
+		w.penduduk.tick(langkah, w.view, true)
+		t += langkah
+		if tiap.is_valid():
+			tiap.call(t)
+
+
+# ---------------------------------------------------------------- jadwal
+func uji_jadwal_sah() -> bool:
+	var ids := {}
+	for d in Db.npcs + Db.folk.orang:
+		yes(not ids.has(d.id), "id warga tunggal: " + d.id)
+		ids[d.id] = true
+		var tokoh := Db.has_def("npc", d.id)
+		var p: Dictionary = d if tokoh or not d.has("peran") else Db.folk.profil[d.peran]
+		var spr: String = d.id if tokoh else d.sprite
+		if not Art.has("%s/diam/d/0" % spr): yes(false, "%s punya gambar %s" % [d.id, spr])
+		if not Art.has("potret/%s/biasa" % spr): yes(false, "%s punya potret %s" % [d.id, spr])
+		if not tokoh: yes(d.ujar.size() + Db.folk.ujar.get(NpcLogic.gaya(d), []).size() >= 3 and NpcLogic.sebutan(d) != "", d.id + " punya kalimat dan sebutan")
+		for k in ["jadwal", "jadwal_libur", "jadwal_jembatan"]:
+			for e in p.get(k, []):
+				var at: String = e[1]
+				if at in ["rumah", "@rumah"] or at.begins_with("@"):
+					continue
+				if at.get_slice(":", 0) in ["patroli", "keliling"]:
+					for r in Db.folk.patroli[at.get_slice(":", 1)]:
+						if Tempat.titik(r) == Vector2.INF: yes(false, "%s: titik rute %s" % [d.id, r])
+				elif at != "peron_desa" and not at.begins_with("kendara:") and Penduduk.titik(at) == Vector2.INF:
+					yes(false, "%s: tempat %s ada" % [d.id, at])
+	for id in Db.folk.rumah: yes(ids.has(id), "rumah untuk " + id)
+	for k in Db.talks.awal: yes(ids.has(k.get_slice("|", 0)) and ids.has(k.get_slice("|", 1)), "hubungan awal " + k)
+	yes(ids.size() >= 160, "jumlah warga %d" % ids.size())
+	for id in ["vina", "tio", "afan", "reza", "ariski", "bian", "riski", "geral"]:
+		var d := Db.get_def("npc", id)
+		yes(d.dialog.size() >= 8 and d.jadwal.size() >= 5 and Db.folk.rumah.has(id), id + " lengkap")
+		yes(d.dialog.filter(func(x): return not x.has("jika")).size() >= 2, id + " punya kalimat harian")
+	return true
+
+
+## Setiap tempat dalam jadwal bisa didatangi dari rumah orang itu setelah jembatan dibuka.
+func uji_semua_bisa_berangkat() -> bool:
+	var sim := game()
+	sim.s.flags["jembatan"] = true
+	var w := dunia(sim)
+	var p := w.penduduk
+	for n in p.semua:
+		var asal := Penduduk.titik("pulang:" + n.rumah)
+		var tempat := {}
+		var prof: Dictionary = n.def if n.tokoh or not n.def.has("peran") else Db.folk.profil[n.def.peran]
+		for k in ["jadwal", "jadwal_libur", "jadwal_jembatan"]:
+			for e in prof.get(k, []):
+				if e[1] not in ["rumah", "@rumah"] and not e[1].begins_with("kendara:") and not e[1].begins_with("patroli:") and not e[1].begins_with("keliling:"):
+					tempat[e[1]] = true
+		for at in tempat:
+			var q := w.grid.unstuck(Penduduk.titik(at), Warga.BADAN)
+			if not p.tersambung(asal, q): yes(false, "%s dari %s bisa ke %s" % [n.id, n.rumah, at])
+			else: ok += 1
+	tutup(w)
+	return true
+
+
+# ---------------------------------------------------------------- sehari penuh
+## Seharian berjalan: semua orang sampai di tempatnya, tidak ada yang macet, dan malamnya semua pulang.
+func _sehari(jembatan: bool, hari: int) -> void:
+	var sim := game()
+	sim.s.flags["jembatan"] = jembatan
+	sim.s.day = hari
+	sim.s.hour = 4.8
+	sim.s.weather = "cerah"
+	sim.s.weather_next = "cerah"
+	var w := dunia(sim)
+	var p := w.penduduk
+	var diam := {}                      # id -> [posisi, detik]
+	var macet := {}
+	var telat := {}
+	var cek := func(t: float) -> void:
+		sim.s.weather = "cerah"
+		if fposmod(t, 4.0) > 0.1:
+			return
+		for n in p.semua:
+			if n.inside or n.naik or n.path.is_empty():
+				diam.erase(n.id)
+				continue
+			if diam.has(n.id) and diam[n.id][0].distance_to(n.pos) < 2.0:
+				if t - diam[n.id][1] > 20.0 and not n.cakap and n.talking <= 0.0: macet[n.id] = n.place
+			else:
+				diam[n.id] = [n.pos, t]
+			telat[n.id] = telat.get(n.id, 0.0) + 4.0
+	jalankan(w, 960.0 * (22.9 - 4.8) / 24.0, 0.1, cek)
+	yes(macet.is_empty(), "hari %d jembatan %s: tidak ada yang macet %s" % [hari, jembatan, macet])
+	var luar := p.semua.filter(func(n): return not n.inside and not n.naik and not n.def.get("peran", "") in MALAM).map(func(n): return "%s di %s" % [n.id, n.place])
+	yes(luar.size() == 0, "hari %d jembatan %s: malamnya semua di rumah, masih di luar %s" % [hari, jembatan, luar])
+	var lama := telat.keys().filter(func(id): return telat[id] > 400.0 and not NpcLogic.jadwal(sim.s, Db.orang(id), Db.has_def("npc", id)).any(func(e): return e[1].begins_with("patroli:") or e[1].begins_with("keliling:")))
+	yes(lama.size() < 8, "hari %d jembatan %s: tidak terlalu lama di jalan %s" % [hari, jembatan, lama.map(func(id): return "%s %d" % [id, telat[id]])])
+	tutup(w)
+
+
+func uji_sehari_sebelum_jembatan() -> bool:
+	_sehari(false, 2)
+	return true
+
+
+func uji_sehari_sesudah_jembatan() -> bool:
+	_sehari(true, 3)
+	return true
+
+
+func uji_hari_libur() -> bool:
+	_sehari(true, 6)
+	_sehari(true, 7)
+	return true
+
+
+# ---------------------------------------------------------------- obrolan dan kabar
+## Tanpa pemain berbuat apa pun, orang di pasar, sekolah, sawah, dan kota mengobrol.
+func uji_obrolan_sendiri() -> bool:
+	seed(int(OS.get_environment("BENIH")) if OS.has_environment("BENIH") else 5)
+	for e in [["pasar_baru", 7.5, 2], ["sd_gerbang", 6.4, 2], ["saung", 10.0, 2], ["taman", 16.4, 3], ["terminal", 9.0, 3], ["kampung_nelayan", 16.0, 3], ["kebun_riski", 9.0, 2]]:
+		var sim := game()
+		sim.s.flags["jembatan"] = true
+		sim.s.day = e[2]
+		sim.s.hour = e[1]
+		sim.s.weather = "cerah"
+		var w := dunia(sim, Tempat.titik(e[0]))
+		w.player.visible = false
+		var p := w.penduduk
+		var hitung := {"cakap": 0, "ucap": 0, "orang": 0}
+		var lama := {}
+		jalankan(w, 110.0, 0.05, func(_t):
+			hitung.orang = maxi(hitung.orang, p.tampak.size())
+			for c in p.obrolan.jalan:
+				if not lama.has(c): lama[c] = true
+			hitung.ucap = maxi(hitung.ucap, p.balon._balon.size()))
+		hitung.cakap = lama.size()
+		yes(hitung.orang >= 3, "%s: ada %d orang" % [e[0], hitung.orang])
+		yes(hitung.cakap >= 2 and hitung.ucap >= 1, "%s: %d obrolan, %d balon" % [e[0], hitung.cakap, hitung.ucap])
+		yes(p.semua.filter(func(n): return n.cakap).size() <= 4, e[0] + ": obrolan berakhir dengan rapi")
+		tutup(w)
+	return true
+
+
+func uji_naskah_lengkap() -> bool:
+	var isi := {"a": "A", "b": "B", "pemain": "P", "gosip": "G"}
+	for c in Db.talks.cakap:
+		yes(c.baris.size() >= 2 and c.baris.size() <= 6, "panjang naskah " + c.id)
+		for l in c.baris:
+			var t: String = (l[1] as String).format(isi)
+			if t.contains("{") or t.length() > 110: yes(false, "naskah %s: %s" % [c.id, t])
+		if c.has("jika"): NpcLogic.matches(game().s, c.jika, "vina")
+	return true
+
+
+func uji_kabar_menyebar() -> bool:
+	var sim := game()
+	var s := sim.s
+	Sosial.tentang_pemain(s, "panen", ["$mut:golden"], "bu_lilis")
+	eq(s.gosip.size(), 1, "kabar tercatat")
+	yes(Sosial.teks(s, s.gosip[0]).contains(s.player_name), "kabar menyebut nama pemain")
+	for i in 40:
+		s.hour = 6.0 + i % 15
+		if i % 15 == 0: s.day += 1
+		Sosial.jam(s)
+	var g: Dictionary = s.gosip.filter(func(x): return x.k == "panen")[0]
+	yes(g.t.size() >= 4, "kabar sampai ke %d orang" % g.t.size())
+	yes(s.akrab.size() > 60, "pergaulan mengubah %d hubungan" % s.akrab.size())
+	Sosial.dengar(g, "vina")
+	yes(int(g.n) >= 1 or g.t[0] == "vina", "lewat Vina ceritanya bertambah")
+	yes(Sosial.akrab(s, "bian", "riski") < 0.0, "Bian dan Riski masih bersaing")
+	yes(Sosial.akrab(s, "ariski", "geral") > 60.0, "Ariski dan Geral bersahabat")
+	s.day += Sosial.UMUR + 1
+	Sosial.hari(s)
+	eq(s.gosip.size(), 0, "kabar lama basi")
+	return true
+
+
+# ---------------------------------------------------------------- hubungan dengan pemain
+func uji_hubungan() -> bool:
+	var sim := game()
+	var s := sim.s
+	yes(not Hubungan.kenal(s, "bu_lilis"), "belum kenal")
+	yes(sim.sapa("bu_lilis"), "sapaan pertama")
+	yes(not sim.sapa("bu_lilis"), "sapaan kedua hari yang sama tidak dihitung")
+	yes(Hubungan.kenal(s, "bu_lilis") and Hubungan.teman(s, "bu_lilis") > 0.0, "sudah kenal")
+	s.bag.add("bumbu", 1)
+	var r := sim.gift("bu_lilis", "bumbu")
+	yes(r.ok and r.suka, "hadiah kesukaan ibu-ibu")
+	eq(Hubungan.riwayat(s, "bu_lilis").size(), 2, "riwayat: kenal dan hadiah")
+	yes(Hubungan.riwayat(s, "bu_lilis")[0][1].contains(Db.items.bumbu.nama), "riwayat menyebut barangnya")
+	s.gosip = [{"k": "panen", "a": ["@pemain", "$mut:golden"], "h": 1, "n": 2, "t": ["bu_lilis"]}]
+	var d: Dictionary = SaveCodec.decode(SaveCodec.encode(s)).state.to_dict()
+	eq(JSON.stringify(d.riwayat), JSON.stringify(JSON.parse_string(JSON.stringify(s.to_dict().riwayat))), "riwayat tersimpan")
+	eq(d.gosip.size(), 1, "kabar tersimpan")
+	yes(absf(float(d.percaya.get("bu_lilis", 0.0)) - Hubungan.percaya(s, "bu_lilis")) < 0.01, "kepercayaan tersimpan")
+	return true
+
+
+func uji_migrasi_v4() -> bool:
+	var s := game().s
+	s.relations = {"pak_tani": 60.0, "mak_ijah": 10.0}
+	var d := s.to_dict()
+	d.v = 4
+	for k in ["percaya", "riwayat", "akrab", "gosip", "cerita", "kejadian", "agenda", "kerja", "kopdes", "lapor", "laku"]: d.erase(k)
+	var body := JSON.stringify(d, "", true, true)
+	var r := SaveCodec.decode(JSON.stringify({"game": "aku-sang-penanam-sawit", "v": 4, "sum": body.sha256_text(), "body": body}))
+	yes(r.ok and r.migrasi, "simpanan versi 4 dibaca")
+	near_eq(Hubungan.percaya(r.state, "pak_tani"), 44.0, "kepercayaan awal dari pertemanan lama")
+	near_eq(Hubungan.teman(r.state, "pak_tani"), 60.0, "pertemanan lama utuh")
+	eq(r.state.money, s.money, "uang utuh")
+	return true
+
+
+## Simpanan sungguhan dari versi sebelum warga punya hubungan, kepercayaan, dan kabar.
+func uji_simpanan_v4() -> bool:
+	var teks := FileAccess.get_file_as_string("res://tests/bahan/simpanan_v4.json")
+	var lama: Dictionary = JSON.parse_string(JSON.parse_string(teks).body)
+	eq(int(lama.v), 4, "bahan uji memang versi 4")
+	var r := SaveCodec.decode(teks)
+	yes(r.ok and r.migrasi, "terbuka dan ditandai pindah versi: " + r.pesan)
+	var s: GameState = r.state
+	for f in ["money", "day", "level", "xp", "karier", "tabungan"]: eq(int(s.get(f)), int(lama[f]), f)
+	for f in ["palms", "vehicles", "quests", "relations", "facilities", "dex"]: eq(s.get(f).size(), lama[f].size(), "jumlah " + f)
+	for id in lama.relations: near_eq(Hubungan.teman(s, id), float(lama.relations[id]), "pertemanan " + id)
+	var sim := Sim.new(s)
+	var w := dunia(sim)
+	yes(w.penduduk.semua.size() >= 160, "dunia dari simpanan lama berisi semua warga")
+	tutup(w)
+	for i in 3: sim.sleep()
+	yes(s.day >= int(lama.day) + 2, "permainan berlanjut sampai hari %d" % s.day)
+	return true
+
+
+func uji_dagangan() -> bool:
+	var sim := game()
+	var s := sim.s
+	s.money = 5_000_000
+	for id in Db.vendors:
+		yes(not Db.orang(id).is_empty(), "pedagang " + id)
+		var l := Dagang.isi(s, id)
+		yes(l.size() >= 1, id + " punya dagangan")
+		for b in l: yes(b.harga > 0 and b.sisa > 0 and Art.has("ikon/" + b.ikon), "%s: %s" % [id, b.nama])
+	s.energy = 20.0
+	var uang := s.money
+	var h: int = Dagang.isi(s, "mang_ujang")[0].harga
+	eq(Dagang.beli(sim, "mang_ujang", 0), "", "beli bakso")
+	eq(s.money, uang - h, "uang berkurang sebesar harganya")
+	yes(s.energy > 50.0, "energi bertambah")
+	var n: int = Dagang.isi(s, "bu_hamsiah")[0].sisa
+	for i in n: Dagang.beli(sim, "bu_hamsiah", 0)
+	yes(Dagang.beli(sim, "bu_hamsiah", 0) != "", "habis untuk hari ini")
+	eq(int(s.bag.count("ikan")), n, "semua ikan masuk tas")
+	s.day += 1
+	eq(int(Dagang.isi(s, "bu_hamsiah")[0].sisa), n, "besok ada lagi")
+	return true
+
+
+# ---------------------------------------------------------------- berbicara lewat dunia
+func uji_sapa_semua() -> bool:
+	var sim := game()
+	sim.s.flags["jembatan"] = true
+	var w := dunia(sim)
+	var ui := Antarmuka.new()
+	add_child(ui)
+	ui.attach(w)
+	for n in w.penduduk.semua:
+		if n.tokoh:
+			continue
+		var c := Sapaan.new(ui, n.id)
+		c.mulai()
+		yes(ui.stack.size() == 1 and ui.stack[-1].lines.size() >= 1 and ui.stack[-1].options.size() >= 3, "percakapan " + n.id)
+		for f in [c._kabar, c._gosip, c._diri]:
+			while ui.busy(): ui.closed(ui.stack[-1])
+			f.call()
+			for t in ui.stack[-1].lines:
+				if t == "" or t.contains("%") or t.contains("{"): yes(false, "%s berkata: %s" % [n.id, t])
+		while ui.busy(): ui.closed(ui.stack[-1])
+	ui.free()
+	tutup(w)
+	return true

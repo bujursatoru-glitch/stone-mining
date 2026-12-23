@@ -1,0 +1,274 @@
+class_name Obrolan
+extends RefCounted
+## Obrolan antarwarga yang sedang terlihat, tanpa campur tangan pemain. Naskahnya dari data/obrolan.json: dipilih menurut siapa
+## orangnya, di mana, jam berapa, cuacanya, keadaan desa, dan seberapa akrab keduanya. Kabar yang beredar ikut dibicarakan.
+
+const JARAK := 92.0
+const MAKS := 2                   ## percakapan yang berjalan bersamaan
+const JEDA_ORANG := 13.0
+const JEDA_NASKAH := 260.0
+const JEDA_SAPA := 45.0
+
+var p: Penduduk
+var jalan: Array = []             ## {a, b, baris, i, sisa, gosip, hasil}
+var _waktu := 0.0
+var _cari := 0.8
+var _seru := 3.0
+var _papas := 1.5
+var _sapa := 4.0
+var _orang := {}                  ## id -> detik boleh mengobrol lagi
+var _naskah := {}                 ## id naskah -> detik boleh dipakai lagi
+var _per_tag := {}                ## tanda -> [[naskah, terbalik]]
+
+
+func _init() -> void:
+	for c in Db.talks.cakap:
+		for sisi in 2:
+			for t in c.a if sisi == 0 else c.b:
+				if not _per_tag.has(t):
+					_per_tag[t] = []
+				_per_tag[t].append([c, sisi == 1])
+
+
+static func _tanda(n: Warga) -> Array:
+	return [n.id, n.gaya, "anak" if n.anak() else "dewasa"]
+
+
+func tick(delta: float, s: GameState, pemain: Pemain) -> void:
+	_waktu += delta
+	for i in range(jalan.size() - 1, -1, -1):
+		_lanjut(jalan[i], delta, s)
+		if jalan[i].i < 0:
+			jalan.remove_at(i)
+	_cari -= delta
+	if _cari <= 0.0:
+		_cari = randf_range(0.45, 0.8)
+		if jalan.size() < MAKS:
+			_mulai(s)
+	_papas -= delta
+	if _papas <= 0.0:
+		_papas = 0.7
+		_berpapasan(s)
+	_seru -= delta
+	if _seru <= 0.0:
+		_seru = randf_range(4.5, 9.0)
+		_memanggil()
+	_sapa -= delta
+	if _sapa <= 0.0:
+		_sapa = 0.8
+		if pemain != null and pemain.vehicle == "":
+			_menyapa(s, pemain)
+
+
+func bubar() -> void:
+	for c in jalan:
+		_akhir(c)
+	jalan.clear()
+
+
+## Orang ini diajak bicara pemain: obrolannya dengan warga lain berhenti dulu.
+func putus(n: Warga) -> void:
+	for c in jalan:
+		if c.i >= 0 and (c.a == n or c.b == n):
+			_akhir(c)
+
+
+# ---------------------------------------------------------------- mencari pasangan
+func _mulai(s: GameState) -> void:
+	var siap := p.tampak.filter(func(n): return n.bebas() and _waktu >= _orang.get(n.id, 0.0))
+	if siap.size() < 2:
+		return
+	siap.shuffle()
+	for i in mini(4, siap.size()):
+		var a: Warga = siap[i]
+		var dekat := siap.filter(func(n): return n != a and n.pos.distance_to(a.pos) < JARAK)
+		dekat.sort_custom(func(x, y): return x.pos.distance_squared_to(a.pos) < y.pos.distance_squared_to(a.pos))
+		for j in mini(3, dekat.size()):
+			var c := pilih(s, a, dekat[j])
+			if not c.is_empty():
+				buka(s, c)
+				return
+
+
+## Naskah yang cocok untuk dua orang ini sekarang. Kembali {} kalau tidak ada yang pantas.
+func pilih(s: GameState, a: Warga, b: Warga) -> Dictionary:
+	var akrab := Sosial.akrab(s, a.id, b.id)
+	var tb := _tanda(b)
+	var tempat := NpcLogic.pokok(a.place)
+	var calon := []
+	var jumlah := 0.0
+	for i in 3:
+		var t: String = _tanda(a)[i]
+		for e in _per_tag.get(t, []):
+			var c: Dictionary = e[0]
+			var j := -1
+			for k in 3:
+				if tb[k] in (c.a if e[1] else c.b):
+					j = k
+					break
+			if j < 0 or _waktu < _naskah.get(c.id, 0.0):
+				continue
+			if akrab <= Sosial.MUSUH and (i > 0 or j > 0):
+				continue                                  # yang sedang bermusuhan tidak basa-basi
+			if c.has("tempat") and not tempat in c.tempat:
+				continue
+			var x: Warga = b if e[1] else a
+			var y: Warga = a if e[1] else b
+			if c.has("jika") and not NpcLogic.matches(s, c.jika, x.id):
+				continue
+			var g := {}
+			if (c.id as String).begins_with("gs"):
+				g = Sosial.untuk(s, x.id, y.id)
+				if g.is_empty():
+					continue
+			var bobot: float = [9.0, 3.0, 1.0][i] * [4.0, 2.0, 1.0][j] * (2.0 if c.has("tempat") or c.has("jika") else 1.0) * (6.0 if not g.is_empty() else 1.0)
+			jumlah += bobot
+			calon.append([jumlah, c, x, y, g])
+	if calon.is_empty():
+		return {}
+	var r := randf() * jumlah
+	for e in calon:
+		if r <= e[0]:
+			return {"naskah": e[1], "a": e[2], "b": e[3], "gosip": e[4]}
+	return {}
+
+
+func buka(s: GameState, c: Dictionary) -> void:
+	var a: Warga = c.a
+	var b: Warga = c.b
+	_naskah[c.naskah.id] = _waktu + JEDA_NASKAH
+	for n in [a, b]:
+		n.cakap = true
+		n._on = 0.0
+		n._wait = 0.0
+	if not a.terpaku(): a.face(b.pos - a.pos)
+	if not b.terpaku(): b.face(a.pos - b.pos)
+	var isi := {"a": Db.orang(a.id).nama, "b": Db.orang(b.id).nama, "pemain": s.player_name, "gosip": "" if c.gosip.is_empty() else Sosial.teks(s, c.gosip)}
+	var baris := []
+	for l in c.naskah.baris:
+		var t: String = (l[1] as String).format(isi)
+		baris.append([int(l[0]), t.left(1).to_upper() + t.substr(1)])
+	jalan.append({"a": a, "b": b, "baris": baris, "i": 0, "sisa": 0.25, "gosip": c.gosip, "hasil": float(c.naskah.get("hasil", 0.8))})
+
+
+func _lanjut(c: Dictionary, delta: float, s: GameState) -> void:
+	var a: Warga = c.a
+	var b: Warga = c.b
+	if c.i < 0:
+		return
+	if not (a.cakap and b.cakap and a.visible and b.visible) or a.talking > 0.0 or b.talking > 0.0 or not a.tugas.is_empty() or not b.tugas.is_empty():
+		_akhir(c)
+		return
+	c.sisa -= delta
+	if c.sisa > 0.0:
+		return
+	if c.i >= c.baris.size():
+		Sosial.ubah(s, a.id, b.id, c.hasil, NpcLogic.pokok(a.place))
+		if not c.gosip.is_empty():
+			Sosial.dengar(c.gosip, b.id)
+		_akhir(c)
+		return
+	var l: Array = c.baris[c.i]
+	var x := a if l[0] == 0 else b
+	var y := b if l[0] == 0 else a
+	x._omong()
+	y.dengar()
+	c.sisa = p.balon.ucap(x, l[1]) * 0.86 + 0.15
+	c.i += 1
+
+
+func _akhir(c: Dictionary) -> void:
+	for n: Warga in [c.a, c.b]:
+		n.cakap = false
+		n._wait = randf_range(0.5, 1.5)
+		n.dengar()
+		_orang[n.id] = _waktu + JEDA_ORANG * randf_range(0.8, 1.5)
+	c.i = -1
+
+
+# ---------------------------------------------------------------- berpapasan, memanggil, menyapa pemain
+func _berpapasan(s: GameState) -> void:
+	var lewat := p.tampak.filter(func(n): return not n.path.is_empty() and not n.cakap and n.talking <= 0.0 and n.tugas.is_empty() and _waktu >= _orang.get("p:" + n.id, 0.0))
+	for i in lewat.size():
+		for j in range(i + 1, lewat.size()):
+			var a: Warga = lewat[i]
+			var b: Warga = lewat[j]
+			if a.pos.distance_to(b.pos) > 44.0 or a.rumah == b.rumah or Sosial.akrab(s, a.id, b.id) < 5.0:
+				continue
+			if a.anak() and not b.anak() or randf() < 0.5:
+				var t := a
+				a = b
+				b = t
+			var pilihan: Array = Db.talks.papasan.filter(func(x): return x.size() < 3 or s.hour >= x[2] and s.hour < x[3])
+			var l: Array = pilihan[randi() % pilihan.size()]
+			for n in [a, b]:
+				_orang["p:" + n.id] = _waktu + JEDA_SAPA
+			var nama := {"a": a.def.nama, "b": b.def.nama}
+			p.balon.ucap(a, (l[0] as String).format(nama), 1.7)
+			p.get_tree().create_timer(1.1).timeout.connect(_balas.bind(b, (l[1] as String).format(nama)))
+			return
+
+
+func _balas(n: Warga, teks: String) -> void:
+	if is_instance_valid(n) and n.visible and not n.cakap and n.talking <= 0.0:
+		p.balon.ucap(n, teks, 1.5)
+
+
+## Seruan satu orang menurut pekerjaannya: pedagang menawarkan, anak-anak bermain, petugas memberi aba-aba.
+func _memanggil() -> void:
+	var calon := []
+	for n in p.tampak:
+		if n.cakap or n.talking > 0.0 or _waktu < _orang.get("s:" + n.id, 0.0):
+			continue
+		var k := _seruan(n)
+		if k != "":
+			calon.append([n, k])
+	if calon.is_empty():
+		return
+	var e: Array = calon[randi() % calon.size()]
+	var l: Array = Db.talks.seru[e[1]]
+	_orang["s:" + e[0].id] = _waktu + 22.0
+	p.balon.ucap(e[0], l[randi() % l.size()])
+
+
+static func _seruan(n: Warga) -> String:
+	if n.mode == "keliling":
+		return "keliling:" + str(Db.talks.dagang.get(n.id, "perabot"))
+	if not n.path.is_empty() and n.mode != "main":
+		return ""
+	for k in [n.gaya + ":" + n._work, n.gaya + ":" + n.mode, n.gaya]:
+		if Db.talks.seru.has(k):
+			return k if n._work != "duduk" or k.contains(":") else ""
+	return ""
+
+
+## Warga di dekat pemain sesekali menyapa lebih dulu.
+func _menyapa(s: GameState, pemain: Pemain) -> void:
+	for n in p.tampak:
+		if n.pos.distance_to(pemain.pos) < 72.0 and n.bebas() and _waktu >= _orang.get("m:" + n.id, 0.0) and randf() < 0.3:
+			if not n.terpaku(): n.face(pemain.pos - n.pos)
+			_orang["m:" + n.id] = _waktu + 150.0
+			_sapa = 13.0
+			p.balon.ucap(n, pembuka(s, n))
+			n._wait = 1.6
+			return
+
+
+## Kalimat pembuka untuk pemain menurut jam, cuaca, dan hubungan.
+static func pembuka(s: GameState, n: Warga) -> String:
+	var t: Dictionary = Db.talks.sapaan
+	var teman := Hubungan.teman(s, n.id)
+	var k := "pagi" if s.hour >= 4.0 and s.hour < 10.5 else ("siang" if s.hour < 15.0 and s.hour >= 10.5 else ("sore" if s.hour < 18.5 and s.hour >= 15.0 else "malam"))
+	if n.anak():
+		k = "anak"
+	elif Hubungan.percaya(s, n.id) < 8.0:
+		k = "segan"
+	elif teman >= 55.0 and randf() < 0.6:
+		k = "akrab"
+	elif not Hubungan.kenal(s, n.id) and randf() < 0.6:
+		k = "baru"
+	elif WeatherLogic.is_wet(s.weather) and randf() < 0.7:
+		k = "hujan"
+	elif s.weather == "kemarau" and randf() < 0.6:
+		k = "panas"
+	return (t[k][randi() % t[k].size()] as String).format({"pemain": s.player_name})

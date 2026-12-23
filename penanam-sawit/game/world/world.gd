@@ -31,6 +31,7 @@ var life := Hidup.new()
 var ground := Terrain.new()
 var shade := Bayangan.new()
 var traffic := Lalin.new()
+var penduduk := Penduduk.new()
 var folk: Array[Warga] = []           ## warga biasa
 var parked := {}                      ## id kendaraan -> Kendaraan
 var plant_mat := ShaderMaterial.new()
@@ -63,7 +64,6 @@ var _mark_n := 0
 var _basah := 0.0
 var _gersang := 0.35
 var _sungai := 0.5
-var _bubble := 0.0
 var _smoke := 0.0
 var _forage := {}
 var _trash := {}
@@ -135,16 +135,8 @@ func setup(a: Sim) -> void:
 		lots[l.id] = _building("papan_lot", Vector2(l.x, l.y), l.id)
 	refresh_lots()
 	refresh_bridge()
-	for i in Db.npcs.size():
-		var n := Warga.new(Db.npcs[i], grid, i)
-		n.reset(sim.s)
-		sorted.add_child(n)
-		npcs.append(n)
-	for i in Db.folk.orang.size():
-		var n := Warga.new(Db.folk.orang[i], grid, i + 2, false)
-		n.reset(sim.s)
-		sorted.add_child(n)
-		folk.append(n)
+	add_child(penduduk)
+	penduduk.siapkan(self)
 	add_child(traffic)
 	traffic.setup(sorted, grid, sim.s.flags.get("jembatan", false))
 	player.setup(grid, sim)
@@ -230,10 +222,13 @@ func _still_shadows(pen: Bayangan) -> void:
 
 
 func _live_shadows(pen: Bayangan) -> void:
-	for group in [npcs, folk, crew]:
-		for n in group:
-			if n.visible:
-				pen.cast_sprite(n.body, n.position)
+	for n in penduduk.tampak:
+		pen.cast_sprite(n.body, n.position)
+	for n in crew:
+		if n.visible:
+			pen.cast_sprite(n.body, n.position)
+	for k in penduduk.bola:
+		pen.cast_sprite(penduduk.bola[k].body, penduduk.bola[k].position)
 	for sp in life.casters():
 		pen.cast_sprite(sp, sp.position)
 	for id in parked:
@@ -362,6 +357,7 @@ func refresh_bridge() -> void:
 		if not grid.is_bridge(WorldGrid.bridge_rect().get_center()):
 			grid.open_bridge()
 			traffic.limit(true)
+			penduduk.buka_jembatan()
 	else:
 		for x in [int(b.x0) * 32 - 10, (int(b.x1) + 1) * 32 + 12]:
 			for y in range(int(b.y0), int(b.y1) + 1):
@@ -424,12 +420,12 @@ func pindah(p: Vector2) -> void:
 
 ## Orang yang tinggal di rumah ini.
 func penghuni(id: String) -> Array:
-	return (npcs + folk).filter(func(n): return n.rumah == id)
+	return penduduk.semua.filter(func(n): return n.rumah == id)
 
 
 ## Orang yang sedang berada di dalam bangunan ini.
 func di_dalam(id: String) -> Array:
-	return (npcs + folk).filter(func(n): return n.inside and n.di == id)
+	return penduduk.semua.filter(func(n): return n.inside and n.di == id)
 
 
 ## Menyapa seseorang tanpa harus mencarinya di jalan, misalnya saat bertamu.
@@ -547,13 +543,8 @@ func _forage_id(i: int) -> String:
 
 func _npc_targets() -> Array:
 	var out := []
-	var near := view.grow(90)
-	for n in npcs:
-		if not n.inside:
-			out.append({"jenis": "warga", "id": n.id, "pos": n.pos, "r": 44.0, "nama": n.def.nama})
-	for n in folk:
-		if not n.inside and near.has_point(n.pos):
-			out.append({"jenis": "orang", "id": n.id, "pos": n.pos, "r": 38.0, "nama": n.def.nama})
+	for n in penduduk.tampak:
+		out.append({"jenis": "warga" if n.tokoh else "orang", "id": n.id, "pos": n.pos, "r": 44.0 if n.tokoh else 38.0, "nama": n.def.nama})
 	for id in parked:
 		out.append({"jenis": "kendaraan", "id": id, "pos": parked[id].pos, "r": 40.0 + Db.get_def("vehicle", id).badan[0]})
 	return out
@@ -648,22 +639,15 @@ func use(t: Dictionary) -> void:
 	match t.jenis:
 		"titik":
 			_work(t)
-		"warga":
-			for n in npcs:
-				if n.id == t.id:
-					n.talking = 1.0
-					n.path.clear()
-					n.home = n.pos
-					n.face(player.pos - n.pos)
+		"warga", "orang":
+			var n: Warga = penduduk.per_id[t.id]
+			penduduk.obrolan.putus(n)
+			penduduk.balon.diam(n)
+			n.talking = 1.0
+			if not n.terpaku():
+				n.face(player.pos - n.pos)
 			player.bicara = true
-			minta.emit("warga", t.id)
-		"orang":
-			for n in folk:
-				if n.id == t.id:
-					n.talking = 2.6
-					n.face(player.pos - n.pos)
-					fx.say(n.def.ujar[randi() % n.def.ujar.size()], n.pos - Vector2(0, 58), Color("f6ecd2"), 3.4)
-			Sfx.play("ketik", 0.5)
+			minta.emit(t.jenis, t.id)
 		"kendaraan":
 			if sim.s.vehicles[t.id].get("mogok", false):
 				minta.emit("mogok", t.id)
@@ -933,12 +917,9 @@ func _process(delta: float) -> void:
 		Art.put(sp, "obj/lampu_merah/%d" % Lalin.lampu(_t, sp.get_meta("tegak")))
 	var near := view.grow_individual(40, 20, 40, 70)
 	var live := not Game.paused
-	for n in npcs:
-		_tick_person(n, delta, near, live)
-		if n.visible: n.bounce(_t)
-	for n in folk:
-		_tick_person(n, delta, near, live)
-	_chatter(delta)
+	penduduk.tick(delta, view, live)
+	for n in penduduk.tampak:
+		n.bounce(_t)
 	var shift := sim.s.hour >= 7.0 and sim.s.hour < 17.0 and not sim.s.weather in ["deras", "petir"]
 	for c in crew:
 		c.visible = shift and near.has_point(c.pos)
@@ -991,27 +972,6 @@ func _process(delta: float) -> void:
 	plant_mat.set_shader_parameter("angin", wind if Settings.values.goyang else 0.0)
 	_wheels(delta)
 	_sound()
-
-
-func _tick_person(n: Warga, delta: float, near: Rect2, live: bool) -> void:
-	var vis := near.has_point(n.pos) and not n.inside
-	n.visible = vis
-	if live or n.talking > 0.0:
-		n.tick(delta, sim.s, vis)
-
-
-## Warga yang berpapasan dengan pemain sesekali menyapa.
-func _chatter(delta: float) -> void:
-	_bubble -= delta
-	if _bubble > 0.0 or not control or player.vehicle != "":
-		return
-	_bubble = 1.0
-	for n in folk:
-		if n.visible and n.pos.distance_to(player.pos) < 74.0 and randf() < 0.34:
-			n.face(player.pos - n.pos)
-			fx.say(n.def.ujar[randi() % n.def.ujar.size()], n.pos - Vector2(0, 58), Color("f6ecd2"), 3.4)
-			_bubble = 16.0
-			return
 
 
 ## Jejak roda: debu di tanah kering, cipratan di genangan dan lumpur, buih di belakang perahu.

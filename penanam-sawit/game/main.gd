@@ -1,3 +1,4 @@
+class_name Main
 extends Node
 ## Titik masuk: layar judul, membangun dunia, dan menyambungkan dunia dengan antarmuka.
 
@@ -8,6 +9,7 @@ var world: World
 var title: Judul
 var _pan := 0.0
 var _turn := {}
+var _sapaan: Sapaan               ## percakapan warga yang sedang berjalan
 var _lelah_warned := false
 var _night_warned := false
 
@@ -156,6 +158,9 @@ func _relang() -> void:
 func _ask(kind: String, id: String) -> void:
 	match kind:
 		"warga": _talk(id)
+		"orang":
+			_sapaan = Sapaan.new(ui, id)
+			_sapaan.mulai()
 		"titik": ui.window([HalPohon.new(id)], 0, Vector2(400, 300))
 		"papan": ui.window([HalPapan.new(id)], 0, Vector2(430, 190))
 		"lot":
@@ -247,7 +252,9 @@ func _talk(id: String) -> void:
 	if def.has("toko") or def.has("pembeli") or def.has("kantor"):
 		if NpcLogic.is_open(s, def):
 			opts.append([{"bu_sari": Db.t("Belanja"), "rina": Db.t("Lihat bibit"), "andi": Db.t("Bengkel"), "pak_joko": Db.t("Jual tandan"), "pak_budi": Db.t("Jual dan kontrak"), "pak_rahmat": Db.t("Urus berkas")}[id], _service.bind(id), "pasar"])
-	if int(s.gifted.get(id, 0)) != s.day and s.bag.items.keys().any(_giftable):
+	if not Layanan.sudah(s, "gosip_" + id):
+		opts.append([Db.t("Ada berita apa?"), _gossip.bind(id), "gosip"])
+	if int(s.gifted.get(id, 0)) != s.day and s.bag.items.keys().any(boleh_hadiah):
 		opts.append([Db.t("Beri hadiah"), _gift_menu.bind(id), "hati"])
 	var d := Dialog.new(ui, id, [r.teks], opts)
 	d.raut = "senang" if s.relations.get(id, 0.0) >= 40.0 else "biasa"
@@ -255,14 +262,38 @@ func _talk(id: String) -> void:
 	ui.open(d)
 
 
-static func _giftable(i: String) -> bool:
-	return i in ["madu", "damar", "rotan", "jamur", "kopi", "pisang", "nasi"]
+## Kabar desa dari mulut tokoh. Vina selalu punya paling banyak, dan belum tentu semuanya benar.
+func _gossip(id: String) -> void:
+	var s := Game.sim.s
+	Layanan.tandai(s, "gosip_" + id)
+	var l := []
+	for g in Sosial.terbaru(s):
+		if (id == "vina" or g.t.has(id)) and not g.a.has("@" + id):
+			l.append(g)
+	var teks := l.slice(0, 3 if id == "vina" else 1).map(func(g): return Sosial.teks(s, g))
+	var o := []
+	var lebih := l.slice(0, 3).filter(func(g): return g.a.has(Sosial.PEMAIN) and int(g.n) > 0)
+	if not lebih.is_empty():
+		o.append([Db.t("Luruskan ceritanya"), func():
+			for g in lebih: g.n = 0
+			Hubungan.tambah(s, id, 0.0, 4.0)
+			Reputasi.add(s, "warga", 0.6)
+			ui.open(Dialog.new(ui, id, [Db.t("Oh, begitu ceritanya. Yang sampai ke sini sudah ke mana-mana. Nanti saya sampaikan yang benar.")])), "bicara", "Emas"])
+	if teks.is_empty():
+		teks = [Db.t("Belum ada yang baru. Tenang begini malah bikin saya curiga.") if id == "vina" else Db.t("Belum ada yang baru. Coba tanya Vina, biasanya dia sudah tahu besok.")]
+	else:
+		teks[0] = Db.t("Katanya, ") + teks[0]
+	ui.open(Dialog.new(ui, id, teks, o))
+
+
+static func boleh_hadiah(i: String) -> bool:
+	return i in ["madu", "damar", "rotan", "jamur", "kopi", "pisang", "nasi", "buah", "roti", "susu", "telur", "bumbu", "beras", "sayur", "ikan", "bekal", "pepes", "vitamin", "buku"]
 
 
 func _gift_menu(id: String) -> void:
 	var s := Game.sim.s
 	var opts := []
-	for i in s.bag.items.keys().filter(_giftable):
+	for i in s.bag.items.keys().filter(boleh_hadiah):
 		opts.append(["%s (%d)" % [Db.items[i].nama, int(s.bag.count(i))], _gift.bind(id, i), i])
 	ui.open(Dialog.new(ui, id, [Db.t("Untuk saya? Coba lihat.")], opts))
 
@@ -384,8 +415,7 @@ func _sleep(faint: bool, tempat := "rumah") -> void:
 	var home: Array = Db.map.tempat["rumah" if faint else tempat]
 	world.player.pos = world.grid.unstuck(Vector2(home[0], home[1] + 6), world.player.half)
 	Game.sim.s.player_pos = world.player.pos
-	for n in world.npcs:
-		n.reset(Game.sim.s)
+	world.penduduk.atur_ulang()
 	world.refresh_everything()
 	world._camera(0.0, true)
 	var err := Game.save_now()

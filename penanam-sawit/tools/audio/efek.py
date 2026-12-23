@@ -123,6 +123,20 @@ SFX = {
     "bangun": lambda: mix(*[(i * .17, mix((0, kayu(hz("D4"), .14)), (0, grit(.05, 900, 5000, 60) * .8))) for i in range(3)], (.55, chime("G5 D6", .08, .5) * .5)),
     "naik_level": lambda: mix((0, chime("C5 E5 G5 C6", .09, .8)), (.36, chime("E6 G6", .09, 1.0) * .8), (.36, tiup(hz("C5"), .7) * .4 + tiup(hz("G4"), .7) * .3)),
     "misi": lambda: chime("G5 B5 D6 G6", .08, .7),
+    "bola": lambda: mix((0, sweep(210, 74, .13, 26) * 1.1), (0, grit(.04, 500, 3200, 90) * .5)),
+    "lonceng": lambda: mix(*[(i * .19, sum(np.sin(2 * np.pi * f * t_(.5)) * m for f, m in ((2090, 1), (3140, .6), (4470, .35), (1050, .3))) * np.exp(-t_(.5) * 7)) for i in range(7)]),
+    "peluit": lambda: mix(*[(a, (np.sin(2 * np.pi * np.cumsum(2850 + 130 * np.sin(2 * np.pi * 34 * t_(d))) / SR) + band(noise(d), 2200, 5200) * .3) * env(int(d * SR), .01, .05)) for a, d in ((0, .16), (.24, .42))]),
+    "kamera": lambda: mix((0, grit(.03, 1800, 9000, 120)), (.07, grit(.04, 1200, 7000, 90) * .8), (.03, kayu(hz("E6"), .04) * .4)),
+    "palu": lambda: mix((0, bilah(940, .16) * .5), (0, grit(.05, 700, 5200, 80)), (0, sweep(260, 150, .06, 40) * .7)),
+    "tinju": lambda: mix((0, sweep(170, 58, .15, 24) * 1.2), (0, grit(.09, 250, 2200, 48) * .9)),
+    "tepuk": lambda: mix(*[(rng.uniform(0, 1.7), grit(.03, 900, 4800, 120) * rng.uniform(.3, 1)) for i in range(90)]),
+    "gong": lambda: gong(3.2, 96),
+    "bel": lambda: chime("E6 C6", .28, .9),
+    "kotak": lambda: mix((0, grit(.07, 200, 1700, 46)), (.03, sweep(150, 80, .1, 26) * .8)),
+    "salah": lambda: mix((0, sweep(330, 300, .12, 10) * .8), (.13, sweep(250, 215, .2, 9) * .8)),
+    "betul": lambda: chime("A5 E6", .07, .4),
+    "sapu": lambda: mix(*[(i * .24, band(noise(.2), 2200, 8800) * env(int(.2 * SR), .05, .1) * .8) for i in range(2)]),
+    "pancing": lambda: mix((0, sweep(500, 1500, .22, 6) * .25), (.2, band(noise(.3), 600, 6500) * env(int(.3 * SR), .01, .24)), (.24, sweep(760, 320, .1, 20) * .5)),
     "hati": lambda: chime("E5 A5 C#6", .1, .5, inst=lambda f, d: bilah(f, d, True)),
     "tidur": lambda: mix((0, chime("E5 C5 A4 E4", .22, 1.1, inst=lambda f, d: bilah(f, d, True)))),
 }
@@ -231,7 +245,62 @@ def pabrik():
     return dengung * .22 + band(noise(d), 60, 500) * .16 + uap + ketuk * .7
 
 
+def sirene(f0, f1, putar, d=4.0, keras=1.6):
+    """Sirene kendaraan darurat. `putar` kali per detik harus menghasilkan putaran bulat supaya menyambung."""
+    n = int(d * SR)
+    t = np.arange(n) / SR
+    f = f0 + (f1 - f0) * (.5 - .5 * np.cos(2 * np.pi * putar * t))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    ph = ph * (np.round(ph[-1] / (2 * np.pi)) * 2 * np.pi / ph[-1])
+    return band(np.tanh(keras * (np.sin(ph) + .35 * np.sin(2 * ph) + .2 * np.sin(3 * ph))), 300, 5200)
+
+
+def dua_nada(a, b, d=2.0):
+    n = int(d * SR)
+    t = np.arange(n) / SR
+    f = np.where((t % 1.0) < .5, a, b)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    ph = ph * (np.round(ph[-1] / (2 * np.pi)) * 2 * np.pi / ph[-1])
+    return band(np.tanh(1.5 * (np.sin(ph) + .4 * np.sin(2 * ph))), 280, 4600)
+
+
+def api():
+    """Kobaran api: desis rendah yang bergolak dan letupan kayu."""
+    d = 8
+    n = d * SR
+    g = np.random.default_rng(31)
+    letup = ring(n, [(g.uniform(0, d), grit(.05, 900, 7000, 90) * g.uniform(.3, 1.2)) for _ in range(58)])
+    return band(noise(d), 70, 620) * slow(n, (2, 3, 7, 11), .6) * 1.1 + band(noise(d), 1200, 6500) * slow(n, (3, 5, 9), .7) * .2 + letup * .55
+
+
+def selang():
+    d = 4
+    n = d * SR
+    return band(noise(d), 700, 7500) * slow(n, (3, 5, 9), .25) + band(noise(d), 120, 700) * .3
+
+
+def massa():
+    """Orang banyak berseru bersama di kejauhan."""
+    d = 12
+    n = d * SR
+    g = np.random.default_rng(19)
+    o = np.zeros(n)
+    for k in range(6):                                  # enam seruan berirama
+        a0 = k * 2.0 + .2
+        for v in range(22):
+            f0 = g.uniform(130, 300)
+            a = a0 + g.uniform(-.05, .09)
+            for s in (.32, .2, .46):
+                t = t_(s)
+                x = sum(np.sin(2 * np.pi * f0 * h * t * (1 + .01 * np.sin(2 * np.pi * 5 * t))) / h for h in range(1, 8))
+                x = band(x, 320, 2100) * env(len(t), .03, .09) * g.uniform(.3, .8)
+                np.add.at(o, (np.arange(len(x)) + int(a * SR)) % n, x)
+                a += s + .05
+    return o / 4 + band(noise(d), 260, 1500) * .06
+
+
 LATAR = {
+    "sirene_polisi": lambda: sirene(620, 1180, .25), "sirene_ambulans": lambda: sirene(700, 1080, 1.0, 4.0), "sirene_damkar": lambda: dua_nada(435, 580), "api": api, "selang": selang, "massa": massa,
     "hujan": hujan, "sungai": sungai, "burung": burung, "jangkrik": jangkrik, "angin": angin, "pasar": pasar, "pabrik": pabrik,
     "mesin_motor": lambda: denyut(2.0, 34, MOTOR, .05, .04, 1.4), "mesin_mobil": lambda: denyut(2.0, 58, MOBIL, .02, .03, 1.1),
     "mesin_diesel": lambda: denyut(2.0, 23, DIESEL, .04, .10, 1.5), "mesin_perahu": lambda: denyut(2.0, 30, PERAHU, .08, .08, 1.6),

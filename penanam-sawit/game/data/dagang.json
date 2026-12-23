@@ -1,0 +1,15 @@
+{
+	"mang_ujang": {"teks": "Bakso Mang Ujang. Kuahnya sudah mendidih sejak subuh.", "jual": [["makan", "Bakso urat", 15000, 42, "makan", 18], ["makan", "Bakso kuah saja", 5000, 14, "makan", 10], ["makan", "Es teh manis", 4000, 10, "es", 20]]},
+	"mas_eko": {"teks": "Es Mas Eko. Yang hijau rasanya pandan, yang merah rahasia.", "jual": [["makan", "Es dawet", 6000, 16, "es", 20], ["makan", "Es campur", 9000, 24, "es", 14], ["barang", "susu", 1.0, 8]]},
+	"mang_asep": {"teks": "Siomay Mang Asep. Hangat terus, asal jangan hujan.", "jual": [["makan", "Siomay komplet", 14000, 38, "makan", 16], ["makan", "Batagor", 12000, 32, "makan", 16], ["barang", "buah", 1.05, 8]]},
+	"bude_warti": {"teks": "Sayur keliling Bude Warti, langsung dari ladang.", "jual": [["barang", "sayur", 0.92, 14], ["barang", "bumbu", 0.95, 12], ["barang", "telur", 1.0, 24], ["barang", "ikan", 1.05, 5], ["barang", "pisang", 0.9, 10]]},
+	"cak_rono": {"teks": "Perabot Cak Rono. Kalau rusak sebelum seminggu, orangnya masih di sini.", "jual": [["barang", "senter", 0.95, 2], ["barang", "jas_hujan", 0.95, 3], ["barang", "kit_servis", 1.0, 2], ["barang", "obat", 1.1, 4], ["barang", "beras", 1.05, 6]]},
+	"pak_naryo": {"teks": "Buah dari kebun sendiri, dipetik pagi.", "jual": [["barang", "buah", 0.9, 20], ["barang", "pisang", 0.85, 24]]},
+	"mbok_jum": {"teks": "Sayur segar Mbok Jum. Yang layu dikasih ke ayam.", "jual": [["barang", "sayur", 0.85, 24], ["barang", "telur", 0.95, 30]]},
+	"bu_rukmini": {"teks": "Bumbu dapur Bu Rukmini, ditumbuk sendiri.", "jual": [["barang", "bumbu", 0.8, 30], ["barang", "beras", 0.98, 20]]},
+	"bu_romlah": {"teks": "Kebutuhan harian Bu Romlah.", "jual": [["barang", "beras", 0.97, 20], ["barang", "kopi", 0.95, 20], ["barang", "roti", 0.95, 12], ["barang", "senter", 1.0, 2]]},
+	"bu_hamsiah": {"teks": "Ikan Bu Hamsiah. Semalam masih berenang.", "jual": [["barang", "ikan", 0.78, 16]]},
+	"bu_ijum": {"teks": "Kantin SDN 005. Jajanan sehat, harga anak sekolah.", "jual": [["makan", "Bakwan jagung", 2000, 7, "makan", 30], ["makan", "Nasi kuning kecil", 7000, 24, "nasi", 16], ["barang", "susu", 0.85, 16]]},
+	"bu_tatik": {"teks": "Kantin SMPN 7. Antre dari kiri.", "jual": [["makan", "Mi goreng telur", 9000, 28, "makan", 20], ["makan", "Tahu isi", 2500, 8, "makan", 30], ["barang", "roti", 0.9, 14]]},
+	"bu_nining": {"teks": "Kantin SMAN 10. Sambalnya tiga tingkat.", "jual": [["makan", "Nasi ayam geprek", 13000, 40, "nasi", 18], ["makan", "Es jeruk", 5000, 12, "es", 24], ["barang", "roti", 0.9, 14]]}
+}

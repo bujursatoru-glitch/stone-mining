@@ -15,8 +15,10 @@ static func hunian(id: String) -> bool:
 
 
 static func nama(id: String) -> String:
-	var b := Db.get_def("bangunan", id)
-	return b.get("nama", Db.shops.get(id, {}).get("nama", id))
+	if Db.shops.has(id):
+		return Db.shops[id].nama
+	var n: String = Db.get_def("bangunan", id).get("nama", "")
+	return n if n != "" else Db.folk.nama.get(id, "")
 
 
 static func ikon(id: String) -> String:

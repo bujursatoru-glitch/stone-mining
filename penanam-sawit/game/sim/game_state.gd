@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Seluruh keadaan permainan yang disimpan. Hanya data: aturan ada di berkas sim lain.
 
-const VERSION := 4
+const VERSION := 5
 
 var player_name := "Petani"
 var farm_name := "Kebun Sotek"
@@ -95,11 +95,23 @@ var bank := {}                   ## indeks sempadan -> hari ditanam
 var player_pos := Vector2.ZERO
 var news: Array = []
 var penanda := ""          ## tempat yang ditandai pemain di peta: id tempat atau "@x,y"
+var percaya := {}          ## orang -> kepercayaan 0..100
+var riwayat := {}          ## orang -> [[hari, kunci, isi]]
+var akrab := {}            ## "a|b" -> keakraban antarwarga -100..100, hanya yang sudah berubah
+var gosip: Array = []      ## kabar yang beredar: {k, a, h, n, t}
+var cerita := {}           ## cerita bercabang -> {st, l, h, v, pilih}
+var kejadian: Array = []   ## kejadian yang belum pulih
+var agenda: Array = []     ## acara warga yang dijadwalkan: {id, hari}
+var kerja := {}            ## pekerjaan sampingan -> {n, hari, bintang}
+var kopdes := {}           ## keanggotaan, simpanan, dan pinjaman koperasi
+var laku := {}             ## dagangan warga yang sudah terjual hari ini: {hari, x: {"orang:urutan": jumlah}}
+var lapor: Array = []      ## laporan ke polisi dan pemadam: {jenis, h, st}
 
 const PLAIN := ["player_name", "farm_name", "seed_value", "rng_state", "play_seconds", "day", "hour", "weather", "weather_next", "weather_prev", "basah", "sungai", "gersang", "ekstrem", "jaga", "utang", "rehat", "sakit", "vitamin", "tenaga", "rapi", "warna", "lemari", "sekali",
 	"tabungan", "emas", "asuransi", "sewa", "mitra", "pulih_hutan", "money", "energy", "xp", "level", "reputation", "rep", "mutu_jual", "karier", "jenjang", "putusan", "jejak", "tunda", "tiket", "no_tiket", "harian", "lestari", "tools", "parcels", "spots", "next_palm_id", "market", "events", "contract", "offer",
 	"facilities", "workers", "candidates", "settings_work", "docs", "tax", "vehicles", "active_vehicle", "quests", "tracked", "stats", "flags",
-	"relations", "talked", "gifted", "dex", "combos", "achievements", "ledger", "ledger_month", "ledger_last", "forage", "trash", "bank", "news", "penanda"]
+	"relations", "talked", "gifted", "dex", "combos", "achievements", "ledger", "ledger_month", "ledger_last", "forage", "trash", "bank", "news", "penanda",
+	"percaya", "riwayat", "akrab", "gosip", "cerita", "kejadian", "agenda", "kerja", "kopdes", "laku", "lapor"]
 
 
 func to_dict() -> Dictionary:

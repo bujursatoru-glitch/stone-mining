@@ -5,7 +5,8 @@ extends Node
 
 func _ready() -> void:
 	get_tree().root.set_meta("tes", true)
-	var a := OS.get_cmdline_user_args()
+	Db.set_language("id")
+	var a := Array(OS.get_cmdline_user_args())
 	var sim := Sim.new_game("Uji", "Kebun Uji", 3)
 	if a.size() > 4 and int(a[4]) > 0:
 		var bot := Bot.new(sim)
@@ -19,6 +20,8 @@ func _ready() -> void:
 		if ":" in x:
 			match x.get_slice(":", 0):
 				"hari": sim.s.day = int(x.get_slice(":", 1))
+				"hidup", "tanpa": pass
+				"jembatan": sim.s.flags["jembatan"] = true
 				_: sim.s.set(x.get_slice(":", 0), float(x.get_slice(":", 1)))
 	Game.sim = sim
 	Game.paused = true
@@ -28,7 +31,21 @@ func _ready() -> void:
 	w.light._wtint = Color(Cahaya.WEATHER[a[3]])
 	w.sky.rain = {"hujan": 0.45, "deras": 1.0, "petir": 0.85}.get(a[3], 0.0)
 	w.sky.fog = 1.0 if a[3] == "kabut" else 0.0
+	for x in a:                                # hidup:30 = biarkan warga bergerak dan mengobrol 30 detik dulu; tanpa:1 = pemain disembunyikan
+		if x.begins_with("tanpa:"): w.player.visible = false
+		if x.begins_with("hidup:"):
+			w._camera(0.0, true)
+			for i in int(float(x.get_slice(":", 1)) * 20.0):
+				w.penduduk.tick(0.05, w.view, true)
+				w.penduduk.balon._process(0.05)
 	for i in 40:
+		await get_tree().process_frame
+	for i in 600:                              # tunggu sampai ada yang berbicara kalau diminta
+		if not a.any(func(x): return x.begins_with("hidup:")) or w.penduduk.balon._balon.size() >= 2:
+			break
+		w.penduduk.tick(0.05, w.view, true)
+		w.penduduk.balon._process(0.05)
+	for i in 3:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	if a.has("lampu"): w.light._vp.get_texture().get_image().save_png(a[0] + ".peta.png")

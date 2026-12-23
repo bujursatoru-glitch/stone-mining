@@ -8,7 +8,7 @@ func _ready() -> void:
 	var a: Array = Array(OS.get_cmdline_user_args())
 	var out: String = a[0]
 	SaveStore.dir = "user://potret_ui"
-	if a.has("en"): Settings.put("bahasa", "en")
+	Settings.put("bahasa", "en" if a.has("en") else "id")
 	if a.has("sentuh"): Settings.put("sentuh", "selalu")
 	a = a.filter(func(x): return not x in ["en", "sentuh"])
 	var main: Node = load("res://main.tscn").instantiate()
@@ -50,7 +50,7 @@ func _ready() -> void:
 	list["panduan"] = ui.panduan
 	list["kredit"] = func(): ui.window([HalKredit.new()], 0, Vector2(480, 330))
 	list["pc"] = func(): Settings.put("sentuh", "mati")
-	for t in ["tas", "misi", "peta", "kalender", "kebun", "pasar", "dex", "kendaraan", "usaha", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
+	for t in ["tas", "misi", "peta", "warga", "kalender", "kebun", "pasar", "dex", "kendaraan", "usaha", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
 		list["m_" + t] = ui.menu.bind(t)
 	for k in want:
 		if (k as String).begins_with("t:"):           # t:<id tempat> membuka pintu itu
@@ -58,6 +58,24 @@ func _ready() -> void:
 			list[k] = func():
 				s.player_pos = Tempat.titik(k.substr(2))
 				main._door(k.substr(2))
+		elif (k as String).begins_with("w:"):         # w:<id warga> menyapa warga itu, h:<id warga> membuka halaman hubungannya
+			list[k] = main._ask.bind("orang", k.substr(2))
+		elif (k as String).begins_with("k:"):
+			list[k] = func():
+				main._ask("orang", k.substr(2))
+				main._sapaan._kabar()
+		elif (k as String).begins_with("d:"):
+			list[k] = func(): ui.window([HalDagang.new(k.substr(2))], 0, Vector2(470, 280))
+		elif (k as String).begins_with("h:"):
+			list[k] = func():
+				for i in 3:
+					sim.sapa(k.substr(2))
+					s.day += 1
+				Hubungan.tambah(s, k.substr(2), 45.0, 22.0)
+				s.bag.add("bumbu", 1)
+				sim.gift(k.substr(2), "bumbu")
+				ui.menu("warga")
+				ui.stack[-1]._page._lihat(k.substr(2))
 	for k in list:
 		if not want.is_empty() and not want.has(k): continue
 		if (list[k] as Callable).is_null(): continue

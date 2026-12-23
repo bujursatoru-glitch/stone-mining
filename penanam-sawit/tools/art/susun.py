@@ -9,7 +9,8 @@ from PIL import Image
 
 def tugas():
     import orang, kendaraan, bangunan, kota, alam, gerak
-    t = [('orang', n, 'orang') for n in orang.ORANG] + [('potret', n, 'ui') for n in orang.ORANG]
+    N = [n for n in orang.ORANG if n not in kendaraan.kendaraan_kota.PENGENDARA]
+    t = [('orang', n, 'orang') for n in N] + [('potret', n, 'ui') for n in N]
     for v in kendaraan.VARIAN: t.append(('kendaraan', v, 'kendaraan' if v.split('_')[0] in ('sepeda', 'motor', 'traktor', 'perahu') else 'kendaraan'))
     t += [('bangunan', b, 'dunia') for b in bangunan.BANGUNAN]
     import palms
@@ -57,7 +58,8 @@ def kerja(a):
         tambah('sawit/peremajaan/normal/0', perabot.tunggul_sawit(), (60, 70))
     elif jenis == 'perabot_kota':
         import perabot_kota
-        for n, (c, an) in perabot_kota.perabot_kota().items(): tambah('obj/' + n, c, an)
+        import perabot_acara
+        for n, (c, an) in {**perabot_kota.perabot_kota(), **perabot_acara.perabot_acara()}.items(): tambah('obj/' + n, c, an)
     elif jenis == 'lama':
         import props
         import ikon

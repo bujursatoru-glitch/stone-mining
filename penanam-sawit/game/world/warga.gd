@@ -1,161 +1,477 @@
 class_name Warga
 extends Orang
-## Warga dengan jadwal dan kegiatan: berjalan ke tempat kerja, bekerja dengan alatnya, berteduh saat hujan deras,
-## pulang dan masuk rumah saat malam. Di luar layar posisinya tetap maju tetapi tidak digambar.
+## Satu warga. Rencananya dari NpcLogic, jalannya dan barisannya dari Penduduk. Perintah mendadak (`tugas`) mengalahkan jadwal.
+## Yang terlihat bergerak dan bergaya tiap bingkai; yang jauh hanya dimajukan posisinya beberapa kali sedetik.
+
+const JALAN := 52.0
+const GEGAS := 70.0
+const LARI := 118.0
+const LEBAT := ["deras", "petir"]
+const BADAN := Vector2(8, 6)
+const ANAK := ["murid_sd", "murid_smp", "murid_sma", "kecil"]
+const ANGKUT := ["bawa", "dorong", "kotak"]
+const DUDUK := ["duduk", "baca", "kelereng"]
+const DEPAN := [0, 1, 2, 6, 7]                 ## arah yang punya gambar bicara
 
 var def: Dictionary
 var id := ""
-var tokoh := true                 ## tokoh cerita (punya percakapan) atau warga biasa
+var tokoh := true                 ## tokoh cerita (punya percakapan panjang) atau warga biasa
+var gaya := ""                    ## golongan bicara: guru, pedagang, polisi, ...
 var grid: WorldGrid
+var p: Penduduk
 var pos := Vector2.ZERO
-var place := ""
+var place := ""                   ## tempat menurut rencana, lengkap dengan susunannya
+var mode := ""                    ## baris, pimpin, lingkar, main, kerja, patroli, keliling, atau ""
 var path := PackedVector2Array()
 var talking := 0.0
-var home := Vector2.ZERO
+var home := Vector2.ZERO          ## titik berdirinya di tempat itu
+var pusat := Vector2.ZERO         ## tengah kelompoknya, untuk menghadap ke sana
 var mark := Sprite2D.new()
-var inside := false               ## sedang di dalam rumah, tidak terlihat dan tidak bisa disapa
+var inside := false               ## sedang di dalam bangunan, tidak terlihat dan tidak bisa disapa
+var naik := false                 ## sedang menumpang kendaraan
 var di := ""                      ## id bangunan yang sedang ditempati saat `inside`
 var rumah := ""                   ## id rumahnya
+var tugas := {}                   ## {ke: tempat, act: kegiatan, cepat: bool}
+var cakap := false                ## sedang mengobrol dengan warga lain; gayanya diatur Obrolan
+var slot := 0                     ## urutan di tempat ini
+var kursi := -1                   ## bangku yang ditempati
+var antre := false                ## menunggu jalurnya dihitung
+var lewat := 0.0                  ## detik dunia saat terakhir dimajukan
 var _work := ""
 var _wait := 0.0
-var _slot := Vector2.ZERO
-var _mark := ""
 var _on := 0.0
-var _hop: Array = []
+var _cek := 0.0
+var _mark := ""
+var _lari := false
+var _membawa := false
+var _giliran := 0
+var _titik := 0                   ## urutan titik patroli
+var _buntu := ""                  ## tempat yang ternyata tidak terjangkau
+var _geser := 0.0
 
 
-func _init(d: Dictionary, g: WorldGrid, index: int, tokoh_ := true) -> void:
+func _init(d: Dictionary, g: WorldGrid, tokoh_ := true) -> void:
 	super(d.id if tokoh_ else d.sprite)
 	def = d
 	id = d.id
 	tokoh = tokoh_
 	grid = g
+	gaya = NpcLogic.gaya(d)
 	rumah = Db.folk.rumah.get(id, "") if tokoh else d.rumah
-	_slot = Vector2((index % 5 - 2) * 27, 10 + (index / 5) % 3 * 21)
+	_geser = (absi(id.hash()) % 100) / 100.0 * 0.3 - 0.15
 	mark.visible = false
 	add_child(mark)
 
 
-func spot_of(p: String) -> Vector2:
-	if p.begins_with("@"):
-		return grid.unstuck(Vector2(float(p.get_slice(",", 0).substr(1)), float(p.get_slice(",", 1))), Vector2(8, 6))
-	if p.begins_with("pulang:"):
-		var b := Db.get_def("bangunan", p.substr(7))
-		return grid.unstuck(Vector2(b.pintu[0], b.pintu[1] + 6), Vector2(8, 5))
-	var a: Array = Db.map.tempat[p] if Db.map.tempat.has(p) else Db.get_def("bangunan", p).pintu
-	return grid.unstuck(Vector2(a[0], a[1]) + _slot * (1.0 if p in ["lapangan", "warung", "balai", "sungai", "kebun", "lapak", "peron", "kebun_inti", "surau", "barak"] else 0.45), Vector2(8, 6))
+func anak() -> bool:
+	return gaya in ANAK
 
 
+## Tinggi badan dalam pixel, untuk letak balon ucapan.
+func tinggi() -> float:
+	return (40.0 if gaya in ["murid_sd", "kecil"] else 50.0) - (12.0 if anim in DUDUK else 0.0)
+
+
+## Siap diajak mengobrol: diam di tempat, tidak sibuk, dan tidak sedang menjalankan tugas mendadak.
+func bebas() -> bool:
+	return visible and not inside and not naik and talking <= 0.0 and not cakap and path.is_empty() and not antre and tugas.is_empty() and (mode in ["", "lingkar", "kerja"] or mode in ["patroli", "keliling"] and _wait > 1.0)
+
+
+## Duduk atau memegang gerobak: berbicara tanpa berputar badan.
+func terpaku() -> bool:
+	return anim in DUDUK or anim == "gerobak"
+
+
+## Letakkan langsung di tempat yang seharusnya, tanpa berjalan. Dipakai saat memuat dan sesudah tidur.
 func reset(s: GameState) -> void:
-	var p := NpcLogic.plan(s, def, tokoh)
-	place = p[0]
-	_work = p[1]
-	home = spot_of(place)
+	tugas = {}
+	cakap = false
+	talking = 0.0
+	naik = false
+	antre = false
+	_buntu = ""
+	_membawa = false
+	_mulai(_mau(s))
 	pos = home
 	position = pos.round()
-	path.clear()
-	_masuk(place.begins_with("pulang:"))
+	path = PackedVector2Array()
+	if place.begins_with("pulang:") or place.begins_with("dalam:"):
+		_masuk(true)
 	tuju = 0
 	hadap = 0
+	_wait = randf_range(0.0, 2.0)
+	_on = 0.0
 	set_anim("diam")
 
 
 func _masuk(ya: bool) -> void:
 	inside = ya
-	di = place.trim_prefix("pulang:") if ya else ""
+	di = NpcLogic.pokok(place.trim_prefix("pulang:").trim_prefix("dalam:")) if ya else ""
+
+
+## Rencana yang berlaku sekarang, sesudah tugas mendadak dan panggilan acara.
+func _mau(s: GameState) -> Array:
+	if not tugas.is_empty():
+		return [tugas.ke, tugas.get("act", "")]
+	var want := NpcLogic.plan(s, def, tokoh, _geser)
+	if want[0] == _buntu:
+		return ["pulang:" + rumah, ""]
+	_buntu = ""
+	return want
+
+
+## Catat tempat dan kegiatan baru, lalu tentukan titik berdirinya.
+func _mulai(want: Array) -> void:
+	p.lepas(self)
+	place = want[0]
+	_work = want[1]
+	mode = "" if place.begins_with("pulang:") or place.begins_with("dalam:") or place.begins_with("@") else place.get_slice(":", 1) if place.contains(":") else ""
+	if place.begins_with("patroli:") or place.begins_with("keliling:"):
+		mode = place.get_slice(":", 0)
+	p.isi_tempat(self)
+
+
+func rencana(s: GameState) -> void:
+	if cakap and tugas.is_empty():
+		return                                       # selesaikan dulu obrolannya
+	var want := _mau(s)
+	if want[0] == place:
+		_work = want[1]
+		return
+	var luar := inside
+	var dari := di
+	naik = false
+	_mulai(want)
+	if place.begins_with("kendara:"):
+		p.naikkan(self)
+		return
+	if luar and place in ["dalam:" + dari, "pulang:" + dari]:
+		return                                       # sudah di dalam bangunan yang sama
+	if luar:
+		_masuk(false)
+	_membawa = false
+	_lari = false
+	cakap = false
+	_on = 0.0
+	p.minta_jalan(self)
+
+
+## Tempat tujuannya tidak bisa dicapai, misalnya jembatan masih putus: pulang saja.
+func buntu() -> void:
+	if place.begins_with("pulang:"):
+		if not visible:
+			pos = home
+			_masuk(true)
+		return
+	_buntu = place
+	_mulai(["pulang:" + rumah, ""])
+	p.minta_jalan(self)
 
 
 ## Nama tempat yang sedang dituju atau ditempati, untuk ditanyakan ke tetangga.
 func nama_tempat() -> String:
-	var p := place.trim_prefix("pulang:")
-	return Tempat.nama(p) if not Db.get_def("bangunan", p).is_empty() or Db.shops.has(p) else Db.t("sekitar desa")
+	if naik:
+		return Db.t("jalan")
+	if place.begins_with("patroli:"):
+		return Db.t("jalan, berpatroli")
+	if place.begins_with("keliling:"):
+		return Db.t("jalan, berjualan keliling")
+	if place.begins_with("@"):
+		return Db.t("depan rumah")
+	var a := NpcLogic.pokok(place.trim_prefix("pulang:").trim_prefix("dalam:"))
+	var n := Tempat.nama(a)
+	return n if n != "" else Db.t("sekitar desa")
 
 
-## Kegiatan yang gambarnya memang ada untuk orang ini.
-func _can(a: String) -> bool:
-	return a != "" and Art.has("%s/%s/d/0" % [who, a])
+func perintah(ke: String, act := "", cepat := false) -> void:
+	tugas = {"ke": ke, "act": act, "cepat": cepat}
+	_cek = 0.0
+
+
+func selesai_tugas() -> void:
+	tugas = {}
+	_cek = 0.0
 
 
 func tick(delta: float, s: GameState, near: bool) -> void:
-	var want := NpcLogic.plan(s, def, tokoh)
-	if want[0] != place:
-		place = want[0]
-		_work = want[1]
-		_masuk(false)
-		home = spot_of(place)
-		path = grid.path(pos, home)
-		if path.is_empty():
-			pos = home
-			_masuk(place.begins_with("pulang:"))
-	elif want[1] != _work:
-		_work = want[1]
-	if inside:
+	_cek -= delta
+	if _cek <= 0.0:
+		_cek = randf_range(0.5, 0.9) if near else randf_range(1.2, 2.4)
+		rencana(s)
+	if inside or naik:
 		return
 	if talking > 0.0:
 		talking -= delta
-		set_anim("bicara" if Art.has(who + "/bicara/d/0") and tuju in [0, 1, 2, 6, 7] else "diam")
+		if near:
+			_omong()
+			advance(delta)
+	elif cakap:
 		if near: advance(delta)
 	elif not path.is_empty():
-		var hurry := s.weather in ["deras", "petir"]
-		var run := _hop.size() > 0 or (hurry and _can("lari"))
-		var step := (118.0 if run else (70.0 if hurry else 52.0)) * delta
-		var to := path[0] - pos
-		if to.length() <= step:
-			pos = path[0]
-			path.remove_at(0)
-			if path.is_empty():
-				_hop = []
-				_wait = randf_range(0.4, 1.4)
-				if place.begins_with("pulang:"):
-					_masuk(true)
-					return
-		else:
-			pos += to.normalized() * step
-			if near: face(to)
-		if near:
-			set_anim("lari" if run and _can("lari") else (_work if _work in ["bawa", "dorong"] and _can(_work) else "jalan"))
-			advance_walk(delta, step)
-	else:
+		_jalan(delta, s, near)
+	elif not antre:
 		_wait -= delta
 		_on -= delta
-		if near:
-			_busy(delta, s)
+		if mode in ["patroli", "keliling"]:
+			_berkeliling(delta, near)
+		elif near:
+			match mode:
+				"baris", "pimpin": _berbaris()
+				"lingkar": _melingkar(delta)
+				"main": _bermain(delta)
+				"kerja": _bekerja(delta)
+				_: _busy(delta, s)
+	elif near:
+		set_anim("diam")
+		advance(delta)
 	position = pos.round()
 
 
-## Sampai di tempat: kerjakan kegiatannya, selingi dengan berpindah sedikit dan beristirahat.
+## Gaya berbicara: yang sedang duduk tetap duduk.
+func _omong() -> void:
+	if terpaku():
+		return
+	set_anim("bicara" if tuju in DEPAN and punya("bicara") else "diam")
+
+
+func dengar() -> void:
+	if not terpaku():
+		set_anim("diam")
+
+
+func _jalan(delta: float, s: GameState, near: bool) -> void:
+	var gegas: bool = tugas.get("cepat", false) or _lari
+	var v := LARI if gegas else (GEGAS if s.weather in LEBAT else JALAN)
+	var step := v * delta
+	if not near and path.size() > 6:
+		step *= 4.0                                   # perjalanan jauh di luar layar dipersingkat
+	var sisa := step
+	var to := Vector2.ZERO
+	while sisa > 0.0 and not path.is_empty():
+		to = path[0] - pos
+		var d := to.length()
+		if d <= sisa:
+			pos = path[0]
+			path.remove_at(0)
+			sisa -= d
+		else:
+			pos += to / d * sisa
+			sisa = 0.0
+	if near:
+		face(to)
+		var a := "lari" if (gegas or s.weather in LEBAT) and punya("lari") else "jalan"
+		if mode == "keliling" and punya("gerobak"):
+			a = "gerobak"
+		elif _membawa:
+			a = bisa(_work)
+		set_anim(a)
+		advance_walk(delta, step)
+	if path.is_empty():
+		_tiba()
+
+
+func _tiba() -> void:
+	_lari = false
+	if place.begins_with("pulang:") or place.begins_with("dalam:"):
+		_masuk(true)
+		return
+	_wait = randf_range(0.2, 1.0)
+	if mode == "patroli":
+		_wait = randf_range(2.0, 6.0)
+	elif mode == "keliling":
+		_wait = randf_range(10.0, 18.0)
+
+
+# ---------------------------------------------------------------- kegiatan
+## Arah yang punya gambar untuk kegiatan ini.
+func _hadap_kerja(a: String) -> void:
+	var pilihan := []
+	if Art.has("%s/%s/d/0" % [who, a]): pilihan.append(0)
+	if Art.has("%s/%s/s/0" % [who, a]): pilihan.append_array([2, 6])
+	if not pilihan.is_empty() and not tuju in pilihan:
+		tuju = pilihan[randi() % pilihan.size()]
+		hadap = tuju
+
+
+func _gaya(a: String, putaran: int) -> void:
+	_hadap_kerja(a)
+	set_anim(a)
+	_on = _count(a) / float(LAJU.get(a, 6.0)) * putaran
+
+
+## Kegiatan di satu tempat, diselingi berpindah sedikit, melihat sekitar, dan beristirahat.
 func _busy(delta: float, s: GameState) -> void:
 	if _on > 0.0:
 		advance(delta)
 		return
 	if _wait > 0.0:
-		set_anim("putar" if hadap != tuju and _can("putar") else "diam")
+		set_anim("putar" if hadap != tuju and punya("putar") else "diam")
 		advance(delta)
 		return
-	if _work == "duduk":
-		tuju = 0
-		set_anim("duduk")
-		_on = randf_range(5.0, 11.0)
-		_wait = randf_range(0.3, 1.0)
+	var a := bisa(_work)
+	if a in DUDUK:
+		if kursi >= 0 or a == "kelereng": tuju = 0
+		_hadap_kerja(a)
+		set_anim(a)
+		_on = randf_range(6.0, 14.0)
 		return
-	var work := _can(_work) and _work not in ["bawa", "dorong", "lari"]
-	if work and randf() < 0.72:
-		tuju = [0, 2, 6][randi() % 3] if _work in ["catat", "lambai"] else [2, 6][randi() % 2]
-		hadap = tuju
-		set_anim(_work)
-		_on = _count(_work) / float(LAJU.get(_work, 6.0)) * (randi_range(2, 5) if _work != "lambai" else 1)
+	if _work in ANGKUT and a in ANGKUT:
+		_angkut()
+		return
+	if a != "" and not a in ["lari", "jalan"] and randf() < 0.72:
+		_gaya(a, randi_range(2, 5) if a != "lambai" else 1)
 		_wait = randf_range(0.6, 2.4)
 		return
-	var far := 96.0 if _work in ["lari", "bawa", "dorong"] else 34.0
-	var q := home + Vector2(randf_range(-far, far), randf_range(-far * 0.35, far * 0.5))
-	if not grid.blocked(q, Vector2(8, 6)) and not s.weather in ["deras", "petir"]:
-		path = PackedVector2Array([q]) if far < 50.0 else grid.path(pos, q)
-		_hop = [1] if _work == "lari" else []
+	var far := 96.0 if a == "lari" else 30.0
+	var q := home + Vector2(randf_range(-far, far), randf_range(-far * 0.2, far * 0.5))
+	if kursi < 0 and randf() < 0.45 and not s.weather in LEBAT and not grid.blocked(q, BADAN):
+		_ke(q, a == "lari")
 	else:
 		face([Vector2.DOWN, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT][randi() % 4])
 	_wait = randf_range(0.8, 3.0)
 
 
+## Berjalan ke titik dekat. Jalur pendek dicari supaya tidak menembus pagar.
+func _ke(q: Vector2, lari_ := false) -> void:
+	path = grid.path(pos, q) if pos.distance_to(q) > 40.0 else PackedVector2Array([q])
+	if not path.is_empty() and path[-1].distance_to(q) > 40.0:
+		path = PackedVector2Array()
+	_lari = lari_
+
+
+## Mengangkut: ambil di satu ujung, letakkan di ujung lain, lalu kembali dengan tangan kosong.
+func _angkut() -> void:
+	_giliran += 1
+	var ujung := home + Vector2(76.0 if slot % 2 == 0 else -76.0, 14.0 + 10.0 * (slot % 3))
+	if grid.blocked(ujung, BADAN):
+		ujung = home + Vector2(-64.0 if slot % 2 == 0 else 64.0, 22.0)
+	if _giliran % 2 == 1:
+		_gaya(bisa("ambil"), 1)
+		_membawa = true
+		_ke(ujung if not grid.blocked(ujung, BADAN) else home)
+	else:
+		_gaya(bisa("ambil"), 1)
+		_membawa = false
+		_ke(home)
+	_wait = randf_range(0.2, 0.8)
+
+
+## Baris dan pemimpinnya bergerak serempak mengikuti irama Penduduk.
+func _berbaris() -> void:
+	tuju = 4 if mode == "baris" else 0
+	var a := bisa(_work)
+	if a != "" and not Art.has("%s/%s/u/0" % [who, a]) and mode == "baris":
+		tuju = 0 if Art.has("%s/%s/d/0" % [who, a]) else 2
+	hadap = tuju
+	set_anim(a if a != "" and not a in ["lari", "jalan"] else "diam")
+	_t = fmod(p.waktu * float(LAJU.get(anim, 2.0)), _count(anim))
+	show_frame()
+
+
+func _melingkar(delta: float) -> void:
+	face(pusat - pos)
+	var a := bisa(_work)
+	if a in DUDUK:
+		if not Art.has("%s/%s/%s/0" % [who, a, NAMA[tuju]]):
+			tuju = 0 if pusat.y >= pos.y - 4.0 else (2 if pusat.x > pos.x else 6)
+		set_anim(a)
+	elif _on <= 0.0:
+		if randf() < 0.3 and punya("lambai"):
+			set_anim("lambai")
+			_on = _count("lambai") / 8.0
+		else:
+			set_anim("diam")
+			_on = randf_range(1.5, 4.0)
+	advance(delta)
+
+
+func _bekerja(delta: float) -> void:
+	if _on > 0.0:
+		advance(delta)
+		return
+	if _wait > 0.0:
+		set_anim("diam")
+		advance(delta)
+		return
+	_giliran += 1
+	var a := bisa(_work)
+	if a == "" or a == "lari" or _giliran % 4 == 0:
+		_ke(p.dekat_rekan(self) if randf() < 0.45 else p.titik_acak(self, 220.0))
+		return
+	_gaya(a, randi_range(2, 4))
+	_wait = randf_range(0.3, 1.2)
+
+
+func _bermain(delta: float) -> void:
+	var a := bisa(_work)
+	if _work == "tendang" and p.main_bola(self, delta):
+		return
+	if a in DUDUK:
+		_hadap_kerja(a)
+		set_anim(a)
+		advance(delta)
+		return
+	if _on > 0.0:
+		advance(delta)
+		return
+	if _wait > 0.0:
+		set_anim("diam")
+		advance(delta)
+		return
+	if randf() < 0.25 and punya("lambai"):
+		_gaya("lambai", 1)
+		return
+	_ke(p.titik_acak(self, 130.0), true)
+	_wait = randf_range(0.2, 1.4)
+
+
+## Berlari langsung ke titik tanpa jalur, untuk mengejar bola di lapangan terbuka. Kembali jarak yang tersisa.
+func kejar(q: Vector2, delta: float, v := LARI) -> float:
+	var to := q - pos
+	var d := to.length()
+	if d < 5.0:
+		set_anim("diam")
+		advance(delta)
+		return d
+	var step := minf(d, v * delta)
+	pos = grid.slide(pos, BADAN, to / d * step)
+	face(to)
+	set_anim("lari" if v > 80.0 and punya("lari") else "jalan")
+	advance_walk(delta, step)
+	return d - step
+
+
+func tendang(ke: Vector2) -> void:
+	face(ke - pos, true)
+	_gaya("tendang" if punya("tendang") else "diam", 1)
+	_wait = 0.25
+
+
+func _berkeliling(delta: float, near: bool) -> void:
+	if _wait > 0.0:
+		if near:
+			if mode == "keliling" and punya("gerobak"):          # gerobaknya tetap terlihat saat berhenti
+				if anim != "gerobak":
+					set_anim("gerobak")
+				turn(delta)
+				show_frame()
+				return
+			if _on <= 0.0:
+				_on = randf_range(1.2, 2.6)
+				face([Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT][randi() % 3])
+			var a := bisa(_work)
+			set_anim(a if a != "" and not a in ["lari", "jalan"] else "diam")
+			_hadap_kerja(anim)
+			advance(delta)
+		return
+	var rute := p.rute_keliling(self)
+	_titik = (_titik + 1) % rute.size()
+	home = p.singgah(self, rute[_titik])
+	p.minta_jalan(self)
+	_lari = _work == "lari"
+
+
+# ---------------------------------------------------------------- tanda di atas kepala
 func set_mark(m: String) -> void:
 	if m == _mark:
 		return

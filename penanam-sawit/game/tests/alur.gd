@@ -256,7 +256,7 @@ func _usaha() -> void:
 	await until(func(): return w.player.busy <= 0.0, "selesai")
 	yes(not Db.plots.any(func(p): return "hutan" in p.id), "hutan tidak dijual")
 	# setiap warga, setiap giliran bicara, dan hadiah
-	s.bag.add("madu", 12)
+	s.bag.add("madu", Db.npcs.size())
 	for d in Db.npcs:
 		for turn in 5:
 			main._talk(d.id)

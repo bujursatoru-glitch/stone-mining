@@ -1,44 +1,102 @@
 class_name NpcLogic
 extends RefCounted
+## Jadwal dan kalimat warga. Rencana seseorang ditentukan oleh jam, hari, cuaca, jembatan, dan acara desa.
+##
+## Bentuk tempat dalam jadwal:
+##   "pasar_baru"          berdiri di sekitar tempat itu
+##   "@x,y"                titik tertentu
+##   "rumah" / "@rumah"    di dalam rumahnya / di halaman rumahnya
+##   "dalam:sd_kelas"      masuk ke bangunan itu
+##   "taman:lingkar"       duduk melingkar; juga :baris, :pimpin, :main, dan :kerja
+##   "patroli:kota"        berkeliling menurut daftar rute
+##   "keliling:desa"       berjualan keliling menurut daftar rute
+##   "kendara:mbg"         ikut di kendaraan
+
+
+## Jadwal yang berlaku hari ini: hari libur, sesudah jembatan terbuka, atau hari biasa.
+static func jadwal(s: GameState, d: Dictionary, tokoh := true) -> Array:
+	var p: Dictionary = d if tokoh or not d.has("peran") else Db.folk.profil[d.peran]
+	if p.has("jadwal_libur") and _hari(s, p.get("libur", [])):
+		return p.jadwal_libur
+	if p.has("jadwal_jembatan") and s.flags.get("jembatan", false):
+		return p.jadwal_jembatan
+	return p.jadwal
+
+
+static func _hari(s: GameState, list: Array) -> bool:
+	var h := s.weekday()
+	for x in list:
+		if int(x) == h:
+			return true
+	return false
 
 
 static func place(s: GameState, npc: Dictionary) -> String:
-	var plan: Array = npc.jadwal
-	if s.flags.get("jembatan", false) and npc.has("jadwal_jembatan"):
-		plan = npc.jadwal_jembatan
-	var at: String = plan[-1][1]
-	for e in plan:
-		if s.hour >= e[0]:
-			at = e[1]
-	return at
+	return _entri(s, jadwal(s, npc), s.hour)[1]
 
 
-## Rencana lengkap saat ini: [tempat, kegiatan]. Hujan deras membuat orang berteduh, malam membuat orang pulang.
-static func plan(s: GameState, d: Dictionary, tokoh := true) -> Array:
-	var at := ""
-	var act := ""
-	if tokoh:
-		at = place(s, d)
-		act = Db.folk.kegiatan.get(d.id, {}).get(at, "")
-	else:
-		at = d.jadwal[-1][1]
-		act = d.jadwal[-1][2]
-		for e in d.jadwal:
-			if s.hour >= e[0]:
-				at = e[1]
-				act = e[2]
+static func _entri(s: GameState, list: Array, jam: float) -> Array:
+	var out: Array = list[-1]
+	for e in list:
+		if jam >= e[0] and (e.size() < 4 or _hari(s, e[3])):
+			out = e
+	return out
+
+
+## Nama tempat tanpa susunannya: "taman:lingkar" -> "taman".
+static func pokok(at: String) -> String:
+	return at.get_slice(":", 0)
+
+
+## Rencana lengkap saat ini: [tempat, kegiatan]. `geser` membuat tiap orang berangkat sedikit lebih awal atau lambat.
+static func plan(s: GameState, d: Dictionary, tokoh := true, geser := 0.0) -> Array:
+	var e := _entri(s, jadwal(s, d, tokoh), fposmod(s.hour + geser, 24.0))
+	var at: String = e[1]
+	var act: String = e[2] if e.size() > 2 else (Db.folk.kegiatan.get(d.id, {}).get(at, "") if tokoh else "")
 	if at == "peron_desa":
 		at = "lapak"
 	var rumah: String = Db.folk.rumah.get(d.id, "") if tokoh else d.rumah
-	if (s.hour >= (21.5 if tokoh else 20.0) or s.hour < 5.0) and rumah != "":
+	var malam: bool = d.get("malam", false) or not tokoh and d.has("peran")       # jadwalnya sudah mengatur malam sendiri
+	if rumah != "" and not malam and (s.hour >= (21.5 if tokoh else 20.0) or s.hour < 5.0):
 		return ["pulang:" + rumah, ""]
+	if at == "rumah":
+		return ["pulang:" + rumah, ""]
+	if at == "@rumah":
+		at = "@" + _depan(rumah)
 	if s.weather in ["deras", "petir"]:
-		if Db.folk.teduh.has(at):
-			at = Db.folk.teduh[at]
-			act = Db.folk.kegiatan.get(d.id, {}).get(at, "") if tokoh else ""
-		elif not tokoh and at in ["kebun_inti", "peron", "dermaga_desa", "menara", "hutan", "sumur"]:
+		var p := pokok(at)
+		if Db.folk.teduh.has(p):
+			at = Db.folk.teduh[p]
+			act = Db.folk.kegiatan.get(d.id, {}).get(at, "") if tokoh else "duduk"
+		elif at.begins_with("@") or p == "keliling" or not tokoh and p in ["kebun_inti", "peron", "dermaga_desa", "menara", "hutan", "sumur"]:
 			return ["pulang:" + rumah, ""]
 	return [at, act]
+
+
+## Halaman rumah: sedikit di samping pintu.
+static func _depan(rumah: String) -> String:
+	var b := Db.get_def("bangunan", rumah)
+	return "%d,%d" % [int(b.pintu[0]) + 30, int(b.pintu[1]) + 20]
+
+
+## Sebutan pekerjaan warga biasa.
+static func sebutan(d: Dictionary) -> String:
+	return d.get("sebutan", _profil(d).get("sebutan", ""))
+
+
+## Keterangan pekerjaan siapa saja, untuk papan nama dan daftar.
+static func jabatan(d: Dictionary) -> String:
+	return sebutan(d) if Db.has_def("orang", d.get("id", "")) else d.get("peran", "")
+
+
+## Golongan bicara: menentukan kalimat dan obrolan yang cocok.
+static func gaya(d: Dictionary) -> String:
+	return d.get("gaya", _profil(d).get("ujar", ""))
+
+
+## Profil pekerjaan warga biasa. Tokoh cerita tidak punya.
+static func _profil(d: Dictionary) -> Dictionary:
+	return Db.folk.profil.get(d.get("peran", ""), {})
 
 
 static func is_open(s: GameState, npc: Dictionary) -> bool:
@@ -53,8 +111,14 @@ static func matches(s: GameState, c: Dictionary, npc_id: String) -> bool:
 		var ok := true
 		match k:
 			"hari_maks": ok = s.day <= int(v)
+			"hari_min": ok = s.day >= int(v)
 			"cuaca": ok = (v as Array).has(s.weather)
+			"musim": ok = (v as Array).has(Musim.id(s))
+			"jam": ok = s.hour >= v[0] and s.hour < v[1]
+			"pekan": ok = _hari(s, v)
 			"relasi": ok = s.relations.get(npc_id, 0.0) >= v
+			"relasi_maks": ok = s.relations.get(npc_id, 0.0) < v
+			"percaya": ok = Hubungan.percaya(s, npc_id) >= v
 			"energi_maks": ok = s.energy <= v
 			"harga_min": ok = Economy.price_index(s) >= v
 			"harga_maks": ok = Economy.price_index(s) <= v
@@ -71,6 +135,10 @@ static func matches(s: GameState, c: Dictionary, npc_id: String) -> bool:
 			"lestari_maks": ok = s.lestari <= v
 			"pekerja": ok = s.workers.size() >= int(v)
 			"kontrak": ok = not s.contract.is_empty()
+			"event": ok = s.events.any(func(e): return e.id == v)
+			"sakit": ok = not s.sakit.is_empty()
+			"cerita": ok = Cerita.cocok(s, v)
+			"kejadian": ok = Kejadian.ada(s, v)
 			_: push_error("Syarat dialog tidak dikenal: " + k)
 		if not ok:
 			return false

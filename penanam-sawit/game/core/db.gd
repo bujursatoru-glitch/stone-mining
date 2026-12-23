@@ -23,9 +23,11 @@ var career: Array
 var decisions: Array
 var pairs: Array
 var places: Dictionary               ## id bangunan atau toko -> data/tempat.json
+var talks: Dictionary                ## obrolan warga, sapaan, dan kabar: data/obrolan.json
+var vendors: Dictionary              ## dagangan perorangan: data/dagang.json
 var shops: Dictionary                ## toko di dalam ruko: id -> {nama, x, y}
 
-const CODE_KEYS := ["id", "ikon", "warna", "pemberi", "jenis", "toko", "perlu", "suara", "sprite", "rumah", "muka", "rute", "varian", "benda", "jadwal", "kas", "dari", "cek", "tanda", "hitung", "sapa", "npc", "halaman", "sekolah", "mutu"]
+const CODE_KEYS := ["id", "ikon", "warna", "pemberi", "jenis", "toko", "perlu", "suara", "sprite", "rumah", "muka", "rute", "varian", "benda", "jadwal", "kas", "dari", "cek", "tanda", "hitung", "sapa", "npc", "halaman", "sekolah", "mutu", "gaya", "a", "b", "tempat", "urusan", "peran_id"]
 
 var _index := {}
 var _words := {}                    ## teks Indonesia -> terjemahan; kosong untuk bahasa Indonesia
@@ -94,10 +96,12 @@ func _load_all() -> void:
 	places = _translated(load_json("tempat"))
 	traffic = load_json("lalin")
 	folk = _translated(load_json("warga"))
+	talks = _translated(load_json("obrolan"))
+	vendors = _translated(load_json("dagang"))
 	career = _translated(load_json("karier"))
 	decisions = _translated(load_json("putusan"))
 	pairs = _translated(load_json("kombinasi"))
-	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs]]:
+	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs], ["orang", folk.orang]]:
 		var d := {}
 		for e in pair[1]:
 			d[e.id] = e
@@ -122,6 +126,12 @@ func get_def(kind: String, id: String) -> Dictionary:
 ## Sifat permukaan menurut hurufnya di peta. Tebing dan luar peta dianggap rumput.
 func ground(muka: String) -> Dictionary:
 	return bal.medan.get(muka, bal.medan.r)
+
+
+## Siapa saja yang punya nama: tokoh cerita atau warga biasa.
+func orang(id: String) -> Dictionary:
+	var d := get_def("npc", id)
+	return d if not d.is_empty() else get_def("orang", id)
 
 
 func has_def(kind: String, id: String) -> bool:

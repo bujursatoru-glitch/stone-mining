@@ -6,7 +6,7 @@ IRIS = {'sawo': 'matang'}
 
 
 def potret(nama, raut='biasa', S=96):
-    tidur = raut == 'tidur'; sp = dict(ORANG[nama]); sp['kepala'] = 'rambut' if tidur else sp['kepala']; sp['naik_topi'] = {'helm': 2.0, 'topi': .8, 'kain_topi': .9, 'topi_mundur': .5}.get(sp['kepala'], 0); k = 3.15 / (.55 + .45 * sp['tinggi']); p = pose(hr=(.0, .02, .03 if raut != 'cemas' else -.05), tl=('fk', .05, .12, .15), tk=('fk', .05, .12, .15))
+    tidur = raut == 'tidur'; sp = dict(ORANG[nama]); sp['kepala'] = 'rambut' if tidur else sp['kepala']; sp['naik_topi'] = {'helm': 2.0, 'topi': .8, 'kain_topi': .9, 'topi_mundur': .5, 'helm_damkar': 2.0, 'topi_dinas': 1.0, 'topi_koki': .8, 'topi_lebar': 1.1, 'ikat': .3}.get(sp['kepala'], 0); k = 3.15 / (.55 + .45 * sp['tinggi']); p = pose(hr=(.0, .02, .03 if raut != 'cemas' else -.05), tl=('fk', .05, .12, .15), tk=('fk', .05, .12, .15))
     g, J = tubuh(sp, p); c = J['K'] + np.array([0, 0, -3.4 * J['hs']])
     T = []
     for t in g.t: q = np.array(t, float).reshape(-1, 8); q[:, :3] = (q[:, :3] - c) * k; T.append(q.reshape(np.shape(t)))
@@ -34,7 +34,7 @@ def potret(nama, raut='biasa', S=96):
     pipi = mix(sk[3], rgb('cf5a48'), .34 if pr else .16)
     for s in (-1, 1): x, y = f(s * 3.1, -1.9); oval(x, y, 4.2 if s < 0 else 3.6, 2.8, pipi, .55)
     class L: pass
-    q = L(); q.cv, q.Z, q.R = cv, h.Z, h.R; q.titik = lambda v: h.titik((np.asarray(v) - c) * k); kancing(q, sp, p, J)
+    q = L(); q.cv, q.Z, q.R = cv, h.Z, h.R; q.titik = lambda v: h.titik((np.asarray(v) - c) * k); kancing(q, sp, p, J, 3)
     # mata
     for s in (-1, 1):
         x, y = f(s * 2.05, .35); w = 3.7 if s < 0 else 3.3; hgt = 2.7 if not muda else 3.2
@@ -48,7 +48,9 @@ def potret(nama, raut='biasa', S=96):
             ix = x + .8; oval(ix, y, 2.1 + .2 * muda, hgt, rgb('3a2218')); oval(ix, y + .3, 1.2, 1.4, rgb('120b0c')); cap(ix - 1.2, y - 1.4, (255, 255, 255)); cap(ix - .2, y - 1.4, (255, 255, 255)); cap(ix + 1, y + 1.2, rgb('7a4a30'))
             garis([(x - w - .4, y - hgt * .35), (x - w * .5, y - hgt - .3), (x + w * .5, y - hgt - .3), (x + w + .4, y - hgt * .3)], INK, 2 if pr else 1); garis([(x - w * .7, y + hgt + .1), (x + w * .7, y + hgt + .1)], sk[1])
             if pr: cap(x + s * (w + .8), y - hgt * .7, INK); cap(x + s * (w + 1.6), y - hgt * .7 - 1, INK)
-        if sp.get('kaca'):
+        if sp.get('kaca') == 'hitam':
+            oval(x, y + .3, w + 2.2, hgt + 2, (20, 23, 31)); garis([(x - 2.4, y - 1.6), (x + .4, y - 1.6)], (92, 106, 126)); garis([(x - 3, y - .6), (x - 1.4, y - .6)], (64, 76, 94))
+        elif sp.get('kaca'):
             fr = (46, 50, 60)
             for a_ in np.linspace(0, TAU, 60): cap(x + math.cos(a_) * (w + 2), y + math.sin(a_) * (hgt + 2.2), fr, 1, True)
             for q in range(3): cap(x - 2 + q, y - 3 + (2 - q), (255, 255, 255), .5)
@@ -70,7 +72,13 @@ def potret(nama, raut='biasa', S=96):
         for q in range(-6, 7): t = abs(q) / 6; hh = 2.6 * (1 - t ** 2) + .8; [cap(x + q, y + t * t * 2.2 - .4 + z, c_[3 if z == 0 and q < 2 else (2 if z < hh - 1 else 1)]) for z in range(int(hh) + 1)]
         if sp['kumis'] == 'uban':
             x, y = f(.15, -5.4); [cap(x + q, y - 1 + z, c_[2 + (q + z) % 2]) for q in range(-4, 5) for z in range(4 - abs(q) // 2)]
-    if tua or sp['kepala'] == 'peci':
+    if 'janggut' in sp:
+        c_ = RAMBUT[sp['janggut']]
+        for q in range(-9, 10):
+            x, y = f(q * .36, -5.0 + abs(q) * .16)
+            for z in range(5 - abs(q) // 4): cap(x, y - 1 + z, c_[2 if (q + z) % 3 else 1], .9)
+        x, y = f(.15, -2.75); [cap(x + q, y + 1 + (abs(q) > 4), c_[2]) for q in range(-5, 6)]
+    if tua or (sp['kepala'] == 'peci' and not sp.get('muda')):
         for s in (-1, 1): x, y = f(s * 3.6, -1.5); garis([(x, y), (x + s * 1.2, y + 4)], sk[1], 1, .6); x, y = f(s * 3.9, .2); garis([(x, y), (x + s * 2, y - 1)], sk[1], 1, .6)
         for z in (3.7, 4.4): a_, b_ = f(-1.8, z), f(1.8, z); garis([a_, b_], sk[1], 1, .5)
     if nama == 'andi': x, y = f(-3.4, -2.6); garis([(x, y), (x + 4, y + 1)], rgb('2b2f36'), 1, .5); garis([(x + 1, y + 2), (x + 3, y + 2)], rgb('2b2f36'), 1, .4)
@@ -81,7 +89,7 @@ def potret(nama, raut='biasa', S=96):
 
 if __name__ == '__main__':
     import sys
-    n = list(ORANG); im = Image.new('RGBA', (96 * 10, 96 * 3), (70, 104, 92, 255))
-    for i, q in enumerate(n): im.alpha_composite(potret(q).im, (i % 10 * 96, i // 10 * 96))
+    n = list(ORANG); im = Image.new('RGBA', (96 * 10, 96 * (3 + (len(n) - 11) // 10)), (70, 104, 92, 255))
+    for i, q in enumerate(n): im.alpha_composite(potret(q).im, (i % 10 * 96, (i // 10 + (i >= 20)) * 96))
     for i, (q, r) in enumerate((('petani', 'senang'), ('petani', 'cemas'), ('bu_sari', 'senang'), ('bu_sari', 'cemas'), ('pak_joko', 'senang'), ('pak_tani', 'cemas'), ('rina', 'senang'), ('warga_b', 'senang'), ('bu_maya', 'cemas'), ('pak_rahmat', 'senang'))): im.alpha_composite(potret(q, r).im, (i * 96, 192))
     im.resize((im.width * 2, im.height * 2), 0).convert('RGB').save(sys.argv[1])

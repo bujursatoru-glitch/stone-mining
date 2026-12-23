@@ -109,7 +109,7 @@ func _learn() -> void:
 	var english := {}
 	for k in words:
 		for w in _split(words[k]): english[w] = true
-	for l in [Db.npcs, Db.workers.nama]:
+	for l in [Db.npcs, Db.workers.nama, Db.folk.orang]:
 		for n in l:
 			for w in _split(n.nama if n is Dictionary else n): english[w] = true
 	for w in ["bahasa", "indonesia", "sotek", "jaya"]: english[w] = true

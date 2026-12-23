@@ -241,14 +241,17 @@ VARIAN = {      # nama -> (jenis, pengendara atau None, isi, frame roda)
 BENTUK = {'pickup': pickup, 'pickup_b': lambda i, u: pickup(i, u, '4f7f9c'), 'mobil': mobil, 'mobil_b': lambda i, u: mobil(i, u, '8c2f34'), 'truk': truk, 'truk_b': lambda i, u: truk(i, u, '3f8a66')}
 
 
+TAMBAHAN = {}       # bentuk beroda dua dari kendaraan_kota.py
+
+
 def kendaraan(var, arah, f=0):
     """arah 0..8: 0 bawah, 4 kanan, 8 atas."""
     j, org, isi, n = VARIAN[var]; u = f / n if n > 2 else f / 8.; yaw = math.pi * arah / 8
     if j in BENTUK: return rupa(BENTUK[j](isi, u), *KANVAS, yaw, pitch=MIRING_K).cv
-    fn = {'sepeda': lambda g: sepeda_b(g, u), 'motor': lambda g: motor_b(g, u), 'motor_kebun': lambda g: motor_b(g, u, True, isi), 'traktor': lambda g: traktor_b(g, isi, u), 'perahu': lambda g: perahu_b(g, isi, u)}[j]
+    fn = {'sepeda': lambda g: sepeda_b(g, u), 'motor': lambda g: motor_b(g, u), 'motor_kebun': lambda g: motor_b(g, u, True, isi), 'traktor': lambda g: traktor_b(g, isi, u), 'perahu': lambda g: perahu_b(g, isi, u), **{k: (lambda g, f_=f_: f_(g, u)) for k, f_ in TAMBAHAN.items()}}[j]
     if org is None:
         g = Bentuk(); fn(g); return rupa(g, *KANVAS, yaw, pitch=MIRING_K).cv
-    p = {'sepeda': lambda: sepeda_pose(u), 'motor': motor_pose, 'motor_kebun': lambda: motor_pose(True), 'traktor': lambda: duduk_di(13, 25.5, (4.4, .5, 36), ((5.4, -1.5, 19), (5.4, -1.5, 19)), .05), 'perahu': perahu_pose}[j]()
+    p = {'sepeda': lambda: sepeda_pose(u), 'motor': motor_pose, 'motor_polisi': motor_pose, 'motor_kebun': lambda: motor_pose(True), 'traktor': lambda: duduk_di(13, 25.5, (4.4, .5, 36), ((5.4, -1.5, 19), (5.4, -1.5, 19)), .05), 'perahu': perahu_pose}[j]()
     return gambar(org, p, yaw, lambda g, J, b: fn(g), KANVAS, MIRING_K)
 
 
@@ -256,3 +259,7 @@ def semua_kendaraan():
     for v, (_, _, _, n) in VARIAN.items():
         for a in range(9):
             for f in range(n): yield f'k/{v}/{a}/{f}', v, a, f
+
+
+import kendaraan_kota      # menambah BENTUK, VARIAN, dan TAMBAHAN
+TAMBAHAN = kendaraan_kota.TAMBAHAN

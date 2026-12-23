@@ -105,6 +105,7 @@ func _hour() -> void:
 		Istirahat.jam(s)
 		_kesehatan()
 	Musim.jam(s)
+	Sosial.jam(s)
 	s.basah = WeatherLogic.wetness(s)
 	_env = WeatherLogic.env(s)
 	_queue = s.palms.keys()
@@ -167,6 +168,8 @@ func sleep(fainted := false, tempat := "rumah") -> Dictionary:
 			break
 	_tidur = false
 	var pulih := Istirahat.pulih(s, lama, float(Istirahat.TEMPAT.get(tempat, 1.0)), fainted)
+	if fainted:
+		Sosial.tentang_pemain(s, "pingsan", [], "bang_somad")
 	if not fainted:
 		s.bump("tidur")
 	elif s.sakit.is_empty() and s.vitamin < s.day and rng.randf() < 0.45:
@@ -196,6 +199,7 @@ func _new_day() -> void:
 	for m in report.pekerja.mutasi:
 		_record_mutations(m, 0.0)
 	Economy.new_day(s, rng)
+	Sosial.hari(s)
 	report.kabar.append_array(Layanan.hari(s, rng))
 	var mt := Layanan.mitra_cek(s)
 	if mt != "":
@@ -580,6 +584,8 @@ func _record_mutations(ids: Array, kg: float) -> Dictionary:
 	for id in (ids if not ids.is_empty() else ["normal"]):
 		if _discover(id):
 			fresh.append(id)
+			if id != "normal":
+				Sosial.tentang_pemain(s, "panen", ["$mut:" + id], "pak_tani")
 		s.dex[id].n = int(s.dex[id].n) + 1
 		s.dex[id].kg = snappedf(s.dex[id].kg + kg, 0.1)
 		if id != "normal":
@@ -809,6 +815,7 @@ func buy_plot(id: String) -> bool:
 func build(id: String) -> bool:
 	if not Business.build(s, id):
 		return false
+	Sosial.tentang_pemain(s, "bangun", ["$fac:" + id], "andi")
 	gain_xp(Db.bal.xp.bangun)
 	after()
 	return true
@@ -1067,17 +1074,26 @@ func ojek(place: String) -> bool:
 
 
 # ---------------------------------------------------------------- warga
-## Sapa NPC. Kembali {teks, misi: [[id, "selesai"|"baru"]], pertama: bool}.
+## Menyapa siapa saja: sekali sehari menambah keakraban. Kembali true kalau ini sapaan pertama hari ini.
+func sapa(id: String) -> bool:
+	if int(s.talked.get(id, 0)) == s.day:
+		return false
+	s.talked[id] = s.day
+	if not Hubungan.kenal(s, id):
+		Hubungan.catat(s, id, "kenal")
+		s.bump("kenalan")
+	var fest := s.events.any(func(e): return e.id == "festival")
+	Hubungan.tambah(s, id, (8.0 if fest else 3.0) * (1.4 if s.rapi >= s.day else 1.0), 0.5)
+	s.bump("sapa")
+	if fest:
+		Reputasi.add(s, "warga", 2.0)
+	return true
+
+
+## Berbicara dengan tokoh. Kembali {teks, misi: [[id, "selesai"|"baru"]], pertama: bool}.
 func talk(npc_id: String, turn := 0) -> Dictionary:
 	var npc := Db.get_def("npc", npc_id)
-	var first := int(s.talked.get(npc_id, 0)) != s.day
-	if first:
-		s.talked[npc_id] = s.day
-		var fest := s.events.any(func(e): return e.id == "festival")
-		s.relations[npc_id] = minf(100.0, s.relations.get(npc_id, 0.0) + (8.0 if fest else 3.0) * (1.4 if s.rapi >= s.day else 1.0))
-		s.bump("sapa")
-		if fest:
-			Reputasi.add(s, "warga", 2.0)
+	var first := sapa(npc_id)
 	for id in s.quests:
 		if s.quests[id].st != "aktif":
 			continue
@@ -1095,8 +1111,9 @@ func gift(npc_id: String, item: String) -> Dictionary:
 	if not s.bag.take(item, 1):
 		return {"ok": false, "pesan": Db.t("Barangnya tidak ada")}
 	s.gifted[npc_id] = s.day
-	var loved: bool = Db.get_def("npc", npc_id).suka == item
-	s.relations[npc_id] = minf(100.0, s.relations.get(npc_id, 0.0) + (12.0 if loved else 4.0))
+	var loved := Hubungan.suka(npc_id) == item
+	Hubungan.tambah(s, npc_id, 12.0 if loved else 4.0, 1.5 if loved else 0.5)
+	Hubungan.catat(s, npc_id, "hadiah", "$item:" + item)
 	after()
 	return {"ok": true, "suka": loved}
 
@@ -1104,7 +1121,13 @@ func gift(npc_id: String, item: String) -> Dictionary:
 func finish_quest(id: String) -> bool:
 	if not Quests.finish(s, id):
 		return false
-	gain_xp(Db.get_def("quest", id).hadiah.get("xp", 0))
+	var q := Db.get_def("quest", id)
+	gain_xp(q.hadiah.get("xp", 0))
+	Hubungan.tambah(s, q.pemberi, 0.0, 9.0)
+	Hubungan.catat(s, q.pemberi, "misi", "$quest:" + id)
+	Sosial.tentang_pemain(s, "bantu", ["@" + q.pemberi], q.pemberi)
+	if q.get("efek", "") == "jembatan":
+		Sosial.tentang_pemain(s, "jembatan", [], q.pemberi)
 	kabar.emit("misi_selesai", {"id": id})
 	after()
 	return true

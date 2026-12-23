@@ -19,9 +19,9 @@ func isi() -> void:
 		var d: Dictionary = n.def
 		var muka: Control = Kit.framed(n.who, "biasa", 40) if Art.has("potret/%s/biasa" % n.who) else Kit.icon("bicara")
 		if n.di == id:
-			add_child(Kit.item(muka, d.nama, "%s. %s" % [d.get("peran", Db.t("Warga")), Db.t("Sedang tidur.") if s.hour >= 22.0 or s.hour < 5.0 else Db.t("Sedang di rumah.")], [Kit.button(Db.t("Sapa"), _sapa.bind(n), "Hijau", "bicara", "x" if s.hour >= 22.0 or s.hour < 5.0 else "")]))
+			add_child(Kit.item(muka, d.nama, "%s. %s" % [NpcLogic.jabatan(d), Db.t("Sedang tidur.") if s.hour >= 22.0 or s.hour < 5.0 else Db.t("Sedang di rumah.")], [Kit.button(Db.t("Sapa"), _sapa.bind(n), "Hijau", "bicara", "x" if s.hour >= 22.0 or s.hour < 5.0 else "")]))
 		else:
-			add_child(Kit.item(muka, d.nama, "%s. %s" % [d.get("peran", Db.t("Warga")), Db.t("Kata tetangga sedang di %s.") % n.nama_tempat()]))
+			add_child(Kit.item(muka, d.nama, "%s. %s" % [NpcLogic.jabatan(d), Db.t("Kata tetangga sedang di %s.") % n.nama_tempat()]))
 	if not ada:
 		add_child(Kit.label([Db.t("Tidak ada jawaban. Dari dalam tercium ikan goreng."), Db.t("Terdengar suara radio, lalu pura-pura sepi."), Db.t("Pintunya dikunci. Sandalnya ada tiga pasang.")][absi(id.hash()) % 3], 13, Kit.INK, true))
 
