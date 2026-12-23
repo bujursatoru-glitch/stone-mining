@@ -1,0 +1,341 @@
+extends Node
+## Titik masuk: layar judul, membangun dunia, dan menyambungkan dunia dengan antarmuka.
+
+const TOKO := {"bu_sari": "sari", "rina": "rina", "andi": "andi"}
+
+var ui := Antarmuka.new()
+var world: World
+var title: Judul
+var _pan := 0.0
+var _turn := {}
+var _night_warned := false
+
+
+func _ready() -> void:
+	get_tree().quit_on_go_back = false
+	if Pantau.wanted():
+		add_child(Pantau.new(self))
+	add_child(ui)
+	ui.keluar.connect(show_title)
+	ui.tidur.connect(_sleep.bind(false))
+	show_title()
+
+
+## Tombol kembali Android: tutup jendela teratas, atau buka menu.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if ui.busy():
+		if ui.stack[-1].has_method("close"):
+			ui.stack[-1].close()
+	elif title != null:
+		get_tree().quit()
+	else:
+		ui.menu("atur")
+
+
+func _build(sim: Sim) -> void:
+	if world != null:
+		world.queue_free()
+		remove_child(world)
+	world = World.new()
+	add_child(world)
+	move_child(world, 0)
+	world.setup(sim)
+
+
+# ---------------------------------------------------------------- layar judul
+func show_title() -> void:
+	ui.detach()
+	Game.sim = null
+	Game.paused = true
+	var demo := Sim.new_game("Petani", "Kebun", 12)
+	demo.s.hour = 16.9
+	for k in ["pemula:10", "pemula:6", "pemula:11"]:
+		demo.s.palms[k].fruit = 1.0
+	demo.s.palms["pemula:10"].mutation_ids = ["golden"]
+	_build(demo)
+	world.control = false
+	world.player.visible = false
+	world.player.pos = Vector2(620, 960)
+	world._camera(0.0, true)
+	title = Judul.new(ui)
+	ui.root.add_child(title)
+	title.pilih.connect(_title_pick)
+
+
+func _title_pick(what: String) -> void:
+	match what:
+		"lanjut": _load(SaveStore.latest())
+		"baru":
+			var h := HalSlot.new("baru")
+			h.dipilih.connect(func(i):
+				while ui.busy(): ui.closed(ui.stack[-1])
+				_new_form(i))
+			ui.window([h], 0, Vector2(470, 230))
+		"slot":
+			var h := HalSlot.new("muat")
+			h.dipilih.connect(func(i):
+				while ui.busy(): ui.closed(ui.stack[-1])
+				_load(i))
+			ui.window([h], 0, Vector2(500, 230))
+		"dex": ui.window([_dex_preview()], 0, Vector2(560, 320))
+		"atur": ui.window([HalAtur.new()], 0, Vector2(500, 320))
+		"tentang": ui.window([HalKredit.new()], 0, Vector2(480, 310))
+		"keluar": get_tree().quit()
+
+
+func _dex_preview() -> Halaman:
+	var h := HalDex.new()
+	var last := SaveStore.latest()
+	var r := SaveStore.read(last) if last > 0 else {"ok": false}
+	h.contoh = Sim.new(r.state) if r.ok else Sim.new_game("", "", 1)
+	return h
+
+
+func _new_form(slot: int) -> void:
+	var f := HalBaru.new()
+	f.siap.connect(func(a, b):
+		while ui.busy(): ui.closed(ui.stack[-1])
+		Game.start_new(slot, a, b)
+		_enter()
+		ui.open(Dialog.new(ui, "pak_tani", ["Kamu %s, ya? Wajahmu mirip ayahmu. Selamat datang kembali di Desa Sotek." % a, "Lima sawit peninggalan keluargamu masih berdiri di sebelah barat rumah. Dua sudah matang, buahnya merah.", "Panen itu dulu. Dekati pohonnya, lalu tekan %s. Alatnya terpilih sendiri." % ("tombol emas di kanan bawah" if Settings.use_touch() else Settings.key_name("interaksi"))]))
+	)
+	ui.window([f], 0, Vector2(400, 250))
+
+
+func _load(slot: int) -> void:
+	var err := Game.load_slot(slot)
+	if err != "":
+		ui.toast(err, "seru")
+		return
+	_enter()
+	if Game.boot_message != "":
+		ui.toast(Game.boot_message, "simpan")
+
+
+func _enter() -> void:
+	if title != null:
+		title.queue_free()
+		title = null
+	_build(Game.sim)
+	ui.attach(world)
+	world.minta.connect(_ask)
+	world.pesan.connect(ui.toast)
+	world.panen.connect(_harvested)
+	Game.sim.kabar.connect(_news)
+	ui._sync()
+
+
+# ---------------------------------------------------------------- permintaan dari dunia
+func _ask(kind: String, id: String) -> void:
+	match kind:
+		"warga": _talk(id)
+		"titik": ui.window([HalPohon.new(id)], 0, Vector2(400, 300))
+		"papan": ui.window([HalPapan.new(id)], 0, Vector2(430, 190))
+		"lot":
+			var pages: Array = [HalUsaha.new(id)]
+			if id == "gudang" and Game.sim.s.has_fac("gudang"):
+				pages = [HalGudang.new(), HalUsaha.new(id)]
+			ui.window(pages, 0, Vector2(540, 310) if pages.size() > 1 else Vector2(500, 190))
+		"petunjuk": _sign(id)
+		"pintu": _door(id)
+
+
+func _door(id: String) -> void:
+	var s := Game.sim.s
+	var npc: String = {"toko": "bu_sari", "pembibitan": "rina", "bengkel": "andi", "lapak": "pak_joko", "balai": "pak_rahmat", "kantor_kab": "pak_rahmat", "pabrik": "pak_budi"}.get(id, "")
+	if id == "rumah":
+		ui.window([HalRumah.new()], 0, Vector2(480, 270))
+	elif id == "balai" and Game.sim.award_ready():
+		ui.open(Penghargaan.new(ui))
+	elif id == "penyuluh":
+		ui.open(Dialog.new(ui, "bu_maya", ["Pos penyuluh terbuka. Nilai lestari kebunmu %d dari 100." % int(s.lestari), "Naikkan dengan memungut sampah sungai, menanam pohon sempadan, dan meremajakan sawit tua. Limbah pabrik dan pekerja yang kelelahan menurunkannya."]))
+	elif id == "gudang_pelabuhan":
+		ui.window([HalPelabuhan.new()], 0, Vector2(500, 250))
+	elif id.begins_with("kios"):
+		ui.window([HalJual.new("pasar")], 0, Vector2(540, 310))
+	elif npc != "":
+		var d := Db.get_def("npc", npc)
+		if not NpcLogic.is_open(s, d):
+			ui.toast("Tutup. Buka pukul %02d.00 sampai %02d.00." % [int(d.buka[0]), int(d.buka[1])], "kunci")
+			return
+		_service(npc)
+	else:
+		ui.toast(["Tidak ada jawaban. Dari dalam tercium ikan goreng.", "Terdengar suara radio, lalu pura-pura sepi.", "Pintunya dikunci. Sandalnya ada tiga pasang."][absi(id.hash()) % 3], "rumah")
+
+
+func _service(npc: String) -> void:
+	Sfx.play("buka", 0.7)
+	match npc:
+		"bu_sari": ui.window([HalToko.new("sari")], 0, Vector2(540, 316))
+		"rina": ui.window([HalToko.new("rina")], 0, Vector2(540, 316))
+		"andi": ui.window([HalBengkel.new("kendaraan"), HalBengkel.new("alat"), HalUsaha.new(), HalToko.new("andi")], 0, Vector2(596, 330))
+		"pak_joko": ui.window([HalJual.new("joko")], 0, Vector2(540, 316))
+		"pak_budi": ui.window([HalJual.new("pabrik")], 0, Vector2(540, 316))
+		"pak_rahmat": ui.window([HalDokumen.new(true)], 0, Vector2(560, 322))
+
+
+func _talk(id: String) -> void:
+	var s := Game.sim.s
+	var def := Db.get_def("npc", id)
+	var turn: int = _turn.get(id, 0) if int(s.talked.get(id, 0)) == s.day else 0
+	_turn[id] = turn + 1
+	var r := Game.sim.talk(id, turn)
+	var opts := []
+	for m in r.misi:
+		var q := Db.get_def("quest", m[0])
+		if m[1] == "selesai":
+			opts.append(["Selesaikan: " + q.judul, _finish.bind(m[0], id), "cek", "Emas"])
+		else:
+			opts.append(["Misi: " + q.judul, _offer.bind(m[0], id), "tanya", "Emas"])
+	if def.has("toko") or def.has("pembeli") or def.has("kantor"):
+		if NpcLogic.is_open(s, def):
+			opts.append([{"bu_sari": "Belanja", "rina": "Lihat bibit", "andi": "Bengkel", "pak_joko": "Jual tandan", "pak_budi": "Jual dan kontrak", "pak_rahmat": "Urus berkas"}[id], _service.bind(id), "pasar"])
+	if int(s.gifted.get(id, 0)) != s.day and s.bag.items.keys().any(_giftable):
+		opts.append(["Beri hadiah", _gift_menu.bind(id), "hati"])
+	var d := Dialog.new(ui, id, [r.teks], opts)
+	d.bond = s.relations.get(id, 0.0)
+	ui.open(d)
+
+
+static func _giftable(i: String) -> bool:
+	return i in ["madu", "damar", "rotan", "jamur", "kopi", "pisang", "nasi"]
+
+
+func _gift_menu(id: String) -> void:
+	var s := Game.sim.s
+	var opts := []
+	for i in s.bag.items.keys().filter(_giftable):
+		opts.append(["%s (%d)" % [Db.items[i].nama, int(s.bag.count(i))], _gift.bind(id, i), i])
+	ui.open(Dialog.new(ui, id, ["Untuk saya? Coba lihat."], opts))
+
+
+func _gift(id: String, item: String) -> void:
+	var r := Game.sim.gift(id, item)
+	if not r.ok:
+		ui.toast(r.pesan, "hati")
+		return
+	Sfx.play("hati")
+	var d := Dialog.new(ui, id, ["Wah, %s! Ini kesukaan saya. Kok kamu tahu?" % (Db.items[item].nama as String).to_lower() if r.suka else "Terima kasih, akan saya pakai baik-baik."])
+	d.bond = Game.sim.s.relations.get(id, 0.0)
+	ui.open(d)
+
+
+func _offer(q: String, npc: String) -> void:
+	var def := Db.get_def("quest", q)
+	ui.open(Dialog.new(ui, npc, [def.buka], [["Siap, saya kerjakan", func():
+		Game.sim.start_quest(q)
+		Game.sim.after(), "cek", "Emas"]]))
+
+
+func _finish(q: String, npc: String) -> void:
+	var def := Db.get_def("quest", q)
+	if not Game.sim.finish_quest(q):
+		return
+	Sfx.play("misi")
+	var next := Quests.for_npc(Game.sim.s, npc).filter(func(m): return m[1] == "baru")
+	var opts := []
+	for m in next:
+		opts.append(["Misi: " + Db.get_def("quest", m[0]).judul, _offer.bind(m[0], npc), "tanya", "Emas"])
+	ui.open(Dialog.new(ui, npc, [def.tutup if def.tutup != "" else "Terima kasih."], opts))
+	ui.toast("Hadiah: " + HalMisi.reward(def.hadiah), "misi")
+
+
+func _sign(id: String) -> void:
+	var t: Array = {
+		"jembatan": ["Jembatan Sotek rusak diterjang banjir. Dilarang menyeberang. Yang ingin membantu perbaikan, temui Pak Kades di Balai Desa."],
+		"papan_hutan": ["Hutan Lindung Sotek. Kawasan ini tidak bisa dibeli atau dibuka. Mengambil rotan, madu, damar, dan jamur secukupnya diperbolehkan."],
+		"petunjuk": ["Barat: kebunmu dan pekarangan usaha. Timur: sungai dan jembatan. Utara: Hutan Lindung. Selatan: perkebunan rakyat."],
+		"papan_info": _notice()}.get(id, ["Tulisannya sudah luntur."])
+	var d := Dialog.new(ui, "", t)
+	d.speaker = "Papan pengumuman" if id == "papan_info" else "Papan"
+	ui.open(d)
+
+
+func _notice() -> Array:
+	var s := Game.sim.s
+	var out := ["Harga TBS hari ini %s/kg. Besok diperkirakan %s." % [Fmt.rp(Db.bal.pasar.harga_dasar * Economy.price_index(s)), (Db.weather.jenis[s.weather_next].nama as String).to_lower()]]
+	for e in s.events:
+		out.append(Db.get_def("event", e.id).teks)
+	if s.month() < 7 or (s.month() == 7 and s.date() < 8):
+		out.append("Festival Panen Sotek: 8 Agustus di lapangan Balai Desa. Semua warga diundang.")
+	return out
+
+
+# ---------------------------------------------------------------- kabar dari aturan main
+func _harvested(r: Dictionary, _at: Vector2) -> void:
+	if r.baru.kombinasi:
+		ui.toast("Kombinasi baru: %s, nilai %s" % [Mutation.label(r.lot.m), Fmt.times(Mutation.multiplier(r.lot.m))], "bintang")
+
+
+func _news(kind: String, d: Dictionary) -> void:
+	match kind:
+		"toast": ui.toast(d.teks, d.get("ikon", "cek"))
+		"mutasi_baru":
+			var ids: Array = d.ids.filter(func(i): return i != "normal")
+			if not ids.is_empty():
+				ui.later.call_deferred(Temuan.new(ui, ids))
+		"misi_baru":
+			ui.toast("Misi baru: " + Db.get_def("quest", d.id).judul, "misi")
+		"misi_siap":
+			Sfx.play("misi", 0.6)
+			ui.toast("%s selesai. Temui %s." % [Db.get_def("quest", d.id).judul, Db.get_def("npc", Db.get_def("quest", d.id).pemberi).nama], "seru")
+		"misi_selesai":
+			world.refresh_bridge()
+			for n in world.npcs:
+				n.set_mark(Quests.marker(Game.sim.s, n.id))
+		"level":
+			Sfx.play("naik_level")
+			world.fx.burst("ui/kilau", world.player.pos + Vector2(0, -30), 26, Color("ffd84d"), 90.0, 1.2, 40.0)
+			world.fx.say("Level %d!" % d.level, world.player.pos + Vector2(0, -62), Color("ffd84d"))
+			ui.toast("Level %d. %s" % [d.level, "Terbuka: " + ", ".join(d.buka) if not d.buka.is_empty() else "Terus bertani!"], "bintang")
+		"capaian":
+			Sfx.play("misi")
+			ui.toast("Pencapaian: %s" % Db.get_def("ach", d.id).nama, "piala")
+
+
+func _sleep(faint: bool) -> void:
+	while ui.busy(): ui.closed(ui.stack[-1])
+	Game.paused = true
+	world.control = false
+	var fade := ColorRect.new()
+	fade.color = Color(0.03, 0.05, 0.09, 0.0)
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.root.add_child(fade)
+	Sfx.play("tidur")
+	var tw := create_tween()
+	tw.tween_property(fade, "color:a", 1.0, 0.45)
+	await tw.finished
+	var before := Game.sim.s.money
+	var rep := Game.sim.sleep(faint)
+	var home: Array = Db.map.tempat.rumah
+	world.player.pos = world.grid.unstuck(Vector2(home[0], home[1] + 6), world.player.half)
+	Game.sim.s.player_pos = world.player.pos
+	for n in world.npcs:
+		n.reset(Game.sim.s)
+	world.refresh_everything()
+	world._camera(0.0, true)
+	var err := Game.save_now()
+	_night_warned = false
+	var w := ui.window([HalLaporan.new(rep, before)], 0, Vector2(470, 310))
+	if err != "":
+		ui.toast(err, "kunci")
+	ui.root.move_child(fade, -1)
+	var t2 := create_tween()
+	t2.tween_property(fade, "color:a", 0.0, 0.5)
+	t2.tween_callback(fade.queue_free)
+	w.grab_first.call_deferred()
+
+
+func _process(delta: float) -> void:
+	if title != null and world != null:
+		_pan += delta
+		world.player.pos = Vector2(640 + sin(_pan * 0.07) * 90.0, 960 + cos(_pan * 0.05) * 26.0)
+	elif Game.sim != null and not Game.paused:
+		var h := Game.sim.s.hour
+		if h >= 22.0 and not _night_warned:
+			_night_warned = true
+			ui.toast("Sudah larut. Lewat pukul 02.00 kamu akan tertidur di mana saja.", "tidur")
+		elif h >= 2.0 and h < 5.5:
+			_sleep(true)

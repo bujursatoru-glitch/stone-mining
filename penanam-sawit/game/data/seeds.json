@@ -1,0 +1,6 @@
+[
+  {"id": "rakyat", "item": "bibit_rakyat", "nama": "Bibit Rakyat", "harga": 45000, "level": 1, "tumbuh": 1.0, "hasil": 1.0, "haus": 1.0, "mutasi": 1.0, "teks": "Bibit yang ditanam semua orang di desa. Murah dan tidak rewel."},
+  {"id": "unggul", "item": "bibit_unggul", "nama": "Unggul Sotek", "harga": 95000, "level": 3, "tumbuh": 1.12, "hasil": 1.35, "haus": 1.1, "mutasi": 1.0, "teks": "Tandan lebih berat. Butuh air sedikit lebih banyak."},
+  {"id": "tahan", "item": "bibit_tahan", "nama": "Tahan Kering", "harga": 80000, "level": 4, "tumbuh": 1.0, "hasil": 1.1, "haus": 0.45, "mutasi": 1.0, "teks": "Akar dalam. Pilihan aman menjelang kemarau."},
+  {"id": "langit", "item": "bibit_langit", "nama": "Bibit Langit", "harga": 260000, "level": 8, "tumbuh": 0.9, "hasil": 1.0, "haus": 1.0, "mutasi": 1.8, "teks": "Peluang mutasi 1,8 kali. Kata Rina, bibit ini tumbuh lebih cepat kalau diajak bicara."}
+]

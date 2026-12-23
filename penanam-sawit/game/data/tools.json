@@ -1,0 +1,9 @@
+{
+  "cangkul": {"nama": "Cangkul", "ikon": "cangkul", "teks": "Menyiapkan lubang tanam dan membongkar pohon tua.", "tingkat": [{"harga": 0, "hemat": 1.0}, {"harga": 180000, "hemat": 0.7, "level": 3}, {"harga": 650000, "hemat": 0.45, "level": 7}]},
+  "sabit": {"nama": "Sabit", "ikon": "sabit", "teks": "Membersihkan gulma. Tingkat 3 sekaligus menjangkau pohon tetangga.", "tingkat": [{"harga": 0, "hemat": 1.0, "luas": 0}, {"harga": 150000, "hemat": 0.7, "luas": 0, "level": 2}, {"harga": 600000, "hemat": 0.7, "luas": 1, "level": 6}]},
+  "gembor": {"nama": "Gembor", "ikon": "gembor", "teks": "Menyiram. Tingkat lebih tinggi menyiram pohon di sekitarnya.", "tingkat": [{"harga": 0, "hemat": 1.0, "nilai": 45, "luas": 0}, {"harga": 160000, "hemat": 0.8, "nilai": 70, "luas": 0, "level": 2}, {"harga": 700000, "hemat": 0.8, "nilai": 80, "luas": 1, "level": 6}]},
+  "tabur": {"nama": "Alat Pupuk", "ikon": "pupuk", "teks": "Takaran lebih tepat, pupuk lebih awet.", "tingkat": [{"harga": 0, "hemat": 1.0, "bonus": 1.0}, {"harga": 170000, "hemat": 0.8, "bonus": 1.25, "level": 3}, {"harga": 620000, "hemat": 0.6, "bonus": 1.5, "level": 7}]},
+  "semprot": {"nama": "Alat Semprot", "ikon": "semprot", "teks": "Mengendalikan hama.", "tingkat": [{"harga": 0, "hemat": 1.0, "luas": 0}, {"harga": 200000, "hemat": 0.7, "luas": 1, "level": 5}]},
+  "egrek": {"nama": "Egrek", "ikon": "egrek", "teks": "Pisau panen bergalah. Potongan rapi menjaga mutu tandan.", "tingkat": [{"harga": 0, "hemat": 1.0, "mutu": 0}, {"harga": 220000, "hemat": 0.75, "mutu": 5, "level": 3}, {"harga": 800000, "hemat": 0.5, "mutu": 10, "level": 8}]},
+  "angkut": {"nama": "Gerobak", "ikon": "tas", "teks": "Menambah muatan yang bisa kamu bawa sendiri.", "tingkat": [{"harga": 0, "kapasitas": 0}, {"harga": 140000, "kapasitas": 120, "level": 2}, {"harga": 480000, "kapasitas": 300, "level": 5}]}
+}

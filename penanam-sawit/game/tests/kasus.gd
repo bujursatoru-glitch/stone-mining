@@ -1,0 +1,523 @@
+extends Node
+## Uji aturan main. Jalankan: godot --headless --path . res://tests/uji.tscn
+
+var ok := 0
+var bad := 0
+var cur := ""
+
+
+func eq(a: Variant, b: Variant, what: String) -> void:
+	if a == b or ((a is float or b is float) and is_equal_approx(float(a), float(b))):
+		ok += 1
+	else:
+		bad += 1
+		print("GAGAL %s: %s. Dapat %s, seharusnya %s" % [cur, what, a, b])
+
+
+func yes(c: bool, what: String) -> void:
+	eq(c, true, what)
+
+
+func _ready() -> void:
+	get_tree().root.set_meta("tes", true)
+	SaveStore.dir = "user://uji_simpanan"
+	for m in get_method_list():
+		if (m.name as String).begins_with("uji_"):
+			cur = m.name
+			if call(m.name) != true:
+				bad += 1
+				print("GAGAL %s: berhenti di tengah" % cur)
+	for i in range(1, 4):
+		SaveStore.erase(i)
+	print("Hasil: %d lulus, %d gagal" % [ok, bad])
+	get_tree().quit(1 if bad > 0 else 0)
+
+
+func game(sd := 7) -> Sim:
+	return Sim.new_game("Uji", "Kebun Uji", sd)
+
+
+func ripe(sim: Sim) -> String:
+	for k in sim.s.palms:
+		if sim.s.palms[k].is_ripe():
+			return k
+	return ""
+
+
+# ---------------------------------------------------------------- data
+func uji_data_saling_cocok() -> bool:
+	for q in Db.quests:
+		yes(Db.has_def("npc", q.pemberi), q.id + " pemberi")
+		if q.has("setelah"): yes(Db.has_def("quest", q.setelah), q.id + " setelah")
+		for st in q.langkah:
+			yes(Db.map.tempat.has(st.tuju), "%s tujuan %s" % [q.id, st.tuju])
+			if st.has("cek"): Quests.check(GameState.new(), st.cek)
+			if st.has("serah"): yes(Db.items.has(st.serah), q.id + " barang")
+		for it in q.hadiah.get("item", {}): yes(Db.items.has(it), q.id + " hadiah " + it)
+	for n in Db.npcs:
+		for plan in [n.jadwal, n.get("jadwal_jembatan", [])]:
+			for e in plan: yes(Db.map.tempat.has(e[1]), "%s tempat %s" % [n.id, e[1]])
+		yes(Db.items.has(n.suka), n.id + " kesukaan")
+		yes(n.dialog.any(func(d): return not d.has("jika")), n.id + " punya dialog umum")
+		for d in n.dialog: NpcLogic.matches(GameState.new(), d.get("jika", {}), n.id)
+		yes(Art.has("potret/" + n.id) and Art.has(n.id + "/walk/s/0"), n.id + " gambar")
+	for id in Db.items: yes(Art.has("ikon/" + id), "ikon " + id)
+	for m in Db.muts:
+		yes(Art.has("ikon/tbs_" + m.id), "ikon mutasi " + m.id)
+		for st in ["dewasa", "produktif", "tua"]:
+			for f in [1, 2]: yes(Art.has("sawit/%s/%s/%d" % [st, m.id, f]), "gambar %s %s" % [st, m.id])
+	for m in 12:
+		var t := 0.0
+		for k in Db.weather.peluang[m]: t += Db.weather.peluang[m][k]
+		eq(t, 100.0, "cuaca bulan %d" % m)
+	for p in Db.plots: yes(Db.has_def("petak", p.id), "petak " + p.id)
+	return true
+
+
+func uji_tabel_pengali_prd() -> bool:
+	var want := {"normal": 1.0, "fresh": 1.5, "golden": 3.0, "giant": 5.0, "crystal": 10.0, "electric": 20.0, "rainbow": 50.0, "celestial": 100.0, "ancient": 250.0}
+	eq(Db.muts.size(), want.size(), "jumlah mutasi")
+	for id in want: eq(float(Db.get_def("mut", id).kali), want[id], id)
+	eq(Mutation.multiplier(["golden", "electric"]), 60.0, "Golden + Electric")
+	eq(Mutation.multiplier(["rainbow", "celestial"]), 5000.0, "Rainbow + Celestial")
+	eq(Mutation.multiplier(["ancient", "celestial", "rainbow"]), 5000.0, "dibatasi 5.000")
+	yes(Mutation.is_capped(["ancient", "celestial"]), "tanda batas")
+	return true
+
+
+# ---------------------------------------------------------------- kebun
+func uji_mulai_baru() -> bool:
+	var s := game().s
+	eq(s.money, 500000, "modal")
+	eq(s.palms.size(), 5, "pohon awal")
+	var ids := {}
+	for p in s.palms.values(): ids[p.unique_id] = 1
+	eq(ids.size(), 5, "id unik")
+	eq(s.quests.keys(), ["u1"], "misi awal")
+	return true
+
+
+func uji_tanam_sampai_panen() -> bool:
+	var sim := game()
+	eq(sim.suggest("pemula:0"), "bersihkan", "titik liar")
+	yes(sim.act("pemula:0", "bersihkan").ok, "bersihkan")
+	yes(sim.act("pemula:0", "tanam").ok, "tanam")
+	yes(not sim.act("pemula:0", "tanam").ok, "tidak bisa tanam dua kali")
+	var p: Palm = sim.s.palms["pemula:0"]
+	eq(p.growth_stage, Palm.BIBIT, "tahap awal")
+	var seen := [p.growth_stage]
+	for d in 40:
+		p.water = 90.0; p.fertility = 90.0; p.weeds = 0.0; p.pests = 0.0
+		sim.sleep()
+		if seen[-1] != p.growth_stage: seen.append(p.growth_stage)
+		if p.is_ripe(): break
+	eq(seen, [0, 1, 2, 3, 4], "urutan tahap")
+	yes(p.is_ripe(), "berbuah")
+	yes(p.age / 24 <= 11, "dirawat baik, panen pertama paling lama 11 hari: %d" % (p.age / 24))
+	var kg := sim.s.bag.total_kg()
+	var r := sim.act("pemula:0", "panen")
+	yes(r.ok and sim.s.bag.total_kg() > kg, "panen masuk tas")
+	yes(not sim.act("pemula:0", "panen").ok, "tidak bisa panen dua kali")
+	eq(p.harvest_history.size(), 1, "riwayat panen")
+	return true
+
+
+func uji_perawatan_berpengaruh_dan_terbatas() -> bool:
+	var a := Palm.new()
+	var b := Palm.new()
+	for p in [a, b]:
+		p.growth_stage = Palm.PRODUKTIF
+	var env := {"air": 0.0, "kering": 1.0, "cuaca": "cerah", "setelah_hujan": false, "malam": false, "purnama": false}
+	var rng := RandomNumberGenerator.new()
+	var na := 0
+	var nb := 0
+	for h in 24 * 20:
+		a.water = 90.0; a.fertility = 90.0; a.weeds = 0.0
+		for p in [a, b]:
+			Growth.tick_hour(p, env, rng)
+			if p.is_ripe():
+				Growth.harvest(p, 1, 0, rng)
+				if p == a: na += 1
+				else: nb += 1
+	yes(na > nb and nb > 0, "dirawat %d, dibiarkan %d" % [na, nb])
+	yes(a.productivity <= 1.21 and b.productivity >= 0.64, "produktivitas dalam batas")
+	yes(b.health > 5.0, "pohon terbengkalai tidak mati")
+	return true
+
+
+func uji_peremajaan() -> bool:
+	var sim := game()
+	var p: Palm = sim.s.palms["pemula:7"]
+	yes(not sim.act("pemula:7", "remaja").ok, "pohon produktif ditolak")
+	p.growth_stage = Palm.TUA
+	yes(sim.act("pemula:7", "remaja").ok, "pohon tua diremajakan")
+	eq(p.growth_stage, Palm.PEREMAJAAN, "tahap peremajaan")
+	for i in 3: sim.sleep()
+	yes(p.heritage and p.growth_stage < Palm.DEWASA, "kembali jadi bibit warisan")
+	return true
+
+
+func uji_alat_luas() -> bool:
+	var sim := game()
+	for p in sim.s.palms.values(): p.weeds = 50.0
+	sim.s.tools.sabit = 2
+	var r := sim.act("pemula:7", "sabit")
+	yes(r.juga.size() >= 2, "menjangkau tetangga: %d" % r.juga.size())
+	yes(sim.s.palms["pemula:7"].weeds == 0.0, "bersih")
+	return true
+
+
+func uji_energi() -> bool:
+	var sim := game()
+	sim.s.energy = 1.0
+	var k := ripe(sim)
+	yes(not sim.act(k, "panen").ok, "energi habis menolak")
+	yes(sim.s.palms[k].is_ripe(), "pohon tidak berubah")
+	yes(sim.eat("nasi"), "makan")
+	yes(sim.act(k, "panen").ok, "bisa lagi")
+	return true
+
+
+# ---------------------------------------------------------------- mutasi
+func uji_peluang_mutasi_cocok() -> bool:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	var p := Palm.new()
+	p.growth_stage = Palm.PRODUKTIF
+	p.water = 80.0; p.fertility = 50.0
+	var env := {"cuaca": "hujan", "setelah_hujan": false, "malam": false, "purnama": false}
+	var n := 0
+	var g := 0
+	for i in 20000:
+		var got := Mutation.roll(p, env, rng)
+		if got.has("fresh"): n += 1
+		if got.has("golden"): g += 1
+	yes(absf(n / 20000.0 - 0.14) < 0.012, "Fresh saat hujan 14%%: %.3f" % (n / 20000.0))
+	yes(absf(g / 20000.0 - 0.028) < 0.006, "Golden dasar 2,8%%: %.3f" % (g / 20000.0))
+	yes(is_equal_approx(Mutation.chance(Db.get_def("mut", "electric"), p, {"cuaca": "petir", "setelah_hujan": false, "malam": false, "purnama": false}), 0.016), "Electric saat petir")
+	return true
+
+
+func uji_dex_dan_kombinasi() -> bool:
+	var sim := game()
+	var k := ripe(sim)
+	sim.s.palms[k].mutation_ids = ["golden", "electric"]
+	var r := sim.act(k, "panen")
+	eq(r.baru.jenis.size(), 2, "dua temuan baru")
+	yes(r.baru.kombinasi, "kombinasi baru")
+	eq(sim.s.dex_count(), 2, "dex")
+	yes(sim.s.achievements.has("golden_palm"), "pencapaian Golden Palm")
+	return true
+
+
+# ---------------------------------------------------------------- ekonomi
+func uji_harga_dan_transaksi() -> bool:
+	var sim := game()
+	var s := sim.s
+	s.market.d = 1.0
+	s.day = 2
+	s.events = []
+	s.bag.lots = []
+	s.bag.add_lot({"m": ["golden", "electric"], "q": "B", "kg": 10.0, "n": 1})
+	var q := Economy.quote(s, "joko", s.bag.lots[0])
+	eq(q.total, int(round(10 * 2000 * 0.95 * 60)), "harga = dasar x pembeli x 60")
+	var prod := 1.0
+	for f in q.faktor: prod *= f[1]
+	yes(absf(prod * q.dasar - q.unit) < 0.01, "daftar faktor menjelaskan seluruh harga")
+	var before := s.money
+	var r := sim.sell(s.bag, 0, "joko")
+	eq(s.money - before, r.uang, "uang masuk sesuai")
+	eq(s.bag.lots.size(), 0, "barang keluar")
+	eq(sim.sell(s.bag, 0, "joko"), {}, "tidak bisa jual dua kali")
+	eq(s.money - before, r.uang, "saldo tidak berubah lagi")
+	return true
+
+
+func uji_tidak_ada_duplikasi() -> bool:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var sim := game()
+	var s := sim.s
+	s.facilities.gudang = {"lv": 0, "kondisi": 100.0, "mogok": false}
+	s.bag.lots = []
+	for i in 6: s.bag.add_lot({"m": [["golden"], [], ["fresh"]][i % 3], "q": "ABC"[i % 3], "kg": 20.0 + i, "n": 2})
+	var total := s.bag.total_kg()
+	for i in 400:
+		var from_bag := rng.randf() < 0.5
+		sim.move_lot(from_bag, rng.randi() % 4, rng.randf_range(0.1, 30.0))
+		if absf(s.bag.total_kg() + s.store.total_kg() - total) > 0.15:
+			yes(false, "berat berubah pada langkah %d" % i)
+			return true
+	yes(true, "berat tetap setelah 400 pemindahan")
+	yes(sim.buy("pupuk", -5) != "", "jumlah negatif ditolak")
+	yes(sim.buy("bibit_langit", 1) != "", "level kurang ditolak")
+	var m := s.money
+	yes(sim.buy("pupuk", 1000000) != "", "uang kurang ditolak")
+	eq(s.money, m, "uang tidak berubah")
+	return true
+
+
+func uji_buku_kas_cocok() -> bool:
+	var sim := game(11)
+	Bot.new(sim).play(25)
+	eq(int(500000 + sim.s.stat("pemasukan") - sim.s.stat("pengeluaran")), sim.s.money, "modal + masuk - keluar = saldo")
+	return true
+
+
+func uji_kejenuhan_dan_kuota() -> bool:
+	var sim := game()
+	var s := sim.s
+	s.market.jenuh = {}
+	var lot := {"m": ["golden"], "q": "B", "kg": 30.0, "n": 2}
+	var a: float = Economy.quote(s, "joko", lot).unit
+	for i in 5:
+		s.bag.add_lot(lot.duplicate(true))
+		sim.sell_all(s.bag, "joko")
+	var b: float = Economy.quote(s, "joko", lot).unit
+	yes(b < a * 0.5, "jual mutasi sama berulang menurunkan harga")
+	yes(b >= a * 0.34, "tetapi ada batas bawah")
+	for i in 6: Economy.new_day(s, sim.rng)
+	yes(Economy.saturation(s, ["golden"]) > 0.99, "pulih setelah beberapa hari")
+	var big := {"m": [], "q": "B", "kg": 5000.0, "n": 100}
+	yes(Economy.quote(s, "joko", big).unit < Economy.quote(s, "joko", {"m": [], "q": "B", "kg": 100.0, "n": 5}).unit, "lewat kuota lebih murah")
+	return true
+
+
+func uji_pajak() -> bool:
+	var sim := game()
+	var s := sim.s
+	s.day = 10
+	s.tax.omzet = 3000000
+	s.day = 11
+	Economy.tax_day(s)
+	eq(int(s.tax.tagihan), 100000, "5% di atas batas bebas")
+	yes(Economy.pay_tax(s), "bayar")
+	eq(int(s.tax.tagihan), 0, "lunas")
+	return true
+
+
+# ---------------------------------------------------------------- usaha
+func uji_pekerja_dan_pabrik() -> bool:
+	var sim := game()
+	var s := sim.s
+	s.money = 90000000
+	s.level = 12
+	s.docs = {"buku_usaha": 0, "izin_usaha": 0, "kajian_lingkungan": 0, "izin_olah": 0}
+	for id in ["gudang", "kantor", "mess", "pabrik_mini"]: yes(sim.build(id), "bangun " + id)
+	for r in ["kebun", "panen", "mekanik"]:
+		s.candidates = [{"nama": r, "peran": r, "skill": 2, "gaji": Business.wage(r, 2)}]
+		eq(Business.hire(s, 0), "", "rekrut " + r)
+	s.store.add_lot({"m": [], "q": "B", "kg": 1000.0, "n": 80})
+	s.store.add_lot({"m": ["golden"], "q": "A", "kg": 30.0, "n": 2})
+	var rep := sim.sleep()
+	yes(rep.pekerja.panen >= 1, "pemanen bekerja")
+	yes(rep.bangunan.cpo > 180.0, "CPO jadi: %s" % rep.bangunan.cpo)
+	yes(s.store.lots.any(func(l): return l.m == ["golden"]), "mutasi tidak ikut diolah")
+	yes(Economy.sell_product(s, "cpo", 1e9) > 0, "jual CPO")
+	eq(s.store.count("cpo"), 0, "CPO habis")
+	for i in 60: sim.sleep()
+	yes(s.workers.any(func(w): return w.libur or w.tenaga < 100.0), "pekerja lelah dan libur")
+	return true
+
+
+func uji_kontrak() -> bool:
+	var sim := game()
+	var s := sim.s
+	s.offer = {"kg": 50, "hari": 4, "bonus": 1.2}
+	yes(Business.accept_offer(s), "terima")
+	yes(not Business.accept_offer(s), "tidak bisa dua kontrak")
+	s.bag.lots = []
+	s.bag.add_lot({"m": [], "q": "B", "kg": 60.0, "n": 4})
+	sim.sell_all(s.bag, "pabrik")
+	eq(int(s.stat("kontrak")), 1, "selesai")
+	s.offer = {"kg": 50, "hari": 2, "bonus": 1.2}
+	Business.accept_offer(s)
+	var rep := s.reputation
+	for i in 4: sim.sleep()
+	yes(s.contract.is_empty() and s.reputation < rep, "terlambat: kontrak batal, reputasi turun")
+	return true
+
+
+func uji_kendaraan_dan_muatan() -> bool:
+	var sim := game()
+	var s := sim.s
+	s.money = 5000000
+	s.level = 4
+	eq(Business.buy_vehicle(s, "motor"), "", "beli motor")
+	yes(Business.buy_vehicle(s, "truk") != "", "truk butuh syarat")
+	s.bag.lots = []
+	s.bag.add_lot({"m": [], "q": "B", "kg": 380.0, "n": 30})
+	yes(sim.set_vehicle("") != "", "tidak bisa turun saat muatan terlalu berat")
+	sim.drive(12.0 * 1000 * 40)
+	eq(s.vehicles.motor.bbm, 0.0, "bensin habis")
+	yes(sim.vehicle_speed(true) > 0.0, "tetap bisa didorong, tidak terjebak")
+	s.bag.add("bbm", 1)
+	yes(sim.refuel(), "isi bensin")
+	return true
+
+
+func uji_banjir_dan_sempadan() -> bool:
+	var hurt := []
+	for n in [0, 12]:
+		var sim := game(3)
+		var s := sim.s
+		s.money = 9000000; s.level = 9
+		sim.buy_plot("tua")
+		for i in n: s.bank[str(i)] = 1
+		sim.report = {"kabar": []}
+		var h := 0.0
+		for p in s.palms.values(): h += p.health
+		sim._start_event(Db.get_def("event", "banjir"))
+		for p in s.palms.values(): h -= p.health
+		hurt.append(h)
+	yes(hurt[1] < hurt[0] * 0.3, "sempadan menahan banjir: %d menjadi %d" % [hurt[0], hurt[1]])
+	return true
+
+
+# ---------------------------------------------------------------- misi
+func uji_misi_pertama() -> bool:
+	var sim := game()
+	var s := sim.s
+	yes(not sim.finish_quest("u1"), "belum selesai")
+	sim.act(ripe(sim), "panen")
+	for k in ["pemula:7", "pemula:11"]:
+		s.palms[k].weeds = 40.0; s.palms[k].water = 20.0
+		sim.act(k, "sabit"); sim.act(k, "siram")
+	yes(Quests.ready_to_finish(s, "u1"), "siap")
+	eq(sim.talk("pak_tani").misi[0], ["u1", "selesai"], "Pak Tani menerima")
+	var m := s.money
+	yes(sim.finish_quest("u1"), "serahkan")
+	eq(s.money - m, 40000, "hadiah")
+	yes(not sim.finish_quest("u1"), "hadiah hanya sekali")
+	return true
+
+
+func uji_semua_syarat_misi_terpenuhi_level() -> bool:
+	# setiap misi utama harus bisa dicapai: level barang yang diminta tidak melebihi level misi + 2
+	var lv := {"dok:buku_usaha": 2, "dok:izin_usaha": 5, "dok:ispo": 10, "bangunan:gudang": 3, "bangunan:kantor": 6, "bangunan:pabrik_mini": 9}
+	for q in Db.quests:
+		for st in q.langkah:
+			if lv.has(st.get("cek", "")): yes(lv[st.cek] <= int(q.get("level", 1)) + 2, "%s %s" % [q.id, st.cek])
+	return true
+
+
+# ---------------------------------------------------------------- simpanan
+## Letak perbedaan pertama antara dua data, atau "". Bilangan dibandingkan nilainya, bukan jenisnya.
+func _beda(a: Variant, b: Variant, at: String) -> String:
+	if a is Dictionary and b is Dictionary:
+		if a.size() != b.size():
+			return at + " jumlah kunci"
+		for k in a:
+			var other: Variant = b.get(k, b.get(int(k)) if (k as String).is_valid_int() else null) if k is String else b.get(k, b.get(str(k)))
+			var d := _beda(a[k], other, "%s/%s" % [at, k])
+			if d != "":
+				return d
+		return ""
+	if a is Array and b is Array:
+		if a.size() != b.size():
+			return at + " panjang"
+		for i in a.size():
+			var d := _beda(a[i], b[i], "%s/%d" % [at, i])
+			if d != "":
+				return d
+		return ""
+	if (a is int or a is float) and (b is int or b is float):
+		# pembaca angka JSON Godot bisa meleset satu digit di posisi ke-16
+		return "" if absf(float(a) - float(b)) <= maxf(1.0, absf(float(a))) * 1e-12 else "%s %s lawan %s" % [at, a, b]
+	return "" if a == b else "%s %s lawan %s" % [at, a, b]
+
+
+func uji_simpan_muat_utuh() -> bool:
+	var sim := game(21)
+	Bot.new(sim).play(30)
+	eq(SaveStore.write(1, sim.s), "", "tulis")
+	var r := SaveStore.read(1)
+	yes(r.ok, "baca")
+	eq(_beda(r.state.to_dict(), sim.s.to_dict(), ""), "", "isi sama")
+	eq(r.state.palms.size(), sim.s.palms.size(), "pohon")
+	eq(r.state.money, sim.s.money, "uang")
+	eq(r.state.rng_state, sim.rng.state, "RNG")
+	# lanjutan dari simpanan harus identik dengan yang tidak dimuat ulang
+	var b := Sim.new(r.state)
+	for i in 5: sim.sleep(); b.sleep()
+	eq(b.s.money, sim.s.money, "lima hari berikutnya sama")
+	eq(b.s.weather_next, sim.s.weather_next, "cuaca berikutnya sama")
+	return true
+
+
+func uji_berkas_rusak() -> bool:
+	var sim := game()
+	SaveStore.write(2, sim.s)
+	sim.sleep()
+	SaveStore.write(2, sim.s)
+	var p := SaveStore.path(2)
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	f.store_string("{\"game\": \"aku-sang")
+	f.close()
+	var r := SaveStore.read(2)
+	yes(r.ok and r.get("cadangan", false), "cadangan dipakai")
+	eq(r.state.day, 1, "cadangan hari 1")
+	f = FileAccess.open(p + ".bak", FileAccess.WRITE)
+	f.store_string("")
+	f.close()
+	yes(not SaveStore.read(2).ok, "keduanya rusak: pesan, bukan crash")
+	yes(SaveStore.read(2).pesan != "", "ada pesan")
+	yes(SaveStore.write(3, GameState.new()) != "", "data kosong tidak menimpa simpanan")
+	return true
+
+
+func uji_simpanan_diubah_tangan() -> bool:
+	var text := SaveCodec.encode(game().s)
+	yes(not SaveCodec.decode(text.replace("500000", "900000")).ok, "isi diubah ketahuan")
+	var d := game().s.to_dict()
+	d.money = -50; d.energy = 9999; d.hour = 99
+	d.bag = {"items": {"pupuk": -3, "tidak_ada": 5, "nasi": 2}, "lots": [{"m": ["palsu"], "q": "Z", "kg": 1e400, "n": 1}]}
+	d.palms.append(d.palms[0])
+	var s := SaveCodec.from_dict(d)
+	eq(s.money, 0, "uang negatif")
+	eq(s.energy, 100.0, "energi")
+	eq(s.bag.items, {"nasi": 2}, "barang aneh dibuang")
+	eq(s.bag.lots.size(), 0, "lot tak hingga dibuang")
+	eq(s.palms.size(), 5, "pohon ganda dibuang")
+	return true
+
+
+func uji_migrasi_v1() -> bool:
+	var d := game().s.to_dict()
+	d.v = 1
+	d["inventory"] = d.bag
+	d.erase("bag")
+	d.bank = [0, 3]
+	var body := JSON.stringify(d)
+	var text := JSON.stringify({"game": "aku-sang-penanam-sawit", "v": 1, "sum": body.sha256_text(), "body": body})
+	var r := SaveCodec.decode(text)
+	yes(r.ok and r.migrasi, "terbaca")
+	eq(r.state.bag.count("pupuk"), 4, "tas pindah")
+	eq(r.state.bank.size(), 2, "sempadan pindah")
+	var newer := text.replace("\\\"v\\\":1", "\\\"v\\\":99")
+	yes(not SaveCodec.decode(newer).ok, "versi lebih baru ditolak")
+	return true
+
+
+func uji_simpan_berulang() -> bool:
+	var sim := game()
+	for i in 25: eq(SaveStore.write(1, sim.s), "", "tulis %d" % i)
+	yes(not FileAccess.file_exists(SaveStore.path(1) + ".tmp"), "tidak ada sisa berkas sementara")
+	return true
+
+
+# ---------------------------------------------------------------- performa
+func uji_banyak_pohon() -> bool:
+	var sim := game()
+	var s := sim.s
+	s.money = 900000000; s.level = 20; s.docs = {"izin_usaha": 0}; s.flags.jembatan = true
+	for id in ["barat", "selatan", "tua", "timur"]: yes(sim.buy_plot(id), "beli " + id)
+	for k in s.spots:
+		if not s.palms.has(k): sim._new_palm(k.get_slice(":", 0), int(k.get_slice(":", 1)), "rakyat").growth_stage = Palm.PRODUKTIF
+	eq(s.palms.size(), 118, "semua titik terisi")
+	var t := Time.get_ticks_usec()
+	for i in 10: sim.sleep()
+	var ms := (Time.get_ticks_usec() - t) / 10000.0
+	print("  118 pohon: %.1f ms untuk satu malam" % ms)
+	yes(ms < 250.0, "satu malam di bawah 250 ms")
+	return true

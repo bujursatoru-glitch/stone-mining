@@ -1,0 +1,10 @@
+[
+  {"id": "gudang", "nama": "Gudang TBS", "harga": 900000, "level": 3, "operasi": 4000, "aus": 1.0, "kapasitas": [1500, 5000, 16000], "naik": [0, 2800000, 9000000], "teks": "Menyimpan tandan supaya bisa menunggu harga bagus. Pekerja butuh gudang untuk menaruh panen."},
+  {"id": "timbang", "nama": "Area Timbang", "harga": 1200000, "level": 4, "operasi": 3000, "aus": 0.8, "kapasitas": [1], "naik": [0], "teks": "Timbangan sendiri yang ditera. Semua penjualan naik 4%."},
+  {"id": "garasi", "nama": "Garasi", "harga": 2500000, "level": 6, "operasi": 5000, "aus": 0.6, "kapasitas": [1], "naik": [0], "teks": "Kendaraan lebih awet setengahnya. Syarat untuk memiliki truk."},
+  {"id": "kantor", "nama": "Kantor Usaha", "harga": 4000000, "level": 6, "operasi": 9000, "aus": 0.5, "kapasitas": [6], "naik": [0], "perlu": "izin_usaha", "teks": "Tempat perusahaanmu berdiri. Batas pekerja naik menjadi 6."},
+  {"id": "mess", "nama": "Mess Pekerja", "harga": 3500000, "level": 7, "operasi": 8000, "aus": 0.8, "kapasitas": [6], "naik": [0], "perlu_bangunan": "kantor", "teks": "Tempat istirahat yang layak. Batas pekerja naik 6 dan tenaga pulih dua kali lipat."},
+  {"id": "pabrik_mini", "nama": "Pabrik Mini", "harga": 16000000, "level": 9, "operasi": 45000, "aus": 3.0, "kapasitas": [1200, 3500], "naik": [0, 24000000], "perlu": "izin_olah", "perlu_bangunan": "kantor", "teks": "Mengolah tandan normal dari gudang menjadi CPO dan inti sawit setiap malam."},
+  {"id": "distribusi", "nama": "Pusat Distribusi", "harga": 12000000, "level": 11, "operasi": 20000, "aus": 1.0, "kapasitas": [1], "naik": [0], "perlu_bangunan": "pabrik_mini", "tanpa_lot": true, "teks": "Kontrak gudang di pelabuhan. Harga CPO dan inti sawit naik 12%."},
+  {"id": "rumah", "nama": "Rumah", "harga": 0, "level": 1, "operasi": 0, "aus": 0, "kapasitas": [100, 125, 160], "naik": [0, 2200000, 12000000], "tanpa_lot": true, "teks": "Rumah yang lebih nyaman menambah energi maksimum."}
+]

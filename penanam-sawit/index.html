@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#193f36">
+<meta name="description" content="Simulasi perkebunan 2D pixel art. Dari lima pohon warisan di Desa Sotek menjadi legenda perkebunan Indonesia.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Aku Sang Penanam Sawit</title>
+<link rel="manifest" href="manifest.json">
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #193f36; color: #fff3d6; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+body { position: fixed; inset: 0; box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#canvas { display: block; outline: none; image-rendering: pixelated; }
+#muat { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; font: 600 16px/1.5 system-ui, sans-serif; background: #193f36; transition: opacity .35s; }
+#muat img { width: 96px; height: 96px; image-rendering: pixelated; }
+#muat h1 { margin: 0; font-size: 26px; line-height: 1.2; color: #ffd76a; text-wrap: balance; }
+#muat p { margin: 0; max-width: 34ch; font-weight: 400; }
+#bar { width: min(260px, 70vw); height: 14px; border: 2px solid #0d211d; background: #12302a; }
+#isi { height: 100%; width: 0; background: #6cbf4b; }
+#muat.selesai { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { #muat { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Perambanmu tidak mendukung canvas.</canvas>
+<div id="muat" role="status">
+<img src="index.icon.png" alt="">
+<h1>Aku Sang Penanam Sawit</h1>
+<div id="bar"><div id="isi"></div></div>
+<p id="ket">Menyiapkan kebun</p>
+</div>
+<noscript>Permainan ini membutuhkan JavaScript.</noscript>
+<script>
+// Mesin dikirim terkompresi (sekitar 10 MB, bukan 32 MB) lalu dibuka di peramban.
+(function () {
+	const asli = window.fetch.bind(window);
+	window.fetch = function (url, opsi) {
+		const alamat = String(url && url.url || url);
+		if (!/index\.wasm(\?|$)/.test(alamat)) return asli(url, opsi);
+		return asli(alamat.replace('index.wasm', 'index.wasm.gz'), opsi).then(function (r) {
+			if (!r.ok) return r;
+			return new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+		});
+	};
+}());
+</script>
+<script src="index.js"></script>
+<script>
+(function () {
+	const muat = document.getElementById('muat');
+	const isi = document.getElementById('isi');
+	const ket = document.getElementById('ket');
+	const canvas = document.getElementById('canvas');
+	function gagal(pesan) {
+		document.getElementById('bar').style.display = 'none';
+		ket.textContent = pesan;
+	}
+	canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+	const kurang = Engine.getMissingFeatures({ threads: false });
+	if (typeof DecompressionStream === 'undefined') kurang.push('DecompressionStream');
+	if (kurang.length) {
+		gagal('Peramban ini belum bisa menjalankan permainan. Perbarui Chrome, Edge, Firefox, atau Safari ke versi terbaru, lalu buka lagi. (' + kurang.join(', ') + ')');
+		return;
+	}
+	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":4177876,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+		onProgress: function (kini, total) {
+			if (total > 0) isi.style.width = Math.min(100, kini / total * 100) + '%';
+			if (total > 0 && kini >= total) ket.textContent = 'Menanam bibit pertama';
+		},
+	}).then(function () {
+		muat.classList.add('selesai');
+		setTimeout(function () { muat.remove(); }, 400);
+		canvas.focus();
+	}, function (err) {
+		console.error(err);
+		gagal('Permainan gagal dimuat. Periksa sambungan internet, lalu muat ulang halaman.');
+	});
+	if ('serviceWorker' in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+		navigator.serviceWorker.register('sw.js').catch(function () {});
+	}
+}());
+</script>
+</body>
+</html>
+

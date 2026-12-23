@@ -1,0 +1,11 @@
+{
+  "name": "Aku Sang Penanam Sawit",
+  "short_name": "Penanam Sawit",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#193f36",
+  "theme_color": "#193f36",
+  "icons": [{ "src": "index.icon.png", "sizes": "any", "type": "image/png", "purpose": "any" }]
+}

@@ -1,0 +1,7 @@
+[
+  {"id": "buku_usaha", "nama": "Buku Catatan Usaha", "harga": 50000, "hari": 1, "level": 2, "teks": "Mencatat pemasukan dan pengeluaran. Syarat semua izin lain."},
+  {"id": "izin_usaha", "nama": "Izin Usaha Kebun", "harga": 600000, "hari": 2, "level": 5, "perlu": ["buku_usaha"], "teks": "Untuk kantor usaha dan lahan timur."},
+  {"id": "kajian_lingkungan", "nama": "Kajian Lingkungan", "harga": 1500000, "hari": 3, "level": 7, "perlu": ["izin_usaha"], "lestari": 50, "teks": "Butuh nilai lestari 50."},
+  {"id": "izin_olah", "nama": "Izin Pengolahan", "harga": 2500000, "hari": 3, "level": 8, "perlu": ["kajian_lingkungan"], "teks": "Untuk membangun pabrik mini."},
+  {"id": "ispo", "nama": "Sertifikat ISPO (versi permainan)", "harga": 5000000, "hari": 4, "level": 10, "perlu": ["kajian_lingkungan"], "lestari": 75, "sempadan": 8, "reputasi": 50, "pajak": true, "teks": "Butuh nilai lestari 75, 8 pohon sempadan, reputasi 50, dan pajak lunas. Syarat ini rancangan permainan, bukan persyaratan ISPO yang sebenarnya."}
+]

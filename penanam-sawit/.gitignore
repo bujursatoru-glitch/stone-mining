@@ -1,0 +1,6 @@
+game/.godot/
+game/android/
+qa/
+unduhan/
+__pycache__/
+*.pyc

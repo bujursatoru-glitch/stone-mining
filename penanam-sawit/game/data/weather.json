@@ -1,0 +1,26 @@
+{
+  "jenis": {
+    "cerah": {"nama": "Cerah", "ikon": "w_cerah", "air": 0, "kering": 1.0, "jalan": 1.0},
+    "hujan": {"nama": "Hujan", "ikon": "w_hujan", "air": 4.5, "kering": 0.2, "jalan": 0.95},
+    "deras": {"nama": "Hujan deras", "ikon": "w_deras", "air": 9, "kering": 0.0, "jalan": 0.8},
+    "petir": {"nama": "Badai petir", "ikon": "w_petir", "air": 7, "kering": 0.0, "jalan": 0.85},
+    "kabut": {"nama": "Kabut", "ikon": "w_kabut", "air": 1, "kering": 0.4, "jalan": 0.95},
+    "kemarau": {"nama": "Panas kemarau", "ikon": "w_kemarau", "air": 0, "kering": 1.9, "jalan": 1.0},
+    "angin": {"nama": "Angin kencang", "ikon": "w_angin", "air": 0, "kering": 1.35, "jalan": 0.95}
+  },
+  "bulan": ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
+  "peluang": [
+    {"cerah": 28, "hujan": 30, "deras": 16, "petir": 12, "kabut": 8, "angin": 6},
+    {"cerah": 32, "hujan": 28, "deras": 13, "petir": 11, "kabut": 9, "angin": 7},
+    {"cerah": 34, "hujan": 28, "deras": 12, "petir": 12, "kabut": 8, "angin": 6},
+    {"cerah": 36, "hujan": 27, "deras": 11, "petir": 12, "kabut": 8, "angin": 6},
+    {"cerah": 44, "hujan": 22, "deras": 7, "petir": 8, "kabut": 11, "angin": 8},
+    {"cerah": 50, "hujan": 15, "deras": 4, "petir": 5, "kabut": 13, "angin": 8, "kemarau": 5},
+    {"cerah": 44, "hujan": 10, "deras": 2, "petir": 3, "kabut": 13, "angin": 11, "kemarau": 17},
+    {"cerah": 38, "hujan": 8, "deras": 1, "petir": 3, "kabut": 13, "angin": 12, "kemarau": 25},
+    {"cerah": 40, "hujan": 12, "deras": 2, "petir": 5, "kabut": 11, "angin": 10, "kemarau": 20},
+    {"cerah": 38, "hujan": 22, "deras": 7, "petir": 11, "kabut": 9, "angin": 8, "kemarau": 5},
+    {"cerah": 30, "hujan": 29, "deras": 14, "petir": 13, "kabut": 8, "angin": 6},
+    {"cerah": 26, "hujan": 31, "deras": 17, "petir": 13, "kabut": 7, "angin": 6}
+  ]
+}

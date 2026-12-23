@@ -1,0 +1,93 @@
+class_name HalJual
+extends Halaman
+## Menjual tandan ke satu pembeli. Setiap harga bisa dibuka rinciannya.
+
+var buyer := ""
+var from_store := false
+var open_row := -1
+
+
+func _init(id: String, store := false) -> void:
+	super()
+	buyer = id
+	from_store = store
+	judul = Db.bal.pembeli[id].nama
+	ikon = "pasar"
+
+
+func isi() -> void:
+	var by: Dictionary = Db.bal.pembeli[buyer]
+	var idx := Economy.price_index(s)
+	add_child(Kit.label("Harga tandan normal mutu B: %s/kg. Kuota tersisa %s." % [Fmt.rp(Db.bal.pasar.harga_dasar * idx * by.faktor), Fmt.kg(maxf(0.0, by.kuota - s.market.terjual.get(buyer, 0.0)))], 12, Kit.SOFT, true))
+	if s.has_fac("gudang") and s.vehicles.keys().any(func(v): return v in ["pickup", "truk", "traktor"]):
+		var h := Kit.row(4)
+		h.add_child(Kit.button("Dari tas", _src.bind(false), "Krem" if from_store else "Emas"))
+		h.add_child(Kit.button("Dari gudang", _src.bind(true), "Emas" if from_store else "Krem"))
+		add_child(h)
+	var inv := s.store if from_store else s.bag
+	if inv.lots.is_empty():
+		add_child(Kit.label("Tidak ada tandan untuk dijual.", 13, Kit.INK, true))
+	else:
+		var total := 0
+		for l in inv.lots: total += int(Economy.quote(s, buyer, l).total)
+		var h := Kit.flow(5)
+		add_child(h)
+		h.add_child(Kit.button("Jual semua, sekitar %s" % Fmt.rp(total), _all.bind(true), "Emas", "koin"))
+		if inv.lots.any(func(l): return not l.m.is_empty()) and inv.lots.any(func(l): return l.m.is_empty()):
+			h.add_child(Kit.button("Hanya yang normal", _all.bind(false), "Krem"))
+	for i in inv.lots.size():
+		var l: Dictionary = inv.lots[i]
+		var q := Economy.quote(s, buyer, l)
+		add_child(Kit.item(HalTas._lot_icon(l), Mutation.label(l.m), "Mutu %s, %s × %s/kg" % [l.q, Fmt.kg(l.kg), Fmt.rp(q.unit)],
+			[Kit.button("Rincian", _row.bind(i), "Krem"), Kit.button(Fmt.rp(q.total), _sell.bind(i), "Hijau")]))
+		if i == open_row:
+			var c := Kit.card("kartu_pilih")
+			var v := Kit.col(1)
+			c.add_child(v)
+			v.add_child(_line("Harga dasar per kg", Fmt.rp(q.dasar)))
+			for f in q.faktor:
+				v.add_child(_line(f[0], Fmt.times(f[1])))
+			v.add_child(_line("Harga akhir per kg", Fmt.rp(q.unit), true))
+			add_child(c)
+	if buyer == "pabrik":
+		_contract()
+
+
+func _contract() -> void:
+	add_child(Kit.head("Kontrak pasokan"))
+	if not s.contract.is_empty():
+		add_child(Kit.item(Kit.icon("dokumen"), "Sisa kiriman %s dari %s" % [Fmt.kg(s.contract.sisa), Fmt.kg(s.contract.kg)], "Tenggat hari ke-%d, sekarang hari ke-%d. Bonus harga %s sampai kontrak penuh." % [int(s.contract.tenggat), s.day, Fmt.times(s.contract.bonus)], [Kit.bar(s.contract.kg - s.contract.sisa, s.contract.kg, "kuning", 60)]))
+	elif not s.offer.is_empty():
+		add_child(Kit.item(Kit.icon("dokumen"), "Kirim %s dalam %d hari" % [Fmt.kg(s.offer.kg), int(s.offer.hari)], "Harga %s, plus bonus penutup %s. Terlambat berarti reputasi turun 5." % [Fmt.times(s.offer.bonus), Fmt.rp(s.offer.kg * Db.bal.pasar.harga_dasar * 0.12)], [Kit.button("Terima", func(): coba("" if Business.accept_offer(s) else "Kontrak lain masih berjalan", "Kontrak ditandatangani", "dokumen", "stempel"), "Emas")]))
+	else:
+		add_child(Kit.label("Belum ada tawaran. Pak Budi biasanya punya yang baru dalam beberapa hari.", 12, Kit.SOFT, true))
+
+
+func _line(a: String, b: String, strong := false) -> Control:
+	var h := Kit.row()
+	h.add_child(Kit.strong(a, 12, Kit.INK, true) if strong else Kit.label(a, 12, Kit.INK, true))
+	h.add_child(Kit.strong(b, 12, Kit.GOLD if strong else Kit.INK))
+	return h
+
+
+func _src(v: bool) -> void:
+	from_store = v
+	open_row = -1
+	ulang()
+
+
+func _row(i: int) -> void:
+	open_row = -1 if open_row == i else i
+	ulang()
+
+
+func _sell(i: int) -> void:
+	var r := sim.sell(s.store if from_store else s.bag, i, buyer)
+	open_row = -1
+	coba("" if not r.is_empty() else "Tidak bisa dijual", "+%s" % Fmt.rp(r.get("uang", 0)), "koin")
+
+
+func _all(mut: bool) -> void:
+	var r := sim.sell_all(s.store if from_store else s.bag, buyer, mut)
+	open_row = -1
+	coba("" if r.uang > 0 else "Tidak ada yang bisa dijual", "%s terjual, +%s" % [Fmt.kg(r.kg), Fmt.rp(r.uang)], "koin")

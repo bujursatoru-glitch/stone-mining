@@ -1,0 +1,171 @@
+class_name Economy
+extends RefCounted
+## Harga, penjualan, buku kas, dan pajak simulasi. Setiap harga bisa dijelaskan lewat daftar faktornya.
+
+
+## Uang keluar atau masuk hanya lewat sini, supaya buku kas selalu cocok dengan saldo.
+static func pay(s: GameState, amount: int, category: String) -> bool:
+	if amount < 0 or s.money < amount:
+		return false
+	s.money -= amount
+	if amount > 0:
+		_log(s, category, -amount)
+		s.bump("pengeluaran", amount)
+	return true
+
+
+static func earn(s: GameState, amount: int, category: String, taxable := true) -> void:
+	if amount <= 0:
+		return
+	s.money = mini(s.money + amount, 999_999_999_999)
+	_log(s, category, amount)
+	s.bump("pemasukan", amount)
+	if taxable:
+		s.tax.omzet = int(s.tax.omzet) + amount
+
+
+static func _log(s: GameState, category: String, n: int) -> void:
+	s.ledger_month[category] = int(s.ledger_month.get(category, 0)) + n
+	if not s.ledger.is_empty() and s.ledger[-1].k == category and int(s.ledger[-1].h) == s.day:
+		s.ledger[-1].n = int(s.ledger[-1].n) + n
+		return
+	s.ledger.append({"h": s.day, "k": category, "n": n})
+	if s.ledger.size() > 60:
+		s.ledger.pop_front()
+
+
+static func price_index(s: GameState) -> float:
+	var f: float = s.market.d * s.event_effect("harga")
+	if s.day % int(Db.bal.pasar.hari_pasar) == 0:
+		f *= Db.bal.pasar.bonus_hari_pasar
+	return f
+
+
+## Harga satu lot di satu pembeli. Kembali {unit, total, faktor: [[teks, pengali]], kg}.
+static func quote(s: GameState, buyer: String, lot: Dictionary, kg := -1.0) -> Dictionary:
+	var ps: Dictionary = Db.bal.pasar
+	var by: Dictionary = Db.bal.pembeli[buyer]
+	if kg < 0.0:
+		kg = lot.kg
+	var f: Array = []
+	f.append(["Permintaan pasar", s.market.d])
+	var ev := s.event_effect("harga")
+	if not is_equal_approx(ev, 1.0):
+		f.append(["Kabar pasar", ev])
+	if s.day % int(ps.hari_pasar) == 0:
+		f.append(["Hari pasar", ps.bonus_hari_pasar])
+	f.append([by.nama, by.faktor])
+	if by.jauh:
+		var jh := s.event_effect("jauh")
+		if not is_equal_approx(jh, 1.0):
+			f.append(["Jalan rusak", jh])
+	f.append(["Mutu %s" % lot.q, ps.mutu[lot.q]])
+	if s.has_fac("timbang") and not s.fac("timbang").get("mogok", false):
+		f.append(["Timbangan sendiri", ps.bonus_timbang])
+	var used: float = s.market.terjual.get(buyer, 0.0)
+	var room := maxf(0.0, by.kuota - used)
+	if kg > room:
+		var over := (room + (kg - room) * float(ps.lewat_kuota)) / kg
+		f.append(["Lewat kuota harian", snappedf(over, 0.01)])
+	if buyer == "pabrik" and not s.contract.is_empty():
+		var part := minf(kg, s.contract.sisa) / kg
+		f.append(["Bonus kontrak", snappedf(1.0 + (s.contract.bonus - 1.0) * part, 0.01)])
+	if not (lot.m as Array).is_empty():
+		var m := Mutation.multiplier(lot.m)
+		f.append(["Mutasi " + Mutation.label(lot.m), m])
+		if not is_equal_approx(by.mutasi, 1.0):
+			f.append(["Minat kolektor", by.mutasi])
+		var st := saturation(s, lot.m)
+		if st < 0.995:
+			f.append(["Kolektor mulai jenuh", snappedf(st, 0.01)])
+	var unit: float = ps.harga_dasar
+	for e in f:
+		unit *= e[1]
+	return {"unit": unit, "total": int(round(unit * kg)), "faktor": f, "kg": kg, "dasar": ps.harga_dasar}
+
+
+static func saturation(s: GameState, m: Array) -> float:
+	var j: float = s.market.jenuh.get(Mutation.combo_key(m), 0.0)
+	return clampf(1.0 - j, Db.bal.mutasi.jenuh_min, 1.0)
+
+
+## Jual dari inventori ke pembeli. Atomik: barang keluar dan uang masuk dalam satu langkah.
+static func sell_lot(s: GameState, inv: Inventory, index: int, buyer: String, kg := INF) -> Dictionary:
+	if index < 0 or index >= inv.lots.size() or not Db.bal.pembeli.has(buyer):
+		return {}
+	var amount := minf(kg, inv.lots[index].kg)
+	if amount <= 0.0:
+		return {}
+	var q := quote(s, buyer, inv.lots[index], amount)
+	var out := inv.take_lot(index, amount)
+	if out.is_empty():
+		return {}
+	earn(s, q.total, "Penjualan TBS" if (out.m as Array).is_empty() else "Penjualan mutasi")
+	s.market.terjual[buyer] = s.market.terjual.get(buyer, 0.0) + out.kg
+	s.bump("jual_kg", out.kg)
+	if not (out.m as Array).is_empty():
+		var k := Mutation.combo_key(out.m)
+		s.market.jenuh[k] = minf(1.0, s.market.jenuh.get(k, 0.0) + out.kg * Db.bal.mutasi.jenuh_per_kg)
+	if buyer == "pabrik" and not s.contract.is_empty():
+		s.contract.sisa = maxf(0.0, s.contract.sisa - out.kg)
+	return {"lot": out, "uang": q.total}
+
+
+## Harga produk olahan di pelabuhan.
+static func product_price(s: GameState, id: String) -> float:
+	var base: float = Db.bal.pasar.harga_cpo if id == "cpo" else Db.bal.pasar.harga_kernel
+	return base * s.market.cpo * (1.12 if s.has_fac("distribusi") else 1.0) * s.event_effect("jauh")
+
+
+static func sell_product(s: GameState, id: String, kg: float) -> int:
+	kg = minf(kg, s.store.count(id))
+	if kg <= 0.0 or not s.store.take(id, kg):
+		return 0
+	var total := int(round(product_price(s, id) * kg))
+	earn(s, total, "Penjualan CPO dan inti")
+	s.bump("jual_" + id, kg)
+	return total
+
+
+static func new_day(s: GameState, rng: RandomNumberGenerator) -> void:
+	var ps: Dictionary = Db.bal.pasar
+	var m := s.market
+	m.riwayat.append(snappedf(price_index(s), 0.001))
+	while m.riwayat.size() > 30:
+		m.riwayat.pop_front()
+	m.arah = lerpf(m.arah, rng.randfn(0.0, ps.gerak), 0.7)
+	m.d = snappedf(clampf(m.d + m.arah + (1.0 - m.d) * ps.kembali, ps.permintaan_min, ps.permintaan_maks), 0.001)
+	m.cpo = snappedf(clampf(m.cpo + rng.randfn(0.0, 0.04) + (1.0 - m.cpo) * 0.15, 0.8, 1.25), 0.001)
+	m.terjual = {}
+	for k in m.jenuh.keys():
+		m.jenuh[k] = m.jenuh[k] - Db.bal.mutasi.jenuh_pulih
+		if m.jenuh[k] <= 0.0:
+			m.jenuh.erase(k)
+
+
+## Pajak simulasi. Kembali teks kabar atau "".
+static func tax_day(s: GameState) -> String:
+	var t: Dictionary = Db.bal.pajak
+	if s.date() == 1 and s.day > 1:
+		var due := int(maxf(0.0, s.tax.omzet - t.bebas) * t.tarif)
+		s.ledger_last = s.ledger_month.duplicate()
+		s.ledger_month = {}
+		s.tax.omzet = 0
+		if due > 0:
+			s.tax.tagihan = int(s.tax.tagihan) + due
+			s.tax.tenggat = s.day + int(t.tenggat_hari)
+			return "Tagihan pajak bulan lalu %s. Bayar sebelum %d hari lagi." % [Fmt.rp(s.tax.tagihan), int(t.tenggat_hari)]
+	if int(s.tax.tagihan) > 0 and s.day > int(s.tax.tenggat):
+		s.tax.tagihan = int(s.tax.tagihan * (1.0 + t.denda_harian)) + 1
+		s.reputation = maxf(0.0, s.reputation - 0.5)
+		return "Pajak lewat tenggat. Denda hariannya berjalan."
+	return ""
+
+
+static func pay_tax(s: GameState) -> bool:
+	if int(s.tax.tagihan) <= 0 or not pay(s, int(s.tax.tagihan), "Pajak simulasi"):
+		return false
+	s.tax.tagihan = 0
+	s.tax.tenggat = 0
+	s.bump("pajak_dibayar")
+	return true

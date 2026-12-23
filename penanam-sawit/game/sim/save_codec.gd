@@ -1,0 +1,137 @@
+class_name SaveCodec
+extends RefCounted
+## Simpanan: sandi JSON, tanda tangan isi, validasi batas nilai, dan migrasi versi.
+
+
+static func encode(s: GameState) -> String:
+	var body := JSON.stringify(s.to_dict(), "", true, true)
+	return JSON.stringify({"game": "aku-sang-penanam-sawit", "v": GameState.VERSION, "sum": body.sha256_text(), "body": body})
+
+
+## Kembali {ok, state, pesan, migrasi}.
+static func decode(text: String) -> Dictionary:
+	if text.strip_edges() == "":
+		return {"ok": false, "pesan": "Berkas simpanan kosong"}
+	var json := JSON.new()
+	if json.parse(text) != OK or not json.data is Dictionary:
+		return {"ok": false, "pesan": "Berkas simpanan rusak"}
+	var wrap: Dictionary = json.data
+	if wrap.get("game", "") != "aku-sang-penanam-sawit" or not wrap.get("body") is String:
+		return {"ok": false, "pesan": "Ini bukan simpanan permainan ini"}
+	if str(wrap.get("sum", "")) != (wrap.body as String).sha256_text():
+		return {"ok": false, "pesan": "Isi simpanan tidak cocok dengan tandanya"}
+	var inner := JSON.new()
+	if inner.parse(wrap.body) != OK or not inner.data is Dictionary:
+		return {"ok": false, "pesan": "Isi simpanan rusak"}
+	var d: Dictionary = inner.data
+	var from := int(d.get("v", 0))
+	if from < 1:
+		return {"ok": false, "pesan": "Versi simpanan tidak dikenal"}
+	if from > GameState.VERSION:
+		return {"ok": false, "pesan": "Simpanan ini dari versi permainan yang lebih baru"}
+	d = migrate(d)
+	return {"ok": true, "state": from_dict(d), "pesan": "", "migrasi": from != GameState.VERSION}
+
+
+static func migrate(d: Dictionary) -> Dictionary:
+	# v1 -> v2: lahan disimpan sebagai angka jumlah pohon sempadan, gudang belum terpisah
+	if int(d.get("v", 0)) == 1:
+		if d.has("inventory"):
+			d["bag"] = d.inventory
+			d.erase("inventory")
+		if d.get("bank") is Array:
+			var b := {}
+			for i in d.bank:
+				b[str(int(i))] = 1
+			d["bank"] = b
+		d["v"] = 2
+	return d
+
+
+static func from_dict(d: Dictionary) -> GameState:
+	var s := GameState.new()
+	for f in GameState.PLAIN:
+		if not d.has(f) or f == "rng_state":
+			continue
+		var cur: Variant = s.get(f)
+		var v: Variant = d[f]
+		match typeof(cur):
+			TYPE_INT:
+				if v is float or v is int: s.set(f, int(v))
+			TYPE_FLOAT:
+				if (v is float or v is int) and is_finite(float(v)): s.set(f, float(v))
+			TYPE_STRING: s.set(f, str(v))
+			TYPE_DICTIONARY:
+				if v is Dictionary:
+					var m: Dictionary = cur.duplicate(true)
+					m.merge(v, true)
+					s.set(f, m)
+			TYPE_ARRAY:
+				if v is Array: s.set(f, v)
+	s.rng_state = str(d.get("rng_state", "0")).to_int()
+	s.bag = Inventory.from_dict(d.get("bag", {}))
+	s.store = Inventory.from_dict(d.get("store", {}))
+	var pos: Array = d.get("pos", [0, 0])
+	s.player_pos = Vector2(float(pos[0]), float(pos[1]))
+	# batas yang masuk akal
+	s.money = clampi(s.money, 0, 999_999_999_999)
+	s.day = maxi(1, s.day)
+	s.hour = clampf(s.hour, 0.0, 23.999)
+	s.level = clampi(s.level, 1, int(Db.bal.level.maks))
+	s.xp = maxi(0, s.xp)
+	s.reputation = clampf(s.reputation, 0.0, 100.0)
+	s.lestari = clampf(s.lestari, 0.0, 100.0)
+	for w in ["weather", "weather_next", "weather_prev"]:
+		if not Db.weather.jenis.has(s.get(w)):
+			s.set(w, "cerah")
+	for t in Db.tools:
+		s.tools[t] = clampi(int(s.tools.get(t, 0)), 0, Db.tools[t].tingkat.size() - 1)
+	s.parcels = s.parcels.filter(func(p): return Db.has_def("petak", str(p)))
+	if not s.parcels.has("pemula"):
+		s.parcels.push_front("pemula")
+	for id in s.facilities.keys():
+		if not Db.has_def("fac", id):
+			s.facilities.erase(id)
+		else:
+			s.facilities[id].lv = clampi(int(s.facilities[id].lv), 0, Db.get_def("fac", id).kapasitas.size() - 1)
+	for id in s.vehicles.keys():
+		if not Db.has_def("vehicle", id):
+			s.vehicles.erase(id)
+	if not s.vehicles.has(s.active_vehicle):
+		s.active_vehicle = ""
+	for id in s.quests.keys():
+		if not Db.has_def("quest", id):
+			s.quests.erase(id)
+	for id in s.dex.keys():
+		if not Db.has_def("mut", id):
+			s.dex.erase(id)
+	s.events = s.events.filter(func(e): return Db.has_def("event", str(e.id)))
+	s.workers = s.workers.filter(func(w): return Db.workers.peran.has(w.get("peran", "")))
+	s.candidates = s.candidates.filter(func(w): return Db.workers.peran.has(w.get("peran", "")))
+	# titik dan pohon: satu titik satu pohon, id unik
+	s.palms = {}
+	var ids := {}
+	for pd in d.get("palms", []):
+		var p := Palm.from_dict(pd)
+		var petak := Db.get_def("petak", p.parcel)
+		if petak.is_empty() or p.spot < 0 or p.spot >= petak.titik.size() or s.palms.has(p.key()) or not s.parcels.has(p.parcel):
+			continue
+		p.growth_stage = clampi(p.growth_stage, 0, Palm.PEREMAJAAN)
+		for f in ["health", "fertility", "water", "weeds", "pests", "fruit_quality"]:
+			p.set(f, clampf(p.get(f), 0.0, 100.0))
+		p.fruit = clampf(p.fruit, 0.0, 1.0)
+		if not Db.has_def("seed", p.seed_type):
+			p.seed_type = "rakyat"
+		p.mutation_ids = p.mutation_ids.filter(func(m): return Db.has_def("mut", str(m)))
+		if ids.has(p.unique_id):
+			p.unique_id = s.next_palm_id
+			s.next_palm_id += 1
+		ids[p.unique_id] = true
+		s.next_palm_id = maxi(s.next_palm_id, p.unique_id + 1)
+		s.palms[p.key()] = p
+	for id in s.parcels:
+		for i in Db.get_def("petak", id).titik.size():
+			var k := "%s:%d" % [id, i]
+			s.spots[k] = 2 if s.palms.has(k) else mini(1, int(s.spots.get(k, 0)))
+	s.energy = clampf(s.energy, 0.0, s.max_energy())
+	return s

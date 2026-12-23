@@ -1,0 +1,92 @@
+extends Node
+## Buka setiap jendela pada beberapa ukuran layar dan pastikan semuanya muat dan tidak ada galat.
+## godot --headless --path . res://tests/muat.tscn
+
+const SIZES := [Vector2i(640, 360), Vector2i(360, 733), Vector2i(780, 351), Vector2i(960, 540)]
+var fails := 0
+var checks := 0
+
+
+func _ready() -> void:
+	SaveStore.dir = "user://muat_simpanan"
+	var main: Node = load("res://main.tscn").instantiate()
+	add_child(main)
+	await _wait(3)
+	main.title.queue_free()
+	main.title = null
+	var sim := Sim.new_game("Rani", "Kebun Rani", 4)
+	Bot.new(sim).play(34)
+	sim.s.hour = 9.2
+	sim.s.bag.add_lot({"m": ["golden", "fresh", "giant"], "q": "A", "kg": 28.4, "n": 2})
+	sim.s.bag.add("rotan", 2)
+	Game.sim = sim
+	main._enter()
+	await _wait(2)
+	var ui: Antarmuka = main.ui
+	for scale_ in [1.0, 1.3]:
+		Settings.values.skala_ui = scale_
+		for touch in ["mati", "selalu"]:
+			Settings.values.sentuh = touch
+			for sz: Vector2i in SIZES:
+				get_window().size = sz
+				get_window().content_scale_size = sz
+				Settings.berubah.emit()
+				await _wait(2)
+				_hud(ui, "%s ×%s %s" % [sz, scale_, touch])
+				if touch == "selalu":
+					continue
+				for open: Array in _screens(main, ui):
+					open[1].call()
+					await _wait(2)
+					var top: Control = ui.stack[-1]
+					var p: Control = top.get("_panel") if top.get("_panel") != null else top.get("_box")
+					if p != null:
+						if top is Layar:
+							for i in top.pages.size():
+								top.show_page(i)
+								await _wait(2)
+								_fits(p, ui, "%s/%s %s ×%s" % [open[0], top.pages[i].judul, sz, scale_])
+						else:
+							_fits(p, ui, "%s %s ×%s" % [open[0], sz, scale_])
+					while ui.busy(): ui.closed(ui.stack[-1])
+	print("%d pemeriksaan, %d gagal" % [checks, fails])
+	get_tree().quit(1 if fails > 0 else 0)
+
+
+func _screens(main: Node, ui: Antarmuka) -> Array:
+	var out := [["menu", ui.menu.bind("tas")], ["rumah", main._door.bind("rumah")], ["pelabuhan", main._door.bind("gudang_pelabuhan")], ["gudang", main._ask.bind("lot", "gudang")], ["pohon", main._ask.bind("titik", "pemula:7")], ["papan", main._ask.bind("papan", "timur")],
+		["slot", func(): ui.window([HalSlot.new("muat")], 0, Vector2(500, 230))], ["baru", func(): ui.window([HalBaru.new()], 0, Vector2(400, 250))], ["kredit", func(): ui.window([HalKredit.new()], 0, Vector2(480, 310))], ["tanya", ui.confirm.bind("Hapus slot 1 beserta cadangannya? Ini tidak bisa dibatalkan.", "Hapus dan mulai baru", func(): pass)]]
+	for n in ["bu_sari", "rina", "andi", "pak_joko", "pak_budi", "pak_rahmat"]:
+		out.append([n, main._service.bind(n)])
+	for n in Db.npcs:
+		out.append(["bicara " + n.id, main._talk.bind(n.id)])
+	return out
+
+
+func _fits(p: Control, ui: Antarmuka, what: String) -> void:
+	checks += 1
+	var r := Rect2(p.position, p.size)
+	if r.position.x < -0.5 or r.position.y < -0.5 or r.end.x > ui.root.size.x + 0.5 or r.end.y > ui.root.size.y + 0.5:
+		fails += 1
+		print("TIDAK MUAT ", what, " ", r, " layar ", ui.root.size)
+
+
+func _hud(ui: Antarmuka, what: String) -> void:
+	var h := ui.hud
+	h.refresh()
+	h._layout()
+	var list := {"kotak": h._box, "menu": h._menu, "peta": h._mini, "misi": h._quest, "alat": h._tools}
+	for k in list:
+		if not list[k].visible: continue
+		_fits(list[k], ui, "hud %s %s" % [k, what])
+		for j in list:
+			if j > k and list[j].visible:
+				checks += 1
+				if Rect2(list[k].position, list[k].size).grow(-1).intersects(Rect2(list[j].position, list[j].size)):
+					fails += 1
+					print("BERTUMPUK ", k, " dan ", j, " ", what)
+
+
+func _wait(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame

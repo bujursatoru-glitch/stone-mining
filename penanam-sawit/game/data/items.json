@@ -1,0 +1,17 @@
+{
+  "pupuk": {"nama": "Pupuk", "harga": 12000, "level": 1, "toko": "sari", "nilai": 35, "teks": "Menambah 35 kesuburan."},
+  "kompos": {"nama": "Kompos", "harga": 0, "level": 1, "nilai": 25, "teks": "Dari janjang kosong pabrik mini. Menambah 25 kesuburan dan ramah sungai."},
+  "pupuk_super": {"nama": "Pupuk Super", "harga": 30000, "level": 5, "toko": "sari", "nilai": 80, "teks": "Menambah 80 kesuburan sekali tabur."},
+  "pestisida": {"nama": "Pengendali Hama", "harga": 15000, "level": 1, "toko": "sari", "teks": "Untuk pohon yang diserang ulat api."},
+  "nasi": {"nama": "Nasi Bungkus", "harga": 15000, "level": 1, "toko": "sari", "energi": 45, "teks": "Memulihkan 45 energi. Lauknya ikan sungai."},
+  "kopi": {"nama": "Kopi Sotek", "harga": 7000, "level": 1, "toko": "sari", "energi": 20, "teks": "Memulihkan 20 energi. Pahitnya jujur."},
+  "pisang": {"nama": "Pisang", "harga": 5000, "level": 1, "toko": "sari", "energi": 12, "teks": "Memulihkan 12 energi."},
+  "bbm": {"nama": "Bahan Bakar", "harga": 11000, "level": 1, "toko": "andi", "teks": "Satu jeriken mengisi 10 liter kendaraanmu."},
+  "madu": {"nama": "Madu Hutan", "jual": 30000, "energi": 30, "teks": "Hasil hutan bukan kayu. Bisa dijual, dimakan, atau dihadiahkan."},
+  "damar": {"nama": "Damar", "jual": 24000, "teks": "Getah pohon hutan. Andi memakainya untuk menambal perahu."},
+  "rotan": {"nama": "Rotan", "jual": 20000, "teks": "Bahan keranjang Bu Sari."},
+  "jamur": {"nama": "Jamur Hutan", "jual": 16000, "energi": 15, "teks": "Tumbuh setelah hujan. Bu Maya hafal mana yang aman."},
+  "bibit_pohon": {"nama": "Bibit Pohon Sungai", "harga": 9000, "level": 2, "toko": "rina", "teks": "Ditanam di sempadan sungai, bukan di kebun."},
+  "cpo": {"nama": "CPO", "satuan": "kg", "teks": "Minyak sawit mentah dari pabrik mini. Proses aslinya jauh lebih panjang."},
+  "kernel": {"nama": "Inti Sawit", "satuan": "kg", "teks": "Biji inti sawit. Dijual bersama CPO di pelabuhan."}
+}

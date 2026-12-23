@@ -1,0 +1,7 @@
+[
+  {"id": "pemula", "harga": 0, "level": 1, "teks": "Dua belas titik tanam warisan keluarga. Suratnya sudah atas namamu."},
+  {"id": "barat", "harga": 750000, "level": 2, "teks": "Dua puluh empat titik di seberang pekarangan. Bekas ladang, bukan hutan."},
+  {"id": "tua", "harga": 1900000, "level": 4, "tua": true, "teks": "Enam belas sawit tua. Cocok untuk program peremajaan tanpa membuka lahan baru."},
+  {"id": "selatan", "harga": 3200000, "level": 6, "teks": "Tanah datar dekat jalan. Air sungai membuatnya tidak mudah kering."},
+  {"id": "timur", "harga": 12000000, "level": 9, "perlu": "izin_usaha", "teks": "Empat puluh dua titik di sisi kota. Hanya untuk usaha yang sudah berizin."}
+]

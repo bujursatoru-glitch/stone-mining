@@ -1,0 +1,113 @@
+extends Node
+## Pengaturan pemain, pemetaan tombol, dan skala layar. Disimpan terpisah dari simpanan permainan.
+
+signal berubah
+
+const PATH := "user://pengaturan.cfg"
+const ACTIONS := {
+	"atas": ["Gerak ke atas", [KEY_W, KEY_UP]], "bawah": ["Gerak ke bawah", [KEY_S, KEY_DOWN]], "kiri": ["Gerak ke kiri", [KEY_A, KEY_LEFT]], "kanan": ["Gerak ke kanan", [KEY_D, KEY_RIGHT]],
+	"interaksi": ["Interaksi", [KEY_E, KEY_SPACE]], "lari": ["Lari", [KEY_SHIFT]], "alat": ["Ganti alat", [KEY_Q]], "kendaraan": ["Naik atau turun kendaraan", [KEY_V]],
+	"tas": ["Tas", [KEY_I]], "peta": ["Peta", [KEY_M]], "misi": ["Misi", [KEY_J]], "dex": ["SAWITDEX", [KEY_K]], "menu": ["Menu dan jeda", [KEY_ESCAPE]],
+}
+
+var values := {"musik": 0.7, "efek": 0.85, "suasana": 0.6, "skala_ui": 1.0, "skala_tombol": 1.0, "getar": true, "kilat": true, "goyang": true, "fps": 60, "sentuh": "otomatis", "tombol": {}}
+var pixel_scale := 2
+var touch_seen := false
+
+
+func _ready() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(PATH) == OK:
+		for k in values:
+			var v: Variant = cfg.get_value("umum", k, values[k])
+			if typeof(v) == typeof(values[k]) or (v is float and values[k] is int) or (v is int and values[k] is float):
+				values[k] = v
+	touch_seen = DisplayServer.is_touchscreen_available() and (OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"))
+	apply_keys()
+	get_window().size_changed.connect(apply_display)
+	apply_display()
+	Engine.max_fps = int(values.fps)
+
+
+func put(k: String, v: Variant) -> void:
+	values[k] = v
+	if k == "fps":
+		Engine.max_fps = int(v)
+	save()
+	berubah.emit()
+
+
+func save() -> void:
+	var cfg := ConfigFile.new()
+	for k in values:
+		cfg.set_value("umum", k, values[k])
+	cfg.save(PATH)
+
+
+func apply_keys() -> void:
+	for a in ACTIONS:
+		if InputMap.has_action(a):
+			InputMap.erase_action(a)
+		InputMap.add_action(a, 0.3)
+		var keys: Array = [values.tombol[a]] if values.tombol.has(a) else ACTIONS[a][1]
+		for k in keys:
+			var e := InputEventKey.new()
+			e.physical_keycode = int(k)
+			InputMap.action_add_event(a, e)
+
+
+## Pasang tombol baru. Kembali nama tindakan yang bentrok, atau "".
+func rebind(action: String, key: int) -> String:
+	for a in ACTIONS:
+		if a != action and key_of(a) == key:
+			return ACTIONS[a][0]
+	values.tombol[action] = key
+	apply_keys()
+	save()
+	berubah.emit()
+	return ""
+
+
+func reset_keys() -> void:
+	values.tombol = {}
+	apply_keys()
+	save()
+	berubah.emit()
+
+
+func key_of(action: String) -> int:
+	return int(values.tombol.get(action, ACTIONS[action][1][0]))
+
+
+func key_name(action: String) -> String:
+	return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(key_of(action)) if not OS.has_feature("web") and DisplayServer.get_name() != "headless" else key_of(action))
+
+
+## Satu pixel gambar selalu menempati jumlah pixel layar yang bulat, jadi pixel art tidak pernah gepeng.
+func apply_display() -> void:
+	var win := get_window()
+	var size := Vector2(win.size)
+	if size.x < 2 or size.y < 2:
+		return
+	var s: float
+	if size.x >= size.y:
+		s = minf(size.x / 600.0, size.y / 330.0)
+	else:
+		s = minf(size.x / 360.0, size.y / 600.0)
+	pixel_scale = maxi(1, int(s + 0.12))
+	win.content_scale_size = Vector2i((size / pixel_scale).ceil())
+
+
+func use_touch() -> bool:
+	return values.sentuh == "selalu" or (values.sentuh == "otomatis" and touch_seen)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and not touch_seen:
+		touch_seen = true
+		berubah.emit()
+
+
+func vibrate(ms: int) -> void:
+	if values.getar and use_touch():
+		Input.vibrate_handheld(ms)

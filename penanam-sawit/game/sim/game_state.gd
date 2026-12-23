@@ -1,0 +1,153 @@
+class_name GameState
+extends RefCounted
+## Seluruh keadaan permainan yang disimpan. Hanya data: aturan ada di berkas sim lain.
+
+const VERSION := 2
+
+var player_name := "Petani"
+var farm_name := "Kebun Sotek"
+var seed_value := 0
+var rng_state := 0
+var play_seconds := 0.0
+
+var day := 1               ## hari ke-1, 2, 3, ... sejak mulai
+var hour := 6.0            ## 0..24
+var weather := "cerah"
+var weather_next := "cerah"
+var weather_prev := "cerah"
+
+var money := 0
+var energy := 100.0
+var xp := 0
+var level := 1
+var reputation := 10.0
+var lestari := 35.0
+
+var bag := Inventory.new()
+var store := Inventory.new()     ## gudang
+var tools := {}                  ## id alat -> tingkat (0..)
+var parcels: Array = []          ## id lahan yang dimiliki
+var spots := {}                  ## "lahan:titik" -> 0 semak, 1 siap tanam, 2 ada pohon
+var palms := {}                  ## "lahan:titik" -> Palm
+var next_palm_id := 1
+
+var market := {"d": 1.0, "arah": 0.0, "riwayat": [], "terjual": {}, "jenuh": {}, "cpo": 1.0}
+var events: Array = []           ## {id, sisa}
+var contract := {}               ## {kg, sisa, tenggat, bonus}
+var offer := {}                  ## tawaran kontrak hari ini
+var facilities := {}             ## id -> {lv, kondisi, mogok}
+var workers: Array = []
+var candidates: Array = []
+var settings_work := {"jual_ke": "", "rawat": true, "pupuk": true}
+var docs := {}                   ## id -> 0 selesai, >0 hari tersisa
+var tax := {"bulan": 0, "tagihan": 0, "tenggat": 0, "omzet": 0, "tunggakan": 0}
+
+var vehicles := {}               ## id -> {bbm, kondisi}
+var active_vehicle := ""
+
+var quests := {}                 ## id -> {st: "aktif"|"selesai", dasar: {}, serah: {}, temui: []}
+var tracked := "u1"
+var stats := {}
+var flags := {}
+var relations := {}              ## npc -> 0..100
+var talked := {}                 ## npc -> hari terakhir disapa
+var gifted := {}
+var dex := {}                    ## mutasi -> {hari, n, kg}
+var combos := {}                 ## kombinasi -> hari
+var achievements := {}
+var ledger: Array = []           ## {h, k, n} 60 catatan terakhir
+var ledger_month := {}           ## kategori -> jumlah bulan berjalan
+var ledger_last := {}
+
+var forage: Array = []           ## titik hutan yang berisi: {i, id}
+var trash: Array = []            ## indeks titik sampah yang terisi
+var bank := {}                   ## indeks sempadan -> hari ditanam
+var player_pos := Vector2.ZERO
+var news: Array = []
+
+const PLAIN := ["player_name", "farm_name", "seed_value", "rng_state", "play_seconds", "day", "hour", "weather", "weather_next", "weather_prev",
+	"money", "energy", "xp", "level", "reputation", "lestari", "tools", "parcels", "spots", "next_palm_id", "market", "events", "contract", "offer",
+	"facilities", "workers", "candidates", "settings_work", "docs", "tax", "vehicles", "active_vehicle", "quests", "tracked", "stats", "flags",
+	"relations", "talked", "gifted", "dex", "combos", "achievements", "ledger", "ledger_month", "ledger_last", "forage", "trash", "bank", "news"]
+
+
+func to_dict() -> Dictionary:
+	var d := {"v": VERSION}
+	for f in PLAIN:
+		var v: Variant = get(f)
+		d[f] = v.duplicate(true) if (v is Dictionary or v is Array) else v
+	d["rng_state"] = str(rng_state)      # 64 bit tidak muat di angka JSON
+	d["bag"] = bag.to_dict()
+	d["store"] = store.to_dict()
+	d["pos"] = [snappedf(player_pos.x, 0.1), snappedf(player_pos.y, 0.1)]
+	var ps := []
+	for k in palms:
+		ps.append(palms[k].to_dict())
+	d["palms"] = ps
+	return d
+
+
+func month() -> int:
+	return int((day - 1) / int(Db.bal.waktu.hari_per_bulan)) % 12
+
+
+func date() -> int:
+	return (day - 1) % int(Db.bal.waktu.hari_per_bulan) + 1
+
+
+func year() -> int:
+	return int((day - 1) / (int(Db.bal.waktu.hari_per_bulan) * 12)) + 1
+
+
+func date_text() -> String:
+	return "%d %s" % [date(), Db.weather.bulan[month()]]
+
+
+func stat(id: String) -> float:
+	return stats.get(id, 0)
+
+
+func bump(id: String, n: float = 1) -> void:
+	stats[id] = stats.get(id, 0) + n
+
+
+func has_doc(id: String) -> bool:
+	return docs.has(id) and int(docs[id]) == 0
+
+
+func fac(id: String) -> Dictionary:
+	return facilities.get(id, {})
+
+
+func has_fac(id: String) -> bool:
+	return facilities.has(id)
+
+
+func max_energy() -> float:
+	return Db.get_def("fac", "rumah").kapasitas[int(fac("rumah").get("lv", 0))]
+
+
+func capacity() -> float:
+	var c: float = Db.bal.pemain.kapasitas_dasar + Db.tools.angkut.tingkat[int(tools.get("angkut", 0))].kapasitas
+	if active_vehicle != "":
+		c += Db.get_def("vehicle", active_vehicle).muatan
+	return c
+
+
+func store_capacity() -> float:
+	return 0.0 if not has_fac("gudang") else float(Db.get_def("fac", "gudang").kapasitas[int(fac("gudang").lv)])
+
+
+func dex_count() -> int:
+	var n := 0
+	for id in dex:
+		if id != "normal":
+			n += 1
+	return n
+
+
+func event_effect(k: String) -> float:
+	var f := 1.0
+	for e in events:
+		f *= Db.get_def("event", e.id).get("efek", {}).get(k, 1.0)
+	return f

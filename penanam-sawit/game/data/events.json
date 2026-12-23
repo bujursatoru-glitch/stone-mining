@@ -1,0 +1,13 @@
+[
+  {"id": "harga_turun", "nama": "Harga TBS turun", "bobot": 10, "hari": 3, "mulai_hari": 6, "efek": {"harga": 0.82}, "teks": "Pabrik di hulu kelebihan pasokan. Harga turun 18% selama 3 hari.", "saran": "Simpan di gudang kalau punya, atau penuhi kontrak."},
+  {"id": "permintaan_naik", "nama": "Permintaan naik", "bobot": 11, "hari": 3, "mulai_hari": 4, "efek": {"harga": 1.2}, "teks": "Kapal besar sandar di pelabuhan. Harga naik 20% selama 3 hari."},
+  {"id": "jalan_rusak", "nama": "Jalan rusak", "bobot": 9, "hari": 3, "mulai_hari": 8, "cuaca": ["deras", "petir"], "efek": {"jalan": 0.65, "jauh": 0.9}, "teks": "Hujan menggerus jalan. Kendaraan melambat dan pembeli jauh memotong 10%."},
+  {"id": "logistik", "nama": "Biaya angkut naik", "bobot": 7, "hari": 4, "mulai_hari": 14, "efek": {"bbm": 1.6}, "teks": "Bahan bakar 60% lebih mahal selama 4 hari."},
+  {"id": "ulat_api", "nama": "Serangan ulat api", "bobot": 9, "hari": 1, "mulai_hari": 7, "hama": 0.3, "teks": "Ulat api terlihat di beberapa pohon. Periksa kebunmu hari ini."},
+  {"id": "banjir", "nama": "Sungai meluap", "bobot": 7, "hari": 1, "mulai_hari": 12, "cuaca": ["deras"], "banjir": ["tua", "selatan"], "teks": "Air naik ke kebun dekat sungai. Pohon di sempadan menahan sebagian air.", "saran": "Makin banyak pohon sempadan, makin kecil kerusakannya."},
+  {"id": "kering", "nama": "Kemarau panjang", "bobot": 9, "hari": 4, "mulai_hari": 8, "cuaca": ["kemarau"], "efek": {"kering": 1.5}, "teks": "Tanah cepat kering selama 4 hari. Siram lebih sering."},
+  {"id": "siaga_api", "nama": "Siaga kebakaran", "bobot": 10, "hari": 3, "mulai_hari": 10, "cuaca": ["kemarau", "angin"], "siaga": true, "teks": "Lahan sangat kering. Bersihkan gulma supaya api tidak punya jalan masuk.", "saran": "Kebun dengan gulma di bawah 40% aman."},
+  {"id": "pekerja_sakit", "nama": "Pekerja sakit", "bobot": 6, "hari": 1, "mulai_hari": 18, "perlu": "pekerja", "sakit": true, "teks": "Seorang pekerja demam dan perlu istirahat."},
+  {"id": "mesin_rusak", "nama": "Mesin rusak", "bobot": 7, "hari": 1, "mulai_hari": 25, "perlu": "pabrik_mini", "rusak": 35, "teks": "Sabuk pres putus. Kondisi pabrik mini turun 35%."},
+  {"id": "festival", "nama": "Festival Panen Sotek", "bobot": 0, "hari": 1, "tanggal": [8, 8], "efek": {"harga": 1.05}, "festival": true, "teks": "Hari ini lapangan balai desa ramai. Datang dan sapa warga."}
+]

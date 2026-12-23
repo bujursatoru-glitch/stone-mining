@@ -1,0 +1,35 @@
+{
+  "waktu": {"detik_per_hari": 960, "jam_bangun": 6, "hari_per_bulan": 10, "hari_purnama": 5, "tahun_awal": 1},
+  "pemain": {"modal": 500000, "energi": 100, "kecepatan": 118, "kecepatan_lari": 168, "kapasitas_dasar": 200, "pohon_awal": 5},
+  "energi": {"bersihkan": 5, "tanam": 4, "siram": 2, "pupuk": 2, "sabit": 3, "semprot": 3, "panen": 4, "remaja": 8, "pungut": 2, "tanam_sempadan": 4},
+  "tumbuh": {
+    "tahap": ["bibit", "kecambah", "muda", "berkembang", "dewasa", "produktif", "tua", "peremajaan"],
+    "nama": ["Bibit", "Kecambah", "Tanaman muda", "Tanaman berkembang", "Sawit dewasa", "Sawit produktif", "Sawit tua", "Peremajaan"],
+    "durasi_jam": [18, 24, 36, 48, 96, 960, 0, 24],
+    "siklus_buah_jam": {"dewasa": 60, "produktif": 48, "tua": 84},
+    "tandan": {"dewasa": [1, 2], "produktif": [2, 3], "tua": [1, 1]},
+    "berat_tandan": [9.0, 14.0],
+    "laju_min": 0.55, "laju_maks": 1.25,
+    "air_turun": 1.5, "subur_turun": 0.45, "gulma_naik": 0.75, "hama_naik": 1.1,
+    "lewat_matang_jam": 72, "mutu_min": 20,
+    "peluang_hama_harian": 0.05
+  },
+  "mutasi": {"maks_per_pohon": 3, "batas_pengali": 5000, "peluang_maks": 0.35, "jenuh_per_kg": 0.0075, "jenuh_min": 0.35, "jenuh_pulih": 0.22},
+  "pasar": {
+    "harga_dasar": 2000, "harga_cpo": 13500, "harga_kernel": 7000,
+    "permintaan_min": 0.78, "permintaan_maks": 1.28, "gerak": 0.055, "kembali": 0.16,
+    "mutu": {"A": 1.15, "B": 1.0, "C": 0.82}, "batas_mutu": {"A": 78, "B": 50},
+    "hari_pasar": 5, "bonus_hari_pasar": 1.08, "lewat_kuota": 0.6, "bonus_timbang": 1.04
+  },
+  "pembeli": {
+    "joko": {"nama": "Pak Joko", "faktor": 0.95, "kuota": 1200, "mutasi": 1.0, "jauh": false},
+    "pabrik": {"nama": "Pabrik Borneo Lestari", "faktor": 1.12, "kuota": 9000, "mutasi": 0.9, "jauh": true},
+    "pasar": {"nama": "Pasar Kabupaten", "faktor": 1.0, "kuota": 2000, "mutasi": 1.2, "jauh": true}
+  },
+  "olah": {"rendemen_cpo": 0.22, "rendemen_kernel": 0.05, "biaya_per_kg": 180},
+  "pajak": {"tarif": 0.05, "bebas": 1000000, "tenggat_hari": 5, "denda_harian": 0.02},
+  "lestari": {"awal": 35, "per_sempadan": 3, "per_sampah": 0.6, "limbah_harian": 0.8, "turun_sampah": 0.25},
+  "xp": {"tanam": 6, "panen": 10, "rawat": 2, "mutasi_baru": 60, "kombinasi_baru": 40, "jual_per_10rb": 0.35, "pungut": 5, "jelajah": 25, "bangun": 80, "sempadan": 12, "sampah": 5},
+  "level": {"dasar": 90, "naik": 1.36, "maks": 20},
+  "ojek": {"harga": 8000, "jam": 0.5}
+}

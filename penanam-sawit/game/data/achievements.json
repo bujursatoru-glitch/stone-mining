@@ -1,0 +1,10 @@
+[
+  {"id": "first_harvest", "nama": "First Harvest", "teks": "Panen pertamamu.", "syarat": {"stat": "panen", "n": 1}, "hadiah": 25000},
+  {"id": "millionaire", "nama": "Millionaire Farmer", "teks": "Punya Rp10 juta sekaligus.", "syarat": {"cek": "uang", "n": 10000000}, "hadiah": 0},
+  {"id": "golden_palm", "nama": "Golden Palm", "teks": "Panen sawit Golden.", "syarat": {"stat": "mut_golden", "n": 1}, "hadiah": 100000},
+  {"id": "mutation_hunter", "nama": "Mutation Hunter", "teks": "Temukan 5 jenis mutasi.", "syarat": {"cek": "dex", "n": 5}, "hadiah": 500000},
+  {"id": "master_farmer", "nama": "Master Farmer", "teks": "Panen 300 kali.", "syarat": {"stat": "panen", "n": 300}, "hadiah": 1000000},
+  {"id": "tycoon", "nama": "Palm Oil Tycoon", "teks": "Total pemasukan Rp250 juta.", "syarat": {"stat": "pemasukan", "n": 250000000}, "hadiah": 0},
+  {"id": "sustainable", "nama": "Sustainable Plantation", "teks": "Raih nilai lestari 90.", "syarat": {"cek": "lestari", "n": 90}, "hadiah": 1500000},
+  {"id": "legend", "nama": "National Legend", "teks": "Terima penghargaan nasional.", "syarat": {"stat": "penghargaan", "n": 1}, "hadiah": 0}
+]

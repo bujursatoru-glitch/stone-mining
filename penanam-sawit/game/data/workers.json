@@ -1,0 +1,13 @@
+{
+  "peran": {
+    "kebun": {"nama": "Pekerja Kebun", "gaji": 28000, "tenaga": 16, "level": 4, "sprite": "pekerja_a", "teks": "Menyabit, menyiram, dan memupuk dengan stok gudang."},
+    "panen": {"nama": "Pemanen", "gaji": 32000, "tenaga": 12, "level": 5, "sprite": "pekerja_b", "teks": "Memanen pohon matang ke gudang."},
+    "angkut": {"nama": "Pengangkut", "gaji": 30000, "tenaga": 900, "level": 6, "sprite": "pekerja_a", "teks": "Menjual tandan normal dari gudang ke pembeli yang kamu pilih."},
+    "mekanik": {"nama": "Mekanik", "gaji": 45000, "tenaga": 12, "level": 7, "sprite": "pekerja_b", "teks": "Merawat bangunan, mesin, dan kendaraan."},
+    "awas": {"nama": "Pengawas", "gaji": 48000, "tenaga": 0.12, "level": 8, "sprite": "pekerja_b", "teks": "Hasil kerja semua pekerja lapangan naik 12%."},
+    "admin": {"nama": "Staf Administrasi", "gaji": 42000, "tenaga": 1, "level": 8, "sprite": "pekerja_b", "teks": "Membayar pajak dan mengurus berkas tepat waktu."},
+    "manajer": {"nama": "Manajer", "gaji": 85000, "tenaga": 0.2, "level": 10, "sprite": "pekerja_b", "teks": "Hasil kerja naik 20% dan jadwal istirahat diatur otomatis."}
+  },
+  "nama": ["Ujang", "Siti", "Bayu", "Lia", "Anwar", "Yuni", "Herman", "Ratna", "Jaka", "Wati", "Rudi", "Mira", "Slamet", "Dewi", "Agus", "Nur"],
+  "batas_awal": 2, "lelah_harian": 17, "pulih": 45, "upah_naik_per_skill": 0.18, "pesangon_hari": 2
+}
