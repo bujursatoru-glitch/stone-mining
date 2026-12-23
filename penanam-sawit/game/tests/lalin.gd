@@ -1,0 +1,243 @@
+extends DasarUji
+## Uji lalu lintas: lajur, lampu merah, jarak aman, tugas kendaraan, penumpang, kendaraan pribadi, dan panggilan darurat.
+
+var w: World
+
+
+func _dunia(jam: float, jembatan := true, hari := 2) -> World:
+	if w != null:
+		w.queue_free()
+		await get_tree().process_frame
+	seed(int(OS.get_environment("BENIH")) if OS.has_environment("BENIH") else 11)
+	var g := game(3)
+	g.s.flags["jembatan"] = jembatan
+	g.s.day = hari
+	g.s.hour = jam
+	w = World.new()
+	add_child(w)
+	w.setup(g)
+	w.set_process(false)
+	w.player.visible = false
+	_lihat(Vector2(-9000, -9000))
+	return w
+
+
+func _lihat(at: Vector2) -> void:
+	w.view = Rect2(at - Vector2(320, 180), Vector2(640, 360))
+
+
+func _jalan(detik: float, tiap := Callable(), dt := 0.05) -> void:
+	for i in int(detik / dt):
+		w.sim.advance(dt)
+		w._t += dt
+		w.penduduk.tick(dt, w.view, true)
+		w.traffic.tick(dt, w.view)
+		if tiap.is_valid() and tiap.call(dt) == true:
+			return
+
+
+func uji_lajur() -> bool:
+	var g := WorldGrid.new()
+	g.open_bridge()
+	var dalam := g.bounds.grow(-20)
+	var j := Jaringan.new(true)
+	var buntu := 0
+	var titik := 0
+	var kanan := 0
+	seed(5)
+	for i in 120:
+		var a := j.simpul[randi() % j.simpul.size()]
+		var b := j.simpul[randi() % j.simpul.size()]
+		var l := j.lajur(a, b, g)
+		if l.size() < 2:
+			continue
+		for k in range(1, l.size()):
+			if not dalam.has_point(l[k]):
+				continue
+			titik += 1
+			if g.blocked(l[k], Vector2(10, 7)):
+				buntu += 1
+				if OS.has_environment("RINCI"): print("      halang ", l[k].round())
+			var c := j.dekat(l[k], true, 200.0)
+			if c.is_empty() or c.r.panjang < 260.0 or c.at < 130.0 or c.at > c.r.panjang - 130.0:
+				continue                                   # tikungan persimpangan boleh melintasi tengah jalan
+			if ((c.titik as Vector2) - l[k]).cross((l[k] - l[k - 1]).normalized()) > 2.0:
+				kanan += 1
+	yes(titik > 2000, "cukup titik lintasan: %d" % titik)
+	yes(buntu < titik * 0.004, "lintasan kendaraan tidak menabrak benda: %d dari %d" % [buntu, titik])
+	yes(kanan <= 2, "selalu di lajur kiri: %d" % kanan)
+	return true
+
+
+func uji_lampu_merah() -> bool:
+	await _dunia(8.0)
+	var langgar := [0, 0]
+	for c in [Vector2(5888, 1504), Vector2(6784, 1952)]:
+		_lihat(c)
+		var lama := {}
+		_jalan(80.0, func(_d):
+			for m in w.traffic.tampak:
+				if m.st == "jalan":
+					for l in m.lampu:
+						var k := "%s:%d:%d" % [m.id, int(l[0]), int(m.jarak[-1])]
+						if lama.has(k) and lama[k] < l[0] + 4.0 and m.at >= l[0] + 4.0:
+							langgar[1] += 1
+							if Lalin.hijau(w._t, l[1]) == 0 and m.v > 8.0: langgar[0] += 1
+						lama[k] = m.at
+			return false)
+	yes(langgar[1] >= 8, "cukup kendaraan lewat persimpangan: %d" % langgar[1])
+	yes(langgar[0] <= 1, "tidak menerobos lampu merah: %d dari %d" % langgar)
+	return true
+
+
+func uji_jarak_aman() -> bool:
+	await _dunia(7.0)
+	var siapa := {}
+	var hasil := {"pasang": 0, "tumpuk": 0, "macet": 0.0, "siapa": "", "tabrak": 0}
+	for at in ["sd_gerbang", "halte_desa", "lapak", "halte", "taman", "peron", "smp_gerbang", "terminal"]:
+		_lihat(Tempat.titik(at))
+		var tahan := {}
+		_jalan(45.0, func(d):
+			var l := w.traffic.tampak.filter(func(m): return m.st == "jalan" or m.st == "singgah")
+			for i in l.size():
+				var m: Mobil = l[i]
+				tahan[m.id] = float(tahan.get(m.id, 0.0)) + d if m.st == "jalan" and m.v < 4.0 and m.celah < 40.0 else 0.0
+				if tahan[m.id] > hasil.macet:
+					hasil.macet = tahan[m.id]
+					hasil.siapa = "%s di %s oleh %s" % [m.id, at, m.penghalang]
+				if m.st == "jalan" and m.v > 14.0 and m.nekat <= 0.0:
+					for n in w.penduduk.tampak:
+						if m.kotak().grow(-3).has_point(n.pos): hasil.tabrak += 1
+				for k in range(i + 1, l.size()):
+					hasil.pasang += 1
+					if m.kotak().grow(-4).intersects((l[k] as Mobil).kotak().grow(-4)):
+						hasil.tumpuk += 1
+						var k2 := "%s(%s)+%s(%s) %s" % [m.id, m.st, l[k].id, l[k].st, at]
+						if OS.has_environment("RINCI"): siapa[k2] = siapa.get(k2, 0) + 1
+			return false)
+	print("    ", hasil)
+	for k in siapa: print("      ", k, " ", siapa[k])
+	yes(hasil.pasang > 3000, "cukup pasangan kendaraan: %d" % hasil.pasang)
+	yes(hasil.tumpuk < hasil.pasang * 0.02, "kendaraan tidak bertumpuk: %d dari %d" % [hasil.tumpuk, hasil.pasang])
+	yes(hasil.macet < 15.0, "tidak macet selamanya: %.1f detik, %s" % [hasil.macet, hasil.siapa])
+	yes(hasil.tabrak < 12, "orang tidak dilindas: %d" % hasil.tabrak)
+	return true
+
+
+func uji_pemain_di_jalan() -> bool:
+	await _dunia(9.0)
+	w.player.visible = true
+	var m: Mobil = w.traffic.per_id["motor_kota"]
+	_jalan(1.0)
+	m.pos = Vector2(6000, 1504)
+	m.st = "parkir"
+	w.traffic._angkat(m)
+	yes(w.traffic._berangkat(m, Vector2(7500, 1504), true), "berangkat ke timur")
+	w.player.pos = Vector2(6420, 1504 - Jaringan.LAJUR.kota)
+	_lihat(Vector2(6420, 1504))
+	_jalan(4.6)
+	yes(m.v < 3.0 and m.pos.x > 6330.0 and m.pos.x < 6400.0, "berhenti di belakang pemain: x %.0f laju %.0f" % [m.pos.x, m.v])
+	eq(m.penghalang, "pemain", "tahu siapa yang di depan")
+	var lama := w.player.pos
+	w.player.pos = w.traffic.halangi(lama, m.pos, w.player.half)
+	yes(not m.kotak().intersects(Rect2(w.player.pos - w.player.half, w.player.half * 2.0)), "pemain tidak menembus kendaraan")
+	w.player.pos = Vector2(6420, 1504 - Jaringan.LAJUR.kota)
+	var sentuh := [0]
+	_jalan(9.0, func(_d):
+		if m.kotak().intersects(Rect2(w.player.pos - w.player.half, w.player.half * 2.0)): sentuh[0] += 1
+		return false)
+	yes(m.pos.x > 6540.0, "memutari pemain yang diam: x %.0f" % m.pos.x)
+	eq(sentuh[0], 0, "tanpa menyentuhnya")
+	return true
+
+
+func uji_mbg_dan_bus() -> bool:
+	for buka in [false, true]:
+		await _dunia(9.0, buka)
+		var m: Mobil = w.traffic.per_id["mbg"]
+		eq(m.st, "parkir", "mobil MBG menunggu di dapur")
+		var singgah := []
+		var orang := {}
+		_jalan(135.0, func(_d):
+			if m.st == "singgah" and m.ke >= 0 and (singgah.is_empty() or singgah[-1] != m.henti[m.ke]): singgah.append(m.henti[m.ke])
+			for n in m.penumpang: orang[n.id] = true
+			return false, 0.1)
+		if buka: _jalan(26.0, Callable(), 0.1)
+		eq(singgah, ["sd_gerbang", "smp_gerbang", "sma_gerbang"] if buka else ["sd_gerbang", "balai", "puskesmas"], "mobil MBG mengantar ke semua sekolah")
+		eq(m.st, "parkir", "mobil MBG kembali ke dapur")
+		yes(orang.has("pak_slamet") and orang.has("mbak_fitri"), "sopir dan petugas ikut: %s" % [orang.keys()])
+		yes(not w.penduduk.per_id["pak_slamet"].naik, "sopirnya sudah turun")
+	await _dunia(5.0, true)
+	var bus: Mobil = w.traffic.per_id["bus_sekolah"]
+	var naik := {}
+	_jalan(130.0, func(_d):
+		for n in bus.penumpang: naik[n.id] = w.sim.s.hour
+		return false, 0.1)
+	yes(naik.has("rafi") and naik.has("siti_z"), "murid dari seberang naik bus sekolah: %s" % [naik.keys()])
+	for id in ["rafi", "siti_z"]:
+		var n: Warga = w.penduduk.per_id[id]
+		yes(not n.naik and Tempat.timur(n.pos), "%s sudah turun di sekolah" % id)
+	return true
+
+
+func uji_kendaraan_pribadi() -> bool:
+	await _dunia(12.2)
+	var n: Warga = w.penduduk.per_id["bian"]
+	var m: Mobil = w.traffic.per_id["w:bian"]
+	yes(m.st == "parkir" and m.pos.distance_to(n.pos) < 700.0, "mobil Bian terparkir di dekat rumahnya: %.0f" % m.pos.distance_to(n.pos))
+	var naik := [false]
+	_jalan(160.0, func(_d):
+		if n.naik: naik[0] = true
+		return naik[0] and not n.naik and m.st == "parkir")
+	yes(naik[0], "Bian bepergian dengan mobilnya")
+	yes(m.st == "parkir" and m.pos.distance_to(n.home) < 700.0, "mobilnya terparkir di dekat tujuan")
+	yes(w.grid.blocked(m.pos, Vector2(4, 4)), "mobil terparkir tidak bisa ditembus")
+	return true
+
+
+func uji_panggilan_darurat() -> bool:
+	await _dunia(10.0)
+	var tiba := [0.0, null]
+	var t0 := w._t
+	yes(w.traffic.kirim("damkar", Tempat.titik("alun_alun"), "damkar", func(m): tiba[0] = w._t - t0; tiba[1] = m), "pemadam berangkat")
+	yes(not w.traffic.kirim("damkar", Tempat.titik("sma"), "damkar"), "tidak bisa dipanggil dua kali")
+	_lihat(Tempat.titik("damkar"))
+	_jalan(3.0)
+	var m: Mobil = w.traffic.per_id["damkar"]
+	eq(m.st, "jalan", "langsung jalan")
+	yes(m.sirene == "damkar", "sirene menyala")
+	_lihat(Tempat.titik("alun_alun"))
+	_jalan(60.0, func(_d): return tiba[0] > 0.0)
+	yes(tiba[0] > 5.0 and tiba[0] < 45.0, "tiba dalam %.0f detik" % tiba[0])
+	yes(m.pos.distance_to(Tempat.titik("alun_alun")) < 420.0, "berhenti dekat lokasi")
+	_jalan(4.0)
+	eq(m.st, "singgah", "menunggu di lokasi")
+	w.traffic.bubarkan("damkar")
+	_jalan(60.0, func(_d): return m.st == "parkir")
+	yes(m.st == "parkir" and m.pos.distance_to(m.pulang) < 4.0, "kembali ke pos")
+	eq(w.traffic.pinjam("mbg").st, "pinjam", "mobil dinas bisa dipinjam")
+	_jalan(2.0)
+	eq(w.traffic.per_id["mbg"].st, "pinjam", "tidak jalan sendiri saat dipinjam")
+	w.traffic.kembalikan("mbg")
+	eq(w.traffic.per_id["mbg"].st, "parkir", "kembali terparkir")
+	return true
+
+
+func uji_beban() -> bool:
+	await _dunia(7.4)
+	_lihat(Vector2(5888, 1504))
+	var top := 0
+	var jumlah := 0
+	for i in 600:
+		w._t += 1.0 / 60.0
+		w.penduduk.tick(1.0 / 60.0, w.view, true)
+		var a := Time.get_ticks_usec()
+		w.traffic.tick(1.0 / 60.0, w.view)
+		a = Time.get_ticks_usec() - a
+		top = maxi(top, a)
+		jumlah += a
+	print("    lalu lintas rata-rata %.0f us, puncak %d us, %d kendaraan" % [jumlah / 600.0, top, w.traffic.cars.size()])
+	yes(jumlah / 600.0 < 900.0, "ringan per bingkai: %.0f us" % (jumlah / 600.0))
+	w.queue_free()
+	await get_tree().process_frame
+	return true

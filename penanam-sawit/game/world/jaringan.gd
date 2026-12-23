@@ -4,6 +4,11 @@ extends RefCounted
 ## jadi pencarian jalan jauh tidak pernah menelusuri petak satu per satu.
 
 const RODA := ["kota", "aspal", "desa", "kebun", "lumpur"]        ## jenis ruas yang boleh dilewati mobil
+## Jarak tengah lajur kiri dari garis tengah jalan, tempat pejalan kaki, dan tempat memarkir di tepi jalan, dalam pixel.
+const LAJUR := {"kota": 21.0, "aspal": 24.0, "desa": 18.0, "kebun": 15.0, "lumpur": 16.0}
+const BAHU := {"kota": 63.0, "aspal": 68.0, "desa": 40.0, "kebun": 35.0, "lumpur": 38.0}
+const TEPI := {"kota": 43.0, "aspal": 54.0, "desa": 60.0, "kebun": 52.0, "lumpur": 54.0}
+const BADAN_RODA := Vector2(12, 8)
 const KOTAK := 256.0
 const A := 4000                     ## simpul sementara untuk titik berangkat dan tujuan
 const B := 4001
@@ -205,6 +210,18 @@ func dekat(p: Vector2, roda := false, jangkau := 1800.0) -> Dictionary:
 	return best
 
 
+## Titik yang berada di lajur kendaraan digeser ke bahu jalan di sisi yang sama.
+func luar_lajur(q: Vector2) -> Vector2:
+	var x := dekat(q, true, 90.0)
+	if x.is_empty():
+		return q
+	var perlu: float = LAJUR[x.r.tipe] + 21.0
+	if x.jauh >= perlu:
+		return q
+	var u: Vector2 = (q - x.titik).normalized() if x.jauh > 1.0 else Vector2.DOWN
+	return x.titik + u * maxf(perlu, BAHU[x.r.tipe] - 8.0)
+
+
 ## Potongan ruas dari jarak s ke t, boleh terbalik.
 static func potong(r: Ruas, s: float, t: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -228,17 +245,15 @@ static func titik_di(r: Ruas, s: float) -> Vector2:
 	return r.titik[0]
 
 
-## Garis tengah jalan dari dekat p ke dekat q. Kosong kalau tidak tersambung.
-## `lewat` diisi pasangan [ruas, arah maju] secara berurutan kalau diberikan.
-func rute(p: Vector2, q: Vector2, roda := false, lewat: Array = []) -> PackedVector2Array:
+## Potongan ruas berurutan dari dekat p ke dekat q: [ruas, jarak awal, jarak akhir]. Kosong kalau tidak tersambung.
+func potongan(p: Vector2, q: Vector2, roda := false) -> Array:
 	var x := dekat(p, roda)
 	var y := dekat(q, roda)
 	if x.is_empty() or y.is_empty():
-		return PackedVector2Array()
-	var g := mobil if roda else kaki
+		return []
 	if x.r == y.r:
-		lewat.append([x.r, x.at <= y.at])
-		return potong(x.r, x.at, y.at)
+		return [[x.r, x.at, y.at]]
+	var g := mobil if roda else kaki
 	g.add_point(A, x.titik)
 	g.add_point(B, y.titik)
 	g.sambung(A, x.r.a, x.at)
@@ -249,53 +264,112 @@ func rute(p: Vector2, q: Vector2, roda := false, lewat: Array = []) -> PackedVec
 	g.remove_point(A)
 	g.remove_point(B)
 	if ids.size() < 3:
-		return PackedVector2Array()
-	var out := PackedVector2Array()
-	var maju: bool = ids[1] == x.r.b
-	out.append_array(potong(x.r, x.at, x.r.panjang if maju else 0.0))
-	lewat.append([x.r, maju])
+		return []
+	var out := [[x.r, x.at, x.r.panjang if ids[1] == x.r.b else 0.0]]
 	for i in range(1, ids.size() - 2):
 		var r: Ruas = _pasangan[ids[i] * 8192 + ids[i + 1]]
-		var pts := r.titik.duplicate()
-		if r.a != ids[i]:
-			pts.reverse()
-		out.append_array(pts.slice(1))
-		lewat.append([r, r.a == ids[i]])
-	maju = ids[-2] == y.r.a
-	out.append_array(potong(y.r, 0.0 if maju else y.r.panjang, y.at).slice(1))
-	lewat.append([y.r, maju])
+		out.append([r, 0.0, r.panjang] if r.a == ids[i] else [r, r.panjang, 0.0])
+	out.append([y.r, 0.0 if ids[-2] == y.r.a else y.r.panjang, y.at])
+	return out.filter(func(e): return absf(e[1] - e[2]) > 0.5)
+
+
+## Garis tengah jalan dari dekat p ke dekat q. Kosong kalau tidak tersambung.
+func rute(p: Vector2, q: Vector2, roda := false) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for e in potongan(p, q, roda):
+		out.append_array(potong(e[0], e[1], e[2]))
 	return rapikan(out)
 
 
-## Rute pejalan kaki di sisi kiri jalan. `sisi` px dari tepi supaya orang tidak berjalan berbaris tepat di garis yang sama.
+## Lintasan kendaraan di lajur kiri dari dekat p ke dekat q, tikungannya dibulatkan. Kosong kalau tidak tersambung.
+## Titik yang terhalang benda di tepi jalan ditarik ke tengah.
+func lajur(p: Vector2, q: Vector2, grid: WorldGrid) -> PackedVector2Array:
+	var bagian_ := []
+	for e in potongan(p, q, true):
+		bagian_.append(geser(rapikan(potong(e[0], e[1], e[2])), LAJUR[(e[0] as Ruas).tipe]))
+	var l := _sambungkan(bagian_, 44.0)
+	var tengah := PackedVector2Array()
+	for i in l.size():
+		if grid.blocked(l[i], BADAN_RODA):
+			if tengah.is_empty(): tengah = rute(p, q, true)
+			l[i] = _bebas(l[i], tengah, grid, BADAN_RODA)
+	return l
+
+
+## Rute pejalan kaki di sisi kiri jalan: di trotoar kota, di bahu jalan desa. `sisi` membuat orang tidak berjalan di garis yang sama persis.
 func trotoar(p: Vector2, q: Vector2, grid: WorldGrid, sisi := 9.0) -> PackedVector2Array:
-	var lewat := []
-	var l := rute(p, q, false, lewat)
+	var bagian_ := []
+	for e in potongan(p, q):
+		var r: Ruas = e[0]
+		bagian_.append(geser(rapikan(potong(r, e[1], e[2])), (BAHU[r.tipe] if BAHU.has(r.tipe) else maxf(0.0, r.lebar - 14.0)) + sisi * 0.6 - 9.0))
+	var l := _sambungkan(bagian_, 0.0)
 	if l.size() < 2:
 		return l
+	var tengah := rute(p, q)
 	var out := PackedVector2Array()
-	var k := 0
 	for i in range(1, l.size()):
-		var u := (l[i] - l[i - 1]).normalized()
 		var n := maxi(1, int(ceil(l[i].distance_to(l[i - 1]) / 72.0)))
 		for j in range(0 if i == 1 else 1, n + 1):
-			var c := l[i - 1].lerp(l[i], float(j) / n)
-			while k < lewat.size() - 1 and _jauh_ruas(lewat[k][0], c) > 4.0:
-				k += 1
-			var off := maxf(0.0, (lewat[k][0] as Ruas).lebar - sisi)
-			while off > 0.0 and grid.blocked(c + Vector2(u.y, -u.x) * off, Vector2(8, 6)):
-				off -= 9.0
-			var t := c + Vector2(u.y, -u.x) * maxf(0.0, off)
+			var t := _bebas(l[i - 1].lerp(l[i], float(j) / n), tengah, grid, Vector2(8, 6))
 			if out.is_empty() or out[-1].distance_squared_to(t) > 16.0:
 				out.append(t)
 	return out
 
 
-static func _jauh_ruas(r: Ruas, p: Vector2) -> float:
+## Titik yang terhalang ditarik ke tengah jalan sedikit demi sedikit sampai bebas.
+static func _bebas(t: Vector2, tengah: PackedVector2Array, grid: WorldGrid, half: Vector2) -> Vector2:
+	if not grid.blocked(t, half):
+		return t
+	var c := t
 	var top := INF
-	for i in range(1, r.titik.size()):
-		top = minf(top, Geometry2D.get_closest_point_to_segment(p, r.titik[i - 1], r.titik[i]).distance_squared_to(p))
-	return sqrt(top)
+	for i in range(1, tengah.size()):
+		var q := Geometry2D.get_closest_point_to_segment(t, tengah[i - 1], tengah[i])
+		if q.distance_squared_to(t) < top:
+			top = q.distance_squared_to(t)
+			c = q
+	for k in range(1, 9):
+		var q := t.lerp(c, k / 8.0)
+		if not grid.blocked(q, half):
+			return q
+	return c
+
+
+## Sambung potongan yang sudah digeser: ujungnya dipertemukan di titik potong kedua garis, lalu dibulatkan sejauh `bulat` px.
+static func _sambungkan(l: Array, bulat: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for b: PackedVector2Array in l:
+		if b.size() < 2:
+			continue
+		if out.size() < 2:
+			out.append_array(b)
+			continue
+		var da := (out[-1] - out[-2]).normalized()
+		var db := (b[1] - b[0]).normalized()
+		if absf(da.angle_to(db)) < 0.16:
+			if out[-1].distance_to(b[0]) > 4.0 and (b[0] - out[-1]).dot(da) < 0.0:
+				out.remove_at(out.size() - 1)
+			out.append_array(b)
+			continue
+		var x: Variant = Geometry2D.line_intersects_line(out[-1], da, b[0], db)
+		if x == null or (x as Vector2).distance_to(out[-1]) > 150.0 or (x as Vector2).distance_to(b[0]) > 150.0:
+			out.append_array(b)
+			continue
+		var s: Vector2 = x
+		while out.size() > 1 and (out[-1] - s).dot(da) > -bulat:
+			out.remove_at(out.size() - 1)
+		var k := 0
+		while k < b.size() - 1 and (b[k] - s).dot(db) < bulat:
+			k += 1
+		if bulat <= 0.0:
+			out.append(s)
+		else:
+			var p := s - da * minf(bulat, maxf(4.0, (s - out[-1]).dot(da) - 2.0))
+			var q := s + db * minf(bulat, maxf(4.0, (b[k] - s).dot(db) - 2.0))
+			for i in 6:
+				var t := i / 5.0
+				out.append(p.lerp(s, t).lerp(s.lerp(q, t), t))
+		out.append_array(b.slice(k))
+	return rapikan(out)
 
 
 ## Buang titik yang berimpit supaya arah setiap potongan selalu jelas.

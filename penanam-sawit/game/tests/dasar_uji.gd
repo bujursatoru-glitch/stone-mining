@@ -29,7 +29,7 @@ func _ready() -> void:
 	for m in get_method_list():
 		if (m.name as String).begins_with("uji_"):
 			cur = m.name
-			if call(m.name) != true:
+			if (await call(m.name)) != true:
 				bad += 1
 				print("GAGAL %s: berhenti di tengah" % cur)
 	for i in range(1, 4):

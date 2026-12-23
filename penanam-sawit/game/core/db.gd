@@ -17,7 +17,7 @@ var quests: Array
 var npcs: Array
 var achievements: Array
 var map: Dictionary
-var traffic: Array
+var traffic: Dictionary
 var folk: Dictionary
 var career: Array
 var decisions: Array

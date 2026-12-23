@@ -45,7 +45,6 @@ func siapkan(world: World) -> void:
 		w.npcs.append(_buat(d, true))
 	for d in Db.folk.orang:
 		w.folk.append(_buat(d, false))
-	atur_ulang()
 
 
 func _buat(d: Dictionary, tokoh: bool) -> Warga:
@@ -65,6 +64,7 @@ func atur_ulang() -> void:
 	obrolan.bubar()
 	for b in _bangku: b[1] = [null, null]
 	for n in semua:
+		n.naik = false
 		n.lewat = waktu
 		n.antre = false
 		n.kursi = -1
@@ -82,6 +82,15 @@ func atur_ulang() -> void:
 			n._mulai(["pulang:" + n.rumah, ""])
 			n.pos = n.home
 			n._masuk(true)
+	w.traffic.atur_ulang()
+	for k in kendara:                      # sopir dan petugas sudah berada di kendaraannya
+		var m: Mobil = w.traffic.per_id.get(k)
+		if m != null and m.st == "singgah":
+			for n: Warga in kendara[k]:
+				if Lalin.awak(n):
+					n.naik = true
+					n.pos = m.pos
+					m.penumpang.append(n)
 
 
 func buka_jembatan() -> void:
@@ -153,6 +162,15 @@ func isi_tempat(n: Warga) -> void:
 
 
 func letak(n: Warga) -> Vector2:
+	var q := _letak(n)
+	if n._work == "atur" and n.place.begins_with("@"):
+		return titik(n.place)                         # mengatur lalu lintas tepat di tengah persimpangan
+	if n.kursi >= 0 or n.mode in ["main", "baris", "pimpin", "lingkar"] or n.place.begins_with("dalam:") or n.place.begins_with("pulang:"):
+		return q
+	return grid.unstuck(jalan.luar_lajur(q), Warga.BADAN)
+
+
+func _letak(n: Warga) -> Vector2:
 	var at := n.place
 	if n.mode in ["patroli", "keliling"]:
 		var rute := rute_keliling(n)
@@ -164,7 +182,7 @@ func letak(n: Warga) -> Vector2:
 				n._titik = i
 		return singgah(n, rute[n._titik])
 	if at.begins_with("kendara:"):
-		return n.pos
+		return grid.unstuck(w.traffic.tunggu(at.get_slice(":", 1), n.pos) + CINCIN[n.slot % CINCIN.size()], Warga.BADAN)
 	var c := titik(at)
 	if at.begins_with("pulang:") or at.begins_with("dalam:"):
 		return grid.unstuck(c + Vector2(0, 6), Warga.BADAN)
@@ -244,6 +262,8 @@ func minta_jalan(n: Warga) -> void:
 	n.path = PackedVector2Array()
 	if n.pos.distance_to(n.home) < 6.0:
 		n._tiba()
+		return
+	if w.traffic.antar(n):
 		return
 	if not n.antre:
 		n.antre = true
@@ -381,10 +401,10 @@ func _gol(at: Vector2, pokok: String) -> void:
 
 
 # ---------------------------------------------------------------- menumpang kendaraan
-func naikkan(n: Warga) -> void:
-	n.naik = true
-	n.path = PackedVector2Array()
+## Catat orang yang akan menumpang atau mengemudikan kendaraan tugas. Lalin yang menaikkannya saat kendaraannya singgah.
+func menunggu(n: Warga) -> void:
 	var k := n.place.get_slice(":", 1)
 	if not kendara.has(k):
 		kendara[k] = []
-	kendara[k].append(n)
+	if not n in kendara[k]:
+		kendara[k].append(n)

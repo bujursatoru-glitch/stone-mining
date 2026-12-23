@@ -138,12 +138,14 @@ func setup(a: Sim) -> void:
 	add_child(penduduk)
 	penduduk.siapkan(self)
 	add_child(traffic)
-	traffic.setup(sorted, grid, sim.s.flags.get("jembatan", false))
+	traffic.siapkan(self)
 	player.setup(grid, sim)
+	player.lalin = traffic
 	player.benturan.connect(_bump)
 	player.mogok.connect(_broke)
 	sorted.add_child(player)
 	refresh_parked()
+	penduduk.atur_ulang()
 	cam.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
 	add_child(cam)
 	cam.make_current()
@@ -233,8 +235,8 @@ func _live_shadows(pen: Bayangan) -> void:
 		pen.cast_sprite(sp, sp.position)
 	for id in parked:
 		if parked[id].visible: pen.cast_sprite(parked[id].body, parked[id].position)
-	for c in traffic.cars:
-		if c.node.visible: pen.cast_sprite(c.node.body, c.node.position)
+	for m in traffic.tampak:
+		if m.node.visible: pen.cast_sprite(m.node.body, m.node.position)
 	if player.visible:
 		pen.cast_sprite(player.body, player.position)
 
@@ -243,6 +245,7 @@ func _live_shadows(pen: Bayangan) -> void:
 func refresh_parked() -> void:
 	for id in parked.keys():
 		grid.remove_solid(parked[id].solid)
+		grid.refresh_path(parked[id].solid.grow(10))
 		parked[id].queue_free()
 	parked.clear()
 	for id in sim.s.vehicles:
@@ -263,6 +266,7 @@ func refresh_parked() -> void:
 		k.solid = Rect2(at - half * 0.8, half * 1.6)
 		if not air:
 			grid.add_solid(k.solid)
+			grid.refresh_path(k.solid.grow(10))
 		if air:
 			k.z_index = -1
 		sorted.add_child(k)
@@ -356,8 +360,8 @@ func refresh_bridge() -> void:
 	if ok:
 		if not grid.is_bridge(WorldGrid.bridge_rect().get_center()):
 			grid.open_bridge()
-			traffic.limit(true)
 			penduduk.buka_jembatan()
+			traffic.buka_jembatan()
 	else:
 		for x in [int(b.x0) * 32 - 10, (int(b.x1) + 1) * 32 + 12]:
 			for y in range(int(b.y0), int(b.y1) + 1):
@@ -837,6 +841,13 @@ func _shore() -> bool:
 	return false
 
 
+## Bunyi di satu titik dunia: makin jauh makin pelan.
+func suara_di(n: String, at: Vector2, kuat := 1.0) -> void:
+	var d := at.distance_to(player.pos)
+	if d < 620.0:
+		Sfx.play(n, kuat * (1.0 - d / 620.0))
+
+
 func _bump(k: float) -> void:
 	_shake = clampf(k * 1.4, 0.2, 1.0)
 	Sfx.play("bentur", clampf(k, 0.3, 1.0))
@@ -928,7 +939,7 @@ func _process(delta: float) -> void:
 	for id in parked:
 		parked[id].visible = view.grow(110).has_point(parked[id].pos)
 	if live:
-		traffic.tick(delta, sim.s, view, player.pos, player.half.x)
+		traffic.tick(delta, view)
 	var big := view.grow_individual(70, 24, 70, 130)
 	for k in palms:
 		var v: PalmView = palms[k]
@@ -1076,9 +1087,9 @@ func _lights() -> void:
 				light.lights.append([player.pos + player.facing() * (44.0 + 52.0 * i) - Vector2(0, 12) - o, 40.0 + 26.0 * i, _dim(Color(0.95, 0.93, 0.78), n * (0.8 - 0.18 * i))])
 		if player.vehicle not in ["", "sepeda"]:
 			_headlamp(player.pos, player.facing(), n, Pemain.varian_of(player.vehicle, 0.0, false))
-		for c in traffic.cars:
-			if c.node.visible and c.def.suara != "":
-				_headlamp(c.node.pos, Vector2.from_angle(c.ang), n, c.def.varian)
+		for m in traffic.tampak:
+			if m.bergerak() and m.suara != "":
+				_headlamp(m.pos, m.depan(), n, m.varian)
 		if not WeatherLogic.is_wet(sim.s.weather):
 			for g in life.glow_points():
 				light.lights.append([g[0] - o, 15.0, _dim(Color(0.6, 0.75, 0.2), n * g[1])])
@@ -1120,6 +1131,8 @@ func _sound() -> void:
 	var mine: String = Db.get_def("vehicle", player.vehicle).get("suara", "") if player.vehicle != "" else ""
 	if mine != "" and s.vehicles[player.vehicle].get("mogok", false):
 		mine = ""
+	for k in ["polisi", "ambulans", "damkar"]:
+		Sfx.ambience("sirene_" + k, traffic.bunyi(k, p) * 0.6)
 	var other := traffic.loudest(p)
 	for k in ["motor", "mobil", "diesel", "perahu"]:
 		if k == mine:

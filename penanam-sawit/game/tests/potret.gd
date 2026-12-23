@@ -36,18 +36,24 @@ func _ready() -> void:
 		if x.begins_with("hidup:"):
 			w._camera(0.0, true)
 			for i in int(float(x.get_slice(":", 1)) * 20.0):
-				w.penduduk.tick(0.05, w.view, true)
-				w.penduduk.balon._process(0.05)
+				_hidup(w)
 	for i in 40:
 		await get_tree().process_frame
 	for i in 600:                              # tunggu sampai ada yang berbicara kalau diminta
 		if not a.any(func(x): return x.begins_with("hidup:")) or w.penduduk.balon._balon.size() >= 2:
 			break
-		w.penduduk.tick(0.05, w.view, true)
-		w.penduduk.balon._process(0.05)
+		_hidup(w)
 	for i in 3:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	if a.has("lampu"): w.light._vp.get_texture().get_image().save_png(a[0] + ".peta.png")
 	get_viewport().get_texture().get_image().save_png(a[0])
 	get_tree().quit()
+
+
+## Dunia berjalan 0,05 detik: warga, lalu lintas, dan balon ucapan.
+func _hidup(w: World) -> void:
+	w._t += 0.05
+	w.penduduk.tick(0.05, w.view, true)
+	w.traffic.tick(0.05, w.view)
+	w.penduduk.balon._process(0.05)

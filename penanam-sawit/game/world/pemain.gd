@@ -12,6 +12,7 @@ const IKON_BAJU := ["1f4a3b", "2b6550", "3a8064", "56a07c", "8cc9a0"]           
 
 var grid: WorldGrid
 var sim: Sim
+var lalin: Lalin                  ## untuk bersentuhan dengan kendaraan warga
 var pos := Vector2.ZERO
 var path := PackedVector2Array()
 var busy := 0.0                   ## detik tersisa animasi kerja
@@ -235,7 +236,7 @@ func _walk(delta: float, wish: Vector2, run: bool) -> void:
 		face(wish)
 		var want := wish.normalized() * speed_now * delta
 		var before := pos
-		pos = grid.slide(pos, half, want)
+		pos = lalin.halangi(pos, grid.slide(pos, half, want), half)
 		var moved := pos.distance_to(before)
 		set_anim("bawa" if angkat else ("lari" if speed_now > b.kecepatan * 1.22 else "jalan"))
 		if moved < want.length() * 0.12 and want.length() > 0.2:
@@ -275,7 +276,7 @@ func _drive(delta: float, wish: Vector2) -> void:
 		wish = Vector2.ZERO
 	var want := kemudi.tick(delta, wish, top, def, sim.grip(muka))
 	var before := pos
-	pos = grid.slide(pos, half, want, def.get("air", false)) if want.length() > 0.001 else pos
+	pos = lalin.halangi(pos, grid.slide(pos, half, want, def.get("air", false)), half) if want.length() > 0.001 else pos
 	var moved := pos - before
 	var hit := kemudi.benturan(want, moved)
 	if hit > 0.22:

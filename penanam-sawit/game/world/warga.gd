@@ -48,6 +48,12 @@ var _giliran := 0
 var _titik := 0                   ## urutan titik patroli
 var _buntu := ""                  ## tempat yang ternyata tidak terjangkau
 var _geser := 0.0
+var _tengok := 0.0
+var _tunggu := 0.0                 ## detik menunggu kendaraan lewat di tepi jalan
+var _minggir := 0.0                ## detik tersisa untuk menyingkir dari depan kendaraan
+var _sisi := Vector2.ZERO
+var ke_mobil := false             ## sedang berjalan ke kendaraannya sendiri
+var _awal := []                    ## [rencana sekarang, rencana berikutnya, kegiatan] kalau turun dari tumpangan lebih awal
 
 
 func _init(d: Dictionary, g: WorldGrid, tokoh_ := true) -> void:
@@ -89,6 +95,8 @@ func reset(s: GameState) -> void:
 	talking = 0.0
 	naik = false
 	antre = false
+	ke_mobil = false
+	_awal = []
 	_buntu = ""
 	_membawa = false
 	_mulai(_mau(s))
@@ -114,10 +122,35 @@ func _mau(s: GameState) -> Array:
 	if not tugas.is_empty():
 		return [tugas.ke, tugas.get("act", "")]
 	var want := NpcLogic.plan(s, def, tokoh, _geser)
+	if not _awal.is_empty():
+		if want[0] == _awal[0]:
+			return [_awal[1], _awal[2]]
+		_awal = []
 	if want[0] == _buntu:
 		return ["pulang:" + rumah, ""]
 	_buntu = ""
 	return want
+
+
+func mau_ke(s: GameState) -> String:
+	return _mau(s)[0]
+
+
+## Turun dari tumpangan dekat tempat berikutnya: rencana berikutnya dijalani lebih awal.
+func mendahului(s: GameState) -> void:
+	var j := NpcLogic.jadwal(s, def, tokoh)
+	for i in j.size() - 1:
+		if j[i][1] == place and s.hour >= float(j[i][0]) - 0.3 and s.hour < float(j[i + 1][0]):
+			var ke: String = j[i + 1][1]
+			_awal = [place, "pulang:" + rumah if ke == "rumah" else ke, j[i + 1][2] if j[i + 1].size() > 2 else ""]
+
+
+## Kendaraannya sudah terparkir: sisa perjalanan ditempuh berjalan kaki, atau lanjut ke rencana yang baru.
+func sampai_parkir(s: GameState) -> void:
+	var lama := place
+	rencana(s)
+	if place == lama:
+		p.minta_jalan(self)
 
 
 ## Catat tempat dan kegiatan baru, lalu tentukan titik berdirinya.
@@ -128,23 +161,29 @@ func _mulai(want: Array) -> void:
 	mode = "" if place.begins_with("pulang:") or place.begins_with("dalam:") or place.begins_with("@") else place.get_slice(":", 1) if place.contains(":") else ""
 	if place.begins_with("patroli:") or place.begins_with("keliling:"):
 		mode = place.get_slice(":", 0)
+	elif place.begins_with("kendara:"):
+		mode = ""
+		p.menunggu(self)
 	p.isi_tempat(self)
 
 
 func rencana(s: GameState) -> void:
 	if cakap and tugas.is_empty():
 		return                                       # selesaikan dulu obrolannya
+	var m := p.w.traffic.tumpangan(self) if naik else null
+	if m != null and (m.id.begins_with("w:") or m.st == "jalan" or m.st == "singgah" and Lalin.awak(self)):
+		return                                       # menunggu kendaraannya berhenti
 	var want := _mau(s)
 	if want[0] == place:
 		_work = want[1]
 		return
 	var luar := inside
 	var dari := di
+	if m != null:
+		p.w.traffic.turun(self, m)
 	naik = false
+	ke_mobil = false
 	_mulai(want)
-	if place.begins_with("kendara:"):
-		p.naikkan(self)
-		return
 	if luar and place in ["dalam:" + dari, "pulang:" + dari]:
 		return                                       # sudah di dalam bangunan yang sama
 	if luar:
@@ -200,6 +239,10 @@ func tick(delta: float, s: GameState, near: bool) -> void:
 		rencana(s)
 	if inside or naik:
 		return
+	if _minggir > 0.0:
+		_menyingkir(delta)
+		position = pos.round()
+		return
 	if talking > 0.0:
 		talking -= delta
 		if near:
@@ -227,6 +270,35 @@ func tick(delta: float, s: GameState, near: bool) -> void:
 	position = pos.round()
 
 
+## Diminta memberi jalan oleh kendaraan yang tertahan: melangkah ke luar lajurnya lalu menunggu sebentar.
+func minggir(m: Mobil) -> void:
+	if _minggir > 0.0 or anim in DUDUK or _work == "atur":
+		return
+	var f := m.depan()
+	var kanan := Vector2(-f.y, f.x)
+	var t := (pos - m.pos).dot(kanan)
+	for k in [1.0 if t >= 0.0 else -1.0, -1.0 if t >= 0.0 else 1.0]:
+		var q: Vector2 = pos + kanan * (k * (m.badan.y + 16.0) - t)
+		if not grid.blocked(q, BADAN):
+			_sisi = q
+			_minggir = 2.6
+			return
+
+
+func _menyingkir(delta: float) -> void:
+	_minggir -= delta
+	var to := _sisi - pos
+	if to.length() > 2.0:
+		var step := minf(to.length(), GEGAS * 1.3 * delta)
+		pos += to.normalized() * step
+		face(to)
+		set_anim("lari" if punya("lari") else "jalan")
+		advance_walk(delta, step)
+	else:
+		set_anim("diam")
+		advance(delta)
+
+
 ## Gaya berbicara: yang sedang duduk tetap duduk.
 func _omong() -> void:
 	if terpaku():
@@ -243,6 +315,15 @@ func _jalan(delta: float, s: GameState, near: bool) -> void:
 	var gegas: bool = tugas.get("cepat", false) or _lari
 	var v := LARI if gegas else (GEGAS if s.weather in LEBAT else JALAN)
 	var step := v * delta
+	if near:                                          # tengok dulu sebelum menyeberang
+		_tengok -= delta
+		if _tengok <= 0.0:
+			_tengok = 0.12
+			_tunggu = _tunggu + 0.12 if p.w.traffic.awas(pos, (path[0] - pos).normalized()) else 0.0
+		if _tunggu > 0.0 and _tunggu < 5.0:
+			set_anim("bawa_diam" if _membawa and punya("bawa_diam") else "diam")
+			advance(delta)
+			return
 	if not near and path.size() > 6:
 		step *= 4.0                                   # perjalanan jauh di luar layar dipersingkat
 	var sisa := step
@@ -272,6 +353,9 @@ func _jalan(delta: float, s: GameState, near: bool) -> void:
 
 func _tiba() -> void:
 	_lari = false
+	if ke_mobil:
+		p.w.traffic.masuk_mobil(self)
+		return
 	if place.begins_with("pulang:") or place.begins_with("dalam:"):
 		_masuk(true)
 		return
@@ -323,7 +407,7 @@ func _busy(delta: float, s: GameState) -> void:
 		_wait = randf_range(0.6, 2.4)
 		return
 	var far := 96.0 if a == "lari" else 30.0
-	var q := home + Vector2(randf_range(-far, far), randf_range(-far * 0.2, far * 0.5))
+	var q := p.jalan.luar_lajur(home + Vector2(randf_range(-far, far), randf_range(-far * 0.2, far * 0.5)))
 	if kursi < 0 and randf() < 0.45 and not s.weather in LEBAT and not grid.blocked(q, BADAN):
 		_ke(q, a == "lari")
 	else:
@@ -342,7 +426,7 @@ func _ke(q: Vector2, lari_ := false) -> void:
 ## Mengangkut: ambil di satu ujung, letakkan di ujung lain, lalu kembali dengan tangan kosong.
 func _angkut() -> void:
 	_giliran += 1
-	var ujung := home + Vector2(76.0 if slot % 2 == 0 else -76.0, 14.0 + 10.0 * (slot % 3))
+	var ujung := p.jalan.luar_lajur(home + Vector2(76.0 if slot % 2 == 0 else -76.0, 14.0 + 10.0 * (slot % 3)))
 	if grid.blocked(ujung, BADAN):
 		ujung = home + Vector2(-64.0 if slot % 2 == 0 else 64.0, 22.0)
 	if _giliran % 2 == 1:
