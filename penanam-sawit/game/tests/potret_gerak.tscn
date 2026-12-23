@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://tests/potret_gerak.gd" id="1"]
+[node name="PotretGerak" type="Node"]
+script = ExtResource("1")

@@ -41,6 +41,12 @@ func _ready() -> void:
 	while main.ui.busy(): main.ui.closed(main.ui.stack[-1])
 	var ui: Antarmuka = main.ui
 	var list := [["laporan", main._sleep.bind(false)], ["rumah", main._door.bind("rumah")], ["pelabuhan", main._door.bind("gudang_pelabuhan")], ["gudang", main._ask.bind("lot", "gudang")], ["kantor", main._ask.bind("lot", "kantor")], ["papan", main._ask.bind("papan", "timur")], ["baru", func(): ui.window([HalBaru.new()])], ["slot", func(): ui.window([HalSlot.new("baru")])], ["kredit", func(): ui.window([HalKredit.new()])], ["penyuluh", main._door.bind("penyuluh")], ["info", main._sign.bind("papan_info")], ["temuan", func(): ui.open(Temuan.new(ui, ["golden"]))], ["akhir", func(): ui.open(Penghargaan.new(ui))], ["menu", ui.menu.bind("tas")]]
+	list.append_array([["warung", main._door.bind("warung")], ["spbu", main._door.bind("spbu")], ["mogok", main._ask.bind("mogok", sim.s.vehicles.keys()[0])]])
+	for i in range(1, Db.career.size()): list.append(["jenjang", func(): ui.open(NaikJenjang.new(ui, i))])
+	for d in Db.decisions:
+		list.append(["putusan " + d.id, func():
+			sim.s.putusan = [{"id": d.id, "sisa": 1}]
+			main._ask("putusan", d.id)])
 	for k in sim.s.palms.keys().slice(0, 40): list.append(["pohon", main._ask.bind("titik", k)])
 	for n in ["bu_sari", "rina", "andi", "pak_joko", "pak_budi", "pak_rahmat"]: list.append([n, main._service.bind(n)])
 	for n in Db.npcs:
@@ -50,6 +56,9 @@ func _ready() -> void:
 		if e[0] == "laporan":
 			while not (ui.busy() and ui.stack[-1] is Layar): await _wait(1)
 		await _wait(1)
+		if ui.stack.is_empty():
+			print("tidak membuka layar: ", e[0])
+			continue
 		var top: Control = ui.stack[-1]
 		if top is Layar:
 			for i in top.pages.size():
@@ -103,7 +112,7 @@ func _split(t: String) -> PackedStringArray:
 
 func _check(t: String, where: String) -> void:
 	if _local.is_empty(): _learn()
-	if t.contains("Penanam Sawit"):  # nama permainan tidak diterjemahkan
+	if t.contains("Penanam Sawit") or t == "Aku Sang":  # nama permainan tidak diterjemahkan
 		return
 	for w in _split(t):
 		if _local.has(w):

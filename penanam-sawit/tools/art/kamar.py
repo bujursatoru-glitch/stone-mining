@@ -1,11 +1,12 @@
-"""Adegan tidur 320x180: kamar kayu di malam hari, pemain berselimut sarung, dan empat bingkai napas."""
+"""Adegan tidur 460x180 (isi utamanya 320 di tengah, sisanya untuk layar ponsel yang lebar): kamar kayu di malam hari, pemain berselimut sarung, dan empat bingkai napas."""
 import math, random
 import numpy as np
 from PIL import Image
 from px import *
 import potret
 
-W, H = 320, 180
+W, H = 390, 180
+KIRI = 70
 JERAMI = ramp('6e4a22 93682f b98a42 d6ad5e ecca82 fae6b0')
 DIND = ramp('2f2019 453025 5e4331 785840 927050 ab8a66')
 KASUR = ramp('8f8471 b3a78f d0c5ac e6dcc6 f4eddc fdf9ee')
@@ -35,7 +36,7 @@ def kayu(A, x0, y0, x1, y1, R_, b, tegak=False, papan=22, dasar=2.6):
 
 def kamar():
     A = np.zeros((H, W, 4), np.uint8)
-    kayu(A, 0, 0, W, 176, DIND, 3)
+    D = np.zeros((H, KIRI + W, 4), np.uint8); kayu(D, 0, 0, KIRI + W, 176, DIND, 3); A[:] = D[:, KIRI:]
     # jendela: lubang dibiarkan tembus pandang untuk langit
     jx0, jy0, jx1, jy1 = 172, 14, 252, 84
     A[jy0 - 6:jy1 + 7, jx0 - 6:jx1 + 6, :3] = ULIN[3]; A[jy0 - 6:jy0 - 4, jx0 - 6:jx1 + 6, :3] = ULIN[5]; A[jy0 - 6:jy1 + 7, jx0 - 6:jx0 - 5, :3] = ULIN[4]; A[jy1 + 5:jy1 + 7, jx0 - 6:jx1 + 6, :3] = ULIN[1]; A[jy1:jy1 + 5, jx0 - 9:jx1 + 9, :3] = ULIN[4]; A[jy1, jx0 - 9:jx1 + 9, :3] = ULIN[5]; A[jy1 + 5, jx0 - 9:jx1 + 9, :3] = ULIN[0]
@@ -74,15 +75,29 @@ def kamar():
         for x in range(38, 112):
             u, v = (x - 75) / 37, (y - 107) / 20; r = abs(u) ** 3 + abs(v) ** 3
             if r < 1: k = 4.4 - v * 1.5 - max(0, r - .7) * 5 + (n[y, x] - .5) * 1.4 - 1.5 * math.exp(-((x - 84) / 15) ** 2 - ((y - 104) / 13) ** 2); cv.px(x, y, KASUR[int(min(5, max(0, round(k))))])
+    # papan kaki ranjang dan kemeja yang digantung di paku
+    A = cv.arr(); kayu(A, 352, 104, 368, 172, ULIN, 29, True, 16, 3.0); A[104:176, 368:] = D[104:176, KIRI + 368:]; cv.setarr(A)
+    cv.rect(350, 100, 20, 5, ULIN[4]); cv.rect(350, 100, 20, 1, ULIN[5]); cv.rect(350, 105, 20, 1, INK)
     cv.rect(0, 172, W, 8, ULIN[0]); cv.rect(0, 172, W, 1, INK)
-    return cv
+    # sambungan kiri: dinding, pintu papan, dan kemeja di gantungan
+    B = np.zeros((H, KIRI + W, 4), np.uint8); B[:, :KIRI] = D[:, :KIRI]; B[:, KIRI:] = cv.arr(); B[172:, :KIRI] = (*ULIN[0], 255); B[172, :KIRI] = (*INK[:3], 255)
+    kayu(B, 0, 34, 34, 172, ULIN, 53, True, 11, 2.8); B[34:172, 34:38] = (*ULIN[4], 255); B[34:172, 34] = (*ULIN[1], 255); B[34:172, 37] = (*ULIN[0], 255); B[30:34, :38] = (*ULIN[4], 255); B[30, :38] = (*ULIN[5], 255); B[34, :34] = (*ULIN[0], 255)
+    c = Cv(KIRI + W, H).setarr(B); c.rect(28, 104, 3, 5, rgb('dcb04a')); c.rect(28, 108, 3, 1, rgb('8a641f'))
+    baju = [rgb(q) for q in ('2c4a42', '3f6659', '52806f', '6b9a86')]
+    for y in range(52, 92):
+        w = 9 if y > 60 else 7 + (y - 52) // 4
+        for x in range(-w, w + 1): c.px(54 + x, y, baju[max(0, min(3, 2 + (x < -4) - (x > 4) - ((x + y // 9) % 6 == 0)))])
+    for y in range(56, 76):
+        for s in (-1, 1): [c.px(54 + s * (10 + (y - 56) // 7 + q), y, baju[1 if s > 0 else 2]) for q in range(4)]
+    c.rect(53, 48, 2, 4, INK); c.rect(54, 54, 1, 36, baju[0]); [c.px(54, y, rgb('e6dcc0')) for y in range(60, 88, 7)]
+    return c
 
 
 def orang(f):
     """Kepala dari potret yang direbahkan, lalu selimut sarung yang naik turun mengikuti napas."""
-    cv = Cv(W, H); p = potret.potret('petani', 'tidur').im.rotate(90, expand=False); cv.im.alpha_composite(p, (56, 56)); A = np.array(cv.im); A[:, 118:] = 0; cv = Cv(W, H).setarr(A); napas = (0, 1.2, 2.2, 1.2)[f]; n = derau(W, H, 13, 41); n2 = derau(W, H, 30, 42)
+    cv = Cv(W, H); p = potret.potret('petani', 'tidur').im.rotate(90, expand=False); cv.im.alpha_composite(p, (56, 56)); A = np.array(cv.im); A[:, 118:] = 0; A[:90, 100:] = 0; cv = Cv(W, H).setarr(A); napas = (0, 1.2, 2.2, 1.2)[f]; n = derau(W, H, 13, 41); n2 = derau(W, H, 30, 42)
     dasar = [rgb(c) for c in ('3c1418', '5a1d22', '7a2a2c', '96393a', 'b04c49', 'c96a60')]; garis = [rgb(c) for c in ('1c2436', '27344c', '354766', '475d80', '5d769a', '7d95b4')]; benang = [rgb(c) for c in ('8a6a3a', 'a88548', 'c6a25c', 'dcbc78', 'ecd49a', 'f7e8c0')]
-    for x in range(112, W):
+    for x in range(112, 352):
         t = (x - 112) / 208.0
         dada = math.exp(-((t - .16) / .17) ** 2) * (15 + napas * 1.6); badan = 26 * (1 - .28 * t) + 5 * math.exp(-((t - .52) / .1) ** 2); kaki = 13 * math.exp(-((t - .9) / .055) ** 2)
         h = (dada + badan + kaki) * min(1.0, .72 + (x - 112) / 22 * .28); y0 = 126 - h; y1 = 158 + 3 * math.sin(x * .16) + 2 * math.sin(x * .07 + 1)
@@ -106,4 +121,4 @@ def semua():
 
 if __name__ == '__main__':
     import sys
-    d = semua(); k = Image.new('RGBA', (W, H), (38, 52, 92, 255)); k.alpha_composite(d['tidur/kamar'].im); a = k.copy(); a.alpha_composite(d['tidur/orang/0'].im); b = k.copy(); b.alpha_composite(d['tidur/orang/2'].im); o = Image.new('RGB', (W * 4 + 8, H * 2)); o.paste(a.convert('RGB').resize((W * 2, H * 2), 0), (0, 0)); o.paste(b.convert('RGB').resize((W * 2, H * 2), 0), (W * 2 + 8, 0)); o.save(sys.argv[1])
+    d = semua(); k = Image.new('RGBA', (KIRI + W, H), (38, 52, 92, 255)); k.alpha_composite(d['tidur/kamar'].im); k.alpha_composite(d['tidur/orang/0'].im, (KIRI, 0)); k.convert('RGB').resize((k.width * 3, k.height * 3), 0).save(sys.argv[1])

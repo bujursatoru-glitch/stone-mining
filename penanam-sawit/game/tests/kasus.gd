@@ -452,6 +452,30 @@ func uji_simpan_muat_utuh() -> bool:
 	return true
 
 
+func uji_mutu_gambar_otomatis() -> bool:
+	var had := [Settings.values.mutu, Settings.auto_tier, Settings.auto_cap, Engine.max_fps]
+	Settings.values.mutu = "otomatis"
+	Settings.auto_tier = 2
+	Settings.auto_cap = 60
+	Settings.apply_cap()
+	Settings.judge(58.0)
+	eq(Settings.tier(), 2, "lancar: mutu tetap")
+	Settings.judge(33.0)
+	Settings.judge(33.0)
+	eq([Settings.tier(), Engine.max_fps], [0, 60], "berat: turun dua tingkat")
+	Settings.judge(33.0)
+	eq(Engine.max_fps, 30, "masih berat: dikunci 30 FPS")
+	Settings.judge(29.0)
+	eq(Engine.max_fps, 30, "sudah 30 FPS: tidak berubah lagi")
+	Settings.values.mutu = "tinggi"
+	eq(Settings.tier(), 2, "pilihan pemain didahulukan")
+	Settings.values.mutu = had[0]
+	Settings.auto_tier = had[1]
+	Settings.auto_cap = had[2]
+	Engine.max_fps = had[3]
+	return true
+
+
 func uji_sampah_bisa_dipungut_sesudah_muat() -> bool:
 	var sim := game(5)
 	sim.s.trash = [1, 3]

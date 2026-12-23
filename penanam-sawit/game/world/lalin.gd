@@ -76,7 +76,11 @@ func _place(c: Dictionary, snap: bool, delta := 0.0) -> void:
 	var goal: Vector2 = r[0] + Vector2(d.y, -d.x) * lane
 	var k: Kendaraan = c.node
 	k.pos = goal if snap else k.pos.lerp(goal, 1.0 - exp(-delta * 5.0))
+	if snap:
+		k.position = k.pos.round()
 	k.arah16 = posmod(int(round((PI * 0.5 - c.ang) / (PI / 8.0))), 16)
+	if snap:
+		k.show_frame()
 
 
 func tick(delta: float, s: GameState, view: Rect2, player: Vector2, wide: float) -> void:

@@ -19,6 +19,7 @@ var cam := Camera2D.new()
 var flat := Node2D.new()
 var sorted := Node2D.new()
 var fx := Fx.new()
+var dust := Fx.new()               ## debu dan cipratan roda, di bawah semua benda berdiri
 var props := PropStream.new()
 var light := Cahaya.new()
 var sky: Langit
@@ -79,6 +80,7 @@ func setup(a: Sim) -> void:
 	add_child(shade)
 	sorted.y_sort_enabled = true
 	sorted.z_index = 4
+	add_child(dust)
 	add_child(sorted)
 	life.z_index = 6
 	add_child(life)
@@ -910,13 +912,13 @@ func _wheels(delta: float) -> void:
 		return
 	var back: Vector2 = player.pos - player.facing() * (Db.get_def("vehicle", player.vehicle).badan[0] * 0.9)
 	if player.afloat():
-		fx.add("ui/debu", back + Vector2(randf_range(-6, 6), randf_range(-3, 3)), Vector2(randf_range(-10, 10), 6), 0.8, Color(0.86, 0.93, 0.88, 0.55), 0.0, 0.8)
+		dust.add("ui/debu", back + Vector2(randf_range(-6, 6), randf_range(-3, 3)), Vector2(randf_range(-10, 10), 6), 0.8, Color(0.86, 0.93, 0.88, 0.55), 0.0, 0.8)
 	elif player.muka in ["a", "b"]:
 		return
 	elif _basah > 0.4 or player.muka in ["l", "p"]:
-		fx.add("ui/titik", back + Vector2(randf_range(-6, 6), -2), Vector2(randf_range(-34, 34), randf_range(-46, -22)), 0.5, Color("7a5238"), 170.0, 1.0, back.y + 4.0)
+		dust.add("ui/titik", back + Vector2(randf_range(-6, 6), -2), Vector2(randf_range(-34, 34), randf_range(-46, -22)), 0.5, Color("7a5238"), 170.0, 1.0, back.y + 4.0)
 	else:
-		fx.add("ui/debu", back + Vector2(randf_range(-5, 5), 0), Vector2(randf_range(-8, 8), -9), 0.75, Color(0.80, 0.56, 0.38, 0.5), 0.0, 1.1)
+		dust.add("ui/debu", back + Vector2(randf_range(-5, 5), 0), Vector2(randf_range(-8, 8), -9), 0.75, Color(0.80, 0.56, 0.38, 0.5), 0.0, 1.1)
 
 
 ## Asap dapur pagi dan sore, asap cerobong pabrik selama jam kerja.
@@ -991,17 +993,17 @@ func _lights() -> void:
 					light.lights.append([sp.position + Vector2(0, 14) - o, lamp.region_rect.size.x * 0.75, _dim(Color(0.62, 0.42, 0.20), n * 0.6)])
 	if n > 0.12:
 		for l in Db.map.lampu:
-			var p := Vector2(l[0], l[1] - 44)
+			var p := Vector2(l[0], l[1] + 7)        # data sudah menyimpan letak bohlam, bukan kaki tiang
 			if view.grow(130).has_point(p):
 				light.lights.append([p - o, 46.0, _dim(Color(1.0, 0.86, 0.58), n)])
 				light.halos.append([p - o, 26.0, _dim(Color(1.0, 0.78, 0.42), n * 0.75)])
-				light.lights.append([p + Vector2(0, 40) - o, 150.0, _dim(Color(0.92, 0.66, 0.36), n * 0.9)])
+				light.lights.append([p + Vector2(0, 50) - o, 150.0, _dim(Color(0.92, 0.66, 0.36), n * 0.9)])
 		light.lights.append([player.pos - Vector2(0, 16) - o, 112.0, _dim(Color(0.50, 0.42, 0.32), n)])
 		if player.vehicle not in ["", "sepeda"]:
-			_headlamp(player.pos, player.facing(), n)
+			_headlamp(player.pos, player.facing(), n, Pemain.varian_of(player.vehicle, 0.0, false))
 		for c in traffic.cars:
 			if c.node.visible and c.def.suara != "":
-				_headlamp(c.node.pos, Vector2.from_angle(c.ang), n)
+				_headlamp(c.node.pos, Vector2.from_angle(c.ang), n, c.def.varian)
 		if not WeatherLogic.is_wet(sim.s.weather):
 			for g in life.glow_points():
 				light.lights.append([g[0] - o, 15.0, _dim(Color(0.6, 0.75, 0.2), n * g[1])])
@@ -1012,9 +1014,11 @@ func _lights() -> void:
 
 
 ## Sorot lampu depan: beberapa lingkaran yang membesar ke arah moncong.
-func _headlamp(at: Vector2, dir: Vector2, n: float) -> void:
+func _headlamp(at: Vector2, dir: Vector2, n: float, varian: String) -> void:
+	var nose := Art.rect("k/%s/4/0" % varian).size.x * 0.47          # moncong sejauh setengah panjang badan
+	at += Vector2(dir.x, dir.y * 0.62) * maxf(0.0, nose - 24.0)
 	for i in 3:
-		if i == 0:
+		if i == 0 and dir.y > -0.5:          # dari belakang, bohlamnya tertutup badan
 			light.halos.append([at + dir * 24.0 - Vector2(0, 16) - view.position, 13.0, _dim(Color(1.0, 0.92, 0.7), n * 0.8)])
 		light.lights.append([at + dir * (38.0 + 46.0 * i) - Vector2(0, 8) - view.position, 34.0 + 24.0 * i, _dim(Color(0.95, 0.88, 0.66), n * (0.85 - 0.2 * i))])
 

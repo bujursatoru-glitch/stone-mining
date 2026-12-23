@@ -5,6 +5,9 @@ penghargaan nasional. Dibuat dengan Godot 4.8 dan GDScript mengikuti PRD v1.0, b
 sepenuhnya bisa dimainkan tanpa internet.
 
 Desa, orang, perusahaan, harga, pajak, izin, dan syarat sertifikat di dalamnya fiksi. Mutasi sawit hanya mekanik permainan.
+Keterangan tentang dunia nyata selalu muncul di kotak terpisah berjudul "Fakta di dunia nyata".
+
+Permainan ini mendatar. Di Android layarnya terkunci landscape, dan di peramban ponsel yang tegak muncul ajakan memutar ponsel.
 
 ## Memainkan
 
@@ -21,14 +24,18 @@ Desa, orang, perusahaan, harga, pajak, izin, dan syarat sertifikat di dalamnya f
 | Tas, peta, misi, SAWITDEX | I, M, J, K | Tombol kanan atas |
 | Menu | Esc | Tombol roda gigi |
 
-Semua tombol keyboard, ukuran tombol sentuh, ukuran antarmuka, getar, suara, bahasa, dan batas 30/60 FPS ada di Pengaturan.
+Semua tombol keyboard, ukuran tombol sentuh, ukuran antarmuka, getar, suara, bahasa, mutu gambar, dan batas 30/60 FPS ada di Pengaturan. Mutu
+otomatis mengurangi partikel dan bayangan di perangkat yang berat, lalu mengunci 30 FPS kalau masih kurang.
 
 ## Isi permainan
 
 - **Kebun**: tanam, siram, pupuk, sabit, semprot, panen, dan peremajaan pada 118 titik di lima lahan. Pohon tumbuh lewat delapan tahap.
 - **Mutasi**: delapan jenis di luar Normal, 1,5 sampai 250 kali harga, bertumpuk sampai tiga dengan cara dikalikan. Peluangnya terbuka di SAWITDEX.
-- **Dunia**: desa, hutan lindung, sungai dan jembatan putus, kota kabupaten, pabrik, pelabuhan. Sepuluh tokoh dengan jadwal, dialog, hadiah, dan misi.
-- **Usaha**: harga yang rinciannya bisa dibaca, kontrak, tujuh jabatan pekerja, delapan bangunan, lima kendaraan, pabrik mini, izin, pajak, dan sertifikat.
+- **Mutasi khas**: tiap jenis punya efek sendiri saat dipanen, dan sepuluh pasangan bernama memberi bonus.
+- **Dunia**: desa, kebun rakyat dan kebun inti, hutan lindung, sungai dan dermaga, kota kabupaten, pasar, SPBU, pabrik, permukiman pekerja, pelabuhan. Siang malam, hujan, kabut, badai, dan jalan yang becek. Sepuluh tokoh dan 15 warga dengan jadwal harian, serta 12 kendaraan lalu lintas.
+- **Kendaraan**: sepeda, motor bebek, motor kebun, perahu ces, traktor, pickup, mobil operasional, dan truk. Masing-masing punya laju, muatan, bahan bakar, kondisi, dan suara sendiri, tetap berada di tempat parkirnya, dan bisa mogok kalau tidak dirawat.
+- **Usaha**: harga yang rinciannya bisa dibaca, nota timbang, kontrak, tujuh jabatan pekerja, delapan bangunan, pabrik mini, izin, pajak, dan sertifikat.
+- **Karier dan keputusan**: delapan jenjang dari Petani Pemula sampai Tokoh Perkebunan Nasional, reputasi dari lima unsur, dan 20 persoalan khas kebun yang akibatnya bisa datang beberapa hari kemudian. Melanggar hukum tidak pernah lebih menguntungkan.
 - **Cerita**: 11 misi utama sampai penghargaan nasional, tujuh misi sampingan, delapan pencapaian. Sesudah tamat permainan tetap berlanjut.
 
 ## Mengembangkan
@@ -37,7 +44,7 @@ Butuh Godot 4.8 beserta templat ekspornya. Uji peramban butuh Node dan Playwrigh
 
 ```bash
 godot --path game                  # buka dan mainkan
-tools/uji.sh                       # semua uji tanpa layar, berjalan bersamaan, sekitar setengah menit
+tools/uji.sh                       # semua uji tanpa layar, berjalan bersamaan, sekitar satu menit
 tools/uji.sh uji alur:awal         # hanya sebagian
 tools/bangun_web.sh                # ekspor web ke folder ini
 node tools/e2e.mjs keluaran/       # setelah ekspor web: Chromium dengan papan ketik, mouse, sentuhan, dan mode luring
@@ -60,13 +67,15 @@ Jangan disunting langsung: ubah `game/` atau `tools/web/`, jalankan `tools/bangu
 | `game/tests` | Uji satuan, bot yang menamatkan cerita, alur lewat antarmuka, ukuran jendela, bahasa, laju, ketahanan |
 | `tools/art`, `tools/audio` | Pembuat gambar dan suara dengan Python. Hasilnya sudah ada di `game/art` dan `game/audio` |
 
-Teks baru di kode ditulis `Db.t("teks Indonesia")` lalu ditambahkan ke `en.json`. Uji akan gagal kalau terjemahannya lupa.
+Teks baru di kode ditulis `Db.t("teks Indonesia")` lalu ditambahkan ke `en.json`. `python3 tools/teks.py` menampilkan yang belum
+diterjemahkan, dan uji akan gagal kalau ada yang lupa.
 
 ### Simpanan
 
 Tiga slot, tersimpan saat tidur, tiap 90 detik, dan saat permainan ditutup. Berkas ditulis ke berkas sementara, dibaca
 ulang, baru menggantikan yang lama. Versi sebelumnya disimpan sebagai cadangan, dan berkas rusak tidak pernah ditimpa
-diam-diam. Di peramban ada salinan di `localStorage` karena Godot menulis ke IndexedDB terlambat beberapa detik.
+diam-diam. Simpanan versi 1.0 dinaikkan ke bentuk baru saat dimuat, dan aslinya disalin dulu dengan akhiran
+`.sebelum_migrasi`. Di peramban ada salinan di `localStorage` karena Godot menulis ke IndexedDB terlambat beberapa detik.
 
 ## Keputusan di luar PRD
 
@@ -77,17 +86,18 @@ diam-diam. Di peramban ada salinan di `localStorage` karena Godot menulis ke Ind
 
 ## Yang sudah dan belum diuji
 
-Sudah: aturan permainan, simpanan rusak dan migrasi, cerita sampai tamat oleh bot dengan tiga benih, alur utama lewat
-antarmuka, semua jendela pada empat ukuran layar dan dua skala dalam dua bahasa, kebocoran memori, serta versi web di
-Chromium dengan papan ketik, sentuhan, dan tanpa internet. Versi Linux dinyalakan sampai layar judul.
+Sudah: aturan permainan, simpanan rusak, migrasi dari simpanan versi 1.0 yang asli, cerita sampai tamat oleh bot dengan
+tiga benih (bot juga mengambil keputusan dan merawat kendaraan), alur utama lewat antarmuka, delapan kendaraan yang
+dikemudikan acak, semua jendela pada empat ukuran layar dan dua skala dalam dua bahasa, kebocoran memori, serta versi web
+di Chromium dengan papan ketik, sentuhan, dan tanpa internet.
 
 Belum:
 
-- **HP Android sungguhan**, termasuk target RAM 3–4 GB dan 60 FPS. APK baru diperiksa tanda tangan dan susunannya. Kode permainan butuh sekitar 1 ms per gambar di komputer uji, tetapi beban kartu grafisnya belum terukur.
+- **HP Android sungguhan**, termasuk target RAM 3 sampai 4 GB dan 60 FPS. APK baru diperiksa tanda tangan, orientasi, dan susunannya. Kode permainan butuh sekitar 2 sampai 4 ms per gambar di komputer uji, tetapi beban kartu grafisnya belum terukur.
 - **Windows**: berkasnya jadi, belum pernah dibuka di Windows.
 - **Safari dan Firefox**.
 - **Telinga manusia**: nada, panjang, dan kerasnya suara diukur dengan program, belum didengarkan.
-- **Pemain sungguhan**: keseimbangan harga baru diuji oleh bot, yang tamat pada hari ke-60 sampai 67.
+- **Pemain sungguhan**: keseimbangan harga baru diuji oleh bot, yang tamat pada hari ke-62 sampai 68.
 
 ## Lisensi
 

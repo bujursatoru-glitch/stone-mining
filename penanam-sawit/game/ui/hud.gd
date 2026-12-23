@@ -265,7 +265,8 @@ func _layout() -> void:
 	_tools.visible = not touch
 	_tools.reset_size()
 	_tools.position = Vector2(((size.x - _tools.size.x) * 0.5), size.y - _tools.size.y - 6).round()
-	_ride.position = Vector2((size.x - _ride.size.x) * 0.5 if touch or tall else 6.0, size.y - _ride.size.y - (6 if touch or not tall else 46)).round()
+	var crowd := not touch and not tall and 6.0 + _ride.size.x > _tools.position.x - 4.0       # layar sempit: papan naik di atas deretan alat
+	_ride.position = Vector2((size.x - _ride.size.x) * 0.5 if touch or tall else 6.0, size.y - _ride.size.y - (46 if crowd or tall and not touch else 6)).round()
 	_place_area()
 	_prompt_key.get_parent().visible = not touch
 	_prompt_key.text = Settings.key_name("interaksi")

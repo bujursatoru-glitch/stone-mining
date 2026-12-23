@@ -40,8 +40,9 @@ func _ready() -> void:
 			main._enter()
 		await _wait(6)
 		if round_ in [3, 6, 9, 12]:  # selalu di titik yang sama dalam pola tiga putaran
-			var now := [Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), OS.get_static_memory_usage() / 1048576.0]
-			print("Hasil putaran %d: %d objek, %d simpul, %d yatim, %.1f MB" % ([round_ + 1] + now))
+			var now := [Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) - main.world.props._pool.size(), OS.get_static_memory_usage() / 1048576.0]
+			# sprite di kolam memang tanpa induk sampai dipakai lagi, jadi tidak dihitung sebagai simpul yatim
+			print("Hasil putaran %d: %d objek, %d simpul, %d yatim, %.1f MB, kolam %d" % ([round_ + 1] + now + [main.world.props._pool.size()]))
 			if first.is_empty(): first = now
 			else:
 				if now[1] > first[1] * 1.06 + 20 or now[2] > first[2] + 5 or now[3] > first[3] * 1.1 + 2:

@@ -23,7 +23,8 @@ func isi() -> void:
 		var l := Kit.outline(Kit.label(a.nama, 10, Kit.CREAM), Color("12211f"), 4)
 		p.add_child(l)
 		var r: Array = a.rect
-		l.position = (Vector2(r[0] + r[2] * 0.5, r[1] + r[3] * 0.5) / 32.0 * (w / Db.map.w) - l.get_minimum_size() * 0.5).round()
+		var m := l.get_minimum_size()
+		l.position = (Vector2(r[0] + r[2] * 0.5, r[1] + r[3] * 0.5) / 32.0 * (w / Db.map.w) - m * 0.5).clamp(Vector2(3, 3), p.custom_minimum_size - m - Vector2(3, 3)).round()
 	add_child(Kit.label(Db.t("Titik merah: kamu. Titik kuning: warga dengan misi. Lingkaran: tujuan misi."), 11, Kit.SOFT, true))
 	add_child(Kit.head(Db.t("Ojek Desa, %s sekali jalan") % Fmt.rp(Db.bal.ojek.harga)))
 	var g := Kit.flow(4)

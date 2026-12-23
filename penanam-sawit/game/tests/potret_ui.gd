@@ -40,7 +40,10 @@ func _ready() -> void:
 	var palm: String = s.palms.keys()[2]
 	var list := {"hud": func(): pass, "putusan": main._ask.bind("putusan", ""), "dialog": main._talk.bind("rina"), "pohon": main._ask.bind("titik", palm), "toko": main._service.bind("bu_sari"), "jual": main._service.bind("pak_joko"), "bengkel": main._service.bind("andi"), "spbu": main._door.bind("spbu"), "warung": main._door.bind("warung"), "mogok": main._ask.bind("mogok", "motor"), "temuan": func(): ui.open(Temuan.new(ui, ["golden"])), "rumah": main._door.bind("rumah"), "jenjang": func(): ui.open(NaikJenjang.new(ui, 3)), "hasil": func():
 		main._ask("putusan", "api_tetangga")
-		ui.stack[-1].pages[0]._choose(0), "naik": func(): main.world._mount("pickup"), "alat": func(): main.world.player.mount("")}
+		ui.stack[-1].pages[0]._choose(0), "naik": func(): main.world._mount("pickup"), "alat": func(): main.world.player.mount(""), "tidur_malam": func(): ui.root.add_child(AdeganTidur.new(false, 9.0)), "tidur_hujan": func(): ui.root.add_child(AdeganTidur.new(true, 9.0)), "tidur_fajar": func():
+		var bed := AdeganTidur.new(false, 9.0)
+		bed._t = 8.0
+		ui.root.add_child(bed)}
 	for t in ["tas", "misi", "peta", "kebun", "pasar", "dex", "kendaraan", "usaha", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
 		list["m_" + t] = ui.menu.bind(t)
 	for k in list:
@@ -50,6 +53,8 @@ func _ready() -> void:
 		await _wait(50 if k in ["temuan", "hud"] else 14)
 		await _shot(out, k)
 		while ui.busy(): ui.closed(ui.stack[-1])
+		for c in ui.root.get_children():
+			if c is AdeganTidur: c.queue_free()
 		await _wait(2)
 	get_tree().quit()
 
