@@ -557,7 +557,7 @@ func _sleep(faint: bool, tempat := "rumah") -> void:
 	world.player.pos = world.grid.unstuck(Vector2(home[0], home[1] + 6), world.player.half)
 	Game.sim.s.player_pos = world.player.pos
 	world.dekor.segarkan()
-	world.penduduk.atur_ulang()
+	world.atur_ulang()
 	world.refresh_everything()
 	world._camera(0.0, true)
 	var err := Game.save_now()

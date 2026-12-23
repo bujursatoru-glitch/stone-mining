@@ -454,19 +454,19 @@ func uji_acara_data() -> bool:
 				yes(not Acara._cari(x).is_empty(), "%s: peserta %s" % [a.id, x])
 		for t in ([a] if not a.has("topik") else a.topik):
 			for e in t.get("naskah", []):
-				yes(not Db.orang(e[0]).is_empty() and (e[1] == "*" or str(e[1]).length() > 6), "%s: naskah %s" % [a.id, e])
+				yes((e[0] == "#" or not Db.orang(e[0]).is_empty()) and (e[1] == "*" or str(e[1]).length() > 6), "%s: naskah %s" % [a.id, e])
 			if a.has("topik"):
 				yes(t.putus.size() >= 2 and not t.langkah.is_empty(), "%s: pilihan" % t.id)
 		if a.has("ikut"):
 			yes(a.ikut.kesan.size() == 3, a.id + ": tanggapan")
-	# dalam dua bulan semua acara tetap pernah berlangsung
+	# dalam dua bulan semua acara bertanggal tetap pernah berlangsung. Yang hanya lewat agenda: karyawisata, aksi damai, dan kunjungan tamu
+	g.s.flags["jembatan"] = true
 	var pernah := {}
 	for h in range(1, 71):
 		for a in Acara.pada(g.s, h):
 			pernah[a.id] = int(pernah.get(a.id, 0)) + 1
 	for a in Db.acara:
-		if a.id != "kunjungan_kebun":
-			yes(pernah.has(a.id), a.id + " pernah berlangsung")
+		yes(pernah.has(a.id) == (a.has("pekan") or a.has("tanggal") or a.has("jadwal")), a.id + " pernah berlangsung")
 	return true
 
 
@@ -492,7 +492,7 @@ func uji_acara_peserta() -> bool:
 					(sibuk.get_or_add(o, []) as Array).append([jam[0], jam[1], id])
 				# yang membawakan naskah memang hadir
 				for e in a.get("naskah", []):
-					yes(p.has(e[0]), "%s hari %d: %s hadir untuk naskahnya" % [id, h, e[0]])
+					yes(p.has(e[0]) or e.size() > 2 and not p.has(e[2]), "%s hari %d: %s hadir untuk naskahnya" % [id, h, e[0]])
 	return true
 
 

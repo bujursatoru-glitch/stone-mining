@@ -3,6 +3,7 @@ extends RefCounted
 ## Tiga sekolah fiksi: pelajaran yang sedang berlangsung, bantuan yang diminta hari ini, sumbangan buku, dan kedekatan dengan warganya.
 ## `s.sekolah` = {hari, minta: {sekolah: [id urusan]}, beres: {"sekolah:urusan": hari terakhir}, dekat: {sekolah: 0..100}, buku: {sekolah: jumlah}, capai: {sekolah: tahap}}.
 
+const EMBER := [Vector2(-1423, 1207), Vector2(-1376, 1205)]        ## ember penampung bocor di depan pintu kelas SDN 005
 const MINTA := 3                    ## permintaan bantuan per sekolah setiap hari
 
 
@@ -210,6 +211,9 @@ static func benda(s: GameState) -> Array:
 	for d in Db.sekolah.sekolah:
 		if buku(s, d.id) >= int(Db.sekolah.buku[0].n):
 			out.append({"id": "pojok:" + d.id, "gbr": "pojok_baca", "at": Vector2(d.pojok[0], d.pojok[1]), "padat": Vector2(54, 16)})
+	if s.basah > 0.35 and not s.flags.get("atap_sd", false):         # atap kelas masih bocor
+		for i in EMBER.size():
+			out.append({"id": "bocor:%d" % i, "gbr": "ember", "at": EMBER[i], "padat": Vector2.ZERO})
 	return out
 
 

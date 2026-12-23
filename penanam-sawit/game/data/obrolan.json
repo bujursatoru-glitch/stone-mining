@@ -250,6 +250,9 @@
 	],
 	"gosip": {
 		"anggota": ["{0} sekarang anggota {1}.", "{0} masuk {1}, katanya mau menaikkan harga tandan.", "{0} mau jadi ketua {1}."],
+		"aksi": ["{0} dan warga mau aksi damai soal {1}.", "spanduk aksi {1} sudah dicetak, {0} yang memegang kuasnya.", "kabarnya {0} latihan orasi soal {1} di depan ayam. Ayamnya setuju."],
+		"kunjungan": ["{0} menerima surat, katanya ada tamu negara mau singgah.", "rombongan tamunya mau lewat depan rumahku, makanya pagar kucat.", "{0} sudah menyapu halaman Kopdes tiga kali. Daunnya sampai minta izin jatuh."],
+		"lomba": ["tandan {0} juara di Festival Panen.", "Bian dan Riski sama-sama kalah dari {0}. Baru kali ini mereka kompak.", "tandan {0} katanya sampai minta difoto dari sisi kiri."],
 		"akrab": ["{0} dan {1} sering kelihatan berdua di {2}.", "{0} dan {1} sekarang ke mana-mana bareng.", "{0} dan {1} mau buka usaha bersama, katanya."],
 		"cekcok": ["{0} dan {1} sempat adu suara di {2}.", "{0} dan {1} tidak saling sapa seharian.", "{0} dan {1} hampir lempar-lemparan sandal."],
 		"damai": ["{0} dan {1} sudah berbaikan.", "{0} dan {1} makan semeja lagi.", "{0} dan {1} berbaikan sampai menangis berdua."],

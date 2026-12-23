@@ -230,6 +230,8 @@ func _new_day() -> void:
 	report.kabar.append_array(Kejadian.hari(self))
 	report.kabar.append_array(Kasus.hari(self))
 	report.kabar.append_array(Siaga.hari(self))
+	report.kabar.append_array(Suara.hari(self))
+	report.kabar.append_array(Kunjungan.hari(self))
 	for id in s.docs:
 		if int(s.docs[id]) > 0:
 			s.docs[id] = int(s.docs[id]) - 1

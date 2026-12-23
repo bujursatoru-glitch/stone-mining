@@ -24,8 +24,9 @@ func _ke_acara(id: String, jam := -1.0, tunggu := 12.0) -> bool:
 	w.player.pos = w.grid.unstuck(Acara.pusat(a) + Vector2(0, 40), Pemain.HALF)
 	s.player_pos = w.player.pos
 	w.dekor.segarkan()
-	w.penduduk.atur_ulang()
-	s.hour = a.jam[0] + 0.15 if jam < 0.0 else jam
+	if jam < 0.0:
+		s.hour = maxf(a.jam[0] + 0.15, float(a.get("arak", 0.0)) + 0.35)     # pawainya sudah sampai
+	w.atur_ulang()
 	_maju(tunggu, 0.1)
 	return Acara.berlangsung(s, id)
 

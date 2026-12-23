@@ -43,7 +43,7 @@ func siapkan(world: World) -> void:
 			_bangku.append([Vector2(b[1], b[2]), [null, null]])
 	for d in Db.npcs:
 		w.npcs.append(_buat(d, true))
-	for d in Db.folk.orang:
+	for d in Db.folk.orang + Db.folk.tamu:
 		w.folk.append(_buat(d, false))
 
 
@@ -112,7 +112,7 @@ func tersambung(a: Vector2, b: Vector2) -> bool:
 
 # ---------------------------------------------------------------- tempat berdiri
 static func titik(at: String) -> Vector2:
-	if at.begins_with("acara:") or at.begins_with("kejadian:") or at.begins_with("janji:"):
+	if at.begins_with("acara:") or at.begins_with("tonton:") or at.begins_with("kejadian:") or at.begins_with("janji:"):
 		return NpcLogic.letak(at)[0]
 	if at.begins_with("@"):
 		return Tempat.titik(at)

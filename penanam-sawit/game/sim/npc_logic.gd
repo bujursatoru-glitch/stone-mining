@@ -11,6 +11,7 @@ extends RefCounted
 ##   "patroli:kota"        berkeliling menurut daftar rute
 ##   "keliling:desa"       berjualan keliling menurut daftar rute
 ##   "kendara:mbg"         ikut di kendaraan
+##   "tonton:festival:4"  penonton ke-4 di pinggir sebuah acara
 ##   "acara:rapat:0:3"     peserta ke-3 peran ke-0 sebuah acara, lihat sim/acara.gd
 ##   "janji:10,20:30,20"   berdiri di titik pertama sambil memandang titik kedua, lihat sim/siaga.gd
 ##   "kejadian:api_pasar:api:0:2"  yang datang ke lokasi kejadian, lihat sim/kejadian.gd
@@ -50,7 +51,7 @@ static func _entri(s: GameState, list: Array, jam: float) -> Array:
 
 ## Nama tempat tanpa susunannya: "taman:lingkar" -> "taman".
 static func pokok(at: String) -> String:
-	if at.begins_with("acara:"):
+	if at.begins_with("acara:") or at.begins_with("tonton:"):
 		return Acara.def(at.get_slice(":", 1)).tempat
 	return Db.get_def("lokasi", at.get_slice(":", 1)).tempat if at.begins_with("kejadian:") else at.get_slice(":", 0)
 
@@ -67,6 +68,8 @@ static func plan(s: GameState, d: Dictionary, tokoh := true, geser := 0.0) -> Ar
 	var undangan := Kejadian.panggil(s, d.id, s.hour)
 	if undangan.is_empty():
 		undangan = Siaga.panggil(s, d.id)
+	if undangan.is_empty():
+		undangan = Suara.panggil(s, d.id)
 	if undangan.is_empty():
 		undangan = Acara.panggil(s, d.id, fposmod(s.hour + geser, 24.0))
 	if not undangan.is_empty():
@@ -91,6 +94,9 @@ static func plan(s: GameState, d: Dictionary, tokoh := true, geser := 0.0) -> Ar
 			act = Db.folk.kegiatan.get(d.id, {}).get(at, "") if tokoh else "duduk"
 		elif at.begins_with("@") or p == "keliling" or not tokoh and p in ["kebun_inti", "peron", "dermaga_desa", "menara", "hutan", "sumur"]:
 			return ["pulang:" + rumah, ""]
+	var t := Acara.tonton(s, d.id, at, gaya(d) in ANAK)
+	if not t.is_empty():
+		return ["pulang:" + rumah, ""] if t[0] == "rumah" else t
 	return [at, act]
 
 

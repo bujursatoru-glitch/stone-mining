@@ -15,7 +15,7 @@ func _init() -> void:
 func isi() -> void:
 	add_child(Kit.label(Db.t("Semua boleh datang. Acara di luar ruangan berhenti dulu kalau hujan deras."), 12, Kit.INK, true))
 	for e in Acara.berlaku(s):
-		add_child(Kit.item(Kit.icon("putusan"), Db.t("Hasil musyawarah: %s") % e.nama, e.kabar, [], "kartu_pilih"))
+		add_child(Kit.item(Kit.icon("putusan"), Db.t("Sedang berlaku: %s") % e.nama, e.kabar, [], "kartu_pilih"))
 	var hari := 0
 	for e in Acara.mendatang(s, HARI):
 		if int(e[0]) != hari:
@@ -50,6 +50,8 @@ static func baris(h: Halaman, hari: int, a: Dictionary) -> Control:
 		kanan.append(Kit.label(Db.t("Di seberang sungai"), 11, Kit.SOFT))
 	var kini: bool = hari == st.day and Acara.berlangsung(st, a.id)
 	var t := "%s-%s, %s" % [Fmt.clock(a.jam[0]), Fmt.clock(a.jam[1]), Acara.di(a)]
+	if a.get("rekaan", false):
+		t += ". " + Db.t("Cerita rekaan.")
 	if kini:
 		t = Db.t("Sedang berlangsung") + ". " + t
 	elif hari == st.day and Acara.tertunda(st, a) and not lewat:

@@ -47,7 +47,7 @@ func _saksi(k: Dictionary) -> void:
 		var teks := Db.t("Belum ditanyai. Cari orangnya dan ajak bicara.")
 		if x.tanya:
 			teks = "\"%s\"" % Kasus.keterangan(s, x) + "\n" + (Db.t("Hanya kata orang.") if int(x.isi) == 2 else Db.t("Melihat sendiri."))
-		add_child(Kit.item(Kit.framed(o.sprite, "biasa", 32), o.nama, teks, [] if x.tanya or s.penanda == "orang:" + x.id else [Kit.button(Db.t("Tandai"), _tandai.bind(x.id), "Krem", "seru")], "kartu" if x.tanya else "kartu_mati"))
+		add_child(Kit.item(Kit.framed(Db.rupa(x.id), "biasa", 32), o.nama, teks, [] if x.tanya or s.penanda == "orang:" + x.id else [Kit.button(Db.t("Tandai"), _tandai.bind(x.id), "Krem", "seru")], "kartu" if x.tanya else "kartu_mati"))
 
 
 func _tandai(orang: String) -> void:

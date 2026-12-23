@@ -516,14 +516,14 @@ KEGIATAN.update({
     'presiden': ('lambai',), 'pejabat': ('lambai',), 'pengawal': (),
 })
 LAGI = {
-    'tepuk': 'ibu_a ibu_b ibu_c bapak_a bapak_b nenek kakek remaja_a remaja_b murid_sd_l murid_sd_p murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p guru_a guru_b kepsek kopdes_a kopdes_b petani kantor_a kantor_b warga_a warga_b warga_c warga_d gadis pekerja_a pekerja_b nelayan pedagang_a pedagang_b vina reza pak_kades pak_tani bu_sari tukang',
+    'tepuk': 'ibu_a ibu_b ibu_c bapak_a bapak_b nenek kakek remaja_a remaja_b murid_sd_l murid_sd_p murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p guru_a guru_b kepsek kopdes_a kopdes_b petani kantor_a kantor_b warga_a warga_b warga_c warga_d warga_e gadis pekerja_a pekerja_b nelayan pedagang_a pedagang_b vina reza pak_kades pak_tani bu_sari tukang',
     'ember': 'petani bapak_a bapak_b remaja_a warga_a pekerja_a tukang kopdes_a kopdes_b nelayan ibu_a pedagang_a sopir_a kebersihan pedagang_b kantor_b guru_a guru_b satpam pekerja_b pekerja_c warga_b warga_c warga_d warga_e koki_a ibu_b ibu_c penambang sopir_b gadis remaja_b pabrik pak_tani pak_joko rina andi vina',
-    'tari': 'murid_sd_p murid_smp_p murid_sma_p gadis ibu_b remaja_b vina', 'gendang': 'remaja_a bapak_a', 'gambus': 'kakek bapak_b', 'pidato': 'kepsek pak_kades guru_a guru_b kopdes_a kopdes_b pejabat presiden vina ibu_b bapak_b remaja_b bian riski perawat_a', 'salam': 'presiden pejabat pak_kades petani ibu_a bapak_a kopdes_b', 'cangkul': 'bapak_a remaja_a nelayan',
+    'tari': 'murid_sd_p murid_smp_p murid_sma_p gadis ibu_b remaja_b vina', 'gendang': 'remaja_a bapak_a', 'gambus': 'kakek bapak_b', 'pidato': 'kepsek pak_kades guru_a guru_b kopdes_a kopdes_b pejabat presiden vina ibu_b bapak_b remaja_b bian riski perawat_a nelayan pak_tani sopir_a damkar_b', 'salam': 'presiden pejabat pak_kades petani ibu_a bapak_a kopdes_a kopdes_b pak_tani', 'cangkul': 'bapak_a remaja_a nelayan',
     'ambil': 'murid_sd_l murid_sd_p murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p ibu_a bapak_a remaja_a pedagang_b koki_a ibu_b ibu_c kantor_b guru_a',      # kegiatan tambahan supaya tidak ada jadwal yang hanya berdiri diam
     'duduk': 'damkar_b guru_a guru_b kebersihan koki_a koki_b kopdes_a kopdes_b murid_sd_l murid_sd_p murid_sd_q murid_smp_l pabrik pedagang_b pekerja_b pekerja_c perawat_a tukang warga_a',
     'lambai': 'bapak_b ibu_b ibu_c kantor_a kantor_b koki_a koki_b kopdes_b murid_sd_l murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p pekerja_a pekerja_b penambang perawat_b remaja_a warga_a',
     'sapu': 'ibu_b petani ibu_c bapak_a remaja_b murid_sd_l murid_sd_p murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p', 'senam': 'ibu_a bapak_a remaja_b petani', 'tanam': 'pedagang_a warga_a murid_smp_l murid_smp_p murid_sma_l murid_sma_p remaja_a remaja_b', 'palu': 'pekerja_a petani', 'pupuk': 'pekerja_b', 'tinju': 'warga_e petani', 'lari': 'warga_e murid_smp_p', 'tendang': 'murid_sd_q petani', 'catat': 'sopir_b polisi_a pejabat petani', 'hormat': 'pengawal petani',
-    'kotak': 'petani', 'kotak_diam': 'petani', 'foto': 'petani', 'atur': 'petani', 'aduk': 'petani', 'selang': 'petani', 'pancing': 'petani', 'poster': 'pekerja_a nelayan', 'bendera': 'ibu_a',
+    'kotak': 'petani', 'kotak_diam': 'petani', 'foto': 'petani', 'atur': 'petani', 'aduk': 'petani', 'selang': 'petani', 'pancing': 'petani', 'poster': 'pekerja_a nelayan petani ibu_a ibu_b bapak_a warga_d pedagang_a pedagang_b', 'bendera': 'ibu_a',
 }
 for _k, _v in LAGI.items():
     for _n in _v.split():

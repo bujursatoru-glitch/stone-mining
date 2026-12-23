@@ -156,6 +156,12 @@ func _ready() -> void:
 				_hari_acara(s, id)
 				s.tugas = {}
 				s.acara["ikut"] = {}
+				if (k as String).get_slice_count(".") > 2:         # a:<id>..<topik>
+					s.acara["bahas"] = {id: k.get_slice(".", 2)}
+				if id == "festival_panen":
+					s.bag.add_lot({"m": [], "q": "B", "kg": 21.0, "n": 1})
+					if cara == "lomba":
+						Acara.ikut_lomba(sim, id)
 				var a_ := Acara.def(id)
 				var w: World = main.world
 				w.player.pos = w.grid.unstuck(Acara.pusat(a_) + Vector2(10, 34), Pemain.HALF)
@@ -173,6 +179,10 @@ func _ready() -> void:
 						print("%s %s %s %s mode %s dalam %s tampak %s jalan %d view %s" % [id, x, nn.pos.round(), nn.place, nn.mode, nn.inside, nn.visible, nn.path.size(), w.view])
 				match cara:
 					"": main._ask("acara", id)
+					"lomba":
+						main._ask("acara", id)
+						for g in ui.stack[-1].find_children("*", "ScrollContainer", true, false):
+							g.set_deferred("scroll_vertical", 260)
 					"ikut": Acara.ikut(sim, id)
 					"hasil": ui.open(Layar.new(ui, [HalHasil.new(Acara.selesai(sim, id, 92.0))], 0, Vector2(470, 240)))
 				for i in 10:
@@ -238,6 +248,28 @@ func _ready() -> void:
 				main._ask("bedeng", k.substr(2))
 		elif (k as String).begins_with("b:"):
 			list[k] = func(): ui.window([HalKerja.new(k.substr(2))], 0, Vector2(480, 220))
+		elif (k as String).begins_with("v:"):         # v:<pelacak|agenda|tamu|juru> kunjungan tamu dan aksi damai
+			list[k] = func():
+				s.flags["jembatan"] = true
+				s.kasus = {}
+				match k.substr(2):
+					"pelacak", "agenda":
+						Kunjungan.jadwalkan(s)
+						Suara.jadwalkan(s, "klinik")
+						s.acara["putus"] = {"jalan": {"pilih": "patungan", "hari": s.day - 1}}
+						if k == "v:agenda":
+							main._door("panggung")
+						else:
+							s.day = Kunjungan.hari_ke(s) - 1
+							Lacak.pasang(s, "kunjungan")
+						ui.hud.refresh()
+					"tamu":
+						_hari_acara(s, "kunjungan_kopdes")
+						main._ask("orang", "presiden")
+					"juru":
+						Suara.jadwalkan(s, "jalan")
+						Hubungan.tambah(s, "bang_tigor", 60.0, 60.0)
+						main._ask("orang", "bang_tigor")
 		elif (k as String).begins_with("d:"):
 			list[k] = func(): ui.window([HalDagang.new(k.substr(2))], 0, Vector2(470, 280))
 		elif (k as String).begins_with("h:"):
@@ -265,9 +297,10 @@ func _ready() -> void:
 
 func _hari_acara(s: GameState, id: String) -> void:
 	s.flags["jembatan"] = true
+	var x := Acara.def(id)
 	while not Acara.pada(s, s.day).any(func(a): return a.id == id):
 		s.day += 1
-		if id == "kunjungan_kebun":
+		if not x.has("pekan") and not x.has("tanggal") and not x.has("jadwal"):
 			Acara.jadwalkan(s, id, s.day)
 	s.hour = float(Acara.def(id).jam[0]) + 0.5
 	s.weather = "cerah"

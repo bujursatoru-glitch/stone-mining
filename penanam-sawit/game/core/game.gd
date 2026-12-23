@@ -58,7 +58,7 @@ func save_now() -> String:
 func _process(delta: float) -> void:
 	if sim == null or paused:
 		return
-	sim.advance(minf(delta, 0.25))
+	sim.advance(minf(delta, World.LANGKAH))            # jam dan warga melambat bersama di perangkat lambat, supaya tidak ada yang terlambat datang
 	_auto += delta
 	if _auto > 90.0:
 		save_now()

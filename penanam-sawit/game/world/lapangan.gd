@@ -160,6 +160,9 @@ func _temui(l: Dictionary) -> void:
 	if n.naik:
 		w.pesan.emit(Db.t("%s sedang di kendaraan. Tunggu sampai turun.") % n.def.nama, "kendaraan")
 		return
+	if n.place.begins_with("janji:") and n.pos.distance_to(w.player.pos) > 96.0:
+		w.pesan.emit(Db.t("Tunggu %s sampai di sini dulu.") % n.def.nama, "istirahat")
+		return
 	if l.has("bersama"):                               # keduanya harus sudah berdiri di sini
 		var m: Warga = w.penduduk.per_id[l.bersama]
 		if m.inside or n.inside or m.pos.distance_to(n.pos) > 96.0:
@@ -175,15 +178,16 @@ func _temui(l: Dictionary) -> void:
 	w.minta.emit("temui", "")
 
 
-## Penanda langkah bicara menempel pada orangnya, ke mana pun ia pergi.
+## Penanda langkah bicara menempel pada orangnya, ke mana pun ia pergi. Yang masih menuju tempat janji ditunggu di sana.
 func _ikuti() -> void:
 	var l := Tugas.kini(w.sim.s)
 	if l.k != "temui" or titik.is_empty():
 		return
 	var n: Warga = w.penduduk.per_id[l.orang]
-	titik[0].at = n.pos
-	titik[0]["naik"] = 0.0 if n.inside else n.tinggi() - 22.0
-	l.at = [roundf(n.pos.x), roundf(n.pos.y)]
+	var menuju := n.place.begins_with("janji:") and (n.naik or n.antre or not n.path.is_empty())
+	titik[0].at = n.home if menuju else n.pos
+	titik[0]["naik"] = 0.0 if n.inside or menuju else n.tinggi() - 22.0
+	l.at = [roundf(titik[0].at.x), roundf(titik[0].at.y)]
 
 
 # ---------------------------------------------------------------- tiap frame

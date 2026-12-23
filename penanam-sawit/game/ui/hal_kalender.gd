@@ -51,7 +51,7 @@ func isi() -> void:
 
 ## [nama, jam, sedang buka]
 static func jam_buka(st: GameState) -> Array:
-	return TEMPAT.map(func(id): return [Tempat.nama(id), Tempat.jam_teks(id), Tempat.buka(st, id)])
+	return TEMPAT.map(func(id): return [Tempat.nama(id), Tempat.jam_teks(id, st), Tempat.buka(st, id)])
 
 
 func _bulan() -> void:

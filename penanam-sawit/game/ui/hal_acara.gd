@@ -26,9 +26,17 @@ func isi() -> void:
 	h.add_child(v)
 	v.add_child(Kit.label(a.get("teks", ""), 12, Kit.INK, true))
 	v.add_child(Kit.label(Db.t("Pukul %s sampai %s, %s.") % [Fmt.clock(a.jam[0]), Fmt.clock(a.jam[1]), Acara.di(a)], 11, Kit.SOFT, true))
+	if a.get("rekaan", false):
+		add_child(Kit.label(Kunjungan.catatan(), 11, Kit.SOFT, true))
 	if a.has("bahas"):
-		add_child(Kit.item(Kit.icon(a.bahas.ikon), a.bahas.judul, Db.t("Yang dibahas bulan ini. Keputusannya berlaku mulai besok."), [], "kartu_pilih"))
+		var ket := Db.t("Yang dibahas bulan ini. Keputusannya berlaku mulai besok.")
+		if a.get("aksi", false):
+			ket = Db.t("Yang disuarakan warga. Kesepakatannya berlaku mulai besok, selama sebulan.")
+		elif a.get("rekaan", false):
+			ket = Db.t("Titipan warga dicatat petugas protokol. Tindak lanjutnya terasa mulai besok.")
+		add_child(Kit.item(Kit.icon(a.bahas.ikon), a.bahas.judul, ket, [], "kartu_pilih"))
 	_bagian(a)
+	_lomba(a)
 	_jajan(a)
 	_permainan(a)
 	_tamu(a)
@@ -60,6 +68,36 @@ func _ikut() -> void:
 	Sfx.play("misi", 0.7)
 	while ui.busy():
 		ui.closed(ui.stack[-1])
+
+
+## Lomba tandan: papan nilai peserta dan tombol untuk mengikutkan tandan terbaik di tas.
+func _lomba(a: Dictionary) -> void:
+	if not a.has("lomba"):
+		return
+	add_child(Kit.head(a.lomba.judul))
+	add_child(Kit.label(a.lomba.teks, 11, Kit.SOFT, true))
+	var papan := Acara.papan_lomba(s, id)
+	for i in papan.size():
+		var aku: bool = papan[i][0] == ""
+		add_child(Kit.item(Kit.framed(Db.rupa(papan[i][0]), "senang" if i == 0 else "biasa", 28), "%d. %s" % [i + 1, s.player_name if aku else Db.orang(papan[i][0]).nama], Db.t("Nilai %s") % Fmt.dec(papan[i][1]), [Kit.icon("piala" if i == 0 else "medali")] if i < a.lomba.hadiah.size() else [], "kartu_pilih" if aku else "kartu"))
+	if Acara.juara(s, id) > 0 or not Acara.berlangsung(s, id):
+		return
+	var l := Acara.tandan(s)
+	var teks := Db.t("Bawa tandan hasil panenmu dulu.")
+	if not l.is_empty():
+		teks = Db.t("Terbaik di tasmu: %s, mutu %s, nilai %s") % [Mutation.label(l.m), l.q, Fmt.dec(Acara.nilai_tandan(l))]
+	add_child(Kit.item(Kit.icon("tbs_matang"), Db.t("Ikutkan tandanmu"), teks, [Kit.button(Db.t("Ikutkan"), _ikutkan, "Emas", "piala", "x" if l.is_empty() else "")], "kartu_pilih"))
+
+
+func _ikutkan() -> void:
+	var why := Acara.ikut_lomba(sim, id)
+	if why != "":
+		coba(why, "")
+		return
+	var j := Acara.juara(s, id)
+	Sfx.play("misi" if j <= 3 else "betul", 0.7)
+	ui.toast(Db.t("Juara %d! Hadiahnya sudah masuk.") % j if j <= Acara.def(id).lomba.hadiah.size() else Db.t("Peringkat %d. Jurinya bilang tahun depan lebih galak lagi.") % j, "piala")
+	ulang()
 
 
 func _jajan(a: Dictionary) -> void:

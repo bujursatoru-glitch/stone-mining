@@ -7,7 +7,7 @@ const DATAR := ["karpet", "genangan", "gosong", "jejak", "lubang_jalan", "tph"]
 const LAJU := 7.0                  ## gambar per detik untuk benda bergerak
 ## Benda yang bercahaya di malam hari: [tinggi, jari-jari, warna, menyala juga di siang hari]
 const SINAR := {"lampu_hias": [40.0, 96.0, Color(1.0, 0.82, 0.5), false], "tenda0": [26.0, 62.0, Color(1.0, 0.86, 0.58), false], "tenda1": [26.0, 62.0, Color(1.0, 0.86, 0.58), false], "tenda2": [26.0, 62.0, Color(1.0, 0.86, 0.58), false], "tenda3": [26.0, 62.0, Color(1.0, 0.86, 0.58), false],
-	"api": [10.0, 70.0, Color(1.0, 0.55, 0.2), true], "api_besar": [22.0, 130.0, Color(1.0, 0.5, 0.18), true], "obor": [26.0, 60.0, Color(1.0, 0.7, 0.35), false]}
+	"api": [10.0, 70.0, Color(1.0, 0.55, 0.2), true], "api_besar": [22.0, 130.0, Color(1.0, 0.5, 0.18), true], "drum_api": [12.0, 80.0, Color(1.0, 0.55, 0.2), true], "obor": [26.0, 60.0, Color(1.0, 0.7, 0.35), false]}
 
 var w: World
 var isi := {}                      ## id -> {sp, gbr, n: jumlah gambar, padat: Rect2, atas: Sprite2D}
@@ -51,7 +51,7 @@ func _pasang(id: String, b: Dictionary) -> void:
 	(w.flat if DATAR.any(func(d): return b.gbr.begins_with(d)) else w.sorted).add_child(sp)
 	var r := Rect2()
 	if b.get("padat", Vector2.ZERO) != Vector2.ZERO:
-		r = Rect2(b.at - Vector2(b.padat.x * 0.5, b.padat.y), b.padat)
+		r = Rect2(b.at - Vector2(b.padat.x * 0.5, b.padat.y - b.get("geser", 0.0)), b.padat)
 		w.grid.add_solid(r)
 		w.grid.refresh_path(r.grow(10))
 	isi[id] = {"sp": sp, "gbr": b.gbr, "n": n, "padat": r, "atas": null, "img": ""}

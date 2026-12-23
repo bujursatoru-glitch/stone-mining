@@ -58,7 +58,7 @@ func fit() -> void:
 	Kit.sempit = root.size.x < (440.0 if tall else 510.0)
 	_toasts.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_ask_to_turn(tall and Settings.use_touch())
-	_toasts.offset_top = 168 if tall else 44
+	_tata_toast()
 
 
 ## Permainan ini untuk layar mendatar. Di Android arahnya dikunci oleh sistem; di peramban ponsel pemain diminta memutar layar.
@@ -127,6 +127,7 @@ func _sync() -> void:
 	if hud != null:
 		hud.visible = not open or stack[-1] is Dialog
 		hud.quiet = open
+	_tata_toast()
 	if touch != null:
 		touch.refresh()
 
@@ -193,9 +194,11 @@ func toast(text: String, ico := "cek") -> void:
 	h.add_child(Kit.icon(ico if Art.has("ikon/" + ico) else "cek"))
 	var l := Kit.label(text, 12, Kit.CREAM)
 	var lebar := l.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
-	if lebar > root.size.x * 0.56:
+	var r := _ruang_toast()
+	var maks := minf(root.size.x * 0.56, r.y - r.x - 54.0)
+	if lebar > maks:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = clampf(lebar * 0.56, root.size.x * 0.4, root.size.x * 0.56)      # dua baris yang kira-kira sama panjang
+		l.custom_minimum_size.x = clampf(lebar * 0.56, maks * 0.7, maks)      # dua baris yang kira-kira sama panjang
 	h.add_child(l)
 	p.set_meta("teks", text)
 	p.set_meta("sisa", 2.0 + text.length() * 0.035)
@@ -203,6 +206,29 @@ func toast(text: String, ico := "cek") -> void:
 	Kit.pop.call_deferred(p)
 	if _toasts.get_child_count() > 3:
 		_toasts.get_child(0).queue_free()
+	_tata_toast()
+
+
+## Ruang mendatar untuk pemberitahuan. Terlalu sempit di layar tegak, jadi di sana memakai seluruh lebar.
+func _ruang_toast() -> Vector2:
+	var r := Vector2(8, root.size.x - 8)
+	if hud != null and hud.visible and root.size.x > root.size.y and (not busy() or stack[-1] is Dialog):
+		var q := hud.sela() + Vector2(4, -4)
+		if q.y - q.x > 220.0:
+			r = q
+	return r
+
+
+## Pemberitahuan tampil di bawah jam. Saat jendela terbuka cukup yang terbaru, menempel di tepi atas layar supaya judul jendelanya tetap terbaca.
+func _tata_toast() -> void:
+	var jendela: bool = busy() and not stack[-1] is Dialog
+	var r := _ruang_toast()
+	_toasts.offset_left = r.x
+	_toasts.offset_right = r.y - root.size.x
+	_toasts.offset_top = 2 if jendela else (168 if root.size.y > root.size.x else 44)
+	var akhir := _toasts.get_child_count() - 1
+	for c in _toasts.get_children():
+		c.visible = not jendela or c.get_index() == akhir
 
 
 # ---------------------------------------------------------------- sentuhan dan papan ketik

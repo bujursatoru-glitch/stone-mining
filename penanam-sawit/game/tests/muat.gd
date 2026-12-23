@@ -143,6 +143,29 @@ func _screens(main: Node, ui: Antarmuka) -> Array:
 				s.acara["ikut"] = {}
 				var h := Acara.selesai(Game.sim, a.id, 92.0)
 				ui.open(Layar.new(ui, [HalHasil.new(h)], 0, Vector2(470, 240)))])
+	for a in Db.acara:                                     # acara bertopik di setiap topiknya: aksi damai, titipan warga, musyawarah
+		for t in a.get("topik", []):
+			out.append(["acara %s membahas %s" % [a.id, t.id], func():
+				_hari_acara(a.id)
+				Game.sim.s.acara["bahas"] = {a.id: t.id}
+				main._ask("acara", a.id)])
+	for ikut in [false, true]:
+		out.append(["lomba tandan " + ("sesudah ikut" if ikut else "sebelum ikut"), func():
+			var s := Game.sim.s
+			_hari_acara("festival_panen")
+			s.sekali.erase("lomba_festival_panen")
+			s.bag.add_lot({"m": ["golden"], "q": "A", "kg": 30.0, "n": 1})
+			if ikut:
+				Acara.ikut_lomba(Game.sim, "festival_panen")
+			main._ask("acara", "festival_panen")])
+	out.append(["papan kegiatan penuh", func():
+		var s := Game.sim.s
+		for t in ["jalan", "klinik", "titip"]:
+			s.acara.get_or_add("putus", {})[t] = {"pilih": Suara.topik(t).putus.keys()[0], "hari": s.day - 1}
+		s.flags.erase("kunjungan")
+		Kunjungan.jadwalkan(s)
+		main._door("panggung")
+		ui.stack[-1].show_page(0)])
 	out.append(["acara belum mulai", func(): Game.sim.s.hour = 5.0; main._ask("acara", "bazar")])
 	out.append(["papan kegiatan", func(): Game.sim.s.hour = 9.0; main._door("panggung")])
 	for d in Db.sekolah.sekolah:
@@ -217,11 +240,11 @@ func _hari_acara(id: String) -> void:
 	var s := Game.sim.s
 	s.tugas = {}
 	s.flags["jembatan"] = true
-	while not Acara.pada(s, s.day).any(func(a): return a.id == id):
-		s.day += 1
-		if id == "kunjungan_kebun":
-			Acara.jadwalkan(s, id, s.day)
 	var a := Acara.def(id)
+	while not Acara.pada(s, s.day).any(func(b): return b.id == id):
+		s.day += 1
+		if not a.has("pekan") and not a.has("tanggal") and not a.has("jadwal"):      # hanya lewat agenda: karyawisata, aksi damai, kunjungan
+			Acara.jadwalkan(s, id, s.day)
 	s.hour = (float(a.jam[0]) + float(a.jam[1])) * 0.5
 
 

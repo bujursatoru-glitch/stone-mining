@@ -30,12 +30,15 @@ static func malam(id: String) -> bool:
 	return def(id).get("malam", false)
 
 
-## [buka, tutup] atau [] kalau selalu terbuka.
-static func jam(id: String) -> Array:
+## [buka, tutup] atau [] kalau selalu terbuka. Keputusan warga bisa memperpanjang jam puskesmas.
+static func jam(id: String, s: GameState = null) -> Array:
 	var d := def(id)
 	if d.has("npc"):
 		return Db.get_def("npc", d.npc).get("buka", [])
-	return d.get("buka", [])
+	var j: Array = d.get("buka", [])
+	if s != null and id == "puskesmas" and Acara.efek(s, "klinik_malam") != 1.0:
+		return [j[0], roundf(float(j[1]) * Acara.efek(s, "klinik_malam"))]
+	return j
 
 
 static func libur(s: GameState, id: String) -> bool:
@@ -45,12 +48,12 @@ static func libur(s: GameState, id: String) -> bool:
 static func buka(s: GameState, id: String) -> bool:
 	if libur(s, id) or not s.kejadian.is_empty() and Kejadian.tutup(s, id) != "":
 		return false
-	var j := jam(id)
+	var j := jam(id, s)
 	return j.is_empty() or s.hour >= j[0] and s.hour < j[1]
 
 
-static func jam_teks(id: String) -> String:
-	var j := jam(id)
+static func jam_teks(id: String, s: GameState = null) -> String:
+	var j := jam(id, s)
 	return Db.t("sepanjang hari") if j.is_empty() else "%s-%s" % [Fmt.clock(j[0]), Fmt.clock(j[1])]
 
 
@@ -63,7 +66,7 @@ static func tutup(s: GameState, id: String) -> String:
 		return sebab
 	if libur(s, id):
 		return Db.t("Hari %s libur.") % s.weekday_name()
-	var j := jam(id)
+	var j := jam(id, s)
 	return Db.t("Tutup. Buka pukul %s sampai %s.") % [Fmt.clock(j[0]), Fmt.clock(j[1])]
 
 

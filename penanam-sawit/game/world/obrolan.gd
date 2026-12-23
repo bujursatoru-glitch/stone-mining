@@ -237,6 +237,8 @@ static func _seruan(n: Warga) -> String:
 		return "keliling:" + str(Db.talks.dagang.get(n.id, "perabot"))
 	if not n.path.is_empty() and n.mode != "main" or n.place.begins_with("kejadian:") or n.place.begins_with("janji:"):
 		return ""
+	if n.mode == "hadir" and n._work in ["", "poster", "tepuk", "pidato", "bicara", "catat", "salam", "bendera"]:
+		return ""                                      # sedang menyimak acara, bukan berjualan atau bekerja
 	for k in [n.gaya + ":" + n._work, n.gaya + ":" + n.mode, n.gaya]:
 		if k == "ronda" and n.p.w.sim.s.hour > 5.0 and n.p.w.sim.s.hour < 18.0:
 			return ""                                  # seruan ronda hanya malam hari

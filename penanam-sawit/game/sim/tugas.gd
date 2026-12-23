@@ -236,6 +236,7 @@ static func _akhir(sim: Sim) -> void:
 		"sekolah": hasil.merge(Sekolah.selesai(sim, t.id.get_slice(":", 1), t.id.get_slice(":", 2), rata))
 		"kejadian": hasil.merge(Kejadian.selesai(sim, t.id.get_slice(":", 1), t.id.get_slice(":", 2), rata))
 		"siaga": hasil.merge(Siaga.selesai(sim, t.id.get_slice(":", 1), rata, t))
+		"suara": hasil.merge(Suara.selesai(sim, t.id.get_slice(":", 1), rata))
 	if hasil.has("hasil"):
 		hasil.hasil = t.get("hasil", []) + hasil.hasil
 	sim.kabar.emit("tugas", hasil)
@@ -259,7 +260,7 @@ static func _lepas_kendaraan(sim: Sim) -> void:
 
 ## Hari berganti: giliran kerja, acara, dan bantuan sekolah kemarin sudah lewat. Tugas cerita boleh dilanjutkan.
 static func hari(sim: Sim) -> void:
-	if ["kerja", "acara", "sekolah"].any(func(k): return dari(sim.s, k) != ""):
+	if ["kerja", "acara", "sekolah"].any(func(k): return dari(sim.s, k) != "") or dari(sim.s, "suara") != "" and sim.s.day >= int(sim.s.lapor.get("suara", {}).get("hari", 0)):
 		batal(sim)
 
 

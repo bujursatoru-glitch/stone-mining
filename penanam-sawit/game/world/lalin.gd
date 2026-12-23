@@ -20,6 +20,7 @@ const SIFAT := {
 const TEPI_PETA := {"utara": Vector2(3968, -60), "barat": Vector2(-3130, 1517), "timur": Vector2(8764, 1504), "kebun_timur": Vector2(8570, 4301)}
 
 var cars: Array[Mobil] = []
+var _licin := 1.0                  ## laju di jalan yang sedang rusak, dihitung sekali per bingkai
 var per_id := {}
 var w: World
 var grid: WorldGrid
@@ -179,6 +180,8 @@ func _jendela(m: Mobil) -> int:
 		return -1
 	if m.def.has("flag") and not s.flags.get(m.def.flag, false):
 		return -1
+	if s.hour < 10.0 and m.varian.begins_with("truk_tambang") and Acara.efek(s, "tambang_siang") != 1.0:
+		return -1                                      # hasil aksi damai: tidak lewat pada jam sibuk pagi
 	for i in m.def.jam.size():
 		if s.hour >= m.def.jam[i][0] and s.hour < m.def.jam[i][1]:
 			return i
@@ -320,7 +323,7 @@ func _berangkat(m: Mobil, ke: Vector2, singgah: bool, ang_akhir := NAN) -> bool:
 	l = awal
 	if singgah:
 		if not m.def.has("sungai"):
-			_menepi(l, float(m.def.get("tepi_px", 15.0)))
+			_menepi(l, _pinggir(m, l[-1]))
 	elif l[-1].distance_to(ke) > 12.0:
 		var h := _halaman(ke, l[-1])
 		h.reverse()
@@ -337,6 +340,16 @@ func _berangkat(m: Mobil, ke: Vector2, singgah: bool, ang_akhir := NAN) -> bool:
 	m.celah = INF
 	_gambar(m)
 	return true
+
+
+## Seberapa jauh ia menepi di `di`. Di depan acara yang kerucut atau panggungnya sampai ke tepi jalan, ia berhenti di lajurnya saja.
+func _pinggir(m: Mobil, di: Vector2) -> float:
+	if m.pinggir >= 0.0:
+		return m.pinggir
+	for b in Acara.benda(w.sim.s):
+		if absf(b.at.x - di.x) < 150.0 and absf(b.at.y - di.y) < 44.0:
+			return 0.0
+	return float(m.def.get("tepi_px", 15.0))
 
 
 ## Titik terakhir digeser ke kiri supaya kendaraan yang singgah tidak menutup lajur.
@@ -384,6 +397,7 @@ func _sungai(m: Mobil, ke: Vector2) -> PackedVector2Array:
 # ---------------------------------------------------------------- tiap bingkai
 func tick(delta: float, view: Rect2) -> void:
 	var near := view.grow(170)
+	_licin = lerpf(1.0, w.sim.s.event_effect("jalan"), 0.4)
 	var baru: Array[Mobil] = []
 	tampak.clear()
 	for m in cars:
@@ -616,7 +630,7 @@ func _laju(m: Mobil, delta: float) -> void:
 	if not m.def.has("sungai"):
 		var muka: Dictionary = Db.ground(grid.surface(m.pos))
 		top *= 0.72 + 0.28 * lerpf(muka.laju, muka.basah, s.basah)
-		top *= lerpf(1.0, s.event_effect("jalan"), 0.4)
+		top *= _licin
 	var a := m.batas[m.seg - 1]
 	var b := m.batas[m.seg]
 	top = minf(top, maxf(8.0, lerpf(a, b, clampf((m.at - m.jarak[m.seg - 1]) / maxf(1.0, m.jarak[m.seg] - m.jarak[m.seg - 1]), 0.0, 1.0))))
@@ -734,7 +748,7 @@ func _lihat(m: Mobil) -> void:
 			if b0.has_point(n.pos):
 				n.minggir(m)
 				if b1.has_point(n.pos): tindih = n
-	if m.sirene != "" and m.mau_salip == 0.0 and _periksa(m, benda, 0.0) < 120.0 and _lapang(m, benda, 34.0):
+	if m.sirene != "" and m.mau_salip == 0.0 and _periksa(m, benda, 0.0) < 120.0 and not (m.di_depan != null and m.di_depan.sirene.begins_with("iring") and m.sirene == "iring") and _lapang(m, benda, 34.0):      # rombongan tetap beriringan
 		m.mau_salip = 34.0
 		m.salip_sampai = m.at + 230.0
 	m.celah = _periksa(m, benda, m.salip)
@@ -763,6 +777,13 @@ func _lihat(m: Mobil) -> void:
 				m.mau_salip = geser
 				m.salip_sampai = m.at + maxf(0.0, m.celah) + 150.0
 				m.celah = _periksa(m, benda, geser)
+				break
+	elif m.macet > 2.0 and m.mau_salip != 0.0 and m.celah < 40.0:      # tertahan saat sedang mendahului: kembali ke lajurnya, atau cari sisi lain
+		for geser in [0.0, 52.0, -30.0]:
+			if geser != m.mau_salip and _lapang(m, benda, geser):
+				m.mau_salip = geser
+				m.salip_sampai = m.at + 150.0
+				m.macet = -5.0                         # beri waktu bergeser dulu sebelum mempertimbangkan sisi lain
 				break
 
 
@@ -1003,10 +1024,11 @@ func tumpangan(n: Warga) -> Mobil:
 
 # ---------------------------------------------------------------- darurat dan pinjaman
 ## Kirim kendaraan dinas ke satu titik. `sampai` dipanggil dengan Mobil-nya begitu tiba. Kembali false kalau sedang tidak bisa.
-func kirim(id: String, ke: Vector2, sirene := "", sampai := Callable()) -> bool:
+func kirim(id: String, ke: Vector2, sirene := "", sampai := Callable(), pinggir := -1.0) -> bool:
 	var m: Mobil = per_id.get(id)
 	if m == null or m.st == "pinjam" or not m.perintah.is_empty():
 		return false
+	m.pinggir = pinggir
 	if jalan.potongan(m.pos, ke, true).is_empty():
 		return false
 	if m.st == "luar":
@@ -1024,14 +1046,16 @@ func kirim(id: String, ke: Vector2, sirene := "", sampai := Callable()) -> bool:
 
 
 ## Letakkan kendaraan di lokasi tugasnya tanpa menempuh perjalanan: sesudah memuat atau bangun tidur.
-func taruh(id: String, ke: Vector2, sirene := "") -> void:
+func taruh(id: String, ke: Vector2, sirene := "", pinggir := -1.0) -> void:
 	var m: Mobil = per_id.get(id)
 	if m == null or m.st == "pinjam":
 		return
-	var l := jalan.lajur(m.pulang, ke, grid) if m.pulang != Vector2.INF else PackedVector2Array()
+	m.pinggir = pinggir
+	var asal: Vector2 = TEPI_PETA.timur if m.def.get("tamu", false) else m.pulang
+	var l := jalan.lajur(asal, ke, grid) if asal != Vector2.INF else PackedVector2Array()
 	_angkat(m)
 	if l.size() > 1:
-		_menepi(l, float(m.def.get("tepi_px", 15.0)))
+		_menepi(l, pinggir if pinggir >= 0.0 else float(m.def.get("tepi_px", 15.0)))
 		m.pos = l[-1]
 		m.ang = (l[-1] - l[-2]).angle()
 	else:
@@ -1061,6 +1085,30 @@ func setop(m: Mobil) -> bool:
 			return true
 		perlu += 45.0                                  # jangan berhenti di persimpangan: coba sesudahnya
 	return true                                        # memang sebentar lagi berhenti
+
+
+## Rombongan tamu masuk dari tepi timur peta. Kembali false kalau kendaraannya sedang dipakai atau tidak ada jalan ke sana.
+func masukkan(id: String, ke: Vector2, sirene := "", sampai := Callable(), pinggir := -1.0) -> bool:
+	var m: Mobil = per_id.get(id)
+	if m == null or m.st != "luar":
+		return false
+	m.pos = TEPI_PETA.timur
+	m.ang = PI
+	return kirim(id, ke, sirene, sampai, pinggir)
+
+
+## Rombongan tamu pulang lewat tepi yang sama, lalu menghilang di luar peta.
+func keluarkan(id: String) -> void:
+	var m: Mobil = per_id.get(id)
+	if m == null or m.st == "luar" or m.st == "pinjam":
+		return
+	m.perintah = {}
+	m.sirene = ""
+	m.ke = 0
+	m.henti = ["timur"]
+	if not _berangkat(m, TEPI_PETA.timur, false):
+		m.st = "luar"
+		m.node.visible = false
 
 
 ## Tugas daruratnya selesai: kembali ke pangkalan.

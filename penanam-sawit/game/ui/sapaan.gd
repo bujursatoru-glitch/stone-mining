@@ -24,6 +24,11 @@ func _init(ui_: Antarmuka, id_: String) -> void:
 
 
 func mulai() -> void:
+	if n.gaya == "tamu":                                     # tamu negara: salam dan pertanyaan saja, tanpa gosip atau hadiah
+		var g := Dialog.new(ui, id, [_celoteh()], tugas(ui, id))
+		g.raut = "senang"
+		ui.open(g)
+		return
 	var baru := not Hubungan.kenal(s, id)
 	var buka := Obrolan.pembuka(s, n)
 	sim.sapa(id)
@@ -95,6 +100,15 @@ static func urusan(ui_: Antarmuka, orang: String) -> Array:
 			d.raut = "senang"
 			Sfx.play("hati")
 			ui_.open(d), Siaga.barang(Siaga.temuan(si.s).jenis).ikon, "Emas"])
+	if Suara.juru(si.s, orang):
+		var why := Suara.bisa_temu(si.s)
+		o.append([Db.t("Soal aksi itu, bagaimana kalau bertemu dulu?"), func():
+			if why != "":
+				ui_.toast(why, "jabat")
+				return
+			Suara.temu(si)
+			Sfx.play("misi", 0.7)
+			ui_.open(Dialog.new(ui_, orang, [Db.t("Boleh. Aksi itu jalan terakhir, bukan jalan pertama. Dengarkan dulu semuanya, ya.")])), "jabat", "Emas"])
 	var x := Kasus.saksi(si.s, orang)
 	if not x.is_empty() and not x.tanya:
 		o.append([Db.t("Malam itu kamu melihat sesuatu?"), func():

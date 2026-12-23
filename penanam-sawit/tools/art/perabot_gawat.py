@@ -1,4 +1,7 @@
 """Benda untuk kejadian dan acara besar: motor terjatuh, ember air, ring tinju, dan tenda tamu."""
+from PIL import Image
+
+from perabot import api, drum
 from perabot_acara import *
 from kendaraan import motor_b, MIRING_K
 from pahat import Bentuk, rupa as _rupa
@@ -24,12 +27,16 @@ def ember():
     return R(g, 60, 50, 30, 34)
 
 
-def ring_tinju():
-    g = Bgn(); g.k(-46, 46, -30, 30, 0, 9, polos('2c3f63')); g.k(-44, 44, -28, 28, 9, 10, polos('d9d3bf')); g.k(-46, 46, -30.6, -30, 2, 7, polos('c5342e'))
-    for x, y, w in ((-43, -27, 'm'), (43, -27, 'b'), (-43, 27, 'b'), (43, 27, 'm')): g.bagian(); g.k(x - 1.6, x + 1.6, y - 1.6, y + 1.6, 9, 30, TALI[w])
+def ring_tinju(depan=False):
+    """Lantai ring dengan tali belakang dan samping. `depan` hanya tali dan tiang terdepan, digambar sesudah petinjunya."""
+    g = Bgn(); sisi = -27 if depan else 27
+    if not depan: g.k(-46, 46, -30, 30, 0, 9, polos('2c3f63')); g.k(-44, 44, -28, 28, 9, 10, polos('d9d3bf')); g.k(-46, 46, -30.6, -30, 2, 7, polos('c5342e'))
+    for x, y, w in ((-43, -27, 'm'), (43, -27, 'b'), (-43, 27, 'b'), (43, 27, 'm')):
+        if y == sisi: g.bagian(); g.k(x - 1.6, x + 1.6, y - 1.6, y + 1.6, 9, 30, TALI[w])
     for z, w in ((16, 'm'), (21, 'p'), (26, 'b')):
-        for y in (-27, 27): g.bagian(); g.kapsul((-43, y, z), (43, y, z), .55, .55, TALI[w], 5)
-        for x in (-43, 43): g.bagian(); g.kapsul((x, -27, z), (x, 27, z), .55, .55, TALI[w], 5)
+        g.bagian(); g.kapsul((-43, sisi, z), (43, sisi, z), .55, .55, TALI[w], 5)
+        if not depan:
+            for x in (-43, 43): g.bagian(); g.kapsul((x, -27, z), (x, 27, z), .55, .55, TALI[w], 5)
     return R(g, 130, 110, 65, 74)
 
 
@@ -95,18 +102,23 @@ def gergaji_mesin():
     return R(g, 60, 44, 28, 30, yaw=.3)
 
 
+def drum_api(f):
+    """Drum latihan pemadam dengan api kecil yang terkendali di dalamnya."""
+    c = drum('b03a2c').im.copy(); a = api(f).im; w = Image.new('RGBA', c.size); w.alpha_composite(a, (26, 21)); depan = c.crop((0, 51, 80, 90)); c.alpha_composite(w); c.alpha_composite(depan, (0, 51)); return Cv_dari(c)
+
+
 def perabot_gawat():
     o = {}
 
     def A(n, c, a=None): o[n] = (c, a or (c.im.width // 2, c.im.height * 2 // 3))
-    A('motor_rebah', motor_rebah(), (40, 44)); A('ember', ember(), (30, 34)); A('ring_tinju', ring_tinju(), (65, 74)); A('tenda_acara', tenda_acara(), (75, 92))
+    A('motor_rebah', motor_rebah(), (40, 44)); A('ember', ember(), (30, 34)); A('ring_tinju', ring_tinju(), (65, 74)); A('ring_tali', ring_tinju(True), (65, 99)); A('tenda_acara', tenda_acara(), (75, 92))
     A('kain_jins', datar(28, 20, _jins), (14, 10)); A('tali_tas', datar(34, 20, _tali), (17, 10)); A('kentongan', kentongan(), (30, 56)); A('kotak_amal', kotak_amal(), (25, 46)); A('apar', apar(), (20, 38)); A('gergaji_mesin', gergaji_mesin(), (28, 30))
+    for f in range(4): A(f'drum_api/{f}', drum_api(f), (40, 66))
     return o
 
 
 if __name__ == '__main__':
     import sys
-    from PIL import Image
     o = perabot_gawat(); x = 0; im = Image.new('RGBA', (760, 140), (122, 150, 86, 255))
     for n, (c, a) in o.items(): im.alpha_composite(c.im, (x, 0)); x += c.im.width
     im.resize((2280, 420), 0).save(sys.argv[1])

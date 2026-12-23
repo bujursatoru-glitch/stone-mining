@@ -12,6 +12,8 @@ static func daftar(s: GameState) -> Array:
 		out.append("kasus")
 	if Siaga.temuan(s).get("bawa", false):
 		out.append("temuan")
+	if Kunjungan.aktif(s):
+		out.append("kunjungan")
 	return out
 
 
@@ -24,6 +26,7 @@ static func isi(s: GameState, id: String) -> Dictionary:
 	match id:
 		"kasus": return Kasus.pelacak(s)
 		"temuan": return Siaga.pelacak(s)
+		"kunjungan": return Kunjungan.pelacak(s)
 	return {}
 
 

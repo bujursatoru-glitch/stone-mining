@@ -41,7 +41,7 @@ func sasaran() -> Array:
 		if not Db.has_def("umum", k.id) or not k.perintah.is_empty():
 			continue
 		if k.st == "singgah":
-			out.append({"jenis": "umum", "id": k.id, "pos": k.pos, "r": k.badan.x + 36.0, "teks": Db.t("Naik %s") % def(k.id).nama, "ikon": def(k.id).ikon})
+			out.append({"jenis": "umum", "id": k.id, "pos": k.pos, "r": k.badan.x + 36.0, "teks": Db.t("Naik %s") % def(k.id).nama, "ikon": def(k.id).ikon, "minta": k.sela})
 		elif k.st == "jalan" and k.ke >= 0 and not k.sela and k.sisa() > SETOP and _mendekat(k):
 			out.append({"jenis": "umum", "id": k.id, "pos": k.pos, "r": SETOP, "teks": Db.t("Setop %s") % def(k.id).nama, "ikon": "setop", "setop": true})
 	return out
@@ -235,6 +235,5 @@ func langsung() -> void:
 	lepas()
 	Layanan.lewat(w.sim, jam)
 	w.pindah(_at)
-	w.penduduk.atur_ulang()
-	w.traffic.atur_ulang()
+	w.atur_ulang()
 	w.pesan.emit(Db.t("Sampai di %s") % sebut(ke), "bus")

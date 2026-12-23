@@ -58,18 +58,24 @@ static func quote(s: GameState, buyer: String, lot: Dictionary, kg := -1.0) -> D
 		kg = lot.kg
 	var f: Array = []
 	f.append([Db.t("Permintaan pasar"), s.market.d])
-	var ev := s.event_effect("harga")
+	var warga := Acara.efek(s, "harga")
+	var ev := s.event_effect("harga") / warga
 	if not is_equal_approx(ev, 1.0):
 		f.append([Db.t("Kabar pasar"), ev])
+	if not is_equal_approx(warga, 1.0):
+		f.append([Db.t("Kesepakatan warga"), warga])
 	if s.day % int(ps.hari_pasar) == 0:
 		f.append([Db.t("Hari pasar"), ps.bonus_hari_pasar])
 	f.append([by.nama, by.faktor])
 	if buyer == "kopdes" and Kopdes.bonus(s) > 1.0:
 		f.append([Db.t("Harga anggota koperasi"), Kopdes.bonus(s)])
 	if by.jauh:
-		var jh := s.event_effect("jauh")
+		var sepakat := Acara.efek(s, "jauh")
+		var jh := s.event_effect("jauh") / sepakat
 		if not is_equal_approx(jh, 1.0):
 			f.append([Db.t("Jalan rusak"), jh])
+		if not is_equal_approx(sepakat, 1.0):
+			f.append([Db.t("Harga dasar petani kecil"), sepakat])
 	f.append([Db.t("Mutu %s") % lot.q, ps.mutu[lot.q]])
 	if s.has_fac("timbang") and not s.fac("timbang").get("mogok", false):
 		f.append([Db.t("Timbangan sendiri"), ps.bonus_timbang])

@@ -62,7 +62,8 @@
 		"remaja": ["Sinyalnya bagus cuma di bawah pohon itu.", "Aku lagi mikir mau jadi apa. Sementara ini jadi penonton."],
 		"alam": ["Bekantan itu pemalu. Kalau dia mendekat, berarti kamu wangi pisang.", "Bibit ulin tumbuh sejengkal setahun. Kita yang harus sabar."],
 		"petinju": ["Pukulan paling susah itu bangun pagi.", "Bang Geral bilang kaki dulu, baru tangan."],
-		"kecil": ["Kelerengku yang biru hilang. Kalau ketemu, itu punyaku.", "Aku bisa lari dari pohon itu sampai pohon itu!"]
+		"kecil": ["Kelerengku yang biru hilang. Kalau ketemu, itu punyaku.", "Aku bisa lari dari pohon itu sampai pohon itu!"],
+		"tamu": ["Selamat bertemu. Terima kasih sudah datang.", "Desanya rapi sekali."]
 	},
 	"profil": {
 		"murid_sd": {"jadwal": [[6.2, "sd_gerbang", "lambai"], [6.75, "sd_lapangan:baris", "hormat", [0]], [7.0, "dalam:sd_kelas", "", [1, 2, 4]], [7.0, "sd_lapangan:main", "tendang", [3]], [7.7, "dalam:sd_kelas", "", [0]], [8.6, "dalam:sd_kelas", "", [3]], [9.5, "sd_main:main", "tendang"], [10.0, "dalam:sd_kelas", ""], [11.6, "sd_main:lingkar", "duduk"], [12.2, "sd_gerbang", "lambai"], [12.5, "rumah", ""], [15.4, "lapangan_desa:main", "tendang"], [17.4, "rumah", ""]], "libur": [5, 6], "jadwal_libur": [[5, "rumah", ""], [8.0, "sd_lapangan:baris", "hormat", [5]], [9.0, "sd_lapangan:main", "tendang", [5]], [8.2, "lapangan_desa:main", "tendang", [6]], [11.0, "rumah", ""], [15.4, "lapangan_desa:main", "tendang"], [17.4, "rumah", ""]], "sebutan": "Murid SDN 005", "ujar": "murid_sd"},
@@ -152,7 +153,10 @@
 		"jaga_kios7": {"jadwal": [[8.4, "kios7", "sapu"], [9, "dalam:kios7", ""], [12.0, "kios7", "duduk"], [13.0, "dalam:kios7", ""], [21, "kios7", "sapu"], [21.5, "rumah", ""]], "libur": [], "jadwal_libur": [[5, "rumah", ""], [8.5, "@rumah", "lambai"], [11, "rumah", ""], [15.5, "@rumah", "duduk"], [18, "rumah", ""]], "sebutan": "Penjaga toko", "ujar": "toko"},
 		"pelatih": {"jadwal": [[6, "sasana", "lari"], [8, "dalam:sasana", ""], [12, "rumah_makan", "duduk"], [13, "dalam:sasana", ""], [16.5, "taman", "lambai"], [18.4, "rumah", ""]], "libur": [6], "sebutan": "Pelatih sasana", "ujar": "petinju"},
 		"keliling_sayur": {"jadwal": [[5.6, "keliling:sayur", "gerobak"], [11.0, "rumah", ""], [15.2, "keliling:sayur", "gerobak"], [17.8, "rumah", ""]], "libur": [6], "sebutan": "Pedagang sayur keliling", "ujar": "pedagang"},
-		"keliling_perabot": {"jadwal": [[8, "keliling:perabot", "gerobak"], [12, "alun_alun", "duduk"], [13.5, "keliling:perabot", "gerobak"], [17.6, "rumah", ""]], "libur": [3], "sebutan": "Pedagang perabot keliling", "ujar": "pedagang"}
+		"keliling_perabot": {"jadwal": [[8, "keliling:perabot", "gerobak"], [12, "alun_alun", "duduk"], [13.5, "keliling:perabot", "gerobak"], [17.6, "rumah", ""]], "libur": [3], "sebutan": "Pedagang perabot keliling", "ujar": "pedagang"},
+		"tamu_negara": {"jadwal": [[0, "dalam:kantor_kab", ""]], "sebutan": "Tamu negara (rekaan)", "ujar": "tamu"},
+		"protokol_negara": {"jadwal": [[0, "dalam:kantor_kab", ""]], "sebutan": "Petugas protokol (rekaan)", "ujar": "tamu"},
+		"pengawal_negara": {"jadwal": [[0, "dalam:kantor_kab", ""]], "sebutan": "Pengawal (rekaan)", "ujar": "tamu"}
 	},
 	"orang": [
 		{"id": "dafa", "sprite": "murid_sd_l", "nama": "Dafa", "peran": "murid_sd", "rumah": "rumah_k", "ujar": ["Aku nanti mau jadi sopir damkar. Sirenenya boleh dibunyikan sendiri."]},
@@ -306,6 +310,12 @@
 		{"id": "pegawai_spbu", "sprite": "warga_e", "nama": "Bang Opan", "rumah": "spbu", "jadwal": [[6, "@3530,1440", "ambil"], [12, "spbu", "duduk"], [13, "@3630,1440", "ambil"]], "ujar": ["Mulai dari nol, ya.", "Truk lewat kiri, motor lewat kanan."], "sebutan": "Petugas SPBU", "gaya": "toko"},
 		{"id": "polhut", "sprite": "pekerja_c", "nama": "Pak Yoga", "rumah": "pos_hutan", "jadwal": [[6, "pos_hutan", ""], [9, "menara", ""], [13, "hutan", ""], [17, "pos_hutan", ""]], "ujar": ["Dari menara kelihatan kalau ada asap.", "Yang boleh dibawa pulang: rotan, madu, cerita."], "sebutan": "Polisi hutan", "gaya": "alam"},
 		{"id": "buruh_pelabuhan", "sprite": "pekerja_b", "nama": "Bang Fajar", "rumah": "gudang_pelabuhan", "jadwal": [[6, "pelabuhan", "bawa"], [12, "pelabuhan", ""], [13, "pelabuhan", "ambil"]], "ujar": ["Klotok hulu datang kalau air pasang.", "Muatannya CPO, jangan merokok di sini."], "sebutan": "Buruh pelabuhan", "gaya": "nelayan"}
+	],
+	"tamu": [
+		{"id": "presiden", "sprite": "presiden", "nama": "Presiden Prabowo Subianto", "peran": "tamu_negara", "rumah": "kantor_kab", "ujar": ["Selamat bertemu. Bagaimana kabar keluarga di rumah?", "Terima kasih sudah menyambut kami."]},
+		{"id": "protokol", "sprite": "pejabat", "nama": "Petugas Protokol", "peran": "protokol_negara", "rumah": "kantor_kab", "ujar": ["Jadwalnya padat, tetapi tehnya sempat.", "Mohon jalur mobilnya tetap kosong, ya."]},
+		{"id": "pengawal_1", "sprite": "pengawal", "nama": "Pengawal", "peran": "pengawal_negara", "rumah": "kantor_kab", "ujar": ["Mohon beri jarak sedikit. Terima kasih."]},
+		{"id": "pengawal_2", "sprite": "pengawal", "nama": "Pengawal", "peran": "pengawal_negara", "rumah": "kantor_kab", "ujar": ["Silakan menonton dari sebelah sana."]}
 	],
 	"nama": {"pasar_baru": "Pasar Baru Sotek", "lapangan_desa": "lapangan desa", "lapangan": "lapangan Balai Desa", "sawah_barat": "sawah barat", "sawah_barat2": "sawah barat", "ladang": "ladang sayur", "sungai": "tepi sungai", "kebun": "kebun dekat rumahmu", "kebun_barat": "kebun rakyat", "sawah": "sawah", "kebun_inti": "Kebun Inti", "hutan": "Hutan Lindung", "dapur_muat": "tempat muat Dapur MBG", "kolam": "kolam pancing desa", "kebun_riski": "Kebun Riski", "kebun_riski2": "Kebun Riski", "kebun_bian": "Kebun Bian", "kebun_bian2": "Kebun Bian", "tambang": "tambang batu bara", "tambang_timbun": "lahan reklamasi tambang", "taman": "Taman Penajam", "alun_alun": "alun-alun", "perumahan": "kompleks perumahan", "proyek": "proyek Griya Etam", "dermaga_nelayan": "dermaga nelayan", "kampung_nelayan": "kampung nelayan", "sd_gerbang": "gerbang SDN 005", "smp_gerbang": "gerbang SMPN 7", "sma_gerbang": "gerbang SMAN 10", "sd_lapangan": "halaman SDN 005", "smp_lapangan": "lapangan SMPN 7", "sma_lapangan": "lapangan SMAN 10", "sd_main": "taman bermain SDN 005", "pasar_kab": "pasar kabupaten", "peron": "peron pabrik", "lapak": "lapak timbang", "dermaga_desa": "dermaga desa", "sumur": "sumur desa", "halte_desa": "halte Sotek Barat", "halte2": "halte Jalan Taman", "jembatan": "Jembatan Sotek", "pembalakan": "bekas pembalakan", "pelabuhan": "pelabuhan", "kios_desa": "kios pasar baru", "sd": "SDN 005 Penajam", "smp": "SMPN 7 Penajam", "sma": "SMAN 10 Penajam"}
 }

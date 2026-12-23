@@ -16,6 +16,7 @@ const TENANG := ["pulih", "rawat", "kerja", "rusak", "lumpur"]
 const DUDUK_DIAM := ["lansia"]
 const PETUGAS := ["polisi", "damkar", "medis", "sopir"]       ## sudah punya bagian sendiri, tidak dihitung sebagai warga yang datang
 const EMBER := 3
+const LUAP := 0.76                                          ## muka sungai yang mulai bisa membanjiri
 const KAPAN := {"api": [0.5, 1.0], "laka": [0.5, 1.0], "listrik": [0.6, 1.4], "jalan": [3.0, 9.0], "banjir": [0.0, 0.0]}     ## jam sampai warga melapor sendiri: siang, malam
 const LAJU_API := 1.3              ## kuat api bertambah per jam di tiap titik
 const RAMBAT := 0.2                ## jam sampai titik berikutnya terbakar
@@ -725,7 +726,7 @@ static func _jalan(sim: Sim, k: Dictionary, dt: float, h: float) -> void:
 				_ganti(sim, k, "kerja")
 		"kerja":
 			if h >= 7.5 and h < 16.0 and not sim.s.weather in ["deras", "petir"]:
-				k.sisa = float(k.sisa) - 0.32 * dt
+				k.sisa = float(k.sisa) - 0.32 * dt * Acara.efek(sim.s, "tambal")
 
 
 # ---------------------------------------------------------------- listrik padam
@@ -1094,8 +1095,37 @@ static func hari(sim: Sim) -> Array:
 		if not k.has("usai") and umum(k):
 			out.append("%s: %s" % [nama(k), teks(k)])
 	s.lapor["siaga"] = maxf(0.0, siaga(s) - 2.0)
-	_rencana(sim)
+	if not _luapan(sim, out):
+		_rencana(sim)
 	return out
+
+
+## Banjir datang dari sungai: hujan berhari-hari menaikkan mukanya, dan di atas ambang ini airnya bisa masuk ke pasar atau kampung nelayan.
+## Sempadan yang ditanami menahan sampai separuh peluangnya.
+static func peluang_banjir(s: GameState) -> float:
+	if not WeatherLogic.is_wet(s.weather):
+		return 0.0
+	return clampf((s.sungai - LUAP) * 5.0, 0.0, 0.6) * (1.0 - 0.5 * clampf(s.bank.size() / 12.0, 0.0, 1.0))
+
+
+static func _luapan(sim: Sim, out: Array) -> bool:
+	var s := sim.s
+	if s.day < 12 or s.sungai < LUAP or s.day - int(s.lapor.get("banjir", -99)) < 15 or absi(s.day - Kunjungan.hari_ke(s)) <= 1 or s.kejadian.any(func(k): return k.jenis in BESAR and not k.tahap in TENANG):
+		return false
+	if sim.rng.randf() >= peluang_banjir(s):
+		if s.day - int(s.lapor.get("awas_air", -99)) >= 4:
+			s.lapor["awas_air"] = s.day
+			out.append(Db.t("Air sungai tinggi. Kalau hujan terus, Pasar Sotek dan kampung nelayan bisa tergenang."))
+		return false
+	s.lapor["banjir"] = s.day
+	s.lapor["terakhir"] = s.day
+	var e := Db.get_def("event", "banjir")
+	if e.banjir.any(func(x): return s.parcels.has(x)) and not s.events.any(func(x): return x.id == "banjir"):
+		sim._start_event(e)                            # kebun pemain di tepi sungai ikut terendam
+		s.events[-1].sisa = int(s.events[-1].sisa) + 1      # sisanya dikurangi lagi pagi ini juga
+	else:
+		dari_peristiwa(sim, "banjir")
+	return true
 
 
 ## Pilih kejadian untuk hari ini. Jarang: paling cepat tiga hari sekali, dan tidak pernah dua yang gawat bersamaan.
@@ -1106,7 +1136,7 @@ static func _rencana(sim: Sim) -> void:
 		return
 	if sim.rng.randf() > 0.45 + 0.12 * (s.day - int(s.lapor.get("terakhir", 0)) - 3):
 		return
-	var bobot := {"api": 3.0 * Musim.bahaya_api(s) * (1.0 - siaga(s) / 130.0), "laka": 3.6 if WeatherLogic.is_wet(s.weather) else 2.4, "listrik": 4.0 if s.weather in ["angin", "petir", "deras"] else 1.0, "jalan": 1.6 if s.basah > 0.5 else 0.6}
+	var bobot := {"api": 3.0 * Musim.bahaya_api(s) * (1.0 - siaga(s) / 130.0), "laka": 3.6 if WeatherLogic.is_wet(s.weather) else 2.4, "listrik": 4.0 if s.weather in ["angin", "petir", "deras"] else 1.0, "jalan": (1.6 if s.basah > 0.5 else 0.6) * Acara.efek(s, "rusak")}
 	var j := _pilih(sim.rng, bobot)
 	var timur := Tempat.timur(s.player_pos)
 	if s.flags.get("jembatan", false) and sim.rng.randf() < 0.4:
@@ -1149,6 +1179,8 @@ static func dari_peristiwa(sim: Sim, id: String) -> void:
 	if j == "" or ada(sim.s, j):
 		return
 	var timur := Tempat.timur(sim.s.player_pos)
+	if j == "banjir" and sim.s.flags.get("jembatan", false) and sim.rng.randf() < 0.35:
+		timur = not timur
 	var calon: Array = Db.kejadian.lokasi.filter(func(l): return l.jenis == j and l.sisi == ("timur" if timur else "barat"))
 	if not calon.is_empty():
 		mulai(sim, j, calon[sim.rng.randi() % calon.size()].id)

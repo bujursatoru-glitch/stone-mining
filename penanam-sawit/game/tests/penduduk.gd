@@ -314,6 +314,10 @@ func uji_sapa_semua() -> bool:
 			continue
 		var c := Sapaan.new(ui, n.id)
 		c.mulai()
+		if n.gaya == "tamu":                                 # tamu negara hanya menyapa: tanpa gosip, hadiah, atau curhat
+			yes(ui.stack.size() == 1 and ui.stack[-1].lines.size() == 1 and ui.stack[-1].options.is_empty(), "sapaan tamu " + n.id)
+			ui.closed(ui.stack[-1])
+			continue
 		yes(ui.stack.size() == 1 and ui.stack[-1].lines.size() >= 1 and ui.stack[-1].options.size() >= 3, "percakapan " + n.id)
 		for f in [c._kabar, c._gosip, c._diri]:
 			while ui.busy(): ui.closed(ui.stack[-1])

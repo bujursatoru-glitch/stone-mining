@@ -76,5 +76,9 @@
 		{"teks": "Ada cerita dari sisi sana juga. Mau dengar?", "jawab": "Oh... saya baru tahu. Kalau begitu, saya mau duduk bareng.", "nilai": 100},
 		{"teks": "Sudahlah, lupakan saja.", "jawab": "Maunya begitu. Tapi tiap lewat rumahnya, ingat lagi.", "nilai": 55},
 		{"teks": "Katanya kamu keras kepala.", "jawab": "Tuh, kan! Hm. Tapi baiklah, saya dengar dulu dari orangnya.", "nilai": 25}
-	]
+	],
+	"suara": {
+		"juru": [{"teks": "Siapa saja yang merasakan hal yang sama?", "jawab": "Banyak. Namanya saya catat satu-satu, supaya tidak dibilang cuma katanya.", "nilai": 80}, {"teks": "Tenang saja, nanti juga beres sendiri.", "jawab": "Itu yang kami dengar tahun lalu. Ya sudah, saya tetap mau duduk bersama.", "nilai": 35}, {"teks": "Kalau bulan ini cuma satu yang bisa dibereskan, yang mana?", "jawab": "Pertanyaan bagus. Saya tulis satu saja, yang paling berat. Sisanya boleh menyusul.", "nilai": 100}],
+		"lawan": [{"teks": "Bagian mana yang sebenarnya masih bisa digeser?", "jawab": "Kalau ditanya begitu, ya ada. Tidak banyak, tapi ada. Hitungannya saya bawa.", "nilai": 100}, {"teks": "Hitungan warga begini. Hitunganmu bagaimana?", "jawab": "Oh, mereka menghitung dari sana. Pantas angkanya beda. Kita samakan dulu.", "nilai": 85}, {"teks": "Warga sudah kesal. Sebaiknya mengalah saja.", "jawab": "Saya datang untuk bicara, bukan untuk kalah. Tapi baik, saya tetap datang.", "nilai": 35}]
+	}
 }

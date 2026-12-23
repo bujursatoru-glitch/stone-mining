@@ -151,6 +151,85 @@ func uji_pemain_di_jalan() -> bool:
 	return true
 
 
+## Pemain berdiri di lajur lawan, tepat di depan motor yang sedang menyalip: motornya kembali ke lajurnya, tidak menunggu selamanya.
+func uji_menyalip_bertemu_pemain() -> bool:
+	await _dunia(9.0)
+	w.player.visible = true
+	var m: Mobil = w.traffic.per_id["motor_kota"]
+	_jalan(1.0)
+	m.pos = Vector2(6000, 1504)
+	m.st = "parkir"
+	w.traffic._angkat(m)
+	w.traffic._berangkat(m, Vector2(7500, 1504), true)
+	_lihat(Vector2(6200, 1504))
+	_jalan(1.4)
+	m.mau_salip = 36.0
+	m.salip = 36.0
+	m.salip_sampai = m.at + 400.0
+	_jalan(0.2)
+	var q := m.pos + m.depan() * (m.badan.x + 22.0)
+	w.player.pos = q
+	_lihat(q)
+	m.v = 0.0
+	_jalan(1.0)
+	yes(m.v < 6.0 and m.penghalang == "pemain", "berhenti dulu di depan pemain: laju %.0f" % m.v)
+	_jalan(7.0)
+	yes(m.pos.x > q.x + 60.0, "lalu lewat dari lajurnya sendiri: x %.0f, pemain %.0f, salip %.0f" % [m.pos.x, q.x, m.salip])
+	return true
+
+
+## Tombol interaksi: pintu di depan pemain menang atas angkot yang kebetulan berhenti di belakangnya. Di halte, atau sesudah disetop, angkotnya yang menang.
+func uji_pintu_atau_angkot() -> bool:
+	await _dunia(9.2)
+	w.player.visible = true
+	var m: Mobil = w.traffic.per_id["angkot_desa"]
+	m.st = "singgah"
+	m.node.visible = true
+	m.sela = false
+	if not m in w.traffic.tampak: w.traffic.tampak.append(m)
+	w.penduduk.tampak.clear()
+	w.player.pos = Vector2(Db.map.tempat.rumah[0], Db.map.tempat.rumah[1] - 6)
+	for x in [-40, 0, 40]:
+		m.pos = w.player.pos + Vector2(x, 42)
+		w.player.face(Vector2.UP, true)
+		eq(w._find_target().get("id"), "rumah", "menghadap pintu, angkot di belakang (%d)" % x)
+		w.player.face(Vector2.DOWN, true)
+		eq(w._find_target().get("id"), "angkot_desa", "menghadap angkotnya (%d)" % x)
+	w.player.face(Vector2.UP, true)
+	m.sela = true
+	eq(w._find_target().get("id"), "angkot_desa", "yang disetop pemain tetap didahulukan")
+	m.sela = false
+	w.player.pos = w.grid.unstuck(Tempat.titik("halte_desa") + Vector2(0, 6), Pemain.HALF)
+	m.pos = w.player.pos + Vector2(10, 40)
+	eq(w._find_target().get("id"), "angkot_desa", "di halte, busnya didahulukan daripada papan halte")
+	return true
+
+
+## Halte di depan kantor kabupaten saat halamannya dipakai aksi damai: angkutan berhenti di lajurnya, tidak masuk ke barisan warga.
+func uji_halte_saat_acara() -> bool:
+	await _dunia(9.2)
+	var s := w.sim.s
+	Suara.jadwalkan(s, "tambang")
+	s.acara["hari"] = -1
+	s.agenda.clear()
+	Acara.jadwalkan(s, "aksi_kota", s.day)
+	Acara.hari(s)
+	w.dekor.segarkan()
+	var sela := {}
+	for ada in [false, true]:
+		s.hour = 9.4 if ada else 7.0
+		var m: Mobil = w.traffic.per_id["bus"]
+		m.pos = Vector2(4000, 1472)
+		m.ang = 0.0
+		m.ke = 1
+		yes(w.traffic._berangkat(m, Tempat.titik("kantor_kab"), true), "busnya punya jalan ke halte")
+		sela[ada] = m.line[-1].y
+	yes(sela[true] - sela[false] > 12.0, "di depan acara busnya berhenti di lajur (%s)" % sela)
+	for b in Acara.benda(s):
+		yes(absf(b.at.x - 4301.0) > 60.0 or b.at.y < sela[true] - 13.0, "badan busnya tidak menyentuh %s" % b.gbr)
+	return true
+
+
 func uji_mbg_dan_bus() -> bool:
 	for buka in [false, true]:
 		await _dunia(7.4, buka)

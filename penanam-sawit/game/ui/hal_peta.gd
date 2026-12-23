@@ -81,7 +81,7 @@ func _rinci() -> void:
 	_info.add_child(Kit.label(Db.t("Jarak lurus %s m") % Fmt.num(int(jauh / 10.0) * 10), 11, Kit.SOFT))
 	if not Tempat.def(pilih).is_empty():
 		var why := Tempat.tutup(s, pilih)
-		_info.add_child(Kit.label(Db.t("Buka %s") % Tempat.jam_teks(pilih), 11, Kit.SOFT, true))
+		_info.add_child(Kit.label(Db.t("Buka %s") % Tempat.jam_teks(pilih, s), 11, Kit.SOFT, true))
 		_info.add_child(Kit.strong(Db.t("Sedang buka") if why == "" else why, 11, Kit.GREEN if why == "" else Kit.RED, true))
 	var bisa := Tempat.terjangkau(s, p)
 	if pilih.begins_with("kejadian:"):

@@ -235,4 +235,4 @@ func event_effect(k: String) -> float:
 	var f := 1.0
 	for e in events:
 		f *= Db.get_def("event", e.id).get("efek", {}).get(k, 1.0)
-	return f
+	return f * Acara.efek(self, k)

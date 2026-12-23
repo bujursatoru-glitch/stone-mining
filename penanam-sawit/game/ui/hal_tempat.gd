@@ -23,7 +23,7 @@ func isi() -> void:
 	var v := Kit.col(1)
 	h.add_child(v)
 	v.add_child(Kit.label(d.get("umum", d.get("teks", "")), 12, Kit.INK, true))
-	v.add_child(Kit.label(Db.t("Buka %s") % Tempat.jam_teks(id), 11, Kit.SOFT))
+	v.add_child(Kit.label(Db.t("Buka %s") % Tempat.jam_teks(id, s), 11, Kit.SOFT))
 	var why := Tempat.tutup(s, id)
 	if why != "":
 		add_child(Kit.item(Kit.icon("kunci"), why, "", [], "kartu_mati"))
@@ -55,7 +55,7 @@ func _pasien() -> void:
 	for b in BUAH_TANGAN:
 		if s.bag.count(b) > 0 and bisa.size() < 2:
 			bisa.append(Kit.button(Db.t("Beri %s") % (Db.items[b].nama as String).to_lower(), _jenguk.bind(k, b), "Emas", "", "x" if sudah else ""))
-	add_child(Kit.item(Kit.framed(o.sprite, "senang" if sudah else "cemas", 40), o.nama, Db.t("Dirawat sesudah kecelakaan di %s. Lukanya ringan, tetapi harus istirahat sehari.") % Kejadian.lok(k).nama if not sudah else Db.t("Terima kasih sudah datang. Kata perawat besok sudah boleh jalan."), bisa))
+	add_child(Kit.item(Kit.framed(Db.rupa(k.korban), "senang" if sudah else "cemas", 40), o.nama, Db.t("Dirawat sesudah kecelakaan di %s. Lukanya ringan, tetapi harus istirahat sehari.") % Kejadian.lok(k).nama if not sudah else Db.t("Terima kasih sudah datang. Kata perawat besok sudah boleh jalan."), bisa))
 
 
 func _jenguk(k: Dictionary, b: String) -> void:
@@ -181,7 +181,7 @@ func _l_klinik(l: Array) -> void:
 	if s.sakit.is_empty():
 		add_child(Kit.item(Kit.icon("kesehatan"), Db.t("Kamu sehat"), Db.t("Tensi normal. Pakai jas hujan saat hujan dan tidur cukup supaya tetap begitu.") + (Db.t(" Terlindung vitamin sampai hari ke-%d.") % s.vitamin if s.vitamin >= s.day else "")))
 		return
-	var biaya := int(l[1])
+	var biaya := int(snappedf(float(l[1]) * (Acara.efek(s, "klinik") if id == "puskesmas" else 1.0), 500.0))
 	add_child(Kit.item(Kit.icon("kesehatan"), Db.t("Demam") if s.sakit.jenis == "demam" else Db.t("Cedera ringan"), Db.t("Sembuh sendiri dalam %d hari. %s") % [int(s.sakit.sisa), Db.t("Dirawat sampai pulih sekarang juga.") if int(l[2]) == 0 else Db.t("Dengan obat puskesmas pulih besok pagi.")],
 		[Kit.button(Fmt.rp(biaya), func(): coba(Layanan.berobat(sim, biaya, int(l[2])), Db.t("Sudah diperiksa dan diberi obat"), "kesehatan", "hati"), "Emas", "", "x" if s.money < biaya else "")]))
 

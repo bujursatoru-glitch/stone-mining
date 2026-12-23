@@ -67,7 +67,7 @@ func _init(d: Dictionary, g: WorldGrid, tokoh_ := true) -> void:
 	grid = g
 	gaya = NpcLogic.gaya(d)
 	rumah = Db.folk.rumah.get(id, "") if tokoh else d.rumah
-	_geser = (absi(id.hash()) % 100) / 100.0 * 0.3 - 0.15
+	_geser = (absi(id.hash()) % 100) / 100.0 * 0.3 - 0.15 if NpcLogic.gaya(def) != "tamu" else 0.0
 	mark.visible = false
 	add_child(mark)
 
@@ -83,7 +83,7 @@ func tinggi() -> float:
 
 ## Siap diajak mengobrol: diam di tempat, tidak sibuk, dan tidak sedang menjalankan tugas mendadak.
 func bebas() -> bool:
-	return visible and not inside and not naik and talking <= 0.0 and not cakap and path.is_empty() and not antre and tugas.is_empty() and (mode in ["", "lingkar", "kerja"] or mode == "hadir" and _santai or mode in ["patroli", "keliling"] and _wait > 1.0)
+	return gaya != "tamu" and visible and not inside and not naik and talking <= 0.0 and not cakap and path.is_empty() and not antre and tugas.is_empty() and (mode in ["", "lingkar", "kerja"] or mode == "hadir" and _santai or mode in ["patroli", "keliling"] and _wait > 1.0)
 
 
 ## Duduk atau memegang gerobak: berbicara tanpa berputar badan.
@@ -167,6 +167,10 @@ func _mulai(want: Array) -> void:
 		mode = "hadir"
 		_arah_untuk = ""
 		_santai = not Acara.def(place.get_slice(":", 1)).has("naskah")
+	elif place.begins_with("tonton:"):
+		mode = "hadir"
+		_arah_untuk = ""
+		_santai = true
 	elif place.begins_with("kejadian:") or place.begins_with("janji:"):
 		mode = "hadir"
 		_arah_untuk = ""

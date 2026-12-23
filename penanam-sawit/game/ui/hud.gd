@@ -376,6 +376,17 @@ func _buka_misi() -> void:
 		ui.menu("misi")
 
 
+## Tepi kanan panel kiri dan tepi kiri peta kecil: pemberitahuan tampil di antaranya supaya tidak menutupi keduanya.
+func sela() -> Vector2:
+	var a := _box.position.x + _box.size.x if _box.visible else 0.0
+	if _quest.visible:
+		a = maxf(a, _quest.position.x + _quest.size.x)
+	var b := size.x
+	for c in [_mini, _menu]:
+		if c.visible: b = minf(b, c.position.x)
+	return Vector2(a, b)
+
+
 func _refresh_quest(s: GameState) -> void:
 	if Tugas.ada(s):
 		_quest_id = Tugas.dari(s, "kejadian")

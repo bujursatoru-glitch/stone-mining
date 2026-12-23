@@ -390,6 +390,48 @@ func uji_tidur_dan_simpan() -> bool:
 	return true
 
 
+## Banjir datang dari hujan beruntun dan sungai yang tinggi, bukan karena pemain punya lahan di sana. Sempadan yang ditanami menahannya.
+func uji_banjir_dari_sungai() -> bool:
+	Kejadian.dunia = false
+	var g := _sim(6.0, false, 20, "deras")
+	var s := g.s
+	s.sungai = 0.5
+	eq(Kejadian.peluang_banjir(s), 0.0, "sungai sedang tidak meluap")
+	s.sungai = 0.9
+	var gundul := Kejadian.peluang_banjir(s)
+	yes(gundul > 0.4, "sungai penuh dan hujan deras: peluangnya besar")
+	for i in 12: s.bank[str(i)] = 1
+	yes(Kejadian.peluang_banjir(s) <= gundul * 0.55, "sempadan yang rimbun menahan separuhnya")
+	s.bank.clear()
+	s.weather = "cerah"
+	eq(Kejadian.peluang_banjir(s), 0.0, "tidak banjir saat cerah")
+	# dua tahun hanya cuaca dan kabar pagi: banjir ada, tidak terlalu sering, dan semuanya di musim hujan
+	var total := 0
+	for sd in 4:
+		var h := game(40 + sd)
+		h.s.flags["jembatan"] = sd % 2 == 1
+		var n := 0
+		var sisi := {}
+		for hari in 240:
+			h.s.weather = Musim.cuaca(h.s, h.rng)
+			Musim.hari(h.s, h.rng)
+			for j in 24: Musim.jam(h.s)
+			h.s.day += 1
+			h.s.kejadian.clear()
+			h.report = {"kabar": []}
+			Kejadian._luapan(h, [])
+			for k in h.s.kejadian:
+				n += 1
+				sisi[k.di] = sisi.get(k.di, 0) + 1
+				yes(Musim.id(h.s) != "kemarau", "banjir bukan di musim kemarau")
+				eq(k.tahap, "siaga", "warga sempat bersiap dulu")
+		total += n
+		yes(n >= 1 and n <= 12, "banjir dalam dua tahun: %d %s" % [n, sisi])
+		if OS.has_environment("RINCI"): print("  benih %d: %d banjir dalam 240 hari %s" % [sd, n, sisi])
+	yes(total >= 8, "banjir benar-benar terjadi: %d dalam delapan tahun" % total)
+	return true
+
+
 func uji_dua_bulan() -> bool:
 	Kejadian.dunia = false
 	for sd in [3, 8, 21]:

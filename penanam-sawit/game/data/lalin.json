@@ -31,6 +31,11 @@
   {"id": "motor_panen", "varian": "motor_kebun_a", "jam": [[7, 16]], "lama": 9, "kering": true, "henti": ["@1235,2700", "@2221,2700", "lapak"]},
   {"id": "lintas1", "varian": ["truk_a", "truk_ak", "mobil_c", "pickup_a", "truk"], "tepi": ["utara", "timur", "barat"], "jam": [[4, 23]]},
   {"id": "lintas2", "varian": ["mobil", "mobil_d", "motor_a", "motor_b", "mobil_i"], "tepi": ["timur", "utara", "barat"], "jam": [[5, 24]]},
+  {"id": "rk_motor", "varian": "motor_polisi", "tepi": ["timur"], "tamu": true, "laju": 190, "jam": []},
+  {"id": "rk_depan", "varian": "polisi", "tepi": ["timur"], "tamu": true, "laju": 190, "jam": []},
+  {"id": "rk_tamu", "varian": "dinas", "tepi": ["timur"], "tamu": true, "laju": 190, "jam": []},
+  {"id": "rk_tamu2", "varian": "dinas", "tepi": ["timur"], "tamu": true, "laju": 190, "jam": []},
+  {"id": "rk_belakang", "varian": "polisi", "tepi": ["timur"], "tamu": true, "laju": 190, "jam": []},
   {"id": "ces_hulu", "varian": "perahu_a", "sungai": [900, 4700], "jam": [[5.5, 18.5]], "lama": 9},
   {"id": "ces_nelayan", "varian": "perahu_n", "sungai": [4900, 2200], "jam": [[4, 10], [14, 18]], "lama": 12}
 ],

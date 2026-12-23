@@ -21,6 +21,13 @@ func _ready() -> void:
 			match x.get_slice(":", 0):
 				"hari": sim.s.day = int(x.get_slice(":", 1))
 				"hidup", "tanpa", "kejadian", "main", "bisu", "curi": pass
+				"acara":                       # acara:aksi_desa[:jalan] = hanya acara itu yang berlangsung hari ini
+					sim.s.flags["jembatan"] = true
+					Acara.jadwalkan(sim.s, x.get_slice(":", 1), sim.s.day)
+					Acara.hari_ini(sim.s)
+					sim.s.acara.id = [x.get_slice(":", 1)]
+					if x.get_slice_count(":") > 2:
+						sim.s.acara["bahas"] = {x.get_slice(":", 1): x.get_slice(":", 2)}
 				"jembatan": sim.s.flags["jembatan"] = true
 				_: sim.s.set(x.get_slice(":", 0), float(x.get_slice(":", 1)))
 	Game.sim = sim
@@ -82,4 +89,5 @@ func _hidup(w: World) -> void:
 	w._t += 0.05
 	w.penduduk.tick(0.05, w.view, true)
 	w.traffic.tick(0.05, w.view)
+	w.ramai.tick(0.05)
 	w.penduduk.balon._process(0.05)

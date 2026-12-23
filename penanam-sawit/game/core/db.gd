@@ -121,7 +121,7 @@ func _load_all() -> void:
 	sekolah = _translated(load_json("sekolah"))
 	mbg = _translated(load_json("mbg"))
 	kebun_sayur = _translated(load_json("bedeng"))
-	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs], ["orang", folk.orang], ["kerja", jobs], ["umum", umum.angkutan], ["acara", acara], ["sekolah", sekolah.sekolah], ["lokasi", kejadian.lokasi]]:
+	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs], ["orang", folk.orang + folk.tamu], ["aksi", acara.reduce(func(l, a): return l + a.get("topik", []), [])], ["kerja", jobs], ["umum", umum.angkutan], ["acara", acara], ["sekolah", sekolah.sekolah], ["lokasi", kejadian.lokasi]]:
 		var d := {}
 		for e in pair[1]:
 			d[e.id] = e
@@ -154,6 +154,11 @@ func ground(muka: String) -> Dictionary:
 func orang(id: String) -> Dictionary:
 	var d := get_def("npc", id)
 	return d if not d.is_empty() else get_def("orang", id)
+
+
+## Nama gambar orang ini. Tokoh memakai id-nya sendiri, dan "" adalah pemain.
+func rupa(id: String) -> String:
+	return "petani" if id == "" else orang(id).get("sprite", id)
 
 
 func has_def(kind: String, id: String) -> bool:

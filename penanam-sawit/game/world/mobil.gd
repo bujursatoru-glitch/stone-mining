@@ -39,6 +39,7 @@ var penghalang := ""               ## pemain, orang, mobil, benda
 var di_depan: Mobil                ## kendaraan yang menghalangi, kalau ada
 var orang: Warga                   ## orang yang menghalangi, kalau ada
 var antre := false                 ## menunggu lampu merah, atau di belakang yang menunggu
+var pinggir := -1.0                ## sejauh ini menepi dari lajurnya saat singgah; -1 = ukuran bawaan
 var ujung := 0.0                   ## berhenti sekian px sebelum akhir lintasan karena tempat singgahnya terisi
 var macet := 0.0
 var klakson := 0.0

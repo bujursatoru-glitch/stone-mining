@@ -22,6 +22,11 @@ func _wait(n := 3) -> void:
 		await get_tree().process_frame
 
 
+## Untuk keterangan saat gagal: apa yang sedang menahan pemain.
+func _keadaan() -> String:
+	return " [kendali %s, jeda %s, sibuk %.2f, ingatan '%s' %.2f, sasaran %s, di %s]" % [w.control, Game.paused, w.player.busy, w._mau, w._mau_sisa, w._find_target(false, 12.0).get("id", "-"), w.player.pos.round()]
+
+
 func _secs(t: float) -> void:
 	while t > 0.0:
 		await get_tree().process_frame
@@ -201,7 +206,7 @@ func _tertinggal() -> void:
 	await _secs(1.2)
 	yes(not Kendali.tombol_lari, "tombol lari tidak terkunci")
 	# menekan interaksi saat masih bekerja: diingat, tidak hilang
-	w.player.pos = Vector2(Db.map.tempat.rumah[0], Db.map.tempat.rumah[1] + 4)
+	w.player.pos = Vector2(Db.map.tempat.rumah[0], Db.map.tempat.rumah[1] - 6)
 	w.player.face(Vector2.UP, true)
 	w.player.play_action("ambil", 0.25)
 	w.interact()
@@ -209,7 +214,7 @@ func _tertinggal() -> void:
 	for i in 40:                                       # waktu dunia melambat kalau mesin ujinya sibuk
 		if ui.busy(): break
 		await _secs(0.08)
-	yes(ui.busy(), "tombol interaksi yang ditekan terlalu cepat tetap dijalankan")
+	yes(ui.busy(), "tombol interaksi yang ditekan terlalu cepat tetap dijalankan" + _keadaan())
 	while ui.busy(): ui.closed(ui.stack[-1])
 
 
@@ -274,12 +279,12 @@ func _pc() -> void:
 	Settings.berubah.emit()
 	await _wait()
 	yes(not ui.touch.visible, "tombol sentuh hilang di PC")
-	w.player.pos = Vector2(Db.map.tempat.rumah[0] + 120, Db.map.tempat.rumah[1] + 60)
+	w.player.pos = Vector2(-1587, 1738)                # lapangan desa: tidak ada kendaraan lewat yang menahan pemain
 	for d in [[KEY_D, Vector2.RIGHT], [KEY_A, Vector2.LEFT], [KEY_S, Vector2.DOWN], [KEY_W, Vector2.UP]]:
 		var p := w.player.pos
 		await tombol(d[0], true)
 		await _secs(0.35)
-		yes(w.player.anim == "jalan", "berjalan, bukan berlari: " + w.player.anim)
+		yes(w.player.anim == "jalan", "berjalan, bukan berlari: " + w.player.anim + _keadaan())
 		await tombol(d[0], false)
 		yes((w.player.pos - p).dot(d[1]) > 8.0, "arah %s" % d[1])
 		await _secs(0.4)
@@ -327,7 +332,7 @@ func _pc() -> void:
 		await ketuk(KEY_ESCAPE)
 		yes(ui.stack.is_empty(), "Esc menutup " + d[1])
 	# E membuka pintu, Spasi menggarap pohon, F naik kendaraan
-	w.player.pos = Vector2(Db.map.tempat.rumah[0], Db.map.tempat.rumah[1] + 4)
+	w.player.pos = Vector2(Db.map.tempat.rumah[0], Db.map.tempat.rumah[1] - 6)
 	await _secs(0.2)
 	await ketuk(KEY_E)
 	yes(ui.busy(), "E membuka rumah")
