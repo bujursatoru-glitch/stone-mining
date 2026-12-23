@@ -2,7 +2,7 @@ class_name HalPohon
 extends Halaman
 ## Buku catatan satu pohon: rupa, umur, kebutuhan, riwayat perawatan, dan riwayat panen.
 
-const RAWAT := {"tanam": ["subur", "Ditanam"], "sabit": ["sabit", "Piringan dibersihkan"], "siram": ["gembor", "Disiram"], "semprot": ["semprot", "Hama ditangani"], "pupuk": ["pupuk", "Dipupuk"], "panen": ["egrek", "Dipanen"], "remaja": ["remaja", "Diremajakan"], "pekerja": ["pekerja", "Dirawat pekerja"]}
+const RAWAT := {"tanam": ["subur", "Ditanam"], "sabit": ["sabit", "Piringan dibersihkan"], "siram": ["gembor", "Disiram"], "semprot": ["semprot", "Hama ditangani"], "pupuk": ["pupuk", "Dipupuk"], "panen": ["egrek", "Dipanen"], "remaja": ["remaja", "Diremajakan"], "pekerja": ["pekerja", "Dirawat pekerja"], "curi": ["seru", "Tandannya dicuri"]}
 
 var key := ""
 

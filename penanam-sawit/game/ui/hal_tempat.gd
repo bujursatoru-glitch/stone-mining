@@ -10,7 +10,7 @@ var _isi := 0                      ## jumlah layanan yang tersusun, dipakai tes
 func _init(id_: String) -> void:
 	super()
 	id = id_
-	judul = Tempat.nama(id).left(1).to_upper() + Tempat.nama(id).substr(1)
+	judul = Fmt.awal(Tempat.nama(id))
 	ikon = Tempat.ikon(id)
 
 
@@ -29,11 +29,15 @@ func isi() -> void:
 		add_child(Kit.item(Kit.icon("kunci"), why, "", [], "kartu_mati"))
 		return
 	_pasien()
+	_layanan(d)
+	_kerja()
+	_orang()
+
+
+func _layanan(d: Dictionary) -> void:
 	for l in d.get("layanan", []):
 		call("_l_" + str(l[0]), l)
 		_isi += 1
-	_kerja()
-	_orang()
 
 
 ## Orang yang dirawat di sini sesudah kecelakaan bisa dijenguk, dengan atau tanpa buah tangan.

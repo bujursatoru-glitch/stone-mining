@@ -308,7 +308,7 @@ func _on_kabar(kind: String, data: Dictionary) -> void:
 			if int(sim.s.hour) % 6 == 0:
 				refresh_all_palms()
 				refresh_griya()
-		"bedeng", "dekor":
+		"bedeng", "dekor", "kasus":
 			dekor.segarkan()
 
 
@@ -554,6 +554,8 @@ func describe(t: Dictionary) -> Dictionary:
 			return t.merged({"aksi": a, "teks": Db.t(LABEL[a]), "ikon": ic}, true)
 		"tugas", "acara", "kejadian":
 			return t
+		"perkara":
+			return t if player.vehicle == "" else {}
 		"bedeng":
 			return t.merged({"aksi": Bedeng.aksi(s, t.id), "teks": Bedeng.teks(s, t.id), "ikon": Bedeng.ikon(s, t.id)}, true) if player.vehicle == "" else {}
 		"mancing":
@@ -612,6 +614,7 @@ func _npc_targets() -> Array:
 	out.append_array(tumpang.sasaran())
 	out.append_array(ramai.sasaran)
 	out.append_array(gawat.sasaran())
+	out.append_array(Kasus.sasaran(sim.s) + Siaga.sasaran(sim.s))
 	return out
 
 
@@ -646,6 +649,7 @@ static func _utama(t: Dictionary) -> float:
 		"umum": return 0.0 if t.get("setop", false) else 42.0
 		"warga", "acara": return 8.0
 		"kejadian": return t.utama
+		"perkara": return 30.0
 	return 0.0
 
 
@@ -742,6 +746,8 @@ func use(t: Dictionary) -> void:
 				traffic.setop(traffic.per_id[t.id])
 			else:
 				minta.emit("umum", t.id)
+		"perkara":
+			_perkara(t)
 		"bedeng":
 			_bedeng(t)
 		"mancing":
@@ -781,6 +787,18 @@ func use(t: Dictionary) -> void:
 				pesan.emit(r.pesan, "bibit_pohon")
 		_:
 			minta.emit(t.jenis, t.id)
+
+
+## Bekas pencurian di kebun atau barang yang tercecer.
+func _perkara(t: Dictionary) -> void:
+	_hand("ambil" if t.ikon != "periksa" else "ketik", "ambil", 0.8)
+	_after(0.76, func():
+		var teks := Siaga.ambil(sim) if t.id == "temuan" else Kasus.periksa(sim, int(t.id.get_slice(":", 1)))
+		if teks != "":
+			fx.burst("ui/kilau", t.pos - Vector2(0, 8), 8, Color("ffd84d"), 42.0, 0.7, 30.0)
+			Sfx.play("temuan", 0.7)
+			pesan.emit(teks, t.ikon)
+			dekor.segarkan())
 
 
 ## Bedengan sayur: siram dan panen langsung dikerjakan, menanam memilih benihnya dulu.

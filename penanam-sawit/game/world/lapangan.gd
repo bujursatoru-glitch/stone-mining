@@ -160,6 +160,11 @@ func _temui(l: Dictionary) -> void:
 	if n.naik:
 		w.pesan.emit(Db.t("%s sedang di kendaraan. Tunggu sampai turun.") % n.def.nama, "kendaraan")
 		return
+	if l.has("bersama"):                               # keduanya harus sudah berdiri di sini
+		var m: Warga = w.penduduk.per_id[l.bersama]
+		if m.inside or n.inside or m.pos.distance_to(n.pos) > 96.0:
+			w.pesan.emit(Db.t("Tunggu %s sampai di sini dulu.") % (m if m.inside or m.pos.distance_to(w.player.pos) > n.pos.distance_to(w.player.pos) else n).def.nama, "istirahat")
+			return
 	w.penduduk.obrolan.putus(n)
 	w.penduduk.balon.diam(n)
 	n.talking = 1.0

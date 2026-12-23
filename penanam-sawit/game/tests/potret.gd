@@ -20,7 +20,7 @@ func _ready() -> void:
 		if ":" in x:
 			match x.get_slice(":", 0):
 				"hari": sim.s.day = int(x.get_slice(":", 1))
-				"hidup", "tanpa", "kejadian", "main", "bisu": pass
+				"hidup", "tanpa", "kejadian", "main", "bisu", "curi": pass
 				"jembatan": sim.s.flags["jembatan"] = true
 				_: sim.s.set(x.get_slice(":", 0), float(x.get_slice(":", 1)))
 	Game.sim = sim
@@ -31,6 +31,9 @@ func _ready() -> void:
 	w.light._wtint = Color(Cahaya.WEATHER[a[3]])
 	w.sky.rain = {"hujan": 0.45, "deras": 1.0, "petir": 0.85}.get(a[3], 0.0)
 	w.sky.fog = 1.0 if a[3] == "kabut" else 0.0
+	for x in a:                                # curi:pemula = bekas pencurian di petak itu
+		if x.begins_with("curi:"):
+			Bantu.kasus(sim, "hilang", x.get_slice(":", 1))
 	for x in a:                                # kejadian:api_pasar[:tahap] main:40 = mulai kejadian lalu jalankan dunia penuh 40 detik
 		if x.begins_with("kejadian:"):
 			var k := Kejadian.mulai(sim, Db.get_def("lokasi", x.get_slice(":", 1)).jenis, x.get_slice(":", 1))

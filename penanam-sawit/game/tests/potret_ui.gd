@@ -191,6 +191,22 @@ func _ready() -> void:
 				Sekolah.dekati(s, "sd", 22.0)
 				main._door("dapur_mbg" if b[0] == "dapur" else b[0] + "_kelas")
 				ui.stack[-1].show_page(int(b[1]) if b.size() > 1 else 0)
+		elif (k as String).begins_with("y:"):         # y:<tahap kasus>[.berkas|.bekas] kantor polisi, berkas kasus, atau bekasnya di kebun
+			var e := (k as String).substr(2).split(".")
+			list[k] = func():
+				s.flags["jembatan"] = true
+				Bantu.kasus(sim, e[0])
+				if e.size() > 1 and e[1] == "bekas":
+					var w: World = main.world
+					w.player.pos = w.grid.unstuck(Kasus.letak(s.kasus)[1] + Vector2(-20, 30), Pemain.HALF)
+					s.player_pos = w.player.pos
+					w.dekor.segarkan()
+					for i in 60: w._process(0.05)
+				elif e.size() > 1:
+					ui.window([HalKasus.new()], 0, Vector2(540, 320))
+				else:
+					s.player_pos = Tempat.titik("polisi")
+					main._door("polisi")
 		elif (k as String).begins_with("x:"):         # x:<lokasi kejadian>.<tahap>[.dunia] halaman kejadiannya, atau suasananya
 			var e := (k as String).substr(2).split(".")
 			list[k] = func():

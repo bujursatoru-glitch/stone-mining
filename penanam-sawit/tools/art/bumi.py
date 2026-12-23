@@ -196,8 +196,9 @@ class Bumi:
             if tipe in ('kebun', 'lumpur'): q = m & (np.abs(T - gl) < hw * .16) & (n7 * .6 + n18 * .4 > .47); K[q] = RUMPUT; L[q] = (2.6 + 1.6 * (n7 - .5))[q]
         # --- ruas rusak dan berlumpur
         for x, y, r, jenis in self.ruas:
-            if not self.kena(x * 32, y * 32, x * 32, y * 32, r): continue
-            s, xx, yy = self.kotak(x * 32 - r, y * 32 - r, x * 32 + r, y * 32 + r, 0); d = np.hypot(xx - x * 32, yy - y * 32) / r + (n60[s] - .5) * .5; j = (d < 1) & np.isin(K[s], (JALAN, ASPAL, SETAPAK))
+            R = r * 1.5                                    # tepinya berbercak, melebar sampai 1,5 kali jari-jarinya
+            if not self.kena(x * 32, y * 32, x * 32, y * 32, R): continue
+            s, xx, yy = self.kotak(x * 32 - R, y * 32 - R, x * 32 + R, y * 32 + R, 0); d = np.hypot(xx - x * 32, yy - y * 32) / r + (n60[s] - .5) * .5 + (n18[s] - .5) * .9; j = (d < 1) & np.isin(K[s], (JALAN, ASPAL, SETAPAK))
             if jenis == 'lumpur': K[s][j & (K[s] == JALAN)] = LUMPUR; L[s][j] = (2.6 + 1.7 * (n18[s] - .5) + 1.6 * (n7[s] - .5))[j]; lb[s] = np.where(j, np.maximum(lb[s], np.clip((n18[s] * .6 + n60[s] * .4 - .44) * 4.4, 0, 1)), lb[s])
             else: b = j & (n18[s] * .7 + n7[s] * .3 > .62); K[s][b & (K[s] == ASPAL)] = KERIKIL; L[s][b] = 1.3 + 1.2 * n3[s][b]; t = j & ~b & (n18[s] * .7 + n7[s] * .3 > .585); L[s][t] += 1.2; lb[s] = np.where(b, np.maximum(lb[s], np.clip((n18[s] * .7 + n7[s] * .3 - .62) * 9, 0, 1)), lb[s])
         # --- halaman, paving, beton, pasir

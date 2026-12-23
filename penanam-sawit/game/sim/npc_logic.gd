@@ -12,6 +12,7 @@ extends RefCounted
 ##   "keliling:desa"       berjualan keliling menurut daftar rute
 ##   "kendara:mbg"         ikut di kendaraan
 ##   "acara:rapat:0:3"     peserta ke-3 peran ke-0 sebuah acara, lihat sim/acara.gd
+##   "janji:10,20:30,20"   berdiri di titik pertama sambil memandang titik kedua, lihat sim/siaga.gd
 ##   "kejadian:api_pasar:api:0:2"  yang datang ke lokasi kejadian, lihat sim/kejadian.gd
 
 const ANAK := ["murid_sd", "murid_smp", "murid_sma", "kecil"]
@@ -56,12 +57,16 @@ static func pokok(at: String) -> String:
 
 ## [titik berdiri, titik yang dipandang, perannya] untuk tempat di sebuah acara atau lokasi kejadian.
 static func letak(at: String) -> Array:
+	if at.begins_with("janji:"):
+		return [Tempat.titik("@" + at.get_slice(":", 1)), Tempat.titik("@" + at.get_slice(":", 2)), {"lari": true} if at.ends_with(":lari") else {}]
 	return Kejadian.letak(at) if at.begins_with("kejadian:") else Acara.letak(at)
 
 
 ## Rencana lengkap saat ini: [tempat, kegiatan]. `geser` membuat tiap orang berangkat sedikit lebih awal atau lambat.
 static func plan(s: GameState, d: Dictionary, tokoh := true, geser := 0.0) -> Array:
 	var undangan := Kejadian.panggil(s, d.id, s.hour)
+	if undangan.is_empty():
+		undangan = Siaga.panggil(s, d.id)
 	if undangan.is_empty():
 		undangan = Acara.panggil(s, d.id, fposmod(s.hour + geser, 24.0))
 	if not undangan.is_empty():

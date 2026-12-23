@@ -121,13 +121,17 @@ def tas_sekolah():
 
 
 def _jejak(A, x, y, r):
+    """Tapak kaki berselang-seling: telapak, tumit, dan tepi tanah yang terangkat."""
     for k in range(5):
         cx, cy = -r + 9 + k * (2 * r - 18) / 4, (5 if k % 2 else -5)
-        q = np.hypot((x - cx) / 4.4, (y - cy) / 5.6); A[q < 1] = (*rgb('4a3226'), 150); h = np.hypot((x - cx + 5.6) / 2.2, (y - cy) / 3.6); A[h < 1] = (*rgb('4a3226'), 150)
+        q = np.hypot((x - cx) / 4.6, (y - cy) / 5.8); h = np.hypot((x - cx + 5.8) / 2.6, (y - cy) / 4.0)
+        A[(np.minimum(q, h) < 1.28)] = (*rgb('b98a5c'), 120); A[np.minimum(q, h) < 1] = (*rgb('3a261b'), 205)
 
 
 def _ban(A, x, y, r):
-    for s in (-9, 9): q = np.abs(y - s) < 4.4; A[q & ((x + np.abs(y - s) * 1.2).astype(int) % 5 < 3)] = (*rgb('4a3226'), 150)
+    """Dua jalur ban berkembang: tepi tanah yang terangkat, dasar gelap, lalu motif tapaknya."""
+    for s in (-9, 9):
+        q = np.abs(y - s); A[q < 5.6] = (*rgb('b98a5c'), 95); A[q < 4.5] = (*rgb('3a261b'), 130); A[(q < 4.0) & ((x + q * 1.2).astype(int) % 5 < 3)] = (*rgb('2a1b14'), 215)
 
 
 def lampu_hias():

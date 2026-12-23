@@ -133,20 +133,37 @@ static func _ambil_alih(sim: Sim, k: Dictionary) -> void:
 	Tugas.tutup(sim)
 
 
-static func _usai(sim: Sim, k: Dictionary, kabar: String) -> void:
+## Kejadiannya selesai. `akhir` = cara berakhirnya; kalimatnya disusun saat ditampilkan supaya ikut berganti bahasa.
+static func _usai(sim: Sim, k: Dictionary, akhir: String) -> void:
 	var s := sim.s
 	k["usai"] = true
 	k.hadir = {}
 	for u in k.tim.keys():
 		_pulangkan(k, u)
 	var r: Array = s.lapor.get_or_add("riwayat", [])
-	r.push_front({"jenis": k.jenis, "di": k.di, "hari": int(k.t0 / 24.0), "teks": kabar, "jasa": k.jasa > 0.0})
+	var e := {"jenis": k.jenis, "di": k.di, "hari": int(k.t0 / 24.0), "akhir": akhir, "orang": k.get("korban", ""), "jasa": k.jasa > 0.0}
+	r.push_front(e)
 	if r.size() > 12:
 		r.resize(12)
-	(s.lapor.get_or_add("kabar", []) as Array).append(kabar)
+	(s.lapor.get_or_add("kabar", []) as Array).append(e)
 	_ambil_alih(sim, k.merged({"tahap": "-"}, true))
 	sim.kabar.emit("kejadian", {"apa": "usai", "id": k.id})
-	sim.kabar.emit("toast", {"teks": kabar, "ikon": jenis(k).ikon})
+	sim.kabar.emit("toast", {"teks": teks_akhir(e), "ikon": jenis(k).ikon})
+
+
+## Kalimat penutup sebuah catatan kejadian.
+static func teks_akhir(e: Dictionary) -> String:
+	var di: String = lok(e).get("nama", "")
+	match e.get("akhir", ""):
+		"kecil": return Db.t("Api kecil di %s cepat dipadamkan. Tidak ada yang rusak berarti.") % di
+		"buka": return Db.t("%s sudah pulih dan buka lagi.") % Fmt.awal(di)
+		"hijau": return Db.t("%s sudah hijau lagi. Semaknya ditanami ulang.") % Fmt.awal(di)
+		"asap": return Db.t("Asap di %s kamu matikan sebelum sempat membesar.") % di
+		"pulang": return Db.t("%s sudah boleh pulang. Motornya masih di bengkel.") % Db.orang(e.orang).get("nama", "")
+		"tambal": return Db.t("Lubang di %s sudah ditambal. Truk bisa lewat normal.") % di
+		"nyala": return Db.t("Listrik di %s sudah menyala lagi.") % di
+		"bersih": return Db.t("Lumpur di %s sudah bersih. Semua kembali beraktivitas.") % di
+	return e.get("teks", "")
 
 
 # ---------------------------------------------------------------- siapa yang datang
@@ -504,7 +521,7 @@ static func _api(sim: Sim, k: Dictionary, dt: float, h: float) -> void:
 					_pulangkan(k, u)
 				if k.rusak < 3.0:
 					_catat_jasa(sim, k)
-					_usai(sim, k, Db.t("Api kecil di %s cepat dipadamkan. Tidak ada yang rusak berarti.") % lok(k).nama)
+					_usai(sim, k, "kecil")
 				else:
 					_ganti(sim, k, "periksa")
 		"periksa":
@@ -554,7 +571,7 @@ static func usut(sim: Sim, k: Dictionary, i: int) -> void:
 
 static func _pulih(sim: Sim, k: Dictionary) -> void:
 	_catat_jasa(sim, k)
-	_usai(sim, k, Db.t("%s sudah pulih dan buka lagi.") % lok(k).nama.capitalize() if lok(k).has("tutup") else Db.t("%s sudah hijau lagi. Semaknya ditanami ulang.") % lok(k).nama.capitalize())
+	_usai(sim, k, "buka" if lok(k).has("tutup") else "hijau")
 
 
 ## Warga yang tadinya ragu ikut percaya kalau pemain banyak membantu.
@@ -573,7 +590,7 @@ static func cegah(sim: Sim, k: Dictionary) -> void:
 	Reputasi.add(s, "warga", 1.5)
 	sim.gain_xp(20)
 	k.jasa += 1.0
-	_usai(sim, k, Db.t("Asap di %s kamu matikan sebelum sempat membesar.") % lok(k).nama)
+	_usai(sim, k, "asap")
 	sim.after()
 
 
@@ -670,7 +687,7 @@ static func _laka(sim: Sim, k: Dictionary) -> void:
 		"rawat":
 			if lama >= (14.0 if "baru" in k.bantu else 24.0):
 				_catat_jasa(sim, k)
-				_usai(sim, k, Db.t("%s sudah boleh pulang. Motornya masih di bengkel.") % Db.orang(k.korban).nama)
+				_usai(sim, k, "pulang")
 
 
 ## Orang yang sedang dirawat di tempat ini karena kecelakaan.
@@ -700,7 +717,7 @@ static func _jalan(sim: Sim, k: Dictionary, dt: float, h: float) -> void:
 	if k.sisa <= 0.0:
 		sim.s.events = sim.s.events.filter(func(e): return e.id != "jalan_rusak")
 		_catat_jasa(sim, k)
-		_usai(sim, k, Db.t("Lubang di %s sudah ditambal. Truk bisa lewat normal.") % lok(k).nama)
+		_usai(sim, k, "tambal")
 		return
 	match k.tahap:
 		"rusak":
@@ -721,7 +738,7 @@ static func _listrik(sim: Sim, k: Dictionary, dt: float, h: float) -> void:
 			k.sisa = float(k.sisa) - dt
 			if k.sisa <= 0.0:
 				_catat_jasa(sim, k)
-				_usai(sim, k, Db.t("Listrik di %s sudah menyala lagi.") % lok(k).nama)
+				_usai(sim, k, "nyala")
 
 
 ## Lampu di titik ini padam karena kabel putus.
@@ -768,7 +785,7 @@ static func _banjir(sim: Sim, k: Dictionary, dt: float, h: float) -> void:
 				k.sisa = float(k.sisa) - 0.75 * dt
 			if k.sisa <= 0.0:
 				_catat_jasa(sim, k)
-				_usai(sim, k, Db.t("Lumpur di %s sudah bersih. Semua kembali beraktivitas.") % lok(k).nama)
+				_usai(sim, k, "bersih")
 
 
 ## Dalamnya genangan di titik ini, 0..1.
@@ -1071,7 +1088,7 @@ static func di_dekat(s: GameState, p: Vector2, jauh := 620.0) -> Dictionary:
 ## Kabar pagi tentang kejadian yang belum selesai, lalu rencana hari ini.
 static func hari(sim: Sim) -> Array:
 	var s := sim.s
-	var out: Array = s.lapor.get("kabar", [])
+	var out: Array = s.lapor.get("kabar", []).map(func(e): return teks_akhir(e) if e is Dictionary else e)
 	s.lapor["kabar"] = []
 	for k in s.kejadian:
 		if not k.has("usai") and umum(k):

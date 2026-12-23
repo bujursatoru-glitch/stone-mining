@@ -112,7 +112,7 @@ func tersambung(a: Vector2, b: Vector2) -> bool:
 
 # ---------------------------------------------------------------- tempat berdiri
 static func titik(at: String) -> Vector2:
-	if at.begins_with("acara:") or at.begins_with("kejadian:"):
+	if at.begins_with("acara:") or at.begins_with("kejadian:") or at.begins_with("janji:"):
 		return NpcLogic.letak(at)[0]
 	if at.begins_with("@"):
 		return Tempat.titik(at)

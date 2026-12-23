@@ -254,6 +254,9 @@ func _halaman(d: Dictionary) -> bool:
 			ui.window([HalMbg.new("hari"), HalMbg.new("bahan"), HalMbg.new("saran")], 0, Vector2(520, 310))
 		"agenda":
 			ui.window([HalAgenda.new()], 0, Vector2(500, 300))
+		"polisi", "damkar", "ronda":
+			Sfx.play("buka", 0.6)
+			ui.window([HalSiaga.new({"polisi": "polisi", "damkar": "damkar", "ronda": "pos_ronda"}[d.halaman])], 0, Vector2(520, 310))
 		_:
 			return false
 	return true
@@ -325,7 +328,7 @@ func _talk(id: String) -> void:
 	var turn: int = _turn.get(id, 0) if int(s.talked.get(id, 0)) == s.day else 0
 	_turn[id] = turn + 1
 	var r := Game.sim.talk(id, turn)
-	var opts := Sapaan.tugas(ui, id)
+	var opts := Sapaan.tugas(ui, id) + Sapaan.urusan(ui, id)
 	for m in r.misi:
 		var q := Db.get_def("quest", m[0])
 		if m[1] == "selesai":

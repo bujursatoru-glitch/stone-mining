@@ -2,7 +2,7 @@
 # Semua uji tanpa layar, berjalan bersamaan. tools/uji.sh [nama...]   Contoh: tools/uji.sh uji alur:awal
 cd "$(dirname "$0")/../game" || exit 1
 GODOT=${GODOT:-godot}
-ALL=(uji dunia penduduk lalin kerja desa acara gawat kontrol gim:sentuh gim:ketik bahasa muat:1 muat:2 muat:inggris1 muat:inggris2 muat:tempat laju tahan alur:awal alur:usaha alur:kendaraan alur:akhir tamat:1 tamat:2 tamat:3)
+ALL=(uji dunia penduduk lalin kerja desa acara gawat siaga kontrol gim:sentuh gim:ketik bahasa muat:1 muat:2 muat:inggris1 muat:inggris2 muat:tempat laju tahan alur:awal alur:usaha alur:kendaraan alur:akhir tamat:1 tamat:2 tamat:3)
 [ $# -gt 0 ] && ALL=("$@")
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 "$GODOT" --headless --path . --import > "$T/impor" 2>&1

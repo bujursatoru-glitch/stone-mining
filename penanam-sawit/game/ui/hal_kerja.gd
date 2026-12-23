@@ -80,7 +80,7 @@ func kartu(d: Dictionary, urut: int) -> Control:
 	h.add_child(t)
 	t.add_child(Kit.strong(d.nama, 13, Kit.INK, true))
 	var di := Tempat.nama(d.tempat)
-	t.add_child(Kit.label("%s, %s. %s" % [di.left(1).to_upper() + di.substr(1), Db.orang(d.bos).nama, jam(d)], 11, Kit.SOFT, true))
+	t.add_child(Kit.label("%s, %s. %s" % [Fmt.awal(di), Db.orang(d.bos).nama, jam(d)], 11, Kit.SOFT, true))
 	var kanan := VBoxContainer.new()
 	kanan.add_theme_constant_override("separation", -1)
 	h.add_child(kanan)

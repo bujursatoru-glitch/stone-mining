@@ -393,6 +393,11 @@ func _refresh_quest(s: GameState) -> void:
 		_tulis_misi(Kejadian.nama(gawat), Kejadian.jenis(gawat).ikon, Kejadian.papan(s, gawat).slice(0, 3))
 		return
 	var id := s.tracked
+	if Lacak.aktif(s, id):
+		var u := Lacak.isi(s, id)
+		_quest.visible = not quiet
+		_tulis_misi(u.judul, u.ikon, u.papan.slice(0, 3))
+		return
 	_quest.visible = id != "" and Db.has_def("quest", id) and not quiet
 	if not _quest.visible:
 		return

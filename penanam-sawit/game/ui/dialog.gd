@@ -9,12 +9,15 @@ var speaker := ""
 var role := ""
 var bond := -1.0
 var raut := "biasa"               ## biasa, senang, cemas
-var lines: Array = []
+var lines: Array = []             ## teks, atau [orang, teks] kalau yang bicara berganti
 var options: Array = []           ## [teks, Callable, ikon, jenis]
 var boleh_pergi := true           ## false: pemain harus memilih salah satu
 var _i := 0
 var _shown := 0.0
 var _text: Label
+var _wajah: TextureRect
+var _judul: Label
+var _jabatan: Label
 var _opts: GridContainer
 var _nama := PanelContainer.new()
 var _panel := PanelContainer.new()
@@ -45,7 +48,8 @@ func _ready() -> void:
 		f.size_flags_horizontal = SIZE_SHRINK_BEGIN
 		f.size_flags_vertical = SIZE_SHRINK_BEGIN
 		f.mouse_filter = MOUSE_FILTER_IGNORE
-		f.add_child(Kit.picture("potret/%s/%s" % [wajah, raut], 1.0))
+		_wajah = Kit.picture("potret/%s/%s" % [wajah, raut], 1.0)
+		f.add_child(_wajah)
 		h.add_child(f)
 	var v := Kit.col(5)
 	h.add_child(v)
@@ -53,6 +57,7 @@ func _ready() -> void:
 		var top := Kit.row(6)
 		v.add_child(top)
 		var r := Kit.label(role, 11, Kit.SOFT)
+		_jabatan = r
 		r.size_flags_horizontal = SIZE_EXPAND_FILL
 		r.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		r.clip_text = true
@@ -74,7 +79,8 @@ func _ready() -> void:
 	# papan nama menumpang di tepi atas kotak
 	_nama.add_theme_stylebox_override("panel", Kit.box("nama", [5], [12, 3, 12, 5]))
 	_nama.mouse_filter = MOUSE_FILTER_IGNORE
-	_nama.add_child(Kit.title(speaker, 16, Color("ffe3a0")))
+	_judul = Kit.title(speaker, 16, Color("ffe3a0"))
+	_nama.add_child(_judul)
 	_nama.visible = speaker != ""
 	add_child(_nama)
 	gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: _next())
@@ -94,13 +100,28 @@ func _fit() -> void:
 
 
 func _start() -> void:
-	_text.text = lines[_i]
+	var l: Variant = lines[_i]
+	_text.text = l if l is String else l[1]
+	_ganti_orang(who if l is String else l[0])
 	_text.visible_characters = 0
 	_shown = 0.0
 	for c in _opts.get_children():
 		_opts.remove_child(c)
 		c.queue_free()
 	_opts.custom_minimum_size.y = 31
+
+
+## Orang lain menyambung bicara: potret, nama, dan pekerjaannya ikut berganti.
+func _ganti_orang(id: String) -> void:
+	var d := Db.orang(id)
+	if d.is_empty() or _judul.text == d.nama:
+		return
+	_judul.text = d.nama
+	if _jabatan != null:
+		_jabatan.text = NpcLogic.jabatan(d)
+	if _wajah != null and Art.has("potret/%s/%s" % [d.sprite, raut]):
+		_wajah.texture = Art.tex("potret/%s/%s" % [d.sprite, raut])
+	_fit.call_deferred()
 
 
 func _process(delta: float) -> void:

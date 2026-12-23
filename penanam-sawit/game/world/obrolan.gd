@@ -148,7 +148,7 @@ func buka(s: GameState, c: Dictionary) -> void:
 	var baris := []
 	for l in c.naskah.baris:
 		var t: String = (l[1] as String).format(isi)
-		baris.append([int(l[0]), t.left(1).to_upper() + t.substr(1)])
+		baris.append([int(l[0]), Fmt.awal(t)])
 	jalan.append({"a": a, "b": b, "baris": baris, "i": 0, "sisa": 0.25, "gosip": c.gosip, "hasil": float(c.naskah.get("hasil", 0.8))})
 
 
@@ -235,7 +235,7 @@ func _memanggil() -> void:
 static func _seruan(n: Warga) -> String:
 	if n.mode == "keliling":
 		return "keliling:" + str(Db.talks.dagang.get(n.id, "perabot"))
-	if not n.path.is_empty() and n.mode != "main" or n.place.begins_with("kejadian:"):
+	if not n.path.is_empty() and n.mode != "main" or n.place.begins_with("kejadian:") or n.place.begins_with("janji:"):
 		return ""
 	for k in [n.gaya + ":" + n._work, n.gaya + ":" + n.mode, n.gaya]:
 		if k == "ronda" and n.p.w.sim.s.hour > 5.0 and n.p.w.sim.s.hour < 18.0:

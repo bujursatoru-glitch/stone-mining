@@ -1,0 +1,80 @@
+{
+	"kendaraan": [
+		{"id": "motor", "nama": "motor bebek tanpa lampu depan", "bekas": "Satu jalur ban tipis yang oleng. Motor bebek, muatannya terlalu berat.", "lihat": "Lewat tengah malam ada motor bebek tanpa lampu depan. Muatannya tinggi, jalannya oleng."},
+		{"id": "roda_tiga", "nama": "motor roda tiga bak biru", "bekas": "Tiga jalur ban sejajar. Ini bekas motor roda tiga.", "lihat": "Saya dengar mesin serak, lalu lewat motor roda tiga. Baknya biru."},
+		{"id": "pikap", "nama": "pikap tua yang olinya bocor", "bekas": "Dua jalur ban lebar dan tetesan oli. Pikap tua.", "lihat": "Ada pikap tua berhenti lama di tepi jalan, mesinnya dibiarkan hidup. Paginya ada bercak oli."}
+	],
+	"alas": [
+		{"id": "sandal", "nama": "sandal jepit", "bekas": "Jejak sandal jepit. Yang kiri ujungnya sobek."},
+		{"id": "bot", "nama": "sepatu bot karet", "bekas": "Jejak bot karet, tumitnya masuk dalam ke tanah."},
+		{"id": "kets", "nama": "sepatu kets", "bekas": "Jejak sepatu kets bergaris zigzag, masih baru."}
+	],
+	"ciri": [
+		{"id": "topi", "nama": "topi merah pudar", "bekas": "Topi merah pudar tersangkut di pelepah.", "gbr": "topi", "lihat": "Orangnya pakai topi merah pudar. Saya tegur, ia cuma mengangkat tangan."},
+		{"id": "jaket", "nama": "jaket jins", "bekas": "Sobekan kain jins dan satu kancing di duri pelepah.", "gbr": "kain_jins", "lihat": "Yang saya ingat jaket jinsnya. Malam gerah begitu kok pakai jaket."},
+		{"id": "tas", "nama": "tas selempang hijau", "bekas": "Tali tas selempang hijau, putus di pengaitnya.", "gbr": "tali_tas", "lihat": "Saya lihat dari belakang saja. Bahunya menyandang tas hijau."}
+	],
+	"ban": {
+		"pemula": [806, 1486],
+		"barat": [835, 2362],
+		"selatan": [1278, 2362],
+		"tua": [2330, 2355],
+		"timur": [4050, 2478]
+	},
+	"orang": [
+		{"nama": "Jefri", "kerja": "buruh angkut lepas"},
+		{"nama": "Beni", "kerja": "pedagang barang bekas"},
+		{"nama": "Wira", "kerja": "kernet truk antarkota"},
+		{"nama": "Yayan", "kerja": "sopir sewaan"},
+		{"nama": "Soni", "kerja": "tukang cat keliling"},
+		{"nama": "Tomi", "kerja": "pengepul rongsok"},
+		{"nama": "Gito", "kerja": "penjaga gudang sewaan"},
+		{"nama": "Deka", "kerja": "montir panggilan"}
+	],
+	"alibi": {
+		"kuat": ["Malam itu memancing sampai pagi bersama dua temannya. Keduanya membenarkan.", "Tercatat berobat di rumah sakit malam itu karena alergi udang.", "Mengecat toko di kota sampai subuh. Pemilik tokonya masih punya fotonya."],
+		"lemah": ["Mengaku tidur di rumah. Belum ada yang bisa membenarkan.", "Bilang lupa sedang di mana malam itu.", "Jawabannya berubah dua kali.", "Mengaku menunggu teman yang tidak datang."]
+	},
+	"katanya": ["Kata orang di pasar sih {nama}. Saya sendiri tidak melihat apa-apa.", "Semua bilang {nama}, soalnya jarang menyapa. Cuma itu alasannya.", "Saya dengar {nama}. Dari siapa ya? Lupa."],
+	"saksi": {
+		"barat": ["bang_tigor", "mak_ijah", "mang_ujang", "bu_romlah", "bang_jali", "nurul", "kai_badrun", "mbok_jum", "pak_wagino", "bu_siti"],
+		"timur": ["bang_sinring", "bu_hamsiah", "uda_ramli", "mbak_ayu_s", "pak_budiman", "bang_toni", "mbak_tuti", "mas_anton"]
+	},
+	"akhir": {
+		"hukum": {"nama": "Serahkan ke proses hukum", "teks": "Polisi mengurus sampai tuntas. Sebagian uang hasil penjualannya disita dan dikembalikan.", "jawab": "Baik. Berkasnya kami lengkapi. Uang yang masih ada kami kembalikan hari ini.", "ganti": 0.6, "rep": {"patuh": 3}, "rawan": -34},
+		"damai": {"nama": "Selesaikan lewat musyawarah", "teks": "Ia mengaku di depan warga, mengganti kerugian, dan bekerja membersihkan kebunmu.", "jawab": "Ia minta maaf di balai tadi. Mulai hari ini gulma di kebunmu urusannya. Ganti ruginya ini.", "ganti": 0.8, "rep": {"warga": 3}, "rawan": -24, "sabit": 1},
+		"sendiri": {"nama": "Polisi menuntaskan sendiri", "teks": "Pelakunya ditemukan, tetapi uangnya tinggal sedikit.", "jawab": "Ketemu juga akhirnya. Sayang uangnya tinggal sedikit.", "ganti": 0.35, "rep": {}, "rawan": -18}
+	},
+	"temuan": [
+		{"id": "dompet", "nama": "Dompet cokelat", "gbr": "dompet", "ikon": "uang", "siapa": ["ibu", "petani", "pedagang", "sopir", "lansia"], "kata": ["Ya ampun, dompet saya! Isinya memang cuma struk dan foto keluarga, tapi itu satu-satunya fotonya.", "Saya sudah membongkar kasur mencarinya. Ternyata yang membawanya orang baik."]},
+		{"id": "topi", "nama": "Topi anyaman", "gbr": "topi", "ikon": "topi", "siapa": ["petani", "lansia", "sopir"], "kata": ["Topi saya! Kepala ini sudah protes sejak kemarin.", "Pantas dari tadi silau. Terima kasih, ya."]},
+		{"id": "tas", "nama": "Tas sekolah", "gbr": "tas_sekolah", "ikon": "ransel", "siapa": ["murid_sd"], "kata": ["Tasku! Di dalamnya ada PR. Hm, boleh pura-pura belum ketemu, tidak?", "Kak, terima kasih! Tadi aku sudah mau bilang tasnya dimakan kambing."]}
+	],
+	"temuan_di": {
+		"barat": ["masjid", "panggung", "halte_desa", "puskesmas", "kopdes", "balai", "warung", "pasar_baru", "sd_gerbang"],
+		"timur": ["halte", "taman", "alun_alun", "swalayan", "terminal", "bank", "apotek", "sma_gerbang"]
+	},
+	"ronda": {
+		"buka": ["Senter ada, kentongan ada, kopi ada. Tinggal orangnya. Nah, sekarang lengkap.", "Kita keliling empat titik. Yang penting terlihat, supaya yang berniat buruk malas duluan."],
+		"titik": ["@-83,1452", "@-1370,1484", "@-300,1900", "@-2150,1470"],
+		"kejadian": [{"kata": ["Lihat itu. Ada cahaya senter bergerak-gerak di arah kebun."], "pilihan": [{"teks": "Pukul kentongan dan panggil polisi. Jangan didekati berdua saja.", "jawab": "Nah, cahayanya langsung kabur. Bunyi memang lebih cepat dari lari.", "nilai": 100, "hasil": {}}, {"teks": "Awasi dari jauh dan catat arah perginya.", "jawab": "Ke arah jalan besar. Saya catat. Besok kita beri tahu polisi.", "nilai": 85, "hasil": {}}, {"teks": "Kejar saja langsung.", "jawab": "Eh, jangan! Kita tidak tahu mereka berapa orang. Untung sudah pergi.", "nilai": 35, "hasil": {}}]}, {"kata": ["Pintu gudang koperasi terbuka sedikit. Tadi sore saya yakin sudah dikunci."], "pilihan": [{"teks": "Jangan masuk dulu. Telepon Bang Hadi, tunggu di luar.", "jawab": "Katanya gemboknya memang rusak sejak siang. Kita ikat saja sampai pagi.", "nilai": 100, "hasil": {}}, {"teks": "Masuk pelan-pelan dan periksa.", "jawab": "Kosong. Tapi lain kali jangan, ya. Kalau ada orang di dalam, repot.", "nilai": 55, "hasil": {}}, {"teks": "Biarkan, bukan gudang kita.", "jawab": "Ini kan gudang semua orang. Saya ikat dulu pakai tali jemuran.", "nilai": 30, "hasil": {}}]}, {"kata": ["Ada dua remaja masih duduk di lapangan. Sudah lewat tengah malam begini."], "pilihan": [{"teks": "Temani ngobrol sebentar, lalu antar pulang.", "jawab": "Ternyata lagi bingung mau lanjut sekolah di mana. Besok saya kenalkan ke Bu Ratna.", "nilai": 100, "hasil": {}}, {"teks": "Suruh pulang, sudah malam.", "jawab": "Pulang sih, tapi mukanya ditekuk. Nanti saya cari cara lain.", "nilai": 60, "hasil": {}}, {"teks": "Marahi supaya kapok.", "jawab": "Waduh, sekarang mereka malah sembunyi. Pelan-pelan, Nak.", "nilai": 25, "hasil": {}}]}, {"kata": ["Selokan di tikungan pasar tertutup ranting. Kalau hujan, airnya naik ke kios."], "pilihan": [{"teks": "Kita angkat sekarang, berdua cukup.", "jawab": "Beres. Punggung saya yang belum beres.", "nilai": 100, "hasil": {"bersih": 1}}, {"teks": "Catat dulu, besok gotong royong.", "jawab": "Saya tulis besar-besar di papan pos, biar tidak ada yang pura-pura lupa.", "nilai": 80, "hasil": {}}, {"teks": "Nanti juga hanyut sendiri.", "jawab": "Hanyutnya ke kios Bu Romlah, Nak.", "nilai": 30, "hasil": {}}]}],
+		"kesan": ["Yang penting desa kelihatan dijaga. Lain kali kita lebih tenang.", "Malam aman, kopi habis. Terima kasih sudah menemani.", "Kalau semua malam seperti ini, saya bisa pensiun jadi waswas. Terima kasih, ya."]
+	},
+	"rujuk": [
+		{"id": "batas", "kisah_a": ["Pohon pisang saya miring sedikit ke halaman {b}. Buahnya dipetik, pohonnya yang dimarahi.", "Saya tidak keberatan soal pisangnya. Bilang dulu, itu saja."], "kisah_b": ["Pisangnya jatuh ke atap saya tengah malam. Saya kira gempa.", "Saya petik supaya tidak jatuh lagi. Eh, malah dibilang mencuri."], "temu": ["Jadi pisangnya dipetik karena jatuh ke atap? Kok tidak bilang?", "Saya sudah mau bilang, tapi kamu keburu melotot."], "pilihan": [{"teks": "Pohonnya ditopang, buahnya dibagi dua", "jawab": "Boleh. Yang matang duluan untuk yang atapnya bocor.", "nilai": 100}, {"teks": "Pohonnya ditebang saja", "jawab": "Ya sudah... padahal pisangnya manis.", "nilai": 55}, {"teks": "Yang salah harus minta maaf di depan orang banyak", "jawab": "Yang salah siapa? Nah, mulai lagi.", "nilai": 30}]},
+		{"id": "alat", "kisah_a": ["Tangga saya dipinjam {b} tiga bulan. Waktu kembali, anak tangganya kurang satu.", "Kalau rusak ya bilang. Saya kan bisa ikut memperbaiki."], "kisah_b": ["Anak tangganya memang patah. Saya malu, jadi saya kembalikan malam-malam.", "Saya sudah beli kayunya. Belum sempat memasang, sudah tidak disapa."], "temu": ["Kayunya sudah dibeli? Ya ampun, saya kira kamu tidak peduli.", "Saya simpan di dapur. Orang rumah mengira itu jemuran."], "pilihan": [{"teks": "Perbaiki tangganya sama-sama hari ini", "jawab": "Saya bawa paku, kamu bawa kopi. Selesai.", "nilai": 100}, {"teks": "Ganti dengan tangga baru", "jawab": "Mahal, ah. Tapi ya... boleh dicicil?", "nilai": 60}, {"teks": "Jangan pernah pinjam-meminjam lagi", "jawab": "Kalau begitu garam saya yang dipinjam kemarin bagaimana?", "nilai": 30}]},
+		{"id": "gosip", "kisah_a": ["Katanya {b} bilang masakan saya asin. Asin! Padahal kemarin nambah dua kali.", "Yang bikin sakit hati, saya dengarnya dari orang lain."], "kisah_b": ["Saya bilang \"ikan asinnya enak\". Ikan asin memang asin!", "Entah lewat berapa mulut, sampainya jadi begitu."], "temu": ["Ikan asinnya? Jadi yang asin itu ikannya?", "Ya iyalah. Masa saya bilang nasinya."], "pilihan": [{"teks": "Lain kali tanya langsung orangnya dulu", "jawab": "Setuju. Lewat jalan pintas, bukan lewat pasar.", "nilai": 100}, {"teks": "Anggap saja tidak pernah terjadi", "jawab": "Bisa. Pelan-pelan.", "nilai": 65}, {"teks": "Cari siapa yang menyebarkan", "jawab": "Kalau dicari, sekampung kena semua.", "nilai": 35}]},
+		{"id": "ayam", "kisah_a": ["Ayam {b} tiap pagi sarapan di bibit cabai saya. Kenyang duluan daripada saya.", "Saya usir, ayamnya balik lagi. Mungkin merasa punya kartu anggota."], "kisah_b": ["Kandangnya jebol sejak hujan besar. Papan penggantinya belum ada.", "Ayam saya hilang dua waktu itu. Saya kira disembunyikan karena kesal."], "temu": ["Dua ayammu? Lah, itu saya kurung supaya tidak dimakan ular.", "Jadi... selama ini kamu yang memberi makan?"], "pilihan": [{"teks": "Perbaiki kandangnya, telurnya untuk ganti bibit", "jawab": "Telur ganti cabai. Itu sudah hampir jadi balado.", "nilai": 100}, {"teks": "Pasang pagar di kebun cabai", "jawab": "Bisa. Tapi pagarnya siapa yang bayar?", "nilai": 60}, {"teks": "Ayamnya dijual saja", "jawab": "Lalu saya bangun pagi pakai apa?", "nilai": 35}]},
+		{"id": "suara", "kisah_a": ["Radio {b} menyala sampai jam sebelas malam. Saya sampai hafal iklannya.", "Bangun saya jam empat. Iklannya masih berputar di kepala."], "kisah_b": ["Radio itu teman saya sejak anak-anak merantau. Sepi, soalnya.", "Kalau terlalu keras ya diketuk saja pintunya. Jangan disenter."], "temu": ["Kamu kesepian? Saya kira kamu sengaja.", "Sengaja mendengarkan iklan obat gosok sampai malam? Tidaklah."], "pilihan": [{"teks": "Setelah jam sembilan dengarkan bersama, suaranya kecil", "jawab": "Boleh. Saya bawa pisang goreng, kamu bawa radionya.", "nilai": 100}, {"teks": "Radio mati jam sembilan tepat", "jawab": "Ya sudah, asal tidak pakai lonceng.", "nilai": 65}, {"teks": "Yang terganggu tutup jendela", "jawab": "Gerah, dong. Ini Kalimantan.", "nilai": 30}]}
+	],
+	"dengar": [
+		{"teks": "Ceritakan dari awal. Saya dengarkan dulu.", "jawab": "Nah, begitu dong. Lega rasanya ada yang mau mendengar sampai habis.", "nilai": 100},
+		{"teks": "Jadi siapa yang salah?", "jawab": "Ya bukan saya, tentu saja. Tapi... entahlah.", "nilai": 55},
+		{"teks": "Saya di pihakmu.", "jawab": "Baik sih. Tapi saya butuh penengah, bukan pasukan.", "nilai": 40}
+	],
+	"sampaikan": [
+		{"teks": "Ada cerita dari sisi sana juga. Mau dengar?", "jawab": "Oh... saya baru tahu. Kalau begitu, saya mau duduk bareng.", "nilai": 100},
+		{"teks": "Sudahlah, lupakan saja.", "jawab": "Maunya begitu. Tapi tiap lewat rumahnya, ingat lagi.", "nilai": 55},
+		{"teks": "Katanya kamu keras kepala.", "jawab": "Tuh, kan! Hm. Tapi baiklah, saya dengar dulu dari orangnya.", "nilai": 25}
+	]
+}

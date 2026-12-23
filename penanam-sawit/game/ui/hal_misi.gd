@@ -11,7 +11,9 @@ func _init() -> void:
 func isi() -> void:
 	var act := s.quests.keys().filter(func(q): return s.quests[q].st == "aktif")
 	act.sort_custom(func(a, b): return a == s.tracked and b != s.tracked)
-	if act.is_empty():
+	for id in Lacak.daftar(s):
+		_urusan(id)
+	if act.is_empty() and Lacak.daftar(s).is_empty():
 		add_child(Kit.label(Db.t("Tidak ada misi aktif. Warga dengan tanda tanya punya permintaan."), 12, Kit.SOFT, true))
 	for id in act:
 		var d := Db.get_def("quest", id)
@@ -50,6 +52,28 @@ func isi() -> void:
 		add_child(Kit.label(", ".join(done.map(func(q): return q.judul)), 12, Kit.SOFT, true))
 
 
+## Kasus, barang temuan, dan cerita yang sedang berjalan.
+func _urusan(id: String) -> void:
+	var u := Lacak.isi(s, id)
+	var c := Kit.card("kartu_pilih" if id == s.tracked else "kartu")
+	add_child(c)
+	var v := Kit.col(2)
+	c.add_child(v)
+	var h := Kit.row()
+	v.add_child(h)
+	h.add_child(Kit.icon(u.ikon, 0.8))
+	h.add_child(Kit.strong(u.judul, 13, Kit.INK, true))
+	if id == "kasus":
+		h.add_child(Kit.button(Db.t("Berkas"), func(): ui.window([HalKasus.new()], 0, Vector2(540, 320)), "Krem"))
+	if id != s.tracked:
+		h.add_child(Kit.button(Db.t("Lacak"), _track.bind(id), "Krem"))
+	for l in u.papan:
+		var r := Kit.row(5)
+		r.add_child(Kit.icon("cek" if l[1] else "misi", 0.55))
+		r.add_child(Kit.label(l[0], 12, Kit.GREEN if l[1] else Kit.INK, true))
+		v.add_child(r)
+
+
 static func reward(h: Dictionary) -> String:
 	var out := []
 	if h.has("uang"): out.append(Fmt.rp(h.uang))
@@ -60,5 +84,8 @@ static func reward(h: Dictionary) -> String:
 
 
 func _track(id: String) -> void:
-	s.tracked = id
+	if Lacak.aktif(s, id):
+		Lacak.pasang(s, id)
+	else:
+		s.tracked = id
 	ulang()

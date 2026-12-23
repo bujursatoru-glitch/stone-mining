@@ -77,13 +77,9 @@ static func _new_cycle(p: Palm) -> void:
 static func harvest(p: Palm, day: int, quality_bonus: float, rng: RandomNumberGenerator) -> Dictionary:
 	if not p.is_ripe():
 		return {}
-	var b: Dictionary = Db.bal.tumbuh
-	var stage: String = b.tahap[p.growth_stage]
-	var n := rng.randi_range(int(b.tandan[stage][0]), int(b.tandan[stage][1]))
-	var kg := 0.0
-	for i in n:
-		kg += rng.randf_range(b.berat_tandan[0], b.berat_tandan[1])
-	kg = snappedf(kg * p.productivity * (1.6 if p.mutation_ids.has("giant") else 1.0), 0.1)
+	var isi := _tandan(p, rng)
+	var n: int = isi[0]
+	var kg: float = isi[1]
 	var q := clampf(p.fruit_quality + quality_bonus, 0.0, 100.0)
 	var lot := {"m": p.mutation_ids.duplicate(), "q": Mutation.grade(q), "kg": kg, "n": n}
 	p.harvest_count += 1
@@ -92,6 +88,24 @@ static func harvest(p: Palm, day: int, quality_bonus: float, rng: RandomNumberGe
 		p.harvest_history.pop_front()
 	_new_cycle(p)
 	return lot
+
+
+## [banyak tandan, beratnya] di pohon yang matang ini.
+static func _tandan(p: Palm, rng: RandomNumberGenerator) -> Array:
+	var b: Dictionary = Db.bal.tumbuh
+	var stage: String = b.tahap[p.growth_stage]
+	var n := rng.randi_range(int(b.tandan[stage][0]), int(b.tandan[stage][1]))
+	var kg := 0.0
+	for i in n:
+		kg += rng.randf_range(b.berat_tandan[0], b.berat_tandan[1])
+	return [n, snappedf(kg * p.productivity * (1.6 if p.mutation_ids.has("giant") else 1.0), 0.1)]
+
+
+## Tandannya diambil orang: pohonnya mulai berbuah lagi, tetapi tidak masuk catatan panen. Kembali beratnya.
+static func diambil(p: Palm, rng: RandomNumberGenerator) -> float:
+	var kg: float = _tandan(p, rng)[1]
+	_new_cycle(p)
+	return kg
 
 
 ## Persentase menuju tahap berikutnya, 0..1. Tahap tua tidak punya tahap berikutnya.

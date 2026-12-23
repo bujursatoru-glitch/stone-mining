@@ -19,7 +19,7 @@ func siapkan(dunia: World) -> void:
 
 
 static func daftar(s: GameState) -> Array:
-	return Acara.benda(s) + Bedeng.benda(s) + Sekolah.benda(s) + Mbg.benda(s) + Kejadian.benda(s)
+	return Acara.benda(s) + Bedeng.benda(s) + Sekolah.benda(s) + Mbg.benda(s) + Kejadian.benda(s) + Kasus.benda(s) + Siaga.benda(s)
 
 
 func segarkan() -> void:

@@ -36,6 +36,9 @@ static func of(w: World) -> Vector2:
 	if gawat != Vector2.INF:
 		return gawat
 	var id := s.tracked
+	if Lacak.aktif(s, id):
+		var tuju: String = Lacak.isi(s, id).tuju
+		return titik(w, tuju) if tuju != "" else Vector2.INF
 	if id == "" or s.quests.get(id, {}).get("st", "") != "aktif":
 		# tidak ada misi aktif: tunjuk pemberi misi utama berikutnya
 		for q in Db.quests:

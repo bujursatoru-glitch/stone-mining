@@ -167,7 +167,7 @@ func _mulai(want: Array) -> void:
 		mode = "hadir"
 		_arah_untuk = ""
 		_santai = not Acara.def(place.get_slice(":", 1)).has("naskah")
-	elif place.begins_with("kejadian:"):
+	elif place.begins_with("kejadian:") or place.begins_with("janji:"):
 		mode = "hadir"
 		_arah_untuk = ""
 		_santai = false
@@ -203,7 +203,7 @@ func rencana(s: GameState) -> void:
 	cakap = false
 	_on = 0.0
 	p.minta_jalan(self)
-	_lari = place.begins_with("kejadian:") and peran.has("lari")            # yang menolong datang berlari
+	_lari = mode == "hadir" and peran.has("lari")            # yang menolong datang berlari
 
 
 ## Tempat tujuannya tidak bisa dicapai, misalnya jembatan masih putus: pulang saja.

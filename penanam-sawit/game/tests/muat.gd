@@ -155,6 +155,17 @@ func _screens(main: Node, ui: Antarmuka) -> Array:
 		var di: String = Db.kejadian.lokasi.filter(func(l): return l.jenis == j)[-1].id
 		for t in Db.kejadian.jenis[j].tahap:
 			out.append(["kejadian %s %s" % [j, t], func(): main._ask("kejadian", _kejadian(di, t))])
+	for t in ["hilang", "selidik", "lengkap", "salah", "periksa", "polisi", "putusan"]:
+		for di in ["polisi", "pos_ronda"]:
+			out.append(["%s kasus %s" % [di, t], func(): Bantu.kasus(Game.sim, t); main._door(di)])
+		out.append(["berkas kasus " + t, func(): Bantu.kasus(Game.sim, t); main.ui.window([HalKasus.new()], 0, Vector2(540, 320))])
+	out.append(["tanpa berkas", func(): Game.sim.s.kasus = {}; main.ui.window([HalKasus.new()], 0, Vector2(540, 320))])
+	out.append(["pemadam", func(): Game.sim.s.lapor["riwayat"] = [{"jenis": "api", "di": "api_pasar", "hari": 4, "akhir": "buka", "orang": "", "jasa": true}]; main._door("damkar")])
+	out.append(["titip barang", func(): Bantu.temuan(Game.sim, "dompet", "masjid", "bu_lilis", true); main._door("pos_ronda")])
+	for m in Db.kasus.rujuk:
+		out.append(["rujuk " + m.id, func(): main.ui.open(Dialog.new(main.ui, "bu_lilis", [m.temu[0], ["bu_ningsih", m.temu[1]]], m.pilihan.map(func(p): return [p.teks, Callable(), "jabat"])))])
+	for i in Db.kasus.ronda.kejadian.size():
+		out.append(["ronda %d" % i, func(): main.ui.open(Dialog.new(main.ui, "bang_somad", Db.kasus.ronda.kejadian[i].kata, Db.kasus.ronda.kejadian[i].pilihan.map(func(p): return [p.teks, Callable(), "senter"])))])
 	out.append(["menjenguk", func():
 		_kejadian("laka_rs", "rawat")
 		Game.sim.s.bag.add("buah", 1)

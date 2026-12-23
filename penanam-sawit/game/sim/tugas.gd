@@ -235,6 +235,7 @@ static func _akhir(sim: Sim) -> void:
 		"acara": hasil.merge(Acara.selesai(sim, t.id.get_slice(":", 1), rata))
 		"sekolah": hasil.merge(Sekolah.selesai(sim, t.id.get_slice(":", 1), t.id.get_slice(":", 2), rata))
 		"kejadian": hasil.merge(Kejadian.selesai(sim, t.id.get_slice(":", 1), t.id.get_slice(":", 2), rata))
+		"siaga": hasil.merge(Siaga.selesai(sim, t.id.get_slice(":", 1), rata, t))
 	if hasil.has("hasil"):
 		hasil.hasil = t.get("hasil", []) + hasil.hasil
 	sim.kabar.emit("tugas", hasil)

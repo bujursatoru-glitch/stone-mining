@@ -61,3 +61,8 @@ static func pct(x: float) -> String:
 
 static func clock(h: float) -> String:
 	return ("%02d:%02d" if en else "%02d.%02d") % [int(h) % 24, int(fposmod(h, 1.0) * 6.0) * 10]
+
+
+## Huruf pertama dibesarkan, sisanya dibiarkan ("SDN 005" tetap "SDN 005").
+static func awal(t: String) -> String:
+	return t.left(1).to_upper() + t.substr(1)

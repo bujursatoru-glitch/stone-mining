@@ -70,7 +70,9 @@ func _tampil(kalimat: Array, raut := "", tambahan: Array = []) -> void:
 
 ## Urusan yang sedang berjalan dengan orang ini. Diisi oleh cerita dan kejadian.
 func _urusan() -> Array:
-	var o := tugas(ui, id)
+	var o := tugas(ui, id) + urusan(ui, id)
+	if tanya.has("kabar") and Hubungan.percaya(s, id) >= 35.0 and Siaga.bisa_dibantu(id, Sosial.lawan(s, id)):
+		o.append([Db.t("Boleh saya bantu bicara dengan %s?") % Db.orang(Sosial.lawan(s, id)).nama, _rukun, "jabat", "Emas"])
 	for j in Kerja.milik(id):
 		if Kerja.tutup(s, j.id) == "":
 			o.append([Db.t("Minta kerja: %s") % j.nama, tawaran.bind(ui, j), "kerja", "Emas"])
@@ -81,6 +83,32 @@ func _urusan() -> Array:
 static func tugas(ui_: Antarmuka, orang: String) -> Array:
 	var l := Tugas.kini(Game.sim.s)
 	return [[l.teks, func(): ui_.world.minta.emit("temui", ""), l.ikon if Art.has("ikon/" + l.ikon) else "bicara", "Emas"]] if l.get("k", "") == "temui" and l.orang == orang else []
+
+
+## Yang bisa dibicarakan dengan siapa saja, tokoh maupun warga: keterangan saksi dan barang yang tercecer.
+static func urusan(ui_: Antarmuka, orang: String) -> Array:
+	var si := Game.sim
+	var o := []
+	if Siaga.milik(si.s, orang):
+		o.append([Db.t("Ini barangmu, bukan?"), func():
+			var d := Dialog.new(ui_, orang, [Siaga.kembalikan(si, orang)])
+			d.raut = "senang"
+			Sfx.play("hati")
+			ui_.open(d), Siaga.barang(Siaga.temuan(si.s).jenis).ikon, "Emas"])
+	var x := Kasus.saksi(si.s, orang)
+	if not x.is_empty() and not x.tanya:
+		o.append([Db.t("Malam itu kamu melihat sesuatu?"), func():
+			ui_.open(Dialog.new(ui_, orang, [Kasus.dengar(si, orang), Db.t("Mudah-mudahan membantu. Jangan bilang-bilang dulu, ya.")]))
+			ui_.toast(Db.t("Keterangan dicatat di berkas kasus"), "catat" if Art.has("ikon/catat") else "dokumen"), "tanya", "Emas"])
+	return o
+
+
+func _rukun() -> void:
+	var why := Siaga.rukun(sim, id)
+	if why != "":
+		ui.toast(why, "jabat")
+	else:
+		w.minta.emit("temui", "")
 
 
 ## Tawaran kerja dari orang yang punya pekerjaannya.
