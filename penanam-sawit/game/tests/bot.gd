@@ -27,6 +27,7 @@ func note(t: String) -> void:
 
 func day() -> void:
 	acts_day = 0
+	decisions()
 	quests()
 	invest()
 	stock()
@@ -65,6 +66,18 @@ func day() -> void:
 	market()
 	quests()
 	sim.sleep()
+
+
+## Pilih yang pertama bisa dibayar, di luar pilihan melanggar hukum. Kalau tidak ada, biarkan lewat tenggat.
+func decisions() -> void:
+	for x in s.putusan.duplicate():
+		var opts: Array = Db.get_def("putusan", x.id).pilihan
+		for i in opts.size():
+			if float(opts[i].get("akibat", {}).get("rep", {}).get("patuh", 0)) < 0.0 or int(opts[i].get("biaya", 0)) > s.money / 3 or Putusan.block(s, opts[i]) != "":
+				continue
+			if sim.decide(x.id, i).ok:
+				s.bump("bot_putusan")
+				break
 
 
 func go(k: String, a: String) -> bool:
@@ -144,10 +157,12 @@ func invest() -> void:
 			note("lahan " + id)
 	for id in ["sepeda", "motor", "pickup", "truk"]:
 		if s.money - int(Db.get_def("vehicle", id).harga) > keep * (1 if id == "sepeda" else 3) and not s.vehicles.has(id) and Business.buy_vehicle(s, id) == "":
-			s.active_vehicle = id
+			sim.set_vehicle(id)
 			note("kendaraan " + id)
-	if not s.vehicles.is_empty():
-		sim.drive(12 * 700)
+	if s.active_vehicle != "":
+		if sim.drive(12 * 700, "t") or s.vehicles[s.active_vehicle].kondisi < 45.0:
+			if sim.fix_vehicle(s.active_vehicle, "bengkel") == "":
+				s.bump("bot_servis")
 		if s.vehicles[s.active_vehicle].bbm < 6 and Db.get_def("vehicle", s.active_vehicle).tangki > 0:
 			if sim.buy("bbm", 1) == "":
 				sim.refuel()

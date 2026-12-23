@@ -5,6 +5,7 @@ extends Halaman
 var buyer := ""
 var from_store := false
 var open_row := -1
+var nota := {}                     ## tiket timbang dari penjualan terakhir di halaman ini
 
 
 func _init(id: String, store := false) -> void:
@@ -24,6 +25,8 @@ func isi() -> void:
 		h.add_child(Kit.button(Db.t("Dari tas"), _src.bind(false), "Krem" if from_store else "Emas"))
 		h.add_child(Kit.button(Db.t("Dari gudang"), _src.bind(true), "Emas" if from_store else "Krem"))
 		add_child(h)
+	if not nota.is_empty():
+		add_child(tiket(nota))
 	var inv := s.store if from_store else s.bag
 	if inv.lots.is_empty():
 		add_child(Kit.label(Db.t("Tidak ada tandan untuk dijual."), 13, Kit.INK, true))
@@ -63,6 +66,22 @@ func _contract() -> void:
 		add_child(Kit.label(Db.t("Belum ada tawaran. Pak Budi biasanya punya yang baru dalam beberapa hari."), 12, Kit.SOFT, true))
 
 
+## Nota timbang: bruto, tara, netto, lalu nilai uangnya.
+static func tiket(t: Dictionary) -> Control:
+	var c := Kit.card("kartu_pilih", 8)
+	var h := Kit.row(10)
+	c.add_child(h)
+	h.add_child(Kit.icon("timbang"))
+	var v := Kit.col(1)
+	h.add_child(v)
+	v.add_child(Kit.strong(Db.t("Nota timbang nomor %03d") % int(t.no), 12, Kit.INK, true))
+	v.add_child(Kit.label(Db.t("Hari %d, pukul %s, %s") % [int(t.h), Fmt.clock(t.j), Db.bal.pembeli[t.b].nama], 10, Kit.SOFT, true))
+	v.add_child(Kit.label(Db.t("Bruto %s, tara %s, netto %s") % [Fmt.kg(t.bruto), Fmt.kg(t.tara), Fmt.kg(t.netto)], 11, Kit.INK, true))
+	v.add_child(Kit.label(Db.t("Ditimbang bersama %s") % Db.get_def("vehicle", t.k).nama if t.get("k", "") != "" else Db.t("Ditimbang dengan keranjang"), 10, Kit.SOFT, true))
+	h.add_child(Kit.strong(Fmt.rp(t.uang), 15, Kit.GOLD))
+	return c
+
+
 func _line(a: String, b: String, strong := false) -> Control:
 	var h := Kit.row()
 	h.add_child(Kit.strong(a, 12, Kit.INK, true) if strong else Kit.label(a, 12, Kit.INK, true))
@@ -84,10 +103,12 @@ func _row(i: int) -> void:
 func _sell(i: int) -> void:
 	var r := sim.sell(s.store if from_store else s.bag, i, buyer)
 	open_row = -1
+	nota = r.get("tiket", nota)
 	coba("" if not r.is_empty() else Db.t("Tidak bisa dijual"), "+%s" % Fmt.rp(r.get("uang", 0)), "koin")
 
 
 func _all(mut: bool) -> void:
 	var r := sim.sell_all(s.store if from_store else s.bag, buyer, mut)
 	open_row = -1
+	if r.uang > 0: nota = r.tiket
 	coba("" if r.uang > 0 else Db.t("Tidak ada yang bisa dijual"), Db.t("%s terjual, +%s") % [Fmt.kg(r.kg), Fmt.rp(r.uang)], "koin")

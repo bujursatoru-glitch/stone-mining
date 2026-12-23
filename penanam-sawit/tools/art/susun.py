@@ -57,12 +57,14 @@ def kerja(a):
         tambah('sawit/peremajaan/normal/0', perabot.tunggul_sawit(), (60, 70))
     elif jenis == 'lama':
         import props
-        for k, c in props.icons().items(): tambah('ikon/' + k, c, (0, 0), False)
-        for k, c in props.ui().items(): tambah('ui/' + k, c, (0, 0), False)
-        try:
-            import ikon
-            for k, c in ikon.semua().items(): tambah(k, c, (0, 0), False)
-        except ImportError: pass
+        import ikon
+        g = {**{'ikon/' + k: c for k, c in props.icons().items()}, **{'ui/' + k: c for k, c in props.ui().items()}, **ikon.semua()}
+        for k, c in g.items(): tambah(k, c, (0, 0), False)
+        import kamar
+        for k, c in kamar.semua().items(): tambah(k, c, (0, 0))
+        # ikon 24 pixel yang dikecilkan ke 16 pixel, supaya ukuran kecil pun tetap memakai pixel utuh
+        for k, c in g.items():
+            if k.startswith('ikon/'): tambah('ikon_k/' + k[5:], ikon.kecil(c), (0, 0), False)
     return o, info
 
 

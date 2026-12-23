@@ -153,12 +153,13 @@ func _ask(kind: String, id: String) -> void:
 		"titik": ui.window([HalPohon.new(id)], 0, Vector2(400, 300))
 		"papan": ui.window([HalPapan.new(id)], 0, Vector2(430, 190))
 		"lot":
-			var pages: Array = [HalUsaha.new(id)]
 			if id == "gudang" and Game.sim.s.has_fac("gudang"):
-				pages = [HalGudang.new(), HalUsaha.new(id)]
-			ui.window(pages, 0, Vector2(540, 310) if pages.size() > 1 else Vector2(500, 190))
+				_loaded([HalGudang.new(), HalUsaha.new(id)])
+			else:
+				ui.window([HalUsaha.new(id)], 0, Vector2(500, 190))
 		"petunjuk": _sign(id)
 		"kendaraan": ui.menu("kendaraan")
+		"putusan": ui.window([HalPutusan.new(id)], 0, Vector2(560, 330))
 		"mogok": ui.window([HalMogok.new(id)], 0, Vector2(430, 210))
 		"pintu": _door(id)
 
@@ -190,7 +191,7 @@ func _door(id: String) -> void:
 	elif id == "menara":
 		_sign("menara")
 	elif id.begins_with("kios"):
-		ui.window([HalJual.new("pasar")], 0, Vector2(540, 310))
+		_loaded([HalJual.new("pasar")])
 	elif npc != "":
 		var d := Db.get_def("npc", npc)
 		if not NpcLogic.is_open(s, d):
@@ -201,14 +202,27 @@ func _door(id: String) -> void:
 		ui.toast([Db.t("Tidak ada jawaban. Dari dalam tercium ikan goreng."), Db.t("Terdengar suara radio, lalu pura-pura sepi."), Db.t("Pintunya dikunci. Sandalnya ada tiga pasang.")][absi(id.hash()) % 3], "rumah")
 
 
+## Jendela jual dan gudang: muatan kendaraan di dekat pemain ikut terhitung, sisanya dikembalikan ke bak saat ditutup.
+func _loaded(pages: Array) -> void:
+	Game.sim.gather()
+	var w := ui.window(pages, 0, Vector2(550, 318))
+	w.on_close = func():
+		Game.sim.settle_load()
+		world.refresh_parked()
+
+
 func _service(npc: String) -> void:
 	Sfx.play("buka", 0.7)
 	match npc:
 		"bu_sari": ui.window([HalToko.new("sari")], 0, Vector2(540, 316))
 		"rina": ui.window([HalToko.new("rina")], 0, Vector2(540, 316))
-		"andi": ui.window([HalBengkel.new("kendaraan"), HalBengkel.new("alat"), HalUsaha.new(), HalToko.new("andi")], 0, Vector2(596, 330))
-		"pak_joko": ui.window([HalJual.new("joko")], 0, Vector2(540, 316))
-		"pak_budi": ui.window([HalJual.new("pabrik")], 0, Vector2(540, 316))
+		"andi":
+			var u := HalUsaha.new()
+			u.bangunan_saja = true
+			u.judul = Db.t("Bangunan")
+			ui.window([HalBengkel.new("kendaraan"), HalBengkel.new("alat"), u, HalToko.new("andi")], 0, Vector2(596, 330))
+		"pak_joko": _loaded([HalJual.new("joko")])
+		"pak_budi": _loaded([HalJual.new("pabrik")])
 		"pak_rahmat": ui.window([HalDokumen.new(true)], 0, Vector2(560, 322))
 
 
@@ -225,12 +239,17 @@ func _talk(id: String) -> void:
 			opts.append([Db.t("Selesaikan: ") + q.judul, _finish.bind(m[0], id), "cek", "Emas"])
 		else:
 			opts.append([Db.t("Misi: ") + q.judul, _offer.bind(m[0], id), "tanya", "Emas"])
+	for x in s.putusan:
+		var d := Db.get_def("putusan", x.id)
+		if d.dari == id:
+			opts.append([Db.t("Bahas: ") + d.judul, _ask.bind("putusan", x.id), "putusan", "Emas"])
 	if def.has("toko") or def.has("pembeli") or def.has("kantor"):
 		if NpcLogic.is_open(s, def):
 			opts.append([{"bu_sari": Db.t("Belanja"), "rina": Db.t("Lihat bibit"), "andi": Db.t("Bengkel"), "pak_joko": Db.t("Jual tandan"), "pak_budi": Db.t("Jual dan kontrak"), "pak_rahmat": Db.t("Urus berkas")}[id], _service.bind(id), "pasar"])
 	if int(s.gifted.get(id, 0)) != s.day and s.bag.items.keys().any(_giftable):
 		opts.append([Db.t("Beri hadiah"), _gift_menu.bind(id), "hati"])
 	var d := Dialog.new(ui, id, [r.teks], opts)
+	d.raut = "senang" if s.relations.get(id, 0.0) >= 40.0 else "biasa"
 	d.bond = s.relations.get(id, 0.0)
 	ui.open(d)
 
@@ -340,6 +359,8 @@ func _news(kind: String, d: Dictionary) -> void:
 			world.fx.burst("ui/kilau", world.player.pos + Vector2(0, -30), 26, Color("ffd84d"), 90.0, 1.2, 40.0)
 			world.fx.say("Level %d!" % d.level, world.player.pos + Vector2(0, -62), Color("ffd84d"))
 			ui.toast("Level %d. %s" % [d.level, Db.t("Terbuka: ") + ", ".join(d.buka) if not d.buka.is_empty() else Db.t("Terus bertani!")], "bintang")
+		"jenjang": ui.later.call_deferred(NaikJenjang.new(ui, Db.career.find_custom(func(c): return c.id == d.id)))
+		"muat": ui.toast(Db.t("%s dimuat ke %s") % [Fmt.kg(d.kg), Db.get_def("vehicle", d.id).nama], "kendaraan")
 		"capaian":
 			Sfx.play("misi")
 			ui.toast(Db.t("Pencapaian: %s") % Db.get_def("ach", d.id).nama, "piala")
@@ -368,6 +389,19 @@ func _sleep(faint: bool) -> void:
 	world._camera(0.0, true)
 	var err := Game.save_now()
 	_night_warned = false
+	# adegan tidur diputar di balik tirai yang memudar, sesudah permainan aman tersimpan
+	var bed := AdeganTidur.new(WeatherLogic.is_wet(Game.sim.s.weather), 0.3 if get_tree().root.has_meta("tes") else 4.2)
+	ui.root.add_child(bed)
+	ui.root.move_child(fade, -1)
+	var t1 := create_tween()
+	t1.tween_property(fade, "color:a", 0.0, 0.35)
+	await bed.usai
+	t1.kill()
+	Sfx.play("ayam", 0.6)
+	var tb := create_tween()
+	tb.tween_property(fade, "color:a", 1.0, 0.25)
+	await tb.finished
+	bed.queue_free()
 	var w := ui.window([HalLaporan.new(rep, before)], 0, Vector2(470, 310))
 	if err != "":
 		ui.toast(err, "kunci")

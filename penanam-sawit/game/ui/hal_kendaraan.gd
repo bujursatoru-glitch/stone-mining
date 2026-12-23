@@ -17,7 +17,7 @@ func isi() -> void:
 	add_child(Kit.label(Db.t("Kendaraan tetap berada di tempat kamu meninggalkannya. Jalan basah, berlumpur, atau rusak membuatnya lebih lambat dan lebih cepat aus. Di bawah %d%% kendaraan bisa mogok.") % int(Db.bal.mogok.batas), 11, Kit.SOFT, true))
 
 
-static func rupa(id: String, scale_ := 0.62) -> TextureRect:
+static func rupa(id: String, scale_ := 0.5) -> TextureRect:
 	return Kit.picture("k/%s/4/0" % Pemain.varian_of(id, 0.0, false), scale_)
 
 
@@ -25,32 +25,34 @@ func kartu(id: String) -> Control:
 	var def := Db.get_def("vehicle", id)
 	var v: Dictionary = s.vehicles[id]
 	var c := Kit.card("kartu_pilih" if s.active_vehicle == id else "kartu")
-	var outer: BoxContainer = Kit.col(4) if Kit.sempit else Kit.row(8)
+	var outer: BoxContainer = Kit.col(4) if Kit.sempit else Kit.row(10)
 	c.add_child(outer)
-	var h := Kit.row(8)
+	var h := Kit.row(10)
+	h.size_flags_horizontal = SIZE_EXPAND_FILL
 	outer.add_child(h)
 	var pic := rupa(id)
-	pic.custom_minimum_size = Vector2(84, 46)
+	pic.custom_minimum_size = Vector2(92, 50)
 	h.add_child(pic)
 	var mid := Kit.col(1)
 	h.add_child(mid)
-	mid.add_child(Kit.strong(def.nama, 12, Kit.INK, true))
+	mid.add_child(Kit.strong(def.nama, 13, Kit.INK, true))
 	mid.add_child(Kit.label(letak(id), 11, Kit.RED if v.get("mogok", false) else Kit.SOFT, true))
-	var b := Kit.flow(5)
+	var b := Kit.flow(10)
 	mid.add_child(b)
-	var parts := [["naik", v.kondisi, 100.0, Kit.bar_color(v.kondisi)]]
+	var parts := [["kit_servis", v.kondisi, 100.0, Kit.bar_color(v.kondisi)]]
 	if def.tangki > 0:
 		parts.append(["bbm", v.bbm, float(def.tangki), "biru" if v.bbm > def.tangki * 0.2 else "merah"])
 	for e in parts:
-		var r := Kit.row(3)
-		r.add_child(Kit.icon(e[0], 0.6))
-		r.add_child(Kit.bar(e[1], e[2], e[3], 58, 8))
+		var r := Kit.row(4)
+		r.add_child(Kit.icon(e[0], 0.7))
+		r.add_child(Kit.bar(e[1], e[2], e[3], 62, 8))
 		b.add_child(r)
-	b.add_child(Kit.label(Fmt.kg(def.muatan), 11, Kit.SOFT))
-	var act := Kit.flow(4)
-	act.alignment = FlowContainer.ALIGNMENT_END
-	act.size_flags_horizontal = SIZE_EXPAND_FILL if Kit.sempit else SIZE_SHRINK_END
-	act.custom_minimum_size.x = 118
+	var load_kg := 0.0
+	for l in v.get("lots", []): load_kg += l.kg
+	b.add_child(Kit.label(Db.t("Bak berisi %s dari %s") % [Fmt.kg(load_kg), Fmt.kg(def.muatan)] if load_kg > 0.0 else Db.t("Muatan %s") % Fmt.kg(def.muatan), 11, Kit.SOFT))
+	var act: BoxContainer = Kit.row(4) if Kit.sempit else Kit.col(4)
+	act.alignment = BoxContainer.ALIGNMENT_CENTER
+	act.size_flags_horizontal = SIZE_SHRINK_END
 	outer.add_child(act)
 	if v.get("mogok", false):
 		act.add_child(Kit.button(Db.t("Perbaiki"), func(): ui.window([HalMogok.new(id)], 0, Vector2(430, 210)), "Merah", "naik"))

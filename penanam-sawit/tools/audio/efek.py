@@ -31,7 +31,73 @@ def grit(d, lo, hi, k, a=0.004):
     return fade(x, k) * env(len(x), a, 0.02)
 
 
+def denyut(d, f0, res, acak=0.0, desis=0.0, keras=1.0):
+    """Mesin sebagai rentetan ledakan kecil. f0 kali d harus bulat supaya putarannya menyambung."""
+    n = int(d * SR)
+    k = int(round(f0 * d))
+    g = np.random.default_rng(int(f0 * 7))
+    o = np.zeros(n)
+    t = np.arange(int(.12 * SR)) / SR
+    for i in range(k):
+        a = int((i / k) * n + g.uniform(-acak, acak) * SR / f0) % n
+        x = sum(m * np.sin(2 * np.pi * f * t) * np.exp(-t * q) for f, m, q in res) * g.uniform(.82, 1.05)
+        np.add.at(o, (np.arange(len(x)) + a) % n, x)
+    if desis:
+        o = o + band(g.standard_normal(n), 900, 5200) * desis * (.6 + .4 * np.sin(np.arange(n) / n * 2 * np.pi * k))
+    return np.tanh(o * keras)
+
+
+MOTOR = [(118, 1, 26), (236, .6, 38), (610, .28, 70), (1350, .12, 110)]
+MOBIL = [(74, 1, 20), (148, .55, 30), (320, .2, 60)]
+DIESEL = [(58, 1.1, 15), (116, .7, 24), (840, .3, 120), (1900, .16, 170)]
+PERAHU = [(96, 1, 22), (290, .8, 42), (760, .4, 80), (1700, .16, 130)]
+
+
+def nyala(res, f0, f1, d=1.0, starter=.35, desis=.05):
+    """Suara menghidupkan mesin: engkol, lalu putaran naik dan turun ke langsam."""
+    n = int(d * SR)
+    t = np.arange(n) / SR
+    f = f0 + (f1 - f0) * np.exp(-((t - .22) / .2) ** 2)
+    ph = np.cumsum(f) / SR
+    o = np.zeros(n + SR)
+    last = -1
+    u = np.arange(int(.12 * SR)) / SR
+    for i in range(n):
+        if int(ph[i]) != last:
+            last = int(ph[i])
+            x = sum(m * np.sin(2 * np.pi * fr * u) * np.exp(-u * q) for fr, m, q in res)
+            o[i:i + len(x)] += x
+    x = np.tanh(o[:n]) * env(n, .02, .35) + band(noise(d), 900, 5000) * desis * env(n, .02, .4)
+    s = band(noise(starter), 500, 3000) * (1 + np.sin(2 * np.pi * 17 * t_(starter))) * .35 * env(int(starter * SR), .02, .04)
+    return mix((0, s), (starter * .8, x))
+
+
+def ayam():
+    """Kokok ayam pagi: empat suku nada dengan harmonik tebal."""
+    def suku(a, b, d):
+        t = t_(d)
+        f = a + (b - a) * np.sin(np.pi * t / d) ** 1.2
+        ph = 2 * np.pi * np.cumsum(f * (1 + .012 * np.sin(2 * np.pi * 31 * t))) / SR
+        return band(sum(np.sin(ph * h) / h ** .7 for h in range(1, 7)), 500, 5200) * env(len(t), .015, .05)
+    return mix((0, suku(560, 760, .14)), (.2, suku(700, 980, .15)), (.4, suku(820, 1180, .26)), (.7, suku(980, 760, .75) * np.linspace(1, .3, int(.75 * SR))))
+
+
 SFX = {
+    "langkah_becek": lambda: mix((0, grit(.1, 180, 1200, 34)), (.02, sweep(520, 260, .05, 40) * .35), (.03, grit(.08, 1800, 6500, 50) * .4)),
+    "langkah_rumput": lambda: mix((0, grit(.12, 1800, 7500, 34, .02) * .8), (.01, grit(.07, 200, 900, 50) * .6)),
+    "langkah_keras": lambda: mix((0, grit(.05, 500, 3200, 80)), (0, kayu(hz("D4"), .06) * .5)),
+    "klakson": lambda: sum(np.tanh(2.2 * np.sin(2 * np.pi * f * t_(.34))) for f in (415, 523)) * env(int(.34 * SR), .01, .05),
+    "kepak": lambda: mix(*[(i * .13, grit(.11, 250, 1700, 26, .03) * (1 - i * .16)) for i in range(5)]),
+    "enggang": lambda: mix(*[(a, band(sum(np.sin(2 * np.pi * np.cumsum(np.linspace(560, 400, int(.13 * SR)) * h) / SR) / h ** .6 for h in range(1, 8)), 350, 3600) * env(int(.13 * SR), .01, .05) * v) for a, v in ((0, .6), (.34, .7), (.62, .8), (.86, .9), (1.05, 1), (1.22, .8))]),
+    "cipak": lambda: mix((0, band(noise(.4), 500, 7000) * env(int(.4 * SR), .01, .3)), (.06, sweep(700, 300, .1, 18) * .5), (.16, sweep(900, 420, .08, 22) * .4)),
+    "bentur": lambda: mix((0, sweep(140, 45, .22, 14) * 1.2), (0, grit(.16, 300, 3800, 26)), (.03, bilah(311, .3) * .25), (.05, bilah(467, .24) * .18)),
+    "mogok": lambda: mix(*[(a, np.tanh(sum(m * np.sin(2 * np.pi * f * t_(.12)) * np.exp(-t_(.12) * q) for f, m, q in MOTOR) * 1.6) * v) for a, v in ((0, 1), (.07, .9), (.16, .8), (.29, .8), (.47, .6), (.72, .5))], (.8, band(noise(.7), 2500, 9000) * env(int(.7 * SR), .05, .5) * .3)),
+    "pintu": lambda: mix((0, grit(.05, 700, 4000, 60) * .5), (.09, sweep(130, 60, .16, 20) * 1.2), (.09, grit(.1, 300, 2200, 34) * .9)),
+    "hidup_motor": lambda: nyala(MOTOR, 26, 88, 1.1, .2),
+    "hidup_mobil": lambda: nyala(MOBIL, 30, 84, 1.2, .5),
+    "hidup_diesel": lambda: nyala(DIESEL, 15, 40, 1.4, .55, .1),
+    "hidup_perahu": lambda: nyala(PERAHU, 20, 70, 1.2, .25, .08),
+    "ayam": ayam,
     "langkah": lambda: mix((0, grit(.09, 200, 1500, 45)), (.012, grit(.06, 1500, 5000, 70) * .35)),
     "cangkul": lambda: mix((0, sweep(190, 60, .16, 20)), (0, grit(.2, 250, 2600, 22) * .9), (.1, grit(.16, 800, 4500, 26) * .35)),
     "tanam": lambda: mix((0, grit(.16, 200, 1800, 22)), (.1, sweep(110, 70, .16, 16) * .9), (.19, bilah(hz("G5"), .3, True) * .35), (.27, bilah(hz("C6"), .4, True) * .35)),
@@ -128,17 +194,54 @@ def jangkrik():
     return band(a, 2000, 9000) * .5 + band(b, 2000, 9000) * .4 + frog * .5
 
 
-def mesin():
-    d = 2.0
-    t = t_(d)
-    x = sum(np.sin(2 * np.pi * 46 * h * t + h) / h ** .8 for h in range(1, 14)) * (1 + .3 * np.sin(2 * np.pi * 23 * t))
-    return band(x + noise(d) * .5, 40, 700)
+def angin():
+    n = 12 * SR
+    return band(noise(12), 120, 700) * slow(n, (1, 2, 5), .7) + band(noise(12), 700, 2600) * slow(n, (2, 3, 7), .8) * .28
 
+
+def pasar():
+    """Gumam orang banyak: puluhan suara samar dengan irama suku kata, ditambah denting timbangan."""
+    d = 14
+    n = d * SR
+    g = np.random.default_rng(77)
+    o = np.zeros(n)
+    for v in range(26):
+        f0 = g.uniform(105, 175) if v % 2 else g.uniform(190, 270)
+        a = g.uniform(0, d)
+        while a < d + .5:
+            for _ in range(int(g.integers(2, 7))):
+                k = g.uniform(.09, .2)
+                t = t_(k)
+                x = sum(np.sin(2 * np.pi * f0 * g.uniform(.96, 1.06) * h * t) / h ** .9 for h in range(1, 9))
+                x = band(x, g.uniform(280, 700), g.uniform(900, 2400)) * env(len(t), .02, .05) * g.uniform(.2, .7)
+                np.add.at(o, (np.arange(len(x)) + int(a * SR)) % n, x)
+                a += k * g.uniform(.9, 1.2)
+            a += g.uniform(1.2, 4.5)
+    return o / 3 + ring(n, [(g.uniform(0, d), bilah(g.choice([1400, 1750, 2100]), .4) * .12) for _ in range(7)]) + band(noise(d), 250, 1400) * .05
+
+
+def pabrik():
+    """Pabrik kelapa sawit: dengung ketel, uap berkala, dan ketukan mesin pres."""
+    d = 8
+    n = d * SR
+    t = np.arange(n) / SR
+    dengung = sum(np.sin(2 * np.pi * f * t + f) * a for f, a in ((50, 1), (100, .6), (150, .34), (225, .2)))
+    uap = band(noise(d), 2200, 9000) * np.clip(np.sin(2 * np.pi * t / 4), 0, 1) ** 3 * .5
+    ketuk = ring(n, [(i * .5, mix((0, sweep(120, 52, .16, 20)), (0, grit(.09, 700, 4200, 44) * .5), (.02, bilah(236, .3) * .16)) * (1 if i % 2 == 0 else .6)) for i in range(16)])
+    return dengung * .22 + band(noise(d), 60, 500) * .16 + uap + ketuk * .7
+
+
+LATAR = {
+    "hujan": hujan, "sungai": sungai, "burung": burung, "jangkrik": jangkrik, "angin": angin, "pasar": pasar, "pabrik": pabrik,
+    "mesin_motor": lambda: denyut(2.0, 34, MOTOR, .05, .04, 1.4), "mesin_mobil": lambda: denyut(2.0, 58, MOBIL, .02, .03, 1.1),
+    "mesin_diesel": lambda: denyut(2.0, 23, DIESEL, .04, .10, 1.5), "mesin_perahu": lambda: denyut(2.0, 30, PERAHU, .08, .08, 1.6),
+}
 
 if __name__ == "__main__":
-    out = sys.argv[1]
+    # efek.py folder [nama...]   tanpa nama berarti semuanya
+    out, which = sys.argv[1], sys.argv[2:]
     for n, f in SFX.items():
-        save(f"{out}/{n}.ogg", f(), 0.7, 3)
-    for n in ("hujan", "sungai", "burung", "jangkrik", "mesin"):
-        save(f"{out}/latar_{n}.ogg", globals()[n](), 0.6, 2)
-    print(len(SFX), "efek, 5 latar")
+        if not which or n in which: save(f"{out}/{n}.ogg", f(), 0.7, 3)
+    for n, f in LATAR.items():
+        if not which or "latar_" + n in which: save(f"{out}/latar_{n}.ogg", f(), 0.6, 2)
+    print(len(SFX), "efek,", len(LATAR), "latar")

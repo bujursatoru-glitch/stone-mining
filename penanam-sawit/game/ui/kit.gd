@@ -8,7 +8,8 @@ const GREEN := Color("2a6b49")
 const RED := Color("a9321f")
 const GOLD := Color("8f5a08")
 const CREAM := Color("f6ecd2")
-const MIST := Color("b7cbbb")
+const MIST := Color("cbbda0")
+const BRASS := Color("dcb04a")
 
 static var body: Font = preload("res://fonts/teks.woff2")
 static var bold: Font = preload("res://fonts/tebal.woff2")
@@ -31,22 +32,23 @@ static func theme() -> Theme:
 		return _theme
 	var v := FontVariation.new()
 	v.base_font = preload("res://fonts/judul.woff2")
-	v.fallbacks = [bold]                 # angka huruf judul sulit dibedakan, jadi angka memakai huruf tebal biasa
+	v.fallbacks = [bold]
 	display = v
 	var t := Theme.new()
 	t.default_font = body
 	t.default_font_size = 12
 	t.set_color("font_color", "Label", INK)
 	t.set_constant("line_spacing", "Label", 1)
-	var pad := [8, 4, 8, 5]
+	var pad := [8, 4, 8, 6]
+	var press := [8, 6, 8, 4]            # isi tombol ikut turun saat ditekan
+	var skins := {"Button": "tombol", "Hijau": "tombol", "Emas": "tombol_emas", "Merah": "tombol_merah", "Krem": "tombol_krem"}
 	for k in ["Button", "Hijau", "Emas", "Merah", "Krem", "Tab", "TabAktif", "Kartu", "KartuPilih"]:
 		if k != "Button":
 			t.set_type_variation(k, "Button")
-		var n: Array = {"Button": ["tombol", "tombol_sorot", "tombol_tekan"], "Hijau": ["tombol", "tombol_sorot", "tombol_tekan"], "Emas": ["tombol_emas", "tombol_emas_sorot", "tombol_emas"], "Merah": ["tombol_merah", "tombol_merah", "tombol_merah"],
-			"Krem": ["tombol_krem", "tombol_krem_sorot", "tombol_krem"], "Tab": ["tab", "tombol", "tab"], "TabAktif": ["tab_aktif", "tab_aktif", "tab_aktif"], "Kartu": ["kartu", "kartu_pilih", "kartu_pilih"], "KartuPilih": ["kartu_pilih", "kartu_pilih", "kartu_pilih"]}[k]
+		var n: Array = [skins[k], skins[k] + "_sorot", skins[k] + "_tekan"] if skins.has(k) else {"Tab": ["tab", "tab_sorot", "tab_sorot"], "TabAktif": ["tab_aktif", "tab_aktif", "tab_aktif"], "Kartu": ["kartu", "kartu_pilih", "kartu_pilih"], "KartuPilih": ["kartu_pilih", "kartu_pilih", "kartu_pilih"]}[k]
 		var dark: bool = k in ["Emas", "Krem", "TabAktif", "Kartu", "KartuPilih"]
 		for i in 3:
-			t.set_stylebox(["normal", "hover", "pressed"][i], k, box(n[i], [5], pad))
+			t.set_stylebox(["normal", "hover", "pressed"][i], k, box(n[i], [5], press if i == 2 and skins.has(k) else pad))
 		t.set_stylebox("hover_pressed", k, box(n[1], [5], pad))
 		t.set_stylebox("disabled", k, box("kartu_mati" if k.begins_with("Kartu") else "tombol_mati", [5], pad))
 		var f := StyleBoxFlat.new()
@@ -64,7 +66,7 @@ static func theme() -> Theme:
 		t.set_font("font", k, bold)
 		t.set_font_size("font_size", k, 12)
 		t.set_constant("h_separation", k, 4)
-	t.set_stylebox("panel", "PanelContainer", box("panel", [9], [13, 11, 13, 12]))
+	t.set_stylebox("panel", "PanelContainer", box("panel", [12], [13, 12, 13, 13]))
 	t.set_stylebox("normal", "LineEdit", box("kartu", [5], [8, 6, 8, 6]))
 	t.set_stylebox("focus", "LineEdit", box("kartu_pilih", [5], [8, 6, 8, 6]))
 	t.set_color("font_color", "LineEdit", INK)
@@ -76,7 +78,7 @@ static func theme() -> Theme:
 		track.set_corner_radius_all(3)
 		track.set_content_margin_all(3)
 		var grab := StyleBoxFlat.new()
-		grab.bg_color = Color("3d8a60")
+		grab.bg_color = Color("8a641f")
 		grab.set_corner_radius_all(3)
 		grab.set_content_margin_all(3)
 		t.set_stylebox("scroll", b, track)
@@ -115,8 +117,13 @@ static func strong(text: String, size := 12, color := INK, wrap := false) -> Lab
 	return l
 
 
+## Huruf judul Jersey 15 lebih pendek daripada huruf isi, jadi ukurannya dinaikkan supaya tampak setara.
+static func big(size: int) -> int:
+	return int(roundf(size * 1.24))
+
+
 static func title(text: String, size := 18, color := INK) -> Label:
-	var l := label(text, size, color)
+	var l := label(text, big(size), color)
 	theme()
 	l.add_theme_font_override("font", display)
 	return l
@@ -128,8 +135,37 @@ static func outline(l: Label, color := Color("12211f"), px := 5) -> Label:
 	return l
 
 
+## Ikon 24 pixel, atau versi 16 pixel kalau diminta lebih kecil. Keduanya digambar tanpa skala pecahan.
 static func icon(n: String, scale_ := 1.0) -> TextureRect:
-	return picture("ikon/" + n, scale_)
+	return picture("ikon_k/" + n) if scale_ < 0.95 else picture("ikon/" + n, scale_)
+
+
+## Potongan wajah dari potret, seukuran `px` pixel gambar.
+static func face(who: String, raut := "biasa", px := 48) -> TextureRect:
+	var r := picture("potret/%s/%s" % [who, raut])
+	r.texture = face_tex(who, raut, px)
+	r.custom_minimum_size = Vector2(px, px)
+	return r
+
+
+static func face_tex(who: String, raut: String, px: int) -> AtlasTexture:
+	var n := "potret/%s/%s" % [who, raut]
+	var t := AtlasTexture.new()
+	t.atlas = Art.sheet(n)
+	var f := Art.rect(n)
+	t.region = Rect2(f.position + Vector2(48 - px / 2, clampf(44 - px / 2, 0, 96 - px)), Vector2(px, px))
+	return t
+
+
+## Wajah di dalam bingkai kuningan.
+static func framed(who: String, raut := "biasa", px := 48) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", box("bingkai", [4], [3]))
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(face(who, raut, px))
+	return p
 
 
 static func picture(n: String, scale_ := 1.0) -> TextureRect:
@@ -156,9 +192,37 @@ static func button(text: String, cb: Callable, kind := "Hijau", ico := "", why :
 	if why != "":
 		b.disabled = true
 		b.focus_mode = Control.FOCUS_NONE
+	alive(b)
 	b.pressed.connect(func(): Sfx.play("klik", 0.7))
 	b.pressed.connect(cb)
 	return b
+
+
+## Tombol mengecil sedikit saat ditekan lalu memantul kembali.
+static func alive(b: Button) -> void:
+	b.button_down.connect(_pulse.bind(b, 0.94, 0.05))
+	b.button_up.connect(_pulse.bind(b, 1.0, 0.16))
+	b.mouse_entered.connect(func(): if not b.disabled: Sfx.play("ketik", 0.12))
+
+
+static func _pulse(b: Button, k: float, sec: float) -> void:
+	if not b.is_inside_tree() or not Settings.values.goyang:
+		return
+	b.pivot_offset = b.size * 0.5
+	var tw := b.create_tween()
+	tw.tween_property(b, "scale", Vector2(k, k), sec).set_trans(Tween.TRANS_BACK if k == 1.0 else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## Jendela muncul dengan membesar sebentar.
+static func pop(c: Control) -> void:
+	if not Settings.values.goyang:
+		return
+	c.pivot_offset = c.size * 0.5
+	c.scale = Vector2(0.93, 0.93)
+	c.modulate.a = 0.0
+	var tw := c.create_tween().set_parallel()
+	tw.tween_property(c, "scale", Vector2.ONE, 0.17).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(c, "modulate:a", 1.0, 0.1)
 
 
 static func row(gap := 6) -> HBoxContainer:
@@ -237,8 +301,46 @@ static func item(ico: Control, head: String, sub: String, right: Array = [], ski
 	return c
 
 
+## Judul bagian dengan garis kuningan di sisa barisnya.
 static func head(text: String) -> Label:
-	return title(text, 15, GREEN)
+	var l := title(text, 15, GREEN)
+	l.draw.connect(_rule.bind(l))
+	return l
+
+
+static func _rule(l: Label) -> void:
+	var x := roundf(display.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, big(15)).x + 8.0)
+	var w := l.size.x - x - 6.0
+	if w < 20.0:
+		return
+	var y := roundf(l.size.y * 0.55)
+	l.draw_rect(Rect2(x, y, w, 1), Color(BRASS, 0.75))
+	l.draw_rect(Rect2(x, y + 1, w, 1), Color("a48d66", 0.35))
+	for d in 3:
+		l.draw_rect(Rect2(x + w + d - 1, y - (1 if d == 1 else 0), 1, 3 if d == 1 else 1), Color(BRASS))
+
+
+## Angka penting: label kecil di atas, nilai besar di bawah.
+static func tile(name_: String, value: String, ico := "", color := INK) -> PanelContainer:
+	var c := card("kartu", 5)
+	c.custom_minimum_size.x = 104 if sempit else 84
+	var h := row(5)
+	c.add_child(h)
+	if ico != "":
+		h.add_child(icon(ico))
+	var v := col(-2)
+	h.add_child(v)
+	v.add_child(label(name_, 10, SOFT))
+	v.add_child(strong(value, 14, color))
+	return c
+
+
+## Baris nama dan nilai.
+static func pair(a: String, b: String, color := INK, bold_ := false) -> HBoxContainer:
+	var h := row()
+	h.add_child(strong(a, 12, INK, true) if bold_ else label(a, 12, INK, true))
+	h.add_child(strong(b, 12, color))
+	return h
 
 
 static func add(parent: Node, kids: Array) -> Node:

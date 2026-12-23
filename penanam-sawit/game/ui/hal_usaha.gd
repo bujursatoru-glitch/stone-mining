@@ -1,19 +1,28 @@
 class_name HalUsaha
 extends Halaman
-## Perusahaan: keuangan bulan ini, bangunan, kendaraan, dan kontrak.
+## Perusahaan: jenjang karier, reputasi, keuangan bulan ini, bangunan, dan kontrak.
 
 var only := ""                    ## id bangunan bila dibuka dari lahannya
+var bangunan_saja := false         ## di bengkel Andi hanya daftar bangunannya yang perlu
 var induk: Halaman                ## halaman lain yang meminjam satu kartu dari sini
 
 
 func _init(id := "") -> void:
 	super()
 	only = id
-	judul = Db.t("Usaha") if id == "" else Db.get_def("fac", id).nama
+	judul = Db.t("Perusahaan") if id == "" else Db.get_def("fac", id).nama
 	ikon = "usaha"
 
 
+var _why := ""                    ## unsur reputasi yang rinciannya sedang dibuka
+
+
 func isi() -> void:
+	if bangunan_saja:
+		judul = Db.t("Bangunan")
+		for f in Db.facilities:
+			add_child(kartu(f.id))
+		return
 	if only != "":
 		add_child(kartu(only))
 		if s.has_fac(only):
@@ -27,16 +36,74 @@ func isi() -> void:
 		r.add_child(Kit.icon(e[0], 0.7))
 		r.add_child(Kit.strong(e[1]))
 		sum.add_child(r)
+	_career()
+	_rep()
 	_money()
 	_contract()
 	add_child(Kit.head(Db.t("Bangunan")))
 	for f in Db.facilities:
 		add_child(kartu(f.id))
-	add_child(Kit.head(Db.t("Kendaraan")))
-	if s.vehicles.is_empty():
-		add_child(Kit.label(Db.t("Belum punya. Andi menjualnya di bengkel."), 12, Kit.SOFT, true))
-	for id in s.vehicles:
-		add_child(kendaraan(id))
+
+
+func _career() -> void:
+	add_child(Kit.head(Db.t("Perjalanan karier")))
+	var c := Kit.card("kartu_pilih", 8)
+	add_child(c)
+	var v := Kit.col(4)
+	c.add_child(v)
+	var h := Kit.row(8)
+	v.add_child(h)
+	h.add_child(Kit.icon("karier", 1.0 if Kit.sempit else 2.0))
+	var w := Kit.col(1)
+	h.add_child(w)
+	var now := Karier.now(s)
+	w.add_child(Kit.title(now.nama, 14 if Kit.sempit else 17, Kit.GREEN))
+	w.add_child(Kit.label(now.teks, 11, Kit.SOFT, true))
+	var dots := Kit.row(3)
+	w.add_child(dots)
+	for i in Db.career.size():
+		var d := ColorRect.new()
+		d.custom_minimum_size = Vector2(16, 6)
+		d.color = Color("3a8064") if i < s.karier else (Color("dcab45") if i == s.karier else Color("c7b286"))
+		d.mouse_filter = MOUSE_FILTER_PASS
+		d.tooltip_text = Db.career[i].nama
+		dots.add_child(d)
+	var nx := Karier.next(s)
+	if nx.is_empty():
+		v.add_child(Kit.label(Db.t("Kamu sudah di jenjang tertinggi."), 12, Kit.INK, true))
+		return
+	v.add_child(Kit.strong(Db.t("Berikutnya: %s") % nx.nama, 12, Kit.INK, true))
+	for e in Karier.progress(s):
+		var r := Kit.row(6)
+		r.add_child(Kit.icon("cek" if e[1] >= e[2] else "misi", 0.7))
+		r.add_child(Kit.label(e[0], 11, Kit.SOFT if e[1] >= e[2] else Kit.INK, true))
+		r.add_child(Kit.bar(e[1], e[2], "hijau" if e[1] >= e[2] else "kuning", 40 if Kit.sempit else 70, 8))
+		r.add_child(Kit.label("%s/%s" % [Fmt.num(e[1]), Fmt.num(e[2])], 10, Kit.SOFT))
+		v.add_child(r)
+	var n := Karier.unlock_names(nx)
+	if not n.is_empty():
+		v.add_child(Kit.label(Db.t("Membuka: %s.") % ", ".join(n), 11, Kit.SOFT, true))
+
+
+## Reputasi terdiri dari lima unsur. Ketuk satu unsur untuk melihat asal nilainya.
+func _rep() -> void:
+	add_child(Kit.head(Db.t("Reputasi usaha")))
+	for k in Reputasi.UNSUR:
+		var v: float = s.rep.get(k, 30.0)
+		var goal := Reputasi.target(s, k)
+		var right := [Kit.bar(v, 100, Kit.bar_color(v), 40 if Kit.sempit else 84), Kit.strong("%d" % int(round(v)), 12)]
+		if not Kit.sempit: right.append(Kit.icon("naik" if goal > v + 1.5 else ("turun" if goal < v - 1.5 else "cek"), 0.7))
+		right.append(Kit.button(Db.t("Rincian"), func(): _why = "" if _why == k else k; ulang(), "Krem"))
+		add_child(Kit.item(Kit.icon(Reputasi.ikon(k)), Reputasi.nama(k), "", right, "kartu_pilih" if _why == k else "kartu"))
+		if _why == k:
+			var c := Kit.card("kartu", 7)
+			add_child(c)
+			var w := Kit.col(1)
+			c.add_child(w)
+			for e in Reputasi.alasan(s, k):
+				w.add_child(Kit.pair(e[0], Fmt.sign(snappedf(e[1], 0.1)), Kit.GREEN if e[1] > 0 else Kit.RED))
+			w.add_child(Kit.pair(Db.t("Menuju nilai"), "%d" % int(round(goal)), Kit.INK, true))
+			w.add_child(Kit.label(Db.t("Nilai bergerak pelan menuju angka ini setiap hari."), 10, Kit.SOFT, true))
 
 
 ## Siapkan tanpa menyusun isi, supaya halaman lain bisa meminjam `kartu()`.
@@ -113,16 +180,6 @@ func _status(id: String) -> String:
 	return ""
 
 
-func kendaraan(id: String) -> Control:
-	var def := Db.get_def("vehicle", id)
-	var v: Dictionary = s.vehicles[id]
-	var right := []
-	if v.kondisi < 98.5:
-		right.append(Kit.button(Db.t("Servis %s") % Fmt.rp_short(Business.service_cost(s, id)), _service.bind(id), "Krem"))
-	var fuel := Db.t("Bahan bakar %s/%d liter. ") % [Fmt.dec(v.bbm), int(def.tangki)] if def.tangki > 0 else ""
-	return Kit.item(Kit.icon("kendaraan"), def.nama, Db.t("%sKondisi %d%%. Muatan %s.") % [fuel, int(v.kondisi), Fmt.kg(def.muatan)], right)
-
-
 func _build(id: String) -> void:
 	var ok := sim.build(id)
 	coba("" if ok else Business.fac_block(s, id), Db.t("%s selesai dibangun") % Db.get_def("fac", id).nama, "usaha", "bangun")
@@ -132,7 +189,3 @@ func _build(id: String) -> void:
 
 func _fix(id: String) -> void:
 	coba("" if Business.repair(s, id) else Db.t("Uang belum cukup"), Db.t("%s kembali prima") % Db.get_def("fac", id).nama, "usaha", "bangun")
-
-
-func _service(id: String) -> void:
-	coba("" if Business.service(s, id) else Db.t("Uang belum cukup"), Db.t("%s selesai diservis") % Db.get_def("vehicle", id).nama, "kendaraan", "bangun")

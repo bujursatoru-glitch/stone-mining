@@ -7,14 +7,20 @@ const TOOL_NAME := {"auto": "Otomatis", "cangkul": "Cangkul", "sabit": "Sabit", 
 
 var ui: Antarmuka
 var quiet := false
-var _date: Label
-var _clock: Label
+var _box: PanelContainer            ## potret, uang, energi, muatan
+var _face: TextureRect
+var _mood: Label
 var _money: Label
-var _weather: TextureRect
 var _energy: Batang
 var _level: Label
 var _xp: Batang
 var _load: Label
+var _load_bar: Batang
+var _time: PanelContainer           ## papan jam, tanggal, cuaca
+var _clock: Label
+var _date: Label
+var _weather: TextureRect
+var _sun: Control
 var _quest := PanelContainer.new()
 var _quest_title: Label
 var _quest_steps := VBoxContainer.new()
@@ -23,16 +29,24 @@ var _prompt_icon: TextureRect
 var _prompt_text: Label
 var _prompt_key: Label
 var _tools := HBoxContainer.new()
-var _area: Label
+var _ride: PanelContainer           ## papan kendaraan: laju, bahan bakar, kondisi
+var _ride_name: Label
+var _ride_speed: Label
+var _ride_fuel: Batang
+var _ride_state: Batang
+var _choice: Button                 ## keputusan yang menunggu
+var _area := PanelContainer.new()
+var _area_text: Label
 var _area_t := 0.0
 var _last_area := ""
 var _mini: Control
+var _mini_frame := Panel.new()
 var _arrow: Control
 var _menu := HBoxContainer.new()
 var _shown_money := -1.0
 var _tick := 0.0
 var _quest_key := ""
-var _box: PanelContainer
+var _raut := ""
 
 
 func _init(u: Antarmuka) -> void:
@@ -42,66 +56,23 @@ func _init(u: Antarmuka) -> void:
 
 
 func _ready() -> void:
-	var box := _dark([8, 5, 9, 6])
-	box.position = Vector2(6, 6)
-	add_child(box)
-	_box = box
-	var v := Kit.col(3)
-	box.add_child(v)
-	var h := Kit.row(5)
-	v.add_child(h)
-	_weather = Kit.icon("w_cerah", 0.8)
-	h.add_child(_weather)
-	_date = Kit.label("", 11, Kit.MIST)
-	_clock = Kit.strong("", 15, Kit.CREAM)
-	h.add_child(_clock)
-	h.add_child(_date)
-	var m := Kit.row(5)
-	v.add_child(m)
-	m.add_child(Kit.icon("koin", 0.8))
-	_money = Kit.strong("", 15, Color("ffd76a"))
-	m.add_child(_money)
-	var e := Kit.row(5)
-	v.add_child(e)
-	e.add_child(Kit.icon("energi", 0.8))
-	_energy = Kit.bar(100, 100, "hijau", 76, 10)
-	e.add_child(_energy)
-	_load = Kit.label("", 11, Kit.MIST)
-	e.add_child(_load)
-	var x := Kit.row(5)
-	v.add_child(x)
-	x.add_child(Kit.icon("bintang", 0.8))
-	_xp = Kit.bar(0, 1, "ungu", 76, 8)
-	x.add_child(_xp)
-	_level = Kit.label("", 11, Kit.MIST)
-	x.add_child(_level)
-
-	_quest.add_theme_stylebox_override("panel", Kit.box("gelap", [6], [8, 4, 8, 5]))
-	_quest.mouse_filter = MOUSE_FILTER_STOP
-	_quest.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	_quest.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed: ui.menu("misi"))
-	add_child(_quest)
-	var qv := Kit.col(1)
-	_quest.add_child(qv)
-	_quest_title = Kit.strong("", 11, Color("ffd76a"))
-	_quest_title.clip_text = true
-	_quest_title.custom_minimum_size.x = 148
-	qv.add_child(_quest_title)
-	_quest_steps.add_theme_constant_override("separation", 0)
-	qv.add_child(_quest_steps)
+	_build_status()
+	_build_time()
+	_build_quest()
+	_build_ride()
 
 	_prompt.add_theme_stylebox_override("panel", Kit.box("gelap", [6], [8, 4, 10, 5]))
 	_prompt.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_prompt)
 	var ph := Kit.row(6)
 	_prompt.add_child(ph)
-	_prompt_key = Kit.strong("E", 12, Color("1d2b2a"))
+	_prompt_key = Kit.strong("E", 12, Kit.INK)
 	var kc := Kit.card("tombol_krem", 5)
 	kc.size_flags_horizontal = SIZE_SHRINK_CENTER
 	kc.mouse_filter = MOUSE_FILTER_IGNORE
 	kc.add_child(_prompt_key)
 	ph.add_child(kc)
-	_prompt_icon = Kit.icon("cek", 0.8)
+	_prompt_icon = Kit.icon("cek")
 	ph.add_child(_prompt_icon)
 	_prompt_text = Kit.strong("", 12, Kit.CREAM)
 	ph.add_child(_prompt_text)
@@ -113,7 +84,7 @@ func _ready() -> void:
 		var b := Kit.button("", ui.set_tool.bind(t), "Tab", TOOL_ICON[t])
 		b.tooltip_text = "%s (%d)" % [Db.t(TOOL_NAME[t]), i + 1]
 		b.focus_mode = FOCUS_NONE
-		b.custom_minimum_size = Vector2(33, 31)
+		b.custom_minimum_size = Vector2(35, 34)
 		_tools.add_child(b)
 
 	_menu.add_theme_constant_override("separation", 3)
@@ -122,17 +93,26 @@ func _ready() -> void:
 		var b := Kit.button("", ui.menu.bind(d[0]), "Tab", d[0])
 		b.focus_mode = FOCUS_NONE
 		b.tooltip_text = Db.t(Settings.ACTIONS[d[1]][0])
-		b.custom_minimum_size = Vector2(34, 32)
+		b.custom_minimum_size = Vector2(36, 34)
 		_menu.add_child(b)
 
+	_mini_frame.add_theme_stylebox_override("panel", Kit.box("bingkai", [4], [0]))
+	_mini_frame.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_mini_frame)
 	_mini = Peta.new(ui, true)
 	_mini.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed: ui.menu("peta"))
 	add_child(_mini)
+	_choice = Kit.button("", func(): ui.world.minta.emit("putusan", ""), "Emas", "putusan")
+	_choice.focus_mode = FOCUS_NONE
+	_choice.tooltip_text = Db.t("Keputusan menunggu")
+	add_child(_choice)
 	_arrow = Panah.new(ui)
 	add_child(_arrow)
 	move_child(_arrow, 0)
-	_area = Kit.outline(Kit.title("", 20, Kit.CREAM))
-	_area.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_area.add_theme_stylebox_override("panel", Kit.box("pita", [15, 4, 15, 7], [24, 2, 24, 6]))
+	_area.mouse_filter = MOUSE_FILTER_IGNORE
+	_area_text = Kit.title("", 16, Kit.CREAM)
+	_area.add_child(_area_text)
 	add_child(_area)
 	resized.connect(_layout)
 	_box.resized.connect(_layout)
@@ -149,26 +129,151 @@ func _dark(pad: Array) -> PanelContainer:
 	return p
 
 
+## Potret pemain dengan raut sesuai keadaannya, uang, energi, dan muatan tas.
+func _build_status() -> void:
+	_box = _dark([5, 5, 9, 6])
+	_box.position = Vector2(6, 6)
+	add_child(_box)
+	var h := Kit.row(7)
+	_box.add_child(h)
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 2)
+	left.mouse_filter = MOUSE_FILTER_IGNORE
+	h.add_child(left)
+	var f := Kit.framed("petani", "biasa", 40)
+	_face = f.get_child(0)
+	left.add_child(f)
+	_xp = Kit.bar(0, 1, "ungu", 46, 6)
+	left.add_child(_xp)
+	var v := Kit.col(1)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_child(v)
+	var m := Kit.row(5)
+	v.add_child(m)
+	m.add_child(Kit.icon("koin", 0.7))
+	_money = Kit.strong("", 15, Color("ffd76a"))
+	m.add_child(_money)
+	var e := Kit.row(5)
+	v.add_child(e)
+	e.add_child(Kit.icon("energi", 0.7))
+	_energy = Kit.bar(100, 100, "hijau", 64, 9)
+	e.add_child(_energy)
+	_mood = Kit.label("", 10, Kit.MIST)
+	e.add_child(_mood)
+	var l := Kit.row(5)
+	v.add_child(l)
+	l.add_child(Kit.icon("tas", 0.7))
+	_load_bar = Kit.bar(0, 1, "kuning", 64, 9)
+	l.add_child(_load_bar)
+	_load = Kit.label("", 10, Kit.MIST)
+	l.add_child(_load)
+	_level = Kit.outline(Kit.strong("", 10, Color("ffe9a8")), Color("1b1412"), 4)
+	var over := Control.new()
+	over.mouse_filter = MOUSE_FILTER_IGNORE
+	f.add_child(over)
+	over.add_child(_level)
+	_level.position = Vector2(1, 27)
+
+
+func _build_time() -> void:
+	_time = _dark([8, 3, 10, 4])
+	add_child(_time)
+	var h := Kit.row(6)
+	_time.add_child(h)
+	_sun = Matahari.new(ui)
+	h.add_child(_sun)
+	_clock = Kit.strong("", 16, Kit.CREAM)
+	h.add_child(_clock)
+	_weather = Kit.icon("w_cerah")
+	h.add_child(_weather)
+	_date = Kit.label("", 10, Kit.MIST)
+	h.add_child(_date)
+
+
+func _build_quest() -> void:
+	_quest.add_theme_stylebox_override("panel", Kit.box("gelap", [6], [8, 4, 8, 5]))
+	_quest.mouse_filter = MOUSE_FILTER_STOP
+	_quest.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	_quest.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed: ui.menu("misi"))
+	add_child(_quest)
+	var qv := Kit.col(1)
+	_quest.add_child(qv)
+	var qh := Kit.row(4)
+	qv.add_child(qh)
+	qh.add_child(Kit.icon("misi", 0.7))
+	_quest_title = Kit.strong("", 11, Color("ffd76a"), true)
+	_quest_title.custom_minimum_size.x = 142
+	qh.add_child(_quest_title)
+	_quest_steps.add_theme_constant_override("separation", 0)
+	qv.add_child(_quest_steps)
+
+
+func _build_ride() -> void:
+	_ride = _dark([8, 4, 10, 5])
+	add_child(_ride)
+	var v := Kit.col(1)
+	_ride.add_child(v)
+	var h := Kit.row(8)
+	v.add_child(h)
+	_ride_name = Kit.strong("", 11, Color("ffd76a"))
+	h.add_child(_ride_name)
+	h.add_child(Kit.spacer())
+	_ride_speed = Kit.strong("", 13, Kit.CREAM)
+	h.add_child(_ride_speed)
+	var g := Kit.row(5)
+	v.add_child(g)
+	g.add_child(Kit.icon("bbm", 0.7))
+	_ride_fuel = Kit.bar(1, 1, "biru", 54, 8)
+	g.add_child(_ride_fuel)
+	g.add_child(Kit.icon("kit_servis", 0.7))
+	_ride_state = Kit.bar(1, 1, "hijau", 54, 8)
+	g.add_child(_ride_state)
+
+
+## Susunan untuk layar mendatar: keadaan di kiri atas, jam di tengah, menu dan peta di kanan atas.
+## Sisi kiri bawah dan kanan bawah dibiarkan kosong untuk joystick dan tombol sentuh.
 func _layout() -> void:
+	if _time == null or _mini == null:
+		return
 	var touch := Settings.use_touch()
 	var tall := size.y > size.x
-	_menu.reset_size()
+	for p in [_menu, _box, _time, _ride, _choice]:
+		p.reset_size()
 	_mini.size = Vector2(98, 62)
 	if tall:
-		_menu.position = Vector2(6, _box.position.y + _box.size.y + 4)
-		_mini.position = Vector2(size.x - 104, 6)
-		_quest.position = Vector2(size.x - _quest.size.x - 6, 74 if size.x - _quest.size.x - 12 > _menu.size.x else _menu.position.y + 38)
+		_time.position = Vector2(6, _box.position.y + _box.size.y + 4)
+		_menu.position = Vector2(6, _time.position.y + _time.size.y + 4)
+		_mini.position = Vector2(size.x - 107, 9)
+		_quest.position = Vector2(size.x - _quest.size.x - 6, _menu.position.y + 40)
 	else:
 		_menu.position = Vector2(size.x - _menu.size.x - 6, 6)
-		_mini.position = Vector2(size.x - 104, 42)
-		_quest.position = Vector2(size.x - _quest.size.x - 6, 108)
+		_mini.position = Vector2(size.x - 107, 47)
+		var gap := Vector2(_box.position.x + _box.size.x + 6, _menu.position.x - 6)
+		_date.visible = true
+		_time.reset_size()
+		if _time.size.x > gap.y - gap.x:
+			_date.visible = false
+			_time.reset_size()
+		if _time.size.x > gap.y - gap.x:
+			_time.position = Vector2(_mini.position.x - _time.size.x - 8, 44)
+		else:
+			_time.position = Vector2(clampf((size.x - _time.size.x) * 0.5, gap.x, gap.y - _time.size.x), 6).round()
+		_quest.position = Vector2(6, _box.position.y + _box.size.y + 4)
+	_mini_frame.position = _mini.position - Vector2(3, 3)
+	_mini_frame.size = _mini.size + Vector2(6, 6)
+	_choice.position = Vector2(size.x - _choice.size.x - 6, _mini.position.y + _mini.size.y + 7)
 	_tools.visible = not touch
 	_tools.reset_size()
 	_tools.position = Vector2(((size.x - _tools.size.x) * 0.5), size.y - _tools.size.y - 6).round()
-	_area.position = Vector2(0, size.y * (0.26 if not tall else 0.3))
-	_area.size.x = size.x
+	_ride.position = Vector2((size.x - _ride.size.x) * 0.5 if touch or tall else 6.0, size.y - _ride.size.y - (6 if touch or not tall else 46)).round()
+	_place_area()
 	_prompt_key.get_parent().visible = not touch
 	_prompt_key.text = Settings.key_name("interaksi")
+
+
+func _place_area() -> void:
+	_area.reset_size()
+	_area.position = Vector2((size.x - _area.size.x) * 0.5, 44 if size.x >= size.y else size.y * 0.3).round()
 
 
 func refresh_tools() -> void:
@@ -181,16 +286,41 @@ func refresh_tools() -> void:
 func refresh() -> void:
 	var s := ui.world.sim.s
 	_clock.text = Fmt.clock(s.hour)
-	_date.text = Db.t("%s, tahun %d") % [s.date_text(), s.year()]
+	_date.text = "%s\n%s" % [s.date_text(), Db.t("Tahun %d") % s.year()]
 	_weather.texture = Art.icon(Db.weather.jenis[s.weather].ikon)
 	_energy.max_value = s.max_energy()
 	_energy.value = s.energy
-	_energy.color = Kit.bar_color(s.energy)
-	_load.text = "%s/%d kg" % [Fmt.num(s.bag.total_kg()), int(s.capacity())]
-	_load.add_theme_color_override("font_color", Color("ff9d7a") if s.bag.total_kg() > s.capacity() * 0.95 else Kit.MIST)
-	_level.text = "Level %d" % s.level
+	_energy.color = Kit.bar_color(s.energy / s.max_energy() * 100.0)
+	var c := s.condition()
+	_mood.text = {"segar": Db.t("Segar"), "lelah": Db.t("Lelah"), "letih": Db.t("Letih"), "kuyup": Db.t("Kuyup")}[c]
+	_mood.add_theme_color_override("font_color", {"segar": Color("a9d38a"), "lelah": Color("ffd76a"), "letih": Color("ff9d7a"), "kuyup": Color("9fd0ea")}[c])
+	var raut := "biasa" if c == "segar" else "cemas"
+	if raut != _raut:
+		_raut = raut
+		_face.texture = Kit.face_tex("petani", raut, 40)
+	var kg := s.bag.total_kg()
+	_load_bar.max_value = s.capacity()
+	_load_bar.value = kg
+	_load_bar.color = "merah" if kg > s.capacity() * 0.95 else "kuning"
+	_load.text = "%s/%d kg" % [Fmt.num(kg), int(s.capacity())]
+	_level.text = "Lv %d" % s.level
 	_xp.max_value = Sim.xp_need(s.level)
 	_xp.value = s.xp
+	_choice.visible = not quiet and not s.putusan.is_empty()
+	_choice.text = str(s.putusan.size())
+	_ride.visible = not quiet and s.active_vehicle != ""
+	if _ride.visible:
+		var def := Db.get_def("vehicle", s.active_vehicle)
+		var v: Dictionary = s.vehicles[s.active_vehicle]
+		_ride_name.text = def.nama
+		_ride_fuel.visible = def.tangki > 0
+		_ride_fuel.get_parent().get_child(0).visible = def.tangki > 0
+		_ride_fuel.max_value = maxf(1.0, def.tangki)
+		_ride_fuel.value = v.bbm
+		_ride_fuel.color = "biru" if v.bbm > def.tangki * 0.2 else "merah"
+		_ride_state.max_value = 100.0
+		_ride_state.value = v.kondisi
+		_ride_state.color = Kit.bar_color(v.kondisi)
 	_refresh_quest(s)
 
 
@@ -208,8 +338,8 @@ func _refresh_quest(s: GameState) -> void:
 		for i in def.langkah.size():
 			var p := Quests.progress(s, id, i)
 			var many: bool = p[1] > 1.0
-			if p[0] >= p[1] and size.y > size.x:
-				continue                                # layar tegak: hanya langkah yang belum selesai
+			if p[0] >= p[1] and def.langkah.size() > 2:
+				continue                                # misi panjang: hanya langkah yang belum selesai
 			lines.append([def.langkah[i].teks + (" (%s/%s)" % [Fmt.num(p[0]), Fmt.num(p[1])] if many else ""), p[0] >= p[1]])
 	for l in lines: key += l[0] + str(l[1])
 	if key == _quest_key:
@@ -235,6 +365,8 @@ func _process(delta: float) -> void:
 		_shown_money = s.money
 	_shown_money = lerpf(_shown_money, s.money, 1.0 - exp(-delta * 9.0)) if absf(_shown_money - s.money) > 60.0 else float(s.money)
 	_money.text = Fmt.rp(_shown_money)
+	if _ride.visible:
+		_ride_speed.text = Db.t("%d km/jam") % int(ui.world.player.speed_now / 12.0 * 3.6)
 	_tick -= delta
 	if _tick <= 0.0:
 		_tick = 0.2
@@ -245,18 +377,25 @@ func _process(delta: float) -> void:
 		_prompt_text.text = t.teks
 		_prompt_icon.texture = Art.icon(t.ikon)
 		_prompt.reset_size()
-		_prompt.position = Vector2((size.x - _prompt.size.x) * 0.5, size.y - _prompt.size.y - (44 if _tools.visible else 12)).round()
+		var under := 46.0 if _tools.visible else (_ride.size.y + 12.0 if _ride.visible else 12.0)
+		_prompt.position = Vector2((size.x - _prompt.size.x) * 0.5, size.y - _prompt.size.y - under).round()
 		if not _tools.visible and size.y > size.x:
 			_prompt.position.y = roundf(size.y * 0.5 + 58)
 	var where := ui.world.area()
 	if where != _last_area:
 		_last_area = where
-		_area.text = where
+		_area_text.text = where
 		_area_t = 2.6
+		_place_area()
 	_area_t = maxf(0.0, _area_t - delta)
 	_area.modulate.a = clampf(minf(_area_t * 1.6, (2.6 - _area_t) * 4.0), 0.0, 1.0)
 	_menu.visible = not quiet
 	_mini.visible = not quiet
+	_mini_frame.visible = not quiet
+	_time.visible = not quiet
+	if quiet:
+		_ride.visible = false
+		_choice.visible = false
 	_arrow.visible = not quiet
 
 
@@ -295,3 +434,35 @@ class Panah extends Control:
 		var n := d.orthogonal()
 		draw_colored_polygon(PackedVector2Array([at + d * 11, at - d * 6 + n * 10, at - d * 6 - n * 10]), Color("12211f"))
 		draw_colored_polygon(PackedVector2Array([at + d * 8, at - d * 4 + n * 7, at - d * 4 - n * 7]), Color("ffd84d"))
+
+
+## Busur kecil yang menunjukkan letak matahari atau bulan.
+class Matahari extends Control:
+	var ui: Antarmuka
+
+	func _init(u: Antarmuka) -> void:
+		ui = u
+		custom_minimum_size = Vector2(34, 18)
+		size_flags_vertical = SIZE_SHRINK_CENTER
+		mouse_filter = MOUSE_FILTER_IGNORE
+
+	func _process(_d: float) -> void:
+		if Engine.get_process_frames() % 30 == 0:
+			queue_redraw()
+
+	func _draw() -> void:
+		if ui.world == null:
+			return
+		var h := ui.world.sim.s.hour
+		var day := h >= 6.0 and h < 18.0
+		var k := (h - 6.0) / 12.0 if day else fposmod(h - 18.0, 24.0) / 12.0
+		for i in 9:
+			var a := PI * (1.0 + i / 8.0)
+			draw_rect(Rect2((Vector2(17, 17) + Vector2(cos(a) * 15.0, sin(a) * 13.0)).round(), Vector2.ONE), Color("7d5e49"))
+		var at := PI * (1.0 + clampf(k, 0.0, 1.0))
+		var p := (Vector2(17, 17) + Vector2(cos(at) * 15.0, sin(at) * 13.0)).round()
+		draw_rect(Rect2(p - Vector2(3, 2), Vector2(6, 4)), Color("ffd84d") if day else Color("dfe8f2"))
+		draw_rect(Rect2(p - Vector2(2, 3), Vector2(4, 6)), Color("ffd84d") if day else Color("dfe8f2"))
+		if not day:
+			draw_rect(Rect2(p + Vector2(0, -2), Vector2(3, 3)), Color("2a1f1a"))
+		draw_rect(Rect2(0, 17, 34, 1), Color("b98a2e"))

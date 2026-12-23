@@ -91,4 +91,4 @@ Belum:
 
 ## Lisensi
 
-Huruf Pixelify Sans dan Atkinson Hyperlegible memakai SIL Open Font License 1.1. Godot Engine berlisensi MIT. Teks lengkapnya di `lisensi.txt`.
+Huruf Jersey 15 dan Atkinson Hyperlegible memakai SIL Open Font License 1.1. Godot Engine berlisensi MIT. Teks lengkapnya di `lisensi.txt`.

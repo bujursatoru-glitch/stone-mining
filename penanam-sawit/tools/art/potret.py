@@ -6,7 +6,7 @@ IRIS = {'sawo': 'matang'}
 
 
 def potret(nama, raut='biasa', S=96):
-    sp = dict(ORANG[nama]); sp['naik_topi'] = {'helm': 2.0, 'topi': .8, 'kain_topi': .9, 'topi_mundur': .5}.get(sp['kepala'], 0); k = 3.15 / (.55 + .45 * sp['tinggi']); p = pose(hr=(.0, .02, .03 if raut != 'cemas' else -.05), tl=('fk', .05, .12, .15), tk=('fk', .05, .12, .15))
+    tidur = raut == 'tidur'; sp = dict(ORANG[nama]); sp['kepala'] = 'rambut' if tidur else sp['kepala']; sp['naik_topi'] = {'helm': 2.0, 'topi': .8, 'kain_topi': .9, 'topi_mundur': .5}.get(sp['kepala'], 0); k = 3.15 / (.55 + .45 * sp['tinggi']); p = pose(hr=(.0, .02, .03 if raut != 'cemas' else -.05), tl=('fk', .05, .12, .15), tk=('fk', .05, .12, .15))
     g, J = tubuh(sp, p); c = J['K'] + np.array([0, 0, -3.4 * J['hs']])
     T = []
     for t in g.t: q = np.array(t, float).reshape(-1, 8); q[:, :3] = (q[:, :3] - c) * k; T.append(q.reshape(np.shape(t)))
@@ -39,7 +39,9 @@ def potret(nama, raut='biasa', S=96):
     for s in (-1, 1):
         x, y = f(s * 2.05, .35); w = 3.7 if s < 0 else 3.3; hgt = 2.7 if not muda else 3.2
         oval(x, y - .2, w + 1, hgt + 1.1, sk[1], .45)
-        if raut == 'senang':
+        if tidur:
+            garis([(x - w, y - .3), (x - w * .4, y + 1.2), (x + w * .4, y + 1.2), (x + w, y - .3)], INK, 1); garis([(x - w * .6, y + 2.4), (x + w * .6, y + 2.4)], sk[1], 1, .5)
+        elif raut == 'senang':
             garis([(x - w, y + 1.2), (x - w * .4, y - .9), (x + w * .4, y - .9), (x + w, y + 1.2)], INK, 2 if pr else 1); garis([(x - w + 1, y + 1.6), (x + w - 1, y + 1.6)], sk[1])
         else:
             oval(x, y, w, hgt, (246, 240, 230)); garis([(x - w + .5, y - hgt + .9), (x + w - .5, y - hgt + .9)], mix((246, 240, 230), sk[1], .5))
@@ -51,7 +53,7 @@ def potret(nama, raut='biasa', S=96):
             for a_ in np.linspace(0, TAU, 60): cap(x + math.cos(a_) * (w + 2), y + math.sin(a_) * (hgt + 2.2), fr, 1, True)
             for q in range(3): cap(x - 2 + q, y - 3 + (2 - q), (255, 255, 255), .5)
         # alis
-        bx, by = f(s * 2.1, 2.55); d = {'biasa': .4, 'senang': -.4, 'cemas': -1.6}[raut] * s; q = 4.6 if not pr else 4.0; al = hr[1] if not tua else hr[2]
+        bx, by = f(s * 2.1, 2.55); d = {'biasa': .4, 'senang': -.4, 'cemas': -1.6, 'tidur': -.5}[raut] * s; q = 4.6 if not pr else 4.0; al = hr[1] if not tua else hr[2]
         garis([(bx - q, by + (1 if s < 0 else 0) + d), (bx - q * .2, by - 1), (bx + q, by + (1 if s > 0 else 0) - d)], al, 2 if not pr else 1, .92)
     if sp.get('kaca'): a_, b_ = f(-.7, .5), f(.7, .5); garis([a_, b_], (46, 50, 60))
     # hidung

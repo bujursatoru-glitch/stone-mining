@@ -74,7 +74,7 @@ func tick(delta: float, s: GameState, size: Vector2, cam_: Vector2, fx: Fx, view
 
 
 func _draw_rain() -> void:
-	var n := int(DROPS * rain)
+	var n := int(DROPS * rain * [0.45, 0.75, 1.0][Settings.tier()])
 	var pts := PackedVector2Array()
 	for i in n:
 		var a := _drops[i] * _size

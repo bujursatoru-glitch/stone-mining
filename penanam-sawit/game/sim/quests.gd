@@ -122,4 +122,6 @@ static func for_npc(s: GameState, npc: String) -> Array:
 
 static func marker(s: GameState, npc: String) -> String:
 	var l := for_npc(s, npc)
+	if s.putusan.any(func(x): return Db.get_def("putusan", x.id).dari == npc):
+		return "putusan" if l.is_empty() or l[0][1] != "selesai" else "seru"
 	return "" if l.is_empty() else ("seru" if l[0][1] == "selesai" else "tanya")

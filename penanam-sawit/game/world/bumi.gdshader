@@ -57,14 +57,20 @@ void fragment() {
 			float isi = (a - 200.0) / 50.0;             // makin besar makin cepat tergenang
 			float batas = 1.0 - basah * 0.98;
 			if (isi > batas) {
-				float dalam = clamp((isi - batas) * 3.0, 0.0, 1.0);
-				float n = texture(derau, (p * vec2(1.0, 1.6) + vec2(jam * 3.0, 0.0)) / 128.0).r;
-				vec3 langit = mix(vec3(0.30, 0.34, 0.38), vec3(0.62, 0.72, 0.76), siang);
-				g = mix(c.rgb * 0.60, langit, 0.30 + 0.28 * dalam);
-				g += step(0.62, n) * 0.07 * siang;
-				g += rintik(p, hujan) * 0.26;
+				// air keruh: warna tanah yang menggelap di tepi, pantulan langit hanya berupa bilah tipis di tengah
+				float lebih = isi - batas;
+				float dalam = clamp(lebih * 3.2, 0.0, 1.0);
+				float n = texture(derau, (p * vec2(0.9, 3.4) + vec2(jam * 4.0, 0.0)) / 128.0).r;
+				float n2 = texture(derau, (p * vec2(1.0, 1.7) - vec2(jam * 2.0, 0.0)) / 150.0).r;
+				vec3 langit = mix(vec3(0.16, 0.19, 0.25), vec3(0.56, 0.64, 0.66), siang);
+				vec3 keruh = mix(c.rgb * 0.62, vec3(0.30, 0.30, 0.26) * mix(0.55, 1.0, siang), 0.35 + 0.35 * dalam);
+				g = mix(keruh, langit, 0.16 * dalam);
+				g = mix(g, langit, step(0.585, n) * smoothstep(0.10, 0.45, dalam) * 0.42);
+				g = mix(g, langit * 1.12, step(0.66, n) * step(0.5, n2) * smoothstep(0.2, 0.5, dalam) * 0.45);
+				g *= 1.0 - 0.20 * (1.0 - step(0.035, lebih));
+				g += rintik(p, hujan) * 0.22;
 			} else if (isi > batas - 0.10) {
-				g *= 0.86;
+				g *= 0.88;
 			}
 		}
 		COLOR = vec4(g, 1.0);

@@ -33,7 +33,7 @@ func isi() -> void:
 	if float(b.get("olah", 0)) > 0.0:
 		add_child(Kit.item(Kit.icon("cpo"), Db.t("Pabrik mini mengolah %s") % Fmt.kg(b.olah), Db.t("Hasil %s CPO dan %s inti sawit.") % [Fmt.kg(b.cpo), Fmt.kg(b.kernel)]))
 	for m in b.get("mogok", []):
-		add_child(Kit.item(Kit.icon("seru"), Db.t("%s mogok") % m, Db.t("Rawat dari lahannya atau lewat menu Usaha.")))
+		add_child(Kit.item(Kit.icon("seru"), Db.t("%s mogok") % m, Db.t("Rawat dari lahannya atau lewat menu Perusahaan.")))
 	var d := s.money - before
 	if d != 0:
 		add_child(Kit.strong(Db.t("Kas semalam %s%s") % ["+" if d > 0 else "", Fmt.rp(d)], 12, Kit.GREEN if d > 0 else Kit.RED, true))

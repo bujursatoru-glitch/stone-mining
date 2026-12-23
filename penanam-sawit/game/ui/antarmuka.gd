@@ -11,6 +11,7 @@ var hud: Hud
 var touch: Sentuh
 var stack: Array = []             ## Layar atau Dialog yang terbuka
 var _toasts := VBoxContainer.new()
+var _turn: Putar                  ## penutup layar saat ponsel dipegang tegak
 var _queue: Array = []            ## layar yang menunggu giliran, misalnya temuan mutasi
 
 
@@ -42,7 +43,21 @@ func fit() -> void:
 	var tall := root.size.y > root.size.x
 	Kit.sempit = root.size.x < (440.0 if tall else 510.0)
 	_toasts.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_toasts.offset_top = 168 if tall else 6
+	_ask_to_turn(tall and Settings.use_touch())
+	_toasts.offset_top = 168 if tall else 44
+
+
+## Permainan ini untuk layar mendatar. Di Android arahnya dikunci oleh sistem; di peramban ponsel pemain diminta memutar layar.
+func _ask_to_turn(on: bool) -> void:
+	if on == (_turn != null):
+		return
+	if on:
+		_turn = Putar.new()
+		add_child(_turn)
+	else:
+		_turn.queue_free()
+		_turn = null
+	_sync()
 
 
 ## Bagian layar yang tidak tertutup lekuk kamera, dalam satuan antarmuka.
@@ -90,9 +105,9 @@ func busy() -> bool:
 
 func _sync() -> void:
 	var open := busy()
-	Game.paused = open or world == null
+	Game.paused = open or world == null or _turn != null
 	if world != null:
-		world.control = not open
+		world.control = not open and _turn == null
 	if hud != null:
 		hud.visible = not open or stack[-1] is Dialog
 		hud.quiet = open
@@ -146,7 +161,7 @@ func toast(text: String, ico := "cek") -> void:
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var h := Kit.row(6)
 	p.add_child(h)
-	h.add_child(Kit.icon(ico if Art.has("ikon/" + ico) else "cek", 0.8))
+	h.add_child(Kit.icon(ico if Art.has("ikon/" + ico) else "cek"))
 	var l := Kit.label(text, 12, Kit.CREAM)
 	if l.get_minimum_size().x > root.size.x * 0.62:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -155,6 +170,7 @@ func toast(text: String, ico := "cek") -> void:
 	p.set_meta("teks", text)
 	p.set_meta("sisa", 2.0 + text.length() * 0.035)
 	_toasts.add_child(p)
+	Kit.pop.call_deferred(p)
 	if _toasts.get_child_count() > 3:
 		_toasts.get_child(0).queue_free()
 
@@ -163,7 +179,7 @@ func _process(delta: float) -> void:
 	for c in _toasts.get_children():
 		var left: float = c.get_meta("sisa") - delta
 		c.set_meta("sisa", left)
-		c.modulate.a = clampf(left * 3.0, 0.0, 1.0)
+		if left < 0.34: c.modulate.a = clampf(left * 3.0, 0.0, 1.0)
 		if left <= 0.0:
 			c.queue_free()
 
@@ -178,9 +194,9 @@ func menu(tab := "tas") -> void:
 	if world == null or busy():
 		return
 	Sfx.play("buka", 0.7)
-	var pages := [HalTas.new(), HalMisi.new(), HalPeta.new(), HalKebun.new(), HalPasar.new(), HalDex.new(), HalKendaraan.new(), HalUsaha.new(), HalPekerja.new(), HalDokumen.new(), HalCapaian.new(), HalAtur.new()]
-	var at := {"tas": 0, "misi": 1, "peta": 2, "kebun": 3, "pasar": 4, "dex": 5, "kendaraan": 6, "usaha": 7, "pekerja": 8, "dokumen": 9, "capaian": 10, "atur": 11}
-	window(pages, at.get(tab, 0), Vector2(596, 336))
+	var pages := [HalTas.new(), HalMisi.new(), HalPeta.new(), HalKebun.new(), HalPasar.new(), HalDex.new(), HalKendaraan.new(), HalUsaha.new(), HalPekerja.new(), HalDokumen.new(), HalStatistik.new(), HalCapaian.new(), HalAtur.new()]
+	var at := {"tas": 0, "misi": 1, "peta": 2, "kebun": 3, "pasar": 4, "dex": 5, "kendaraan": 6, "usaha": 7, "pekerja": 8, "dokumen": 9, "statistik": 10, "capaian": 11, "atur": 12}
+	window(pages, at.get(tab, 0), Vector2(612, 340))
 
 
 func _unhandled_input(e: InputEvent) -> void:

@@ -13,7 +13,7 @@ func _ready() -> void:
 		var done: bool = sim.s.quests.get("u11", {}).get("st", "") == "selesai"
 		if args.has("rinci") or not done:
 			print("\n".join(bot.log_))
-		print("benih %d: %s hari %d, level %d, %s, dex %d, lestari %d, reputasi %d, pohon %d, pencapaian %d" % [sd, "tamat" if done else "BELUM", days, sim.s.level, Fmt.rp(sim.s.money), sim.s.dex_count(), sim.s.lestari, sim.s.reputation, sim.s.palms.size(), sim.s.achievements.size()])
+		print("benih %d: %s hari %d, level %d, %s, dex %d, lestari %d, reputasi %d, pohon %d, pencapaian %d, keputusan %d, karier %d, servis %d" % [sd, "tamat" if done else "BELUM", days, sim.s.level, Fmt.rp(sim.s.money), sim.s.dex_count(), sim.s.lestari, sim.s.reputation, sim.s.palms.size(), sim.s.achievements.size(), int(sim.s.stats.get("bot_putusan", 0)), sim.s.karier, int(sim.s.stats.get("bot_servis", 0))])
 		if not done:
 			bad += 1
 			for q in sim.s.quests:

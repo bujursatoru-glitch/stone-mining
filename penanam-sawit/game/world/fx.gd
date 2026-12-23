@@ -10,7 +10,9 @@ var _font: Font = preload("res://fonts/tebal.woff2")
 
 
 func add(img: String, at: Vector2, vel: Vector2, life: float, color := Color.WHITE, grav := 0.0, scale_ := 1.0, floor_ := INF) -> void:
-	if _p.size() >= MAX:
+	if life > 0.9 and randf() > [0.4, 0.75, 1.0][Settings.tier()]:       # partikel hiasan dikurangi di perangkat lemah
+		return
+	if _p.size() >= [90, 170, MAX][Settings.tier()]:
 		_p.pop_front()
 	_p.append({"src": Art.rect(img), "tex": Art.sheet(img), "p": at, "v": vel, "l": life, "m": life, "c": color, "g": grav, "s": scale_, "f": floor_})
 

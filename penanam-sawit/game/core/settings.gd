@@ -11,9 +11,13 @@ const ACTIONS := {
 	"tas": ["Tas", [KEY_I]], "peta": ["Peta", [KEY_M]], "misi": ["Misi", [KEY_J]], "dex": ["SAWITDEX", [KEY_K]], "menu": ["Menu dan jeda", [KEY_ESCAPE]],
 }
 
-var values := {"musik": 0.7, "efek": 0.85, "suasana": 0.6, "skala_ui": 1.0, "skala_tombol": 1.0, "getar": true, "kilat": true, "goyang": true, "bayangan": true, "fps": 60, "sentuh": "otomatis", "bahasa": "id", "tombol": {}}
+var values := {"musik": 0.7, "efek": 0.85, "suasana": 0.6, "skala_ui": 1.0, "skala_tombol": 1.0, "getar": true, "kilat": true, "goyang": true, "bayangan": true, "mutu": "otomatis", "fps": 60, "sentuh": "otomatis", "bahasa": "id", "tombol": {}}
 var pixel_scale := 2
 var touch_seen := false
+var auto_tier := 2                 ## mutu yang sedang dipakai saat pilihannya "otomatis"
+var auto_cap := 60
+var _seen := 0.0
+var _frames := 0
 
 
 func _ready() -> void:
@@ -32,13 +36,49 @@ func _ready() -> void:
 	apply_keys()
 	get_window().size_changed.connect(apply_display)
 	apply_display()
-	Engine.max_fps = int(values.fps)
+	auto_tier = 1 if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") else 2
+	apply_cap()
+
+
+## Mutu gambar: 2 penuh, 1 sedang, 0 hemat. Bayangan, partikel, dan satwa mengikuti angka ini.
+func tier() -> int:
+	return {"tinggi": 2, "sedang": 1, "hemat": 0}.get(values.mutu, auto_tier)
+
+
+func apply_cap() -> void:
+	Engine.max_fps = mini(int(values.fps), auto_cap if values.mutu == "otomatis" else 60)
+
+
+## Mode otomatis menilai laju tiap lima detik. Kalau berat, mutu turun setingkat.
+## Kalau mutu terendah pun masih berat, laju dikunci 30 FPS supaya rata.
+func _process(delta: float) -> void:
+	if values.mutu != "otomatis" or get_tree().paused or DisplayServer.get_name() == "headless":
+		return
+	_seen += delta / Engine.time_scale
+	_frames += 1
+	if _seen >= 5.0:
+		judge(_frames / _seen)
+		_seen = 0.0
+		_frames = 0
+
+
+func judge(rate: float) -> void:
+	if Engine.max_fps > 0 and Engine.max_fps < 45 or rate >= 46.0:
+		return
+	if auto_tier > 0:
+		auto_tier -= 1
+		berubah.emit()
+	else:
+		auto_cap = 30
+		apply_cap()
 
 
 func put(k: String, v: Variant) -> void:
 	values[k] = v
-	if k == "fps":
-		Engine.max_fps = int(v)
+	if k == "mutu":
+		auto_cap = 60
+	if k in ["fps", "mutu"]:
+		apply_cap()
 	save()
 	if k == "bahasa":
 		Db.set_language(v)

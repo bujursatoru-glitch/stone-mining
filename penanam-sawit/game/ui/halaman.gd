@@ -7,6 +7,7 @@ var sim: Sim
 var s: GameState
 var judul := ""
 var ikon := ""
+var tab := ""                      ## nama pendek di rel menu, kosong berarti sama dengan judul
 
 
 func _init() -> void:

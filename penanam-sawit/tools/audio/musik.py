@@ -1,4 +1,4 @@
-"""Enam lagu. Tangga nadanya pentatonis, dengan sape', suling, saron, dan kendang."""
+"""Delapan lagu. Tangga nadanya pentatonis, dengan sape', suling, saron, dan kendang."""
 import sys
 from synth import *
 
@@ -136,8 +136,41 @@ def penghargaan():
     return s.done(2.6)
 
 
+def sungai():
+    """Menyusuri sungai: sape' mengalir tanpa putus, suling menyahut dari seberang."""
+    s = Lagu(76, 64)
+    ch = "Am F C G Am F C G Dm Am F C Dm Em F G".split()
+    for i, c in enumerate(ch):
+        ns = CH[c].split()
+        for k, p in enumerate([0, 1, 2, 3, 2, 3, 1, 2]):
+            s.put(petik(hz(ns[p]), 1.9 * s.b, 0.6, 0.997), i * 4 + k * .5 + rng.uniform(-.01, .01), 0.2 if k % 4 == 0 else 0.13, -0.3 + .08 * p, 0.35)
+        for n in ns[1:]: s.put(pad(hz(n), 4.6 * s.b), i * 4, 0.045, rng.uniform(-.6, .6), 0.6)
+    bassline(s, ch, [(0, 3.0)], 0.3)
+    s.tune(petik, "r 4 E5 1.5 D5 .5 C5 1 A4 1 C5 2 E5 1 G5 1 D5 3 r 1 E5 1 A5 1 G5 .5 E5 .5 C5 1 D5 2 E5 1 C5 1 A4 1 C5 1 D5 2 E5 1 D5 .5 C5 .5 D5 2", 0, 0.34, 0.2, 0.3, ring=2.6, bright=0.75, damp=0.998)
+    s.tune(suling, "A5 3 G5 .5 A5 .5 E5 3 r 1 F5 1.5 A5 .5 G5 1 F5 1 E5 2 G5 1 E5 1 D5 1.5 F5 .5 A5 1 F5 1 G5 2 E5 1 D5 1 C5 2 A4 1 C5 1 D5 3 r 1", 32, 0.17, 0.3, 0.7)
+    s.tune(bilah, "E6 1 r 3 r 2 C6 1 r 1 G6 1 r 3 r 2 D6 1 r 1 " * 4, 0, 0.05, 0.55, 0.8, ring=3, soft=True)
+    for i in range(0, 64, 2): s.put(kocok(.09, 38), i + 1, 0.05, 0.4, 0.15)
+    return s.done(2.6)
+
+
+def hutan():
+    """Hutan lindung: jarang, lapang, dan pelan. Kayu berongga dan suling rendah."""
+    s = Lagu(60, 48)
+    ch = "Am Em F C Dm Am F Em Am C F G".split()
+    for i, c in enumerate(ch):
+        for n in CH[c].split(): s.put(pad(hz(n), 4.9 * s.b, 4), i * 4, 0.06, rng.uniform(-.7, .7), 0.7)
+        ns = CH[c].split()
+        for k, p in ((0, 0), (1.5, 2), (2.5, 3)): s.put(petik(hz(ns[p]), 3.4 * s.b, 0.42, 0.998), i * 4 + k + rng.uniform(-.02, .02), 0.17, -0.2 + .15 * p, 0.55)
+    s.tune(suling, "r 4 E5 3 G5 1 A5 3 r 1 G5 1.5 E5 .5 D5 2 F5 3 E5 1 C5 3 r 1 A4 2 C5 1 E5 1 D5 3 r 1 E5 2 A5 2 G5 3 E5 1 F5 2 E5 1 D5 1 B4 3 r 1", 0, 0.15, 0.15, 0.85)
+    s.tune(bilah, "r 2 A5 .5 E6 .5 r 1 r 3 C6 1 r 4 r 1 G5 .5 D6 .5 r 2 " * 3, 0, 0.055, -0.45, 0.9, ring=4, soft=True)
+    for i in range(0, 48, 8):
+        for k, f in ((0, "A3"), (.75, "E4"), (1.5, "A3"), (5, "C4")): s.put(kayu(hz(f), .3), i + k, 0.1, 0.45, 0.6)
+    s.put(gong(6, 65), 0, 0.12, 0, 0.7)
+    return s.done(3.2)
+
+
 if __name__ == "__main__":
     out, which = sys.argv[1], sys.argv[2:]
-    for n in which or ["desa", "perkebunan", "pasar", "malam", "event", "penghargaan"]:
-        save(f"{out}/musik_{n}.ogg", globals()[n](), loud=0.13 if n != "malam" else 0.1, peak=0.89)
+    for n in which or ["desa", "perkebunan", "pasar", "malam", "event", "penghargaan", "sungai", "hutan"]:
+        save(f"{out}/musik_{n}.ogg", globals()[n](), loud=0.13 if n not in ("malam", "hutan") else 0.1, peak=0.89)
         print(n)

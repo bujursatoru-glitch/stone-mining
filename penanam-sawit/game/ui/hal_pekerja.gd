@@ -4,7 +4,7 @@ extends Halaman
 
 func _init() -> void:
 	super()
-	judul = Db.t("Pekerja")
+	judul = Db.t("Karyawan")
 	ikon = "pekerja"
 
 

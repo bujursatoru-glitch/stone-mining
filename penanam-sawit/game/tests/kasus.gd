@@ -60,7 +60,7 @@ func uji_data_saling_cocok() -> bool:
 		yes(Db.items.has(n.suka), n.id + " kesukaan")
 		yes(n.dialog.any(func(d): return not d.has("jika")), n.id + " punya dialog umum")
 		for d in n.dialog: NpcLogic.matches(GameState.new(), d.get("jika", {}), n.id)
-		yes(Art.has("potret/" + n.id) and Art.has(n.id + "/jalan/s/0"), n.id + " gambar")
+		yes(Art.has("potret/%s/biasa" % n.id) and Art.has("potret/%s/senang" % n.id) and Art.has("potret/%s/cemas" % n.id) and Art.has(n.id + "/jalan/s/0"), n.id + " gambar")
 	for id in Db.items: yes(Art.has("ikon/" + id), "ikon " + id)
 	for m in Db.muts:
 		yes(Art.has("ikon/tbs_" + m.id), "ikon mutasi " + m.id)
@@ -302,6 +302,7 @@ func uji_pekerja_dan_pabrik() -> bool:
 	var s := sim.s
 	s.money = 90000000
 	s.level = 12
+	s.karier = 7
 	s.docs = {"buku_usaha": 0, "izin_usaha": 0, "kajian_lingkungan": 0, "izin_olah": 0}
 	for id in ["gudang", "kantor", "mess", "pabrik_mini"]: yes(sim.build(id), "bangun " + id)
 	for r in ["kebun", "panen", "mekanik"]:
@@ -451,6 +452,17 @@ func uji_simpan_muat_utuh() -> bool:
 	return true
 
 
+func uji_sampah_bisa_dipungut_sesudah_muat() -> bool:
+	var sim := game(5)
+	sim.s.trash = [1, 3]
+	SaveStore.write(1, sim.s)
+	var b := Sim.new(SaveStore.read(1).state)
+	eq(b.s.trash, [1, 3], "indeks tetap bilangan bulat")
+	yes(b.pick_trash(3).get("ok", false), "sampah dipungut")
+	eq(b.s.trash, [1], "sampah hilang dari daftar")
+	return true
+
+
 func uji_berkas_rusak() -> bool:
 	var sim := game()
 	SaveStore.write(2, sim.s)
@@ -555,7 +567,7 @@ func uji_angka_dan_data_dua_bahasa() -> bool:
 func uji_banyak_pohon() -> bool:
 	var sim := game()
 	var s := sim.s
-	s.money = 900000000; s.level = 20; s.docs = {"izin_usaha": 0}; s.flags.jembatan = true
+	s.money = 900000000; s.level = 20; s.karier = 7; s.docs = {"izin_usaha": 0}; s.flags.jembatan = true
 	for id in ["barat", "selatan", "tua", "timur"]: yes(sim.buy_plot(id), "beli " + id)
 	for k in s.spots:
 		if not s.palms.has(k): sim._new_palm(k.get_slice(":", 0), int(k.get_slice(":", 1)), "rakyat").growth_stage = Palm.PRODUKTIF
@@ -565,4 +577,169 @@ func uji_banyak_pohon() -> bool:
 	var ms := (Time.get_ticks_usec() - t) / 10000.0
 	print("  118 pohon: %.1f ms untuk satu malam" % ms)
 	yes(ms < 250.0, "satu malam di bawah 250 ms")
+	return true
+
+
+# ---------------------------------------------------------------- aturan versi 2.0
+func uji_jenjang_karier() -> bool:
+	var sim := game()
+	var s := sim.s
+	eq(s.karier, 0, "mulai sebagai petani pemula")
+	s.money = 90000000
+	s.level = 20
+	s.flags.jembatan = true
+	yes(Business.plot_block(s, "selatan") != "", "lahan selatan terkunci jenjang")
+	yes(Karier.gate("vehicle", "truk") > Karier.gate("vehicle", "motor"), "truk terbuka sesudah motor")
+	for i in range(1, Db.career.size()):
+		yes(not Db.career[i].syarat.is_empty(), "%s punya syarat" % Db.career[i].id)
+		for c in Db.career[i].syarat:
+			yes(Quests.check(s, c.cek) >= 0.0, "syarat %s bisa dihitung" % c.cek)
+	s.stats["panen"] = 10
+	for k in ["pemula:0", "pemula:1", "pemula:2", "pemula:3", "pemula:4"]:
+		if not s.palms.has(k): sim._new_palm("pemula", int(k.get_slice(":", 1)), "rakyat")
+	var before := s.money
+	var got := Karier.advance(s)
+	yes(got.size() >= 1 and s.karier >= 1, "naik jenjang saat syarat terpenuhi")
+	yes(s.money > before, "hadiah jenjang diterima")
+	eq(Karier.advance(s).size(), 0, "tidak naik dua kali tanpa syarat baru")
+	return true
+
+
+func uji_setiap_keputusan() -> bool:
+	for d in Db.decisions:
+		yes(d.pilihan.size() >= 2 and d.diam.kabar != "", d.id + " lengkap")
+		yes(Db.has_def("npc", d.dari), d.id + " tokoh")
+		for i in d.pilihan.size():
+			var sim := game(3)
+			var s := sim.s
+			s.money = 50000000
+			s.energy = 100.0
+			for f in Db.facilities: s.facilities[f.id] = {"lv": 0, "kondisi": 90.0, "mogok": false}
+			for x in Db.docs: s.docs[x.id] = 0
+			for b in d.pilihan[i].get("barang", {}): s.bag.add(b, int(d.pilihan[i].barang[b]))
+			s.putusan = [{"id": d.id, "sisa": 2}]
+			var day := s.day
+			var r := sim.decide(d.id, i)
+			yes(r.ok, "%s pilihan %d bisa diambil" % [d.id, i])
+			yes(s.putusan.is_empty() and s.jejak[-1].id == d.id, "%s tercatat" % d.id)
+			yes(not sim.decide(d.id, i).ok, "%s tidak bisa dipilih dua kali" % d.id)
+			while s.day < day + 6: sim.sleep()
+			yes(s.money >= 0 and s.tunda.filter(func(x): return x.id == d.id).is_empty(), "%s akibatnya tuntas" % d.id)
+		# dibiarkan sampai lewat tenggat
+		var sim2 := game(4)
+		sim2.s.putusan = [{"id": d.id, "sisa": 0}]
+		var news := Putusan.day(sim2.s, sim2.rng)
+		yes(not news.is_empty() and sim2.s.putusan.is_empty(), d.id + " lewat tenggat memberi akibat")
+	return true
+
+
+## Jalan yang melanggar hukum tidak pernah menghasilkan uang.
+func uji_melanggar_tidak_menguntungkan() -> bool:
+	for d in Db.decisions:
+		for p in d.pilihan + [d.diam]:
+			var bad_rep: float = (p.get("akibat", {}).get("rep", {}) as Dictionary).get("patuh", 0.0) + p.get("akibat", {}).get("lestari", 0.0)
+			if bad_rep >= -2.0:
+				continue
+			var gain: float = p.get("akibat", {}).get("uang", 0.0) - p.get("biaya", 0.0)
+			var t: Dictionary = p.get("tunda", {})
+			var later := maxf(t.get("akibat", {}).get("uang", 0.0), t.get("lain", {}).get("akibat", {}).get("uang", 0.0))
+			yes(gain + later <= 0.0, "%s: %s tidak untung" % [d.id, p.get("teks", "diam")])
+	yes(not Db.plots.any(func(p): return "hutan" in p.id), "hutan lindung tidak dijual")
+	return true
+
+
+func uji_umur_dan_catatan_sawit() -> bool:
+	var sim := game()
+	var s := sim.s
+	s.bag.add("bibit_rakyat", 1)
+	var key := ""
+	for k in s.spots:
+		if not s.palms.has(k):
+			s.spots[k] = 1
+			key = k
+			break
+	yes(sim.act(key, "tanam").ok, "tanam")
+	var p: Palm = s.palms[key]
+	eq(p.log.size(), 1, "tanam tercatat")
+	var last := p.years()
+	var first_fruit := -1.0
+	for d in 40:
+		p.water = 90.0; p.fertility = 90.0; p.weeds = 0.0; p.pests = 0.0; p.health = 95.0
+		sim.sleep()
+		yes(p.years() >= last - 0.001, "umur tidak pernah mundur")
+		last = p.years()
+		if first_fruit < 0.0 and p.is_ripe(): first_fruit = last
+	yes(first_fruit >= 2.5, "panen pertama paling cepat umur 2,5 tahun, dapat %s" % first_fruit)
+	for i in 30: p.note(i, "siram")
+	eq(p.log.size(), 14, "catatan dibatasi 14 baris")
+	return true
+
+
+func uji_muatan_dan_nota() -> bool:
+	var sim := game()
+	var s := sim.s
+	s.vehicles = {"sepeda": {"bbm": 0.0, "kondisi": 90.0, "mogok": false, "lots": [], "x": s.player_pos.x + 40.0, "y": s.player_pos.y, "arah": 4}}
+	s.active_vehicle = ""
+	s.bag.add_lot({"m": [], "q": "B", "kg": s.capacity() + 40.0, "n": 4})
+	var total := s.bag.total_kg()
+	yes(sim.stow(), "kelebihan muatan masuk ke bak sepeda")
+	yes(s.bag.total_kg() <= s.capacity() + 0.1, "tas tidak kelebihan")
+	var box := 0.0
+	for l in s.vehicles.sepeda.lots: box += l.kg
+	near_eq(box + s.bag.total_kg(), total, "berat tidak berubah")
+	sim.gather()
+	near_eq(s.bag.total_kg(), total, "semua terkumpul sebelum ditimbang")
+	var money := s.money
+	var r := sim.sell_all(s.bag, "joko")
+	var t: Dictionary = r.tiket
+	near_eq(t.bruto - t.tara, t.netto, "bruto dikurangi tara sama dengan netto")
+	near_eq(t.netto, r.kg, "netto sama dengan yang terjual")
+	eq(s.money - money, t.uang, "nilai nota sama dengan uang masuk")
+	eq(s.tiket.size(), 1, "nota tersimpan")
+	return true
+
+
+func near_eq(a: float, b: float, what: String) -> void:
+	yes(absf(a - b) < 0.25, "%s (%s dan %s)" % [what, a, b])
+
+
+func uji_rincian_reputasi() -> bool:
+	var sim := game()
+	Bot.new(sim).play(12)
+	for k in Reputasi.UNSUR:
+		var t := 0.0
+		for e in Reputasi.alasan(sim.s, k): t += e[1]
+		near_eq(clampf(t, 0.0, 100.0), Reputasi.target(sim.s, k), "rincian %s sama dengan sasarannya" % k)
+	var sum := 0.0
+	for k in Reputasi.UNSUR: sum += sim.s.rep[k]
+	near_eq(sim.s.reputation, sum / 5.0, "reputasi rata-rata lima unsur")
+	return true
+
+
+## Simpanan sungguhan dari permainan versi 1.0.
+func uji_migrasi_v2() -> bool:
+	var text := FileAccess.get_file_as_string("res://tests/bahan/simpanan_v2.json")
+	var raw: Dictionary = JSON.parse_string(JSON.parse_string(text).body)
+	var r := SaveCodec.decode(text)
+	yes(r.ok and r.migrasi, "terbaca dan dimigrasi")
+	var s: GameState = r.state
+	eq(s.palms.size(), raw.palms.size(), "tidak ada pohon hilang")
+	eq(s.money, int(raw.money), "uang tetap")
+	eq(s.day, int(raw.day), "hari tetap")
+	eq(s.parcels.size(), raw.parcels.size(), "lahan tetap")
+	eq(s.vehicles.size(), raw.vehicles.size(), "kendaraan tetap")
+	eq(s.dex.size(), raw.dex.size(), "SAWITDEX tetap")
+	eq(s.quests.size(), raw.quests.size(), "misi tetap")
+	yes(s.karier >= 1, "jenjang disesuaikan dengan usaha")
+	near_eq(s.reputation, raw.reputation, "reputasi tetap")
+	DirAccess.make_dir_recursive_absolute(SaveStore.dir)
+	var f := FileAccess.open(SaveStore.path(2), FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+	yes(SaveStore.read(2).ok, "dibaca dari slot")
+	eq(FileAccess.get_file_as_string(SaveStore.path(2) + ".sebelum_migrasi"), text, "salinan asli disimpan sebelum migrasi")
+	var sim := Sim.new(s)
+	Bot.new(sim).play(5)
+	eq(SaveStore.write(2, sim.s), "", "bisa disimpan lagi")
+	yes(not SaveStore.read(2).migrasi, "tersimpan dalam versi baru")
 	return true

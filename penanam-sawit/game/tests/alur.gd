@@ -201,6 +201,7 @@ func _usaha() -> void:
 	await start(3, 9)
 	s.money = 90000000
 	s.level = 12
+	s.karier = 7
 	s.vehicles = {}
 	s.active_vehicle = ""
 	w.player.mount("")
@@ -283,6 +284,7 @@ func _kendaraan() -> void:
 	await start(3, 2)
 	s.money = 900000000
 	s.level = 20
+	s.karier = 7
 	for d in Db.docs: s.docs[d.id] = 0
 	for f in Db.facilities: s.facilities[f.id] = {"lv": 1, "kondisi": 100.0, "mogok": false}
 	# jembatan rusak menahan pejalan
@@ -343,6 +345,9 @@ func _kendaraan() -> void:
 	# turun lewat tombol, kendaraan tinggal di tempatnya, lalu naik lagi dengan mendekat
 	w.toggle_vehicle()
 	await until(func(): return w.player.vehicle == "" and w.player.busy <= 0.0, "turun dari motor")
+	for v in s.vehicles:
+		if v != "motor": s.vehicles[v].x += 2000.0       # kendaraan lain diparkir jauh, supaya yang terdekat pasti motornya
+	w.refresh_parked()
 	yes(w.parked.has("motor") and w.parked.motor.pos.distance_to(w.player.pos) < 70.0, "motor terparkir di dekat pemain")
 	w.toggle_vehicle()
 	yes(w.player.vehicle == "motor" and not w.parked.has("motor"), "naik lagi ke motor yang sama")

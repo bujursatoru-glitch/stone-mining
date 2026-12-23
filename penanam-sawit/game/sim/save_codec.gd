@@ -30,7 +30,13 @@ static func decode(text: String) -> Dictionary:
 	if from > GameState.VERSION:
 		return {"ok": false, "pesan": Db.t("Simpanan ini dari versi permainan yang lebih baru")}
 	d = migrate(d)
-	return {"ok": true, "state": from_dict(d), "pesan": "", "migrasi": from != GameState.VERSION}
+	var s := from_dict(d)
+	if from < 3:
+		# usaha lama langsung mendapat jenjang yang pantas, tanpa perayaan dan hadiah berulang
+		while Karier.ready(s):
+			s.karier += 1
+			s.jenjang.append(s.day)
+	return {"ok": true, "state": s, "pesan": "", "migrasi": from != GameState.VERSION}
 
 
 static func migrate(d: Dictionary) -> Dictionary:
@@ -77,6 +83,12 @@ static func from_dict(d: Dictionary) -> GameState:
 			TYPE_ARRAY:
 				if v is Array: s.set(f, v)
 	s.rng_state = str(d.get("rng_state", "0")).to_int()
+	# JSON mengubah bilangan bulat menjadi pecahan, dan [2.0].has(2) bernilai salah
+	var left := {}
+	for i in s.trash:
+		if int(i) >= 0 and int(i) < Db.map.sampah.size():
+			left[int(i)] = true
+	s.trash = left.keys()
 	s.bag = Inventory.from_dict(d.get("bag", {}))
 	s.store = Inventory.from_dict(d.get("store", {}))
 	var pos: Array = d.get("pos", [0, 0])

@@ -5,10 +5,12 @@ extends Node
 
 func _ready() -> void:
 	get_tree().root.set_meta("tes", true)
-	var a := OS.get_cmdline_user_args()
+	var a: Array = Array(OS.get_cmdline_user_args())
 	var out: String = a[0]
 	SaveStore.dir = "user://potret_ui"
 	if a.has("en"): Settings.put("bahasa", "en")
+	if a.has("sentuh"): Settings.put("sentuh", "selalu")
+	a = a.filter(func(x): return not x in ["en", "sentuh"])
 	var main: Node = load("res://main.tscn").instantiate()
 	add_child(main)
 	await _wait(8)
@@ -36,7 +38,9 @@ func _ready() -> void:
 	await _wait(12)
 	var ui: Antarmuka = main.ui
 	var palm: String = s.palms.keys()[2]
-	var list := {"hud": func(): pass, "putusan": main._ask.bind("putusan", ""), "dialog": main._talk.bind("rina"), "pohon": main._ask.bind("titik", palm), "toko": main._service.bind("bu_sari"), "jual": main._service.bind("pak_joko"), "bengkel": main._service.bind("andi"), "spbu": main._door.bind("spbu"), "warung": main._door.bind("warung"), "mogok": main._ask.bind("mogok", "motor"), "temuan": func(): ui.open(Temuan.new(ui, ["golden"])), "rumah": main._door.bind("rumah")}
+	var list := {"hud": func(): pass, "putusan": main._ask.bind("putusan", ""), "dialog": main._talk.bind("rina"), "pohon": main._ask.bind("titik", palm), "toko": main._service.bind("bu_sari"), "jual": main._service.bind("pak_joko"), "bengkel": main._service.bind("andi"), "spbu": main._door.bind("spbu"), "warung": main._door.bind("warung"), "mogok": main._ask.bind("mogok", "motor"), "temuan": func(): ui.open(Temuan.new(ui, ["golden"])), "rumah": main._door.bind("rumah"), "jenjang": func(): ui.open(NaikJenjang.new(ui, 3)), "hasil": func():
+		main._ask("putusan", "api_tetangga")
+		ui.stack[-1].pages[0]._choose(0), "naik": func(): main.world._mount("pickup"), "alat": func(): main.world.player.mount("")}
 	for t in ["tas", "misi", "peta", "kebun", "pasar", "dex", "kendaraan", "usaha", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
 		list["m_" + t] = ui.menu.bind(t)
 	for k in list:

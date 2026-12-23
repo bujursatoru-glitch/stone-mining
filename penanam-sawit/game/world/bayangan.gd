@@ -41,7 +41,7 @@ static func slant(h: float) -> float:
 
 
 func tick(view: Rect2, s: GameState, night: float, rain: float, mark: int) -> void:
-	visible = Settings.values.bayangan
+	visible = Settings.values.bayangan and Settings.tier() > 0
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if visible else SubViewport.UPDATE_DISABLED
 	if not visible:
 		return

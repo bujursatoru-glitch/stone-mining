@@ -41,6 +41,12 @@ func isi() -> void:
 		add_child(Kit.item(Kit.icon("dokumen"), d.nama, sub, right, "kartu" if own or why == "" else "kartu_mati"))
 	if not land:
 		add_child(Kit.label(Db.t("Berkas diurus di Pak Rahmat, di Balai Desa atau Kantor Kabupaten."), 12, Kit.SOFT, true))
+	if not land and not s.tiket.is_empty():
+		add_child(Kit.head(Db.t("Nota timbang terakhir")))
+		var n: Array = s.tiket.slice(-4)
+		n.reverse()
+		for t in n:
+			add_child(HalJual.tiket(t))
 	add_child(Kit.label(Db.t("Pajak, izin, dan sertifikat di sini hanya simulasi untuk permainan. Bukan nasihat pajak atau hukum, dan bukan daftar syarat ISPO yang sebenarnya."), 11, Kit.SOFT, true))
 
 
