@@ -220,6 +220,10 @@ def ikon():
     ic('anak', lambda c: (c.poly([(5, 22), (7, 15), (17, 15), (19, 22)], PT), c.rect(11, 15, 2, 5, MR), c.ell(12, 9, 5.6, 6, R['skin'][3]), c.ell(12, 5.6, 6, 3.4, HT), c.rect(9, 9, 1, 2, HT), c.rect(14, 9, 1, 2, HT), c.rect(11, 12, 3, 1, rgb('a9452f'))))
     ic('senang', lambda c: (c.ell(12, 12, 9.6, 9.6, KUN[1]), c.ell(12, 12, 8.6, 8.6, KN), c.ell(10, 9, 5, 4, KUN[4]), c.rect(8, 9, 2, 3, HT), c.rect(14, 9, 2, 3, HT), c.poly([(7, 14), (17, 14), (14, 18), (10, 18)], HT), c.rect(9, 14, 6, 1, PT)))
     ic('ompreng', lambda c: (c.rect(2, 6, 20, 14, M[1]), c.rect(2, 6, 20, 13, M[4]), c.rect(4, 8, 8, 5, M[3]), c.ell(8, 10, 3, 2, PT), c.rect(13, 8, 7, 5, M[3]), c.ell(16, 10, 2.6, 1.8, rgb('d98a3c')), c.rect(4, 14, 5, 4, M[3]), c.rect(5, 15, 3, 2, HJ), c.rect(10, 14, 4, 4, M[3]), c.ell(12, 16, 1.6, 1.4, MR), c.rect(15, 14, 5, 4, M[3]), c.rect(16, 15, 3, 2, rgb('9fd0ea'))))
+    ic('setop', lambda c: (c.rect(8, 12, 10, 7, R['skin'][3]), *[c.rect(x, y, 2, 13 - y, R['skin'][3]) for x, y in ((8, 5), (11, 3), (14, 4))], c.rect(17, 7, 2, 7, R['skin'][3]), c.line(5, 11, 8, 15, R['skin'][3], 3), c.rect(9, 15, 8, 1, R['skin'][2]), c.rect(11, 17, 6, 1, R['skin'][2]), c.rect(9, 19, 8, 4, KN)))
+    ic('ember', lambda c: (c.d.arc([5, 2, 19, 16], 180, 360, fill=(*M[3], 255), width=1), c.poly([(5, 9), (19, 9), (17, 21), (7, 21)], BR), c.poly([(5, 9), (9, 9), (10, 21), (7, 21)], rgb('6fb0d6')), c.ell(12, 9, 7, 2.2, rgb('9fd8ee'))))
+    ic('suara', lambda c: (c.poly([(4, 10), (9, 10), (17, 4), (17, 20), (9, 14), (4, 14)], MR), c.rect(4, 10, 3, 4, KN), c.rect(8, 14, 3, 6, HT), c.line(19, 9, 21, 7, KN, 1), c.line(19, 12, 22, 12, KN, 1), c.line(19, 15, 21, 17, KN, 1)))
+    ic('tangga', lambda c: (c.line(7, 21, 9, 2, W[4], 2), c.line(16, 21, 14, 2, W[4], 2), *[c.rect(8, y, 8, 1, W[3]) for y in (5, 9, 13, 17)]))
     ic('tutup', lambda c: (c.line(7, 7, 16, 16, C[4], 3), c.line(16, 7, 7, 16, C[4], 3)))
     return o
 

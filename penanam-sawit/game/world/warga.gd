@@ -272,7 +272,7 @@ func tick(delta: float, s: GameState, near: bool) -> void:
 
 ## Diminta memberi jalan oleh kendaraan yang tertahan: melangkah ke luar lajurnya lalu menunggu sebentar.
 func minggir(m: Mobil) -> void:
-	if _minggir > 0.0 or anim in DUDUK or _work == "atur":
+	if _minggir > 1.9 or anim in DUDUK or _work == "atur":
 		return
 	var f := m.depan()
 	var kanan := Vector2(-f.y, f.x)

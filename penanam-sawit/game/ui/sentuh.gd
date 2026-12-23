@@ -56,9 +56,10 @@ func refresh() -> void:
 	var k := _k()
 	var c := Vector2(size.x - 50 * k, size.y - 52 * k)
 	var ride := ui.world != null and ui.world.player.vehicle != ""
+	var tumpang := _menumpang()
 	_act = {}
 	for d in [["interaksi", Vector2.ZERO, 34], ["aksi", Vector2(-77, 13), 28], ["lari", Vector2(-59, -46), 23], ["kendaraan", Vector2(0, -78), 23], ["tas", Vector2(-120, -29), 20]]:
-		if d[0] == "lari" and ride:
+		if d[0] == "lari" and ride or tumpang and d[0] in ["lari", "kendaraan"]:
 			continue
 		var r: Vector2 = Vector2.ONE * d[2] * k
 		_act[d[0]] = Rect2(c + d[1] * k - r, r * 2.0)
@@ -101,7 +102,14 @@ func terima(e: InputEvent) -> bool:
 	return used
 
 
+## Sedang menjadi penumpang: tidak ada yang perlu dikemudikan.
+func _menumpang() -> bool:
+	return ui.world != null and ui.world.tumpang.m != null
+
+
 func _joy_zone(p: Vector2) -> bool:
+	if _menumpang():
+		return false
 	if Settings.values.analog == "ikut":
 		return p.x < size.x * 0.42 and p.y > size.y * 0.42
 	return p.distance_to(_rumah()) < 84.0 * _k() or (p.x < 150.0 * _k() and p.y > size.y - 130.0 * _k())
@@ -224,14 +232,14 @@ func _process(d: float) -> void:
 			_diam = 0.0
 	for i in _down:
 		_down[i][1] += d
-		if _down[i][0] == "aksi" and _down[i][1] >= TAHAN and _down[i][1] - d < TAHAN and visible and ui.world.player.vehicle == "":
+		if _down[i][0] == "aksi" and _down[i][1] >= TAHAN and _down[i][1] - d < TAHAN and visible and ui.world.player.vehicle == "" and not _menumpang():
 			_picker.visible = true
 			Settings.vibrate(20)
 			Sfx.play("klik", 0.6)
 	for n in _flash:
 		_flash[n] = maxf(0.0, _flash[n] - d * 5.0)
 	if visible:
-		if _act.has("lari") == (ui.world.player.vehicle != ""):
+		if _act.has("lari") == (ui.world.player.vehicle != "" or _menumpang()) or _act.has("kendaraan") == _menumpang():
 			refresh()
 		queue_redraw()
 
@@ -242,13 +250,16 @@ func _draw() -> void:
 	var k := _k()
 	var on := _finger >= 0
 	var pad := Vector2(100, 100) * k
-	draw_texture_rect(Art.tex("ui/joy_alas"), Rect2(_base - pad * 0.5, pad), false, Color(1, 1, 1, 0.8 if on else 0.5))
+	var ikut := _menumpang()
+	if not ikut:
+		draw_texture_rect(Art.tex("ui/joy_alas"), Rect2(_base - pad * 0.5, pad), false, Color(1, 1, 1, 0.8 if on else 0.5))
 	if on and _raw.length() > ZONA_MATI:            # penunjuk arah di tepi analog
 		var dir := _raw.normalized()
 		var at := _base + dir * 52.0 * k
 		draw_colored_polygon(PackedVector2Array([at + dir * 9.0 * k, at + dir.orthogonal() * 7.0 * k, at - dir.orthogonal() * 7.0 * k]), Color("ffd84d", 0.45 + 0.5 * _raw.length()))
 	var kn := Vector2(46, 46) * k
-	draw_texture_rect(Art.tex("ui/joy_knop"), Rect2(_base + _raw * 34.0 * k - kn * 0.5, kn), false, Color(1, 1, 1, 0.98 if on else 0.75))
+	if not ikut:
+		draw_texture_rect(Art.tex("ui/joy_knop"), Rect2(_base + _raw * 34.0 * k - kn * 0.5, kn), false, Color(1, 1, 1, 0.98 if on else 0.75))
 	var w := ui.world
 	for n in _act:
 		var r: Rect2 = _act[n]
@@ -260,7 +271,7 @@ func _draw() -> void:
 				ic = w.target.get("ikon", "bicara")
 				lit = not w.target.is_empty()
 			"aksi":
-				ic = "klakson" if w.player.vehicle != "" else (w.garapan.get("ikon", "") if w.tool == "auto" and not w.garapan.is_empty() else Hud.TOOL_ICON[w.tool])
+				ic = "klakson" if w.player.vehicle != "" else "jam" if w.tumpang.m != null else (w.garapan.get("ikon", "") if w.tool == "auto" and not w.garapan.is_empty() else Hud.TOOL_ICON[w.tool])
 				lit = not w.garapan.is_empty() and w.player.vehicle == ""
 			"lari":
 				ic = "lari"
@@ -274,6 +285,6 @@ func _draw() -> void:
 			draw_arc(r.get_center(), r.size.x * (0.5 + 0.16 * (1.0 - _flash[n])), 0, TAU, 28, Color("fff3d6", _flash[n] * 0.9), 2.0 * k)
 		var sz := Vector2(24, 24) * (1.7 if n == "interaksi" else (1.45 if n == "aksi" else 1.15)) * k
 		draw_texture_rect(Art.icon(ic if Art.has("ikon/" + ic) else "periksa"), Rect2(r.get_center() - sz * 0.5, sz), false, Color(1, 1, 1, 1.0 if lit or n != "interaksi" else 0.5))
-		if n == "aksi" and w.player.vehicle == "":  # titik tiga: tahan untuk memilih alat
+		if n == "aksi" and w.player.vehicle == "" and not ikut:  # titik tiga: tahan untuk memilih alat
 			for i in 3:
 				draw_rect(Rect2(r.position.x + r.size.x * 0.5 - 7 * k + i * 6 * k, r.end.y - 8 * k, 2 * k, 2 * k), Color("33261b", 0.8))

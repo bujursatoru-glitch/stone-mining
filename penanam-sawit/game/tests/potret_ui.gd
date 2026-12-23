@@ -109,6 +109,32 @@ func _ready() -> void:
 					w.player.pos = w.grid.unstuck(t0.at + Vector2(34, 10), Pemain.HALF)
 				w.penduduk.atur_ulang()
 				w._camera(0.0, true)
+		elif (k as String).begins_with("n:"):         # n:<id angkutan>[.naik] halaman ongkosnya, atau sudah duduk di dalamnya
+			var e := (k as String).substr(2).split(".")
+			list[k] = func():
+				var w: World = main.world
+				s.flags["jembatan"] = true
+				s.hour = 9.0
+				s.money = 500000
+				w.player.mount("")
+				w.traffic.atur_ulang()
+				var m: Mobil = w.traffic.per_id[e[0]]
+				for i in 6000:
+					if m.st == "singgah" and m.ke >= 0: break
+					w.sim.advance(0.05)
+					w.penduduk.tick(0.05, w.view, true)
+					w.traffic.tick(0.05, w.view)
+				w.pindah(w.traffic._samping(m))
+				if e.size() == 1:
+					main._ask("umum", e[0])
+				else:
+					w.tumpang.naik(m, w.tumpang.daftar(m)[-1].id)
+					for i in 160:
+						w.traffic.tick(0.05, w.view)
+						w.tumpang.tick(0.05)
+						w.player.position = w.player.pos
+						w._camera(0.05, false)
+					ui.hud.refresh()
 		elif (k as String).begins_with("b:"):
 			list[k] = func(): ui.window([HalKerja.new(k.substr(2))], 0, Vector2(480, 220))
 		elif (k as String).begins_with("d:"):
@@ -127,7 +153,7 @@ func _ready() -> void:
 		if not want.is_empty() and not want.has(k): continue
 		if (list[k] as Callable).is_null(): continue
 		list[k].call()
-		await _wait(50 if k in ["temuan", "hud"] or (k as String).begins_with("l:") else 14)
+		await _wait(50 if k in ["temuan", "hud"] or k.begins_with("l:") or k.begins_with("n:") else 14)
 		await _shot(out, k)
 		while ui.busy(): ui.closed(ui.stack[-1])
 		for c in ui.root.get_children():

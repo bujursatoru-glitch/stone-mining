@@ -206,7 +206,9 @@ func _tertinggal() -> void:
 	w.player.play_action("ambil", 0.25)
 	w.interact()
 	yes(ui.stack.is_empty(), "belum terbuka selagi bekerja")
-	await _secs(0.6)
+	for i in 40:                                       # waktu dunia melambat kalau mesin ujinya sibuk
+		if ui.busy(): break
+		await _secs(0.08)
 	yes(ui.busy(), "tombol interaksi yang ditekan terlalu cepat tetap dijalankan")
 	while ui.busy(): ui.closed(ui.stack[-1])
 

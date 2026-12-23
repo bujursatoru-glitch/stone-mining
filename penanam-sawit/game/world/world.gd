@@ -34,6 +34,7 @@ var shade := Bayangan.new()
 var traffic := Lalin.new()
 var penduduk := Penduduk.new()
 var lapangan := Lapangan.new()
+var tumpang := Tumpangan.new(self)
 var folk: Array[Warga] = []           ## warga biasa
 var parked := {}                      ## id kendaraan -> Kendaraan
 var plant_mat := ShaderMaterial.new()
@@ -434,6 +435,7 @@ func refresh_crew() -> void:
 
 ## Pindah jauh sekaligus: naik ojek, angkutan, atau bangun di tempat lain.
 func pindah(p: Vector2) -> void:
+	tumpang.lepas()
 	player.pos = grid.unstuck(p, player.half, player.afloat())
 	sim.s.player_pos = player.pos
 	player.stop()
@@ -535,6 +537,8 @@ func describe(t: Dictionary) -> Dictionary:
 			return t.merged({"aksi": a, "teks": Db.t(LABEL[a]), "ikon": ic}, true)
 		"tugas":
 			return t
+		"umum":
+			return t if player.vehicle == "" else {}
 		"kerja":
 			var j := Kerja.def(t.id)
 			return t.merged({"teks": Db.t("Kerja: %s") % j.nama, "ikon": j.ikon}, true) if not Tugas.ada(s) else {}
@@ -582,11 +586,14 @@ func _npc_targets() -> Array:
 	for id in parked:
 		out.append({"jenis": "kendaraan", "id": id, "pos": parked[id].pos, "r": 40.0 + Db.get_def("vehicle", id).badan[0]})
 	out.append_array(lapangan.sasaran())
+	out.append_array(tumpang.sasaran())
 	return out
 
 
 ## Sasaran terbaik di depan pemain. `lahan` hanya melihat yang bisa digarap; `lebih` melonggarkan jangkauan.
 func _find_target(lahan := false, lebih := 0.0) -> Dictionary:
+	if tumpang.m != null:
+		return tumpang.pilihan(lahan)
 	var best := {}
 	var top := INF
 	var f := player.facing()
@@ -598,13 +605,22 @@ func _find_target(lahan := false, lebih := 0.0) -> Dictionary:
 		var reach: float = t.r + (player.half.x - 7.0) + lebih
 		if d > reach:
 			continue
-		var score: float = d - 16.0 * f.dot(to.normalized()) - (8.0 if t.jenis == "warga" else (t.r + 6.0 if t.jenis == "tugas" else 0.0)) + (14.0 if t.jenis in ["bangku", "sumur"] else 0.0)
+		var score: float = d - 16.0 * f.dot(to.normalized()) - _utama(t) + (14.0 if t.jenis in ["bangku", "sumur"] else 0.0)
 		if score < top:
 			var full := describe(t)
 			if not full.is_empty():
 				top = score
 				best = full
 	return best
+
+
+## Didahulukan bila beberapa sasaran berdekatan: titik kerja, lalu angkutan yang sebentar lagi berangkat, lalu orang.
+static func _utama(t: Dictionary) -> float:
+	match t.jenis:
+		"tugas": return t.r + 6.0
+		"umum": return 0.0 if t.get("setop", false) else 42.0
+		"warga": return 8.0
+	return 0.0
 
 
 ## Sasaran di bawah jari atau kursor.
@@ -690,6 +706,14 @@ func use(t: Dictionary) -> void:
 				_mount(t.id)
 		"tugas":
 			lapangan.pakai(t)
+		"tumpang":
+			tumpang.minta_berhenti()
+		"umum":
+			if t.get("setop", false):
+				player.play_action("lambai", 0.9)
+				traffic.setop(traffic.per_id[t.id])
+			else:
+				minta.emit("umum", t.id)
 		"bangku":
 			player.sit(t.pos + Vector2(0, 1))
 			Sfx.play("naik", 0.4)
@@ -822,6 +846,9 @@ func _nearest_parked(reach := 78.0) -> String:
 func toggle_vehicle() -> void:
 	if not control or player.busy > 0.0:
 		return
+	if tumpang.m != null:
+		tumpang.minta_berhenti()
+		return
 	if player.vehicle != "":
 		_dismount()
 		return
@@ -936,7 +963,12 @@ func _process(delta: float) -> void:
 				_mau = apa
 		elif _mau_sisa <= -1.2 or not control:
 			_mau = ""
-	if control:
+	var ikut := tumpang.m != null
+	if ikut:                                           # kendaraannya bergerak dulu, supaya kamera dan penumpang tidak tertinggal
+		if not Game.paused:
+			traffic.tick(delta, view)
+			tumpang.tick(delta)
+	elif control:
 		player.bicara = false
 		player.tick(delta, wish, Kendali.run())
 		if player.duduk and not Game.paused:
@@ -972,7 +1004,7 @@ func _process(delta: float) -> void:
 	for id in parked:
 		parked[id].visible = view.grow(110).has_point(parked[id].pos)
 	if live:
-		traffic.tick(delta, view)
+		if not ikut: traffic.tick(delta, view)
 		lapangan.tick(delta)
 	var big := view.grow_individual(70, 24, 70, 130)
 	for k in palms:
@@ -995,7 +1027,7 @@ func _process(delta: float) -> void:
 		target = _find_target() if control else {}
 		garapan = _find_target(true) if control and player.vehicle == "" else {}
 		dekat_kendaraan = control and player.vehicle == "" and _nearest_parked() != ""
-	_ring.visible = not target.is_empty()
+	_ring.visible = not target.is_empty() and tumpang.m == null
 	if _ring.visible:
 		_ring.position = target.pos + Vector2(0, 2)
 		_ring.modulate.a = 0.65 + 0.3 * sin(_t * 5.0)
@@ -1073,6 +1105,8 @@ func _camera(delta: float, snap: bool) -> void:
 	var look := player.pos + Vector2(0, -20)
 	if player.vehicle != "":
 		look += player.facing() * minf(70.0, player.speed_now * 0.24)
+	elif tumpang.m != null:
+		look += tumpang.m.depan() * minf(70.0, tumpang.m.v * 0.24)
 	_cam_pos = look if snap else _cam_pos.lerp(look, 1.0 - exp(-delta * 7.0))
 	var tl := _cam_pos - size * 0.5
 	var a := Vector2(Db.map.x0, Db.map.y0) * 32.0

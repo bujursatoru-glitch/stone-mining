@@ -26,6 +26,7 @@ var places: Dictionary               ## id bangunan atau toko -> data/tempat.jso
 var talks: Dictionary                ## obrolan warga, sapaan, dan kabar: data/obrolan.json
 var vendors: Dictionary              ## dagangan perorangan: data/dagang.json
 var shops: Dictionary                ## toko di dalam ruko: id -> {nama, x, y}
+var umum: Dictionary                 ## angkutan umum: ongkos, sopir, tujuan, obrolan di dalamnya
 var jobs: Array                      ## kerja sampingan: data/kerja.json
 var gims: Dictionary                 ## isi permainan keterampilan: jenis -> {id: isi}, data/gim.json
 
@@ -103,9 +104,10 @@ func _load_all() -> void:
 	career = _translated(load_json("karier"))
 	decisions = _translated(load_json("putusan"))
 	pairs = _translated(load_json("kombinasi"))
+	umum = _translated(load_json("umum"))
 	jobs = _translated(load_json("kerja"))
 	gims = _translated(load_json("gim"))
-	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs], ["orang", folk.orang], ["kerja", jobs]]:
+	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs], ["orang", folk.orang], ["kerja", jobs], ["umum", umum.angkutan]]:
 		var d := {}
 		for e in pair[1]:
 			d[e.id] = e

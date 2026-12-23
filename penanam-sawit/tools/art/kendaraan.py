@@ -251,8 +251,20 @@ def kendaraan(var, arah, f=0):
     fn = {'sepeda': lambda g: sepeda_b(g, u), 'motor': lambda g: motor_b(g, u), 'motor_kebun': lambda g: motor_b(g, u, True, isi), 'traktor': lambda g: traktor_b(g, isi, u), 'perahu': lambda g: perahu_b(g, isi, u), **{k: (lambda g, f_=f_: f_(g, u)) for k, f_ in TAMBAHAN.items()}}[j]
     if org is None:
         g = Bentuk(); fn(g); return rupa(g, *KANVAS, yaw, pitch=MIRING_K).cv
+    if isinstance(org, tuple): return berboncengan(org, yaw, fn)
     p = {'sepeda': lambda: sepeda_pose(u), 'motor': motor_pose, 'motor_polisi': motor_pose, 'motor_kebun': lambda: motor_pose(True), 'traktor': lambda: duduk_di(13, 25.5, (4.4, .5, 36), ((5.4, -1.5, 19), (5.4, -1.5, 19)), .05), 'perahu': perahu_pose}[j]()
     return gambar(org, p, yaw, lambda g, J, b: fn(g), KANVAS, MIRING_K)
+
+
+def berboncengan(orang, yaw, fn):
+    """Pengemudi di depan dan penumpang di jok belakang, dua-duanya memakai helm."""
+    sp = [ORANG[n] for n in orang]; p = [motor_pose(), duduk_di(18.5, 26.5, (5.6, 5.5, 31), ((6.4, 12, 8), (6.4, 12, 8)), .06)]
+    (g, J), (q, K) = tubuh(sp[0], p[0]), tubuh(sp[1], p[1]); fn(g)
+    n, b = g.part + 1, len(g.bahan)
+    g.t += q.t; g.mt += [m + b for m in q.mt]; g.pt += [m + n for m in q.pt]; g.bahan += q.bahan; g.part = n + q.part
+    h = rupa(g, *KANVAS, yaw, pitch=MIRING_K)
+    for s, o, j in ((sp[1], p[1], K), (sp[0], p[0], J)): wajah(h, s, o, j); kancing(h, s, o, j)
+    return h.cv
 
 
 def semua_kendaraan():

@@ -114,6 +114,8 @@ func _screens(main: Node, ui: Antarmuka) -> Array:
 			out.append(["permainan %s dimainkan" % id, func(): Gim.buka(ui, j, id, func(_n): pass).mulai()])
 	for id in ["sopir", "kebersihan", "polisi"]:
 		out.append(["hasil " + id, func(): ui.open(Layar.new(ui, [HalHasil.new({"kerja": id, "bintang": 3, "upah": 184000, "naik": 3, "bonus": Kerja.def(id).get("bonus", {}), "pesan": Kerja.def(id).kesan[2], "tahu": Kerja.def(id).tahu[0]})], 0, Vector2(470, 240)))])
+	for id in ["angkot_desa", "bus", "ojek"]:
+		out.append(["naik " + id, func(): ui.window([HalAngkut.new(id)], 0, Vector2(480, 230))])
 	for id in ["warung", "sawah_barat"]:
 		out.append(["kerja di " + id, func(): ui.window([HalKerja.new(id)], 0, Vector2(480, 220))])
 	for n in ["bu_sari", "rina", "andi", "pak_joko", "pak_budi", "pak_rahmat"]:

@@ -48,6 +48,7 @@ var kaki := Graf.new()
 var mobil := Graf.new()
 var _dekat := {}                     ## Vector2i -> Array [ruas, urutan titik]
 var _bagian := {}                    ## simpul -> nomor kelompok yang saling tersambung untuk pejalan kaki
+var _simpang := PackedVector2Array()
 var _pasangan := {}                  ## a * 8192 + b -> ruas terpendek di antara keduanya
 
 
@@ -211,6 +212,18 @@ func dekat(p: Vector2, roda := false, jangkau := 1800.0) -> Dictionary:
 
 
 ## Titik yang berada di lajur kendaraan digeser ke bahu jalan di sisi yang sama.
+## Dekat tempat tiga ruas kendaraan atau lebih bertemu.
+func di_simpang(p: Vector2, jauh := 80.0) -> bool:
+	if _simpang.is_empty():
+		for i in simpul.size():
+			if mobil.has_point(i) and mobil.get_point_connections(i).size() >= 3:
+				_simpang.append(simpul[i])
+	for q in _simpang:
+		if q.distance_squared_to(p) < jauh * jauh:
+			return true
+	return false
+
+
 func luar_lajur(q: Vector2) -> Vector2:
 	var x := dekat(q, true, 90.0)
 	if x.is_empty():

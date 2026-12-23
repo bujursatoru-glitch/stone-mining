@@ -241,3 +241,101 @@ func uji_beban() -> bool:
 	w.queue_free()
 	await get_tree().process_frame
 	return true
+
+
+func _naik_sampai(syarat: Callable, detik: float) -> bool:
+	var ok := false
+	for i in int(detik / 0.05):
+		_lihat(w.player.pos)
+		w.sim.advance(0.05)
+		w._t += 0.05
+		w.penduduk.tick(0.05, w.view, true)
+		w.traffic.tick(0.05, w.view)
+		w.tumpang.tick(0.05)
+		if syarat.call():
+			ok = true
+			break
+	return ok
+
+
+func uji_menumpang() -> bool:
+	for e in [["angkot_desa", 8.0], ["angkot", 8.0], ["angkot2", 9.0], ["bus", 7.0], ["ojek", 9.0]]:
+		var id: String = e[0]
+		await _dunia(e[1])
+		var s := w.sim.s
+		var m: Mobil = w.traffic.per_id[id]
+		w.player.visible = true
+		_jalan(90.0, func(_d):
+			_lihat(m.pos)
+			return m.st == "singgah" and m.ke >= 0)
+		yes(m.st == "singgah", id + " berhenti di suatu tempat")
+		w.player.pos = w.traffic._samping(m)
+		_jalan(0.1)
+		var t: Array = w.tumpang.sasaran().filter(func(x): return x.id == id)
+		yes(t.size() == 1 and not t[0].get("setop", false) and w._find_target().get("jenis", "") == "umum", id + " bisa dinaiki dari trotoar")
+		var l := w.tumpang.daftar(m)
+		yes(l.size() >= 3, "%s: %d tujuan" % [id, l.size()])
+		for x in l:
+			yes(x.nama != "" and x.nama != "Rumah Warga" and x.ongkos >= 3000 and x.ongkos <= 30000, "%s ke %s ongkos %d" % [id, x.nama, x.ongkos])
+		var uang := s.money
+		var ke: Dictionary = l[1]
+		eq(w.tumpang.naik(m, ke.id), "", id + " naik ke " + ke.id)
+		eq(s.money, uang - int(ke.ongkos), id + " ongkosnya dibayar")
+		yes(not w.player.visible and w._find_target().jenis == "tumpang" and w._find_target(true).jenis == "lewati", id + " pilihan selama menumpang")
+		var jam := w.tumpang.sisa_jam()
+		yes(jam > 0.1 and jam < 5.0, "%s perkiraan %.2f jam" % [id, jam])
+		var mulai := s.hour
+		yes(_naik_sampai(func(): return w.tumpang.m == null, 260.0), "%s sampai di %s, sekarang %s %s" % [id, ke.id, m.st, m.pos])
+		yes(w.player.pos.distance_to(ke.at) < 460.0 and w.player.visible and not w.grid.blocked(w.player.pos, Pemain.HALF), "%s turun dekat %s, %d px" % [id, ke.id, w.player.pos.distance_to(ke.at)])
+		if OS.has_environment("RINCI"): print("      %s ke %s: perkiraan %.2f jam, sebenarnya %.2f jam" % [id, ke.id, jam, s.hour - mulai])
+		if id == "ojek":
+			_naik_sampai(func(): return m.perintah.is_empty() and m.ke >= 0, 5.0)
+			w._later.map(func(x): x[1].call())
+			w._later.clear()
+			yes(m.perintah.is_empty(), "ojek bebas lagi")
+			continue
+		# minta berhenti di tengah jalan, kendaraannya tetap meneruskan trayek
+		_naik_sampai(func(): return m.st == "jalan" and m.v > 30.0, 60.0)
+		_naik_sampai(func(): return m.st == "singgah", 120.0)
+		var jauh: Dictionary = w.tumpang.daftar(m)[-1]
+		eq(w.tumpang.naik(m, jauh.id), "", id + " naik lagi")
+		yes(_naik_sampai(func(): return m.st == "jalan" and m.sisa() > 420.0 and m.v > 40.0, 200.0), "%s melaju dengan penumpang: %s, v %d, sisa %d, ke %s, tujuan %s, menumpang %s" % [id, m.st, m.v, m.sisa(), m.ke, jauh.id, w.tumpang.m != null])
+		var arah := m.ke
+		w.tumpang.minta_berhenti()
+		yes(w.tumpang.kiri, id + " mendengar permintaan berhenti")
+		yes(_naik_sampai(func(): return w.tumpang.m == null, 14.0), id + " menepi begitu diminta")
+		yes(w.player.visible and w.traffic.jalan.luar_lajur(w.player.pos).distance_to(w.player.pos) < 12.0, "%s turun di tepi jalan, bukan di lajur" % id)
+		_naik_sampai(func(): return m.st == "jalan" and m.v > 20.0, 30.0)
+		yes(m.ke == arah and not m.sela, "%s meneruskan ke singgahan yang sama, %d %d" % [id, m.ke, arah])
+		# menyetop yang sedang lewat
+		yes(_naik_sampai(func(): return m.st == "jalan" and m.sisa() > 420.0 and m.v > 40.0, 200.0), id + " melaju lagi")
+		w.player.pos = w.grid.unstuck(w.traffic.jalan.luar_lajur(m.titik(m.at + 110.0)[0] + m.depan().rotated(-PI * 0.5) * 30.0), Pemain.HALF)
+		t = w.tumpang.sasaran().filter(func(x): return x.id == id)
+		yes(t.size() == 1 and t[0].get("setop", false), "%s bisa disetop dari tepi jalan: %s, %s, sisa %d, jarak %d, tampak %s" % [id, m.st, t, m.sisa(), m.pos.distance_to(w.player.pos), m in w.traffic.tampak])
+		yes(w.traffic.setop(m), id + " mau berhenti")
+		yes(_naik_sampai(func(): return m.st == "singgah", 10.0) and m.pos.distance_to(w.player.pos) < 190.0, "%s berhenti dekat pemain, %d px" % [id, m.pos.distance_to(w.player.pos)])
+		# melewati sisa perjalanan
+		w.player.pos = w.traffic._samping(m)
+		ke = w.tumpang.daftar(m)[0]
+		eq(w.tumpang.naik(m, ke.id), "", id + " naik ketiga kali")
+		mulai = s.hour + s.day * 24.0
+		w.tumpang.langsung()
+		yes(w.tumpang.m == null and w.player.visible and w.player.pos.distance_to(ke.at) < 60.0 and s.hour + s.day * 24.0 > mulai + 0.05, "%s langsung sampai di %s" % [id, ke.id])
+	return true
+
+
+func uji_trayek_terakhir() -> bool:
+	await _dunia(20.4)
+	var s := w.sim.s
+	var m: Mobil = w.traffic.per_id["angkot2"]
+	w.player.visible = true
+	_jalan(60.0, func(_d):
+		_lihat(m.pos)
+		return m.st == "singgah" and m.ke >= 0)
+	w.player.pos = w.traffic._samping(m)
+	var l := w.tumpang.daftar(m)
+	eq(w.tumpang.naik(m, l[-1].id), "", "naik angkot malam")
+	var uang := s.money
+	yes(_naik_sampai(func(): return w.tumpang.m == null, 200.0), "penumpang terakhir tidak terbawa pulang")
+	yes(w.player.visible and (s.money == uang + 4000 or w.player.pos.distance_to(l[-1].at) < 460.0), "sampai, atau ongkosnya kembali")
+	return true

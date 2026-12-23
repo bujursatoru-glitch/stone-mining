@@ -48,6 +48,7 @@ var salip_sampai := 0.0
 var nekat := 0.0
 
 var sirene := ""                   ## polisi, ambulans, atau damkar saat bertugas darurat
+var sela := false                  ## menepi sebentar karena diminta, sesudahnya meneruskan ke tempat yang sama
 var perintah := {}                 ## {ke: Vector2, sampai: Callable} dari pusat laporan
 var penumpang: Array[Warga] = []
 var muatan := false

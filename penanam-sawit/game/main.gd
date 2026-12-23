@@ -175,6 +175,8 @@ func _ask(kind: String, id: String) -> void:
 		"pintu": _door(id)
 		"jual": _loaded([HalJual.new(id)])
 		"kerja": ui.window([HalKerja.new(Kerja.def(id).tempat)], 0, Vector2(480, 220))
+		"umum": ui.window([HalAngkut.new(id)], 0, Vector2(480, 230))
+		"lewati": _gelap(world.tumpang.langsung)
 		"gim":
 			var l := Tugas.kini(Game.sim.s)
 			if l.get("k", "") == "gim":
@@ -416,8 +418,31 @@ func _news(kind: String, d: Dictionary) -> void:
 			ui.toast(Db.t("Pencapaian: %s") % Db.get_def("ach", d.id).nama, "piala")
 
 
+## Layar menggelap sebentar selagi waktu berjalan, misalnya melewati sisa perjalanan.
+func _gelap(cb: Callable) -> void:
+	Game.paused = true
+	world.control = false
+	var fade := ColorRect.new()
+	fade.color = Color(0.03, 0.05, 0.09, 0.0)
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.root.add_child(fade)
+	var tw := create_tween()
+	tw.tween_property(fade, "color:a", 1.0, 0.3)
+	await tw.finished
+	cb.call()
+	await get_tree().process_frame
+	tw = create_tween()
+	tw.tween_property(fade, "color:a", 0.0, 0.35)
+	await tw.finished
+	fade.queue_free()
+	if not ui.busy():
+		Game.paused = false
+		world.control = true
+
+
 func _sleep(faint: bool, tempat := "rumah") -> void:
 	while ui.busy(): ui.closed(ui.stack[-1])
+	world.tumpang.lepas()
 	Game.paused = true
 	world.control = false
 	var fade := ColorRect.new()

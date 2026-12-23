@@ -101,6 +101,7 @@ func atur_ulang() -> void:
 		m.mau_salip = 0.0
 		m.muatan = false
 		m.selesai = -1
+		m.sela = false
 		m.perintah = {}
 		m.sirene = ""
 		m.node.visible = false
@@ -512,6 +513,10 @@ func _lanjut(m: Mobil) -> void:
 	if not m.perintah.is_empty() or m.ke == -2:
 		m.wait = 0.4
 		return
+	if m.sela:
+		m.sela = false
+		if m.ke >= 0 and m.ke < m.henti.size() and _berangkat(m, _letak(m.henti[m.ke]), true):
+			return
 	if m.def.has("sungai"):
 		m.st = "parkir"
 		_layar(m)
@@ -586,6 +591,8 @@ func _tiba(m: Mobil) -> void:
 		return
 	m.st = "singgah"
 	m.wait = float(m.def.get("lama", 5.0)) * randf_range(0.8, 1.2) * (1.0 if m.dekat else 0.6)
+	if Db.has_def("umum", m.id) and w.player.visible and w.player.pos.distance_to(m.pos) < 300.0:
+		m.wait = maxf(m.wait, 9.0)                     # pemain di halte sempat naik
 	_turunkan(m, false)
 	_naikkan(m)
 	if m.dekat and m.varian.begins_with("bus") or m.varian.begins_with("angkot"):
@@ -616,6 +623,8 @@ func _laju(m: Mobil, delta: float) -> void:
 			_letakkan(m, delta, true)
 			_tiba(m)
 		return
+	if m.ke == -1 and m.sisa() < 170.0:                # masuk halaman sendiri: pelan, banyak orang bekerja di sana
+		top = minf(top, 46.0)
 	if m.ujung > 0.0:
 		top = minf(top, maxf(8.0, sqrt(2.0 * REM * 0.6 * maxf(0.0, m.sisa() - m.ujung))))
 	m.antre = false
@@ -654,7 +663,7 @@ func _laju(m: Mobil, delta: float) -> void:
 	m.v = move_toward(m.v, top, delta * (GAS if top > m.v else REM * 1.25))
 	m.at += m.v * delta
 	m.salip = move_toward(m.salip, m.mau_salip, delta * clampf(m.v * 0.5, 6.0, 60.0))
-	if m.sisa() <= 3.0 + m.ujung:
+	if m.sisa() <= 3.0 + m.ujung or m.sela and m.v < 5.0 and not m.antre and m.sisa() < 150.0 and m.celah < 34.0:      # yang disetop cukup berhenti di depan orangnya
 		_letakkan(m, delta, false)
 		_tiba(m)
 
@@ -711,14 +720,22 @@ func _lihat(m: Mobil) -> void:
 			benda.append([h[0], h[1], "benda", null])
 	benda = benda.filter(func(b): return (b[0] - m.pos).dot(f) > 0.0)
 	_antre_singgah(m)
+	var tindih: Warga = null
 	if m.v > 3.0:                                      # orang di dekat badan kendaraan yang bergerak melangkah mundur
 		var b0 := m.kotak().grow(5)
+		var b1 := m.kotak().grow(1)
 		for n in w.penduduk.tampak:
-			if b0.has_point(n.pos): n.minggir(m)
+			if b0.has_point(n.pos):
+				n.minggir(m)
+				if b1.has_point(n.pos): tindih = n
 	if m.sirene != "" and m.mau_salip == 0.0 and _periksa(m, benda, 0.0) < 120.0 and _lapang(m, benda, 34.0):
 		m.mau_salip = 34.0
 		m.salip_sampai = m.at + 230.0
 	m.celah = _periksa(m, benda, m.salip)
+	if tindih != null and m.nekat <= 0.0:              # berbelok sampai menyentuh orang: berhenti dulu
+		m.celah = 0.0
+		m.penghalang = "orang"
+		m.orang = tindih
 	for o in tampak:                                   # sudah terlanjur berimpit: yang di belakang menunggu
 		if o != m and o.st == "jalan" and o.nekat <= 0.0 and o.depan().dot(f) > 0.4 and (o.pos - m.pos).dot(f) > 0.0 and m.kotak().intersects(o.kotak()):
 			m.celah = 0.0
@@ -997,6 +1014,24 @@ func kirim(id: String, ke: Vector2, sirene := "", sampai := Callable()) -> bool:
 	else:
 		m.cek = 0.0
 	return true
+
+
+## Menepi sebentar di depan sana, lalu meneruskan perjalanan yang sama.
+func setop(m: Mobil) -> bool:
+	if m.st != "jalan" or m.sela:
+		return false
+	var perlu := m.v * m.v / (2.0 * REM * 0.5) + 60.0
+	while m.sisa() > perlu + 90.0:
+		var p: Vector2 = m.titik(m.at + perlu)[0]
+		if not jalan.di_simpang(p) and _berangkat(m, p, true):
+			if m.perintah.is_empty():
+				m.sela = true
+			else:
+				m.perintah.ke = p
+				m.ke = -2
+			return true
+		perlu += 45.0                                  # jangan berhenti di persimpangan: coba sesudahnya
+	return true                                        # memang sebentar lagi berhenti
 
 
 ## Tugas daruratnya selesai: kembali ke pangkalan.

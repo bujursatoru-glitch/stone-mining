@@ -33,6 +33,8 @@ func _ready() -> void:
 		await _kerja(id)
 	for j in ["irama", "tahan", "pilah", "urut", "kuis", "kasir"]:
 		yes(jenis_main.has(j), "jenis permainan dimainkan: " + j)
+	for id in ["angkot_desa", "ojek", "bus"]:
+		await _angkutan(id)
 	Kendali.lepas()
 	print("gim: %d benar, %d salah" % [ok_n, bad])
 	get_tree().quit(1 if bad > 0 else 0)
@@ -114,6 +116,57 @@ func _kerja(id: String) -> void:
 			await pencet(b)
 	await _secs(0.4)
 	yes(not ui.busy(), id + ": kembali ke dunia")
+	while ui.busy(): ui.closed(ui.stack[-1])
+
+
+## Naik angkutan umum lewat tombol yang sama dengan pemain: naik, pilih tujuan, lalu minta berhenti atau lewati perjalanan.
+func _angkutan(id: String) -> void:
+	var s := Game.sim.s
+	s.hour = 9.0
+	s.weather = "cerah"
+	s.active_vehicle = ""
+	w.traffic.atur_ulang()
+	var m: Mobil = w.traffic.per_id[id]
+	for i in 400:
+		if m.st == "singgah" and m.ke >= 0 and (not m.dekat or m.wait > 3.0):
+			w.pindah(w.traffic._samping(m))
+			m.wait = 12.0
+			break
+		await _secs(0.3)
+	await _secs(0.5)
+	yes(w.target.get("jenis", "") == "umum" and w.target.get("id", "") == id, "%s: sasaran %s, kendaraan %s" % [id, w.target, m.st])
+	var uang := s.money
+	await pakai()
+	yes(ui.busy() and ui.stack[-1]._page is HalAngkut, id + ": halaman angkutan terbuka")
+	if not ui.busy():
+		return
+	var l := w.tumpang.daftar(m)
+	var b: Button = null
+	for x: Button in ui.stack[-1].find_children("*", "Button", true, false):
+		if x.text.begins_with(l[1].nama): b = x
+	yes(b != null, "%s: tombol tujuan %s" % [id, l[1].nama])
+	await pencet(b)
+	await _secs(0.5)
+	yes(w.tumpang.m == m and not ui.busy() and not Game.paused and not w.player.visible, id + ": pemain duduk di dalam")
+	yes(s.money == uang - int(l[1].ongkos), id + ": ongkos dibayar")
+	yes(ui.hud._ride.visible, id + ": papan kendaraan tampil")
+	yes((m.varian == "motor_ob") == (id == "ojek"), id + ": gambar boncengan")
+	await _secs(4.0)
+	yes(w.player.pos.distance_to(m.pos) < 1.0 and w.view.has_point(m.pos), id + ": kamera ikut")
+	if id == "bus":                                    # Spasi atau tombol aksi: langsung sampai
+		if pakai_jari:
+			await jari(0, pusat("aksi"), true)
+			await jari(0, pusat("aksi"), false)
+		else:
+			await ketuk(KEY_SPACE)
+		await _secs(4.0)
+		yes(w.tumpang.m == null and w.player.visible and w.player.pos.distance_to(l[1].at) < 90.0, "%s: langsung sampai, jarak %d" % [id, w.player.pos.distance_to(l[1].at)])
+		yes(w.control and not Game.paused, id + ": kembali bisa berjalan")
+	else:
+		await pakai()
+		await _secs(11.0)
+		yes(w.tumpang.m == null and w.player.visible, id + ": turun setelah minta berhenti")
+	yes(m.varian != "motor_ob", id + ": boncengan kosong lagi")
 	while ui.busy(): ui.closed(ui.stack[-1])
 
 

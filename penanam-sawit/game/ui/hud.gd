@@ -30,6 +30,7 @@ var _prompt_icon: TextureRect
 var _prompt_text: Label
 var _prompt_key: Label
 var _tools := HBoxContainer.new()
+var _susunan := ""
 var _ride: PanelContainer           ## papan kendaraan: laju, bahan bakar, kondisi
 var _ride_name: Label
 var _ride_speed: Label
@@ -279,11 +280,11 @@ func _layout() -> void:
 	_mini_frame.position = _mini.position - Vector2(3, 3)
 	_mini_frame.size = _mini.size + Vector2(6, 6)
 	_choice.position = Vector2(size.x - _choice.size.x - 6, _mini.position.y + _mini.size.y + 7)
-	_tools.visible = not touch
+	_tools.visible = not touch and (ui.world == null or ui.world.tumpang.m == null)
 	_tools.reset_size()
 	_tools.position = Vector2(((size.x - _tools.size.x) * 0.5), size.y - _tools.size.y - 6).round()
-	var crowd := not touch and not tall and 6.0 + _ride.size.x > _tools.position.x - 4.0       # layar sempit: papan naik di atas deretan alat
-	_ride.position = Vector2((size.x - _ride.size.x) * 0.5 if touch or tall else 6.0, size.y - _ride.size.y - (46 if crowd or tall and not touch else 6)).round()
+	var crowd := _tools.visible and not tall and 6.0 + _ride.size.x > _tools.position.x - 4.0       # layar sempit: papan naik di atas deretan alat
+	_ride.position = Vector2((size.x - _ride.size.x) * 0.5 if touch or tall else 6.0, size.y - _ride.size.y - (46 if crowd or tall and _tools.visible else 6)).round()
 	_place_area()
 	_prompt_key.get_parent().visible = not touch
 	_prompt_key.text = Settings.key_name("interaksi")
@@ -340,8 +341,12 @@ func refresh() -> void:
 	_xp.value = s.xp
 	_choice.visible = not quiet and not s.putusan.is_empty()
 	_choice.text = str(s.putusan.size())
-	_ride.visible = not quiet and s.active_vehicle != ""
-	if _ride.visible:
+	var ikut := ui.world.tumpang if ui.world.tumpang.m != null else null
+	_ride.visible = not quiet and (s.active_vehicle != "" or ikut != null)
+	_ride_fuel.get_parent().visible = ikut == null
+	if _ride.visible and ikut != null:
+		_ride_name.text = Db.t("%s ke %s") % [ikut.naik_apa(), Tumpangan.sebut(ikut.tujuan)]
+	elif _ride.visible:
 		var def := Db.get_def("vehicle", s.active_vehicle)
 		var v: Dictionary = s.vehicles[s.active_vehicle]
 		_ride_name.text = def.nama
@@ -353,6 +358,10 @@ func refresh() -> void:
 		_ride_state.max_value = 100.0
 		_ride_state.value = v.kondisi
 		_ride_state.color = Kit.bar_color(v.kondisi)
+	var susunan := "%s|%s|%s" % [_ride.visible, ikut != null, _ride_name.text]
+	if susunan != _susunan:                            # papan kendaraan berganti isi: tata ulang seketika
+		_susunan = susunan
+		_layout.call_deferred()
 	_refresh_quest(s)
 
 
