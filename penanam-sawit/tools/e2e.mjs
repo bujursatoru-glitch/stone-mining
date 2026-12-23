@@ -153,7 +153,14 @@ const tests = {
 		await newGame(g);
 		if (!(await g.st()).target) await g.hold('KeyW', (s) => s.target !== '', 'mendekati pintu rumah');
 		await g.page.keyboard.press('KeyE');
-		await g.until('rumah terbuka', (s) => s.layar.length === 1);
+		const siang = await g.until('rumah terbuka', (s) => s.layar.length === 1);
+		ok(!siang.tombol.some((b) => b[0] === 'Tidur'), 'pagi hari tombol Tidur tidak boleh aktif');
+		await g.page.keyboard.press('Escape');
+		await g.until('rumah tertutup', (s) => !s.layar.length);
+		await g.page.evaluate(() => { window.sawit_jam = 20; });
+		await g.until('malam', (s) => s.jam >= 20);
+		await g.page.keyboard.press('KeyE');
+		await g.until('rumah terbuka lagi', (s) => s.layar.length === 1);
 		await g.press('Tidur');
 		const s = await g.until('laporan pagi', (s) => s.hari === 2 && s.layar.length === 1);
 		ok(s.jam >= 6 && s.jam < 6.5, 'bangun pukul ' + s.jam);

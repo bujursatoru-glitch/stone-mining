@@ -55,6 +55,8 @@ var _lit := {}                        ## id bangunan -> jendela menyala
 var _later: Array = []                ## [detik tersisa, Callable]
 var _mark_n := 0
 var _basah := 0.0
+var _gersang := 0.35
+var _sungai := 0.5
 var _bubble := 0.0
 var _smoke := 0.0
 var _forage := {}
@@ -68,6 +70,8 @@ var _shake := 0.0
 func setup(a: Sim) -> void:
 	sim = a
 	_basah = sim.s.basah
+	_gersang = sim.s.gersang
+	_sungai = sim.s.sungai
 	plant_mat.shader = preload("res://world/goyang.gdshader")
 	add_child(ground)
 	flat.z_index = 2
@@ -898,7 +902,14 @@ func _process(delta: float) -> void:
 	light.tick(delta, sim.s, view.size)
 	sky.tick(delta, sim.s, view.size, view.position, fx, view)
 	_basah = move_toward(_basah, sim.s.basah, delta * 0.12)
-	ground.weather(_basah, sky.rain, clampf(1.0 - light.night, 0.12, 1.0))
+	_gersang = move_toward(_gersang, sim.s.gersang, delta * 0.05)
+	_sungai = move_toward(_sungai, sim.s.sungai, delta * 0.05)
+	ground.weather(_basah, sky.rain, clampf(1.0 - light.night, 0.12, 1.0), _gersang, _sungai)
+	plant_mat.set_shader_parameter("gersang", _gersang)
+	if _gersang > 0.6 and sky.rain <= 0.0 and randf() < delta * 2.4 * _gersang:       # debu jalan tanah saat kemarau
+		var at := view.position + Vector2(randf(), randf()) * view.size
+		if grid.surface(at) in ["t", "u", "l", "y"]:
+			dust.add("ui/debu", at, Vector2(randf_range(8, 26), randf_range(-8, -3)), 1.6, Color(0.82, 0.62, 0.44, 0.34), 0.0, 1.6)
 	shade.tick(view, sim.s, light.night, sky.rain, props.mark * 1000 + _mark_n)
 	var wind: float = {"angin": 3.2, "petir": 2.4, "deras": 1.8}.get(sim.s.weather, 1.0)
 	plant_mat.set_shader_parameter("angin", wind if Settings.values.goyang else 0.0)

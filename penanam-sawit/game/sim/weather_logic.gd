@@ -25,11 +25,11 @@ static func wetness(s: GameState) -> float:
 	var top := 0.72 if s.weather == "hujan" else 1.0
 	if up > 0.0:
 		return minf(maxf(top, s.basah), s.basah + up)
-	return maxf(0.0, s.basah - {"kemarau": 0.2, "kabut": 0.05, "angin": 0.12}.get(s.weather, 0.09))
+	return maxf(0.0, s.basah - {"kemarau": 0.2, "kabut": 0.05, "angin": 0.12}.get(s.weather, 0.06 if Musim.id(s) == "hujan" else 0.09))
 
 
 ## Keadaan lingkungan untuk Growth dan Mutation.
 static func env(s: GameState) -> Dictionary:
 	var d: Dictionary = Db.weather.jenis[s.weather]
-	return {"air": d.air, "kering": d.kering * s.event_effect("kering"), "cuaca": s.weather, "setelah_hujan": is_wet(s.weather_prev) and not is_wet(s.weather),
+	return {"air": d.air, "kering": d.kering * s.event_effect("kering") * float(Musim.def(s).kering), "cuaca": s.weather, "tumbuh": Musim.def(s).tumbuh, "gulma": Musim.def(s).gulma, "setelah_hujan": is_wet(s.weather_prev) and not is_wet(s.weather),
 		"malam": s.hour >= 19.0 or s.hour < 5.0, "purnama": s.date() == int(Db.bal.waktu.hari_purnama)}

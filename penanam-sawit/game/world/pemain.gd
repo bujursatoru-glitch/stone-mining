@@ -199,7 +199,7 @@ func _walk(delta: float, wish: Vector2, run: bool) -> void:
 	var top: float = b.kecepatan_lari if run else b.kecepatan
 	if angkat:
 		top = b.kecepatan_bawa * (1.18 if run else 1.0)
-	top *= sim.foot_speed(muka)
+	top *= sim.foot_speed(muka) * Istirahat.laju(sim.s)
 	var goal := top * minf(1.0, wish.length())
 	speed_now = move_toward(speed_now, goal, delta * (620.0 if goal > speed_now else 900.0))
 	body.position.y = 0.0

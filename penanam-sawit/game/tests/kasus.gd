@@ -767,3 +767,110 @@ func uji_migrasi_v2() -> bool:
 	eq(SaveStore.write(2, sim.s), "", "bisa disimpan lagi")
 	yes(not SaveStore.read(2).migrasi, "tersimpan dalam versi baru")
 	return true
+
+
+# ---------------------------------------------------------------- waktu, tidur, dan musim
+func uji_tidur() -> bool:
+	var sim := game()
+	var s := sim.s
+	s.hour = 8.0
+	yes(Istirahat.tolak(s) != "", "pagi belum boleh tidur sampai besok")
+	yes(not Istirahat.siang(sim).ok, "rebahan pagi ditolak")
+	s.hour = 12.0
+	s.energy = 30.0
+	var misi := s.quests.duplicate(true)
+	var r := Istirahat.siang(sim)
+	yes(r.ok and is_equal_approx(s.hour, 13.5) and s.energy > 50.0, "rebahan siang: jam %s energi %s" % [s.hour, s.energy])
+	yes(not Istirahat.siang(sim).ok, "rebahan hanya sekali sehari")
+	yes(Istirahat.tolak(s) != "", "siang tidak bisa dilompati")
+	s.hour = 20.0
+	s.jaga = 14.0
+	eq(Istirahat.tolak(s), "", "malam boleh tidur")
+	var tua := {}
+	for k in s.palms: tua[k] = [s.palms[k].growth_stage, s.palms[k].age]
+	var rep := sim.sleep()
+	eq(s.day, 2, "hari berganti")
+	eq(int(s.hour), 6, "bangun pukul enam")
+	eq(s.energy, s.max_energy(), "tidur cukup memulihkan penuh")
+	eq(s.utang, 0.0, "tanpa utang tidur")
+	eq(s.jaga, 0.0, "jam terjaga mulai dari nol")
+	yes(rep.tidur.lama >= 9.9, "lama tidur tercatat")
+	eq(s.quests.keys(), misi.keys(), "misi tidak hilang saat tidur")
+	for k in tua:
+		yes(s.palms.has(k) and s.palms[k].growth_stage >= tua[k][0] and s.palms[k].age == tua[k][1] + 10, "pohon %s ikut tumbuh selama tidur" % k)
+	# begadang sampai lewat tengah malam
+	for i in 19: sim.advance(40.0, 1 << 30)
+	yes(s.day == 3 and s.hour < 2.0, "sudah lewat tengah malam, hari %d jam %s" % [s.day, s.hour])
+	yes(Istirahat.kantuk(s) == 2 and Istirahat.laju(s) < 0.9, "sangat mengantuk dan langkah melambat")
+	rep = sim.sleep()
+	yes(s.day == 3 and s.hour >= 7.0, "bangun kesiangan pukul %s" % s.hour)
+	yes(s.energy < s.max_energy() - 4.0 and s.utang > 0.0, "tidur pendek tidak memulihkan penuh")
+	var penuh := game().s.max_energy()
+	for i in 6:
+		s.hour = 1.9
+		sim.sleep(true)
+	yes(s.utang <= 3.0 and s.max_energy() < penuh * 0.8, "begadang terus menurunkan energi terbanyak: %s" % s.max_energy())
+	for i in 3:
+		s.hour = 21.0
+		sim.sleep()
+	eq(s.utang, 0.0, "tiga malam tidur cukup melunasinya")
+	eq(s.max_energy(), penuh, "energi terbanyak kembali")
+	s.hour = 21.0
+	sim.sleep(false, "surau")
+	yes(s.energy < s.max_energy() * 0.8, "menumpang di serambi tidak sepulih kasur sendiri")
+	return true
+
+
+func uji_musim() -> bool:
+	var sim := game()
+	var s := sim.s
+	var lihat := {}
+	var ekstrem := 0
+	var air := {"hujan": [], "kemarau": []}
+	var kering := {"hujan": [], "kemarau": []}
+	var lompat := 0.0
+	for d in 240:
+		var a := s.sungai
+		var g := s.gersang
+		for h in 24:
+			s.hour = floorf(s.hour) + 1.0
+			sim._hour()
+			lompat = maxf(lompat, maxf(absf(s.sungai - a), absf(s.gersang - g)))
+			a = s.sungai
+			g = s.gersang
+		sim.settle()
+		lihat[Musim.id(s)] = lihat.get(Musim.id(s), 0) + 1
+		ekstrem += int(not s.ekstrem.is_empty())
+		if s.date() >= 5 and air.has(Musim.id(s)):
+			air[Musim.id(s)].append(s.sungai)
+			kering[Musim.id(s)].append(s.gersang)
+	eq(lihat.size(), 3, "tiga musim lewat dalam dua tahun")
+	yes(lompat < 0.05, "sungai dan kekeringan bergerak perlahan, paling cepat %s per jam" % lompat)
+	var rata := func(x: Array) -> float: return x.reduce(func(p, q): return p + q, 0.0) / x.size()
+	yes(rata.call(air.hujan) > rata.call(air.kemarau) + 0.25, "sungai lebih tinggi di musim hujan: %s dan %s" % [rata.call(air.hujan), rata.call(air.kemarau)])
+	yes(rata.call(kering.kemarau) > rata.call(kering.hujan) + 0.2, "lahan lebih kering di musim kemarau: %s dan %s" % [rata.call(kering.kemarau), rata.call(kering.hujan)])
+	yes(ekstrem >= 3 and ekstrem < 60, "cuaca ekstrem datang sesekali: %d hari dari 240" % ekstrem)
+	var p := Palm.new()
+	var q := Palm.new()
+	for x in [p, q]:
+		x.growth_stage = Palm.MUDA
+		x.water = 80.0
+		x.fertility = 80.0
+	s.weather = "cerah"
+	s.ekstrem = {}
+	s.day = 5
+	var hujan := WeatherLogic.env(s)
+	s.day = 65
+	var kemarau := WeatherLogic.env(s)
+	for i in 10:
+		p.water = 80.0
+		q.water = 80.0
+		Growth.tick_hour(p, hujan, sim.rng)
+		Growth.tick_hour(q, kemarau, sim.rng)
+	yes(p.stage_hours > q.stage_hours and p.weeds > q.weeds, "musim hujan: tumbuh dan bergulma lebih cepat")
+	s.ekstrem = {"id": "kering_panjang", "sisa": 3}
+	s.sungai = 0.33
+	s.utang = 1.25
+	var t := SaveCodec.decode(SaveCodec.encode(s)).state as GameState
+	yes(t.ekstrem.id == "kering_panjang" and is_equal_approx(t.sungai, 0.33) and is_equal_approx(t.utang, 1.25), "musim dan utang tidur tersimpan")
+	return true

@@ -14,6 +14,7 @@ var selected_seed := "rakyat"
 
 var _queue: Array = []           ## pohon yang belum dihitung untuk jam berjalan
 var _env := {}
+var _tidur := false
 
 
 func _init(state: GameState) -> void:
@@ -100,6 +101,9 @@ func _hour() -> void:
 	if s.hour >= 24.0:
 		s.hour -= 24.0
 		_new_day()
+	if not _tidur:
+		Istirahat.jam(s)
+	Musim.jam(s)
 	s.basah = WeatherLogic.wetness(s)
 	_env = WeatherLogic.env(s)
 	_queue = s.palms.keys()
@@ -126,9 +130,13 @@ func settle() -> void:
 	_drain(1 << 30)
 
 
-## Tidur sampai pukul 6. Kembali laporan pagi.
-func sleep(fainted := false) -> Dictionary:
+## Tidur sampai pagi. Kembali laporan pagi. `tempat` menentukan mutu istirahatnya.
+func sleep(fainted := false, tempat := "rumah") -> Dictionary:
 	settle()
+	var sampai := int(Istirahat.bangun(s))
+	var lama := fposmod(sampai - s.hour, 24.0)
+	if lama == 0.0: lama = 24.0
+	_tidur = true
 	var before := s.day
 	var guard := 0
 	while guard < 48:
@@ -136,14 +144,16 @@ func sleep(fainted := false) -> Dictionary:
 		s.hour = floorf(s.hour) + 1.0
 		_hour()
 		_drain(1 << 30)
-		if int(s.hour) == int(Db.bal.waktu.jam_bangun):
+		if int(s.hour) == sampai:
 			break
-	s.energy = s.max_energy() * (0.55 if fainted else 1.0)
+	_tidur = false
+	var pulih := Istirahat.pulih(s, lama, float(Istirahat.TEMPAT.get(tempat, 1.0)), fainted)
 	if not fainted:
 		s.bump("tidur")
 	if s.day == before and int(report.get("hari", 0)) != s.day:
 		report = {"ringkas": true}
 	report["pingsan"] = fainted
+	report["tidur"] = pulih
 	var ripe := 0
 	for p: Palm in s.palms.values():
 		if p.is_ripe():
@@ -158,7 +168,8 @@ func _new_day() -> void:
 	report = {"hari": s.day, "kabar": []}
 	s.weather_prev = s.weather
 	s.weather = s.weather_next
-	s.weather_next = WeatherLogic.pick(s.month(), rng)
+	report.kabar.append_array(Musim.hari(s, rng))
+	s.weather_next = Musim.cuaca(s, rng)
 	report["pekerja"] = Business.workers_day(s, rng)
 	report["bangunan"] = Business.facilities_day(s, rng)
 	for m in report.pekerja.mutasi:

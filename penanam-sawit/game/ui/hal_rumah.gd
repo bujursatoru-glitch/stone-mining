@@ -9,7 +9,13 @@ func _init() -> void:
 
 
 func isi() -> void:
-	add_child(Kit.item(Kit.icon("tidur"), Db.t("Tidur sampai pukul 06.00"), Db.t("Energi pulih penuh, hari berganti, dan permainan tersimpan."), [Kit.button(Db.t("Tidur"), _sleep, "Emas")]))
+	var why := Istirahat.tolak(s)
+	var lama := fposmod(Istirahat.bangun(s) - s.hour, 24.0)
+	add_child(Kit.item(Kit.icon("tidur"), Db.t("Tidur sampai pukul %s") % Fmt.clock(Istirahat.bangun(s)), why if why != "" else (Db.t("Energi pulih penuh, hari berganti, dan permainan tersimpan.") if lama >= Istirahat.BUTUH - 0.1 else Db.t("Tinggal %d jam tidur. Energi besok tidak akan penuh.") % int(lama)), [Kit.button(Db.t("Tidur"), _sleep, "Emas", "", "x" if why != "" else "")]))
+	var siang := Istirahat.tolak_siang(s)
+	add_child(Kit.item(Kit.icon("bantal" if Art.has("ikon/bantal") else "energi"), Db.t("Istirahat siang"), siang if siang != "" else Db.t("Satu setengah jam, energi +28. Hanya sekali sehari."), [Kit.button(Db.t("Rebahan"), _rehat, "Hijau", "", "x" if siang != "" else "")]))
+	if s.utang >= 0.5:
+		add_child(Kit.label(Db.t("%s: energi terbanyakmu turun %d%%. Tidur 7 jam atau lebih untuk memulihkannya.") % [Istirahat.utang_teks(s), int(round(s.utang * 9.0))], 12, Kit.RED, true))
 	var ripe := 0
 	var dry := 0
 	for p: Palm in s.palms.values():
@@ -31,4 +37,10 @@ func isi() -> void:
 
 
 func _sleep() -> void:
-	ui.tidur.emit()
+	ui.tidur.emit("rumah")
+
+
+func _rehat() -> void:
+	var r := Istirahat.siang(sim)
+	coba(r.pesan if not r.ok else "", r.pesan, "tidur", "tidur")
+	ui.world.refresh_all_palms()

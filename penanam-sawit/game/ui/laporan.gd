@@ -17,8 +17,11 @@ func _init(r: Dictionary, money_before: int) -> void:
 func isi() -> void:
 	judul = Db.t("Hari ke-%d, %s") % [s.day, s.date_text()]
 	ikon = Db.weather.jenis[s.weather].ikon
+	var t: Dictionary = rep.get("tidur", {})
+	if not t.is_empty() and not rep.get("pingsan", false) and float(t.lama) < Istirahat.BUTUH - 0.1:
+		add_child(Kit.item(Kit.icon("tidur"), Db.t("Tidurmu hanya %d jam") % int(t.lama), Db.t("Energi pulih %d%%. %s.") % [int(t.mutu * 100.0), Istirahat.utang_teks(s)]))
 	if rep.get("pingsan", false):
-		add_child(Kit.label(Db.t("Kamu kelelahan dan tertidur di kebun. Pak Tani mengantarmu pulang. Energi hanya pulih separuh."), 13, Kit.RED, true))
+		add_child(Kit.label(Db.t("Kamu kelelahan dan tertidur di kebun. Pak Tani mengantarmu pulang. Energi hanya pulih sebagian."), 13, Kit.RED, true))
 	add_child(Kit.item(Kit.icon(ikon), Db.t("Hari ini %s") % (Db.weather.jenis[s.weather].nama as String).to_lower(), Db.t("Besok %s.") % (Db.weather.jenis[s.weather_next].nama as String).to_lower()))
 	if int(rep.get("matang", 0)) > 0:
 		add_child(Kit.item(Kit.icon("tbs_normal"), Db.t("%d pohon matang menunggu") % int(rep.matang), Db.t("Tandan yang lewat matang tiga hari mulai turun mutunya.")))

@@ -8,6 +8,7 @@ var world: World
 var title: Judul
 var _pan := 0.0
 var _turn := {}
+var _lelah_warned := false
 var _night_warned := false
 
 
@@ -17,7 +18,7 @@ func _ready() -> void:
 		add_child(Pantau.new(self))
 	add_child(ui)
 	ui.keluar.connect(show_title)
-	ui.tidur.connect(_sleep.bind(false))
+	ui.tidur.connect(func(tempat): _sleep(false, tempat))
 	Settings.ganti_bahasa.connect(_relang)
 	show_title()
 
@@ -188,11 +189,14 @@ func _door(id: String) -> void:
 		else:
 			ui.window([HalWarung.new()], 0, Vector2(480, 290))
 	elif id == "surau":
-		ui.toast(Db.t("Serambi surau teduh dan bersih. Sandalmu kamu rapikan dulu."), "hati")
+		if Istirahat.malam(s):
+			ui.window([HalSinggah.new("surau")], 0, Vector2(470, 220))
+		else:
+			ui.toast(Db.t("Serambi surau teduh dan bersih. Sandalmu kamu rapikan dulu."), "hati")
 	elif id == "barak":
 		ui.toast(Db.t("Barak pekerja kebun inti. Dari dapur umum tercium bawang goreng."), "rumah")
 	elif id == "pos_hutan":
-		_sign("pos_hutan")
+		ui.window([HalSinggah.new("pos_hutan")], 0, Vector2(470, 220))
 	elif id == "menara":
 		_sign("menara")
 	elif id.begins_with("kios"):
@@ -316,20 +320,20 @@ func _sign(id: String) -> void:
 	ui.open(d)
 
 
-## Catatan bahaya api di menara pantau, dihitung dari keadaan kebun pemain.
+## Catatan bahaya api di menara pantau, dihitung dari musim, cuaca, dan gulma di kebun pemain.
 func _fire_note() -> String:
 	var s := Game.sim.s
 	var weeds := 0.0
 	for p: Palm in s.palms.values():
 		weeds += p.weeds
 	weeds /= maxf(1.0, s.palms.size())
-	var dry := (1.0 if s.weather in ["kemarau", "angin"] else 0.0) + (1.0 if s.basah < 0.1 else 0.0) + (1.0 if weeds > 40.0 else 0.0)
-	return Db.t("Menara Pantau Api. Bahaya kebakaran hari ini: %s. Rata-rata gulma di kebunmu %d%%. Lahan bersih membuat api tidak punya jalan.") % [[Db.t("rendah"), Db.t("sedang"), Db.t("tinggi"), Db.t("sangat tinggi")][int(dry)], int(weeds)]
+	return Db.t("Menara Pantau Api. Bahaya kebakaran hari ini: %s. Rata-rata gulma di kebunmu %d%%. Lahan bersih membuat api tidak punya jalan.") % [Musim.bahaya_nama(Musim.bahaya_api(s)), int(weeds)]
 
 
 func _notice() -> Array:
 	var s := Game.sim.s
 	var out := [Db.t("Harga TBS hari ini %s/kg. Besok diperkirakan %s.") % [Fmt.rp(Db.bal.pasar.harga_dasar * Economy.price_index(s)), (Db.weather.jenis[s.weather_next].nama as String).to_lower()]]
+	out.append("%s. %s" % [Musim.nama(s), Musim.teks(s)])
 	for e in s.events:
 		out.append(Db.get_def("event", e.id).teks)
 	if s.month() < 7 or (s.month() == 7 and s.date() < 8):
@@ -371,7 +375,7 @@ func _news(kind: String, d: Dictionary) -> void:
 			ui.toast(Db.t("Pencapaian: %s") % Db.get_def("ach", d.id).nama, "piala")
 
 
-func _sleep(faint: bool) -> void:
+func _sleep(faint: bool, tempat := "rumah") -> void:
 	while ui.busy(): ui.closed(ui.stack[-1])
 	Game.paused = true
 	world.control = false
@@ -384,8 +388,8 @@ func _sleep(faint: bool) -> void:
 	tw.tween_property(fade, "color:a", 1.0, 0.45)
 	await tw.finished
 	var before := Game.sim.s.money
-	var rep := Game.sim.sleep(faint)
-	var home: Array = Db.map.tempat.rumah
+	var rep := Game.sim.sleep(faint, "rumah" if faint else tempat)
+	var home: Array = Db.map.tempat["rumah" if faint else tempat]
 	world.player.pos = world.grid.unstuck(Vector2(home[0], home[1] + 6), world.player.half)
 	Game.sim.s.player_pos = world.player.pos
 	for n in world.npcs:
@@ -423,8 +427,14 @@ func _process(delta: float) -> void:
 		world.player.pos = Vector2(700 + sin(_pan * 0.05) * 190.0, 1330 + cos(_pan * 0.04) * 40.0)
 	elif Game.sim != null and not Game.paused:
 		var h := Game.sim.s.hour
+		var s := Game.sim.s
 		if h >= 22.0 and not _night_warned:
 			_night_warned = true
-			ui.toast(Db.t("Sudah larut. Lewat pukul 02.00 kamu akan tertidur di mana saja."), "tidur")
-		elif h >= 2.0 and h < 5.5:
+			ui.toast(Db.t("Sudah larut. Tidur kurang dari 7 jam membuat energi besok tidak penuh, dan lewat pukul 02.00 kamu tertidur di mana saja."), "tidur")
+		elif h >= Istirahat.AMBRUK and h < 5.5:
 			_sleep(true)
+		elif s.energy < s.max_energy() * 0.2 and not _lelah_warned:
+			_lelah_warned = true
+			ui.toast(Db.t("Energi hampir habis. Makan, istirahat siang di rumah, atau tidur kalau sudah malam."), "energi")
+		elif s.energy > s.max_energy() * 0.4:
+			_lelah_warned = false

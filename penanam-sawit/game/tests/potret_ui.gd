@@ -50,7 +50,7 @@ func _ready() -> void:
 	list["panduan"] = ui.panduan
 	list["kredit"] = func(): ui.window([HalKredit.new()], 0, Vector2(480, 330))
 	list["pc"] = func(): Settings.put("sentuh", "mati")
-	for t in ["tas", "misi", "peta", "kebun", "pasar", "dex", "kendaraan", "usaha", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
+	for t in ["tas", "misi", "peta", "kalender", "kebun", "pasar", "dex", "kendaraan", "usaha", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
 		list["m_" + t] = ui.menu.bind(t)
 	for k in list:
 		if not want.is_empty() and not want.has(k): continue

@@ -3,10 +3,10 @@ extends CanvasLayer
 ## Pengatur layar: HUD, pesan, dialog, dan jendela. Waktu permainan berhenti selama ada jendela.
 
 signal keluar                     ## kembali ke layar judul
-signal tidur
+signal tidur(tempat: String)
 
 ## Kelompok menu utama: nama, ikon, lalu halaman-halamannya
-const MENU := [["Diri", "tas", ["tas", "statistik", "capaian"]], ["Misi", "misi", ["misi"]], ["Dunia", "peta", ["peta"]], ["Kebun", "kebun", ["kebun", "pasar", "dex"]], ["Usaha", "usaha", ["usaha", "pekerja", "dokumen"]], ["Garasi", "kendaraan", ["kendaraan"]], ["Atur", "atur", ["atur"]]]
+const MENU := [["Diri", "tas", ["tas", "statistik", "capaian"]], ["Misi", "misi", ["misi"]], ["Dunia", "peta", ["peta", "kalender"]], ["Kebun", "kebun", ["kebun", "pasar", "dex"]], ["Usaha", "usaha", ["usaha", "pekerja", "dokumen"]], ["Garasi", "kendaraan", ["kendaraan"]], ["Atur", "atur", ["atur"]]]
 const TITIPAN := 77               ## penanda klik yang diteruskan dari jari kedua
 
 var world: World
@@ -325,7 +325,7 @@ func menu(tab := "tas") -> void:
 
 
 func _halaman(k: String) -> Halaman:
-	return {"tas": HalTas, "misi": HalMisi, "peta": HalPeta, "kebun": HalKebun, "pasar": HalPasar, "dex": HalDex, "kendaraan": HalKendaraan, "usaha": HalUsaha, "pekerja": HalPekerja, "dokumen": HalDokumen, "statistik": HalStatistik, "capaian": HalCapaian, "atur": HalAtur}[k].new()
+	return {"tas": HalTas, "misi": HalMisi, "peta": HalPeta, "kalender": HalKalender, "kebun": HalKebun, "pasar": HalPasar, "dex": HalDex, "kendaraan": HalKendaraan, "usaha": HalUsaha, "pekerja": HalPekerja, "dokumen": HalDokumen, "statistik": HalStatistik, "capaian": HalCapaian, "atur": HalAtur}[k].new()
 
 
 ## Menu jeda: tombol Esc di PC, tombol kembali di Android.

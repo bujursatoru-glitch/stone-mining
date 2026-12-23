@@ -6,6 +6,8 @@ uniform sampler2D derau : repeat_enable, filter_nearest;
 uniform float basah = 0.0;       // 0 kering, 1 baru saja hujan deras
 uniform float hujan = 0.0;       // rintik yang sedang jatuh
 uniform float siang = 1.0;
+uniform float gersang = 0.35;    // 0 rumput segar musim hujan, 1 rumput menguning musim kemarau
+uniform float sungai = 0.5;      // muka air: 0 surut, 1 meluap
 varying vec2 dunia;
 
 float acak(vec2 p) {
@@ -33,7 +35,9 @@ void fragment() {
 	float jam = floor(TIME * 9.0) / 9.0;
 	if (a < 195.0) {
 		// sungai Kalimantan: keruh kehijauan, makin dalam makin gelap
-		float d = clamp((190.0 - a) / 90.0, 0.0, 1.0);
+		float d = (190.0 - a) / 90.0 + (sungai - 0.5) * 0.20;
+		float surut = step(d, 0.0);                   // dasar sungai yang tersingkap saat kemarau
+		d = clamp(d, 0.0, 1.0);
 		float n1 = texture(derau, (p + vec2(3.0 * sin(jam * 0.4), -jam * 13.0)) / vec2(192.0, 128.0)).r;
 		float n2 = texture(derau, (p * vec2(1.0, 2.1) + vec2(-jam * 4.0, -jam * 7.0)) / vec2(110.0, 128.0)).r;
 		float k = d + (n1 - 0.5) * 0.34;
@@ -47,11 +51,19 @@ void fragment() {
 		// riak di tepi
 		float tepi = fract(d * 5.0 - jam * 0.32 + (n1 - 0.5) * 0.9);
 		w += step(0.80, tepi) * (1.0 - smoothstep(0.10, 0.24, d)) * step(0.02, d) * vec3(0.17, 0.17, 0.12);
+		w = mix(w, w * vec3(1.42, 1.06, 0.72) + vec3(0.03, 0.015, 0.0), smoothstep(0.55, 0.95, sungai) * 0.75);
+		w = mix(w, c.rgb * vec3(0.92, 0.86, 0.76), surut);
 		w += rintik(p, hujan) * vec3(0.24, 0.26, 0.24);
 		COLOR = vec4(w, 1.0);
 	} else {
 		float gelap = basah * 0.17;
-		vec3 g = c.rgb * (1.0 - gelap);
+		vec3 g = c.rgb;
+		float hijau = clamp((g.g - max(g.r, g.b)) * 8.0, 0.0, 1.0);
+		float bercak = texture(derau, p / 420.0).r;    // menguning lebih dulu di sebagian tempat
+		float kuning = smoothstep(0.35, 1.0, gersang + (bercak - 0.5) * 0.5);
+		g = mix(g, vec3(g.g * 1.16, g.g * 0.98, g.b * 0.82), hijau * kuning * 0.85);
+		g = mix(g, g * vec3(0.90, 1.03, 0.93), hijau * (1.0 - smoothstep(0.0, 0.35, gersang)));
+		g *= 1.0 - gelap;
 		g = mix(g, g * vec3(0.94, 0.98, 1.05), basah);
 		if (a < 252.0) {
 			float isi = (a - 200.0) / 50.0;             // makin besar makin cepat tergenang

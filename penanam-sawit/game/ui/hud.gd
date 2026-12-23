@@ -320,7 +320,11 @@ func refresh() -> void:
 	var c := s.condition()
 	_mood.text = {"segar": Db.t("Segar"), "lelah": Db.t("Lelah"), "letih": Db.t("Letih"), "kuyup": Db.t("Kuyup")}[c]
 	_mood.add_theme_color_override("font_color", {"segar": Color("a9d38a"), "lelah": Color("ffd76a"), "letih": Color("ff9d7a"), "kuyup": Color("9fd0ea")}[c])
-	var raut := "biasa" if c == "segar" else "cemas"
+	var kantuk := Istirahat.kantuk(s)
+	if kantuk > 0 and c != "letih":
+		_mood.text = Db.t("Mengantuk") if kantuk == 1 else Db.t("Sangat mengantuk")
+		_mood.add_theme_color_override("font_color", Color("c9b6ff"))
+	var raut := "biasa" if c == "segar" and kantuk == 0 else "cemas"
 	if raut != _raut:
 		_raut = raut
 		_face.texture = Kit.face_tex("petani", raut, 40)

@@ -16,6 +16,12 @@ var weather := "cerah"
 var weather_next := "cerah"
 var weather_prev := "cerah"
 var basah := 0.0           ## kebasahan tanah 0..1
+var sungai := 0.6          ## muka air sungai 0..1
+var gersang := 0.1         ## kekeringan lahan 0..1, menentukan warna rumput dan bahaya api
+var ekstrem := {}          ## masa cuaca ekstrem: {id, sisa}
+var jaga := 0.0            ## jam terjaga sejak bangun
+var utang := 0.0           ## utang tidur 0..3
+var rehat := 0             ## hari terakhir istirahat siang
 
 var money := 0
 var energy := 100.0
@@ -76,7 +82,7 @@ var bank := {}                   ## indeks sempadan -> hari ditanam
 var player_pos := Vector2.ZERO
 var news: Array = []
 
-const PLAIN := ["player_name", "farm_name", "seed_value", "rng_state", "play_seconds", "day", "hour", "weather", "weather_next", "weather_prev", "basah",
+const PLAIN := ["player_name", "farm_name", "seed_value", "rng_state", "play_seconds", "day", "hour", "weather", "weather_next", "weather_prev", "basah", "sungai", "gersang", "ekstrem", "jaga", "utang", "rehat",
 	"money", "energy", "xp", "level", "reputation", "rep", "mutu_jual", "karier", "jenjang", "putusan", "jejak", "tunda", "tiket", "no_tiket", "harian", "lestari", "tools", "parcels", "spots", "next_palm_id", "market", "events", "contract", "offer",
 	"facilities", "workers", "candidates", "settings_work", "docs", "tax", "vehicles", "active_vehicle", "quests", "tracked", "stats", "flags",
 	"relations", "talked", "gifted", "dex", "combos", "achievements", "ledger", "ledger_month", "ledger_last", "forage", "trash", "bank", "news"]
@@ -148,7 +154,7 @@ func has_fac(id: String) -> bool:
 
 
 func max_energy() -> float:
-	return Db.get_def("fac", "rumah").kapasitas[int(fac("rumah").get("lv", 0))]
+	return Db.get_def("fac", "rumah").kapasitas[int(fac("rumah").get("lv", 0))] * (1.0 - 0.09 * utang)
 
 
 ## Keadaan badan pemain untuk HUD: segar, lelah, letih, atau kuyup.

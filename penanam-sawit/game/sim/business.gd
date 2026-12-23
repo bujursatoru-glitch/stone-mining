@@ -188,7 +188,7 @@ static func workers_day(s: GameState, rng: RandomNumberGenerator) -> Dictionary:
 		w.erase("tunggak")
 		rep.gaji += int(w.gaji)
 		var role: Dictionary = Db.workers.peran[w.peran]
-		var power: float = role.tenaga * (1.0 + 0.3 * (int(w.skill) - 1)) * lerpf(0.5, 1.0, w.tenaga / 100.0) * bonus
+		var power: float = role.tenaga * (1.0 + 0.3 * (int(w.skill) - 1)) * lerpf(0.5, 1.0, w.tenaga / 100.0) * bonus * float(Musim.def(s).kerja) * (0.8 if not s.ekstrem.is_empty() else 1.0)
 		var done := 0
 		match str(w.peran):
 			"kebun": done = _tend(s, int(power))

@@ -1,6 +1,7 @@
 class_name Pantau
 extends Node
-## Jendela baca untuk uji di peramban. Hanya aktif bila alamat halaman memuat `?uji`; tidak mengubah permainan.
+## Jendela baca untuk uji di peramban. Hanya aktif bila alamat halaman memuat `?uji`. Satu-satunya yang bisa diubah dari
+## luar adalah jam (window.sawit_jam = 20), supaya uji tidur tidak perlu menunggu malam.
 
 var main: Node
 var _t := 0.0
@@ -33,6 +34,9 @@ func _process(delta: float) -> void:
 			(d.isian if b is LineEdit else d.tombol).append([b.text if b.text != "" else b.tooltip_text, (r.get_center().x) * k.x, (r.get_center().y) * k.y])
 	if Game.sim != null and ui.world != null:
 		var s := Game.sim.s
+		var jam: Variant = JavaScriptBridge.eval("(()=>{const j=window.sawit_jam;window.sawit_jam=undefined;return j??-1})()")
+		if jam is float or jam is int:
+			if float(jam) >= 0.0: s.hour = float(jam)
 		var w: World = ui.world
 		d.merge({"uang": s.money, "hari": s.day, "jam": s.hour, "energi": s.energy, "level": s.level, "x": w.player.pos.x, "y": w.player.pos.y, "tas": s.bag.total_kg(), "pohon": s.palms.size(), "panen": s.stat("panen"),
 			"kendaraan": s.active_vehicle, "alat": w.tool, "target": w.target.get("teks", ""), "nama": s.player_name, "misi": s.tracked, "kamera": [w.view.position.x, w.view.position.y, w.view.size.x, w.view.size.y]})

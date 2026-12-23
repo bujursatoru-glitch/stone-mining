@@ -26,7 +26,9 @@ func _init() -> void:
 	mat.set_shader_parameter("derau", ImageTexture.create_from_image(noise.get_seamless_image(128, 128)))
 
 
-func weather(basah: float, hujan: float, siang: float) -> void:
+func weather(basah: float, hujan: float, siang: float, gersang := 0.35, sungai := 0.5) -> void:
+	mat.set_shader_parameter("gersang", gersang)
+	mat.set_shader_parameter("sungai", sungai)
 	mat.set_shader_parameter("basah", basah)
 	mat.set_shader_parameter("hujan", hujan)
 	mat.set_shader_parameter("siang", siang)

@@ -15,6 +15,11 @@ func _ready() -> void:
 	sim.s.player_pos = Vector2(at[0], at[1])
 	sim.s.hour = float(a[2])
 	sim.s.weather = a[3]
+	for x in a:                                # misalnya gersang:0.9 sungai:0.1 basah:1 hari:66
+		if ":" in x:
+			match x.get_slice(":", 0):
+				"hari": sim.s.day = int(x.get_slice(":", 1))
+				_: sim.s.set(x.get_slice(":", 0), float(x.get_slice(":", 1)))
 	Game.sim = sim
 	Game.paused = true
 	var w := World.new()

@@ -181,6 +181,11 @@ func _awal() -> void:
 	var door: Dictionary = Db.map.bangunan.filter(func(b): return b.id == "rumah")[0]
 	await tap(Vector2(door.pintu[0], door.pintu[1] - 12))
 	await until(func(): return ui.busy(), "masuk rumah", 90.0)
+	yes(Istirahat.tolak(s) != "", "siang hari belum bisa tidur sampai besok")
+	while ui.busy(): ui.closed(ui.stack[-1])
+	s.hour = 20.0
+	main._door("rumah")
+	await _wait(2)
 	await click("Tidur")
 	await until(func(): return s.day == 2 and ui.busy() and ui.stack[-1] is Layar, "laporan pagi")
 	await _wait(60)

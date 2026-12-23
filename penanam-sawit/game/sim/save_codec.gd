@@ -125,6 +125,12 @@ static func from_dict(d: Dictionary) -> GameState:
 				Business.park(s, id)
 	if not s.vehicles.has(s.active_vehicle):
 		s.active_vehicle = ""
+	s.sungai = clampf(s.sungai, 0.0, 1.0)
+	s.gersang = clampf(s.gersang, 0.0, 1.0)
+	s.utang = clampf(s.utang, 0.0, 3.0)
+	s.jaga = clampf(s.jaga, 0.0, 48.0)
+	if not Musim.EKSTREM.has(str(s.ekstrem.get("id", ""))) or int(s.ekstrem.get("sisa", 0)) <= 0:
+		s.ekstrem = {}
 	s.karier = clampi(s.karier, 0, Db.career.size() - 1)
 	for k in Reputasi.UNSUR:
 		s.rep[k] = clampf(float(s.rep.get(k, 30.0)), 0.0, 100.0)
