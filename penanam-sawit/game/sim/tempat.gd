@@ -43,7 +43,7 @@ static func libur(s: GameState, id: String) -> bool:
 
 
 static func buka(s: GameState, id: String) -> bool:
-	if libur(s, id):
+	if libur(s, id) or not s.kejadian.is_empty() and Kejadian.tutup(s, id) != "":
 		return false
 	var j := jam(id)
 	return j.is_empty() or s.hour >= j[0] and s.hour < j[1]
@@ -58,6 +58,9 @@ static func jam_teks(id: String) -> String:
 static func tutup(s: GameState, id: String) -> String:
 	if buka(s, id):
 		return ""
+	var sebab := Kejadian.tutup(s, id)
+	if sebab != "":
+		return sebab
 	if libur(s, id):
 		return Db.t("Hari %s libur.") % s.weekday_name()
 	var j := jam(id)

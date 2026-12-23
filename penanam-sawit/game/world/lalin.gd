@@ -251,6 +251,7 @@ func cari_tepi(ke: Vector2, m: Mobil) -> Dictionary:
 	var r: Jaringan.Ruas = x.r
 	var dekat := (_pintu + Array(Acara.lokasi(w.sim.s))).filter(func(q): return absf(q.x - ke.x) < 760.0 and absf(q.y - ke.y) < 760.0)
 	var lain := cars.filter(func(o): return o != m and o.st == "parkir" and o.pos.distance_to(ke) < 860.0)
+	var gawat := Array(Kejadian.lokasi(w.sim.s))
 	for i in 30:
 		var s: float = x.at + ceilf(i / 2.0) * 44.0 * (1.0 if i % 2 == 1 else -1.0)
 		if s < 96.0 or s > r.panjang - 96.0:
@@ -262,6 +263,9 @@ func cari_tepi(ke: Vector2, m: Mobil) -> Dictionary:
 		for sisi in 2:
 			var q := c + Vector2(u.y, -u.x) * float(Jaringan.TEPI[r.tipe])
 			var b := m.kotak(q, u.angle())
+			if gawat.any(func(p): return q.distance_to(p) < 215.0):
+				u = -u
+				continue
 			if not grid.blocked(q, b.size * 0.5 + Vector2(2, 2)) and not dekat.any(func(p): return b.grow(26).has_point(p)) and not lain.any(func(o): return (o as Mobil).kotak().grow(12).intersects(b)):
 				return {"pos": q, "ang": u.angle()}
 			u = -u
@@ -1017,6 +1021,28 @@ func kirim(id: String, ke: Vector2, sirene := "", sampai := Callable()) -> bool:
 	else:
 		m.cek = 0.0
 	return true
+
+
+## Letakkan kendaraan di lokasi tugasnya tanpa menempuh perjalanan: sesudah memuat atau bangun tidur.
+func taruh(id: String, ke: Vector2, sirene := "") -> void:
+	var m: Mobil = per_id.get(id)
+	if m == null or m.st == "pinjam":
+		return
+	var l := jalan.lajur(m.pulang, ke, grid) if m.pulang != Vector2.INF else PackedVector2Array()
+	_angkat(m)
+	if l.size() > 1:
+		_menepi(l, float(m.def.get("tepi_px", 15.0)))
+		m.pos = l[-1]
+		m.ang = (l[-1] - l[-2]).angle()
+	else:
+		m.pos = ke
+	m.st = "singgah"
+	m.ke = -2
+	m.wait = 1.0
+	m.v = 0.0
+	m.perintah = {}
+	m.sirene = sirene
+	_gambar(m)
 
 
 ## Menepi sebentar di depan sana, lalu meneruskan perjalanan yang sama.

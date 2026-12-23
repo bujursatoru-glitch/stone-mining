@@ -28,11 +28,34 @@ func isi() -> void:
 	if why != "":
 		add_child(Kit.item(Kit.icon("kunci"), why, "", [], "kartu_mati"))
 		return
+	_pasien()
 	for l in d.get("layanan", []):
 		call("_l_" + str(l[0]), l)
 		_isi += 1
 	_kerja()
 	_orang()
+
+
+## Orang yang dirawat di sini sesudah kecelakaan bisa dijenguk, dengan atau tanpa buah tangan.
+const BUAH_TANGAN := ["buah", "roti", "pisang", "susu"]
+
+
+func _pasien() -> void:
+	var k := Kejadian.pasien(s, id)
+	if k.is_empty():
+		return
+	var o: Dictionary = Db.orang(k.korban)
+	add_child(Kit.head(Db.t("Menjenguk")))
+	var sudah := int(k.get("jenguk", 0)) == s.day
+	var bisa := [Kit.button(Db.t("Temani"), _jenguk.bind(k, ""), "Hijau", "", "x" if sudah else "")]
+	for b in BUAH_TANGAN:
+		if s.bag.count(b) > 0 and bisa.size() < 2:
+			bisa.append(Kit.button(Db.t("Beri %s") % (Db.items[b].nama as String).to_lower(), _jenguk.bind(k, b), "Emas", "", "x" if sudah else ""))
+	add_child(Kit.item(Kit.framed(o.sprite, "senang" if sudah else "cemas", 40), o.nama, Db.t("Dirawat sesudah kecelakaan di %s. Lukanya ringan, tetapi harus istirahat sehari.") % Kejadian.lok(k).nama if not sudah else Db.t("Terima kasih sudah datang. Kata perawat besok sudah boleh jalan."), bisa))
+
+
+func _jenguk(k: Dictionary, b: String) -> void:
+	coba(Kejadian.jenguk(sim, k, b), Db.t("%s senang kamu datang") % Db.orang(k.korban).nama, "hati", "hati")
 
 
 ## Pekerjaan sampingan yang ditawarkan di sini.

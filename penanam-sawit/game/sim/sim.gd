@@ -96,6 +96,7 @@ func advance(seconds: float, budget := 24) -> void:
 		_hour()
 	else:
 		s.hour = h
+	Kejadian.maju(self)
 
 
 func _hour() -> void:
@@ -108,6 +109,8 @@ func _hour() -> void:
 	Musim.jam(s)
 	Sosial.jam(s)
 	Acara.jam(self)
+	if _tidur:
+		Kejadian.maju(self)
 	s.basah = WeatherLogic.wetness(s)
 	_env = WeatherLogic.env(s)
 	_queue = s.palms.keys()
@@ -224,6 +227,7 @@ func _new_day() -> void:
 	report.kabar.append_array(Mbg.hari(s))
 	report.kabar.append_array(Sekolah.hari(s))
 	report.kabar.append_array(Acara.hari(s))
+	report.kabar.append_array(Kejadian.hari(self))
 	for id in s.docs:
 		if int(s.docs[id]) > 0:
 			s.docs[id] = int(s.docs[id]) - 1
@@ -291,6 +295,7 @@ func _events_day() -> void:
 func _start_event(e: Dictionary) -> void:
 	s.events.append({"id": e.id, "sisa": int(e.hari)})
 	report.kabar.append(e.teks)
+	Kejadian.dari_peristiwa(self, e.id)
 	s.bump("event")
 	if e.has("hama"):
 		for p: Palm in s.palms.values():
@@ -960,6 +965,7 @@ func vehicle_speed(muka := "a") -> float:
 		k *= lerpf(s.event_effect("jalan"), 1.0, def.tangguh * 0.6)
 	var full: float = def.muatan
 	k *= 1.0 - 0.22 * clampf(1.0 if v.get("penuh", false) else s.bag.total_kg() / full, 0.0, 1.0)
+	k *= 1.0 - 0.5 * Kejadian.genangan(s, s.player_pos)
 	if def.tangki > 0 and v.bbm <= 0.0:
 		return 42.0                                      # habis bensin: didorong
 	return maxf(48.0, k * (1.0 if v.kondisi > 25.0 else 0.7))
@@ -978,7 +984,7 @@ func rough(muka: String) -> float:
 ## Pengali laju berjalan kaki di permukaan ini.
 func foot_speed(muka: String) -> float:
 	var m := Db.ground(muka)
-	return 1.0 - (1.0 - lerpf(m.laju, m.basah, s.basah)) * 0.30
+	return (1.0 - (1.0 - lerpf(m.laju, m.basah, s.basah)) * 0.30) * (1.0 - 0.42 * Kejadian.genangan(s, s.player_pos))
 
 
 func hurt_vehicle(n: float) -> void:

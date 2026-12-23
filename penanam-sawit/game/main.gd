@@ -189,6 +189,9 @@ func _ask(kind: String, id: String) -> void:
 			else:
 				ui.window([HalAcara.new(id)], 0, Vector2(500, 300))
 		"bedeng": ui.window([HalBedeng.new(id)], 0, Vector2(480, 290))
+		"kejadian":
+			if not Kejadian.ambil(Game.sim.s, id).is_empty():
+				ui.window([HalKejadian.new(id)], 0, Vector2(500, 300))
 		"kail": Gim.buka(ui, "tahan", "pancing", func(n: float):
 			var r := Mancing.tarik(Game.sim, id, n)
 			Sfx.play("temuan" if r.ikan > 0 else "cipak", 0.8)
@@ -488,6 +491,12 @@ func _news(kind: String, d: Dictionary) -> void:
 						world.refresh_griya()
 					if d.has("kerja") or d.has("hasil"):
 						ui.later.call_deferred(Layar.new(ui, [HalHasil.new(d)], 0, Vector2(470, 240)))
+		"kejadian":
+			if d.apa == "hasil":
+				Sfx.play("misi")
+				ui.later.call_deferred(Layar.new(ui, [HalHasil.new(d.hasil)], 0, Vector2(470, 240)))
+			if d.apa in ["tahap", "usai", "tiba", "lapor"]:
+				world.dekor.segarkan()
 		"misi_selesai":
 			world.refresh_bridge()
 			for n in world.npcs:

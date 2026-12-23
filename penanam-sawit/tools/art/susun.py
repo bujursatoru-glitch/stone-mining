@@ -59,8 +59,8 @@ def kerja(a):
     elif jenis == 'perabot_kota':
         import perabot_kota
         import perabot_acara
-        import perabot_desa
-        for n, (c, an) in {**perabot_kota.perabot_kota(), **perabot_acara.perabot_acara(), **perabot_desa.perabot_desa()}.items(): tambah('obj/' + n, c, an)
+        import perabot_desa, perabot_gawat
+        for n, (c, an) in {**perabot_kota.perabot_kota(), **perabot_acara.perabot_acara(), **perabot_desa.perabot_desa(), **perabot_gawat.perabot_gawat()}.items(): tambah('obj/' + n, c, an)
     elif jenis == 'lama':
         import props
         import ikon

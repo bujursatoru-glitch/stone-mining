@@ -19,6 +19,9 @@ static func penanda(w: World) -> Vector2:
 
 ## Letak tempat atau orang ("orang:vina"). Orang yang sedang di dalam bangunan ditunjuk di pintunya.
 static func titik(w: World, id: String) -> Vector2:
+	if id.begins_with("kejadian:"):
+		var k := Kejadian.ambil(w.sim.s, id.substr(9))
+		return Vector2.INF if k.is_empty() or k.has("usai") else Kejadian.pusat(k)
 	if not id.begins_with("orang:"):
 		return Tempat.titik(id)
 	var n: Warga = w.penduduk.per_id.get(id.substr(6))
@@ -29,6 +32,9 @@ static func of(w: World) -> Vector2:
 	var s := w.sim.s
 	if Tugas.ada(s):
 		return w.lapangan.terdekat()
+	var gawat := w.gawat.tuju()
+	if gawat != Vector2.INF:
+		return gawat
 	var id := s.tracked
 	if id == "" or s.quests.get(id, {}).get("st", "") != "aktif":
 		# tidak ada misi aktif: tunjuk pemberi misi utama berikutnya

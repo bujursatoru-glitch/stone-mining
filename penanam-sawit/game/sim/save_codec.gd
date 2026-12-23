@@ -124,7 +124,8 @@ static func from_dict(d: Dictionary) -> GameState:
 			s.facilities.erase(id)
 		else:
 			s.facilities[id].lv = clampi(int(s.facilities[id].lv), 0, Db.get_def("fac", id).kapasitas.size() - 1)
-	if not s.tugas.is_empty() and not Tugas.sah(s.tugas):
+	s.kejadian = s.kejadian.filter(Kejadian.sah)
+	if not s.tugas.is_empty() and (not Tugas.sah(s.tugas) or Tugas.dari(s, "kejadian") != "" and Kejadian.ambil(s, Tugas.dari(s, "kejadian")).is_empty()):
 		s.tugas = {}
 	for id in s.vehicles.keys():
 		if not Db.has_def("vehicle", id) or (s.vehicles[id].get("dinas", false) and s.tugas.get("dinas", "") != id):

@@ -38,6 +38,10 @@ func ucap(n: Node2D, teks: String, lama := 0.0, warna := Color("f8f0da")) -> flo
 	return lama
 
 
+func banyak() -> int:
+	return _balon.size()
+
+
 func diam(n: Node2D) -> void:
 	for i in range(_balon.size() - 1, -1, -1):
 		if _balon[i].n == n:

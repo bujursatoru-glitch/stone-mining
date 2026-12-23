@@ -190,6 +190,8 @@ static func jawab(sim: Sim, i: int) -> void:
 		return
 	var nilai := -1.0
 	if i >= 0:
+		if dari(sim.s, "kejadian") != "":
+			Kejadian.langkah_usai(sim.s, dari(sim.s, "kejadian"), int(sim.s.tugas.i), i)
 		var p: Dictionary = l.pilihan[i]
 		nilai = float(p.nilai)
 		if not p.get("hasil", {}).is_empty():
@@ -202,10 +204,26 @@ static func _lanjut(sim: Sim, nilai: float) -> void:
 	var t := sim.s.tugas
 	if nilai >= 0.0:
 		t.nilai.append(roundf(nilai))
+	if dari(sim.s, "kejadian") != "":
+		Kejadian.langkah_usai(sim.s, dari(sim.s, "kejadian"), int(t.i))
 	t.i = int(t.i) + 1
 	if t.i < t.langkah.size():
 		sim.kabar.emit("tugas", {"apa": "langkah"})
 		return
+	_akhir(sim)
+
+
+## Selesaikan sekarang dengan nilai langkah yang sudah dikerjakan. Yang belum mulai apa-apa dianggap batal.
+static func tutup(sim: Sim) -> void:
+	if ada(sim.s):
+		if int(sim.s.tugas.i) > 0:
+			_akhir(sim)
+		else:
+			batal(sim)
+
+
+static func _akhir(sim: Sim) -> void:
+	var t := sim.s.tugas
 	_lepas_kendaraan(sim)
 	sim.s.tugas = {}
 	var rata := 100.0
@@ -216,6 +234,7 @@ static func _lanjut(sim: Sim, nilai: float) -> void:
 		"kerja": hasil.merge(Kerja.selesai(sim, t.id.get_slice(":", 1), rata))
 		"acara": hasil.merge(Acara.selesai(sim, t.id.get_slice(":", 1), rata))
 		"sekolah": hasil.merge(Sekolah.selesai(sim, t.id.get_slice(":", 1), t.id.get_slice(":", 2), rata))
+		"kejadian": hasil.merge(Kejadian.selesai(sim, t.id.get_slice(":", 1), t.id.get_slice(":", 2), rata))
 	if hasil.has("hasil"):
 		hasil.hasil = t.get("hasil", []) + hasil.hasil
 	sim.kabar.emit("tugas", hasil)

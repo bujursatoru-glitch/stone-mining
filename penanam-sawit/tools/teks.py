@@ -44,7 +44,7 @@ for d in ("ui", "sim", "core", "world", "."):
         for s in re.findall(r'"(?:nama|teks|judul)": "((?:[^"\\\\]|\\\\.)*)"', p.read_text()):
             if s and s[0].isupper() and s not in EN: lost.setdefault(s, p.name)
 # daftar tetap di kode yang diterjemahkan lewat peubah
-for f, nm in (("ui/hal_peta.gd", "STOPS"), ("ui/hal_warung.gd", "MENU"), ("ui/hal_pohon.gd", "RAWAT"), ("core/settings.gd", "ACTIONS"), ("sim/layanan.gd", "WARNA"), ("sim/layanan.gd", "TUJUAN_ANGKUTAN"), ("sim/hubungan.gd", "CATATAN"), ("ui/hal_warga.gd", "SARING"), ("ui/hal_warga.gd", "SAAT"), ("ui/hal_tempat.gd", "TAHAP")):
+for f, nm in (("ui/hal_peta.gd", "STOPS"), ("ui/hal_warung.gd", "MENU"), ("ui/hal_pohon.gd", "RAWAT"), ("core/settings.gd", "ACTIONS"), ("sim/layanan.gd", "WARNA"), ("sim/layanan.gd", "TUJUAN_ANGKUTAN"), ("sim/hubungan.gd", "CATATAN"), ("ui/hal_warga.gd", "SARING"), ("ui/hal_warga.gd", "SAAT"), ("ui/hal_tempat.gd", "TAHAP"), ("sim/kejadian.gd", "NAMA_TIM")):
     isi = re.search(r"const " + nm + r" := (.*?)\n(?=\n|const|var)", (G / f).read_text(), re.S)[1]
     for s in (ast.literal_eval(x) for x in re.findall(r'"(?:[^"\\]|\\.)+"', isi)):
         if s[0].isupper() and s not in EN: lost.setdefault(s, f)

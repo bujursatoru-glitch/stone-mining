@@ -16,7 +16,7 @@ var _head: Label
 var _head_icon: TextureRect
 var _money: Label
 var _scroll := ScrollContainer.new()
-var _foot := HBoxContainer.new()
+var _foot := HFlowContainer.new()
 var _rail: Container
 var _rail_box := MarginContainer.new()
 var _tabs := HFlowContainer.new()
@@ -101,8 +101,9 @@ func _ready() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
 	inner.add_child(_scroll)
-	_foot.alignment = BoxContainer.ALIGNMENT_CENTER
-	_foot.add_theme_constant_override("separation", 6)
+	_foot.alignment = FlowContainer.ALIGNMENT_CENTER
+	_foot.add_theme_constant_override("h_separation", 6)
+	_foot.add_theme_constant_override("v_separation", 4)
 	inner.add_child(_foot)
 	_pad.add_theme_constant_override("margin_right", 6)
 	_pad.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -208,8 +209,8 @@ func show_page(i: int) -> void:
 		c.queue_free()
 	_foot.visible = not p.kaki.is_empty()
 	for k in p.kaki:
-		var b := Kit.button(k[0], k[1], k[2], k[3])
-		b.custom_minimum_size.x = 170
+		var b := Kit.button(k[0], k[1], k[2], k[3], k[4] if k.size() > 4 else "")
+		b.custom_minimum_size.x = 150 if Kit.sempit else 170
 		_foot.add_child(b)
 	_head.text = p.judul
 	_head_icon.texture = Art.icon(p.ikon)

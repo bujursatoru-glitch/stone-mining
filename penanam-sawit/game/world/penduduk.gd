@@ -91,6 +91,8 @@ func atur_ulang() -> void:
 					n.naik = true
 					n.pos = m.pos
 					m.penumpang.append(n)
+	if w.gawat.w != null:
+		w.gawat.sesuaikan()
 
 
 func buka_jembatan() -> void:
@@ -110,8 +112,8 @@ func tersambung(a: Vector2, b: Vector2) -> bool:
 
 # ---------------------------------------------------------------- tempat berdiri
 static func titik(at: String) -> Vector2:
-	if at.begins_with("acara:"):
-		return Acara.letak(at)[0]
+	if at.begins_with("acara:") or at.begins_with("kejadian:"):
+		return NpcLogic.letak(at)[0]
 	if at.begins_with("@"):
 		return Tempat.titik(at)
 	return Tempat.titik(NpcLogic.pokok(at.trim_prefix("pulang:").trim_prefix("dalam:")))
@@ -167,7 +169,7 @@ func letak(n: Warga) -> Vector2:
 	var q := _letak(n)
 	if n._work == "atur" and n.place.begins_with("@"):
 		return titik(n.place)                         # mengatur lalu lintas tepat di tengah persimpangan
-	if n.kursi >= 0 or n.mode in ["main", "baris", "pimpin", "lingkar"] or n.place.begins_with("dalam:") or n.place.begins_with("pulang:"):
+	if n.kursi >= 0 or n.mode in ["main", "baris", "pimpin", "lingkar"] or n.place.begins_with("dalam:") or n.place.begins_with("pulang:") or n.place.begins_with("kejadian:"):
 		return q
 	return grid.unstuck(jalan.luar_lajur(q), Warga.BADAN)
 
@@ -189,7 +191,7 @@ func _letak(n: Warga) -> Vector2:
 	if at.begins_with("pulang:") or at.begins_with("dalam:"):
 		return grid.unstuck(c + Vector2(0, 6), Warga.BADAN)
 	if n.mode == "hadir":
-		var l := Acara.letak(at)
+		var l := NpcLogic.letak(at)
 		n.pusat = l[1]
 		n.peran = l[2]
 		return grid.unstuck(c, Warga.BADAN)

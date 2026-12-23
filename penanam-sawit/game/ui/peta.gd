@@ -95,6 +95,11 @@ func _ketuk(p: Vector2) -> void:
 		if d < top:
 			top = d
 			best = t[0]
+	for e in ui.world.sim.s.kejadian:
+		var d := ((ke_peta(Kejadian.pusat(e)) - r.position) / r.size * size).distance_to(p)
+		if d < top and Kejadian.umum(e) and not e.has("usai"):
+			top = d
+			best = "kejadian:" + e.id
 	if best != "":
 		dipilih.emit(best)
 	else:
@@ -138,6 +143,14 @@ func _draw() -> void:
 			draw_circle(p, 2.5, Color("ffd84d"))
 		elif not mini and not n.inside:
 			draw_circle(p, 2.0, Color("f6ecd2"))
+	for e in w.sim.s.kejadian:
+		if e.has("usai") or not Kejadian.umum(e) or e.tahap == "rawat":
+			continue
+		var q: Vector2 = di.call(Kejadian.pusat(e)).round()
+		if Rect2(-8, -8, size.x + 16, size.y + 16).has_point(q):
+			draw_circle(q, 10.0, Color("12211f"))
+			draw_circle(q, 8.6, Color("ffb39a") if Kejadian.gawat(e) else Color("f6ecd2"))
+			draw_texture(Art.tex("ikon_k/" + Kejadian.jenis(e).ikon), q - Vector2(8, 8))
 	var g := Tujuan.of(w)
 	if g != Vector2.INF:
 		_lingkar(di.call(g), Color("ffd84d"))

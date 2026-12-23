@@ -151,6 +151,14 @@ func _screens(main: Node, ui: Antarmuka) -> Array:
 	for hari in [1, 5]:
 		out.append(["dapur hari %d" % hari, func(): _hari_ke(hari); main._door("dapur_mbg")])
 	out.append(["kotak saran", func(): _hari_ke(2); Game.sim.s.mbg["saran"] = {"id": Db.mbg.saran[0].id, "hari": Game.sim.s.day}; main._door("dapur_mbg")])
+	for j in Db.kejadian.jenis:                            # setiap jenis kejadian di setiap tahapnya
+		var di: String = Db.kejadian.lokasi.filter(func(l): return l.jenis == j)[-1].id
+		for t in Db.kejadian.jenis[j].tahap:
+			out.append(["kejadian %s %s" % [j, t], func(): main._ask("kejadian", _kejadian(di, t))])
+	out.append(["menjenguk", func():
+		_kejadian("laka_rs", "rawat")
+		Game.sim.s.bag.add("buah", 1)
+		main._door("rumah_sakit")])
 	for id in ["rumah0", "sd0"]:
 		out.append(["bedengan " + id, func(): Game.sim.s.bedeng.erase(id); Game.sim.s.bag.add("benih_cabai", 2); main._ask("bedeng", id)])
 	for n in ["bu_sari", "rina", "andi", "pak_joko", "pak_budi", "pak_rahmat"]:
@@ -158,6 +166,31 @@ func _screens(main: Node, ui: Antarmuka) -> Array:
 	for n in Db.npcs:
 		out.append(["bicara " + n.id, main._talk.bind(n.id)])
 	return out
+
+
+## Mulai kejadian di `di` lalu tunggu sampai tahap `t`.
+func _kejadian(di: String, t: String) -> String:
+	var sim: Sim = Game.sim
+	sim.s.kejadian.clear()
+	sim.s.tugas = {}
+	sim.s.flags["jembatan"] = true
+	sim.s.weather = "cerah"
+	sim.s.hour = 9.0
+	var k := Kejadian.mulai(sim, Db.get_def("lokasi", di).jenis, di)
+	sim._tidur = true
+	for i in 3000:
+		if k.tahap == t:
+			break
+		sim.s.hour += 0.05
+		if sim.s.hour >= 24.0:
+			sim.s.hour -= 24.0
+			sim.s.day += 1
+		Kejadian.maju(sim)
+	sim._tidur = false
+	if k.tahap != t:
+		fails += 1
+		print("GAGAL kejadian %s tidak sampai tahap %s" % [di, t])
+	return k.id
 
 
 ## Pindah ke hari kerja ke-`h` dalam pekan ini, pukul sembilan.

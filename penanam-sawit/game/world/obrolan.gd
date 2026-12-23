@@ -235,7 +235,7 @@ func _memanggil() -> void:
 static func _seruan(n: Warga) -> String:
 	if n.mode == "keliling":
 		return "keliling:" + str(Db.talks.dagang.get(n.id, "perabot"))
-	if not n.path.is_empty() and n.mode != "main":
+	if not n.path.is_empty() and n.mode != "main" or n.place.begins_with("kejadian:"):
 		return ""
 	for k in [n.gaya + ":" + n._work, n.gaya + ":" + n.mode, n.gaya]:
 		if k == "ronda" and n.p.w.sim.s.hour > 5.0 and n.p.w.sim.s.hour < 18.0:

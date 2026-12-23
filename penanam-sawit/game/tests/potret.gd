@@ -20,7 +20,7 @@ func _ready() -> void:
 		if ":" in x:
 			match x.get_slice(":", 0):
 				"hari": sim.s.day = int(x.get_slice(":", 1))
-				"hidup", "tanpa": pass
+				"hidup", "tanpa", "kejadian", "main", "bisu": pass
 				"jembatan": sim.s.flags["jembatan"] = true
 				_: sim.s.set(x.get_slice(":", 0), float(x.get_slice(":", 1)))
 	Game.sim = sim
@@ -31,12 +31,35 @@ func _ready() -> void:
 	w.light._wtint = Color(Cahaya.WEATHER[a[3]])
 	w.sky.rain = {"hujan": 0.45, "deras": 1.0, "petir": 0.85}.get(a[3], 0.0)
 	w.sky.fog = 1.0 if a[3] == "kabut" else 0.0
+	for x in a:                                # kejadian:api_pasar[:tahap] main:40 = mulai kejadian lalu jalankan dunia penuh 40 detik
+		if x.begins_with("kejadian:"):
+			var k := Kejadian.mulai(sim, Db.get_def("lokasi", x.get_slice(":", 1)).jenis, x.get_slice(":", 1))
+			for i in 4000:
+				if x.get_slice_count(":") < 3 or k.tahap == x.get_slice(":", 2):
+					break
+				sim._tidur = true
+				sim.s.hour += 0.05
+				if sim.s.hour >= 24.0:
+					sim.s.hour -= 24.0
+					sim.s.day += 1
+				Kejadian.maju(sim)
+				sim._tidur = false
+			w.penduduk.atur_ulang()
+	for x in a:
+		if x.begins_with("main:"):
+			Game.paused = false
+			for i in int(float(x.get_slice(":", 1)) * 20.0):
+				sim.advance(0.05)
+				w._process(0.05)
+			Game.paused = true
 	for x in a:                                # hidup:30 = biarkan warga bergerak dan mengobrol 30 detik dulu; tanpa:1 = pemain disembunyikan
 		if x.begins_with("tanpa:"): w.player.visible = false
 		if x.begins_with("hidup:"):
 			w._camera(0.0, true)
 			for i in int(float(x.get_slice(":", 1)) * 20.0):
 				_hidup(w)
+	if a.has("bisu:1"):
+		w.penduduk.balon.visible = false
 	for i in 40:
 		await get_tree().process_frame
 	for i in 600:                              # tunggu sampai ada yang berbicara kalau diminta

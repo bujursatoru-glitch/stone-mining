@@ -421,6 +421,23 @@ def kardus(g, b, c, s=(12.5, 9.5, 9.0), warna='b98c57'):
     m = Bahan(kain(warna)); g.bagian(); g.kotak(c, s, m); g.kotak(np.asarray(c) + (0, 0, .1), (s[0] * .18, s[1] + .3, s[2] + .3), Bahan(kain('e4d3a4')))
 
 
+def f_ember(u):
+    """Mengayun ember lalu menyiramkan airnya ke depan."""
+    y = float(kunci([(0, -8.5), (.28, -5.5), (.5, -15.0), (.72, -14.0), (1, -8.5)], u)); z = float(kunci([(0, 18), (.28, 16), (.5, 26.5), (.72, 24), (1, 18)], u))
+    tl = float(kunci([(0, 0), (.28, -.2), (.5, 1.2), (.72, 1.45), (1, 0)], u)); m = float(kunci([(0, .12), (.28, .02), (.5, .26), (.72, .22), (1, .12)], u)); P = np.array([0, y, z])
+    p = pose(h=(0, .8, -1.4), pr=(0, m, 0), cr=(0, m * 1.2, 0), hr=(0, .14, 0), kl=(4.2, -3.6, 0, 0), kk=(-4.2, 3.2, 0, 0), tk=('ik', P + (-4.3, .6, 1.2), (-1, .6, -.3)), tl=('ik', P + (4.3, .6, 1.2), (1, .6, -.3)))
+    def al(g, J, b):
+        R = rx(tl); at = lambda v: P + R @ np.array(v, float)
+        g.bagian(); g.putar([(0, 3.1), (4, 3.8), (8, 4.5)], at((0, 0, -4)), R, b['gembor'], 14); g.segi([at((3.9 * math.cos(k), 3.9 * math.sin(k), 3.2)) for k in np.linspace(0, TAU, 12)[:-1]], b['gelap'], n=R @ np.array([0, 0, 1.]))
+        if .4 < u < .9:
+            o = at((0, 0, 4.5)); J['butir'] = []; a = (u - .4) / .5
+            for k in range(34):
+                t = max(0., min(1., a * 1.25 - (k % 9) * .045)); x = ((k * 5) % 9 - 4) * .8
+                if t <= 0 or t >= 1: continue
+                q = o + np.array([x * (.7 + t), -t * 17 - (k % 3), 5.5 * t - 15 * t * t]); J['butir'].append((q, rgb(('8fd0e2', 'c4ecf2', '5fa9c6')[k % 3]))); J['butir'].append((q + (0, 1.0, .9), rgb('8fd0e2')))
+    return p, al
+
+
 def f_kotak(u):
     p = langkah(u, 15., 2.8, 0, -.04, 1.4); p['tl'] = ('dad', (5.8, -8.4, -8.0), (1, .7, -.4)); p['tk'] = ('dad', (-5.8, -8.4, -8.0), (-1, .7, -.4))
     def al(g, J, b): kardus(g, b, (J['tL'] + J['tK']) / 2 + np.array([0, -2.6, 2.4]))
@@ -500,8 +517,9 @@ KEGIATAN.update({
 })
 LAGI = {
     'tepuk': 'ibu_a ibu_b ibu_c bapak_a bapak_b nenek kakek remaja_a remaja_b murid_sd_l murid_sd_p murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p guru_a guru_b kepsek kopdes_a kopdes_b petani kantor_a kantor_b warga_a warga_b warga_c warga_d gadis pekerja_a pekerja_b nelayan pedagang_a pedagang_b vina reza pak_kades pak_tani bu_sari tukang',
+    'ember': 'petani bapak_a bapak_b remaja_a warga_a pekerja_a tukang kopdes_a kopdes_b nelayan ibu_a pedagang_a sopir_a kebersihan pedagang_b kantor_b guru_a guru_b satpam pekerja_b pekerja_c warga_b warga_c warga_d warga_e koki_a ibu_b ibu_c penambang sopir_b gadis remaja_b pabrik pak_tani pak_joko rina andi vina',
     'tari': 'murid_sd_p murid_smp_p murid_sma_p gadis ibu_b remaja_b vina', 'gendang': 'remaja_a bapak_a', 'gambus': 'kakek bapak_b', 'pidato': 'kepsek pak_kades guru_a guru_b kopdes_a kopdes_b pejabat presiden vina ibu_b bapak_b remaja_b bian riski perawat_a', 'salam': 'presiden pejabat pak_kades petani ibu_a bapak_a kopdes_b', 'cangkul': 'bapak_a remaja_a nelayan',
-    'ambil': 'murid_sd_l murid_sd_p murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p ibu_a bapak_a remaja_a',      # kegiatan tambahan supaya tidak ada jadwal yang hanya berdiri diam
+    'ambil': 'murid_sd_l murid_sd_p murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p ibu_a bapak_a remaja_a pedagang_b koki_a ibu_b ibu_c kantor_b guru_a',      # kegiatan tambahan supaya tidak ada jadwal yang hanya berdiri diam
     'duduk': 'damkar_b guru_a guru_b kebersihan koki_a koki_b kopdes_a kopdes_b murid_sd_l murid_sd_p murid_sd_q murid_smp_l pabrik pedagang_b pekerja_b pekerja_c perawat_a tukang warga_a',
     'lambai': 'bapak_b ibu_b ibu_c kantor_a kantor_b koki_a koki_b kopdes_b murid_sd_l murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p pekerja_a pekerja_b penambang perawat_b remaja_a warga_a',
     'sapu': 'ibu_b petani ibu_c bapak_a remaja_b murid_sd_l murid_sd_p murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p', 'senam': 'ibu_a bapak_a remaja_b petani', 'tanam': 'pedagang_a warga_a murid_smp_l murid_smp_p murid_sma_l murid_sma_p remaja_a remaja_b', 'palu': 'pekerja_a petani', 'pupuk': 'pekerja_b', 'tinju': 'warga_e petani', 'lari': 'warga_e murid_smp_p', 'tendang': 'murid_sd_q petani', 'catat': 'sopir_b polisi_a pejabat petani', 'hormat': 'pengawal petani',
@@ -511,7 +529,7 @@ for _k, _v in LAGI.items():
     for _n in _v.split():
         if _k not in KEGIATAN.get(_n, ()): KEGIATAN[_n] = KEGIATAN.get(_n, ()) + (_k,)
 LENGKAP = {'pak_tani', 'pak_kades', 'bu_sari', 'pak_joko', 'pak_budi', 'rina', 'andi', 'pak_rahmat', 'bu_maya', 'dimas', 'vina', 'tio', 'afan', 'reza', 'ariski', 'bian', 'riski', 'geral'}      # tokoh: berjalan dalam lima arah
-TAMBAH = {'tepuk': (lambda: seri(f_tepuk, 4), TIGA), 'tari': (lambda: seri(f_tari, 8), ('d',)), 'gendang': (lambda: seri(f_gendang, 6), ('d',)), 'gambus': (lambda: seri(f_gambus, 6), ('d',)), 'pidato': (lambda: seri(f_pidato, 6), DUA), 'salam': (lambda: seri(f_salam, 4), DUA),
+TAMBAH = {'tepuk': (lambda: seri(f_tepuk, 4), TIGA), 'ember': (lambda: seri(f_ember, 8), TIGA), 'tari': (lambda: seri(f_tari, 8), ('d',)), 'gendang': (lambda: seri(f_gendang, 6), ('d',)), 'gambus': (lambda: seri(f_gambus, 6), ('d',)), 'pidato': (lambda: seri(f_pidato, 6), DUA), 'salam': (lambda: seri(f_salam, 4), DUA),
           'sapu': (lambda: seri(f_sapu, 6), DUA), 'catat': (lambda: seri(f_catat, 6), DUA), 'palu': (lambda: seri(f_palu, 6), DUA), 'pancing': (lambda: seri(f_pancing, 4), DUA), 'dorong': (lambda: seri(f_dorong, 8), TIGA),
           'tinju': (lambda: seri(f_tinju, 8), DUA), 'hormat': (lambda: seri(f_hormat, 2), TIGA), 'tendang': (lambda: seri(f_tendang, 6), DUA), 'senam': (lambda: seri(f_senam, 8), ('d', 'u')), 'foto': (lambda: seri(f_foto, 4), TIGA), 'selang': (lambda: seri(f_selang, 4), TIGA), 'atur': (lambda: seri(f_atur, 4), DUA),
           'poster': (lambda: seri(f_poster, 4), TIGA), 'bendera': (lambda: seri(f_bendera, 6), TIGA), 'kelereng': (lambda: seri(f_kelereng, 6), DUA), 'kotak': (lambda: seri(f_kotak, 8), TIGA), 'kotak_diam': (lambda: seri(f_kotak_diam, 4), TIGA), 'aduk': (lambda: seri(f_aduk, 8), DUA), 'gerobak': (lambda: seri(f_gerobak, 8), TIGA), 'baca': (lambda: seri(f_baca, 3), DUA)}
@@ -527,6 +545,7 @@ def semua(nama):
     for k in KEGIATAN.get(nama, ()):
         if k in an: continue
         f, ar = TAMBAH[k] if k in TAMBAH else PEMAIN[k]
+        if k == 'ember' and nama != 'petani': ar = ('s', 'u')      # warga selalu menyiram dari samping atau dari bawah api
         an[k] = (f, DUA if k not in ('lambai', 'dorong', 'lari', 'bawa', 'panen') and k not in TAMBAH else tuple(a for a in ar if a in TIGA))
     for k, (f, ar) in an.items():
         for i, (p, al) in enumerate(f()):

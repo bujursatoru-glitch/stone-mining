@@ -71,7 +71,10 @@ func _rinci() -> void:
 			g.add_child(b)
 		_info.add_child(Kit.label(Db.t("Merah: kamu. Kuning: misi. Biru: tempat yang kamu tandai."), 10, Kit.SOFT, true))
 		return
-	var p := Tempat.titik(pilih)
+	var p := Tujuan.titik(ui.world, pilih)
+	if p == Vector2.INF:                                    # kejadiannya sudah selesai selagi peta terbuka
+		_pilih("")
+		return
 	var nama := _nama(pilih)
 	_info.add_child(Kit.title(nama, 15, Kit.GREEN))
 	var jauh := p.distance_to(ui.world.player.pos) / 12.0
@@ -81,6 +84,9 @@ func _rinci() -> void:
 		_info.add_child(Kit.label(Db.t("Buka %s") % Tempat.jam_teks(pilih), 11, Kit.SOFT, true))
 		_info.add_child(Kit.strong(Db.t("Sedang buka") if why == "" else why, 11, Kit.GREEN if why == "" else Kit.RED, true))
 	var bisa := Tempat.terjangkau(s, p)
+	if pilih.begins_with("kejadian:"):
+		_info.add_child(Kit.label(Kejadian.teks(Kejadian.ambil(s, pilih.substr(9))), 11, Kit.INK, true))
+		_info.add_child(Kit.button(Db.t("Keadaan di sana"), func(): ui.window([HalKejadian.new(pilih.substr(9))], 0, Vector2(500, 300)), "Emas", "petunjuk"))
 	_info.add_child(Kit.button(Db.t("Hapus tanda") if s.penanda == pilih else Db.t("Tandai"), _tandai, "Hijau", "seru"))
 	if STOPS.any(func(e): return e[0] == pilih):
 		var n := sim.ojek_harga(pilih)
@@ -94,6 +100,7 @@ func _nama(id: String) -> String:
 	for e in STOPS:
 		if e[0] == id: return Db.t(e[1])
 	if id.begins_with("orang:"): return Db.orang(id.substr(6)).nama
+	if id.begins_with("kejadian:"): return Kejadian.nama(Kejadian.ambil(s, id.substr(9)))
 	return Db.t("Titik pilihanmu") if id.begins_with("@") else Tempat.nama(id)
 
 
@@ -103,8 +110,9 @@ func _pilih(id: String) -> void:
 	peta.pilih = id
 	if id != "" and not id.begins_with("@"):
 		var r := peta._lihat()
-		if not r.grow(-14).has_point(Peta.ke_peta(Tempat.titik(id))):
-			peta.pusat = Peta.ke_peta(Tempat.titik(id))
+		var p := Tujuan.titik(ui.world, id)
+		if p != Vector2.INF and not r.grow(-14).has_point(Peta.ke_peta(p)):
+			peta.pusat = Peta.ke_peta(p)
 	_rinci()
 
 

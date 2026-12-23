@@ -52,6 +52,7 @@ var _menu := HBoxContainer.new()
 var _shown_money := -1.0
 var _tick := 0.0
 var _quest_key := ""
+var _quest_id := ""                ## kejadian yang sedang ditampilkan di papan misi
 var _raut := ""
 
 
@@ -210,7 +211,7 @@ func _build_quest() -> void:
 	_quest.add_theme_stylebox_override("panel", Kit.box("gelap", [6], [8, 4, 8, 5]))
 	_quest.mouse_filter = MOUSE_FILTER_STOP
 	_quest.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	_quest.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed: ui.menu("kerja" if ui.world != null and Tugas.ada(ui.world.sim.s) and Tugas.dari(ui.world.sim.s, "cerita") == "" else "misi"))
+	_quest.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed: _buka_misi())
 	add_child(_quest)
 	var qv := Kit.col(1)
 	_quest.add_child(qv)
@@ -365,13 +366,31 @@ func refresh() -> void:
 	_refresh_quest(s)
 
 
+## Papan misi diketuk: buka halaman yang sedang ditampilkannya.
+func _buka_misi() -> void:
+	if _quest_id != "" and ui.world != null:
+		ui.world.minta.emit("kejadian", _quest_id)
+	elif ui.world != null and Tugas.ada(ui.world.sim.s) and Tugas.dari(ui.world.sim.s, "cerita") == "":
+		ui.menu("kerja")
+	else:
+		ui.menu("misi")
+
+
 func _refresh_quest(s: GameState) -> void:
 	if Tugas.ada(s):
+		_quest_id = Tugas.dari(s, "kejadian")
 		_quest.visible = not quiet
 		var papan := Tugas.papan(s)
 		if papan.size() > 3:                              # langkah yang sudah lewat cukup satu
 			papan = papan.slice(clampi(int(s.tugas.i) - 1, 0, papan.size() - 3), clampi(int(s.tugas.i) - 1, 0, papan.size() - 3) + 3)
 		_tulis_misi(s.tugas.judul, s.tugas.ikon, papan)
+		return
+	var gawat := Kejadian.di_dekat(s, ui.world.player.pos)
+	_quest_id = ""
+	if not gawat.is_empty():
+		_quest.visible = not quiet
+		_quest_id = gawat.id
+		_tulis_misi(Kejadian.nama(gawat), Kejadian.jenis(gawat).ikon, Kejadian.papan(s, gawat).slice(0, 3))
 		return
 	var id := s.tracked
 	_quest.visible = id != "" and Db.has_def("quest", id) and not quiet

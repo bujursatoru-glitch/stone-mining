@@ -19,7 +19,7 @@ func siapkan(dunia: World) -> void:
 
 
 static func daftar(s: GameState) -> Array:
-	return Acara.benda(s) + Bedeng.benda(s) + Sekolah.benda(s) + Mbg.benda(s)
+	return Acara.benda(s) + Bedeng.benda(s) + Sekolah.benda(s) + Mbg.benda(s) + Kejadian.benda(s)
 
 
 func segarkan() -> void:
@@ -46,6 +46,8 @@ func _pasang(id: String, b: Dictionary) -> void:
 	var n := Art.frames("obj/" + b.gbr) if not Art.has("obj/" + b.gbr) else 0
 	var sp := Art.sprite("obj/%s/0" % b.gbr if n > 0 else "obj/" + b.gbr)
 	sp.position = b.at
+	if b.has("warna"):
+		sp.modulate = Color(b.warna)
 	(w.flat if DATAR.any(func(d): return b.gbr.begins_with(d)) else w.sorted).add_child(sp)
 	var r := Rect2()
 	if b.get("padat", Vector2.ZERO) != Vector2.ZERO:

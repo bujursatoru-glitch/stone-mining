@@ -12,6 +12,7 @@ extends RefCounted
 ##   "keliling:desa"       berjualan keliling menurut daftar rute
 ##   "kendara:mbg"         ikut di kendaraan
 ##   "acara:rapat:0:3"     peserta ke-3 peran ke-0 sebuah acara, lihat sim/acara.gd
+##   "kejadian:api_pasar:api:0:2"  yang datang ke lokasi kejadian, lihat sim/kejadian.gd
 
 const ANAK := ["murid_sd", "murid_smp", "murid_sma", "kecil"]
 
@@ -48,12 +49,21 @@ static func _entri(s: GameState, list: Array, jam: float) -> Array:
 
 ## Nama tempat tanpa susunannya: "taman:lingkar" -> "taman".
 static func pokok(at: String) -> String:
-	return Acara.def(at.get_slice(":", 1)).tempat if at.begins_with("acara:") else at.get_slice(":", 0)
+	if at.begins_with("acara:"):
+		return Acara.def(at.get_slice(":", 1)).tempat
+	return Db.get_def("lokasi", at.get_slice(":", 1)).tempat if at.begins_with("kejadian:") else at.get_slice(":", 0)
+
+
+## [titik berdiri, titik yang dipandang, perannya] untuk tempat di sebuah acara atau lokasi kejadian.
+static func letak(at: String) -> Array:
+	return Kejadian.letak(at) if at.begins_with("kejadian:") else Acara.letak(at)
 
 
 ## Rencana lengkap saat ini: [tempat, kegiatan]. `geser` membuat tiap orang berangkat sedikit lebih awal atau lambat.
 static func plan(s: GameState, d: Dictionary, tokoh := true, geser := 0.0) -> Array:
-	var undangan := Acara.panggil(s, d.id, fposmod(s.hour + geser, 24.0))
+	var undangan := Kejadian.panggil(s, d.id, s.hour)
+	if undangan.is_empty():
+		undangan = Acara.panggil(s, d.id, fposmod(s.hour + geser, 24.0))
 	if not undangan.is_empty():
 		return undangan
 	var e := _entri(s, jadwal(s, d, tokoh), fposmod(s.hour + geser, 24.0))

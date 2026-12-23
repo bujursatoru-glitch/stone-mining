@@ -10,7 +10,7 @@ const LABEL := {"bersihkan": "Bersihkan lahan", "tanam": "Tanam bibit", "sabit":
 ## Tindakan -> [animasi, lama detik, saat alat mengenai sasaran 0..1]
 const GERAK := {"bersihkan": ["cangkul", 0.92, 0.55], "tanam": ["tanam", 0.95, 0.55], "sabit": ["sabit", 0.72, 0.5], "siram": ["siram", 0.95, 0.35], "pupuk": ["pupuk", 0.9, 0.45], "semprot": ["semprot", 0.9, 0.3], "panen": ["panen", 1.05, 0.6], "remaja": ["cangkul", 1.0, 0.55]}
 const SUARA := {"bersihkan": "cangkul", "tanam": "tanam", "sabit": "sabit", "siram": "siram", "pupuk": "tabur", "semprot": "semprot", "panen": "panen", "remaja": "cangkul"}
-const GARAPAN := ["titik", "hutan", "sampah", "sempadan", "bedeng"]
+const GARAPAN := ["titik", "hutan", "sampah", "sempadan", "bedeng", "kejadian"]
 const EMBER := 128.0                 ## sasaran dan bangunan dikelompokkan per kotak ini supaya yang jauh tidak pernah diperiksa
 const DUDUKAN := ["bangku", "sumur"]
 const PAPAN := {"papan_griya": "proyek"}      ## papan yang membuka halaman tempat tanpa pintu
@@ -37,6 +37,7 @@ var lapangan := Lapangan.new()
 var tumpang := Tumpangan.new(self)
 var dekor := Dekor.new()
 var ramai := Keramaian.new()
+var gawat := Gawat.new()
 var folk: Array[Warga] = []           ## warga biasa
 var parked := {}                      ## id kendaraan -> Kendaraan
 var plant_mat := ShaderMaterial.new()
@@ -161,6 +162,8 @@ func setup(a: Sim) -> void:
 	penduduk.atur_ulang()
 	add_child(ramai)
 	ramai.siapkan(self)
+	add_child(gawat)
+	gawat.siapkan(self)
 	cam.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
 	add_child(cam)
 	cam.make_current()
@@ -549,7 +552,7 @@ func describe(t: Dictionary) -> Dictionary:
 			if a == "tanam":
 				ic = "bibit_" + (sim.seed_in_bag() if sim.seed_in_bag() != "" else "rakyat")
 			return t.merged({"aksi": a, "teks": Db.t(LABEL[a]), "ikon": ic}, true)
-		"tugas", "acara":
+		"tugas", "acara", "kejadian":
 			return t
 		"bedeng":
 			return t.merged({"aksi": Bedeng.aksi(s, t.id), "teks": Bedeng.teks(s, t.id), "ikon": Bedeng.ikon(s, t.id)}, true) if player.vehicle == "" else {}
@@ -569,6 +572,8 @@ func describe(t: Dictionary) -> Dictionary:
 		"sumur":
 			return t.merged({"teks": Db.t("Cuci muka"), "ikon": "air"}, true) if player.vehicle == "" else {}
 		"pintu":
+			if Kejadian.terlarang(s, t.id):                # sedang terbakar atau tergenang: jangan didekati
+				return {}
 			if t.id == "rumah":
 				return t.merged({"teks": Db.t("Masuk rumah"), "ikon": "tidur"}, true)
 			if Tempat.hunian(t.id):
@@ -606,6 +611,7 @@ func _npc_targets() -> Array:
 	out.append_array(lapangan.sasaran())
 	out.append_array(tumpang.sasaran())
 	out.append_array(ramai.sasaran)
+	out.append_array(gawat.sasaran())
 	return out
 
 
@@ -616,7 +622,7 @@ func _find_target(lahan := false, lebih := 0.0) -> Dictionary:
 	var best := {}
 	var top := INF
 	var f := player.facing()
-	for t in _sekitar(player.pos) + ([] if lahan else _npc_targets()):
+	for t in _sekitar(player.pos) + (gawat.sasaran_aksi() if lahan else _npc_targets()):
 		if lahan and not t.jenis in GARAPAN:
 			continue
 		var to: Vector2 = t.pos - player.pos
@@ -639,6 +645,7 @@ static func _utama(t: Dictionary) -> float:
 		"tugas": return t.r + 6.0
 		"umum": return 0.0 if t.get("setop", false) else 42.0
 		"warga", "acara": return 8.0
+		"kejadian": return t.utama
 	return 0.0
 
 
@@ -647,7 +654,7 @@ func _target_at(p: Vector2) -> Dictionary:
 	var best := {}
 	var top := INF
 	for t in _sekitar(p) + _sekitar(p + Vector2(0, 90)).filter(func(e): return e.pos.y > p.y + EMBER) + _npc_targets():
-		var tall: float = {"warga": 54.0, "orang": 54.0, "kendaraan": 44.0, "pintu": 54.0, "lot": 50.0, "papan": 34.0, "tugas": 56.0, "acara": 44.0, "bedeng": 26.0}.get(t.jenis, 20.0)
+		var tall: float = {"warga": 54.0, "orang": 54.0, "kendaraan": 44.0, "pintu": 54.0, "lot": 50.0, "papan": 34.0, "tugas": 56.0, "acara": 44.0, "kejadian": 50.0, "bedeng": 26.0}.get(t.jenis, 20.0)
 		if t.jenis == "titik" and palms[t.id].tall:
 			tall = 92.0
 		var box := Rect2(t.pos - Vector2(22, tall), Vector2(44, tall + (26 if t.jenis == "pintu" else 14)))
@@ -725,6 +732,8 @@ func use(t: Dictionary) -> void:
 				_mount(t.id)
 		"tugas":
 			lapangan.pakai(t)
+		"kejadian":
+			gawat.pakai(t)
 		"tumpang":
 			tumpang.minta_berhenti()
 		"umum":
@@ -1064,6 +1073,7 @@ func _process(delta: float) -> void:
 		if not ikut: traffic.tick(delta, view)
 		lapangan.tick(delta)
 		ramai.tick(delta)
+		gawat.tick(delta)
 	dekor.tick(_t)
 	var big := view.grow_individual(70, 24, 70, 130)
 	for k in palms:
@@ -1192,7 +1202,7 @@ func _lights() -> void:
 		for id in set_[1]:
 			var sp: Sprite2D = set_[0][id]
 			var lamp: Sprite2D = _lit[id]
-			var on: bool = n > 0.2 and lamp.get_meta("ada", false) and (awake or Tempat.malam(id))
+			var on: bool = n > 0.2 and lamp.get_meta("ada", false) and (awake or Tempat.malam(id)) and not gawat.padam.has_point(sp.position)
 			lamp.visible = on
 			if on:
 				lamp.modulate.a = clampf(n * 1.6, 0.0, 1.0)
@@ -1207,7 +1217,7 @@ func _lights() -> void:
 			if absf(l[0] - player.pos.x) > 900.0:
 				continue
 			var p := Vector2(l[0], l[1] + 7)        # data sudah menyimpan letak bohlam, bukan kaki tiang
-			if lebar.has_point(p):
+			if lebar.has_point(p) and not gawat.padam.has_point(p):
 				light.lights.append([p - o, 46.0, _dim(Color(1.0, 0.86, 0.58), n)])
 				light.halos.append([p - o, 26.0, _dim(Color(1.0, 0.78, 0.42), n * 0.75)])
 				light.lights.append([p + Vector2(0, 50) - o, 150.0, _dim(Color(0.92, 0.66, 0.36), n * 0.9)])
@@ -1261,6 +1271,8 @@ func _sound() -> void:
 	var mine: String = Db.get_def("vehicle", player.vehicle).get("suara", "") if player.vehicle != "" else ""
 	if mine != "" and s.vehicles[player.vehicle].get("mogok", false):
 		mine = ""
+	Sfx.ambience("api", gawat.bunyi("api", p) * 0.9)
+	Sfx.ambience("selang", gawat.bunyi("selang", p) * 0.7)
 	for k in ["polisi", "ambulans", "damkar"]:
 		Sfx.ambience("sirene_" + k, traffic.bunyi(k, p) * 0.6)
 	var other := traffic.loudest(p)
