@@ -67,7 +67,7 @@ body { position: fixed; inset: 0; box-sizing: border-box; padding: env(safe-area
 		gagal('Peramban ini belum bisa menjalankan permainan. Perbarui Chrome, Edge, Firefox, atau Safari ke versi terbaru, lalu buka lagi. (' + kurang.join(', ') + ')');
 		return;
 	}
-	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":4262016,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":11263752,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
 		onProgress: function (kini, total) {
 			if (total > 0) isi.style.width = Math.min(100, kini / total * 100) + '%';
 			if (total > 0 && kini >= total) ket.textContent = 'Menanam bibit pertama';

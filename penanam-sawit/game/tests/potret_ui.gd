@@ -38,7 +38,9 @@ func _ready() -> void:
 	await _wait(12)
 	var ui: Antarmuka = main.ui
 	var palm: String = s.palms.keys()[2]
-	var list := {"hud": func(): pass, "putusan": main._ask.bind("putusan", ""), "dialog": main._talk.bind("rina"), "pohon": main._ask.bind("titik", palm), "toko": main._service.bind("bu_sari"), "jual": main._service.bind("pak_joko"), "bengkel": main._service.bind("andi"), "spbu": main._door.bind("spbu"), "warung": main._door.bind("warung"), "mogok": main._ask.bind("mogok", "motor"), "temuan": func(): ui.open(Temuan.new(ui, ["golden"])), "rumah": main._door.bind("rumah"), "jenjang": func(): ui.open(NaikJenjang.new(ui, 3)), "hasil": func():
+	var list := {"hud": func(): pass, "putusan": main._ask.bind("putusan", ""), "dialog": main._talk.bind("rina"), "pohon": main._ask.bind("titik", palm), "toko": main._service.bind("bu_sari"), "jual": main._service.bind("pak_joko"), "bengkel": main._service.bind("andi"), "spbu": main._door.bind("spbu"), "warung": main._door.bind("warung"), "mogok": func():
+		s.vehicles.motor["mogok"] = true
+		main._ask("mogok", "motor"), "temuan": func(): ui.open(Temuan.new(ui, ["golden"])), "rumah": main._door.bind("rumah"), "jenjang": func(): ui.open(NaikJenjang.new(ui, 3)), "hasil": func():
 		main._ask("putusan", "api_tetangga")
 		ui.stack[-1].pages[0]._choose(0), "naik": func(): main.world._mount("pickup"), "alat": func(): main.world.player.mount(""), "tidur_malam": func(): ui.root.add_child(AdeganTidur.new(false, 9.0)), "tidur_hujan": func(): ui.root.add_child(AdeganTidur.new(true, 9.0)), "tidur_fajar": func():
 		var bed := AdeganTidur.new(false, 9.0)

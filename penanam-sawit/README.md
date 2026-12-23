@@ -93,7 +93,7 @@ di Chromium dengan papan ketik, sentuhan, dan tanpa internet.
 
 Belum:
 
-- **HP Android sungguhan**, termasuk target RAM 3 sampai 4 GB dan 60 FPS. APK baru diperiksa tanda tangan, orientasi, dan susunannya. Kode permainan butuh sekitar 2 sampai 4 ms per gambar di komputer uji, tetapi beban kartu grafisnya belum terukur.
+- **HP Android sungguhan**, termasuk target RAM 3 sampai 4 GB dan 60 FPS. APK baru diperiksa tanda tangan, orientasi, dan susunannya. Kode permainan butuh sekitar 2 sampai 6 ms per gambar di komputer uji, tetapi beban kartu grafisnya belum terukur.
 - **Windows**: berkasnya jadi, belum pernah dibuka di Windows.
 - **Safari dan Firefox**.
 - **Telinga manusia**: nada, panjang, dan kerasnya suara diukur dengan program, belum didengarkan.

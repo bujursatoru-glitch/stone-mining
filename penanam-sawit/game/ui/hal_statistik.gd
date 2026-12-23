@@ -62,7 +62,7 @@ func _panel(name_: String, b: Bagan, legend := false) -> Control:
 	v.add_child(h)
 	h.add_child(Kit.strong(name_, 11, Kit.INK, true))
 	if legend:
-		for e in [[Bagan.NAIK, Db.t("Masuk")], [Bagan.TURUN, Db.t("Keluar")]]:
+		for e in [[Bagan.NAIK, Db.t("Uang masuk")], [Bagan.TURUN, Db.t("Uang keluar")]]:
 			var sw := ColorRect.new()
 			sw.color = e[0]
 			sw.custom_minimum_size = Vector2(8, 8)

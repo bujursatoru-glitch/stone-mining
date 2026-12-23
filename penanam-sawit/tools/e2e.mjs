@@ -45,6 +45,18 @@ class Main {
 		await this.page.keyboard.down(key);
 		try { return await this.until(what, f, ms); } finally { await this.page.keyboard.up(key); }
 	}
+	/** Berjalan dengan papan ketik ke satu titik: turun ke jalan dulu, menyamping, lalu mendekat sampai `done`. */
+	async walk(x, y, lane, done, what) {
+		const far = async (key, f) => { if (!f(await this.st())) await this.hold(key, f, what); };
+		let s = await this.st();
+		if (Math.abs(s.x - x) > 12) {
+			await far('KeyS', (s) => s.y > lane);
+			s = await this.st();
+			await (s.x < x ? far('KeyD', (s) => s.x > x - 8) : far('KeyA', (s) => s.x < x + 8));
+		}
+		s = await this.st();
+		return this.hold(s.y > y ? 'KeyW' : 'KeyS', done, what);
+	}
 	shot(n) { return this.page.screenshot({ path: path.join(OUT, `e2e_${this.name}_${n}.png`) }); }
 }
 
@@ -92,8 +104,7 @@ const tests = {
 			await g.until('jendela tertutup', (s) => !s.layar.length);
 		}
 		const ripe = a.daftar_pohon.filter((p) => p[1]).sort((p, q) => q[3] - p[3])[0];
-		await g.hold('KeyA', (s) => s.x < ripe[2] + 6, 'sejajar dengan pohon matang');
-		await g.hold('KeyW', (s) => /Panen/.test(s.target), 'mendekati pohon matang');
+		await g.walk(ripe[2], ripe[3], 1450, (s) => /Panen/.test(s.target), 'mendekati pohon matang');
 		await g.shot('panen');
 		await g.page.keyboard.press('KeyE');
 		const h = await g.until('tandan masuk tas', (s) => s.panen >= 1 && s.tas > 0);
@@ -119,6 +130,7 @@ const tests = {
 	async tidur_dan_jual() {
 		const g = await open('tidur_dan_jual', { viewport: { width: 1100, height: 640 } });
 		await newGame(g);
+		if (!(await g.st()).target) await g.hold('KeyW', (s) => s.target !== '', 'mendekati pintu rumah');
 		await g.page.keyboard.press('KeyE');
 		await g.until('rumah terbuka', (s) => s.layar.length === 1);
 		await g.press('Tidur');
@@ -153,13 +165,19 @@ const tests = {
 		await g.shot('tas');
 		return g;
 	},
-	async sentuh_tegak() {
-		const g = await open('sentuh_tegak', { viewport: { width: 390, height: 800 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/140 Mobile Safari/537.36' });
+	async putar_layar() {
+		// ponsel tegak hanya melihat ajakan memutar; setelah diputar permainan langsung bisa dimainkan
+		const g = await open('putar_layar', { viewport: { width: 390, height: 800 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/140 Mobile Safari/537.36' });
+		await g.page.touchscreen.tap(195, 400);
+		await g.until('ajakan memutar ponsel', (s) => s.putar);
+		await g.page.waitForTimeout(300);
+		await g.shot('tegak');
+		await g.page.setViewportSize({ width: 800, height: 390 });
+		await g.until('ajakan hilang setelah diputar', (s) => !s.putar);
 		await newGame(g, true);
-		await g.shot('mulai');
 		await g.press('Misi', true);
 		await g.until('misi terbuka', (s) => s.layar.length === 1);
-		await g.shot('misi');
+		await g.shot('mendatar');
 		return g;
 	},
 	async bahasa() {

@@ -21,7 +21,7 @@ func _process(delta: float) -> void:
 		return
 	_t = 0.1
 	var ui: Antarmuka = main.ui
-	var d := {"judul": main.title != null, "layar": ui.stack.map(func(l): return l.get_script().get_global_name()), "tombol": [],
+	var d := {"judul": main.title != null, "putar": ui._turn != null, "layar": ui.stack.map(func(l): return l.get_script().get_global_name()), "tombol": [],
 		"fps": Engine.get_frames_per_second(), "proses_ms": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, "gambar": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), "simpul": Performance.get_monitor(Performance.OBJECT_NODE_COUNT)}
 	var k := Vector2(get_window().size) / get_viewport().get_visible_rect().size / DisplayServer.screen_get_scale()
 	for b: Control in ui.root.find_children("*", "BaseButton", true, false) + ui.root.find_children("*", "LineEdit", true, false):

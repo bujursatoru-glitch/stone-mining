@@ -41,7 +41,10 @@ func _ready() -> void:
 	while main.ui.busy(): main.ui.closed(main.ui.stack[-1])
 	var ui: Antarmuka = main.ui
 	var list := [["laporan", main._sleep.bind(false)], ["rumah", main._door.bind("rumah")], ["pelabuhan", main._door.bind("gudang_pelabuhan")], ["gudang", main._ask.bind("lot", "gudang")], ["kantor", main._ask.bind("lot", "kantor")], ["papan", main._ask.bind("papan", "timur")], ["baru", func(): ui.window([HalBaru.new()])], ["slot", func(): ui.window([HalSlot.new("baru")])], ["kredit", func(): ui.window([HalKredit.new()])], ["penyuluh", main._door.bind("penyuluh")], ["info", main._sign.bind("papan_info")], ["temuan", func(): ui.open(Temuan.new(ui, ["golden"]))], ["akhir", func(): ui.open(Penghargaan.new(ui))], ["menu", ui.menu.bind("tas")]]
-	list.append_array([["warung", main._door.bind("warung")], ["spbu", main._door.bind("spbu")], ["mogok", main._ask.bind("mogok", sim.s.vehicles.keys()[0])]])
+	list.append_array([["warung", main._door.bind("warung")], ["spbu", main._door.bind("spbu")], ["mogok", func():
+		sim.s.vehicles.values()[0]["mogok"] = true
+		main._ask("mogok", sim.s.vehicles.keys()[0])
+		sim.s.vehicles.values()[0]["mogok"] = false]])
 	for i in range(1, Db.career.size()): list.append(["jenjang", func(): ui.open(NaikJenjang.new(ui, i))])
 	for d in Db.decisions:
 		list.append(["putusan " + d.id, func():
