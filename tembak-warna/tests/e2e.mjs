@@ -230,6 +230,34 @@ const cases = {
     assert.deepEqual(errors, []); await ctx.close();
   },
 
+  async 'Rona terlihat utuh di semua ukuran layar: judul, lemari, dan menang'() {
+    // where head and feet land on the screen, and what covers them there
+    const where = page => page.evaluate(() => {
+      const T = window.__TW, p = T.sim.player, V = T.stage.camera.position.constructor, at = y => { const v = new V(p.x, p.y + y, p.z).project(T.stage.camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; };
+      const pts = [at(1.55), at(0.9), at(0.1)], cover = pts.map(q => document.elementsFromPoint(q.x, q.y).find(e => e.closest('.papan, .panel, .logo span, .judul p, button'))?.className ?? null);
+      return { pts, cover, tall: pts[2].y - pts[0].y, ok: pts.every(q => q.x > 0 && q.x < innerWidth && q.y > 0 && q.y < innerHeight) };
+    });
+    const sizes = [[1366, 768], [844, 390], [740, 310], [640, 360], [390, 844], [360, 640]], bad = [];
+    for (const [width, height] of sizes) {
+      const { ctx, page, errors } = await open({ progress: done(1, 2), size: { width, height } });
+      const look = async what => { const r = await where(page); if (!r.ok || r.cover.some(Boolean) || r.tall < height * 0.15) bad.push(`${what} ${width}x${height} ${JSON.stringify(r)}`); };
+      await page.waitForTimeout(600); await look('judul');
+      await page.getByRole('button', { name: 'Lemari' }).click(); await until(page, () => window.__TW.sim.time > 0 && document.querySelector('.m-lemari')); await page.waitForTimeout(2500); await look('lemari');
+      if (height > width) {
+        // the picture really has to reach the screen, not only the canvas
+        const shot = (await page.screenshot({ clip: { x: 0, y: 0, width, height: Math.floor(height * 0.45) } })).toString('base64');
+        const shades = await page.evaluate(async b64 => { const im = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob()), c = new OffscreenCanvas(im.width, im.height).getContext('2d'); c.drawImage(im, 0, 0); const d = c.getImageData(0, 0, im.width, im.height).data, set = new Set(); for (let i = 0; i < d.length; i += 52) set.add((d[i] >> 3) << 10 | (d[i + 1] >> 3) << 5 | d[i + 2] >> 3); return set.size; }, shot);
+        if (shades < 40) bad.push(`lemari ${width}x${height}: kanvas kosong, ${shades} warna`);
+      } else {
+        await page.evaluate(() => window.__TW.play(3)); await playing(page);
+        await page.evaluate(() => { const s = window.__TW.sim; s.opts.demo = true; s.enemies = []; s.state = 'won'; s.events.push({ t: 'win' }); });
+        await page.locator('.m-tamat').waitFor({ timeout: 40000 }); await page.waitForTimeout(1500); await look('menang');
+      }
+      assert.deepEqual(errors, []); await ctx.close();
+    }
+    assert.deepEqual(bad, []);
+  },
+
   async 'menang: selebrasi bisa dilewati, pakaian baru diumumkan'() {
     const { ctx, page, errors } = await open({ progress: JSON.stringify({ v: 1, tutorial: true, best: { 1: 90 }, drops: { 1: 7 } }) });
     await page.evaluate(() => window.__TW.play(2)); await playing(page);
@@ -260,13 +288,13 @@ const cases = {
   },
 
   async 'salinan GitHub Pages: sub-folder, CSP, dan sama dengan build'() {
-    const repo = fileURLToPath(new URL('../..', import.meta.url)), TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+    const repo = root, TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.txt': 'text/plain' };
     const pages = createServer(async (q, a) => {
-      let f = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/^\/stone-mining\//, ''); if (f.endsWith('/')) f += 'index.html';
+      let f = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/^\/tembak-warna\//, ''); if (!f || f.endsWith('/')) f += 'index.html';
       try { const d = await readFile(repo + f); a.writeHead(200, { 'content-type': TYPE[extname(f)] ?? 'application/octet-stream' }); a.end(d); } catch { a.writeHead(404); a.end(); }
     });
     await new Promise(ok => pages.listen(0, '127.0.0.1', ok));
-    const base = `http://127.0.0.1:${pages.address().port}/stone-mining/tembak-warna/`, ctx = await browser.newContext({ viewport: { width: 640, height: 400 } }), page = await ctx.newPage(), bad = [];
+    const base = `http://127.0.0.1:${pages.address().port}/tembak-warna/`, ctx = await browser.newContext({ viewport: { width: 640, height: 400 } }), page = await ctx.newPage(), bad = [];
     page.on('response', r => { if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`); });
     page.on('console', m => { if (m.type() === 'error') bad.push(m.text().slice(0, 200)); }); page.on('pageerror', e => bad.push(e.message));
     await page.goto(base); assert.ok(await page.locator('meta[http-equiv="Content-Security-Policy"]').count(), 'CSP terpasang');

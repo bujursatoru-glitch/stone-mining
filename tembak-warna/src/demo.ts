@@ -4,7 +4,6 @@ import { raycast } from './sim/physics.ts';
 import type { Pig } from './sim/colors.ts';
 import type { View } from './view/stage.ts';
 
-const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 const turn = (a: number, b: number): number => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
 /** Title screen: Rona stands in the player's current world and really paints it, with the same simulation as the game. */
@@ -65,9 +64,10 @@ export class Demo {
   /** Camera in front of Rona; the figure sits in the free half of the screen beside the text. */
   view(width: number, height: number): View {
     const p = this.sim.player, z = this.zoom, tall = width < height, d = (tall ? 5.4 : 4.5) - z * (tall ? 1 : 1.1), a = this.face + Math.sin(this.t * 0.11) * 0.16 * (1 - z);
-    const fx = -Math.sin(a), fz = -Math.cos(a), rx = -Math.cos(a), rz = Math.sin(a); // r: right-hand side of the picture
+    const fx = -Math.sin(a), fz = -Math.cos(a);
     const hit = raycast(this.sim.near, p.x, 1.2, p.z, fx, 0, fz, d + 0.3), D = Math.max(1.6, Math.min(d, hit ? hit.t - 0.3 : d));
-    const off = tall ? 0 : -clamp(width / height - 0.7, 0.4, 1.3) * 1.05 * (D / 4.5), h = 1.28 + (1 - z) * 0.12, low = tall ? 1.05 + (1 - z) * 0.55 : 0.98;
-    return { pitch: this.pitch, aiming: this.goal.fire && this.mode === 'judul', orbit: { x: p.x + fx * D + rx * off, y: h, z: p.z + fz * D + rz * off, tx: p.x + rx * off, ty: low, tz: p.z + rz * off } };
+    // the figure stands in the part of the screen the text leaves free: right of it, or above it on an upright phone
+    const h = 1.28 + (1 - z) * 0.12, low = 0.98, sx = tall ? 0 : -0.26 - (1 - z) * (width < 800 ? 0.08 : 0.02), sy = tall ? 0.15 + z * 0.1 : 0;
+    return { pitch: this.pitch, aiming: this.goal.fire && this.mode === 'judul', orbit: { x: p.x + fx * D, y: h, z: p.z + fz * D, tx: p.x, ty: low, tz: p.z, sx, sy } };
   }
 }

@@ -1,10 +1,9 @@
 # Tembak Warna
 
 Game tembak cat 3D orang ketiga di browser. Racik merah, kuning, dan biru, cocokkan simbol musuh, dan kembalikan warna
-kota. 12 level, 3 dunia, 3 bos. Dibuat dari PRD "Tembak Warna" (22 Des 2026). Folder ini berdiri sendiri dan tidak
-memakai kode Stone Mining.
+kota. 12 level, 3 dunia, 3 bos. Dibuat dari PRD "Tembak Warna" (22 Des 2026).
 
-Main langsung: https://bujursatoru-glitch.github.io/stone-mining/tembak-warna/
+Main langsung: https://bujursatoru-glitch.github.io/tembak-warna/
 
 ## Menjalankan
 
@@ -13,14 +12,14 @@ npm install
 npm run dev        # http://localhost:5173, sumbernya src/index.html
 npm run build      # hasil statis di dist/, bisa ditaruh di folder mana pun pada CDN
 npm test           # aturan main, animasi pada tulang sungguhan, dan bot yang menamatkan tutorial + 12 level
-npm run pasang     # build, lalu salin ke folder ini untuk GitHub Pages
+npm run pasang     # build, lalu salin ke akar repo untuk GitHub Pages
 npm run e2e        # setelah pasang: Chromium dengan papan ketik, mouse, dan sentuhan sungguhan (butuh Playwright)
 ```
 
 ### GitHub Pages
 
 Pages menyajikan branch `main` apa adanya, tanpa proses build. Karena itu `index.html`, `assets/`, dan `lisensi.txt` di
-folder ini adalah hasil jadi. Jangan disunting langsung: ubah `src/`, jalankan `npm run pasang`, lalu commit. Uji e2e
+akar repo adalah hasil jadi. Jangan disunting langsung: ubah `src/`, jalankan `npm run pasang`, lalu commit. Uji e2e
 gagal kalau salinan ini tertinggal dari build. Salinan Pages juga memakai Content-Security-Policy yang hanya mengizinkan
 berkas dari folder ini.
 

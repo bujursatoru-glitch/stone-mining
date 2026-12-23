@@ -31,7 +31,7 @@ interface Melt { rig: Rig; obj: THREE.Object3D; u: FillUniforms; mat: THREE.Mate
 export interface View {
   pitch: number; mix?: number; prev?: { x: number; y: number; z: number } | null;
   /** Free camera for the title and the wardrobe. */
-  orbit?: { x: number; y: number; z: number; tx: number; ty: number; tz: number } | null;
+  orbit?: { x: number; y: number; z: number; tx: number; ty: number; tz: number; /** Slide the finished picture: parts of the width to the left, of the height upwards. */ sx?: number; sy?: number } | null;
   /** Someone is firing or about to: keep the weapon up. */
   aiming?: boolean;
 }
@@ -85,6 +85,7 @@ export class Stage {
   private showT = 0;
   private showD = 9;
   private aside = 0;
+  private front = Math.PI;
   private dip = 0;
   private runK = 0;
   private confT = 0;
@@ -393,7 +394,7 @@ export class Stage {
 
     let fov = innerWidth < innerHeight ? 78 : 62;
     if (this.showT === 0 && this.aside) { this.aside = 0; cam.clearViewOffset(); }
-    if (view.orbit) { const o = view.orbit; cam.position.set(o.x, o.y, o.z); cam.lookAt(o.tx, o.ty, o.tz); rona.root.visible = true; this.showT = 0; fov = innerWidth < innerHeight ? 60 : 46; }
+    if (view.orbit) { const o = view.orbit; cam.position.set(o.x, o.y, o.z); cam.lookAt(o.tx, o.ty, o.tz); rona.root.visible = true; this.showT = 0; fov = innerWidth < innerHeight ? 60 : 46; if (o.sx || o.sy) { this.aside = 1; cam.setViewOffset(innerWidth, innerHeight, (o.sx ?? 0) * innerWidth, (o.sy ?? 0) * innerHeight, innerWidth, innerHeight); } }
     else {
       const c = sim.cam, sx = px - p.x, sy = py - p.y - p.lift, sz = pz - p.z;
       this.dist = c.dist < this.dist ? c.dist : damp(this.dist, c.dist, 6, dt);
@@ -479,6 +480,18 @@ export class Stage {
   }
 
   /** After the last hit the camera comes round to the front: a dance for a win, a slow look down for a defeat. */
+  /** Direction for the final picture, measured from behind Rona: as far to the front as there is room for the camera. */
+  private openSide(sim: Sim, px: number, py: number, pz: number, want: number): number {
+    let best = Math.PI * 0.94, top = -9;
+    for (let i = 0; i < 13; i++) {
+      const turn = Math.PI * 0.94 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.2, a = sim.player.yaw + turn;
+      let room = want;
+      for (const d of [-0.12, 0, 0.12]) for (const y of [0.5, 1, 1.6]) { const q = raycast(sim.near, px, py + y, pz, Math.sin(a + d), 0, Math.cos(a + d), want + 0.3); if (q) room = Math.min(room, q.t - 0.3); }
+      const s = room * 2 - Math.abs(turn - Math.PI) * 0.5;
+      if (s > top) { top = s; best = turn; }
+    }
+    return best;
+  }
   private portrait(sim: Sim, px: number, py: number, pz: number, dt: number): void {
     const cam = this.camera, c = sim.cam, won = sim.state === 'won', t = this.showT, k = smooth((t - (won ? 0.1 : 0.25)) / (won ? 1.3 : 0.9));
     if (won && (this.confT -= dt) <= 0 && t < 5) {
@@ -489,7 +502,8 @@ export class Stage {
     // walk around the figure on an arc: angle, radius and height blend on their own, so the picture never tilts or cuts through Rona
     const ty = won ? 0.95 : 0.35, out = won ? 3.5 : 3.6, high = won ? 0.4 : 2.05 + t * 0.12, mix = (x: number, y: number): number => x + (y - x) * k;
     TO.set(mix(cam.position.x + c.fx * this.dist, px), mix(cam.position.y + c.fy * this.dist, py + ty), mix(cam.position.z + c.fz * this.dist, pz));
-    const a = sim.player.yaw + (won ? Math.PI * k * 0.94 : 0.5 * k + t * 0.05), h = mix(-c.fy * this.dist, high);
+    if (won && t <= dt * 1.5) this.front = this.openSide(sim, px, py, pz, out);
+    const a = sim.player.yaw + (won ? this.front * k : 0.5 * k + t * 0.05), h = mix(-c.fy * this.dist, high);
     const swing = Math.sin(Math.PI * k) * 0.9, r = mix(Math.hypot(c.fx, c.fz) * this.dist, out) + (won ? swing : 0), len = Math.hypot(r, h) || 1;
     const dx = Math.sin(a) * r / len, dy = h / len, dz = Math.cos(a) * r / len, wall = raycast(sim.near, TO.x, TO.y, TO.z, dx, dy, dz, len + 0.3);
     const room = wall ? Math.min(len, Math.max(0.6, wall.t - 0.25)) : len;
