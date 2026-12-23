@@ -108,8 +108,9 @@ func pilih(s: GameState, a: Warga, b: Warga) -> Dictionary:
 					break
 			if j < 0 or _waktu < _naskah.get(c.id, 0.0):
 				continue
-			if akrab <= Sosial.MUSUH and (i > 0 or j > 0):
-				continue                                  # yang sedang bermusuhan tidak basa-basi
+			var ketus := (c.id as String).begins_with("ms")
+			if ketus != (akrab <= Sosial.MUSUH) and (ketus or i > 0 or j > 0):
+				continue                                  # yang sedang bermusuhan tidak basa-basi, dan hanya mereka yang ketus
 			if c.has("tempat") and not tempat in c.tempat:
 				continue
 			var x: Warga = b if e[1] else a
