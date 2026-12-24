@@ -296,7 +296,7 @@ static func putus(sim: Sim, cara: String) -> Dictionary:
 	var a: Dictionary = Db.kasus.akhir[cara]
 	var ganti := int(snappedf(float(k.nilai) * float(a.ganti), 1000.0))
 	var hasil := []
-	Economy.earn(s, ganti, "Ganti rugi", false)
+	Economy.earn(s, ganti, "Ganti rugi")
 	hasil.append(["koin", Db.t("Ganti rugi %s") % Fmt.rp(ganti)])
 	for g in a.rep:
 		Reputasi.add(s, g, float(a.rep[g]))

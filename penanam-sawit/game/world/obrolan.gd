@@ -113,6 +113,8 @@ func pilih(s: GameState, a: Warga, b: Warga) -> Dictionary:
 				continue                                  # yang sedang bermusuhan tidak basa-basi, dan hanya mereka yang ketus
 			if c.has("tempat") and not tempat in c.tempat:
 				continue
+			if c.has("bukan") and (a.id in c.bukan or b.id in c.bukan):
+				continue                                  # orangnya sendiri tidak ikut membicarakan dirinya
 			var x: Warga = b if e[1] else a
 			var y: Warga = a if e[1] else b
 			if c.has("jika") and not NpcLogic.matches(s, c.jika, x.id):
@@ -122,7 +124,7 @@ func pilih(s: GameState, a: Warga, b: Warga) -> Dictionary:
 				g = Sosial.untuk(s, x.id, y.id)
 				if g.is_empty():
 					continue
-			var bobot: float = [9.0, 3.0, 1.0][i] * [4.0, 2.0, 1.0][j] * (2.0 if c.has("tempat") or c.has("jika") else 1.0) * (6.0 if not g.is_empty() else 1.0)
+			var bobot: float = [9.0, 3.0, 1.0][i] * [4.0, 2.0, 1.0][j] * (2.0 if c.has("tempat") or c.has("jika") else 1.0) * _hangat(s, c) * (6.0 if not g.is_empty() else 1.0)
 			jumlah += bobot
 			calon.append([jumlah, c, x, y, g])
 	if calon.is_empty():
@@ -132,6 +134,15 @@ func pilih(s: GameState, a: Warga, b: Warga) -> Dictionary:
 		if r <= e[0]:
 			return {"naskah": e[1], "a": e[2], "b": e[3], "gosip": e[4]}
 	return {}
+
+
+## Akhir sebuah cerita ramai dibicarakan beberapa hari pertama, lalu mereda.
+static func _hangat(s: GameState, c: Dictionary) -> float:
+	var usai: Variant = c.get("jika", {}).get("usai")
+	if usai == null:
+		return 1.0
+	var umur: int = s.day - int(s.cerita[usai if usai is String else usai[0]].hari)
+	return 14.0 if umur <= 3 else (6.0 if umur <= 10 else (1.5 if umur <= 40 else 0.4))
 
 
 func buka(s: GameState, c: Dictionary) -> void:

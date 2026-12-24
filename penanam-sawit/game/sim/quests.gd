@@ -86,7 +86,7 @@ static func finish(s: GameState, qid: String) -> bool:
 	s.quests[qid].erase("dasar")
 	var r: Dictionary = def.hadiah
 	if r.has("uang"):
-		Economy.earn(s, int(r.uang), "Hadiah misi", false)
+		Economy.earn(s, int(r.uang), "Hadiah misi")
 	for id in r.get("item", {}):
 		s.bag.add(id, int(r.item[id]))
 	if r.has("rep"):

@@ -49,7 +49,7 @@ static func beli(sim: Sim, id: String, i: int) -> String:
 		return Db.t("Sudah punya")
 	if b.item == "" and s.energy >= s.max_energy() - 0.5:
 		return Db.t("Masih kenyang")
-	if not Economy.pay(s, int(b.harga), "Makan" if b.item == "" else "Belanja"):
+	if not Economy.pay(s, int(b.harga), "Makan" if b.item == "" else Buku.barang(b.item)):
 		return Db.t("Uang belum cukup")
 	if b.item == "":
 		s.energy = minf(s.max_energy(), s.energy + float(b.energi))

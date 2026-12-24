@@ -145,6 +145,12 @@ func _seberang(orang: String) -> String:
 
 # ---------------------------------------------------------------- yang sudah tuntas
 func _tuntas(tuntas: Array, kisah: Array) -> void:
+	var buah := Cerita.buah(s)
+	if not buah.is_empty():
+		add_child(Kit.head(Db.t("Buah dari ceritamu")))
+		for b in buah:
+			add_child(Kit.item(Kit.icon(b[0]), b[1], Db.t("Berlaku seterusnya") if b[2] == 0 else Db.t("Sampai hari ke-%d") % b[2], [], "kartu_pilih"))
+		add_child(Kit.head(Db.t("Cerita yang tuntas")))
 	kisah.sort_custom(func(a, b): return int(s.cerita[a].hari) > int(s.cerita[b].hari))
 	for id in kisah:
 		var d := Cerita.def(id)

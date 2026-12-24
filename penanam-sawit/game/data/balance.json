@@ -56,7 +56,7 @@
     ]
   },
   "olah": {"rendemen_cpo": 0.22, "rendemen_kernel": 0.05, "biaya_per_kg": 180},
-  "pajak": {"tarif": 0.05, "bebas": 1000000, "tenggat_hari": 5, "denda_harian": 0.02},
+  "pajak": {"tarif": 0.05, "bebas": 1000000, "tenggat_hari": 5, "denda_harian": 0.02, "denda_maks": 0.5},
   "lestari": {"awal": 35, "per_sempadan": 3, "per_sampah": 0.6, "limbah_harian": 0.8, "turun_sampah": 0.25},
   "reputasi": {"gerak": 0.07},
   "putusan": {"maks": 2, "peluang": 0.42},

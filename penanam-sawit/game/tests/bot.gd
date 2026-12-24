@@ -144,7 +144,7 @@ func quests() -> void:
 	if s.flags.get("jembatan", false) and s.contract.is_empty() and not s.offer.is_empty():
 		Business.accept_offer(s)
 	if int(s.tax.tagihan) > 0:
-		Economy.pay_tax(s)
+		Buku.bayar(s)
 
 
 func invest() -> void:

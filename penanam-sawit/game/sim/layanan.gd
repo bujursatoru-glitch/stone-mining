@@ -22,6 +22,55 @@ static func tandai(s: GameState, kunci: String) -> void:
 	s.sekali[kunci] = s.day
 
 
+# ---------------------------------------------------------------- pos penyuluh: uji tanah
+const TANAH_HARGA := 8000
+const TANAH_HARI := 10
+const TANAH_MANJUR := 1.25
+
+
+## Berapa hari lagi hasil uji tanah lahan ini berlaku.
+static func tanah(s: GameState, petak: String) -> int:
+	return maxi(0, int(s.sekali.get("tanah:" + petak, -99)) + TANAH_HARI - s.day)
+
+
+## Pupuk yang takarannya mengikuti hasil uji bekerja lebih baik.
+static func manjur(s: GameState, petak: String) -> float:
+	return TANAH_MANJUR if tanah(s, petak) > 0 else 1.0
+
+
+static func uji_tanah(sim: Sim, petak: String) -> String:
+	var s := sim.s
+	if tanah(s, petak) > 2:
+		return Db.t("Hasil uji yang lama masih berlaku")
+	if not Economy.pay(s, TANAH_HARGA, "Sarana kebun"):
+		return Db.t("Uang belum cukup")
+	tandai(s, "tanah:" + petak)
+	s.bump("uji_tanah")
+	return ""
+
+
+## Yang disarankan penyuluh untuk satu lahan, menurut keadaan pohonnya sekarang.
+static func saran_tanah(s: GameState, petak: String) -> String:
+	var l: Array = s.palms.values().filter(func(p): return p.parcel == petak)
+	if l.is_empty():
+		return Db.t("Belum ada pohon di lahan ini.")
+	var hara := 0.0
+	var lapar := 0
+	var haus := 0
+	var gulma := 0
+	for p: Palm in l:
+		hara += p.fertility
+		lapar += int(p.fertility < 55.0)
+		haus += int(p.water < 45.0)
+		gulma += int(p.weeds >= 45.0)
+	var out := [Db.t("Hara tanah rata-rata %d%%.") % roundi(hara / l.size())]
+	if lapar > 0: out.append(Db.t("Yang perlu dipupuk: %d pohon.") % lapar)
+	if haus > 0: out.append(Db.t("Yang perlu disiram: %d pohon.") % haus)
+	if gulma > 0: out.append(Db.t("Gulma merebut hara dari %d pohon.") % gulma)
+	if out.size() == 1: out.append(Db.t("Semuanya cukup. Simpan pupukmu untuk bulan depan."))
+	return " ".join(out)
+
+
 # ---------------------------------------------------------------- belanja
 ## Barang yang dijual di tempat ini: id -> pengali harga.
 static func dagangan(tempat: String) -> Dictionary:
@@ -69,7 +118,7 @@ static func beli(sim: Sim, tempat: String, id: String, n: int) -> String:
 		return Db.t("Sudah punya")
 	if id in MILIK:
 		n = 1
-	if not Economy.pay(s, harga(s, tempat, id) * n, "Belanja"):
+	if not Economy.pay(s, harga(s, tempat, id) * n, Buku.barang(id)):
 		return Db.t("Uang belum cukup")
 	if id in MILIK:
 		s.bump(id)
@@ -226,7 +275,7 @@ static func klaim(s: GameState, rusak: int) -> int:
 	if s.asuransi < s.day or rusak <= 0:
 		return 0
 	var n := int(round(rusak * 0.7 / 1000.0)) * 1000
-	Economy.earn(s, n, "Asuransi", false)
+	Economy.earn(s, n, "Asuransi")
 	return n
 
 
@@ -244,7 +293,7 @@ static func emas(sim: Sim, gram: int) -> String:
 		if s.emas < -gram:
 			return Db.t("Emasmu tidak sebanyak itu")
 		s.emas += gram
-		Economy.earn(s, emas_harga(s, true) * -gram, "Emas", false)
+		Economy.earn(s, emas_harga(s, true) * -gram, "Emas")
 	return ""
 
 

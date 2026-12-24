@@ -61,7 +61,7 @@
 		"toko": ["Lihat-lihat dulu juga boleh. Kipasnya gratis.", "Buka dari pagi, tutup kalau kaki sudah protes."],
 		"remaja": ["Sinyalnya bagus cuma di bawah pohon itu.", "Aku lagi mikir mau jadi apa. Sementara ini jadi penonton."],
 		"alam": ["Bekantan itu pemalu. Kalau dia mendekat, berarti kamu wangi pisang.", "Bibit ulin tumbuh sejengkal setahun. Kita yang harus sabar."],
-		"petinju": ["Pukulan paling susah itu bangun pagi.", "Bang Geral bilang kaki dulu, baru tangan."],
+		"petinju": ["Pukulan paling susah itu bangun pagi.", "Geral bilang kaki dulu, baru tangan."],
 		"kecil": ["Kelerengku yang biru hilang. Kalau ketemu, itu punyaku.", "Aku bisa lari dari pohon itu sampai pohon itu!"],
 		"tamu": ["Selamat bertemu. Terima kasih sudah datang.", "Desanya rapi sekali."]
 	},
@@ -283,7 +283,7 @@
 		{"id": "bang_heri", "sprite": "pekerja_c", "nama": "Bang Heri", "peran": "bian_rawat", "rumah": "rumah_km", "ujar": ["Gawangan bersih, target aman, punggung tidak."]},
 		{"id": "kak_mona", "sprite": "pekerja_b", "nama": "Kak Mona", "peran": "bian_muat", "rumah": "rumah_ko", "ujar": ["Truk pertama jam tujuh. Kopi pertama jam enam."]},
 		{"id": "bang_iron", "sprite": "penambang", "nama": "Bang Iron", "peran": "tambang", "rumah": "rumah_na", "ujar": ["Kerja di lubang, mimpi di langit."]},
-		{"id": "bang_samsul", "sprite": "penambang", "nama": "Bang Samsul", "peran": "tambang", "rumah": "rumah_nb", "ujar": ["Pak Tio galak soal helm. Untung."]},
+		{"id": "bang_samsul", "sprite": "penambang", "nama": "Bang Samsul", "peran": "tambang", "rumah": "rumah_nb", "ujar": ["Tio galak soal helm. Untung."]},
 		{"id": "bang_ferdi", "sprite": "penambang", "nama": "Bang Ferdi", "peran": "tambang_bengkel", "rumah": "rumah_na", "ujar": ["Ban truk ini lebih tinggi dari saya. Harganya juga."]},
 		{"id": "mbak_nisa", "sprite": "kantor_b", "nama": "Mbak Nisa", "peran": "tambang_timbun", "rumah": "rumah_nd", "ujar": ["Dua ribu bibit di lahan bekas galian. Yang hidup seribu tujuh ratus. Lumayan."]},
 		{"id": "bang_wawan", "sprite": "pabrik", "nama": "Bang Wawan", "peran": "pabrik", "rumah": "rumah_j", "ujar": ["Bau pabrik ini di hidung saya sudah jadi bau gajian."]},

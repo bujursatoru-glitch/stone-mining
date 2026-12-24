@@ -63,5 +63,6 @@
    "langkah": [{"serah": "madu", "n": 2, "teks": "Bawa 2 madu hutan", "tuju": "hutan"}, {"serah": "jamur", "n": 2, "teks": "Bawa 2 jamur hutan", "tuju": "hutan"}]},
   {"id": "s7", "judul": "Perahu Bocor", "pemberi": "andi", "level": 5, "hadiah": {"uang": 260000, "xp": 100, "relasi": 20, "item": {"bbm": 4}},
    "buka": "Perahu klotok di pelabuhan bocor halus. Damar hutan paling pas untuk menambalnya. Tiga gumpal cukup.", "tutup": "Kering! Pemiliknya titip bahan bakar untukmu.",
-   "langkah": [{"serah": "damar", "n": 3, "teks": "Bawa 3 damar", "tuju": "hutan"}]}
+   "langkah": [{"serah": "damar", "n": 3, "teks": "Bawa 3 damar", "tuju": "hutan"}]},
+	{"id": "s8", "judul": "Buku yang Rapi", "pemberi": "pak_rahmat", "level": 3, "hadiah": {"uang": 120000, "xp": 90, "relasi": 12}, "buka": "Setiap tanggal satu buku kasmu saya periksa. Pisahkan dulu notanya: mana uang kebun, mana uang dapur. Punya saya sendiri baru rapi tahun lalu.", "tutup": "Saya cari kesalahannya dua kali dan tidak ketemu. Capnya saya pasang lurus, khusus untukmu.", "langkah": [{"stat": "nota", "n": 4, "teks": "Catat 4 nota di Buku kas pada menu Usaha", "tuju": "balai"}, {"stat": "buku_rapi", "n": 1, "teks": "Tutup satu bulan dengan semua nota tercatat benar", "tuju": "balai"}]}
 ]

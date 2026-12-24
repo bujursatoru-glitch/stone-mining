@@ -478,9 +478,8 @@ static func efek(sim: Sim, h: Dictionary, bintang := 2) -> Array:
 					Economy.pay(s, mini(-n, s.money), "Kegiatan warga")
 				out.append(["koin", ("+" if n >= 0 else "-") + Fmt.rp(absi(n))])
 			"sementara":                                  # {kunci: [pengali, lama hari]}
-				var l: Dictionary = s.lapor.get_or_add("cerita", {})
 				for e in h.sementara:
-					l[e] = [float(h.sementara[e][0]), s.day + int(h.sementara[e][1])]
+					sementara(s, e, float(h.sementara[e][0]), int(h.sementara[e][1]))
 			"bekal":                                      # tambahan untuk acara: {acara: kunci}
 				var b: Dictionary = s.acara.get_or_add("bekal", {})
 				for a in h.bekal:
@@ -510,6 +509,33 @@ static func tetap(s: GameState, k: String) -> float:
 static func pengali(s: GameState, k: String) -> float:
 	var e: Array = s.lapor.get("cerita", {}).get(k, [])
 	return tetap(s, k) * (float(e[0]) if not e.is_empty() and s.day <= int(e[1]) else 1.0)
+
+
+## Pengali yang berlaku beberapa hari. Yang sedang berjalan dan lebih kuat tidak ditimpa.
+static func sementara(s: GameState, k: String, kali: float, lama: int) -> void:
+	var l: Dictionary = s.lapor.get_or_add("cerita", {})
+	var e: Array = l.get(k, [])
+	if e.is_empty() or s.day > int(e[1]) or absf(float(e[0]) - 1.0) <= absf(kali - 1.0):
+		l[k] = [kali, s.day + lama]
+
+
+## Buah cerita yang sedang dirasakan pemain: [[ikon, teks, hari terakhir (0 = menetap)], ...].
+static func buah(s: GameState) -> Array:
+	var out := []
+	for t in Db.cerita.tetap:
+		if berlaku(s, t.flag):
+			out.append([t.ikon, t.teks, 0])
+	var l: Dictionary = s.lapor.get("cerita", {})
+	for k in l:
+		var kali := float(l[k][0])
+		if s.day > int(l[k][1]) or is_equal_approx(kali, 1.0):
+			continue
+		var p := roundi(absf(kali - 1.0) * 100.0)
+		match k:
+			"harga": out.append(["pasar", Db.t("Harga tandan turun %d%% sesudah perang harga") % p if kali < 1.0 else Db.t("Harga tandan naik %d%%") % p, int(l[k][1])])
+			"rusak": out.append(["jalan", Db.t("Jalan lebih jarang berlubang"), int(l[k][1])])
+			"rawat": out.append(["kesehatan", Db.t("Korban kecelakaan pulang lebih cepat dari rumah sakit"), int(l[k][1])])
+	return out
 
 
 ## Tambahan untuk acara ini dari sebuah misi, paling lama sepuluh hari lalu dan hanya untuk satu kali acara. "" kalau tidak ada.

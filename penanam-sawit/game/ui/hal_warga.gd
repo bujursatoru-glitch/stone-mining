@@ -109,6 +109,9 @@ func _rinci() -> void:
 	var kunci := "orang:" + orang
 	b.add_child(Kit.button(Db.t("Hapus tanda") if s.penanda == kunci else Db.t("Tandai di peta"), _tandai.bind(kunci), "Hijau", "seru"))
 	b.add_child(Kit.button(Db.t("Semua warga"), _lihat.bind(""), "Krem"))
+	for t in Db.cerita.tetap:
+		if t.flag == "sahabat_" + orang and Cerita.berlaku(s, t.flag):
+			add_child(Kit.item(Kit.icon(t.ikon), t.teks, Db.t("Tanda persahabatan. Berlaku seterusnya."), [], "kartu_pilih"))
 	add_child(Kit.head(Db.t("Yang kamu tahu")))
 	var suka := Hubungan.suka(orang)
 	var tahu: bool = teman >= 40.0 or s.riwayat.get(orang, []).any(func(e): return e[1] == "hadiah" and e[2] == "$item:" + suka)

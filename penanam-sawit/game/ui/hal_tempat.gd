@@ -355,6 +355,56 @@ func _l_servis(_l: Array) -> void:
 		add_child(Kit.label(Db.t("Bawa kendaraanmu ke depan bengkel ini supaya bisa diservis."), 12, Kit.SOFT, true))
 
 
+# ---------------------------------------------------------------- pos penyuluh dan gapura
+func _l_tanah(_l: Array) -> void:
+	add_child(Kit.item(Kit.icon("daun"), Db.t("Nilai lestari kebunmu %d dari 100") % int(s.lestari), Db.t("Naikkan dengan memungut sampah sungai, menanam pohon sempadan, dan meremajakan sawit tua. Limbah pabrik dan pekerja yang kelelahan menurunkannya."), [Kit.bar(s.lestari, 100.0, "hijau", 50)]))
+	add_child(Kit.head(Db.t("Uji tanah")))
+	add_child(Kit.label(Db.t("Bawa segenggam tanah dari kebunmu. Selama hasilnya berlaku, takaran pupukmu pas dan kerjanya %d%% lebih kuat.") % roundi((Layanan.TANAH_MANJUR - 1.0) * 100.0), 12, Kit.INK, true))
+	for pid in s.parcels:
+		var sisa := Layanan.tanah(s, pid)
+		var why := Db.t("Hasil uji yang lama masih berlaku") if sisa > 2 else (Db.t("Uang belum cukup") if s.money < Layanan.TANAH_HARGA else "")
+		add_child(Kit.item(Kit.icon("subur" if sisa > 0 else "tanya"), Db.get_def("petak", pid).nama, (Layanan.saran_tanah(s, pid) + " " + Db.t("Berlaku %d hari lagi.") % sisa) if sisa > 0 else Db.t("Belum diuji."),
+			[Kit.button(Fmt.rp(Layanan.TANAH_HARGA), func(): coba(Layanan.uji_tanah(sim, pid), Db.t("Hasil uji tanah sudah keluar"), "subur", "tabur"), "Emas", "", why)]))
+
+
+const JAM := 40.0                    ## detik nyata untuk satu jam permainan
+const ARAH := ["balai", "toko", "warung", "bengkel", "lapak", "pembibitan", "puskesmas", "kopdes", "pasar_baru", "sd", "masjid", "surau", "halte_desa", "dermaga_desa", "penyuluh", "spbu"]
+
+
+## Papan arah di gerbang desa: seberapa jauh, ke mana, dan bukakah sekarang. Tombolnya menandai tujuan di peta.
+func _l_arah(_l: Array) -> void:
+	var asal := Tempat.titik(id)
+	var l := ARAH.filter(func(t): return Tempat.terjangkau(s, Tempat.titik(t)))
+	l.sort_custom(func(a, b): return Tempat.titik(a).distance_squared_to(asal) < Tempat.titik(b).distance_squared_to(asal))
+	add_child(Kit.item(Kit.icon("kalender"), Db.t("Papan pengumuman"), Db.t("Acara desa yang akan datang."), [Kit.button(Db.t("Baca"), func(): ui.window([HalAgenda.new()], 0, Vector2(500, 300)), "Hijau")]))
+	add_child(Kit.head(Db.t("Petunjuk arah")))
+	for t: String in l:
+		var p := Tempat.titik(t)
+		var menit := maxi(1, roundi(asal.distance_to(p) * 1.15 / float(Db.bal.pemain.kecepatan) / JAM * 60.0))
+		var ket := Db.t("Ke %s, sekitar %d menit jalan kaki.") % [mata_angin(p - asal), menit]
+		var kunci := s.penanda == t
+		add_child(Kit.item(Kit.icon(Tempat.ikon(t)), Tempat.nama(t), ket + " " + (Db.t("Sedang buka.") if Tempat.buka(s, t) else Db.t("Sedang tutup.")), [Kit.button(Db.t("Hapus tanda") if kunci else Db.t("Tandai"), _tandai.bind(t), "Krem" if kunci else "Hijau", "peta")]))
+
+
+static func mata_angin(v: Vector2) -> String:
+	match posmod(roundi(v.angle() / (PI / 4.0)), 8):
+		0: return Db.t("arah timur")
+		1: return Db.t("arah tenggara")
+		2: return Db.t("arah selatan")
+		3: return Db.t("arah barat daya")
+		4: return Db.t("arah barat")
+		5: return Db.t("arah barat laut")
+		6: return Db.t("arah utara")
+	return Db.t("arah timur laut")
+
+
+func _tandai(t: String) -> void:
+	s.penanda = "" if s.penanda == t else t
+	if s.penanda != "":
+		puas(Db.t("Ditandai di peta. Ikuti panah biru."), "peta")
+	ulang()
+
+
 # ---------------------------------------------------------------- lingkungan dan usaha
 func _l_bersih(_l: Array) -> void:
 	var n := int(s.stat("sampah") - s.stat("sampah_setor"))

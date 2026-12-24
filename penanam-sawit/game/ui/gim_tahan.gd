@@ -102,7 +102,7 @@ func _gambar() -> void:
 	var py := roundf(r.end.y - letak * tinggi)
 	var kena := absf(letak - pita) <= float(d.pita) * 0.5
 	c.draw_line(Vector2(r.position.x + 18, py), Vector2(r.position.x + 18, r.position.y), Color(1, 1, 1, 0.25), 1.0)
-	var ic := Art.icon("ikan" if air else "api")
+	var ic := Art.icon({"pancing": "ikan", "siram": "w_angin"}.get(isi_id, "api"))
 	c.draw_texture(ic, Vector2(r.position.x + 6, py - 12))
 	c.draw_rect(Rect2(r.position.x, py - 1, 6, 3), Color("fff3d6") if kena else Color("ff8f6a"))
 	# batang kemajuan di kanan: hijau waktu di dalam pita, garis tipis sisa waktu

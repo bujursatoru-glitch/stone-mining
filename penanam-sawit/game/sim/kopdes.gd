@@ -248,7 +248,7 @@ static func beli(sim: Sim, id: String, n: int) -> String:
 	if stok(s, id) < n:
 		return Db.t("Stoknya tinggal %d. Kiriman berikutnya hari %s.") % [stok(s, id), hari_kirim(s)]
 	var total := harga(s, id) * n
-	if not Economy.pay(s, total, "Belanja"):
+	if not Economy.pay(s, total, Buku.barang(id)):
 		return Db.t("Uang belum cukup")
 	s.kopdes.stok[id] = stok(s, id) - n
 	s.bag.add(id, n)
@@ -446,7 +446,7 @@ static func pesan_pupuk(sim: Sim, n: int) -> String:
 		return Db.t("Pesanan sebelumnya belum diambil.")
 	if n < int(p.min) or n > int(p.maks):
 		return Db.t("Pesanan antara %d dan %d karung.") % [int(p.min), int(p.maks)]
-	if not Economy.pay(s, harga_bersama(s) * n, "Belanja"):
+	if not Economy.pay(s, harga_bersama(s) * n, "Sarana kebun"):
 		return Db.t("Uang belum cukup")
 	s.kopdes["pesan"] = {"n": n, "hari": s.day + int(p.hari), "tiba": false}
 	s.kopdes.belanja = int(s.kopdes.belanja) + harga_bersama(s) * n
@@ -575,7 +575,7 @@ static func _awal_bulan(s: GameState, out: Array) -> void:
 	var n := int(round((float(k.belanja) * float(d().shu_belanja) + float(k.jual) * float(d().shu_jual)) * kali / 100.0)) * 100
 	var bunga := int(round(int(k.suka) * float(d().jasa_simpan) / 100.0)) * 100
 	if int(k.tunggak) < 2 and n + bunga > 0:
-		Economy.earn(s, n + bunga, "Bagi hasil koperasi", false)
+		Economy.earn(s, n + bunga, "Bagi hasil koperasi")
 		Economy.pindah(s, -(n + bunga), "Simpanan koperasi")
 		k.suka = int(k.suka) + n + bunga
 		s.bump("shu", n)
@@ -682,5 +682,5 @@ static func darurat(s: GameState) -> int:
 	if n <= 0 or not aktif(s) or int(s.kopdes.get("bantu", -1)) == bulan(s):
 		return 0
 	s.kopdes["bantu"] = bulan(s)
-	Economy.earn(s, n, "Bantuan koperasi", false)
+	Economy.earn(s, n, "Bantuan koperasi")
 	return n

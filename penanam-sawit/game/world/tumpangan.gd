@@ -104,7 +104,7 @@ func naik(k: Mobil, ke: String) -> String:
 		return Db.t("Uang belum cukup")
 	if def(k.id).has("tujuan") and not w.traffic.kirim(k.id, Penduduk.titik(ke)):
 		return Db.t("Jalan ke sana sedang tertutup")
-	Economy.pay(s, harga, "Angkutan")
+	Economy.pay(s, harga, "Ongkos jalan")
 	m = k
 	tujuan = ke
 	_at = Penduduk.titik(ke)
@@ -196,7 +196,7 @@ func tick(delta: float) -> void:
 			turun()
 			return
 	if m.st != "singgah" and m.st != "jalan" or m.ke == -1 or m.st == "singgah" and not def(m.id).has("tujuan") and w.traffic._jendela(m) < 0:
-		Economy.earn(s, int(def(m.id).ongkos), "Angkutan")
+		Economy.earn(s, int(def(m.id).ongkos), "Ongkos jalan")
 		turun(Db.t("Trayek terakhir hari ini sampai di sini. Ongkosmu dikembalikan."))
 		return
 	_ujar -= delta

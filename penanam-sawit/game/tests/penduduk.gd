@@ -198,6 +198,54 @@ func uji_naskah_lengkap() -> bool:
 	return true
 
 
+## Setiap akhir cerita dibicarakan warga: naskahnya punya pemeran, muncul saat ceritanya baru usai, dan diam sebelum itu.
+func uji_obrolan_kisah() -> bool:
+	var w := dunia(game())
+	var p := w.penduduk
+	var s := w.sim.s
+	s.hour = 9.0
+	var dibahas := {}
+	for c in Db.talks.cakap.filter(func(x): return x.get("jika", {}).has("usai")):
+		var usai: Array = c.jika.usai
+		for kode in usai.slice(1):
+			yes(not Cerita.penutup(usai[0], kode).is_empty(), "%s: akhir %s ada" % [c.id, kode])
+			dibahas[usai[0] + "." + kode] = true
+		var sisi := [[], []]
+		for n in p.semua:
+			for i in 2:
+				if Obrolan._tanda(n).any(func(t): return t in (c.a if i == 0 else c.b)) and not n.id in c.get("bukan", []): sisi[i].append(n)
+		sisi[1] = sisi[1].filter(func(n): return n != sisi[0][0]) if not sisi[0].is_empty() else []
+		if sisi[0].is_empty() or sisi[1].is_empty():
+			yes(false, c.id + ": tidak ada pemerannya")
+			continue
+		s.cerita = {usai[0]: {"st": "selesai", "l": "", "akhir": usai[1], "hari": s.day, "kali": 1, "pilih": [], "jejak": [], "v": {}}}
+		s.akrab[Sosial.kunci(sisi[0][0].id, sisi[1][0].id)] = -60.0 if (c.id as String).begins_with("ms") else 40.0
+		if c.jika.has("acara_dekat"):
+			while not Acara.dekat(s, c.jika.acara_dekat[0], 0, 5): s.day += 1
+			s.cerita[usai[0]].hari = s.day
+		if c.jika.has("pekan"):
+			while s.weekday() != int(c.jika.pekan[0]): s.day += 1
+			s.cerita[usai[0]].hari = s.day
+		p.obrolan._naskah.clear()
+		var kena := false
+		for i in 900:
+			var x: Dictionary = p.obrolan.pilih(s, sisi[0][0], sisi[1][0])
+			if not x.is_empty() and x.naskah.id == c.id:
+				kena = true
+				break
+		yes(kena, "%s: dibicarakan %s dan %s" % [c.id, sisi[0][0].id, sisi[1][0].id])
+		s.cerita = {}
+		for i in 60:
+			var x: Dictionary = p.obrolan.pilih(s, sisi[0][0], sisi[1][0])
+			if not x.is_empty() and x.naskah.get("jika", {}).has("usai"): yes(false, c.id + ": dibicarakan sebelum terjadi")
+	for d in Db.cerita.isi:
+		if d.jenis in ["harian"]: continue
+		for l in d.langkah.values():
+			if l.k == "akhir": yes(dibahas.has(d.id + "." + l.kode), "%s.%s dibicarakan warga" % [d.id, l.kode])
+	tutup(w)
+	return true
+
+
 func uji_kabar_menyebar() -> bool:
 	var sim := game()
 	var s := sim.s

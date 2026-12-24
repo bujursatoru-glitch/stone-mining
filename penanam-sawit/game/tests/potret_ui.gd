@@ -61,10 +61,40 @@ func _ready() -> void:
 		s.docs["buku_usaha"] = 0
 		Kopdes.pilih(sim, Kopdes.daftar_usul(s)[1].id)
 	list["pinjam"] = func(): Kopdes.pinjam(sim, 1000000, 4)
-	for t in ["tas", "misi", "kerja", "peta", "warga", "kalender", "kebun", "pasar", "dex", "kendaraan", "usaha", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
+	for t in ["tas", "misi", "kerja", "peta", "warga", "kalender", "kebun", "pasar", "dex", "kendaraan", "usaha", "kas", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
 		list["m_" + t] = ui.menu.bind(t)
 	for k in want:
-		if (k as String).begins_with("t:"):           # t:<id tempat>[.halaman] membuka pintu itu
+		if (k as String).begins_with("kas:"):         # kas:<nota|tagih|telat> buku kas pada tiga keadaan
+			list[k] = func():
+				s.tax = GameState.new().tax
+				s.ledger_month = {"Penjualan TBS": 2860000, "Kerja sampingan": 85000, "Sarana kebun": -264000, "Gaji": -420000, "Makan": -45000, "Bahan bakar": -66000, "Tabungan": -200000}
+				s.tax.omzet = 2860000
+				for e in [["Penjualan TBS", 1, "u"], ["Sarana kebun", -1, "u"], ["Makan", -1, "u"]]:
+					Buku.catat(s, e[0], e[1], e[2])
+				if not k.begins_with("kas:nota"):
+					s.day = 31
+					Buku.hari(s)
+					Economy.earn(s, 640000, "Penjualan TBS")
+					Economy.pay(s, 38000, "Makan")
+				if k.begins_with("kas:telat"):
+					for h in range(32, 40):
+						s.day = h
+						Buku.hari(s)
+				ui.menu("kas")
+				if k.ends_with(".bawah"):
+					await get_tree().process_frame
+					await get_tree().process_frame
+					ui.stack[-1]._scroll.scroll_vertical = 900
+		elif k == "buah":                             # halaman Misi sesudah beberapa cerita tuntas
+			list[k] = func():
+				for e in [["vina_kabar", "papan"], ["tio_lereng", "jujur"], ["bian_harga", "perang"], ["riski_surat", "antar"], ["afan_pulang", "kader"]]:
+					s.cerita[e[0]] = {"st": "selesai", "l": "", "akhir": e[1], "hari": s.day - 2, "kali": 1, "pilih": [], "jejak": [], "v": {}}
+				for f in ["sahabat_tio", "sahabat_riski", "kader_desa"]: s.flags[f] = true
+				Cerita.sementara(s, "harga", 0.92, 6)
+				Cerita.sementara(s, "rusak", 0.4, 20)
+				HalMisi.bagian = 2
+				ui.menu("misi")
+		elif (k as String).begins_with("t:"):           # t:<id tempat>[.halaman] membuka pintu itu
 			s.flags["jembatan"] = true
 			var e := (k as String).substr(2).split(".")
 			list[k] = func():
@@ -320,6 +350,7 @@ func _ready() -> void:
 				Hubungan.tambah(s, k.substr(2), 45.0, 22.0)
 				s.bag.add("bumbu", 1)
 				sim.gift(k.substr(2), "bumbu")
+				if k.substr(2) in ["vina", "tio", "afan", "reza", "ariski", "bian", "riski", "geral"]: s.flags["sahabat_" + k.substr(2)] = true
 				ui.menu("warga")
 				ui.stack[-1]._page._lihat(k.substr(2))
 	for k in list:

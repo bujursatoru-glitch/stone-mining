@@ -1,6 +1,6 @@
 class_name Economy
 extends RefCounted
-## Harga, penjualan, buku kas, dan pajak simulasi. Setiap harga bisa dijelaskan lewat daftar faktornya.
+## Harga, penjualan, dan saldo. Setiap harga bisa dijelaskan lewat daftar faktornya.
 
 
 ## Uang keluar atau masuk hanya lewat sini, supaya buku kas selalu cocok dengan saldo.
@@ -14,13 +14,14 @@ static func pay(s: GameState, amount: int, category: String) -> bool:
 	return true
 
 
-static func earn(s: GameState, amount: int, category: String, taxable := true) -> void:
+## Golongan uangnya menurut data/kas.json menentukan apakah ini omzet usaha atau bukan.
+static func earn(s: GameState, amount: int, category: String) -> void:
 	if amount <= 0:
 		return
 	s.money = mini(s.money + amount, 999_999_999_999)
 	_log(s, category, amount)
 	s.bump("pemasukan", amount)
-	if taxable:
+	if Buku.benar(category, amount) == "u":
 		s.tax.omzet = int(s.tax.omzet) + amount
 
 
@@ -195,31 +196,3 @@ static func new_day(s: GameState, rng: RandomNumberGenerator) -> void:
 		m.jenuh[k] = m.jenuh[k] - Db.bal.mutasi.jenuh_pulih
 		if m.jenuh[k] <= 0.0:
 			m.jenuh.erase(k)
-
-
-## Pajak simulasi. Kembali teks kabar atau "".
-static func tax_day(s: GameState) -> String:
-	var t: Dictionary = Db.bal.pajak
-	if s.date() == 1 and s.day > 1:
-		var due := int(maxf(0.0, s.tax.omzet - t.bebas) * t.tarif)
-		s.ledger_last = s.ledger_month.duplicate()
-		s.ledger_month = {}
-		s.tax.omzet = 0
-		if due > 0:
-			s.tax.tagihan = int(s.tax.tagihan) + due
-			s.tax.tenggat = s.day + int(t.tenggat_hari)
-			return Db.t("Tagihan pajak bulan lalu %s. Bayar sebelum %d hari lagi.") % [Fmt.rp(s.tax.tagihan), int(t.tenggat_hari)]
-	if int(s.tax.tagihan) > 0 and s.day > int(s.tax.tenggat):
-		s.tax.tagihan = int(s.tax.tagihan * (1.0 + t.denda_harian)) + 1
-		Reputasi.add(s, "patuh", -2.5)
-		return Db.t("Pajak lewat tenggat. Denda hariannya berjalan.")
-	return ""
-
-
-static func pay_tax(s: GameState) -> bool:
-	if int(s.tax.tagihan) <= 0 or not pay(s, int(s.tax.tagihan), "Pajak simulasi"):
-		return false
-	s.tax.tagihan = 0
-	s.tax.tenggat = 0
-	s.bump("pajak_dibayar")
-	return true

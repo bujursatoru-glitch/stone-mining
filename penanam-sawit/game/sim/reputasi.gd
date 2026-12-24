@@ -40,8 +40,10 @@ static func alasan(s: GameState, k: String) -> Array:
 			var n := 0
 			for d in s.docs: n += int(int(s.docs[d]) == 0)
 			out.append([Db.t("%d dokumen lengkap") % n, n * 12.0])
-			if int(s.tax.tagihan) > 0 and s.day > int(s.tax.tenggat): out.append([Db.t("Pajak menunggak"), -45.0])
+			if Buku.menunggak(s): out.append([Db.t("Pajak menunggak"), -45.0])
 			elif s.stat("pajak_dibayar") > 0: out.append([Db.t("Pajak dibayar"), 20.0])
+			var arsip: Array = s.tax.get("arsip", [])
+			if not arsip.is_empty() and int(arsip[-1].r) > 0: out.append([Db.t("Buku kas rapi"), 8.0])
 		"warga":
 			var dekat := s.relations.values()
 			dekat.sort()

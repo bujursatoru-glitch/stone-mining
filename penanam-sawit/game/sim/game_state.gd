@@ -70,7 +70,7 @@ var workers: Array = []
 var candidates: Array = []
 var settings_work := {"jual_ke": "", "rawat": true, "pupuk": true}
 var docs := {}                   ## id -> 0 selesai, >0 hari tersisa
-var tax := {"bulan": 0, "tagihan": 0, "tenggat": 0, "omzet": 0, "tunggakan": 0}
+var tax := {"omzet": 0, "tagihan": 0, "tenggat": 0, "tunggakan": 0, "pokok": 0, "denda": 0, "telat": 0, "tanda": {}, "lalu": {}, "arsip": []}      ## lihat Buku
 
 var vehicles := {}               ## id -> {bbm, kondisi, mogok, x, y, arah, lots}
 var active_vehicle := ""

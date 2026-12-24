@@ -250,10 +250,170 @@ func uji_pajak() -> bool:
 	s.day = 10
 	s.tax.omzet = 3000000
 	s.day = 11
-	Economy.tax_day(s)
+	Buku.hari(s)
 	eq(int(s.tax.tagihan), 100000, "5% di atas batas bebas")
-	yes(Economy.pay_tax(s), "bayar")
+	eq(Buku.bayar(s), "", "bayar")
 	eq(int(s.tax.tagihan), 0, "lunas")
+	return true
+
+
+## Semua jenis uang yang dipakai kode dan data punya golongan, alasan, dan terjemahan.
+func uji_golongan_uang() -> bool:
+	var ada := {}
+	var cari := RegEx.create_from_string("Economy\\.(pay|earn|pindah)\\(.*?, (.*)\\)")
+	var kata := RegEx.create_from_string("\"([A-Z][^\"]*)\"")
+	for map: String in ["sim", "ui", "world"]:
+		for f in DirAccess.get_files_at("res://" + map):
+			if not f.ends_with(".gd"):
+				continue
+			for m in cari.search_all(FileAccess.get_file_as_string("res://%s/%s" % [map, f])):
+				for k in kata.search_all(m.get_string(2)):
+					ada[k.get_string(1)] = m.get_string(1)
+	for id: String in Db.items:
+		ada[Buku.barang(id)] = "pay"
+	for d in Db.decisions:
+		for p in d.pilihan + [d.get("diam", {})]:
+			if p.has("kas"): ada[p.kas] = "pay"
+			var a: Dictionary = p.get("akibat", {})
+			if a.has("kas"): ada[a.kas] = "earn" if int(a.uang) > 0 else "pay"
+	yes(ada.size() > 35, "%d jenis uang ditemukan" % ada.size())
+	var en: Dictionary = Db.load_json("en")
+	for k in ada:
+		if k == "Uang belum cukup": continue
+		var arah := 1 if ada[k] == "earn" else -1
+		yes(Db.kas.has(k) and Db.kas[k].has("m" if arah > 0 else "k"), "%s (%s) ada di data/kas.json" % [k, ada[k]])
+		yes(en.has(k), k + " punya terjemahan")
+		yes(Buku.benar(k, arah) in ["", "-"] or Buku.alasan(k, arah) != "", k + " punya alasan")
+	return true
+
+
+func uji_buku_kas() -> bool:
+	var sim := game()
+	var s := sim.s
+	s.money = 9000000
+	var bebas := int(Db.bal.pajak.bebas)
+	Economy.earn(s, bebas + 2000000, "Penjualan TBS")
+	Economy.earn(s, 90000, "Kerja sampingan")
+	eq(int(s.tax.omzet), bebas + 2000000, "upah sampingan bukan omzet usaha")
+	sim.buy("pupuk", 10)
+	sim.buy("nasi", 4)
+	Economy.pindah(s, -300000, "Tabungan")
+	var pupuk := -int(s.ledger_month["Sarana kebun"])
+	yes(pupuk > 0 and s.ledger_month.has("Belanja"), "pupuk dan nasi dicatat terpisah")
+	eq(Buku.untung(s.ledger_month)[1], pupuk - int(s.ledger_month["Belanja"]), "tabungan bukan pengeluaran")
+	eq(Buku.belum(s, s.ledger_month), 4, "empat nota menunggu")
+	eq(Buku.perkiraan(s), 100000, "belum ada potongan")
+	Buku.catat(s, "Sarana kebun", -1, "u")
+	eq(Buku.perkiraan(s), 100000 - int(pupuk * 0.05), "biaya usaha mengurangi pajak")
+	Buku.catat(s, "Belanja", -1, "u")
+	eq(Buku.perkiraan(s), 100000 - int(pupuk * 0.05), "nasi bungkus bukan biaya usaha")
+	Buku.catat(s, "Penjualan TBS", 1, "r")
+	eq(Buku.perkiraan(s), 100000 - int(pupuk * 0.05), "menyembunyikan penjualan tidak mengurangi pajak")
+	yes(not Buku.rapi(s, s.ledger_month), "belum rapi")
+	eq(int(s.stat("nota")), 3, "tiga nota dicatat")
+	# tanggal 1: yang salah dibetulkan dan mengurangi kepatuhan
+	var patuh := float(s.rep.patuh)
+	s.day = 11
+	var kabar := Buku.hari(s)
+	eq(float(s.rep.patuh), patuh - 2.0, "dua catatan yang salah")
+	yes(kabar.size() >= 2, "ada kabar tagihan dan koreksi")
+	eq(int(s.tax.tagihan), 100000 - int(pupuk * 0.05), "tagihannya sesuai perkiraan")
+	eq(s.tax.arsip.size(), 1, "laporannya masuk arsip")
+	eq(Buku.nota(s, s.ledger_month).size(), 0, "bulan baru dimulai kosong")
+	yes(int(s.tax.tenggat) == 16 and not Buku.menunggak(s), "lima hari untuk membayar")
+	# dicicil separuh, sisanya lunas sebelum tenggat
+	var due := int(s.tax.tagihan)
+	eq(Buku.bayar(s, 40000), "", "mencicil")
+	eq(int(s.tax.tagihan), due - 40000, "sisanya berkurang")
+	eq(int(s.stat("pajak_dibayar")), 0, "belum dihitung lunas")
+	s.day = 14
+	eq(Buku.bayar(s), "", "melunasi")
+	eq([int(s.tax.tagihan), int(s.tax.arsip[0].h), int(s.tax.arsip[0].t)], [0, 14, 0], "lunas tepat waktu")
+	near_eq(Cerita.pengali(s, "rusak"), 0.8, "setorannya ikut menambal jalan")
+	eq(Buku.bayar(s), Db.t("Tidak ada tagihan"), "tidak bisa membayar dua kali")
+	# bulan kedua: semua benar, jadi dicap rapi
+	Economy.earn(s, 500000, "Penjualan TBS")
+	sim.buy("nasi", 1)
+	Buku.catat(s, "Penjualan TBS", 1, "u")
+	Buku.catat(s, "Belanja", -1, "r")
+	yes(Buku.rapi(s, s.ledger_month), "semua nota benar")
+	s.day = 21
+	Buku.hari(s)
+	eq([int(s.stat("buku_rapi")), int(s.tax.tagihan), int(s.tax.arsip[1].r)], [1, 0, 1], "rapi dan di bawah batas pajak")
+	yes(Reputasi.alasan(s, "patuh").any(func(e): return e[0] == Db.t("Buku kas rapi")), "terlihat pada rincian kepatuhan")
+	return true
+
+
+func uji_pajak_telat() -> bool:
+	var sim := game()
+	var s := sim.s
+	s.money = 5000000
+	Economy.earn(s, int(Db.bal.pajak.bebas) + 4000000, "Penjualan TBS")
+	Economy.pay(s, 1000000, "Gaji")
+	s.day = 11
+	Buku.hari(s)
+	eq(int(s.tax.tagihan), 200000, "gaji belum dicatat")
+	Buku.catat(s, "Gaji", -1, "u")
+	eq(int(s.tax.tagihan), 150000, "nota susulan masih diterima sebelum tenggat")
+	for h in range(12, 17):
+		s.day = h
+		Buku.hari(s)
+	eq([int(s.tax.tagihan), Buku.menunggak(s)], [150000, false], "hari terakhir masih tepat waktu")
+	s.day = 17
+	var kabar := Buku.hari(s)
+	yes(Buku.menunggak(s) and int(s.tax.tagihan) == 153001 and kabar.size() == 1, "besoknya denda berjalan: %d" % int(s.tax.tagihan))
+	Buku.catat(s, "Gaji", -1, "r")
+	eq(int(s.tax.tagihan), 153001, "laporan yang lewat tenggat sudah terkunci")
+	eq(int(s.tax.arsip[0].p), 150000, "arsipnya memuat nota susulan")
+	for h in range(18, 21):
+		s.day = h
+		Buku.hari(s)
+	# bulan berikutnya menambah tagihan baru tanpa menghentikan denda yang lama
+	Economy.earn(s, int(Db.bal.pajak.bebas) + 1000000, "Penjualan TBS")
+	var lama := int(s.tax.tunggakan)
+	s.day = 21
+	Buku.hari(s)
+	yes(int(s.tax.tunggakan) > lama and int(s.tax.tagihan) == int(s.tax.tunggakan) + 50000, "tunggakan dan tagihan baru berdampingan")
+	# simpan di tengah tunggakan
+	var r := SaveCodec.decode(SaveCodec.encode(s))
+	yes(r.ok, "bisa disimpan")
+	eq([int(r.state.tax.tagihan), int(r.state.tax.arsip.size())], [int(s.tax.tagihan), 2], "pajak dan arsip ikut tersimpan")
+	s = r.state
+	for h in range(22, 90):
+		s.day = h
+		if s.date() != 1: Buku.hari(s)
+	yes(int(s.tax.denda) <= int(int(s.tax.pokok) * 0.5), "dendanya berhenti di separuh pokok: %d dari %d" % [int(s.tax.denda), int(s.tax.pokok)])
+	var due := int(s.tax.tagihan)
+	eq(due, 200000 + int(s.tax.denda), "dua bulan pokok ditambah denda")
+	s.money = due
+	eq([Buku.bayar(s), s.money, int(s.tax.tagihan)], ["", 0, 0], "lunas semuanya")
+	yes(int(s.tax.arsip[0].t) > 0 and int(s.tax.arsip[0].d) > 0 and int(s.tax.arsip[1].h) == s.day, "arsipnya mencatat telat dan denda")
+	near_eq(Cerita.pengali(s, "rusak"), 1.0, "yang telat tidak ikut menambal jalan")
+	return true
+
+
+## Simpanan lama hanya punya satu angka tagihan.
+func uji_pajak_simpanan_lama() -> bool:
+	var s := game().s
+	s.money = 1000000
+	s.tax = {"bulan": 0, "tagihan": 80000.0, "tenggat": 16.0, "omzet": 250000.0, "tunggakan": 0}
+	s.day = 15
+	Buku.hari(s)
+	eq(int(s.tax.tagihan), 80000, "tagihan lama tetap berlaku")
+	s.day = 17
+	Buku.hari(s)
+	eq(int(s.tax.tagihan), 81601, "denda berjalan sesudah tenggat")
+	eq([Buku.bayar(s), int(s.tax.tagihan), int(s.tax.omzet)], ["", 0, 250000], "bisa dilunasi, omzet bulan ini utuh")
+	# staf administrasi mencatat dan membayar sendiri
+	Economy.earn(s, 3000000, "Penjualan TBS")
+	Economy.pay(s, 200000, "Bahan bakar")
+	Economy.pay(s, 20000, "Makan")
+	Buku.catat_semua(s)
+	yes(Buku.rapi(s, s.ledger_month), "staf administrasi mencatat semuanya dengan benar")
+	# potongan yang lebih kuat tidak ditimpa setoran pajak
+	Cerita.sementara(s, "rusak", 0.4, 20)
+	Cerita.sementara(s, "rusak", 0.8, 10)
+	near_eq(Cerita.pengali(s, "rusak"), 0.4, "kerikil Tio lebih kuat")
 	return true
 
 
@@ -726,6 +886,57 @@ func uji_migrasi_v2() -> bool:
 
 
 # ---------------------------------------------------------------- waktu, tidur, dan musim
+func uji_tanah_di_penyuluh() -> bool:
+	var sim := game(4)
+	var s := sim.s
+	s.money = 100000
+	var pid: String = s.parcels[0]
+	var kunci: String = s.palms.keys().filter(func(k): return s.palms[k].parcel == pid)[0]
+	var p: Palm = s.palms[kunci]
+	var tabur := func() -> float:
+		p.fertility = 20.0
+		s.bag.add("pupuk", 1)
+		s.energy = 100.0
+		sim.act(kunci, "pupuk")
+		return p.fertility - 20.0
+	var biasa: float = tabur.call()
+	yes(biasa > 1.0, "pupuk bekerja: %.1f" % biasa)
+	eq(Layanan.tanah(s, pid), 0, "belum diuji")
+	eq(Layanan.uji_tanah(sim, pid), "", "uji tanah")
+	eq(s.money, 100000 - Layanan.TANAH_HARGA, "biaya uji")
+	eq(Layanan.tanah(s, pid), Layanan.TANAH_HARI, "berlaku sepuluh hari")
+	near_eq(tabur.call(), biasa * Layanan.TANAH_MANJUR, "pupuk lebih manjur sesudah diuji")
+	yes(Layanan.uji_tanah(sim, pid) != "", "tidak bisa membayar dua kali untuk hasil yang masih berlaku")
+	eq(s.money, 100000 - Layanan.TANAH_HARGA, "uangnya tidak berkurang lagi")
+	p.water = 10.0
+	p.fertility = 10.0
+	yes(Layanan.saran_tanah(s, pid).contains(Db.t("Yang perlu disiram: %d pohon.") % 1) or Layanan.saran_tanah(s, pid).length() > 40, "sarannya menyebut keadaan pohon")
+	s.day += Layanan.TANAH_HARI
+	near_eq(tabur.call(), biasa, "sesudah sepuluh hari kembali biasa")
+	var t := SaveCodec.decode(SaveCodec.encode(s))
+	eq(Layanan.tanah(t.state, pid), Layanan.tanah(s, pid), "hasil uji ikut tersimpan")
+	s.money = 0
+	yes(Layanan.uji_tanah(sim, pid) != "", "tanpa uang tidak bisa")
+	return true
+
+
+## Tidak ada pintu yang cuma berisi tulisan: di setiap tempat ada yang bisa dilakukan.
+func uji_setiap_pintu_berguna() -> bool:
+	var khusus := ["rumah", "spbu", "gudang_pelabuhan", "pos_hutan", "menara", "warung"]
+	var kerja := Db.jobs.map(func(j): return j.tempat)
+	for id in Db.places:
+		if not Db.places[id] is Dictionary: continue
+		var d := Tempat.def(id)
+		yes(id in khusus or id in kerja or Tempat.hunian(id) or not d.get("layanan", []).is_empty() or d.has("halaman") or d.has("npc") or d.has("umum") or d.has("sekolah"), "%s ada gunanya" % id)
+	for t in HalTempat.ARAH:
+		yes(Tempat.titik(t) != Vector2.INF and Tempat.nama(t) != "", "papan arah: " + t)
+	eq(HalTempat.mata_angin(Vector2(10, 0)), Db.t("arah timur"), "timur")
+	eq(HalTempat.mata_angin(Vector2(0, -10)), Db.t("arah utara"), "utara")
+	eq(HalTempat.mata_angin(Vector2(-10, 10)), Db.t("arah barat daya"), "barat daya")
+	eq(HalTempat.mata_angin(Vector2(-10, -1)), Db.t("arah barat"), "barat")
+	return true
+
+
 func uji_tidur() -> bool:
 	var sim := game()
 	var s := sim.s

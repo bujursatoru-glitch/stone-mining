@@ -211,7 +211,8 @@ static func workers_day(s: GameState, rng: RandomNumberGenerator) -> Dictionary:
 					s.vehicles[v].kondisi = minf(100.0, s.vehicles[v].kondisi + power * 0.5)
 				done = 1
 			"admin":
-				if int(s.tax.tagihan) > 0 and Economy.pay_tax(s):
+				Buku.catat_semua(s)
+				if int(s.tax.tagihan) > 0 and Buku.bayar(s) == "":
 					done = 1
 		if w.peran == "kebun":
 			rep.rawat += done
@@ -249,7 +250,7 @@ static func _tend(s: GameState, limit: int) -> int:
 		if s.settings_work.get("pupuk", true) and p.fertility < 55.0:
 			for id in ["kompos", "pupuk", "pupuk_super"]:
 				if s.store.take(id, 1):
-					p.fertility = minf(100.0, p.fertility + Db.items[id].nilai)
+					p.fertility = minf(100.0, p.fertility + Db.items[id].nilai * Layanan.manjur(s, p.parcel))
 					used = true
 					break
 		if used:

@@ -121,28 +121,13 @@ func ulang() -> void:
 
 
 func _money() -> void:
-	add_child(Kit.head(Db.t("Buku kas bulan %s") % Db.weather.bulan[s.month()]))
-	if s.ledger_month.is_empty():
-		add_child(Kit.label(Db.t("Belum ada catatan bulan ini."), 12, Kit.SOFT))
-		return
-	var keys: Array = s.ledger_month.keys()
-	keys.sort_custom(func(a, b): return s.ledger_month[a] > s.ledger_month[b])
-	var total := 0
-	var c := Kit.card()
-	add_child(c)
-	var v := Kit.col(1)
-	c.add_child(v)
-	for k in keys:
-		var n := int(s.ledger_month[k])
-		total += n
-		var h := Kit.row()
-		h.add_child(Kit.label(Db.t(k), 12, Kit.INK, true))
-		h.add_child(Kit.label(("+" if n > 0 else "") + Fmt.rp(n), 12, Kit.GREEN if n > 0 else Kit.RED))
-		v.add_child(h)
-	var t := Kit.row()
-	t.add_child(Kit.strong(Db.t("Untung bulan ini") if total >= 0 else Db.t("Rugi bulan ini"), 13, Kit.INK, true))
-	t.add_child(Kit.strong(Fmt.rp(total), 13, Kit.GREEN if total >= 0 else Kit.RED))
-	v.add_child(t)
+	var u := Buku.untung(s.ledger_month)
+	var laba: int = u[0] - u[1]
+	var due := int(s.tax.tagihan)
+	add_child(Kit.head(Db.t("Keuangan bulan %s") % Db.weather.bulan[s.month()]))
+	add_child(Kit.item(Kit.icon("pajak"), (Db.t("Untung bulan ini") if laba >= 0 else Db.t("Rugi bulan ini")) + " " + Fmt.rp(absi(laba)),
+		Db.t("Masuk %s, keluar %s.") % [Fmt.rp(u[0]), Fmt.rp(u[1])] + (" " + Db.t("Tagihan pajak %s menunggu.") % Fmt.rp(due) if due > 0 else ""),
+		[Kit.button(Db.t("Buku kas"), ke.bind(HalKas), "Krem", "buku")]))
 
 
 func _contract() -> void:

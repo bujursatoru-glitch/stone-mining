@@ -33,7 +33,7 @@ static func advance(s: GameState) -> Array:
 		Sosial.tentang_pemain(s, "jabatan", ["$karier:%d" % s.karier], "pak_rahmat")
 		got.append(now(s))
 		if int(now(s).get("hadiah", 0)) > 0:
-			Economy.earn(s, int(now(s).hadiah), "Hadiah misi", false)
+			Economy.earn(s, int(now(s).hadiah), "Hadiah misi")
 	return got
 
 

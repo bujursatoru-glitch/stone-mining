@@ -114,7 +114,7 @@ static func apply(s: GameState, a: Dictionary, rng: RandomNumberGenerator) -> Ar
 		match k:
 			"uang":
 				if v > 0:
-					Economy.earn(s, int(v), str(a.get("kas", "Keputusan")), false)
+					Economy.earn(s, int(v), str(a.get("kas", "Keputusan")))
 				else:
 					v = -mini(int(-v), s.money)          # uang tidak pernah menjadi negatif
 					Economy.pay(s, int(-v), str(a.get("kas", "Keputusan")))

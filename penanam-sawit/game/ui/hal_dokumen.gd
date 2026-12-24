@@ -1,6 +1,6 @@
 class_name HalDokumen
 extends Halaman
-## Izin, sertifikat, lahan, dan pajak simulasi.
+## Izin, sertifikat, lahan, dan pajak di meja Pak Rahmat.
 
 var land := false
 
@@ -13,13 +13,11 @@ func _init(with_land := false) -> void:
 
 
 func isi() -> void:
-	add_child(Kit.head(Db.t("Pajak simulasi")))
-	var due := int(s.tax.tagihan)
-	var b: Dictionary = Db.bal.pajak
-	add_child(Kit.item(Kit.icon("koin"), Db.t("Tagihan %s") % Fmt.rp(due) if due > 0 else Db.t("Tidak ada tagihan"),
-		Db.t("Omzet bulan ini %s. Tarif permainan %d%% untuk omzet di atas %s, ditagih tiap tanggal 1.%s") % [Fmt.rp(s.tax.omzet), int(b.tarif * 100), Fmt.rp(b.bebas), Db.t(" Tenggat hari ke-%d.") % int(s.tax.tenggat) if due > 0 else ""],
-		[Kit.button(Db.t("Bayar"), _tax, "Emas", "", "" if due > 0 and s.money >= due else "x")] if due > 0 else []))
 	if land:
+		add_child(Kit.head(Db.t("Kewajiban pajak")))
+		add_child(HalKas.kewajiban(self))
+		var belum := Buku.belum(s, s.ledger_month)
+		add_child(Kit.item(Kit.icon("buku"), Db.t("Buku kas"), Db.t("%d nota bulan ini belum dicatat.") % belum if belum > 0 else Db.t("Semua nota sudah tercatat."), [Kit.button(Db.t("Buka"), ke.bind(HalKas), "Krem")]))
 		var more := Db.plots.filter(func(p): return not s.parcels.has(p.id))
 		if not more.is_empty():
 			add_child(Kit.head(Db.t("Lahan bersertifikat")))
@@ -48,10 +46,6 @@ func isi() -> void:
 		for t in n:
 			add_child(HalJual.tiket(t))
 	add_child(Kit.label(Db.t("Pajak, izin, dan sertifikat di sini hanya simulasi untuk permainan. Bukan nasihat pajak atau hukum, dan bukan daftar syarat ISPO yang sebenarnya."), 11, Kit.SOFT, true))
-
-
-func _tax() -> void:
-	coba("" if Economy.pay_tax(s) else Db.t("Uang belum cukup"), Db.t("Pajak lunas"), "dokumen")
 
 
 func _ask(id: String) -> void:

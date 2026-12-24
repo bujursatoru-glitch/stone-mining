@@ -273,8 +273,6 @@ func _door(id: String) -> void:
 		ui.window([HalTamu.new(id)], 0, Vector2(470, 210))
 	elif id == "balai" and Game.sim.award_ready():
 		ui.open(Penghargaan.new(ui))
-	elif id == "penyuluh":
-		ui.open(Dialog.new(ui, "bu_maya", [Db.t("Pos penyuluh terbuka. Nilai lestari kebunmu %d dari 100.") % int(s.lestari), Db.t("Naikkan dengan memungut sampah sungai, menanam pohon sempadan, dan meremajakan sawit tua. Limbah pabrik dan pekerja yang kelelahan menurunkannya.")]))
 	elif id == "gudang_pelabuhan":
 		ui.window([HalPelabuhan.new()], 0, Vector2(500, 250))
 	elif id == "spbu":

@@ -6,7 +6,7 @@ signal keluar                     ## kembali ke layar judul
 signal tidur(tempat: String)
 
 ## Kelompok menu utama: nama, ikon, lalu halaman-halamannya
-const MENU := [["Diri", "tas", ["tas", "statistik", "capaian"]], ["Misi", "misi", ["misi", "kerja"]], ["Dunia", "peta", ["peta", "warga", "kalender"]], ["Kebun", "kebun", ["kebun", "pasar", "dex"]], ["Usaha", "usaha", ["usaha", "pekerja", "dokumen"]], ["Garasi", "kendaraan", ["kendaraan"]], ["Atur", "atur", ["atur"]]]
+const MENU := [["Diri", "tas", ["tas", "statistik", "capaian"]], ["Misi", "misi", ["misi", "kerja"]], ["Dunia", "peta", ["peta", "warga", "kalender"]], ["Kebun", "kebun", ["kebun", "pasar", "dex"]], ["Usaha", "usaha", ["usaha", "kas", "pekerja", "dokumen"]], ["Garasi", "kendaraan", ["kendaraan"]], ["Atur", "atur", ["atur"]]]
 const TITIPAN := 77               ## penanda klik yang diteruskan dari jari kedua
 
 var world: World
@@ -352,7 +352,7 @@ func menu(tab := "tas") -> void:
 
 
 func _halaman(k: String) -> Halaman:
-	return {"tas": HalTas, "misi": HalMisi, "kerja": HalKerja, "peta": HalPeta, "kalender": HalKalender, "warga": HalWarga, "kebun": HalKebun, "pasar": HalPasar, "dex": HalDex, "kendaraan": HalKendaraan, "usaha": HalUsaha, "pekerja": HalPekerja, "dokumen": HalDokumen, "statistik": HalStatistik, "capaian": HalCapaian, "atur": HalAtur}[k].new()
+	return {"tas": HalTas, "misi": HalMisi, "kerja": HalKerja, "peta": HalPeta, "kalender": HalKalender, "warga": HalWarga, "kebun": HalKebun, "pasar": HalPasar, "dex": HalDex, "kendaraan": HalKendaraan, "usaha": HalUsaha, "kas": HalKas, "pekerja": HalPekerja, "dokumen": HalDokumen, "statistik": HalStatistik, "capaian": HalCapaian, "atur": HalAtur}[k].new()
 
 
 ## Menu jeda: tombol Esc di PC, tombol kembali di Android.

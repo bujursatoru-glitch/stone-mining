@@ -48,6 +48,17 @@ func _buttons() -> Array:
 	return find_children("*", "Button", true, false).filter(func(b): return not b.disabled and b.focus_mode != FOCUS_NONE and not b.is_queued_for_deletion())
 
 
+## Pindah ke halaman lain: tabnya kalau ada di jendela yang sama, atau jendela baru.
+func ke(h: Script) -> void:
+	var l: Variant = ui.stack.back() if not ui.stack.is_empty() else null
+	if l is Layar:
+		for i in l.pages.size():
+			if is_instance_of(l.pages[i], h):
+				l.show_page(i)
+				return
+	ui.window([h.new()], 0, Vector2(560, 330))
+
+
 func puas(teks: String, ikon_ := "cek") -> void:
 	ui.toast(teks, ikon_)
 

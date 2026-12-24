@@ -220,9 +220,7 @@ func _new_day() -> void:
 	var mt := Layanan.mitra_cek(s)
 	if mt != "":
 		report.kabar.append(mt)
-	var tax := Economy.tax_day(s)
-	if tax != "":
-		report.kabar.append(tax)
+	report.kabar.append_array(Buku.hari(s))
 	report.kabar.append_array(Kopdes.hari(s))
 	report.kabar.append_array(Bedeng.hari(s, WeatherLogic.is_wet(s.weather_prev)))
 	report.kabar.append_array(Mbg.hari(s))
@@ -545,7 +543,7 @@ func act(key: String, action: String) -> Dictionary:
 		"pupuk":
 			var id := fertilizer()
 			s.bag.take(id, 1)
-			p.fertility = minf(100.0, p.fertility + Db.items[id].nilai * _tool("tabur").bonus)
+			p.fertility = minf(100.0, p.fertility + Db.items[id].nilai * _tool("tabur").bonus * Layanan.manjur(s, p.parcel))
 			p.note(s.day, "pupuk")
 			s.bump("pupuk")
 			gain_xp(x.rawat)
@@ -720,7 +718,7 @@ func buy(id: String, n: int, to_store := false) -> String:
 			return Db.t("Sudah punya")
 	if to_store and not s.has_fac("gudang"):
 		return Db.t("Belum punya gudang")
-	if not Economy.pay(s, price_of(id) * n, "Bibit" if it.has("bibit") else ("Bahan bakar" if id == "bbm" else "Belanja")):
+	if not Economy.pay(s, price_of(id) * n, Buku.barang(id)):
 		return Db.t("Uang belum cukup")
 	if id in Layanan.MILIK:
 		s.bump(id)
@@ -1236,7 +1234,7 @@ func after() -> void:
 		if v >= a.syarat.n:
 			s.achievements[a.id] = s.day
 			if int(a.hadiah) > 0:
-				Economy.earn(s, int(a.hadiah), "Pencapaian", false)
+				Economy.earn(s, int(a.hadiah), "Pencapaian")
 			kabar.emit("capaian", {"id": a.id})
 	if s.quests.has(s.tracked) and not s.flags.get("siap_" + s.tracked, false) and Quests.ready_to_finish(s, s.tracked):
 		s.flags["siap_" + s.tracked] = true
