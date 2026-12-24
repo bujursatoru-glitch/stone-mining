@@ -120,30 +120,29 @@ func _periksa(g: Dialog, id: String) -> void:
 func _datangi(orang: String, jam: Array = []) -> bool:
 	var s := w.sim.s
 	var n: Warga = w.penduduk.per_id[orang]
+	var pernah := false
 	for h: float in jam if not jam.is_empty() else [s.hour, 9.8, 12.3, 16.2, 17.6, 19.2, 7.0, 6.2]:
 		s.hour = h
 		w.penduduk.atur_ulang()
 		for i in 6:
 			await get_tree().process_frame
-		if not n.inside and not n.naik:
-			break
-	if n.inside or n.naik:
-		yes(false, "%s tidak pernah di luar" % orang)
-		return false
-	for i in 40:
-		w.player.pos = w.grid.unstuck(n.pos + Vector2(0, 24), Pemain.HALF)
-		w.player.face(n.pos - w.player.pos, true)
-		s.player_pos = w.player.pos
-		s.energy = 100.0
-		await get_tree().process_frame
-		var t := w._find_target()
-		if t.get("id", "") == orang:
-			w.interact()
-			return ui.busy()
-		if not t.is_empty() and i > 20:                    # terhalang sasaran lain: tekan orangnya langsung
-			w.use(w.describe({"jenis": "warga" if n.tokoh else "orang", "id": orang, "pos": n.pos, "r": 60.0, "nama": n.def.nama}))
-			return ui.busy()
-	yes(false, "%s tidak bisa disapa di %s (%s)" % [orang, n.pos.round(), w._find_target()])
+		for i in 40:
+			if n.inside or n.naik:                            # masuk rumah atau berangkat dengan mobilnya: temui di jam lain
+				break
+			pernah = true
+			w.player.pos = w.grid.unstuck(n.pos + Vector2(0, 24), Pemain.HALF)
+			w.player.face(n.pos - w.player.pos, true)
+			s.player_pos = w.player.pos
+			s.energy = 100.0
+			await get_tree().process_frame
+			var t := w._find_target()
+			if t.get("id", "") == orang:
+				w.interact()
+				return ui.busy()
+			if not t.is_empty() and i > 20:                    # terhalang sasaran lain: tekan orangnya langsung
+				w.use(w.describe({"jenis": "warga" if n.tokoh else "orang", "id": orang, "pos": n.pos, "r": 60.0, "nama": n.def.nama}))
+				return ui.busy()
+	yes(false, "%s %s, terakhir di %s, sasaran %s" % [orang, "tidak bisa disapa" if pernah else "tidak pernah di luar", n.pos.round(), w._find_target()])
 	return false
 
 

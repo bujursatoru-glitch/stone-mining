@@ -1,11 +1,14 @@
 # Aku Sang Penanam Sawit
 
-Simulasi perkebunan 2D pixel art dari atas. Mulai dengan lima pohon warisan di Desa Sotek, berakhir di malam
-penghargaan nasional. Dibuat dengan Godot 4.8 dan GDScript mengikuti PRD v1.0, berbahasa Indonesia dan Inggris, dan
-sepenuhnya bisa dimainkan tanpa internet.
+Dibuat dan dikembangkan oleh **Samsuri Al Aziz**.
 
-Desa, orang, perusahaan, harga, pajak, izin, dan syarat sertifikat di dalamnya fiksi. Mutasi sawit hanya mekanik permainan.
-Keterangan tentang dunia nyata selalu muncul di kotak terpisah berjudul "Fakta di dunia nyata".
+Dunia terbuka 2D pixel art tentang kehidupan di Kalimantan Timur. Mulai dengan lima pohon warisan di Desa Sotek, lalu
+berkebun, bekerja, membantu warga, menyelidiki perkara, dan ikut menentukan arah desa. Dibuat dengan Godot 4.8 dan
+GDScript, berbahasa Indonesia dan Inggris, dan bisa dimainkan tanpa internet.
+
+Ceritanya fiksi. Nama sekolah, lembaga, dan tokoh publik hanya dipakai sebagai unsur cerita: bangunannya bukan replika
+resmi, kunjungan presiden di dalamnya bukan peristiwa nyata dan bukan dukungan politik, dan nilai pajaknya hanya mekanik
+permainan. Keterangan tentang dunia nyata selalu muncul di kotak terpisah berjudul "Fakta di dunia nyata".
 
 Permainan ini mendatar. Di Android layarnya terkunci landscape, dan di peramban ponsel yang tegak muncul ajakan memutar ponsel.
 
@@ -18,25 +21,35 @@ Permainan ini mendatar. Di Android layarnya terkunci landscape, dan di peramban 
 
 | | Laptop | HP |
 |---|---|---|
-| Berjalan, berlari | WASD atau panah, Shift. Klik tanah juga bisa | Joystick kiri, dorong jauh untuk berlari |
-| Mengerjakan sesuatu | E atau Spasi. Alat terpilih sendiri | Tombol emas |
-| Pilih alat | 1 sampai 8 | Tombol alat |
-| Tas, peta, misi, SAWITDEX | I, M, J, K | Tombol kanan atas |
-| Menu | Esc | Tombol roda gigi |
+| Berjalan | WASD atau panah | Analog kiri |
+| Berlari | Ketuk arah dua kali lalu tahan, atau Shift | Tombol lari: ketuk untuk menyalakan, tahan untuk sebentar |
+| Bicara, buka pintu, baca papan | E | Tombol interaksi |
+| Pakai alat, klakson | Spasi | Tombol aksi. Tahan untuk memilih alat |
+| Naik dan turun kendaraan | F | Tombol kendaraan |
+| Pilih alat | 1 sampai 8, atau Q | Tahan tombol aksi |
+| Tas, peta, misi, SAWITDEX | I, M, J, K | Tombol tas, peta kecil, tombol misi, menu |
+| Menu dan jeda | Esc | Tombol roda gigi |
+
+Klik tetikus hanya untuk antarmuka dan benda yang bisa dipakai; mengeklik tanah tidak menggerakkan karakter. Tutorial
+kontrol muncul sekali sesuai perangkat dan bisa dibuka lagi dari Pengaturan.
 
 Semua tombol keyboard, ukuran tombol sentuh, ukuran antarmuka, getar, suara, bahasa, mutu gambar, dan batas 30/60 FPS ada di Pengaturan. Mutu
 otomatis mengurangi partikel dan bayangan di perangkat yang berat, lalu mengunci 30 FPS kalau masih kurang.
 
 ## Isi permainan
 
-- **Kebun**: tanam, siram, pupuk, sabit, semprot, panen, dan peremajaan pada 118 titik di lima lahan. Pohon tumbuh lewat delapan tahap.
-- **Mutasi**: delapan jenis di luar Normal, 1,5 sampai 250 kali harga, bertumpuk sampai tiga dengan cara dikalikan. Peluangnya terbuka di SAWITDEX.
-- **Mutasi khas**: tiap jenis punya efek sendiri saat dipanen, dan sepuluh pasangan bernama memberi bonus.
-- **Dunia**: desa, kebun rakyat dan kebun inti, hutan lindung, sungai dan dermaga, kota kabupaten, pasar, SPBU, pabrik, permukiman pekerja, pelabuhan. Siang malam, hujan, kabut, badai, dan jalan yang becek. Sepuluh tokoh dan 15 warga dengan jadwal harian, serta 12 kendaraan lalu lintas.
-- **Kendaraan**: sepeda, motor bebek, motor kebun, perahu ces, traktor, pickup, mobil operasional, dan truk. Masing-masing punya laju, muatan, bahan bakar, kondisi, dan suara sendiri, tetap berada di tempat parkirnya, dan bisa mogok kalau tidak dirawat.
-- **Usaha**: harga yang rinciannya bisa dibaca, nota timbang, kontrak, tujuh jabatan pekerja, delapan bangunan, pabrik mini, izin, pajak, dan sertifikat.
-- **Karier dan keputusan**: delapan jenjang dari Petani Pemula sampai Tokoh Perkebunan Nasional, reputasi dari lima unsur, dan 20 persoalan khas kebun yang akibatnya bisa datang beberapa hari kemudian. Melanggar hukum tidak pernah lebih menguntungkan.
-- **Cerita**: 11 misi utama sampai penghargaan nasional, tujuh misi sampingan, delapan pencapaian. Sesudah tamat permainan tetap berlanjut.
+- **Kebun**: tanam, siram, pupuk, sabit, semprot, panen, dan peremajaan pada 118 titik di lima lahan. Delapan jenis mutasi, bedengan sayur, dan memancing.
+- **Peta**: 368 × 160 petak yang tersambung tanpa layar muat: Desa Sotek, kota Etam, kebun rakyat dan kebun besar, pabrik, tambang, hutan lindung, sungai, kampung nelayan, dan pelabuhan. 137 bangunan, 94 tempat.
+- **Waktu dan musim**: jam sampai tahun, kemarau, peralihan, hujan, dan cuaca ekstrem yang mengubah jalan, sungai, tanaman, dan kegiatan warga. Kurang tidur ada akibatnya, dan tidur tidak bisa dipakai melompati waktu terus-menerus.
+- **Warga**: 152 warga dan 18 tokoh dengan jadwal, pekerjaan, hubungan, dan 337 percakapan di antara mereka sendiri. Kabar menyebar dari mulut ke mulut. 14 pedagang punya jadwal dan stok.
+- **Delapan tokoh khusus**: Vina, Tio, Afan, Reza, Ariski, Bian, Riski Aditiya, dan Geral, masing-masing dengan cerita utama, sampingan, hubungan, acara, dan harian.
+- **Lembaga**: SDN 005, SMPN 7, dan SMAN 10 Penajam, dapur dan mobil MBG, Kopdes Merah Putih, puskesmas, rumah sakit, polisi, dan pemadam kebakaran.
+- **Pekerjaan**: 30 pekerjaan sampingan dengan sembilan jenis permainan kecil, upah, dan tingkat pengalaman.
+- **Kejadian**: kebakaran, banjir, kecelakaan, jalan rusak, dan listrik padam yang punya penyebab, penanganan, akibat, dan pemulihan. Penyelidikan pencurian TBS, laporan dana yang tidak cocok, dan pembalakan.
+- **Kehidupan bersama**: 29 acara, dari gotong royong, bazar malam, aksi damai, dan musyawarah sampai kunjungan presiden dalam cerita.
+- **Kendaraan**: delapan milik pemain, serta angkot, bus sekolah, mobil MBG, ambulans, mobil dan motor polisi, pemadam, truk, dan perahu yang benar-benar berjalan. Angkot, bus, dan ojek bisa ditumpangi.
+- **Usaha**: harga yang rinciannya bisa dibaca, kontrak, pekerja, bangunan, izin, buku kas, dan pajak rekaan.
+- **Cerita**: 19 misi kebun, 45 cerita bercabang, dan 20 keputusan yang akibatnya bisa datang berhari-hari kemudian. Melanggar hukum tidak pernah lebih menguntungkan.
 
 ## Mengembangkan
 
@@ -44,7 +57,7 @@ Butuh Godot 4.8 beserta templat ekspornya. Uji peramban butuh Node dan Playwrigh
 
 ```bash
 godot --path game                  # buka dan mainkan
-tools/uji.sh                       # semua uji tanpa layar, berjalan bersamaan, sekitar satu menit
+tools/uji.sh                       # semua uji tanpa layar, berjalan bersamaan, belasan menit
 tools/uji.sh uji alur:awal         # hanya sebagian
 tools/bangun_web.sh                # ekspor web ke folder ini
 node tools/e2e.mjs keluaran/       # setelah ekspor web: Chromium dengan papan ketik, mouse, sentuhan, dan mode luring
@@ -81,7 +94,7 @@ diam-diam. Simpanan versi 1.0 dinaikkan ke bentuk baru saat dimuat, dan aslinya 
 
 - Satu hari 16 menit nyata, satu bulan 10 hari, petak 32 piksel.
 - Nilai satu pohon dibatasi 5.000 kali, sama dengan contoh tertinggi di PRD. Kolektor membayar makin murah untuk mutasi yang sama supaya uang tidak meledak.
-- Penghargaan diberikan panitia fiksi. Presiden atau tokoh nyata lain tidak ditampilkan.
+- Penghargaan diberikan panitia fiksi. Presiden Prabowo Subianto hanya muncul dalam satu acara kunjungan fiksi yang diberi keterangan demikian.
 - Tidak ada fitur online (P3) dan tidak ada pembelian.
 
 ## Yang sudah dan belum diuji
@@ -89,15 +102,15 @@ diam-diam. Simpanan versi 1.0 dinaikkan ke bentuk baru saat dimuat, dan aslinya 
 Sudah: aturan permainan, simpanan rusak, migrasi dari simpanan versi 1.0 yang asli, cerita sampai tamat oleh bot dengan
 tiga benih (bot juga mengambil keputusan dan merawat kendaraan), alur utama lewat antarmuka, delapan kendaraan yang
 dikemudikan acak, semua jendela pada empat ukuran layar dan dua skala dalam dua bahasa, kebocoran memori, serta versi web
-di Chromium dengan papan ketik, sentuhan, dan tanpa internet.
+di Chromium dengan papan ketik, sentuhan beberapa jari, papan ketik ponsel, tidur, berkendara, dan tanpa internet.
 
 Belum:
 
-- **HP Android sungguhan**, termasuk target RAM 3 sampai 4 GB dan 60 FPS. APK baru diperiksa tanda tangan, orientasi, dan susunannya. Kode permainan butuh sekitar 2 sampai 6 ms per gambar di komputer uji, tetapi beban kartu grafisnya belum terukur.
+- **HP Android sungguhan**, termasuk target RAM 3 sampai 4 GB dan 60 FPS. APK baru diperiksa tanda tangan, orientasi, dan susunannya. Kode permainan butuh sekitar 1 ms per gambar di komputer uji, 2,3 ms dengan 173 warga di layar, tetapi beban kartu grafisnya belum terukur.
 - **Windows**: berkasnya jadi, belum pernah dibuka di Windows.
 - **Safari dan Firefox**.
 - **Telinga manusia**: nada, panjang, dan kerasnya suara diukur dengan program, belum didengarkan.
-- **Pemain sungguhan**: keseimbangan harga baru diuji oleh bot, yang tamat pada hari ke-62 sampai 68.
+- **Pemain sungguhan**: keseimbangan harga baru diuji oleh bot, yang tamat pada hari ke-67 sampai 76.
 
 ## Lisensi
 

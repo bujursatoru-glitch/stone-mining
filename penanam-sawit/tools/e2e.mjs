@@ -245,8 +245,7 @@ const tests = {
 		await g.press('Mulai hari', true);
 		await g.until('kebun pagi', (s) => !s.layar.length);
 		await tap('kendaraan');
-		const b = await g.until('naik motor', (s) => s.kendaraan === 'motor');
-		ok(!b.sentuh.lari, 'tombol lari tidak dipakai saat berkendara');
+		const b = await g.until('naik motor, tombol lari hilang', (s) => s.kendaraan === 'motor' && !s.sentuh.lari);
 		await send('touchStart', [A]);
 		await send('touchMove', [D]);
 		await g.until('motor turun ke jalan', (s) => s.y > 1440);
