@@ -59,6 +59,7 @@ func _buat(d: Dictionary, tokoh: bool) -> Warga:
 ## Semua orang langsung berada di tempat yang semestinya: sesudah memuat, tidur, atau jembatan dibuka.
 func atur_ulang() -> void:
 	jalan.bebaskan(Acara.tutup(w.sim.s))
+	w.traffic.atur_ulang()
 	_antre.clear()
 	_isi.clear()
 	kendara.clear()
@@ -83,7 +84,7 @@ func atur_ulang() -> void:
 			n._mulai(["pulang:" + n.rumah, ""])
 			n.pos = n.home
 			n._masuk(true)
-	w.traffic.atur_ulang()
+	w.traffic.atur_pribadi()
 	for k in kendara:                      # sopir dan petugas sudah berada di kendaraannya
 		var m: Mobil = w.traffic.per_id.get(k)
 		if m != null and m.st == "singgah":
@@ -233,6 +234,26 @@ func _cari_bangku(n: Warga, c: Vector2) -> Vector2:
 	_bangku[best][1][j] = n
 	n.kursi = best
 	return _bangku[best][0] + Vector2(-10.0 if j == 0 else 10.0, 1.0)
+
+
+## Duduk di ujung kiri bangkunya.
+func di_ujung_kiri(n: Warga) -> bool:
+	return n.pos.x < _bangku[n.kursi][0].x
+
+
+## Titik ini sudah ditempati orang lain yang sedang berdiri atau duduk, atau sedang dituju petugas lain.
+func ada_orang(q: Vector2, n: Warga) -> bool:
+	return semua.any(func(m: Warga) -> bool: return m != n and m.visible and (m.pos if m.path.is_empty() else m.path[-1]).distance_squared_to(q) < 320.0)
+
+
+## Seseorang yang menunggu di tempat yang dilayani `n`, dan belum didatangi petugas lain. Yang baru dilayani belakangan.
+func yang_menunggu(n: Warga) -> Warga:
+	var at := NpcLogic.pokok(n.place)
+	var l := semua.filter(func(m: Warga) -> bool: return m.visible and m != n and m.mode != "layan" and m.path.is_empty() and not m.antre and not m.cakap and NpcLogic.pokok(m.place) == at)
+	l = l.filter(func(m: Warga) -> bool: return not semua.any(func(x: Warga) -> bool: return x != n and x.tamu == m))
+	if l.size() > 1:
+		l.erase(n._usai)
+	return null if l.is_empty() else l[randi() % l.size()]
 
 
 ## Titik bebas di daerah kegiatannya, tidak lebih jauh dari `jauh` dari tempatnya sekarang.

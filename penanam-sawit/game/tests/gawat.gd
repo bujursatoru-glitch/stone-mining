@@ -228,6 +228,7 @@ func uji_mengajak_menjauh() -> bool:
 	_main(20.0, func(): return Kejadian.panik(k).any(func(o): return w.penduduk.per_id[o].path.is_empty() and w.penduduk.per_id[o].pos.distance_to(Kejadian.pusat(k)) < 160.0))
 	var p := Kejadian.panik(k)
 	yes(not p.is_empty(), "ada yang panik di dekat api")
+	if not Kejadian.umum(k): Kejadian.lapor(w.sim, k, "warga")       # sebelum dilaporkan, tombolnya selalu menawarkan melapor
 	for o in p:
 		var n: Warga = w.penduduk.per_id[o]
 		_main(8.0, func(): return n.path.is_empty() and n.pos.distance_to(Kejadian.pusat(k)) < 160.0)

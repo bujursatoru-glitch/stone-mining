@@ -1,7 +1,8 @@
 {
 	"mang_ujang": {"teks": "Bakso Mang Ujang. Kuahnya sudah mendidih sejak subuh.", "jual": [["makan", "Bakso urat", 15000, 42, "makan", 18], ["makan", "Bakso kuah saja", 5000, 14, "makan", 10], ["makan", "Es teh manis", 4000, 10, "es", 20]]},
 	"mas_eko": {"teks": "Es Mas Eko. Yang hijau rasanya pandan, yang merah rahasia.", "jual": [["makan", "Es dawet", 6000, 16, "es", 20], ["makan", "Es campur", 9000, 24, "es", 14], ["barang", "susu", 1.0, 8]]},
-	"mang_asep": {"teks": "Siomay Mang Asep. Hangat terus, asal jangan hujan.", "jual": [["makan", "Siomay komplet", 14000, 38, "makan", 16], ["makan", "Batagor", 12000, 32, "makan", 16], ["barang", "buah", 1.05, 8]]},
+	"mang_asep": {"teks": "Siomay Mang Asep. Hangat terus, asal jangan hujan.", "jual": [["makan", "Siomay komplet", 14000, 38, "makan", 16], ["makan", "Batagor", 12000, 32, "makan", 16], ["barang", "kopi", 1.0, 8]]},
+	"acil_imah": {"teks": "Buah Acil Imah. Boleh dicicip satu, asal jangan satu sisir.", "jual": [["makan", "Rujak potong", 8000, 20, "buah", 18], ["makan", "Semangka seiris", 3000, 9, "buah", 24], ["barang", "buah", 0.92, 24], ["barang", "pisang", 0.88, 20]]},
 	"bude_warti": {"teks": "Sayur keliling Bude Warti, langsung dari ladang.", "jual": [["barang", "sayur", 0.92, 14], ["barang", "bumbu", 0.95, 12], ["barang", "telur", 1.0, 24], ["barang", "ikan", 1.05, 5], ["barang", "pisang", 0.9, 10]]},
 	"cak_rono": {"teks": "Perabot Cak Rono. Kalau rusak sebelum seminggu, orangnya masih di sini.", "jual": [["barang", "senter", 0.95, 2], ["barang", "jas_hujan", 0.95, 3], ["barang", "kit_servis", 1.0, 2], ["barang", "obat", 1.1, 4], ["barang", "beras", 1.05, 6]]},
 	"pak_naryo": {"teks": "Buah dari kebun sendiri, dipetik pagi.", "jual": [["barang", "buah", 0.9, 20], ["barang", "pisang", 0.85, 24]]},

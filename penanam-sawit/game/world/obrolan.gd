@@ -75,7 +75,7 @@ func putus(n: Warga) -> void:
 
 # ---------------------------------------------------------------- mencari pasangan
 func _mulai(s: GameState) -> void:
-	var siap := p.tampak.filter(func(n): return n.bebas() and _waktu >= _orang.get(n.id, 0.0))
+	var siap := p.tampak.filter(func(n): return n.bebas() and _waktu >= _orang.get(n.id, 0.0) and not _ramai(n.pos))
 	if siap.size() < 2:
 		return
 	siap.shuffle()
@@ -88,6 +88,11 @@ func _mulai(s: GameState) -> void:
 			if not c.is_empty():
 				buka(s, c)
 				return
+
+
+## Di kerumunan yang sama cukup satu percakapan, supaya balonnya terbaca dan orangnya tetap terlihat.
+func _ramai(at: Vector2) -> bool:
+	return p.balon.sesak(at) or jalan.any(func(c: Dictionary) -> bool: return c.i >= 0 and absf(c.a.pos.x - at.x) < 150.0 and absf(c.a.pos.y - at.y) < 90.0)
 
 
 ## Naskah yang cocok untuk dua orang ini sekarang. Kembali {} kalau tidak ada yang pantas.
@@ -205,7 +210,7 @@ func _berpapasan(s: GameState) -> void:
 		for j in range(i + 1, lewat.size()):
 			var a: Warga = lewat[i]
 			var b: Warga = lewat[j]
-			if a.pos.distance_to(b.pos) > 44.0 or a.rumah == b.rumah or Sosial.akrab(s, a.id, b.id) < 5.0:
+			if a.pos.distance_to(b.pos) > 44.0 or a.rumah == b.rumah or Sosial.akrab(s, a.id, b.id) < 5.0 or p.balon.sesak(a.pos):
 				continue
 			if a.anak() and not b.anak() or randf() < 0.5:
 				var t := a
@@ -233,7 +238,7 @@ func _memanggil() -> void:
 		if n.cakap or n.talking > 0.0 or _waktu < _orang.get("s:" + n.id, 0.0):
 			continue
 		var k := _seruan(n)
-		if k != "":
+		if k != "" and not _ramai(n.pos):
 			calon.append([n, k])
 	if calon.is_empty():
 		return
@@ -261,7 +266,7 @@ static func _seruan(n: Warga) -> String:
 ## Warga di dekat pemain sesekali menyapa lebih dulu.
 func _menyapa(s: GameState, pemain: Pemain) -> void:
 	for n in p.tampak:
-		if n.pos.distance_to(pemain.pos) < 72.0 and n.bebas() and _waktu >= _orang.get("m:" + n.id, 0.0) and randf() < 0.3:
+		if n.pos.distance_to(pemain.pos) < 72.0 and n.bebas() and _waktu >= _orang.get("m:" + n.id, 0.0) and randf() < 0.3 and not _ramai(n.pos):
 			if not n.terpaku(): n.face(pemain.pos - n.pos)
 			_orang["m:" + n.id] = _waktu + 150.0
 			_sapa = 13.0

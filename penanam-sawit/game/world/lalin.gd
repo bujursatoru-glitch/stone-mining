@@ -30,6 +30,7 @@ var tampak: Array[Mobil] = []
 var _simpang := PackedVector2Array() ## tengah persimpangan yang berlampu
 var _giliran := 0
 var _pintu := []                     ## titik yang tidak boleh tertutup kendaraan parkir
+var _halte := PackedVector2Array()   ## titik jalan tempat angkot, bus, dan mobil dinas singgah: tepinya dibiarkan kosong
 var _cek_bebas := 0.0
 
 
@@ -44,6 +45,10 @@ func siapkan(world: World) -> void:
 		_pintu.append(Vector2(Db.map.tempat[k][0], Db.map.tempat[k][1]))
 	for d in Db.traffic.tugas:
 		_buat(d.id, d, d.varian if d.varian is String else d.varian[0])
+		if not d.has("sungai"):
+			for h: String in d.get("henti", []) + d.get("jembatan", []):
+				var x := jalan.dekat(_letak(h), true)
+				if not x.is_empty() and not _halte.has(x.titik): _halte.append(x.titik)
 	for n in w.penduduk.semua:
 		var k: String = Db.traffic.pribadi.get(n.id, "")
 		if k != "":
@@ -91,6 +96,7 @@ func _gambar(m: Mobil) -> void:
 
 # ---------------------------------------------------------------- waktu dan tugas
 ## Semua kendaraan ditempatkan menurut jam sekarang: sesudah memuat, tidur, atau jembatan dibuka.
+## Kendaraan dinas dan angkutan kembali ke rute atau pangkalannya, sebelum orang ditempatkan. Kendaraan pribadi menyusul lewat atur_pribadi().
 func atur_ulang() -> void:
 	for m in cars:
 		if m.st == "pinjam":
@@ -130,6 +136,10 @@ func atur_ulang() -> void:
 			m.st = "singgah"
 			m.wait = randf_range(0.5, 6.0)
 			_gambar(m)
+
+
+## Kendaraan pribadi diparkir di dekat pemiliknya.
+func atur_pribadi() -> void:
 	for m in cars:
 		if m.id.begins_with("w:") and m.st != "pinjam":
 			_taruh_pribadi(m)
@@ -256,6 +266,8 @@ func cari_tepi(ke: Vector2, m: Mobil) -> Dictionary:
 	var dekat := (_pintu + Array(Acara.lokasi(w.sim.s))).filter(func(q): return absf(q.x - ke.x) < 760.0 and absf(q.y - ke.y) < 760.0)
 	var lain := cars.filter(func(o): return o != m and o.st == "parkir" and o.pos.distance_to(ke) < 860.0)
 	var gawat := Array(Kejadian.lokasi(w.sim.s))
+	var halte := Array(_halte).filter(func(q): return absf(q.x - ke.x) < 860.0 and absf(q.y - ke.y) < 860.0)
+	var ruang := 62.0 + m.badan.x
 	for i in 30:
 		var s: float = x.at + ceilf(i / 2.0) * 44.0 * (1.0 if i % 2 == 1 else -1.0)
 		if s < 96.0 or s > r.panjang - 96.0:
@@ -264,16 +276,27 @@ func cari_tepi(ke: Vector2, m: Mobil) -> Dictionary:
 		var u := (Jaringan.titik_di(r, s + 9.0) - Jaringan.titik_di(r, s - 9.0)).normalized()
 		if u.rotated(-PI * 0.5).dot(ke - c) < 0.0:
 			u = -u
+		if halte.any(func(p): return absf((p - c).dot(u)) < ruang and absf((p - c).dot(u.orthogonal())) < 40.0):
+			continue
 		for sisi in 2:
 			var q := c + Vector2(u.y, -u.x) * float(Jaringan.TEPI[r.tipe])
 			var b := m.kotak(q, u.angle())
 			if gawat.any(func(p): return q.distance_to(p) < 215.0):
 				u = -u
 				continue
-			if not grid.blocked(q, b.size * 0.5 + Vector2(2, 2)) and not dekat.any(func(p): return b.grow(26).has_point(p)) and not lain.any(func(o): return (o as Mobil).kotak().grow(12).intersects(b)):
+			if not grid.blocked(q, b.size * 0.5 + Vector2(2, 2)) and _tersambung(c, q) and not dekat.any(func(p): return b.grow(26).has_point(p)) and not lain.any(func(o): return (o as Mobil).kotak().grow(12).intersects(b)):
 				return {"pos": q, "ang": u.angle()}
 			u = -u
 	return {}
+
+
+## Dari jalan ke titik parkir ini tidak terhalang pagar atau dinding.
+func _tersambung(c: Vector2, q: Vector2) -> bool:
+	var n := ceili(c.distance_to(q) / 7.0)
+	for i in range(1, n):
+		if grid.blocked(c.lerp(q, float(i) / n), Vector2(7, 5)):
+			return false
+	return true
 
 
 # ---------------------------------------------------------------- lintasan

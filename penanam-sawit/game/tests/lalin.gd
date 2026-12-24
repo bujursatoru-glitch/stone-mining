@@ -273,6 +273,54 @@ func uji_kendaraan_pribadi() -> bool:
 	return true
 
 
+## Yang parkir tidak menempati tepi jalan di depan halte: angkot yang singgah tidak pernah berhenti di atas sepeda orang.
+func uji_parkir_menjauhi_halte() -> bool:
+	await _dunia(7.6)
+	w.sim.s.day = 15                                   # Senin, petani berjualan di los pasar
+	w.penduduk.atur_ulang()
+	w.view = Rect2(Tempat.titik("los_desa") - Vector2(420, 220), Vector2(840, 440))
+	var parkir := {}
+	var singgah := {}
+	var tumpuk := {}
+	_jalan(110.0, func(_d):
+		w.sim.s.weather = "cerah"
+		for m: Mobil in w.traffic.cars:
+			if m.st == "parkir" and w.view.has_point(m.pos): parkir[m.id] = true
+			if m.st != "singgah": continue
+			if w.view.has_point(m.pos): singgah[m.id] = true
+			for o: Mobil in w.traffic.cars:
+				if o != m and o.st == "parkir" and m.kotak().grow(-4).intersects(o.kotak().grow(-4)):
+					tumpuk["%s di atas %s (%s)" % [m.id, o.id, m.pos.round()]] = true
+		return false)
+	yes(parkir.has("w:pak_karto"), "sepeda petani terparkir di dekat los: %s" % [parkir.keys()])
+	yes(not singgah.is_empty(), "ada kendaraan yang singgah: %s" % [singgah.keys()])
+	yes(tumpuk.is_empty(), "tidak ada yang singgah di atas kendaraan parkir: %s" % [tumpuk.keys()])
+	return true
+
+
+## Tempat parkir harus bisa dimasuki dari jalan: bukan di balik pagar sekolah, walaupun halamannya kosong.
+func uji_parkir_tidak_di_balik_pagar() -> bool:
+	await _dunia(7.4)
+	for e in [["smp_gerbang", 2], ["sma_gerbang", 2], ["sd_gerbang", 2], ["kantor_kab", 3]]:
+		var dapat := 0
+		for id in ["w:pak_rudi", "w:bang_ari", "w:koh_acin", "w:om_gatot", "w:pak_jamal", "w:laila", "w:bu_ratna", "w:bian"]:      # makin banyak yang datang, makin jauh dari gerbang
+			var m: Mobil = w.traffic.per_id[id]
+			w.traffic._angkat(m)
+			m.st = "luar"
+			var x := w.traffic.cari_tepi(Tempat.titik(e[0]), m)
+			if x.is_empty():
+				continue                                   # tepi jalannya penuh: ia berjalan kaki saja
+			dapat += 1
+			var q: Vector2 = w.traffic.jalan.dekat(x.pos, true).titik
+			for i in 40: q = w.grid.slide(q, Vector2(6, 4), (x.pos - q).limit_length(4.0))
+			yes(q.distance_to(x.pos) < 8.0, "%s: %s di %s bisa didatangi langsung dari jalan (kurang %.0f px)" % [e[0], id, x.pos.round(), q.distance_to(x.pos)])
+			m.pos = x.pos
+			m.ang = x.ang
+			w.traffic._parkirkan(m)
+		yes(dapat >= e[1], "%s: cukup tempat untuk %d kendaraan" % [e[0], dapat])
+	return true
+
+
 func uji_panggilan_darurat() -> bool:
 	await _dunia(10.0)
 	var tiba := [0.0, null]

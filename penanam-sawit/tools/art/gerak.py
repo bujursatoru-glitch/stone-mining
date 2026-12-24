@@ -240,6 +240,20 @@ def f_catat(u):
     return p, al
 
 
+def f_periksa(u):
+    """Memeriksa pasien: kepala stetoskop ditempelkan ke depan, didengarkan, lalu digeser ke titik kedua."""
+    q = float(kunci([(0, 0), (.38, 0), (.5, 1), (.88, 1), (1, 0)], u)); s = math.sin(TAU * u * 2)
+    p = pose(h=(0, .3, -.5), pr=(0, .06, 0), cr=(0, .12, 0), hr=(.10 * q - .05, .16 + .05 * s, 0), kl=(3.6, -2.2, 0, 0), kk=(-3.4, 1.6, 0, 0),
+             tk=('ik', (-1.4 + 2.6 * q, -13.2, 28.6 - 2.2 * q + .25 * s), (-1, .5, -.3)), tl=('ik', (3.8, -7.6, 26.5), (1, .6, -.6)))
+    def al(g, J, b):
+        c = J['tK'] + np.array([0, -1.5, 0]); m = J['K'] + np.array([0, -5.2, -9.5]); hs = J['hs']
+        g.bagian(); g.kapsul(c, c + np.array([0, -1.1, 0]), 1.35, 1.35, b['besi'], 8)
+        J['butir'] = [(m + (c - m) * k / 26 + np.array([0, 0, -3.2 * math.sin(math.pi * k / 26)]), rgb('23272e')) for k in range(27)]
+        for x in (-1, 1):                            # selangnya menyusuri rahang, tidak melintasi wajah
+            r = J['K'] + np.array([4.9 * hs * x, -1.6, -7.2]); J['butir'] += [(m + (r - m) * k / 8, rgb('23272e')) for k in range(9)]
+    return p, al
+
+
 def f_palu(u):
     a = float(kunci([(0, .2), (.35, 1.0), (.5, -.2), (.62, .1), (1, .2)], u))
     p = pose(h=(0, 2.5, -9.4), pr=(0, .22, 0), cr=(-.16, .34, 0), hr=(0, .16, 0), kl=(4.6, -6.5, 0, 0, .5), kk=(-3.6, 4.5, 2.6, .85, -.4), tk=('ik', (-3.5, -10.5, 13.5 + 8 * a), (-1, .5, -.1)), tl=('ik', (3.5, -11.5, 10), (1, .5, -.2)), sarung_tangan=True, mata='tutup' if .45 < u < .58 else 'buka')
@@ -460,18 +474,47 @@ def f_aduk(u):
     return p, al
 
 
-def f_gerobak(u):
-    """Gerobak dagangan: kotak kaca, atap terpal bergaris, dua roda besar di samping."""
+GEROBAK = {'bakso': ('3f8f86', 'd2473c'), 'es': ('4f86b8', '3a78b0'), 'siomay': ('c98a3c', 'e07f2a'), 'sayur': ('5f8a48', '4c8a46'), 'buah': ('d9a03a', 'e2b02e'), 'perabot': ('8a5a3a', None)}      # warna badan, warna garis atap
+
+
+def f_gerobak(u, isi='bakso'):
+    """Gerobak dagangan: badan kayu, dua roda besar di samping, dan isi yang berbeda menurut dagangannya."""
     p = langkah(u, 14., 2.6, 0, .10, 1.4); p['tl'] = ('ik', (5.6, -8.0, 21), (1, .8, -.3)); p['tk'] = ('ik', (-5.6, -8.0, 21), (-1, .8, -.3))
     def al(g, J, b):
-        k = Bahan(kain('3f8f86')); w = Bahan(ramp('7a9aa0 a8c4c6 cfe2e0 e6f2ee ffffff'), dasar=.3); y = -23.0; g.bagian()
+        badan, atap = GEROBAK[isi]; k = Bahan(kain(badan)); y = -23.0; W = lambda c: Bahan(kain(c)); g.bagian()
         for s in (-1, 1): g.kapsul((5.6 * s, -8, 21), (5.6 * s, -15, 19), .7, .7, b['besi'], 6)
-        g.kotak((0, y, 13.5), (15, 16, 10), k); g.kotak((0, y, 19.2), (15.6, 16.6, 1.2), Bahan(kain('e8dfc4'))); g.bagian(); g.kotak((0, y + 1, 25), (13, 12, 10), w)
-        for i, (x, c) in enumerate(((-4, 'd98a3c'), (-1.2, 'e8c25a'), (1.8, 'c9574a'), (4.4, '7fa05a'))): g.elips((x, y - 5.2, 21.8), (1.5, 1.0, 1.5), Bahan(kain(c)))
+        g.kotak((0, y, 13.5), (15, 16, 10), k); g.kotak((0, y, 19.2), (15.6, 16.6, 1.2), W('e8dfc4')); g.bagian()
+        if isi == 'bakso':
+            g.kotak((0, y + 1, 25), (13, 12, 10), Bahan(ramp('7a9aa0 a8c4c6 cfe2e0 e6f2ee ffffff'), dasar=.3))
+            for x, c in ((-4, 'd98a3c'), (-1.2, 'e8c25a'), (1.8, 'c9574a'), (4.4, '7fa05a')): g.elips((x, y - 5.2, 21.8), (1.5, 1.0, 1.5), W(c))
+        elif isi == 'es':
+            g.kotak((0, y + 2.4, 22.6), (13, 8, 5.6), W('e6eef0'))
+            for n, c in enumerate(('d8465a', '57b36a', 'f0c33c', 'd8465a', '57b36a')):
+                for sy in (-5.6, 5.6): g.kapsul((-5.4 + 2.7 * n, y + sy, 20.4), (-5.4 + 2.7 * n, y + sy, 25.4), 1.15, 1.0, W(c), 7); g.kapsul((-5.4 + 2.7 * n, y + sy, 26.2), (-5.4 + 2.7 * n, y + sy, 27.6), .55, .55, W('f2ead6'), 5)
+            g.elips((0, y + 1, 26.2), (4.6, 3.4, 2.0), W('f4fafa'))
+        elif isi == 'siomay':
+            for x in (-3.6, 3.8): g.bagian(); g.putar([(0, 0), (0, 3.5), (6.6, 3.5), (7.2, 3.0), (8.6, .8), (8.6, 0)], (x, y, 19.8), np.eye(3), Bahan(ramp('6f7478 9aa0a2 c0c6c6 dfe4e2 ffffff'), dasar=.35), 16)
+            g.kapsul((0, y - 6.4, 20.6), (0, y - 6.4, 23.6), 1.0, .8, W('c9452e'), 7); g.kapsul((3, y - 6.4, 20.6), (3, y - 6.4, 23.6), 1.0, .8, W('8a5226'), 7)
+        elif isi in ('sayur', 'buah'):
+            warna = {'sayur': (('4f8f3c', 2.3), ('78b04a', 2.6), ('6a3f78', 1.7), ('dd7a2c', 1.6), ('94bf5a', 2.5), ('3f7f3c', 2.3), ('d8483a', 1.5), ('e9e4c8', 1.6)), 'buah': (('ee8d2a', 1.9), ('f0c63a', 2.0), ('d0402f', 1.7), ('7fae3e', 2.1), ('ee8d2a', 1.9), ('3f7a44', 2.7), ('e8b32f', 2.0), ('b8364a', 1.7))}[isi]
+            for n in range(20):
+                c, r = warna[(n * 5 + n // 8) % 8]; bx, by = (n % 5 - 2) * 2.9, (n // 5 - 1.5) * 3.9
+                g.elips((bx + (.7 if n // 5 % 2 else -.4), y + by, 21.0 + (1.7 if n % 5 in (1, 2, 3) else .5) + (1.2 if n // 5 in (1, 2) else 0)), (r, r, r * .95), W(c))
+            if isi == 'sayur':
+                for x in (-5.6, -2.2, 5.0): g.kapsul((x, y + 5.4, 21.5), (x * 1.15, y + 6.8, 27.4), 1.3, 1.9, W('6aa845'), 7)
+            else:
+                for n in range(5): g.kapsul((-3.6 + n * 1.0, y + .4, 31.2), (-4.4 + n * 1.45, y - 1.2, 27.2), .75, .6, W('f2cf3e'), 6)
+        elif isi == 'perabot':
+            for sx in (-6.6, 6.6): g.kapsul((sx, y + 6.6, 19), (sx, y + 6.6, 38), .6, .6, b['kayu'] if 'kayu' in b else W('8a6242'), 6)
+            for z in (28.5, 38): g.kapsul((-6.6, y + 6.6, z), (6.6, y + 6.6, z), .5, .5, W('8a6242'), 6)
+            for x, c in ((-4.6, 'd8483a'), (0, '3f7fc0'), (4.6, '57a35a')): g.bagian(); g.putar([(0, 0), (0, 1.7), (5, 2.5), (5.4, 2.8), (5.4, 2.2)], (x, y - 3.6, 19.8), np.eye(3), W(c), 14)
+            for x in (-4.8, -1.8): g.bagian(); g.kapsul((x, y + 3.4, 20), (x, y + 3.4, 34.5), .5, .5, W('b98a52'), 5); g.kapsul((x, y + 3.4, 34.5), (x, y + 3.0, 41), 1.0, 2.5, W('dcb765'), 7)
+            for x, c in ((2.0, 'e8b32f'), (5.0, 'd8483a')): g.bagian(); g.kapsul((x, y + 5.6, 37), (x, y + 5.4, 31), .35, .35, b['besi'], 5); g.elips((x, y + 5.0, 30), (1.9, .8, 1.9), W(c))
         g.bagian()
-        for i in range(6): g.kotak((-7.5 + 3.0 * i, y, 33.5), (3.0, 19, 1.4), Bahan(kain('d2473c' if i % 2 else 'f2ead6')))
-        for sx in (-7, 7):
-            for sy in (-7.5, 7.5): g.kapsul((sx, y + sy, 19), (sx, y + sy, 33), .5, .5, b['besi'], 5)
+        if atap:
+            for i in range(6): g.kotak((-7.5 + 3.0 * i, y, 33.5), (3.0, 19, 1.4), W(atap if i % 2 else 'f2ead6'))
+            for sx in (-7, 7):
+                for sy in (-7.5, 7.5): g.kapsul((sx, y + sy, 19), (sx, y + sy, 33), .5, .5, b['besi'], 5)
         for s in (-1, 1): g.bagian(); roda(g, (8.6 * s, y, 6.4), 6.4, 1.3, u, jari=6)
     return p, al
 
@@ -528,6 +571,8 @@ LAGI = {
 PELENGKAP = {     # gerak yang dipakai jadwal, acara, dan cerita tetapi belum dipunyai penampilannya
     'duduk': 'afan ariski', 'hormat': 'bapak_a', 'pancing': 'bapak_a bapak_b dimas remaja_a sopir_a', 'ambil': 'bapak_b guru_b', 'lari': 'bapak_b', 'tepuk': 'dimas jurnalis pak_joko rina', 'lambai': 'pabrik pekerja_c tukang warga_e',
     'cangkul': 'pekerja_a', 'catat': 'pekerja_c', 'tendang': 'remaja_b', 'tanam': 'warga_b warga_d',
+    'gerobak_es': 'pedagang_b', 'gerobak_siomay': 'pedagang_b', 'gerobak_sayur': 'pedagang_b', 'gerobak_perabot': 'pedagang_b', 'gerobak_buah': 'pedagang_a',
+    'periksa': 'afan perawat_a perawat_b ibu_b', 'kotak': 'bapak_b pedagang_a', 'kotak_diam': 'bapak_b pedagang_a perawat_b',
 }
 for _k, _v in PELENGKAP.items(): LAGI[_k] = (LAGI.get(_k, '') + ' ' + _v).strip()
 for _k, _v in LAGI.items():
@@ -535,9 +580,9 @@ for _k, _v in LAGI.items():
         if _k not in KEGIATAN.get(_n, ()): KEGIATAN[_n] = KEGIATAN.get(_n, ()) + (_k,)
 LENGKAP = {'pak_tani', 'pak_kades', 'bu_sari', 'pak_joko', 'pak_budi', 'rina', 'andi', 'pak_rahmat', 'bu_maya', 'dimas', 'vina', 'tio', 'afan', 'reza', 'ariski', 'bian', 'riski', 'geral'}      # tokoh: berjalan dalam lima arah
 TAMBAH = {'tepuk': (lambda: seri(f_tepuk, 4), TIGA), 'ember': (lambda: seri(f_ember, 8), TIGA), 'tari': (lambda: seri(f_tari, 8), ('d',)), 'gendang': (lambda: seri(f_gendang, 6), ('d',)), 'gambus': (lambda: seri(f_gambus, 6), ('d',)), 'pidato': (lambda: seri(f_pidato, 6), DUA), 'salam': (lambda: seri(f_salam, 4), DUA),
-          'sapu': (lambda: seri(f_sapu, 6), DUA), 'catat': (lambda: seri(f_catat, 6), DUA), 'palu': (lambda: seri(f_palu, 6), DUA), 'pancing': (lambda: seri(f_pancing, 4), DUA), 'dorong': (lambda: seri(f_dorong, 8), TIGA),
+          'sapu': (lambda: seri(f_sapu, 6), DUA), 'catat': (lambda: seri(f_catat, 6), DUA), 'periksa': (lambda: seri(f_periksa, 8), DUA), 'palu': (lambda: seri(f_palu, 6), DUA), 'pancing': (lambda: seri(f_pancing, 4), DUA), 'dorong': (lambda: seri(f_dorong, 8), TIGA),
           'tinju': (lambda: seri(f_tinju, 8), DUA), 'hormat': (lambda: seri(f_hormat, 2), TIGA), 'tendang': (lambda: seri(f_tendang, 6), DUA), 'senam': (lambda: seri(f_senam, 8), ('d', 'u')), 'foto': (lambda: seri(f_foto, 4), TIGA), 'selang': (lambda: seri(f_selang, 4), TIGA), 'atur': (lambda: seri(f_atur, 4), DUA),
-          'poster': (lambda: seri(f_poster, 4), TIGA), 'bendera': (lambda: seri(f_bendera, 6), TIGA), 'kelereng': (lambda: seri(f_kelereng, 6), DUA), 'kotak': (lambda: seri(f_kotak, 8), TIGA), 'kotak_diam': (lambda: seri(f_kotak_diam, 4), TIGA), 'aduk': (lambda: seri(f_aduk, 8), DUA), 'gerobak': (lambda: seri(f_gerobak, 8), TIGA), 'baca': (lambda: seri(f_baca, 3), DUA)}
+          'poster': (lambda: seri(f_poster, 4), TIGA), 'bendera': (lambda: seri(f_bendera, 6), TIGA), 'kelereng': (lambda: seri(f_kelereng, 6), DUA), 'kotak': (lambda: seri(f_kotak, 8), TIGA), 'kotak_diam': (lambda: seri(f_kotak_diam, 4), TIGA), 'aduk': (lambda: seri(f_aduk, 8), DUA), 'gerobak': (lambda: seri(f_gerobak, 8), TIGA), **{'gerobak_' + k: ((lambda k: lambda: seri(f_gerobak, 8, isi=k))(k), TIGA) for k in ('es', 'siomay', 'sayur', 'buah', 'perabot')}, 'baca': (lambda: seri(f_baca, 3), DUA)}
 
 
 def semua(nama):

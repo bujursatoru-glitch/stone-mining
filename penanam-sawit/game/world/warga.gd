@@ -57,6 +57,11 @@ var alas := 0.0                   ## berdiri sekian pixel lebih tinggi, misalnya
 var _santai := false              ## acaranya tanpa naskah, jadi yang hadir bebas mengobrol
 var _arah_untuk := ""             ## kegiatan dan tempat yang sudah dihitung arahnya
 var _awal := []                    ## [rencana sekarang, rencana berikutnya, kegiatan] kalau turun dari tumpangan lebih awal
+var tamu: Warga                    ## yang sedang dilayani: pasien puskesmas, anggota koperasi
+var _usai: Warga                   ## yang baru saja selesai dilayani
+var _peti: Sprite2D                ## dagangan yang diletakkan di samping petani yang sedang berjualan
+var gerobak := "gerobak"           ## gambar gerobaknya, menurut dagangannya
+var _dorong := false               ## gerobaknya sedang dibawa: selama berkeliling dan sampai ia pulang
 
 
 func _init(d: Dictionary, g: WorldGrid, tokoh_ := true) -> void:
@@ -67,9 +72,15 @@ func _init(d: Dictionary, g: WorldGrid, tokoh_ := true) -> void:
 	grid = g
 	gaya = NpcLogic.gaya(d)
 	rumah = Db.folk.rumah.get(id, "") if tokoh else d.rumah
+	if punya("gerobak_" + str(Db.talks.dagang.get(id, ""))):
+		gerobak = "gerobak_" + str(Db.talks.dagang[id])
 	_geser = (absi(id.hash()) % 100) / 100.0 * 0.3 - 0.15 if NpcLogic.gaya(def) != "tamu" else 0.0
 	mark.visible = false
 	add_child(mark)
+
+
+func bisa(a: String) -> String:
+	return super(gerobak if a == "gerobak" else a)
 
 
 func anak() -> bool:
@@ -83,12 +94,12 @@ func tinggi() -> float:
 
 ## Siap diajak mengobrol: diam di tempat, tidak sibuk, dan tidak sedang menjalankan tugas mendadak.
 func bebas() -> bool:
-	return gaya != "tamu" and visible and not inside and not naik and talking <= 0.0 and not cakap and path.is_empty() and not antre and tugas.is_empty() and (mode in ["", "lingkar", "kerja"] or mode == "hadir" and _santai or mode in ["patroli", "keliling"] and _wait > 1.0)
+	return gaya != "tamu" and visible and not inside and not naik and talking <= 0.0 and not cakap and path.is_empty() and not antre and tugas.is_empty() and (mode in ["", "lingkar", "kerja", "layan"] or mode == "hadir" and _santai or mode in ["patroli", "keliling"] and _wait > 1.0)
 
 
 ## Duduk atau memegang gerobak: berbicara tanpa berputar badan.
 func terpaku() -> bool:
-	return anim in DUDUK or anim == "gerobak"
+	return anim in DUDUK or anim == gerobak
 
 
 ## Letakkan langsung di tempat yang seharusnya, tanpa berjalan. Dipakai saat memuat dan sesudah tidur.
@@ -106,6 +117,7 @@ func reset(s: GameState) -> void:
 	pos = home
 	position = pos.round()
 	path = PackedVector2Array()
+	_gelar(_work == "jual")
 	_masuk(place.begins_with("pulang:") or place.begins_with("dalam:"))      # yang tadinya di dalam rumah harus keluar lagi
 	tuju = 0
 	hadap = 0
@@ -158,8 +170,11 @@ func sampai_parkir(s: GameState) -> void:
 ## Catat tempat dan kegiatan baru, lalu tentukan titik berdirinya.
 func _mulai(want: Array) -> void:
 	p.lepas(self)
+	tamu = null
+	_gelar(false)
 	place = want[0]
 	_work = want[1]
+	_dorong = _work == "gerobak" or _dorong and place in ["rumah", "pulang:" + rumah]
 	mode = "" if place.begins_with("pulang:") or place.begins_with("dalam:") or place.begins_with("@") else place.get_slice(":", 1) if place.contains(":") else ""
 	if place.begins_with("patroli:") or place.begins_with("keliling:"):
 		mode = place.get_slice(":", 0)
@@ -202,7 +217,7 @@ func rencana(s: GameState) -> void:
 		return                                       # sudah di dalam bangunan yang sama
 	if luar:
 		_masuk(false)
-	_membawa = false
+	_membawa = _work == "jual"                       # hasil panennya dibawa dari rumah atau sawah sampai ke pasar
 	_lari = false
 	cakap = false
 	_on = 0.0
@@ -283,6 +298,7 @@ func tick(delta: float, s: GameState, near: bool) -> void:
 				"hadir": _hadir(delta)
 				"main": _bermain(delta)
 				"kerja": _bekerja(delta)
+				"layan": _melayani(delta)
 				_: _busy(delta, s)
 	elif near:
 		set_anim("diam")
@@ -361,8 +377,8 @@ func _jalan(delta: float, s: GameState, near: bool) -> void:
 	if near:
 		face(to)
 		var a := "lari" if (gegas or s.weather in LEBAT) and punya("lari") else "jalan"
-		if mode == "keliling" and punya("gerobak"):
-			a = "gerobak"
+		if _dorong and mode in ["", "keliling"] and punya(gerobak):
+			a = gerobak
 		elif _membawa:
 			a = bisa(_work)
 		set_anim(a)
@@ -380,6 +396,10 @@ func _tiba() -> void:
 		_masuk(true)
 		return
 	_wait = randf_range(0.2, 1.0)
+	if _work == "jual" and _membawa:
+		_membawa = false
+		_gaya(bisa("ambil"), 1)
+		_gelar(true)
 	if mode == "patroli":
 		_wait = randf_range(2.0, 6.0)
 	elif mode == "keliling":
@@ -405,6 +425,9 @@ func _gaya(a: String, putaran: int) -> void:
 
 ## Kegiatan di satu tempat, diselingi berpindah sedikit, melihat sekitar, dan beristirahat.
 func _busy(delta: float, s: GameState) -> void:
+	if _work == "gerobak" and punya(gerobak):
+		_pegang_gerobak(delta)
+		return
 	if _on > 0.0:
 		advance(delta)
 		return
@@ -412,7 +435,7 @@ func _busy(delta: float, s: GameState) -> void:
 		set_anim("putar" if hadap != tuju and punya("putar") else "diam")
 		advance(delta)
 		return
-	var a := bisa(_work)
+	var a := bisa("lambai" if _work == "jual" else _work)
 	if a in DUDUK:
 		if kursi >= 0 or a == "kelereng": tuju = 0
 		_hadap_kerja(a)
@@ -469,6 +492,52 @@ func _angkut() -> void:
 		_membawa = false
 		_ke(home)
 	_wait = randf_range(0.2, 0.8)
+
+
+## Peti dagangan di samping kaki, selama petaninya berjualan di pasar.
+func _gelar(ya: bool) -> void:
+	if ya and _peti == null:
+		_peti = Art.sprite("obj/keranjang%d" % (1 + slot % 2))
+		_peti.position = Vector2(19.0 if slot % 2 == 0 else -19.0, 3.0)
+		add_child(_peti)
+	if _peti != null:
+		_peti.visible = ya
+
+
+## Melayani bergiliran: datangi yang menunggu di tempat yang sama, hadapi, kerjakan, lalu ke orang berikutnya.
+func _melayani(delta: float) -> void:
+	if _on > 0.0 or _wait > 0.0:
+		if _on <= 0.0: set_anim("diam")
+		advance(delta)
+		return
+	if tamu != null and (not tamu.path.is_empty() or tamu.inside or tamu.naik):
+		tamu = null
+	if tamu != null and pos.distance_to(tamu.pos) < 34.0:
+		tuju = 2 if tamu.pos.x > pos.x else 6
+		hadap = tuju
+		var a := bisa(_work)
+		set_anim(a if a != "" else "diam")
+		_on = _count(anim) / float(LAJU.get(anim, 6.0)) * randi_range(2, 3)
+		_wait = randf_range(0.8, 2.2)
+		_usai = tamu
+		tamu = null
+		return
+	tamu = p.yang_menunggu(self)
+	_wait = randf_range(0.4, 0.9)
+	if tamu == null:
+		if pos.distance_to(home) > 12.0:
+			_ke(home)
+		else:
+			_gaya(bisa("catat"), 2)
+			_wait = randf_range(1.5, 4.0)
+		return
+	var kiri := p.di_ujung_kiri(tamu) if tamu.kursi >= 0 else pos.x < tamu.pos.x
+	for x: float in ([-24.0, 24.0] if kiri else [24.0, -24.0]):
+		var q := tamu.pos + Vector2(x, 2.0)
+		if not grid.blocked(q, BADAN) and not p.ada_orang(q, self):
+			_ke(q)
+			return
+	tamu = null
 
 
 ## Baris dan pemimpinnya bergerak serempak mengikuti irama Penduduk.
@@ -610,14 +679,18 @@ func tendang(ke: Vector2) -> void:
 	_wait = 0.25
 
 
+## Berhenti berjualan: berdiri memegang gerobak, kakinya tidak melangkah.
+func _pegang_gerobak(delta: float) -> void:
+	set_anim(gerobak)
+	turn(delta)
+	show_frame()
+
+
 func _berkeliling(delta: float, near: bool) -> void:
 	if _wait > 0.0:
 		if near:
-			if mode == "keliling" and punya("gerobak"):          # gerobaknya tetap terlihat saat berhenti
-				if anim != "gerobak":
-					set_anim("gerobak")
-				turn(delta)
-				show_frame()
+			if mode == "keliling" and punya(gerobak):            # gerobaknya tetap terlihat saat berhenti
+				_pegang_gerobak(delta)
 				return
 			if _on <= 0.0:
 				_on = randf_range(1.2, 2.6)

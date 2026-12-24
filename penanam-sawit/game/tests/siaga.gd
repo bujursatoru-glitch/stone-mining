@@ -414,6 +414,8 @@ func uji_rukun() -> bool:
 			_maju(0.1)
 			if l.k == "temui":
 				at = w.penduduk.per_id[l.orang].pos
+				if w.penduduk.per_id[l.orang].naik:
+					continue                                   # masih di dalam mobilnya: jangan berdiri di depannya
 			if kali % 5 == 0:
 				w.player.pos = w.grid.unstuck(at + Vector2(0, 26 if l.k == "temui" else 6), Pemain.HALF)
 				s.player_pos = w.player.pos

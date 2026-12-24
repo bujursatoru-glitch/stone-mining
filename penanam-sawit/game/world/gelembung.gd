@@ -42,6 +42,11 @@ func banyak() -> int:
 	return _balon.size()
 
 
+## Sudah ada yang berbicara di dekat sini. Satu ucapan lagi hanya akan menumpuk dan menutupi orangnya.
+func sesak(at: Vector2) -> bool:
+	return _balon.any(func(e: Dictionary) -> bool: return is_instance_valid(e.n) and absf(e.n.position.x - at.x) < 130.0 and absf(e.n.position.y - at.y) < 80.0)
+
+
 func diam(n: Node2D) -> void:
 	for i in range(_balon.size() - 1, -1, -1):
 		if _balon[i].n == n:

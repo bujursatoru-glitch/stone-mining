@@ -7,7 +7,7 @@ extends RefCounted
 ##   "@x,y"                titik tertentu
 ##   "rumah" / "@rumah"    di dalam rumahnya / di halaman rumahnya
 ##   "dalam:sd_kelas"      masuk ke bangunan itu
-##   "taman:lingkar"       duduk melingkar; juga :baris, :pimpin, :main, dan :kerja
+##   "taman:lingkar"       duduk melingkar; juga :baris, :pimpin, :main, :kerja, dan :layan (melayani yang menunggu di sana)
 ##   "patroli:kota"        berkeliling menurut daftar rute
 ##   "keliling:desa"       berjualan keliling menurut daftar rute
 ##   "kendara:mbg"         ikut di kendaraan
@@ -98,6 +98,9 @@ static func plan(s: GameState, d: Dictionary, tokoh := true, geser := 0.0) -> Ar
 		if Db.folk.teduh.has(p):
 			at = Db.folk.teduh[p]
 			act = Db.folk.kegiatan.get(d.id, {}).get(at, "") if tokoh else "duduk"
+		elif at.ends_with(":layan") or not tokoh and p in ["puskesmas", "rumah_sakit"]:
+			at = "dalam:" + p                        # pelayanan di teras pindah ke dalam
+			act = ""
 		elif at.begins_with("@") or p == "keliling" or not tokoh and p in ["kebun_inti", "peron", "dermaga_desa", "menara", "hutan", "sumur"]:
 			return ["pulang:" + rumah, ""]
 	var t := Acara.tonton(s, d.id, at, gaya(d) in ANAK)

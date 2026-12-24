@@ -28,6 +28,7 @@ func jalankan(w: World, detik: float, langkah := 0.1, tiap := Callable()) -> voi
 	while t < detik:
 		w.sim.advance(langkah)
 		w.penduduk.tick(langkah, w.view, true)
+		w.penduduk.balon._process(langkah)
 		t += langkah
 		if tiap.is_valid():
 			tiap.call(t)
@@ -184,6 +185,72 @@ func uji_obrolan_sendiri() -> bool:
 		yes(hitung.cakap >= 2 and hitung.ucap >= 1, "%s: %d obrolan, %d balon" % [e[0], hitung.cakap, hitung.ucap])
 		yes(p.semua.filter(func(n): return n.cakap).size() <= 4, e[0] + ": obrolan berakhir dengan rapi")
 		tutup(w)
+	return true
+
+
+## Petugas mendatangi yang menunggu satu per satu, dan petani datang membawa hasil sawahnya.
+func uji_melayani() -> bool:
+	seed(3)
+	for e in [["puskesmas", 7.6, 2, "periksa", ["afan", "ners_dian", "bidan_ros"], 4], ["rumah_sakit", 7.7, 3, "periksa", ["afan", "ners_lia", "ners_yoga"], 2], ["kopdes", 8.3, 0, "catat", ["mbak_sri", "bang_hadi"], 3]]:
+		var sim := game()
+		sim.s.flags["jembatan"] = true
+		sim.s.day = 14 + e[2] + 1
+		eq(sim.s.weekday(), e[2], "hari yang diuji")
+		sim.s.hour = e[1]
+		sim.s.weather = "cerah"
+		var w := dunia(sim, Tempat.titik(e[0]) + Vector2(0, 60))
+		w.player.visible = false
+		var p := w.penduduk
+		var dilayani := {}
+		var petugas := {}
+		var naskah := {}
+		jalankan(w, 95.0, 0.05, func(_t):
+			sim.s.weather = "cerah"
+			for n in p.semua:
+				if n.mode == "layan" and n.tamu != null and n.pos.distance_to(n.tamu.pos) < 34.0:
+					dilayani[n.tamu.id] = true
+					petugas[n.id] = true
+				if n.mode == "layan" and n.anim == n.bisa(e[3]) and n._usai != null: petugas[n.id + ":gerak"] = true
+			for c in p.obrolan.jalan: naskah[[c.a.gaya, c.b.gaya]] = true)
+		yes(dilayani.size() >= e[5], "%s: %d orang dilayani %s" % [e[0], dilayani.size(), dilayani.keys()])
+		yes(petugas.keys().any(func(k): return k.ends_with(":gerak")), "%s: petugasnya bekerja %s" % [e[0], petugas.keys()])
+		if e[0] != "kopdes": yes(petugas.has("afan"), "%s: Afan ikut memeriksa" % e[0])
+		yes(naskah.keys().any(func(k): return ("medis" in k or "kopdes" in k) and k[0] != k[1]), "%s: petugas berbicara dengan yang dilayani %s" % [e[0], naskah.keys()])
+		if OS.has_environment("RINCI"): print("      %s: dilayani %s, petugas %s, obrolan %s" % [e[0], dilayani.keys(), petugas.keys(), naskah.keys()])
+		tutup(w)
+	return true
+
+
+func uji_petani_berjualan() -> bool:
+	seed(4)
+	var sim := game()
+	sim.s.day = 15
+	sim.s.hour = 7.8
+	var w := dunia(sim, Tempat.titik("los_desa") + Vector2(0, 40))
+	w.player.visible = false
+	var p := w.penduduk
+	var petani := p.semua.filter(func(n): return n.def.get("peran", "") == "petani_sawah")
+	var bawa := {}
+	var gelar := {}
+	var tawar := {}
+	jalankan(w, 100.0, 0.05, func(_t):
+		sim.s.weather = "cerah"
+		w._t += 0.05
+		w.traffic.tick(0.05, w.view)
+		for n in petani:
+			if n.place == "los_desa" and not n.path.is_empty() and n._membawa: bawa[n.id] = true
+			if n.place == "los_desa" and n.path.is_empty() and n._peti != null and n._peti.visible: gelar[n.id] = true
+		for c in p.obrolan.jalan:
+			for n in [c.a, c.b]:
+				if n in petani and n.place == "los_desa": tawar[c.a.gaya + "-" + c.b.gaya] = true)
+	eq(bawa.size(), 3, "tiga petani berjalan membawa hasil sawahnya")
+	eq(gelar.size(), 3, "dagangannya digelar di los")
+	yes(not tawar.is_empty(), "mereka menawarkannya: %s" % [tawar.keys()])
+	jalankan(w, 40.0, 0.1, func(_t):
+		w._t += 0.1
+		w.traffic.tick(0.1, w.view))
+	yes(petani.all(func(n): return n.place != "los_desa" and not n._peti.visible), "sesudah itu kembali ke saung tanpa peti")
+	tutup(w)
 	return true
 
 
