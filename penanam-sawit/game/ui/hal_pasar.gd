@@ -25,7 +25,10 @@ func isi() -> void:
 	add_child(Kit.head(Db.t("Kenapa segini?")))
 	add_child(_why(Db.t("Harga dasar"), Fmt.rp(Db.bal.pasar.harga_dasar)))
 	add_child(_why(Db.t("Permintaan pasar hari ini"), Fmt.times(s.market.d)))
-	var ev := s.event_effect("harga")
+	var sahabat := Cerita.tetap(s, "harga")
+	if not is_equal_approx(sahabat, 1.0):
+		add_child(_why(Db.t("Nama baikmu di mata juragan"), Fmt.times(sahabat)))
+	var ev := s.event_effect("harga") / sahabat
 	if not is_equal_approx(ev, 1.0):
 		add_child(_why(Db.t("Kabar pasar"), Fmt.times(ev)))
 	var left := int(Db.bal.pasar.hari_pasar) - s.day % int(Db.bal.pasar.hari_pasar)

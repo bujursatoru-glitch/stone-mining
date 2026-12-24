@@ -324,6 +324,12 @@ func _service(npc: String) -> void:
 
 func _talk(id: String) -> void:
 	var s := Game.sim.s
+	var janji := Cerita.menunggu(s, id)
+	if janji != "":                                          # ia memang menunggu pemain di sini
+		Game.sim.sapa(id)
+		Game.sim.after()
+		Kisah.buka(ui, janji)
+		return
 	var def := Db.get_def("npc", id)
 	var turn: int = _turn.get(id, 0) if int(s.talked.get(id, 0)) == s.day else 0
 	_turn[id] = turn + 1
@@ -430,9 +436,10 @@ func _sign(id: String) -> void:
 		"pos_hutan": [Db.t("Pos Jaga Hutan Lindung Sotek. Hari ini %s. Sampah terkumpul %d kantong, pohon sempadan hidup %d batang.") % [(Db.weather.jenis[s.weather].nama as String).to_lower(), int(s.stat("sampah")), s.bank.size()]],
 		"menara": [_fire_note()],
 		"petunjuk": [Db.t("Barat: kebunmu dan pekarangan usaha. Timur: sungai dan jembatan. Utara: Hutan Lindung. Selatan: perkebunan rakyat.")],
-		"papan_info": _notice()}.get(id, [Db.t("Tulisannya sudah luntur.")])
+		"papan_info": _notice(),
+		"papan_kabar": _papan_kabar()}.get(id, [Db.t("Tulisannya sudah luntur.")])
 	var d := Dialog.new(ui, "", t)
-	d.speaker = Db.t("Papan pengumuman") if id == "papan_info" else Db.t("Papan")
+	d.speaker = Db.t("Papan pengumuman") if id == "papan_info" else (Db.t("Papan Kabar") if id == "papan_kabar" else Db.t("Papan"))
 	ui.open(d)
 
 
@@ -456,6 +463,16 @@ func _notice() -> Array:
 		out.append(Db.t("%s: %s, pukul %s di %s.") % [HalAgenda.nama_hari(s, e[0]), e[1].nama, Fmt.clock(e[1].jam[0]), Acara.di(e[1])])
 	if s.month() < 7 or (s.month() == 7 and s.date() < 8):
 		out.append(Db.t("Festival Panen Sotek: 8 Agustus di lapangan Balai Desa. Semua warga diundang."))
+	return out
+
+
+## Papan Kabar di pasar, sesudah Vina memilih menempel kabarnya: yang sudah dicek, dan siapa yang sedang mencari bantuan.
+func _papan_kabar() -> Array:
+	var s := Game.sim.s
+	var out := [Db.t("Papan Kabar Desa. Yang tertempel di sini sudah dicek dua kali. Tertanda, Vina.")]
+	for g in Sosial.terbaru(s).slice(0, 3):
+		out.append(Sosial.teks(s, g))
+	out.append_array(Cerita.pencari(s).slice(0, 2))
 	return out
 
 
@@ -487,6 +504,7 @@ func _news(kind: String, d: Dictionary) -> void:
 				"kosong":
 					ui.toast(d.teks, "tutup")
 				"batal": ui.toast(Db.t("Pekerjaan ditinggalkan.") if (d.id as String).begins_with("kerja:") else Db.t("Kali ini kamu tidak ikut sampai selesai."), "tutup")
+				"tegur": ui.toast(d.teks, "seru")
 				"selesai":
 					Sfx.play("misi")
 					world.dekor.segarkan()
@@ -500,10 +518,17 @@ func _news(kind: String, d: Dictionary) -> void:
 				ui.later.call_deferred(Layar.new(ui, [HalHasil.new(d.hasil)], 0, Vector2(470, 240)))
 			if d.apa in ["tahap", "usai", "tiba", "lapor"]:
 				world.dekor.segarkan()
+		"cerita":
+			world.lapangan.segarkan()
+			Kisah.tandai(world)
+			match d.apa:
+				"mulai": ui.toast("%s: %s" % [Cerita.jenis(Cerita.def(d.id).jenis), Cerita.def(d.id).judul], Cerita.def(d.id).ikon)
+				"usai":
+					Sfx.play("misi")
+					ui.later.call_deferred(Layar.new(ui, [HalHasil.new(d.hasil)], 0, Vector2(470, 240)))
 		"misi_selesai":
 			world.refresh_bridge()
-			for n in world.npcs:
-				n.set_mark(Quests.marker(Game.sim.s, n.id))
+			Kisah.tandai(world)
 		"level":
 			Sfx.play("naik_level")
 			world.fx.burst("ui/kilau", world.player.pos + Vector2(0, -30), 26, Color("ffd84d"), 90.0, 1.2, 40.0)

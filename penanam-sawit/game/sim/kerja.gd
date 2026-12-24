@@ -113,7 +113,7 @@ static func langkah(s: GameState, asal: Array, bibit: int) -> Array:
 		var l: Dictionary = a.duplicate(true)
 		match l.k:
 			"titik": l["at"] = sebar(l.di, int(l.get("n", 0)), rng, float(l.get("jari", 150.0)))
-			"ke", "gim": l["at"] = _xy(Tempat.titik(l.di))
+			"ke", "gim", "jaga", "iring": l["at"] = _xy(Tempat.titik(l.di))
 			"bawa":
 				l["dari"] = _xy(Tempat.titik(l.dari))
 				l["ke"] = _xy(Tempat.titik(l.ke))

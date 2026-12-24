@@ -266,7 +266,8 @@
 		"curi": ["tandan di kebun {0} hilang semalam.", "tandan {0} diangkut orang satu gerobak penuh.", "kebun {0} habis semalam, tinggal pelepahnya."],
 		"tuduh": ["{0} salah menuduh orang soal tandan yang hilang.", "{0} menuduh orang tanpa bertanya dulu.", "{0} sekarang mencurigai semua orang, termasuk kambing."],
 		"tuntas": ["pencuri tandan di kebun {0} sudah mengaku.", "{0} ikut mengusut sampai pencurinya mengaku.", "{0} memecahkan kasusnya sendirian sambil minum kopi."],
-		"jembatan": ["jembatan sudah bisa dilewati, berkat {0}.", "{0} mengangkat papan jembatan sendirian.", "{0} membangun jembatan itu dalam semalam."]
+		"jembatan": ["jembatan sudah bisa dilewati, berkat {0}.", "{0} mengangkat papan jembatan sendirian.", "{0} membangun jembatan itu dalam semalam."],
+		"kisah": ["{0}", "{0}", "{0}"]
 	},
 	"awal": {"bian|riski": -38, "ariski|geral": 78, "ariski|laila": 46, "bang_jek|geral": 52, "reza|tio": 18, "bu_haji_mar|vina": 40, "bu_lilis|vina": 62, "afan|geral": 40, "bang_hadi|vina": 22, "kai_usman|mbah_joyo": 66, "pak_kades|riski": 34, "bian|pak_budi": 36, "pak_joko|riski": 28, "mak_ijah|pak_tani": 60, "bu_sari|vina": -12, "pak_yudi|tio": 10, "bang_leo|bang_yus": -20, "dafa|joni": 55, "dafa|ilham": 40, "citra|nayla": 60, "melati|wulan": 58, "ayu|ucup": 50, "bang_bobi|koh_acin": 44, "geral|om_gatot": 60, "laila|pak_rahmat": -8, "dimas|mak_ijah": 38},
 	"sapaan": {

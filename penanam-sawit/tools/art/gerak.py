@@ -525,6 +525,11 @@ LAGI = {
     'sapu': 'ibu_b petani ibu_c bapak_a remaja_b murid_sd_l murid_sd_p murid_sd_q murid_smp_l murid_smp_p murid_sma_l murid_sma_p', 'senam': 'ibu_a bapak_a remaja_b petani', 'tanam': 'pedagang_a warga_a murid_smp_l murid_smp_p murid_sma_l murid_sma_p remaja_a remaja_b', 'palu': 'pekerja_a petani', 'pupuk': 'pekerja_b', 'tinju': 'warga_e petani', 'lari': 'warga_e murid_smp_p', 'tendang': 'murid_sd_q petani', 'catat': 'sopir_b polisi_a pejabat petani', 'hormat': 'pengawal petani',
     'kotak': 'petani', 'kotak_diam': 'petani', 'foto': 'petani', 'atur': 'petani', 'aduk': 'petani', 'selang': 'petani', 'pancing': 'petani', 'poster': 'pekerja_a nelayan petani ibu_a ibu_b bapak_a warga_d pedagang_a pedagang_b', 'bendera': 'ibu_a',
 }
+PELENGKAP = {     # gerak yang dipakai jadwal, acara, dan cerita tetapi belum dipunyai penampilannya
+    'duduk': 'afan ariski', 'hormat': 'bapak_a', 'pancing': 'bapak_a bapak_b dimas remaja_a sopir_a', 'ambil': 'bapak_b guru_b', 'lari': 'bapak_b', 'tepuk': 'dimas jurnalis pak_joko rina', 'lambai': 'pabrik pekerja_c tukang warga_e',
+    'cangkul': 'pekerja_a', 'catat': 'pekerja_c', 'tendang': 'remaja_b', 'tanam': 'warga_b warga_d',
+}
+for _k, _v in PELENGKAP.items(): LAGI[_k] = (LAGI.get(_k, '') + ' ' + _v).strip()
 for _k, _v in LAGI.items():
     for _n in _v.split():
         if _k not in KEGIATAN.get(_n, ()): KEGIATAN[_n] = KEGIATAN.get(_n, ()) + (_k,)

@@ -109,6 +109,7 @@ func _hour() -> void:
 	Musim.jam(s)
 	Sosial.jam(s)
 	Acara.jam(self)
+	Cerita.periksa(self)
 	if _tidur:
 		Kejadian.maju(self)
 	s.basah = WeatherLogic.wetness(s)
@@ -232,6 +233,7 @@ func _new_day() -> void:
 	report.kabar.append_array(Siaga.hari(self))
 	report.kabar.append_array(Suara.hari(self))
 	report.kabar.append_array(Kunjungan.hari(self))
+	report.kabar.append_array(Cerita.hari(self))
 	for id in s.docs:
 		if int(s.docs[id]) > 0:
 			s.docs[id] = int(s.docs[id]) - 1
@@ -1224,6 +1226,7 @@ static func unlocks(lv: int) -> Array:
 ## Periksa pencapaian setelah setiap perubahan.
 func after() -> void:
 	s.rng_state = rng.state
+	Cerita.periksa(self)
 	for c in Karier.advance(s):
 		kabar.emit("jenjang", {"id": c.id})
 	for a in Db.achievements:

@@ -127,9 +127,12 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.kejadian = s.kejadian.filter(Kejadian.sah)
 	if not Kasus.sah(s.kasus):
 		s.kasus = {}
+	for id in s.cerita.keys():
+		if not Cerita.sah(str(id), s.cerita[id]):
+			s.cerita.erase(id)
 	if s.lapor.has("temuan") and not Siaga.sah(s.lapor.temuan):
 		s.lapor.erase("temuan")
-	if not s.tugas.is_empty() and (not Tugas.sah(s.tugas) or Tugas.dari(s, "kejadian") != "" and Kejadian.ambil(s, Tugas.dari(s, "kejadian")).is_empty()):
+	if not s.tugas.is_empty() and (not Tugas.sah(s.tugas) or Tugas.dari(s, "kejadian") != "" and Kejadian.ambil(s, Tugas.dari(s, "kejadian")).is_empty() or Tugas.dari(s, "cerita") != "" and s.cerita.get(Tugas.dari(s, "cerita"), {}).get("st", "") != "aktif"):
 		s.tugas = {}
 	for id in s.vehicles.keys():
 		if not Db.has_def("vehicle", id) or (s.vehicles[id].get("dinas", false) and s.tugas.get("dinas", "") != id):

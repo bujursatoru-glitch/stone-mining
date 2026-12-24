@@ -30,6 +30,12 @@ func mulai() -> void:
 		ui.open(g)
 		return
 	var baru := not Hubungan.kenal(s, id)
+	var janji := Cerita.menunggu(s, id)
+	if janji != "":                                          # ia memang menunggu pemain di sini
+		sim.sapa(id)
+		sim.after()
+		Kisah.buka(ui, janji)
+		return
 	var buka := Obrolan.pembuka(s, n)
 	sim.sapa(id)
 	sim.after()
@@ -49,7 +55,11 @@ static func _kecil(t: String) -> String:
 
 ## Kalimat khas orang ini, bergantian dengan kalimat khas pekerjaannya.
 func _celoteh() -> String:
-	var l: Array = d.ujar + Db.folk.ujar.get(n.gaya, [])
+	var baru := Cerita.kenangan(s, id, 6)
+	if not baru.is_empty() and _putar < baru.size():         # yang baru saja terjadi dibicarakan lebih dulu
+		_putar += 1
+		return baru[_putar - 1]
+	var l: Array = d.ujar + Cerita.kenangan(s, id) + Db.folk.ujar.get(n.gaya, [])
 	_putar += 1
 	return l[(s.day + _putar - 1 + absi(id.hash())) % l.size()]
 
@@ -93,7 +103,7 @@ static func tugas(ui_: Antarmuka, orang: String) -> Array:
 ## Yang bisa dibicarakan dengan siapa saja, tokoh maupun warga: keterangan saksi dan barang yang tercecer.
 static func urusan(ui_: Antarmuka, orang: String) -> Array:
 	var si := Game.sim
-	var o := []
+	var o := Kisah.opsi(ui_, orang)
 	if Siaga.milik(si.s, orang):
 		o.append([Db.t("Ini barangmu, bukan?"), func():
 			var d := Dialog.new(ui_, orang, [Siaga.kembalikan(si, orang)])

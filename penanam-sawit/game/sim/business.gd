@@ -74,9 +74,8 @@ static func fac_block(s: GameState, id: String) -> String:
 
 static func fac_price(s: GameState, id: String) -> int:
 	var f := Db.get_def("fac", id)
-	if not s.has_fac(id) and id != "rumah":
-		return int(f.harga)
-	return int(f.naik[mini(int(s.fac(id).get("lv", 0)) + 1, f.naik.size() - 1)])
+	var n: float = f.harga if not s.has_fac(id) and id != "rumah" else f.naik[mini(int(s.fac(id).get("lv", 0)) + 1, f.naik.size() - 1)]
+	return int(snappedf(n * Cerita.tetap(s, "bangun"), 1000.0))
 
 
 static func build(s: GameState, id: String) -> bool:

@@ -9,7 +9,7 @@ var speaker := ""
 var role := ""
 var bond := -1.0
 var raut := "biasa"               ## biasa, senang, cemas
-var lines: Array = []             ## teks, atau [orang, teks] kalau yang bicara berganti
+var lines: Array = []             ## teks, atau [orang, teks, raut] kalau yang bicara berganti. Orang "" adalah pemain sendiri
 var options: Array = []           ## [teks, Callable, ikon, jenis]
 var boleh_pergi := true           ## false: pemain harus memilih salah satu
 var _i := 0
@@ -32,7 +32,7 @@ func _init(u: Antarmuka, who_: String, lines_: Array, options_: Array = []) -> v
 	var d := Db.orang(who)
 	speaker = d.get("nama", "")
 	role = NpcLogic.jabatan(d)
-	wajah = d.get("sprite", who)
+	wajah = Db.rupa(who) if who != "" else ""
 
 
 func _ready() -> void:
@@ -102,7 +102,8 @@ func _fit() -> void:
 func _start() -> void:
 	var l: Variant = lines[_i]
 	_text.text = l if l is String else l[1]
-	_ganti_orang(who if l is String else l[0])
+	if l is Array or who != "":
+		_ganti_orang(who if l is String else l[0], l[2] if l is Array and l.size() > 2 else raut)
 	_text.visible_characters = 0
 	_shown = 0.0
 	for c in _opts.get_children():
@@ -112,15 +113,18 @@ func _start() -> void:
 
 
 ## Orang lain menyambung bicara: potret, nama, dan pekerjaannya ikut berganti.
-func _ganti_orang(id: String) -> void:
+func _ganti_orang(id: String, raut_: String) -> void:
 	var d := Db.orang(id)
-	if d.is_empty() or _judul.text == d.nama:
+	var nama: String = Game.sim.s.player_name if id == "" else d.get("nama", "")
+	if nama == "":
 		return
-	_judul.text = d.nama
+	if _wajah != null and Art.has("potret/%s/%s" % [Db.rupa(id), raut_]):
+		_wajah.texture = Art.tex("potret/%s/%s" % [Db.rupa(id), raut_])
+	if _judul.text == nama:
+		return
+	_judul.text = nama
 	if _jabatan != null:
-		_jabatan.text = NpcLogic.jabatan(d)
-	if _wajah != null and Art.has("potret/%s/%s" % [d.sprite, raut]):
-		_wajah.texture = Art.tex("potret/%s/%s" % [d.sprite, raut])
+		_jabatan.text = Db.t("Kamu") if id == "" else NpcLogic.jabatan(d)
 	_fit.call_deferred()
 
 

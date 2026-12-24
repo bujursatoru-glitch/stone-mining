@@ -19,12 +19,12 @@ static func aktif(s: GameState) -> bool:
 
 
 static func rawan(s: GameState) -> float:
-	return float(s.lapor.get("rawan", 30.0))
+	return float(s.lapor.get("rawan", 30.0)) * Cerita.tetap(s, "rawan")
 
 
 ## Desa lebih tenang (atau lebih rawan kalau `n` negatif).
 static func tenang(s: GameState, n: float) -> void:
-	s.lapor["rawan"] = clampf(rawan(s) - n, 0.0, 100.0)
+	s.lapor["rawan"] = clampf(float(s.lapor.get("rawan", 30.0)) - n, 0.0, 100.0)
 
 
 static func _isi(bagian: int, id: String) -> Dictionary:

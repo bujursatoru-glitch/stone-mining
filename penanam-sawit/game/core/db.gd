@@ -30,6 +30,7 @@ var umum: Dictionary                 ## angkutan umum: ongkos, sopir, tujuan, ob
 var jobs: Array                      ## kerja sampingan: data/kerja.json
 var kopdes: Dictionary               ## aturan dan usul koperasi: data/koperasi.json
 var acara: Array                     ## kegiatan bersama: data/acara.json
+var cerita: Dictionary               ## misi bercabang para tokoh dan warga: data/cerita.json
 var kasus: Dictionary                ## pencurian, ronda, barang temuan, dan warga yang berselisih: data/kasus.json
 var kejadian: Dictionary             ## kebakaran, kecelakaan, dan sebangsanya: data/kejadian.json
 var sekolah: Dictionary              ## tiga sekolah dan urusannya: data/sekolah.json
@@ -118,10 +119,11 @@ func _load_all() -> void:
 	acara = _translated(load_json("acara"))
 	kejadian = _translated(load_json("kejadian"))
 	kasus = _translated(load_json("kasus"))
+	cerita = _translated(load_json("cerita"))
 	sekolah = _translated(load_json("sekolah"))
 	mbg = _translated(load_json("mbg"))
 	kebun_sayur = _translated(load_json("bedeng"))
-	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs], ["orang", folk.orang + folk.tamu], ["aksi", acara.reduce(func(l, a): return l + a.get("topik", []), [])], ["kerja", jobs], ["umum", umum.angkutan], ["acara", acara], ["sekolah", sekolah.sekolah], ["lokasi", kejadian.lokasi]]:
+	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs], ["orang", folk.orang + folk.tamu], ["aksi", acara.reduce(func(l, a): return l + a.get("topik", []), [])], ["kerja", jobs], ["umum", umum.angkutan], ["acara", acara], ["sekolah", sekolah.sekolah], ["lokasi", kejadian.lokasi], ["cerita", cerita.isi]]:
 		var d := {}
 		for e in pair[1]:
 			d[e.id] = e

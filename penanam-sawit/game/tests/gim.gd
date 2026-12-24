@@ -31,13 +31,55 @@ func _ready() -> void:
 	Engine.time_scale = 3.0
 	for id in GILIRAN:
 		await _kerja(id)
-	for j in ["irama", "tahan", "pilah", "urut", "kuis", "kasir"]:
+	for g in [["beda", "arisan"], ["tawar", "sponsor"], ["ring", "sparring"]]:
+		await _lepas(g[0], g[1])
+	for j in Db.gims:
 		yes(jenis_main.has(j), "jenis permainan dimainkan: " + j)
 	for id in ["angkot_desa", "ojek", "bus"]:
 		await _angkutan(id)
 	Kendali.lepas()
 	print("gim: %d benar, %d salah" % [ok_n, bad])
 	get_tree().quit(1 if bad > 0 else 0)
+
+
+## Permainan milik cerita, dibuka langsung seperti saat langkahnya dikerjakan.
+func _lepas(j: String, isi: String) -> void:
+	var dapat := [-1.0]
+	Gim.buka(ui, j, isi, func(v: float): dapat[0] = v)
+	await _secs(0.3)
+	await _main(ui.stack[-1]._page)
+	yes(dapat[0] >= 70.0, "%s: nilainya diterima, %s" % [j, dapat[0]])
+	yes(not ui.busy(), j + ": jendelanya tertutup")
+	while ui.busy(): ui.closed(ui.stack[-1])
+	# kesalahan juga harus terbaca: semua dijawab keliru, nilainya rendah
+	Gim.buka(ui, j, isi, func(v: float): dapat[0] = v)
+	await _secs(0.3)
+	var g: Gim = ui.stack[-1]._page
+	g.mulai()
+	var sisa := 60.0
+	while g.babak == "main" and sisa > 0.0:
+		await get_tree().process_frame
+		sisa -= get_process_delta_time()
+		if g is GimTawar and g.jawab >= 0:
+			g.lanjut()
+		elif g.jalan():
+			if g is GimBeda and g.jawab < 0: g.pilih((g.beda + 1) % (g.baris.size() + 1))
+			elif g is GimTawar: g.pilih(_terbaik(g, -1.0))
+			elif g is GimRing and g.fase == "isyarat": g.pilih((g.gerak + 1) % 3)
+	yes(g.babak == "hasil" and g.nilai() < 45.0, "%s: jawaban keliru bernilai rendah, %d" % [j, g.nilai()])
+	g._akhiri()
+	await _secs(0.3)
+	yes(not ui.busy() and dapat[0] < 45.0, j + ": nilai rendah diterima")
+
+
+## Kalimat yang paling menguntungkan kedua pihak. `arah` -1 untuk yang paling buruk.
+func _terbaik(g: GimTawar, arah := 1.0) -> int:
+	var b: Dictionary = g.d.babak[g.hasil.size()]
+	var best := 0
+	for i in 3:
+		if arah * minf(b.p[g.acak[i]][1], b.p[g.acak[i]][2]) > arah * minf(b.p[g.acak[best]][1], b.p[g.acak[best]][2]):
+			best = i
+	return best
 
 
 ## Tekan sebuah tombol di layar: dengan jari, atau dengan fokus lalu Enter.
@@ -130,11 +172,15 @@ func _angkutan(id: String) -> void:
 	for i in 400:
 		if m.st == "singgah" and m.ke >= 0 and (not m.dekat or m.wait > 3.0):
 			w.pindah(w.traffic._samping(m))
+			w.player.face(m.pos - w.player.pos, true)              # pemain yang mau naik menghadap kendaraannya
 			m.wait = 12.0
 			break
 		await _secs(0.3)
-	await _secs(0.5)
-	yes(w.target.get("jenis", "") == "umum" and w.target.get("id", "") == id, "%s: sasaran %s, kendaraan %s" % [id, w.target, m.st])
+	for i in 20:                                               # mesin yang sibuk perlu beberapa bingkai untuk memuat tempat baru
+		await _secs(0.2)
+		if w.target.get("jenis", "") == "umum":
+			break
+	yes(w.target.get("jenis", "") == "umum" and w.target.get("id", "") == id, "%s: sasaran %s, kendaraan %s sejauh %d" % [id, w.target, m.st, w.player.pos.distance_to(m.pos)])
 	var uang := s.money
 	await pakai()
 	yes(ui.busy() and ui.stack[-1]._page is HalAngkut, id + ": halaman angkutan terbuka")
@@ -152,7 +198,7 @@ func _angkutan(id: String) -> void:
 	yes(ui.hud._ride.visible, id + ": papan kendaraan tampil")
 	yes((m.varian == "motor_ob") == (id == "ojek"), id + ": gambar boncengan")
 	await _secs(4.0)
-	yes(w.player.pos.distance_to(m.pos) < 1.0 and w.view.has_point(m.pos), id + ": kamera ikut")
+	yes(w.player.pos.distance_to(m.pos) < 1.0 and w.view.has_point(m.pos), "%s: kamera ikut, jarak %d, menumpang %s, jam %.2f" % [id, w.player.pos.distance_to(m.pos), w.tumpang.m != null, s.hour])
 	if id == "bus":                                    # Spasi atau tombol aksi: langsung sampai
 		if pakai_jari:
 			await jari(0, pusat("aksi"), true)
@@ -213,7 +259,7 @@ func _main(g: Gim) -> void:
 	while g.babak == "main" and sisa > 0.0:
 		await get_tree().process_frame
 		sisa -= get_process_delta_time()
-		if g is GimKuis and g.jawab >= 0:
+		if (g is GimKuis or g is GimTawar) and g.jawab >= 0:
 			await _tekan(g)
 			continue
 		if not g.jalan():
@@ -229,6 +275,12 @@ func _main(g: Gim) -> void:
 			await _pilih(g, g.acak.find(g.maju))
 		elif g is GimKuis:
 			await _pilih(g, g.acak.find(0))
+		elif g is GimBeda:
+			if g.jawab < 0: await _pilih(g, g.beda)
+		elif g is GimTawar:
+			await _pilih(g, _terbaik(g))
+		elif g is GimRing:
+			if g.fase == "isyarat": await _pilih(g, g.gerak)
 		elif g is GimKasir:
 			var kurang: int = g.bayar - g.total() - g.nampan
 			var i := GimKasir.UANG.size() - 1
@@ -249,7 +301,7 @@ func _main(g: Gim) -> void:
 
 func _tekan(g: Gim) -> void:
 	if pakai_jari:
-		await pencet(cari(Db.t({"irama": "Sekarang!", "kasir": "Serahkan", "kuis": "Lanjut"}[g.jenis])))
+		await pencet(cari(Db.t({"irama": "Sekarang!", "kasir": "Serahkan", "kuis": "Lanjut", "tawar": "Lanjut"}[g.jenis])))
 	else:
 		await ketuk(KEY_SPACE)
 
@@ -258,8 +310,15 @@ func _pilih(g: Gim, i: int) -> void:
 	if not pakai_jari:
 		await ketuk(KEY_1 + i)
 		return
+	if g is GimBeda:                                   # barisnya tombol tanpa tulisan sendiri
+		var l := g.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree())
+		yes(l.size() == g.baris.size() + 1, "beda: setiap baris punya tombol")
+		await pencet(l[i])
+		return
 	var teks: String
 	match g.jenis:
+		"tawar": teks = g.d.babak[g.hasil.size()].p[g.acak[i]][0]
+		"ring": teks = [Db.t("Hindari"), Db.t("Tangkis"), Db.t("Balas")][i]
 		"pilah": teks = g.d.wadah[i][0]
 		"urut": teks = g.d.langkah[g.acak[i]]
 		"kuis": teks = g.kini.p[g.acak[i]]

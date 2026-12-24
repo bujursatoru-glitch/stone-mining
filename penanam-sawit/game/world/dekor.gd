@@ -10,6 +10,7 @@ const SINAR := {"lampu_hias": [40.0, 96.0, Color(1.0, 0.82, 0.5), false], "tenda
 	"api": [10.0, 70.0, Color(1.0, 0.55, 0.2), true], "api_besar": [22.0, 130.0, Color(1.0, 0.5, 0.18), true], "drum_api": [12.0, 80.0, Color(1.0, 0.55, 0.2), true], "obor": [26.0, 60.0, Color(1.0, 0.7, 0.35), false]}
 
 var w: World
+var _papan := 0                    ## banyaknya papan yang bisa dibaca
 var isi := {}                      ## id -> {sp, gbr, n: jumlah gambar, padat: Rect2, atas: Sprite2D}
 
 
@@ -19,7 +20,12 @@ func siapkan(dunia: World) -> void:
 
 
 static func daftar(s: GameState) -> Array:
-	return Acara.benda(s) + Bedeng.benda(s) + Sekolah.benda(s) + Mbg.benda(s) + Kejadian.benda(s) + Kasus.benda(s) + Siaga.benda(s)
+	return Acara.benda(s) + Bedeng.benda(s) + Sekolah.benda(s) + Mbg.benda(s) + Kejadian.benda(s) + Kasus.benda(s) + Siaga.benda(s) + Cerita.benda(s)
+
+
+## Papan yang datang belakangan dan bisa dibaca seperti papan pengumuman.
+static func dibaca(s: GameState) -> Array:
+	return Cerita.benda(s).filter(func(b): return b.gbr == "papan_kabar")
 
 
 func segarkan() -> void:
@@ -38,13 +44,18 @@ func segarkan() -> void:
 		_atas(isi[id], mau[id].get("atas", ""))
 	if berubah:
 		w._mark_n += 1
+		var n := dibaca(w.sim.s).size()
+		if n != _papan:
+			_papan = n
+			w._build_targets()
 		if w.player.vehicle == "":
 			w.player.pos = w.grid.unstuck(w.player.pos, w.player.half)
 
 
 func _pasang(id: String, b: Dictionary) -> void:
-	var n := Art.frames("obj/" + b.gbr) if not Art.has("obj/" + b.gbr) else 0
-	var sp := Art.sprite("obj/%s/0" % b.gbr if n > 0 else "obj/" + b.gbr)
+	var g: String = b.gbr if Art.has(b.gbr) else "obj/" + b.gbr       # kendaraan, pohon sawit, dan bangunan memakai nama lengkap
+	var n := Art.frames(g) if not Art.has(g) else 0
+	var sp := Art.sprite(g + "/0" if n > 0 else g)
 	sp.position = b.at
 	if b.has("warna"):
 		sp.modulate = Color(b.warna)

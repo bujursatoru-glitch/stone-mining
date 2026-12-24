@@ -13,7 +13,7 @@ extends RefCounted
 ##   "kendara:mbg"         ikut di kendaraan
 ##   "tonton:festival:4"  penonton ke-4 di pinggir sebuah acara
 ##   "acara:rapat:0:3"     peserta ke-3 peran ke-0 sebuah acara, lihat sim/acara.gd
-##   "janji:10,20:30,20"   berdiri di titik pertama sambil memandang titik kedua, lihat sim/siaga.gd
+##   "janji:10,20:30,20"   berdiri di titik pertama sambil memandang titik kedua, lihat sim/siaga.gd; ":lari" datang berlari, ":t33" di atas panggung
 ##   "kejadian:api_pasar:api:0:2"  yang datang ke lokasi kejadian, lihat sim/kejadian.gd
 
 const ANAK := ["murid_sd", "murid_smp", "murid_sma", "kecil"]
@@ -22,6 +22,9 @@ const ANAK := ["murid_sd", "murid_smp", "murid_sma", "kecil"]
 ## Jadwal yang berlaku hari ini: hari libur, sesudah jembatan terbuka, atau hari biasa.
 static func jadwal(s: GameState, d: Dictionary, tokoh := true) -> Array:
 	var p: Dictionary = d if tokoh or not d.has("peran") else Db.folk.profil[d.peran]
+	for e in p.get("jadwal_flag", []):                       # [penanda, jadwal, lama hari]: kebiasaannya berubah sesudah sebuah cerita
+		if Cerita.berlaku(s, e[0], int(e[2]) - 1 if e.size() > 2 else 99999):
+			return e[1]
 	if p.has("jadwal_libur") and _hari(s, p.get("libur", [])):
 		return p.jadwal_libur
 	if p.has("jadwal_jembatan") and s.flags.get("jembatan", false):
@@ -59,7 +62,8 @@ static func pokok(at: String) -> String:
 ## [titik berdiri, titik yang dipandang, perannya] untuk tempat di sebuah acara atau lokasi kejadian.
 static func letak(at: String) -> Array:
 	if at.begins_with("janji:"):
-		return [Tempat.titik("@" + at.get_slice(":", 1)), Tempat.titik("@" + at.get_slice(":", 2)), {"lari": true} if at.ends_with(":lari") else {}]
+		var sisa := at.get_slice(":", 3) if at.get_slice_count(":") > 3 else ""
+		return [Tempat.titik("@" + at.get_slice(":", 1)), Tempat.titik("@" + at.get_slice(":", 2)), {"lari": true} if sisa == "lari" else ({"tinggi": float(sisa.substr(1))} if sisa != "" else {})]
 	return Kejadian.letak(at) if at.begins_with("kejadian:") else Acara.letak(at)
 
 
@@ -70,6 +74,8 @@ static func plan(s: GameState, d: Dictionary, tokoh := true, geser := 0.0) -> Ar
 		undangan = Siaga.panggil(s, d.id)
 	if undangan.is_empty():
 		undangan = Suara.panggil(s, d.id)
+	if undangan.is_empty():
+		undangan = Cerita.panggil(s, d.id)
 	if undangan.is_empty():
 		undangan = Acara.panggil(s, d.id, fposmod(s.hour + geser, 24.0))
 	if not undangan.is_empty():
@@ -166,6 +172,15 @@ static func matches(s: GameState, c: Dictionary, npc_id: String) -> bool:
 			"sakit": ok = not s.sakit.is_empty()
 			"cerita": ok = Cerita.cocok(s, v)
 			"kejadian": ok = Kejadian.ada(s, v)
+			"usai": ok = Cerita.usai(s, v) if v is String else Cerita.usai(s, v[0], v.slice(1))
+			"usai_tidak": ok = not Cerita.usai(s, v) if v is String else not Cerita.usai(s, v[0], v.slice(1))
+			"memilih": ok = Cerita.pernah(s, v[0], v[1])
+			"uang": ok = s.money >= int(v)
+			"barang": ok = s.bag.count(v[0]) >= int(v[1])
+			"akrab": ok = Sosial.akrab(s, v[0], v[1]) >= float(v[2])
+			"acara_dekat": ok = Acara.dekat(s, v[0], int(v[1]), int(v[2]))
+			"siaga": ok = Kejadian.siaga(s) >= float(v)
+			"putusan": ok = Acara.putusan(s, v[0]) == v[1]
 			_: push_error("Syarat dialog tidak dikenal: " + k)
 		if not ok:
 			return false
@@ -176,12 +191,14 @@ static func matches(s: GameState, c: Dictionary, npc_id: String) -> bool:
 static func line(s: GameState, npc: Dictionary, turn: int) -> String:
 	var hot := []
 	var cold := []
+	hot.append_array(Cerita.kenangan(s, npc.id, 6))
 	for d in npc.dialog:
 		if d.has("jika"):
 			if matches(s, d.jika, npc.id):
 				hot.append(d.teks)
 		else:
 			cold.append(d.teks)
+	cold.append_array(Cerita.kenangan(s, npc.id))
 	if turn < hot.size():
 		return hot[turn]
 	return cold[(s.day + turn - hot.size() + npc.id.length()) % cold.size()]

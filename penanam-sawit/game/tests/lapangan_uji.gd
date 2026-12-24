@@ -62,13 +62,23 @@ func _kerjakan(d: Dictionary, setir := false) -> bool:
 	for i in 260:
 		if s.tugas.is_empty():
 			return true
-		if Tugas.kini(s).k == "temui":                 # penandanya mengikuti orangnya
-			_maju(0.1)
 		var sasaran := Tugas.sasaran(s)
 		if sasaran.is_empty():
 			yes(false, d.id + ": tidak ada sasaran")
 			return false
 		var t: Dictionary = sasaran[0]
+		if Tugas.kini(s).k == "jaga":
+			if not _berjaga(d):
+				return false
+			continue
+		if Tugas.kini(s).k == "iring":
+			if not _mengiring(d):
+				return false
+			continue
+		if Tugas.kini(s).k == "temui":
+			if not _menemui(d):
+				return false
+			continue
 		if t.i < 0:                                    # naik kendaraan dinas
 			w.player.pos = w.grid.unstuck(t.at + Vector2(0, 34), Pemain.HALF)
 			s.player_pos = w.player.pos
@@ -104,6 +114,81 @@ func _kerjakan(d: Dictionary, setir := false) -> bool:
 			yes(false, "%s: %s tidak bisa dikerjakan di %s (sasaran %s)" % [d.id, t.teks, t.at, w._find_target()])
 			return false
 	yes(false, d.id + ": tidak pernah selesai")
+	return false
+
+
+## Mengejar orang yang dicari: ia bisa sedang berjalan, di dalam rumah, atau di kendaraan yang baru bisa diajak bicara saat berhenti.
+func _menemui(d: Dictionary) -> bool:
+	var s := w.sim.s
+	var l := Tugas.kini(s)
+	var i := int(s.tugas.i)
+	var n: Warga = w.penduduk.per_id[l.orang]
+	for k in 400:
+		_maju(0.1)
+		var t: Dictionary = w.lapangan.titik[0]
+		if t.get("lewat", false):
+			_maju(0.5)
+			continue
+		var q: Vector2 = t.at + (Vector2(0, 44) if n.naik else Vector2(0, 6))
+		w.player.pos = w.grid.unstuck(q, Pemain.HALF)
+		s.player_pos = w.player.pos
+		_maju(0.05)
+		w.interact()
+		if s.tugas.is_empty() or int(s.tugas.i) != i:
+			return true
+	yes(false, "%s: %s tidak bisa ditemui, %s di %s %s dalam %s naik %s, pemain di %s, sasaran %s" % [d.id, l.teks, l.orang, n.pos.round(), n.place, n.inside, n.naik, w.player.pos.round(), w._find_target()])
+	return false
+
+
+## Berdiri di dalam lingkaran jaga, di titik yang tidak terlalu dekat dengan yang diamati, sampai waktunya habis.
+func _berjaga(d: Dictionary) -> bool:
+	var s := w.sim.s
+	var l := Tugas.kini(s)
+	var i := int(s.tugas.i)
+	var c := Vector2(l.at[0], l.at[1])
+	for r: float in [0.0, 30.0, 60.0, 80.0]:
+		for a in 8:
+			var q := c + Vector2.from_angle(a * TAU / 8.0) * r
+			if w.grid.blocked(q, Pemain.HALF) or l.has("jauhi") and q.distance_to(Vector2(l.jauhi[0], l.jauhi[1])) < float(l.jauhi[2]) + 8.0:
+				continue
+			w.player.pos = q
+			s.player_pos = q
+			for k in int(l.detik) * 2 + 8:
+				_maju(0.5)
+				if s.tugas.is_empty() or int(s.tugas.i) != i:
+					return true
+			yes(false, "%s: %s tidak selesai dijaga di %s (%s dari %s detik)" % [d.id, l.teks, q, l.j, l.detik])
+			return false
+	yes(false, "%s: %s tidak punya tempat berjaga" % [d.id, l.teks])
+	return false
+
+
+## Berjalan bersama seseorang: pemain melangkah pelan menuju tujuan selama temannya dekat.
+func _mengiring(d: Dictionary) -> bool:
+	var s := w.sim.s
+	var l := Tugas.kini(s)
+	var i := int(s.tugas.i)
+	var n: Warga = w.penduduk.per_id[l.orang]
+	var ke := Vector2(l.at[0], l.at[1])
+	w.player.pos = w.grid.unstuck((n.pos if not n.inside else Tempat.titik(n.di)) + Vector2(24, 20), Pemain.HALF)
+	for k in 600:
+		s.player_pos = w.player.pos
+		_maju(0.25)
+		if s.tugas.is_empty() or int(s.tugas.i) != i:
+			return true
+		if n.inside or n.pos.distance_to(w.player.pos) > 110.0:
+			continue
+		var j := w.grid.path(w.player.pos, ke)
+		var sisa := 60.0 * 0.25
+		while sisa > 0.0 and not j.is_empty():
+			var lama := w.player.pos
+			w.player.pos = w.player.pos.move_toward(j[0], sisa)
+			sisa -= lama.distance_to(w.player.pos)
+			if w.player.pos.distance_to(j[0]) < 1.0:
+				j.remove_at(0)
+			else:
+				break
+	yes(false, "%s: %s tidak sampai, pemain %s, %s di %s" % [d.id, l.teks, w.player.pos.round(), l.orang, n.pos.round()])
 	return false
 
 

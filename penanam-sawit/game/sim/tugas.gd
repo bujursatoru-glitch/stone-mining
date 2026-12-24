@@ -9,9 +9,11 @@ extends RefCounted
 ##   rute   kemudikan kendaraan dinas ke perhentian   {henti: [{at, teks, ikon, detik}], j}
 ##   temui  bicara dengan seseorang                   {orang, kata: [..], pilihan: [{teks, jawab, nilai, hasil}]}
 ##   cari   periksa beberapa tempat sampai ketemu     {at: [[x,y]..], nama: [..], ada, st: [0..], salah, dapat, kosong: [..]}
+##   jaga   berada di sekitar satu tempat sekian detik {at, jari, detik, j, luar, amati: [[detik, teks]..], jauhi: [x,y,r], tegur}
+##   iring  berjalan bersama seseorang sampai tujuan   {orang, at, kata: [..]}
 ## Semuanya memakai `teks` untuk papan tugas dan `ikon` untuk penanda di dunia.
 
-const JANGKAU := {"titik": 40.0, "ke": 46.0, "gim": 46.0, "bawa": 42.0, "rute": 96.0, "temui": 54.0, "cari": 42.0}
+const JANGKAU := {"titik": 40.0, "ke": 46.0, "gim": 46.0, "bawa": 42.0, "rute": 96.0, "temui": 54.0, "cari": 42.0, "jaga": 90.0, "iring": 60.0}
 const TEBAKAN := [100.0, 85.0, 70.0, 55.0]       ## nilai langkah cari menurut banyaknya salah periksa
 
 
@@ -40,6 +42,7 @@ static func buat(sim: Sim, id: String, judul: String, ikon: String, langkah: Arr
 			"bawa": l.merge({"j": 0, "pegang": false})
 			"rute": l["j"] = 0
 			"cari": l.merge({"st": l.at.map(func(_e): return 0), "salah": 0})
+			"jaga": l.merge({"j": 0.0, "luar": 0.0, "tegur": 0, "ke": 0})
 		l["w"] = 0.0
 	s.tugas = {"id": id, "judul": judul, "ikon": ikon, "langkah": langkah, "i": 0, "nilai": [], "bentur": 0.0, "hari": s.day, "jam": s.hour}
 	s.tugas.merge(opsi)
@@ -65,6 +68,8 @@ static func sasaran(s: GameState) -> Array:
 						break
 		"ke", "gim", "temui":
 			out.append(_titik(0, l.at, l, l.get("aksi", l.teks)))
+		"jaga", "iring":                                       # berjalan sendiri selama pemain berada di sana
+			out.append({"i": -1, "at": Vector2(l.at[0], l.at[1]), "teks": l.teks, "ikon": l.ikon, "r": float(l.get("jari", JANGKAU[l.k])), "zona": l.k == "jaga"})
 		"cari":
 			for i in l.at.size():
 				if int(l.st[i]) == 0:
@@ -100,6 +105,7 @@ static func papan(s: GameState) -> Array:
 				"titik": t += " (%d/%d)" % [l.st.count(1) + l.st.count(1.0), l.st.size()]
 				"bawa": t += " (%d/%d)" % [int(l.j), int(l.n)]
 				"cari": t += " (%d/%d)" % [l.st.count(1) + l.st.count(1.0), l.st.size()]
+				"jaga": t += " (%d%%)" % int(clampf(float(l.j) / float(l.detik), 0.0, 1.0) * 100.0)
 				"rute":
 					if s.tugas.get("dinas", "") != "" and s.active_vehicle != s.tugas.dinas:
 						t = Db.t("Naik %s") % Db.get_def("vehicle", s.tugas.dinas).nama
@@ -148,7 +154,7 @@ static func tandai(sim: Sim, i: int) -> void:
 			if l.j >= l.henti.size():
 				_lanjut(sim, clampf(100.0 - float(s.tugas.bentur) * 7.0, 40.0, 100.0))
 				return
-		"ke":
+		"ke", "iring":
 			_lanjut(sim, -1.0)
 			return
 		"cari":
@@ -170,6 +176,31 @@ static func tandai(sim: Sim, i: int) -> void:
 ## Nilai ketepatan waktu: penuh sampai batas wajarnya, lalu turun pelan.
 static func _tepat(l: Dictionary, wajar: float) -> float:
 	return clampf(100.0 - maxf(0.0, float(l.w) - wajar) / wajar * 45.0, 60.0, 100.0)
+
+
+## Pemain sedang berjaga. `dalam` berada di tempatnya, `dekat` terlalu dekat dengan yang diamati.
+static func jaga(sim: Sim, delta: float, dalam: bool, dekat: bool) -> void:
+	var l := kini(sim.s)
+	if l.get("k", "") != "jaga":
+		return
+	if dekat:
+		if not l.get("dekat", false):
+			l.tegur = int(l.tegur) + 1
+			sim.kabar.emit("tugas", {"apa": "kosong", "teks": l.get("tegur_teks", Db.t("Terlalu dekat. Mundur sedikit."))})
+		l["dekat"] = true
+		return
+	l["dekat"] = false
+	if not dalam:
+		if float(l.j) > 0.0:
+			l.luar = float(l.luar) + delta
+		return
+	l.j = float(l.j) + delta
+	var a: Array = l.get("amati", [])
+	if int(l.ke) < a.size() and float(l.j) >= float(a[int(l.ke)][0]):
+		sim.kabar.emit("tugas", {"apa": "ketemu", "teks": a[int(l.ke)][1], "ikon": l.ikon})
+		l.ke = int(l.ke) + 1
+	if float(l.j) >= float(l.detik):
+		_lanjut(sim, clampf(100.0 - maxf(0.0, float(l.luar) - 4.0) * 2.5 - int(l.tegur) * 14.0, 40.0, 100.0))
 
 
 ## Hasil permainan keterampilan 0..100.
@@ -237,6 +268,7 @@ static func _akhir(sim: Sim) -> void:
 		"kejadian": hasil.merge(Kejadian.selesai(sim, t.id.get_slice(":", 1), t.id.get_slice(":", 2), rata))
 		"siaga": hasil.merge(Siaga.selesai(sim, t.id.get_slice(":", 1), rata, t))
 		"suara": hasil.merge(Suara.selesai(sim, t.id.get_slice(":", 1), rata))
+		"cerita": Cerita.tugas_usai(sim, t.id.get_slice(":", 1), rata, t)
 	if hasil.has("hasil"):
 		hasil.hasil = t.get("hasil", []) + hasil.hasil
 	sim.kabar.emit("tugas", hasil)
@@ -272,7 +304,7 @@ static func sah(t: Dictionary) -> bool:
 	if i < 0 or i >= t.langkah.size():
 		return false
 	var asal: String = t.id.get_slice(":", 0)
-	if asal in ["kerja", "acara", "sekolah"] and not Db.has_def(asal, t.id.get_slice(":", 1)):
+	if asal in ["kerja", "acara", "sekolah", "cerita"] and not Db.has_def(asal, t.id.get_slice(":", 1)):
 		return false
 	return t.langkah.all(_langkah_sah)
 
@@ -280,7 +312,8 @@ static func sah(t: Dictionary) -> bool:
 static func _langkah_sah(l: Dictionary) -> bool:
 	match l.get("k", ""):
 		"gim": return Db.gims.get(l.get("gim", ""), {}).has(l.get("isi", ""))
-		"temui": return not Db.orang(l.get("orang", "")).is_empty() and l.get("at") is Array
+		"temui", "iring": return not Db.orang(l.get("orang", "")).is_empty() and l.get("at") is Array
+		"jaga": return l.get("at") is Array and l.has("j") and l.has("detik")
 		"cari": return l.get("st") is Array and l.get("ada") != null
 	return JANGKAU.has(l.get("k", ""))
 
@@ -294,6 +327,8 @@ static func batal(sim: Sim) -> void:
 	sim.s.tugas = {}
 	if id.begins_with("kerja:"):
 		Kerja.ditinggal(sim, id.get_slice(":", 1))
+	elif id.begins_with("cerita:"):
+		Cerita.ditinggal(sim, id.get_slice(":", 1))
 	sim.kabar.emit("tugas", {"apa": "batal", "id": id})
 	sim.after()
 

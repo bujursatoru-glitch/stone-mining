@@ -114,6 +114,14 @@ static func mendatang(s: GameState, n: int, rutin := false) -> Array:
 	return out
 
 
+## Acara ini jatuh antara `dari` dan `sampai` hari lagi.
+static func dekat(s: GameState, id: String, dari: int, sampai: int) -> bool:
+	for h in range(s.day + dari, s.day + sampai + 1):
+		if pada(s, h).any(func(a): return a.id == id):
+			return true
+	return false
+
+
 ## Pagi sampai siang hari itu sudah terpakai acara lain, jadi jangan menjadwalkan yang baru.
 static func hari_sibuk(s: GameState, hari: int) -> bool:
 	return pada(s, hari).any(func(a): return not a.get("rutin", false) and a.jam[0] < 11.0 and a.jam[1] > 8.0)

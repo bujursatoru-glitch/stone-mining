@@ -328,10 +328,14 @@ static func _jauh(dari: String) -> float:
 
 
 # ---------------------------------------------------------------- tempat tinggal kedua
+static func harga_sewa(s: GameState) -> int:
+	return int(snappedf(float(Db.bal.layanan.sewa_kamar) * Cerita.tetap(s, "sewa"), 1000.0))
+
+
 static func sewa(sim: Sim) -> String:
 	if sim.s.sewa > sim.s.day + 2:
 		return Db.t("Kamarmu masih tersewa sampai hari ke-%d.") % sim.s.sewa
-	if not Economy.pay(sim.s, int(Db.bal.layanan.sewa_kamar), "Sewa"):
+	if not Economy.pay(sim.s, harga_sewa(sim.s), "Sewa"):
 		return Db.t("Uang belum cukup")
 	sim.s.sewa = maxi(sim.s.day, sim.s.sewa) + int(Db.bal.waktu.hari_per_bulan)
 	return ""

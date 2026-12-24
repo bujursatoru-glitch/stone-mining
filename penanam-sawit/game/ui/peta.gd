@@ -135,14 +135,14 @@ func _draw() -> void:
 	for id in w.parked:
 		var q: Vector2 = di.call(w.parked[id].pos)
 		draw_rect(Rect2(q - Vector2(2, 2), Vector2(4, 4)), Color("4fb0d8"))
-	for n in w.npcs:
-		var mk := Quests.marker(w.sim.s, n.id)
+	if not mini:
+		for n in w.npcs:
+			if n._mark == "" and not n.inside:
+				draw_circle(di.call(n.pos), 2.0, Color("f6ecd2"))
+	for n in w.bertanda:
 		var p: Vector2 = di.call(n.pos)
-		if mk != "":
-			draw_circle(p, 3.5, Color("12211f"))
-			draw_circle(p, 2.5, Color("ffd84d"))
-		elif not mini and not n.inside:
-			draw_circle(p, 2.0, Color("f6ecd2"))
+		draw_circle(p, 3.5, Color("12211f"))
+		draw_circle(p, 2.5, Color("ffd84d") if n._mark != "tanya" else Color("8fe0a0"))
 	for e in w.sim.s.kejadian:
 		if e.has("usai") or not Kejadian.umum(e) or e.tahap == "rawat":
 			continue

@@ -21,7 +21,7 @@ func _init(id: String) -> void:
 func isi() -> void:
 	var d: Dictionary = ISI[tempat]
 	add_child(Kit.label(Db.t(d.teks), 12, Kit.INK, true))
-	var harga := int(d.harga)
+	var harga := _harga()
 	var why := Istirahat.tolak(s)
 	if why == "" and s.money < harga:
 		why = Db.t("Uang belum cukup")
@@ -31,8 +31,12 @@ func isi() -> void:
 		add_child(Kit.label(Db.t("Hari ini %s. Sampah terkumpul %d kantong, pohon sempadan hidup %d batang.") % [(Db.weather.jenis[s.weather].nama as String).to_lower(), int(s.stat("sampah")), s.bank.size()], 12, Kit.SOFT, true))
 
 
+func _harga() -> int:
+	return int(ISI[tempat].harga * (Cerita.tetap(s, "losmen") if tempat == "losmen" else 1.0))
+
+
 func _tidur() -> void:
-	var harga := int(ISI[tempat].harga)
+	var harga := _harga()
 	if harga > 0 and not Economy.pay(s, harga, "Lain-lain"):
 		coba(Db.t("Uang belum cukup"), "")
 		return

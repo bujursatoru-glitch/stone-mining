@@ -192,7 +192,7 @@ func has_fac(id: String) -> bool:
 
 
 func max_energy() -> float:
-	return (Db.get_def("fac", "rumah").kapasitas[int(fac("rumah").get("lv", 0))] + tenaga * 0.75) * (1.0 - 0.09 * utang) * (1.0 if sakit.is_empty() else (0.88 if sakit.get("ringan", false) else 0.76))
+	return (Db.get_def("fac", "rumah").kapasitas[int(fac("rumah").get("lv", 0))] + tenaga * 0.75 + 6.0 * (Cerita.tetap(self, "energi") - 1.0)) * (1.0 - 0.09 * utang) * (1.0 if sakit.is_empty() else (0.88 if sakit.get("ringan", false) else 0.76))
 
 
 ## Keadaan badan pemain untuk HUD: segar, lelah, letih, kuyup, atau sakit.
@@ -235,4 +235,4 @@ func event_effect(k: String) -> float:
 	var f := 1.0
 	for e in events:
 		f *= Db.get_def("event", e.id).get("efek", {}).get(k, 1.0)
-	return f * Acara.efek(self, k)
+	return f * Acara.efek(self, k) * Cerita.pengali(self, k)

@@ -181,9 +181,9 @@ func _l_klinik(l: Array) -> void:
 	if s.sakit.is_empty():
 		add_child(Kit.item(Kit.icon("kesehatan"), Db.t("Kamu sehat"), Db.t("Tensi normal. Pakai jas hujan saat hujan dan tidur cukup supaya tetap begitu.") + (Db.t(" Terlindung vitamin sampai hari ke-%d.") % s.vitamin if s.vitamin >= s.day else "")))
 		return
-	var biaya := int(snappedf(float(l[1]) * (Acara.efek(s, "klinik") if id == "puskesmas" else 1.0), 500.0))
+	var biaya := int(snappedf(float(l[1]) * (Acara.efek(s, "klinik") * Cerita.tetap(s, "puskesmas") if id == "puskesmas" else Cerita.tetap(s, "berobat")), 500.0))
 	add_child(Kit.item(Kit.icon("kesehatan"), Db.t("Demam") if s.sakit.jenis == "demam" else Db.t("Cedera ringan"), Db.t("Sembuh sendiri dalam %d hari. %s") % [int(s.sakit.sisa), Db.t("Dirawat sampai pulih sekarang juga.") if int(l[2]) == 0 else Db.t("Dengan obat puskesmas pulih besok pagi.")],
-		[Kit.button(Fmt.rp(biaya), func(): coba(Layanan.berobat(sim, biaya, int(l[2])), Db.t("Sudah diperiksa dan diberi obat"), "kesehatan", "hati"), "Emas", "", "x" if s.money < biaya else "")]))
+		[Kit.button(Fmt.rp(biaya) if biaya > 0 else Db.t("Gratis"), func(): coba(Layanan.berobat(sim, biaya, int(l[2])), Db.t("Sudah diperiksa dan diberi obat"), "kesehatan", "hati"), "Emas", "", "x" if s.money < biaya else "")]))
 
 
 func _l_duduk(l: Array) -> void:
@@ -335,7 +335,7 @@ func _naik(t: Array) -> void:
 func _l_sewa(_l: Array) -> void:
 	var aktif := s.sewa >= s.day
 	add_child(Kit.item(Kit.icon("apartemen"), Db.t("Kamar lantai tiga"), Db.t("Sewa sepuluh hari. Bisa tidur di kota tanpa harus pulang.") + (Db.t(" Tersewa sampai hari ke-%d.") % s.sewa if aktif else ""),
-		[Kit.button(Fmt.rp(Db.bal.layanan.sewa_kamar), func(): coba(Layanan.sewa(sim), Db.t("Kunci kamar sudah di tangan"), "apartemen", "stempel"), "Emas", "", "x" if s.money < int(Db.bal.layanan.sewa_kamar) or s.sewa > s.day + 2 else "")]))
+		[Kit.button(Fmt.rp(Layanan.harga_sewa(s)), func(): coba(Layanan.sewa(sim), Db.t("Kunci kamar sudah di tangan"), "apartemen", "stempel"), "Emas", "", "x" if s.money < Layanan.harga_sewa(s) or s.sewa > s.day + 2 else "")]))
 	if aktif:
 		add_child(Kit.item(Kit.icon("tidur"), Db.t("Kamarmu"), Db.t("Kasur empuk dan jendela menghadap alun-alun."), [Kit.button(Db.t("Masuk"), func(): ui.stack[-1].close(); ui.window([HalSinggah.new("apartemen")], 0, Vector2(470, 220)), "Hijau")]))
 

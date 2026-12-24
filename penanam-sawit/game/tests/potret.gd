@@ -29,6 +29,9 @@ func _ready() -> void:
 					if x.get_slice_count(":") > 2:
 						sim.s.acara["bahas"] = {x.get_slice(":", 1): x.get_slice(":", 2)}
 				"jembatan": sim.s.flags["jembatan"] = true
+				"flag":                        # flag:hutan_pulih[:30] = penanda cerita, dicatat 30 hari yang lalu
+					sim.s.day = maxi(sim.s.day, 90)
+					sim.s.flags[x.get_slice(":", 1)] = sim.s.day - (int(x.get_slice(":", 2)) if x.get_slice_count(":") > 2 else 0)
 				_: sim.s.set(x.get_slice(":", 0), float(x.get_slice(":", 1)))
 	Game.sim = sim
 	Game.paused = true

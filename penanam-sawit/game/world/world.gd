@@ -43,6 +43,7 @@ var folk: Array[Warga] = []           ## warga biasa
 var parked := {}                      ## id kendaraan -> Kendaraan
 var plant_mat := ShaderMaterial.new()
 var npcs: Array[Warga] = []
+var bertanda: Array[Warga] = []       ## yang punya urusan dengan pemain, tokoh maupun warga biasa
 var crew: Array[Pekerja] = []
 var palms := {}                       ## "lahan:titik" -> PalmView
 var lots := {}                        ## id bangunan -> Sprite2D
@@ -304,13 +305,16 @@ func _on_kabar(kind: String, data: Dictionary) -> void:
 				fx.burst("ui/kilau", palms[data.key].position + Vector2(0, -66), 14, c, 60.0, 1.1, 20.0)
 				Sfx.play("mutasi", 0.6)
 		"jam":
-			for n in npcs:
-				n.set_mark(Quests.marker(sim.s, n.id))
+			Kisah.tandai(self)
 			if int(sim.s.hour) % 6 == 0:
 				refresh_all_palms()
 				refresh_griya()
 		"bedeng", "dekor", "kasus":
 			dekor.segarkan()
+		"cerita":                                       # benda langkahnya datang, bekas penutupnya tertinggal
+			dekor.segarkan()
+			if data.apa == "usai":
+				refresh_griya()
 
 
 func refresh_palm(k: String) -> void:
@@ -488,8 +492,7 @@ func refresh_everything() -> void:
 	dekor.segarkan()
 	refresh_crew()
 	refresh_parked()
-	for n in npcs:
-		n.set_mark(Quests.marker(sim.s, n.id))
+	Kisah.tandai(self)
 	_build_targets()
 
 
@@ -532,6 +535,8 @@ func _build_targets() -> void:
 			_sasaran({"jenis": "pintu", "id": PAPAN[b[0]], "pos": Vector2(b[1], b[2]), "r": 40.0, "nama": Db.t("Papan Griya Etam")})
 		elif b[0] in DUDUKAN:
 			_sasaran({"jenis": b[0], "id": b[0], "pos": Vector2(b[1], b[2]), "r": 34.0})
+	for b in Dekor.dibaca(sim.s):                      # papan kabar yang dipasang warga
+		_sasaran({"jenis": "petunjuk", "id": b.gbr, "pos": b.at, "r": 36.0})
 	for e in [["sempadan", Db.map.sempadan], ["hutan", Db.map.hutan], ["sampah", Db.map.sampah]]:
 		for i in e[1].size():
 			_sasaran({"jenis": e[0], "id": str(i), "pos": Vector2(e[1][i][0], e[1][i][1]), "r": 38.0})

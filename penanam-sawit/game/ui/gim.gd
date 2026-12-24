@@ -23,7 +23,7 @@ var _gerak := -1.0                  ## fase gerak orang di samping papan, -1 ber
 
 
 static func buat(jenis_: String, isi_: String, bibit := 0) -> Gim:
-	var g: Gim = {"irama": GimIrama, "tahan": GimTahan, "pilah": GimPilah, "urut": GimUrut, "kuis": GimKuis, "kasir": GimKasir}[jenis_].new()
+	var g: Gim = {"irama": GimIrama, "tahan": GimTahan, "pilah": GimPilah, "urut": GimUrut, "kuis": GimKuis, "kasir": GimKasir, "beda": GimBeda, "tawar": GimTawar, "ring": GimRing}[jenis_].new()
 	g.jenis = jenis_
 	g.isi_id = isi_
 	g.d = Db.gims[jenis_][isi_]

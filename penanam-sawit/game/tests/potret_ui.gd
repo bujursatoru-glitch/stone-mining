@@ -270,6 +270,46 @@ func _ready() -> void:
 						Suara.jadwalkan(s, "jalan")
 						Hubungan.tambah(s, "bang_tigor", 60.0, 60.0)
 						main._ask("orang", "bang_tigor")
+		elif (k as String).begins_with("c:"):         # c:<id cerita>.<langkah|tawar|akhir>[.<baris>|.pilih|.dunia] adegan ceritanya dengan orang-orangnya
+			var c := (k as String).substr(2).split(".")
+			list[k] = func():
+				s.flags["jembatan"] = true
+				var d := Cerita.def(c[0])
+				for o in Db.npcs:
+					Hubungan.tambah(s, o.id, 62.0, 50.0)
+				s.cerita.clear()
+				s.tugas = {}
+				s.acara["bekal"] = {}
+				if c[1] == "tawar":
+					Kisah.tawarkan(ui, c[0])
+				elif c[1] == "akhir":
+					var ak: Dictionary = d.langkah.values().filter(func(x): return x.k == "akhir" and x.kode == c[2])[0]
+					s.cerita[c[0]] = {"st": "aktif", "l": "", "h": s.day, "j": s.hour, "v": {}, "pilih": [], "jejak": [], "akhir": "", "hari": 0, "kali": 0, "tunda": 0, "kumpul": []}
+					Cerita.masuk(sim, c[0], d.langkah.find_key(ak))
+				else:
+					var l: Dictionary = d.langkah[c[1]]
+					if l.has("jam"):
+						s.hour = float(l.jam[0]) + 0.6
+					s.cerita[c[0]] = {"st": "aktif", "l": c[1], "h": s.day, "j": s.hour, "v": {}, "pilih": [], "jejak": [], "akhir": "", "hari": 0, "kali": 0, "tunda": 0, "kumpul": []}
+					main.world.dekor.segarkan()
+					main.world.penduduk.atur_ulang()
+					if l.k == "tugas":
+						Cerita.kerjakan(sim, c[0])
+						main.world.lapangan.segarkan()
+						main.world.pindah(main.world.lapangan.titik[0].at + Vector2(-46, 20))
+						return
+					var q := Vector2(l.di[0], l.di[1]) if l.has("di") else (main.world.penduduk.per_id[l.orang] as Warga).pos
+					main.world.pindah(main.world.grid.unstuck(q + Vector2(-34, 26), Pemain.HALF))
+					main.world.player.face(q - main.world.player.pos, true)
+					main.world._process(0.05)
+					if c.size() > 2 and c[2] == "dunia":
+						return
+					Kisah.buka(ui, c[0])
+				if ui.busy() and ui.stack[-1] is Dialog:
+					var g: Dialog = ui.stack[-1]
+					g._i = g.lines.size() - 1 if c.size() > 2 and c[2] == "pilih" else (int(c[2]) if c.size() > 2 else 0)
+					g._start()
+					g._finish_line()
 		elif (k as String).begins_with("d:"):
 			list[k] = func(): ui.window([HalDagang.new(k.substr(2))], 0, Vector2(470, 280))
 		elif (k as String).begins_with("h:"):
@@ -286,7 +326,7 @@ func _ready() -> void:
 		if not want.is_empty() and not want.has(k): continue
 		if (list[k] as Callable).is_null(): continue
 		list[k].call()
-		await _wait(50 if k in ["temuan", "hud"] or k.begins_with("l:") or k.begins_with("n:") else 14)
+		await _wait(50 if k in ["temuan", "hud"] or k.begins_with("l:") or k.begins_with("n:") or k.ends_with(".dunia") else 14)
 		await _shot(out, k)
 		while ui.busy(): ui.closed(ui.stack[-1])
 		for c in ui.root.get_children():
