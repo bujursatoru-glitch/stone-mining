@@ -35,6 +35,9 @@ func isi() -> void:
 		elif a.get("rekaan", false):
 			ket = Db.t("Titipan warga dicatat petugas protokol. Tindak lanjutnya terasa mulai besok.")
 		add_child(Kit.item(Kit.icon(a.bahas.ikon), a.bahas.judul, ket, [], "kartu_pilih"))
+	var t := Acara.tambahan(s, id)
+	if not t.is_empty():
+		add_child(Kit.item(Kit.icon(t.ikon), Db.t("Berkat bantuanmu"), t.teks, [], "kartu_pilih"))
 	_bagian(a)
 	_lomba(a)
 	_jajan(a)
@@ -74,12 +77,13 @@ func _ikut() -> void:
 func _lomba(a: Dictionary) -> void:
 	if not a.has("lomba"):
 		return
-	add_child(Kit.head(a.lomba.judul))
-	add_child(Kit.label(a.lomba.teks, 11, Kit.SOFT, true))
+	var lomba := Acara.lomba(s, id)
+	add_child(Kit.head(lomba.judul))
+	add_child(Kit.label(lomba.teks, 11, Kit.SOFT, true))
 	var papan := Acara.papan_lomba(s, id)
 	for i in papan.size():
 		var aku: bool = papan[i][0] == ""
-		add_child(Kit.item(Kit.framed(Db.rupa(papan[i][0]), "senang" if i == 0 else "biasa", 28), "%d. %s" % [i + 1, s.player_name if aku else Db.orang(papan[i][0]).nama], Db.t("Nilai %s") % Fmt.dec(papan[i][1]), [Kit.icon("piala" if i == 0 else "medali")] if i < a.lomba.hadiah.size() else [], "kartu_pilih" if aku else "kartu"))
+		add_child(Kit.item(Kit.framed(Db.rupa(papan[i][0]), "senang" if i == 0 else "biasa", 28), "%d. %s" % [i + 1, s.player_name if aku else Db.orang(papan[i][0]).nama], Db.t("Nilai %s") % Fmt.dec(papan[i][1]), [Kit.icon("piala" if i == 0 else "medali")] if i < lomba.hadiah.size() else [], "kartu_pilih" if aku else "kartu"))
 	if Acara.juara(s, id) > 0 or not Acara.berlangsung(s, id):
 		return
 	var l := Acara.tandan(s)
@@ -96,7 +100,7 @@ func _ikutkan() -> void:
 		return
 	var j := Acara.juara(s, id)
 	Sfx.play("misi" if j <= 3 else "betul", 0.7)
-	ui.toast(Db.t("Juara %d! Hadiahnya sudah masuk.") % j if j <= Acara.def(id).lomba.hadiah.size() else Db.t("Peringkat %d. Jurinya bilang tahun depan lebih galak lagi.") % j, "piala")
+	ui.toast(Db.t("Juara %d! Hadiahnya sudah masuk.") % j if j <= Acara.lomba(s, id).hadiah.size() else Db.t("Peringkat %d. Jurinya bilang tahun depan lebih galak lagi.") % j, "piala")
 	ulang()
 
 
@@ -108,7 +112,8 @@ func _jajan(a: Dictionary) -> void:
 	add_child(f)
 	for i in a.jajan.size():
 		var j: Array = a.jajan[i]
-		f.add_child(Kit.button("%s  %s" % [Db.items[j[0]].nama, Fmt.rp(j[1])], _beli.bind(i), "Krem", j[0] if Art.has("ikon/" + j[0]) else "makan", "x" if s.money < int(j[1]) else ""))
+		var harga := Acara.harga_jajan(s, id, i)
+		f.add_child(Kit.button("%s  %s" % [Db.items[j[0]].nama, Fmt.rp(harga)], _beli.bind(i), "Krem", j[0] if Art.has("ikon/" + j[0]) else "makan", "x" if s.money < harga else ""))
 
 
 func _beli(i: int) -> void:

@@ -40,6 +40,7 @@ class Ruas:
 	var panjang := 0.0
 	var jembatan := false
 	var tutup := false
+	var larang := false              ## bebas kendaraan untuk sementara; pejalan kaki tetap boleh lewat
 
 
 var simpul := PackedVector2Array()
@@ -50,6 +51,7 @@ var _dekat := {}                     ## Vector2i -> Array [ruas, urutan titik]
 var _bagian := {}                    ## simpul -> nomor kelompok yang saling tersambung untuk pejalan kaki
 var _simpang := PackedVector2Array()
 var _pasangan := {}                  ## a * 8192 + b -> ruas terpendek di antara keduanya
+var _tanpa_roda := []                ## titik ruas yang sedang bebas kendaraan
 
 
 func _init(jembatan_terbuka := false) -> void:
@@ -162,7 +164,7 @@ func _pasang(r: Ruas) -> void:
 		return
 	# jalan setapak dan pematang sedikit dihindari pejalan kaki, jalan besar disukai kendaraan
 	kaki.sambung(r.a, r.b, r.panjang * (1.0 if r.tipe != "lumpur" else 1.25))
-	if r.tipe in RODA:
+	if r.tipe in RODA and not r.larang:
 		mobil.sambung(r.a, r.b, r.panjang * {"kota": 0.8, "aspal": 0.7, "desa": 1.0, "kebun": 1.3, "lumpur": 1.7}[r.tipe])
 
 
@@ -178,6 +180,28 @@ func atur(r: Ruas, buka: bool) -> void:
 				g.disconnect_points(r.a, r.b)
 
 
+## Kosongkan ruas di titik-titik ini dari kendaraan dan bukakan yang lain. Yang telanjur di dalamnya tetap bisa keluar.
+## Kembali true kalau ada yang berubah.
+func bebaskan(titik: Array) -> bool:
+	if titik == _tanpa_roda:
+		return false
+	_tanpa_roda = titik
+	var baru := {}
+	for q in titik:
+		var x := dekat(q, true, 300.0, true)
+		if not x.is_empty():
+			baru[x.r] = true
+	for r in ruas:
+		if r.larang == baru.has(r):
+			continue
+		r.larang = baru.has(r)
+		if not r.larang:
+			_pasang(r)
+		elif mobil.are_points_connected(r.a, r.b):
+			mobil.disconnect_points(r.a, r.b)
+	return true
+
+
 func buka_jembatan() -> void:
 	for r in ruas:
 		if r.jembatan and r.tutup:
@@ -185,7 +209,8 @@ func buka_jembatan() -> void:
 
 
 ## Titik jalan terdekat: {r: Ruas, at: jarak dari awal ruas, titik, jauh}. {} kalau tidak ada dalam jangkauan.
-func dekat(p: Vector2, roda := false, jangkau := 1800.0) -> Dictionary:
+## Untuk kendaraan, ruas yang sedang dilarang dilewati kecuali `terlarang` (kendaraan yang berangkat dari dalamnya).
+func dekat(p: Vector2, roda := false, jangkau := 1800.0, terlarang := false) -> Dictionary:
 	var best := {}
 	var top := jangkau * jangkau
 	var c := Vector2i((p / KOTAK).floor())
@@ -198,7 +223,7 @@ func dekat(p: Vector2, roda := false, jangkau := 1800.0) -> Dictionary:
 					continue
 				for e in _dekat.get(Vector2i(x, y), []):
 					var r: Ruas = e[0]
-					if r.tutup or roda and not r.tipe in RODA:
+					if r.tutup or roda and (not r.tipe in RODA or r.larang and not terlarang):
 						continue
 					var a := r.titik[e[1] - 1]
 					var q := Geometry2D.get_closest_point_to_segment(p, a, r.titik[e[1]])
@@ -260,7 +285,7 @@ static func titik_di(r: Ruas, s: float) -> Vector2:
 
 ## Potongan ruas berurutan dari dekat p ke dekat q: [ruas, jarak awal, jarak akhir]. Kosong kalau tidak tersambung.
 func potongan(p: Vector2, q: Vector2, roda := false) -> Array:
-	var x := dekat(p, roda)
+	var x := dekat(p, roda, 1800.0, true)
 	var y := dekat(q, roda)
 	if x.is_empty() or y.is_empty():
 		return []

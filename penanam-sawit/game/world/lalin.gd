@@ -30,6 +30,7 @@ var tampak: Array[Mobil] = []
 var _simpang := PackedVector2Array() ## tengah persimpangan yang berlampu
 var _giliran := 0
 var _pintu := []                     ## titik yang tidak boleh tertutup kendaraan parkir
+var _cek_bebas := 0.0
 
 
 func siapkan(world: World) -> void:
@@ -396,6 +397,10 @@ func _sungai(m: Mobil, ke: Vector2) -> PackedVector2Array:
 
 # ---------------------------------------------------------------- tiap bingkai
 func tick(delta: float, view: Rect2) -> void:
+	_cek_bebas -= delta
+	if _cek_bebas <= 0.0:
+		_cek_bebas = 1.0
+		_kosongkan()
 	var near := view.grow(170)
 	_licin = lerpf(1.0, w.sim.s.event_effect("jalan"), 0.4)
 	var baru: Array[Mobil] = []
@@ -419,6 +424,36 @@ func tick(delta: float, view: Rect2) -> void:
 		if not m.dekat:
 			_maju(m, minf(w._t - m.lewat, 1.5))
 			m.lewat = w._t
+
+
+## Jalan yang dikosongkan untuk acara. Yang akan lewat sana memutar, yang sudah di dalamnya dibiarkan keluar.
+func _kosongkan() -> void:
+	var l := Acara.tutup(w.sim.s)
+	if jalan.bebaskan(l) and not l.is_empty():
+		for m in cars:
+			if m.st == "jalan" and not m.def.has("sungai") and _lewat_bebas(m):
+				_alihkan(m)
+
+
+## Sisa perjalanannya masih memasuki ruas yang dikosongkan.
+func _lewat_bebas(m: Mobil) -> bool:
+	var x := jalan.dekat(m.pos, true, 90.0, true)
+	if not x.is_empty() and (x.r as Jaringan.Ruas).larang:
+		return false
+	for i in range(m.seg, m.line.size()):
+		var y := jalan.dekat(m.line[i], true, 44.0, true)
+		if not y.is_empty() and (y.r as Jaringan.Ruas).larang and minf(y.at, (y.r as Jaringan.Ruas).panjang - y.at) > 70.0:
+			return true
+	return false
+
+
+func _alihkan(m: Mobil) -> void:
+	if not m.perintah.is_empty():
+		_berangkat(m, m.perintah.ke, true)
+	elif m.def.has("tepi"):
+		_berangkat(m, TEPI_PETA[m.henti[0]], false)
+	elif m.ke >= 0 and m.ke < m.henti.size() and not m.id.begins_with("w:"):
+		_berangkat(m, _letak(m.henti[m.ke]), true)
 
 
 ## Kendaraan yang baru masuk layar dimundurkan kalau menumpuk dengan yang sudah ada.

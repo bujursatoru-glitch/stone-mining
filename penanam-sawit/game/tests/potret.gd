@@ -28,6 +28,9 @@ func _ready() -> void:
 					sim.s.acara.id = [x.get_slice(":", 1)]
 					if x.get_slice_count(":") > 2:
 						sim.s.acara["bahas"] = {x.get_slice(":", 1): x.get_slice(":", 2)}
+				"bekal":                       # bekal:laga_amal = acaranya sudah disiapkan pemain lewat misi
+					var a_: String = x.get_slice(":", 1)
+					(sim.s.acara.get_or_add("bekal", {}) as Dictionary)[a_] = [Acara.def(a_).bekal.keys()[0], sim.s.day]
 				"jembatan": sim.s.flags["jembatan"] = true
 				"flag":                        # flag:hutan_pulih[:30] = penanda cerita, dicatat 30 hari yang lalu
 					sim.s.day = maxi(sim.s.day, 90)

@@ -58,6 +58,7 @@ func _buat(d: Dictionary, tokoh: bool) -> Warga:
 
 ## Semua orang langsung berada di tempat yang semestinya: sesudah memuat, tidur, atau jembatan dibuka.
 func atur_ulang() -> void:
+	jalan.bebaskan(Acara.tutup(w.sim.s))
 	_antre.clear()
 	_isi.clear()
 	kendara.clear()

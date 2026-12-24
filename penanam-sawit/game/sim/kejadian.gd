@@ -686,7 +686,7 @@ static func _laka(sim: Sim, k: Dictionary) -> void:
 					_pulangkan(k, u)
 				_ganti(sim, k, "rawat")
 		"rawat":
-			if lama >= (14.0 if "baru" in k.bantu else 24.0):
+			if lama >= (14.0 if "baru" in k.bantu else 24.0) * Cerita.pengali(sim.s, "rawat"):  # stok darah yang cukup mempercepat pulang
 				_catat_jasa(sim, k)
 				_usai(sim, k, "pulang")
 
@@ -1136,7 +1136,7 @@ static func _rencana(sim: Sim) -> void:
 		return
 	if sim.rng.randf() > 0.45 + 0.12 * (s.day - int(s.lapor.get("terakhir", 0)) - 3):
 		return
-	var bobot := {"api": 3.0 * Musim.bahaya_api(s) * (1.0 - siaga(s) / 130.0), "laka": 3.6 if WeatherLogic.is_wet(s.weather) else 2.4, "listrik": 4.0 if s.weather in ["angin", "petir", "deras"] else 1.0, "jalan": (1.6 if s.basah > 0.5 else 0.6) * Acara.efek(s, "rusak")}
+	var bobot := {"api": 3.0 * Musim.bahaya_api(s) * (1.0 - siaga(s) / 130.0), "laka": 3.6 if WeatherLogic.is_wet(s.weather) else 2.4, "listrik": 4.0 if s.weather in ["angin", "petir", "deras"] else 1.0, "jalan": (1.6 if s.basah > 0.5 else 0.6) * Acara.efek(s, "rusak") * Cerita.pengali(s, "rusak")}
 	var j := _pilih(sim.rng, bobot)
 	var timur := Tempat.timur(s.player_pos)
 	if s.flags.get("jembatan", false) and sim.rng.randf() < 0.4:

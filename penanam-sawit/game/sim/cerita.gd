@@ -512,10 +512,10 @@ static func pengali(s: GameState, k: String) -> float:
 	return tetap(s, k) * (float(e[0]) if not e.is_empty() and s.day <= int(e[1]) else 1.0)
 
 
-## Tambahan untuk acara ini dari sebuah misi, paling lama sepuluh hari lalu. "" kalau tidak ada.
+## Tambahan untuk acara ini dari sebuah misi, paling lama sepuluh hari lalu dan hanya untuk satu kali acara. "" kalau tidak ada.
 static func bekal(s: GameState, acara: String) -> String:
 	var e: Array = s.acara.get("bekal", {}).get(acara, [])
-	return e[0] if not e.is_empty() and s.day - int(e[1]) <= 10 else ""
+	return e[0] if not e.is_empty() and s.day - int(e[1]) <= 10 and (e.size() < 3 or int(e[2]) == s.day) else ""
 
 
 # ---------------------------------------------------------------- orang dan benda di dunia

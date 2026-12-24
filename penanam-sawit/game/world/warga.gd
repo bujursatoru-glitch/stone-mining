@@ -426,13 +426,24 @@ func _busy(delta: float, s: GameState) -> void:
 		_gaya(a, randi_range(2, 5) if a != "lambai" else 1)
 		_wait = randf_range(0.6, 2.4)
 		return
-	var far := 96.0 if a == "lari" else 30.0
-	var q := p.jalan.luar_lajur(home + Vector2(randf_range(-far, far), randf_range(-far * 0.2, far * 0.5)))
+	if a == "lari" and not s.weather in LEBAT:
+		_bolak_balik()
+		return
+	var q := p.jalan.luar_lajur(home + Vector2(randf_range(-30.0, 30.0), randf_range(-6.0, 15.0)))
 	if kursi < 0 and randf() < 0.45 and not s.weather in LEBAT and not grid.blocked(q, BADAN):
-		_ke(q, a == "lari")
+		_ke(q)
 	else:
 		face([Vector2.DOWN, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT][randi() % 4])
 	_wait = randf_range(0.8, 3.0)
+
+
+## Berlari bolak-balik sepanjang jalurnya, dengan jeda napas sesekali.
+func _bolak_balik() -> void:
+	_giliran += 1
+	var q := p.jalan.luar_lajur(home + Vector2(randf_range(70.0, 130.0) * (1.0 if _giliran % 2 == slot % 2 else -1.0), randf_range(-8.0, 8.0)))
+	if not grid.blocked(q, BADAN):
+		_ke(q, true)
+	_wait = randf_range(1.4, 2.8) if randf() < 0.3 else 0.15
 
 
 ## Berjalan ke titik dekat. Jalur pendek dicari supaya tidak menembus pagar.
@@ -495,6 +506,13 @@ func _melingkar(delta: float) -> void:
 ## Menghadiri acara: menghadap ke arah perannya dan mengerjakan bagiannya. Yang serempak mengikuti irama Penduduk.
 func _hadir(delta: float) -> void:
 	var a := bisa(_work)
+	if a == "lari" and not p.w.sim.s.weather in LEBAT:
+		if _wait > 0.0:
+			set_anim("diam")
+			advance(delta)
+		else:
+			_bolak_balik()
+		return
 	if _arah_untuk != a + place:
 		_arah_untuk = a + place
 		tuju = _arah_terdekat(a, pusat - pos)

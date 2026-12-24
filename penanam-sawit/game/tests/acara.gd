@@ -297,3 +297,156 @@ func uji_simpan() -> bool:
 	c._new_day()
 	yes(Bedeng.ada(c.s, "sd0") or c.s.weekday() != 0, "simpanan lama berjalan")
 	return true
+
+
+## Setiap persiapan pemain lewat misi benar-benar menambah orang, barang, atau hadiah, dan hanya untuk satu kali acara.
+func uji_bekal() -> bool:
+	await _dunia(6.0, true)
+	var s := w.sim.s
+	var cerita := {}
+	for d in Db.cerita.isi:
+		for k in d.langkah:
+			for a in d.langkah[k].get("efek", {}).get("bekal", {}):
+				cerita[a] = d.langkah[k].efek.bekal[a]
+	yes(cerita.size() == 8, "delapan misi menyiapkan acara")
+	for a in Db.acara:
+		yes(cerita.has(a.id) == a.has("bekal"), "%s: bekalnya dan misinya berpasangan" % a.id)
+		if not a.has("bekal"):
+			continue
+		var kunci: String = cerita[a.id]
+		yes(a.bekal.has(kunci), "%s: bekal %s ada isinya" % [a.id, kunci])
+		s.acara["bekal"] = {}
+		var h := _hari_acara(s, a.id, s.day + 1)
+		if h < 0:
+			Acara.jadwalkan(s, a.id, s.day + 1)
+			h = s.day + 1
+		s.day = h
+		s.hour = a.jam[0] + 1.0
+		var biasa := Acara.peserta(s, a).size()
+		var barang := Acara.benda(s).size()
+		s.acara.bekal[a.id] = [kunci, s.day - 3]
+		var b := Acara.tambahan(s, a.id)
+		var p := Acara.peserta(s, a)
+		var datang := 0
+		for id in p:
+			if a.peran[p[id][0]].has("bekal"):
+				datang += 1
+		var perlu := 0
+		for e in a.peran:
+			if e.get("bekal", "") == kunci:
+				perlu += int(e.get("maks", e.siapa.size()))
+		yes(datang == perlu, "%s: %d dari %d orang tambahannya datang" % [a.id, datang, perlu])
+		yes(p.size() >= biasa, "%s: tidak ada yang hilang, %d dari %d" % [a.id, p.size(), biasa])
+		yes(Acara.benda(s).size() == barang + b.get("benda", []).size(), a.id + ": barang tambahannya terpasang")
+		yes(perlu > 0 or not b.get("benda", []).is_empty(), a.id + ": tambahannya kelihatan di dunia")
+		yes(b.teks in Acara.hari(s), a.id + ": kabar pagi menyebutnya")
+		# akibatnya sesudah acara, ada atau tidak ada pemain
+		var amal := int(s.lapor.get("amal", 0))
+		var bank := s.bank.size()
+		s.acara.usai = []
+		s.hour = a.jam[1] + 0.2
+		s.weather = "cerah"
+		Acara.jam(w.sim)
+		if b.get("dampak", {}).has("amal"):
+			yes(int(s.lapor.amal) >= amal + int(a.dampak.amal) + int(b.dampak.amal), a.id + ": donasinya bertambah")
+		if b.get("dampak", {}).has("sempadan"):
+			yes(s.bank.size() == bank + int(a.dampak.sempadan) + int(b.dampak.sempadan), a.id + ": sempadannya lebih rapat")
+		for k in b.get("dampak", {}).get("sementara", {}):
+			yes(Cerita.pengali(s, k) < 1.0, "%s: %s terasa sesudahnya" % [a.id, k])
+		s.day += 1
+		yes(Cerita.bekal(s, a.id) == "", a.id + ": bekalnya hanya untuk satu kali")
+	# harga jajan dan hadiah lomba
+	s.acara["bekal"] = {"bazar": ["lampu", s.day], "festival_panen": ["hadiah", s.day]}
+	yes(Acara.harga_jajan(s, "bazar", 1) < int(Acara.def("bazar").jajan[1][1]), "jajanan bazar lebih murah")
+	yes(Acara.lomba(s, "festival_panen").hadiah[0].uang > Acara.def("festival_panen").lomba.hadiah[0].uang, "hadiah lomba bertambah")
+	s.acara["bekal"] = {}
+	yes(Acara.harga_jajan(s, "bazar", 1) == int(Acara.def("bazar").jajan[1][1]), "tanpa bekal harganya biasa")
+	return true
+
+
+## Orang dan barang tambahan berdiri di tempat yang lapang dan tidak saling menimpa.
+func uji_bekal_dunia() -> bool:
+	await _dunia(6.0, true)
+	var s := w.sim.s
+	for a in Db.acara:
+		if not a.has("bekal"):
+			continue
+		s.acara["bekal"] = {a.id: [a.bekal.keys()[0], s.day]}
+		var h := _hari_acara(s, a.id, s.day)
+		s.acara.bekal[a.id][1] = h
+		if not await _ke_acara(a.id):
+			yes(false, a.id + ": tidak berlangsung pada harinya")
+			continue
+		var p := Acara.peserta(s, a)
+		var letak := []
+		var tiba := 0
+		var perlu := 0
+		for id in p:
+			var peran: Dictionary = a.peran[p[id][0]]
+			if peran.has("jam") and (s.hour < peran.jam[0] or s.hour >= peran.jam[1]) or peran.has("at"):
+				continue
+			var n: Warga = w.penduduk.per_id.get(id)
+			var q: Vector2 = Acara.letak("acara:%s:%d:%d" % [a.id, p[id][0], p[id][1]])[0]
+			if peran.has("bekal"):
+				perlu += 1
+				if n != null and n.mode == "hadir" and n.pos.distance_to(q) <= (120.0 if peran.get("keg", "") == "lari" else 34.0):
+					tiba += 1
+				elif OS.has_environment("RINCI"):
+					print("      %s: %s di %s, seharusnya %s, mode %s" % [a.id, id, n.pos.round() if n != null else "?", q, n.mode if n != null else "?"])
+			if n == null or n.mode != "hadir" or peran.get("keg", "") == "lari" or n.pos.distance_to(q) > 34.0:
+				continue
+			for l in letak:
+				yes(l[0].distance_to(n.pos) > 9.0, "%s: %s dan %s tidak bertumpuk di %s" % [a.id, id, l[1], n.pos.round()])
+			letak.append([n.pos, id])
+			yes(not w.grid.blocked(n.pos, Vector2(4, 3)) or peran.has("tinggi"), "%s: %s tidak berdiri di dalam benda" % [a.id, id])
+		yes(tiba >= perlu * 0.85, "%s: %d dari %d orang tambahan sudah di tempatnya" % [a.id, tiba, perlu])
+	return true
+
+
+## Jalan di sisi alun-alun benar-benar kosong selama senam, lalu dibuka lagi. Tanpa bekalnya kendaraan lewat seperti biasa.
+func uji_jalan_bebas() -> bool:
+	await _dunia(5.2, true)
+	get_window().size = Vector2i(1280, 720)
+	await get_tree().process_frame
+	var s := w.sim.s
+	var j := w.traffic.jalan
+	var tengah := Vector2(7232, 2848)
+	for bebas in [false, true]:
+		s.day = _hari_acara(s, "senam_kota", s.day + 1)
+		s.acara["bekal"] = {"senam_kota": ["bebas", s.day]} if bebas else {}
+		s.weather = "cerah"
+		s.hour = 5.2
+		w.player.pos = w.grid.unstuck(Vector2(7230, 2925), Pemain.HALF)
+		s.player_pos = w.player.pos
+		w.atur_ulang()
+		yes(not j.dekat(tengah, true, 60.0).is_empty(), "sebelum senam jalannya dibuka")
+		var lewat := {}
+		var lari := 0
+		var jauh := 0.0
+		var detik := 0.0
+		var tutup := false
+		var lalu := {}
+		while s.hour < 7.6:
+			w.sim.advance(0.1)
+			w._process(0.1)
+			if s.hour > 5.6 and s.hour < 7.2:
+				tutup = tutup or j.dekat(tengah, true, 60.0).is_empty()
+			if s.hour > 6.0 and s.hour < 7.2:
+				for m in w.traffic.cars:
+					if m.st in ["jalan", "singgah"] and absf(m.pos.y - 2848.0) < 50.0 and m.pos.x > 6960.0 and m.pos.x < 7500.0:
+						lewat[m.id] = "%s di %s" % [m.st, m.pos.round()]
+				for id in ["mas_anton", "bang_miko", "bang_jek", "koh_acin", "dimas_k"]:
+					var q: Vector2 = w.penduduk.per_id[id].pos
+					if absf(q.y - 2848.0) < 45.0:
+						lari += 1
+						detik += World.LANGKAH
+						jauh += q.distance_to(lalu.get(id, q))
+					lalu[id] = q
+		yes(tutup == bebas, "jalannya ditutup hanya kalau disiapkan")
+		yes(lewat.is_empty() == bebas, "kendaraan yang melintas saat bebas %s: %s" % [bebas, lewat])
+		yes(lari > 1000 or not bebas, "warga berlari di tengah jalan, %d" % lari)
+		yes(jauh > detik * 60.0 or not bebas, "mereka sungguh berlari, rata-rata %d px per detik" % int(jauh / maxf(1.0, detik)))
+		if bebas and OS.has_environment("RINCI"): print("      pelari: %d px per detik selama %d detik" % [jauh / detik, detik])
+		yes(not j.dekat(tengah, true, 60.0).is_empty(), "sesudah senam jalannya dibuka lagi")
+	yes(not j.potongan(Vector2(6784, 2600), Vector2(7680, 2848), true).is_empty(), "kendaraan bisa memutar")
+	return true

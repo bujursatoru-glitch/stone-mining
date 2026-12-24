@@ -14,6 +14,8 @@ extends RefCounted
 ## `tonton` = {di: [tempat], daerah: [[x, y, w, h], ...]}: yang biasanya berada di tempat itu menonton dari daerah ini, tidak berkeliaran di tengah acara.
 ## `rekaan` menandai acara yang seluruhnya karangan: catatannya tampil di setiap halaman dan kabarnya (sim/kunjungan.gd).
 ## `konvoi` = {awal, pulang, mobil: [[kendaraan, x, y, sirene, [penumpang]]]}: rombongan yang datang dengan kendaraan, dijalankan world/keramaian.gd.
+## `bekal` = {kunci: {teks, ikon, benda, hasil, dampak, jajan, lomba, tutup}}: yang bertambah kalau pemain menyiapkannya lewat sebuah misi (Cerita.bekal).
+## Peran dengan `bekal` yang sama hanya datang saat itu. `tutup` = titik di jalan yang dikosongkan dari kendaraan selama acaranya.
 
 const SIAP := 0.8                  ## perlengkapan dipasang sekian jam sebelum mulai
 const BERES := 0.4
@@ -35,6 +37,26 @@ static func def(id: String) -> Dictionary:
 static func lengkap(s: GameState, id: String) -> Dictionary:
 	var a := def(id)
 	return a.merged(topik(s, a), true) if a.has("topik") else a
+
+
+## Yang disiapkan pemain untuk acara ini, atau {}.
+static func tambahan(s: GameState, id: String) -> Dictionary:
+	var k := Cerita.bekal(s, id)
+	return def(id).get("bekal", {}).get(k, {}) if k != "" else {}
+
+
+## Titik jalan yang sedang bebas kendaraan karena acara. Dibuka lagi kalau ada keadaan darurat di dekatnya.
+static func tutup(s: GameState) -> Array:
+	var out := []
+	for id in hari_ini(s):
+		var a := def(id)
+		if not a.has("bekal") or s.hour < a.jam[0] - 0.6 or s.hour >= a.jam[1] + 0.1 or tertunda(s, a):
+			continue
+		for q in tambahan(s, id).get("tutup", []):
+			var p := Vector2(q[0], q[1])
+			if not Array(Kejadian.lokasi(s)).any(func(x): return p.distance_to(x) < 900.0):
+				out.append(p)
+	return out
 
 
 static func topik(s: GameState, a: Dictionary) -> Dictionary:
@@ -73,7 +95,8 @@ static func pada(s: GameState, hari: int) -> Array:
 static func bernama(a: Dictionary) -> Array:
 	var out := []
 	for p in a.get("peran", []):
-		out.append_array(p.siapa.filter(func(x): return not golongan(x)))
+		if not p.has("bekal"):
+			out.append_array(p.siapa.filter(func(x): return not golongan(x)))
 	return out
 
 
@@ -211,7 +234,8 @@ static func _muat(daerah: Array) -> int:
 ## Siapa saja yang datang: {orang: [peran, urutan]}. Sama sepanjang hari.
 static func peserta(s: GameState, a: Dictionary) -> Dictionary:
 	var bahas: Dictionary = topik(s, a).bahas if a.has("topik") else {}
-	var kunci := "%d:%d:%s:%s:%s" % [s.seed_value, s.day, a.id, s.flags.get("jembatan", false), bahas.get("id", "")]
+	var bekal := Cerita.bekal(s, a.id)
+	var kunci := "%d:%d:%s:%s:%s:%s" % [s.seed_value, s.day, a.id, s.flags.get("jembatan", false), bahas.get("id", ""), bekal]
 	if _hadir.has(kunci):
 		return _hadir[kunci]
 	if _hadir.size() > 24:
@@ -228,8 +252,10 @@ static func peserta(s: GameState, a: Dictionary) -> Dictionary:
 		for id in bernama(b) + (peserta(s, b).keys() if i < urut else []):
 			sibuk[id] = true
 	var out := {}
-	for i in a.get("peran", []).size():
-		var p: Dictionary = a.peran[i]
+	var peran: Array = a.get("peran", [])
+	var giliran := range(peran.size()).filter(func(i): return bekal != "" and peran[i].get("bekal", "") == bekal)      # yang dijemput pemain didahulukan
+	for i: int in giliran + range(peran.size()).filter(func(i): return not peran[i].has("bekal")):
+		var p: Dictionary = peran[i]
 		var calon := []
 		var siapa := []
 		for x: String in p.siapa:
@@ -244,6 +270,8 @@ static func peserta(s: GameState, a: Dictionary) -> Dictionary:
 					l[k] = t
 				l = l.filter(func(id): return not sibuk.has(id) and Tempat.timur(Tempat.titik(rumah(id))) == timur and luang(s, id, a))
 			calon.append_array(l)
+		if p.has("bekal"):
+			calon = calon.filter(func(id): return not sibuk.has(id))
 		var n := 0
 		for id in calon:
 			if n >= int(p.get("maks", 99)):
@@ -341,7 +369,7 @@ static var _dipakai := {}          ## {kunci, titik}: hasil `lokasi` hari ini
 
 ## Semua titik yang ditempati acara hari ini, supaya tidak ada yang memarkir kendaraan di sana.
 static func lokasi(s: GameState) -> PackedVector2Array:
-	var kunci := "%d:%d:%s" % [s.seed_value, s.day, hari_ini(s)]
+	var kunci := "%d:%d:%s" % [s.seed_value, s.day, hari_ini(s).map(func(id): return id + Cerita.bekal(s, id))]
 	if _dipakai.get("kunci", "") != kunci:
 		var l := PackedVector2Array()
 		for id in hari_ini(s):
@@ -351,7 +379,7 @@ static func lokasi(s: GameState) -> PackedVector2Array:
 			for o in p:
 				if not a.peran[p[o][0]].has("at"):
 					l.append(letak("acara:%s:%d:%d" % [id, p[o][0], p[o][1]])[0])
-			for b in a.get("benda", []):
+			for b in a.get("benda", []) + tambahan(s, id).get("benda", []):
 				l.append(Vector2(b[1], b[2]))
 			for m in a.get("konvoi", {}).get("mobil", []):             # tempat rombongan menepi disisihkan
 				for x in [-40.0, 0.0, 40.0]:
@@ -367,8 +395,9 @@ static func benda(s: GameState) -> Array:
 		var a := def(k)
 		if s.hour < a.jam[0] - SIAP or s.hour >= a.jam[1] + BERES:
 			continue
-		for i in a.get("benda", []).size():
-			var b: Array = a.benda[i]
+		var barang: Array = a.get("benda", []) + tambahan(s, k).get("benda", [])
+		for i in barang.size():
+			var b: Array = barang[i]
 			out.append({"id": "acara:%s:%d" % [k, i], "gbr": b[0], "at": Vector2(b[1], b[2]), "padat": Vector2(b[3], b[4]) if b.size() > 4 else Vector2.ZERO, "geser": float(b[5]) if b.size() > 5 else 0.0})
 	for i in mini(LAMPU.size(), int(s.flags.get("lampu_gang", 0))):
 		out.append({"id": "lampu_gang:%d" % i, "gbr": "lampu", "at": LAMPU[i], "padat": Vector2(8, 5)})
@@ -386,10 +415,14 @@ static func jam(sim: Sim) -> void:
 		s.acara.usai.append(id)
 		if tertunda(s, a):
 			continue
+		var t := tambahan(s, id)
+		if not t.is_empty():
+			Cerita.efek(sim, t.get("dampak", {}))
+			(s.acara.bekal[id] as Array).append(s.day)          # sudah terpakai: acara berikutnya kembali seperti biasa
 		var d: Dictionary = a.get("dampak", {})
 		if d.has("gosip"):
 			_sebar(s, peserta(s, a).keys(), int(d.gosip))
-		if d.has("sempadan"):
+		for i in int(d.get("sempadan", 0)):
 			_tanam(s)
 		if d.has("bersih"):
 			s.acara["bersih"] = s.day
@@ -397,9 +430,9 @@ static func jam(sim: Sim) -> void:
 		s.lapor["siaga"] = clampf(Kejadian.siaga(s) + float(d.get("siaga", 0)), 0.0, 100.0)
 		s.lapor["amal"] = int(s.lapor.get("amal", 0)) + int(d.get("amal", 0))
 		if a.has("topik"):
-			var t: Dictionary = lengkap(s, id).bahas
-			if int(s.acara.get("putus", {}).get(t.id, {}).get("hari", 0)) != s.day:      # tidak ada pemain, desa tetap memutuskan
-				putuskan(s, t.id, t.putus.keys()[hash("%s%d%d" % [t.id, s.day, s.seed_value]) % t.putus.size()])
+			var u: Dictionary = lengkap(s, id).bahas
+			if int(s.acara.get("putus", {}).get(u.id, {}).get("hari", 0)) != s.day:      # tidak ada pemain, desa tetap memutuskan
+				putuskan(s, u.id, u.putus.keys()[hash("%s%d%d" % [u.id, s.day, s.seed_value]) % u.putus.size()])
 
 
 ## Kabar yang diketahui salah satu yang hadir didengar oleh semuanya.
@@ -439,6 +472,8 @@ static func hari(s: GameState) -> Array:
 		var a := def(id)
 		if not a.get("rutin", false) and not a.get("rekaan", false):
 			out.append(Db.t("Hari ini pukul %s: %s di %s.") % [Fmt.clock(a.jam[0]), a.nama, di(a)])
+		if not tambahan(s, id).is_empty():
+			out.append(tambahan(s, id).teks)
 	return out
 
 
@@ -557,6 +592,8 @@ static func selesai(sim: Sim, id: String, nilai: float) -> Dictionary:
 	if h is Array:                                               # lomba: hadiahnya menurut juara
 		h = h[clampi(bintang, 0, h.size() - 1)]
 	var out := {"judul": a.nama, "ikon": a.ikon, "orang": a.get("pemimpin", ""), "bintang": bintang, "pesan": a.ikut.kesan[clampi(bintang - 1, 0, a.ikut.kesan.size() - 1)], "hasil": hasil(sim, h, bintang if not a.ikut.get("hasil") is Array else 2, a.nama)}
+	if tambahan(s, id).has("hasil"):
+		out.hasil += hasil(sim, tambahan(s, id).hasil, bintang, a.nama)
 	for k in peserta(s, a):                                     # yang hadir mengingat bantuanmu
 		Hubungan.tambah(s, k, 0.6 * bintang, 0.5 * bintang)
 	if a.has("pemimpin"):
@@ -608,7 +645,9 @@ static func hasil(sim: Sim, h: Dictionary, bintang: int, _nama: String) -> Array
 				Sekolah.dekati(s, h.sekolah, 5.0 * kuat)
 				out.append(["sekolah", Db.t("%s makin mengenalmu") % Db.get_def("sekolah", h.sekolah).nama])
 			"bersih": s.acara["bersih"] = s.day                  # parit bersih: genangan lebih cepat surut
-			"sempadan": _tanam(s)
+			"sempadan":
+				for i in int(h.sempadan):
+					_tanam(s)
 			"gosip":
 				var n := int(h.gosip)
 				for g in Sosial.terbaru(s):
@@ -622,12 +661,16 @@ static func hasil(sim: Sim, h: Dictionary, bintang: int, _nama: String) -> Array
 
 
 # ---------------------------------------------------------------- jajan dan permainan di acara
+static func harga_jajan(s: GameState, id: String, i: int) -> int:
+	return int(snappedf(float(def(id).jajan[i][1]) * float(tambahan(s, id).get("jajan", 1.0)), 500.0))
+
+
 static func jajan(sim: Sim, id: String, i: int) -> String:
 	var s := sim.s
 	if not berlangsung(s, id):
 		return Db.t("Acaranya sedang tidak berlangsung.")
 	var j: Array = def(id).jajan[i]
-	if not Economy.pay(s, int(j[1]), "Belanja"):
+	if not Economy.pay(s, harga_jajan(s, id, i), "Belanja"):
 		return Db.t("Uang belum cukup")
 	s.bag.add(j[0], 1)
 	s.bump("belanja")
@@ -680,12 +723,16 @@ static func tandan(s: GameState) -> Dictionary:
 	return best
 
 
+static func lomba(s: GameState, id: String) -> Dictionary:
+	return (def(id).lomba as Dictionary).merged(tambahan(s, id).get("lomba", {}), true)
+
+
 ## Urutan peserta lomba: [[orang, nilai], ...] dari yang tertinggi. Pemain ikut sebagai "" sesudah mendaftar.
 static func papan_lomba(s: GameState, id: String) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s%d%d" % [id, s.day, s.seed_value])
 	var out := []
-	for e in def(id).lomba.saingan:
+	for e in lomba(s, id).saingan:
 		var n := snappedf(rng.randf_range(float(e[1]), float(e[2])), 0.1)
 		if s.flags.get("jembatan", false) or not Tempat.timur(Tempat.titik(rumah(e[0]))):
 			out.append([e[0], n])
@@ -708,7 +755,7 @@ static func ikut_lomba(sim: Sim, id: String) -> String:
 	s.sekali["lomba_" + id] = s.day
 	s.sekali["lomba_nilai"] = nilai_tandan(l)
 	s.bump("lomba")
-	var h: Array = def(id).lomba.hadiah
+	var h: Array = lomba(s, id).hadiah
 	var j := juara(s, id)
 	if j <= h.size():
 		hasil(sim, h[j - 1], 2, "")
