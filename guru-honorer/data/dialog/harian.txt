@@ -1,0 +1,236 @@
+// ===== PAK SYAHRANI =====
+# npc.syahrani
+? misi.hari1==1 -> syahrani.sambut
+? misi.hari3==3 -> syahrani.keputusan
+? jam<9 -> .pagi
+? misi.atap>=2&!misi_atap_lapor -> .atap
+-> .biasa
+# npc.syahrani.pagi
+syahrani(senyum): Pagi, {sapa}. Kalau kapurnya habis, ada setengah kotak di laci saya. Setengahnya lagi saya simpan untuk keadaan darurat.
+-> selesai
+# npc.syahrani.atap
+syahrani(kaget): Seng itu dari Acil Imah? Astaga. Saya sudah tiga kali mengajukan perbaikan, dan jawabannya selalu "diproses".
+@ flag:misi_atap_lapor; rel.syahrani:+5
+syahrani(senyum): Terima kasih, {sapa}. Untuk urusan yang ini, saya tidak malu dibantu.
+-> selesai
+# npc.syahrani.biasa
+syahrani: Bagaimana VIII-B?
+> Ramai, tapi saya mulai hafal sifat mereka. {rel.syahrani:+1} -> .b1
+> Saya lelah, Pak. {stres:-3} -> .b2
+> Permisi dulu, Pak. -> selesai
+# npc.syahrani.b1
+syahrani(senyum): Itu tandanya {sapa} sudah jadi wali mereka, walau suratnya belum ada.
+-> selesai
+# npc.syahrani.b2
+syahrani(sedih): Duduklah sebentar kalau perlu. Tidak ada yang lebih rajin dari guru yang tahu kapan harus duduk.
+-> selesai
+
+// ===== BU RATNA =====
+# npc.ratna
+? misi.hari2==2 -> ratna.berkas
+? !kenal_ratna -> .kenal
+? misi.hari1==3 -> .jurnal
+-> .biasa
+# npc.ratna.kenal
+@ flag:kenal_ratna
+ratna: Guru baru? Ratna. Saya pegang kurikulum. Kursi dekat jendela itu kursi {sapa}.
+ratna(ragu): Jurnal diisi di hari yang sama. Bukan besok, bukan "nanti saya rapel". Di hari yang sama.
+> Siap, Bu. {rel.ratna:+3} -> .k1
+> Kalau sangat lelah, boleh menyusul? {rel.ratna:-1} -> .k2
+# npc.ratna.k1
+ratna(senyum): Bagus. Yang menjawab "siap" biasanya bertahan dua minggu. Buktikan saya salah.
+-> selesai
+# npc.ratna.k2
+ratna(ragu): Lelah itu alasan yang jujur. Tapi yang membaca jurnal tidak pernah lelah, {sapa}.
+-> selesai
+# npc.ratna.jurnal
+ratna: Jurnalnya di meja {sapa}. Tulis yang benar-benar terjadi, bukan yang seharusnya terjadi.
+-> selesai
+# npc.ratna.biasa
+ratna: Ada yang bisa saya bantu?
+> Minta saran mengajar, Bu. [!saran_hari] {flag:saran_hari;mengajar:+2;rel.ratna:+2;waktu:10} -> .saran
+> Ibu tidak istirahat? {rel.ratna:+1} -> .rehat
+> Tidak, Bu. Permisi. -> selesai
+# npc.ratna.saran
+? hari==1 -> .s1
+? hari==2 -> .s2
+-> .s3
+# npc.ratna.s1
+ratna: Kalau kelas mulai ribut, jangan menaikkan suara. Turunkan. Mereka akan diam karena penasaran.
+-> selesai
+# npc.ratna.s2
+ratna: Anak yang salah menjawab jangan diberi jawaban. Beri pertanyaan yang lebih kecil. Lama-lama dia sampai sendiri.
+-> selesai
+# npc.ratna.s3
+ratna: Pilih satu anak setiap hari, lalu perhatikan betul-betul. Sepuluh hari, sepuluh anak. Tidak ada pelatihan yang mengajarkan itu.
+-> selesai
+# npc.ratna.rehat
+ratna(senyum): Ini istirahat saya. Teh dan tumpukan yang tinggal separuh.
+-> selesai
+
+// ===== PAK BAYU =====
+# npc.bayu
+? misi.hari3==2 -> bayu.tawaran
+? !kenal_bayu -> .kenal
+? hari==2&!bayu_galon -> .galon
+-> .biasa
+# npc.bayu.kenal
+@ flag:kenal_bayu
+bayu(senyum,wave): Akhirnya ada yang lebih baru dari saya! Bayu, PJOK. Honorer juga. Angkatan ketujuh... maksudnya tahun ketujuh.
+> Tujuh tahun? Apa yang bikin Bapak bertahan? {rel.bayu:+4} -> .k1
+> Ada kiat bertahan hidup, Pak? {rel.bayu:+3;flag:kiat} -> .k2
+# npc.bayu.k1
+bayu: Peluit. Begitu saya tiup, dua puluh anak menoleh. Di rumah, kucing saja tidak menoleh.
+bayu(ragu): Yang serius? Saya juga tidak tahu. Mungkin karena belum ada yang menggantikan.
+-> selesai
+# npc.bayu.k2
+bayu(senyum): Tiga. Isi bensin botolan jangan tunggu habis. Bawa bekal. Dan jangan pernah menghitung honor dibagi jam kerja.
+bayu(ragu): Saya pernah menghitungnya. Sekali. Jangan.
+-> selesai
+# npc.bayu.galon
+@ flag:bayu_galon
+bayu(ragu): Sore ini saya antar galon ke tujuh rumah. Hujan begini, jalannya jadi bubur.
+> Hati-hati, Pak. Titip salam untuk si kecil. {rel.bayu:+3} -> selesai
+> Mau saya bantu antar dua rumah? {rel.bayu:+7;energi:-8;waktu:35;flag:bantu_galon} -> .g2
+# npc.bayu.g2
+bayu(kaget): Serius? {sapa} ini guru atau malaikat?
+aku(senyum): Guru. Gajinya kurang lebih sama.
+bayu(senyum): Ha! Itu harus saya ceritakan ke Bu Ratna.
+-> selesai
+# npc.bayu.biasa
+bayu(senyum): Voli sore? Kurang satu orang. Selalu kurang satu orang.
+> Ayo, sebentar saja. [energi>=20] {energi:-10;stres:-10;rel.bayu:+3;waktu:30} -> .voli
+> Lain kali, Pak. -> selesai
+# npc.bayu.voli
+bayu(senyum): Nah! Servisnya bagus. Arahnya saja yang belum.
+-> selesai
+
+// ===== BU LESTARI =====
+# npc.lestari
+? misi.hari1==4 -> lestari.honor1
+? misi.hari2==3 -> lestari.honor2
+-> .biasa
+# npc.lestari.biasa
+lestari(senyum): Perlu apa, {sapa}? Stempel, tanda tangan, atau telinga?
+> Fotokopi lembar latihan, Bu. (Rp5.000) [uang>=5000] {uang:-5000:Fotokopi latihan;tas.fotokopi:+1;waktu:5} -> .kopi
+> Bagaimana kabar honor? -> .honor
+> Hanya menyapa. {rel.lestari:+1} -> selesai
+# npc.lestari.kopi
+lestari: Sepuluh lembar. Tintanya sedang irit, jadi agak abu-abu. Anggap saja tema.
+-> selesai
+# npc.lestari.honor
+lestari(ragu): Tercatat {honor} yang belum terbayar. Saya cek tiap pagi, {sapa}. Sebelum menyeduh kopi.
+-> selesai
+
+// ===== ACIL IMAH =====
+# npc.imah
+? misi.hari1==5 -> .pertama
+? misi.atap==1 -> .seng
+-> .belanja
+# npc.imah.pertama
+imah(senyum): Eh, guru baru kah? Masuk, masuk. Panggil Acil Imah saja.
+imah: Anak saya dulu sekolah di Cahaya Rimba. Sekarang jadi mandor. Masih suka salah tulis, tapi jadi mandor.
+imah(senyum): Guru itu harganya beda. Lebih murah sedikit, jangan bilang-bilang.
+@ flag:kenal_imah; rel.imah:+4; misi:hari1:6
+@ flag:buka_warung
+-> selesai
+# npc.imah.belanja
+imah(senyum): Cari apa, {sapa}?
+> Lihat-lihat dagangan. {flag:buka_warung} -> selesai
+> Bagaimana kabar warung, Cil? {rel.imah:+2;stres:-2} -> .kabar
+> Tidak, Cil. Lewat saja. -> selesai
+# npc.imah.kabar
+? hari>=3 -> .kabar3
+imah: Kada apa-apa. Sepi kalau tanggal tua, ramai kalau tanggal muda. Kecuali guru. Guru itu sama terus tiap tanggal.
+-> selesai
+# npc.imah.kabar3
+imah(ragu): Bayu tadi beli rokok sebatang, lalu dikembalikan. Katanya sayang uangnya. Ada apa dengan dia?
+-> selesai
+# npc.imah.seng
+imah(ragu): Seng bekas? Ada tiga lembar di belakang, sisa dapur saya. Mau dipakai apa?
+> Menambal plafon dan atap VIII-B, Cil. {rel.imah:+5} -> .seng2
+# npc.imah.seng2
+imah(kaget): Masih bocor yang itu? Waktu anak saya di sana juga sudah bocor!
+imah(senyum): Ambil. Tiga puluh ribu saja, buat ganti ongkos angkat.
+> Ini uangnya, Cil. [uang>=30000] {uang:-30000:Seng bekas;flag:punya_seng;misi:atap:2} -> .seng3
+> Uang saya sedang tipis, Cil. {flag:punya_seng;misi:atap:2;rel.imah:+2;stres:+2} -> .seng4
+# npc.imah.seng3
+imah: Nanti saya suruh orang antar ke Paman Dullah. Masa guru memikul seng.
+-> selesai
+# npc.imah.seng4
+imah(senyum): Ya sudah, bawa. Bayarnya dengan rapor bagus cucu saya, dua tahun lagi.
+-> selesai
+
+// ===== PAMAN DULLAH =====
+# npc.dullah
+? misi.atap==0 -> .atap
+? misi.atap==2 -> .seng
+-> .biasa
+# npc.dullah.atap
+dullah: Plafon VIII-B? Iya, {sapa}. Saya bisa naik, palu ada, paku ada. Sengnya yang tidak ada.
+dullah(ragu): Sudah saya ganjal terpal dua kali. Terbang terus.
+@ misi:atap:1; waktu:4
+dullah: Coba tanya Acil Imah. Dapurnya baru dibongkar, siapa tahu ada sisa.
+-> selesai
+# npc.dullah.seng
+dullah(senyum): Wah, seng betulan. Baru kali ini ada guru datang membawa atap.
+dullah: Sore nanti saya naik. Besok embernya boleh pensiun.
+@ misi:atap:3; flag:atap_beres; rel.dullah:+8; reputasi:+5; stres:-5; waktu:6
+-> selesai
+# npc.dullah.biasa
+? jam>=13 -> .sore
+dullah(senyum): Pagi, {sapa}. Daun ketapang ini tidak pernah libur.
+> Biar saya bantu menyapu sebentar. [energi>=12] {energi:-4;rel.dullah:+4;stres:-3;waktu:8} -> .sapu
+> Mari, Paman. -> selesai
+# npc.dullah.sapu
+dullah(kaget): Jangan, nanti kapurnya tidak sempat habis. ...Ya sudah, yang bagian sana, ya.
+-> selesai
+# npc.dullah.sore
+dullah: Gerbang saya kunci pukul lima. Tapi kalau {sapa} masih di dalam, saya pura-pura lupa.
+-> selesai
+
+// ===== PAK KARIM =====
+# npc.karim
+? misi.rangga==2 -> karim.temu
+? misi.rangga==4 -> karim.sepakat
+? misi.rangga==3 -> .ikan
+? misi.rangga>=5 -> .akrab
+-> .asing
+# npc.karim.asing
+karim: Cari siapa? Kalau ikan, sudah habis dijemput pengepul.
+-> selesai
+# npc.karim.ikan
+karim: Mejanya di sana, {sapa}. Yang besar pisahkan, yang kecil untuk dijemur.
+-> selesai
+# npc.karim.akrab
+karim(senyum): Rangga berangkat pagi tadi. Sebelum saya bangun. Biasanya saya yang membangunkan dia untuk menjala.
+-> selesai
+
+// ===== PESAN & TELEPON =====
+# ibu.telepon1
+ibu(senyum): Nak? Kedengaran tidak? Bagaimana hari pertamanya?
+aku(senyum): Baik, Bu. Muridnya sepuluh. Ada yang sudah berani menguap di depan saya.
+ibu(senyum): Dulu kamu juga begitu. Bu Guru Aminah sampai datang ke rumah.
+ibu(ragu): Nak... obat Ibu tinggal untuk tiga hari. Tapi jangan dipikirkan dulu, ya. Kamu makan yang benar.
+> Nanti aku kirim, Bu. Jangan ditunda minum obatnya. {flag:janji_obat;stres:+3} -> .janji
+> Honorku belum turun, Bu. Maaf. {stres:-2;flag:jujur_ibu} -> .jujur
+# ibu.telepon1.janji
+ibu: Kalau ada saja. Kalau tidak ada, Ibu masih punya jahe.
+-> selesai
+# ibu.telepon1.jujur
+ibu(senyum): Ibu tidak menelepon untuk uang, Nak. Ibu menelepon karena rumah ini sepi kalau tidak ada yang mengomel soal PR.
+-> selesai
+# ibu.telepon2
+? obat_terkirim -> .sampai
+ibu(ragu): Nak, sudah makan?
+aku(ragu): Sudah, Bu. Obat Ibu bagaimana?
+ibu: Ibu minum selang sehari dulu. Kata orang apotek boleh... kata Ibu juga boleh.
+@ stres:+6
+aku(sedih): Bu. Itu bukan kata orang apotek.
+-> selesai
+# ibu.telepon2.sampai
+ibu(senyum): Obatnya sudah sampai. Ibu minum teratur, jangan khawatir.
+ibu: Kamu kirim berapa, Nak? Jangan-jangan kamu yang tidak makan.
+@ stres:-6
+aku(senyum): Aku makan, Bu. Telur itu juga makan.
+-> selesai

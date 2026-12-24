@@ -1,0 +1,754 @@
+class_name Utama
+extends Node3D
+## Perakit permainan: memuat dunia, mengalirkan hari, menghubungkan pemain, NPC, misi, dan semua layar.
+
+const MENIT_PER_DETIK := .5          # 1 detik nyata = 30 detik di dunia permainan
+const MULAI_KELAS := 7.5
+const BATAS_KELAS := 9.4
+const CUACA := {1: [.18, 0.0], 2: [.95, .75], 3: [.35, 0.0]}
+
+var dunia: Dunia
+var pemain: Pemain
+var motor: Node3D
+var npc := {}
+var kursi := {}
+var mapel_semua := {}
+var hud: Hud
+var percakapan: Percakapan
+var sesi: Sesi
+var meja: Meja
+var ponsel: Ponsel
+var sinema: Sinema
+var menu: Menu
+var mode := "muat"                   # muat, judul, cipta, main
+var sibuk := 0                       # >0 = layar/adegan sedang memegang kendali
+var jam_beku := false
+var sesi_aktif := false
+var bot := false
+var bot_gaya := "baik"
+var _ui := CanvasLayer.new()
+var _tirai := ColorRect.new()
+var _tirai_l: Label
+var _t1 := 0.0
+var _t2 := 0.0
+var _jam_lalu := 0.0
+var _cam_t := 0.0
+
+func _ready() -> void:
+	RenderingServer.set_default_clear_color(Color(.06, .09, .08))
+	add_child(_ui)
+	_tirai.color = Color(.035, .055, .048, 1)
+	_tirai.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_tirai.theme = Ui.tema()
+	_tirai_l = Ui.label("", 25, Ui.KERTAS, "Lora-Italic", true)
+	_tirai_l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_tirai_l.anchor_left = .15
+	_tirai_l.anchor_right = .85
+	_tirai_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tirai_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_tirai.add_child(_tirai_l)
+	_ui.add_child(_tirai)
+	await _muat()
+	ke_judul()
+
+func _muat() -> void:
+	var t0 := Time.get_ticks_msec()
+	var bar := Ui.bar(0, Ui.KUNYIT, 360, 6)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	bar.offset_left = -180
+	bar.offset_right = 180
+	bar.offset_top = 70
+	bar.offset_bottom = 76
+	_tirai.add_child(bar)
+	_tirai_l.text = "Menyiapkan pagi di Sotek"
+	await get_tree().process_frame
+	dunia = Dunia.new()
+	add_child(dunia)
+	dunia.progress.connect(func(p: float, _t: String): bar.nilai = p * 60)
+	await dunia.build()
+	mapel_semua = Game.baca_json("res://data/mapel.json")
+	Dialog.naskah.size()
+	pemain = Pemain.new()
+	pemain.dunia = dunia
+	add_child(pemain)
+	pemain.bentuk()
+	motor = MeshInstance3D.new()
+	(motor as MeshInstance3D).mesh = EnvMat.mesh_of("motor")
+	dunia.add_child(motor)
+	pemain.pasang_motor(motor)
+	var d := Game.baca_json("res://data/npc.json")
+	kursi = d.kursi
+	var i := 0
+	for id: String in d.jadwal:
+		var n := Npc.new()
+		dunia.add_child(n)
+		n.pasang(dunia, id, d.jadwal[id])
+		npc[id] = n
+		i += 1
+		bar.nilai = 60 + 36.0 * i / d.jadwal.size()
+		await get_tree().process_frame
+	_bangun_ui()
+	_kualitas()
+	Setelan.berubah.connect(_kualitas)
+	bar.queue_free()
+	print("[muat] %d ms, %d NPC, renderer %s" % [Time.get_ticks_msec() - t0, npc.size(), RenderingServer.get_current_rendering_method()])
+
+func _bangun_ui() -> void:
+	hud = Hud.new(); sesi = Sesi.new(); percakapan = Percakapan.new(); meja = Meja.new(); ponsel = Ponsel.new(); sinema = Sinema.new(); menu = Menu.new()
+	for c: Control in [hud, sesi, percakapan, meja, ponsel, sinema, menu]:
+		_ui.add_child(c)
+		c.siapkan(self)
+	hud.visible = false
+	var kotak := hud._notif
+	kotak.reparent(_ui, false)
+	kotak.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	kotak.offset_top = 22
+	kotak.offset_left = -210
+	kotak.offset_right = 210
+	kotak.theme = Ui.tema()
+	_ui.move_child(_tirai, -1)
+	hud.aksi.connect(_interaksi)
+	hud.hp.connect(buka_ponsel)
+	hud.jeda.connect(buka_jeda)
+	ponsel.tutup.connect(func(): lepas())
+	ponsel.tunggu.connect(func(j: float): tunggu_sampai(j))
+	menu.mulai_baru.connect(_cipta)
+	menu.muat_slot.connect(_muat_slot)
+	menu.tutup.connect(func(): menu.sembunyi(); lepas())
+	menu.ke_judul.connect(ke_judul)
+	menu.putar_galeri.connect(_galeri)
+
+func _kualitas() -> void:
+	dunia.set_quality(Setelan.grafis())
+
+# ---------- kendali ----------
+func pegang() -> void:
+	sibuk += 1
+	_segarkan_kendali()
+
+func lepas() -> void:
+	sibuk = maxi(0, sibuk - 1)
+	_segarkan_kendali()
+
+func _segarkan_kendali() -> void:
+	var on := mode == "main" and sibuk == 0
+	pemain.aktif = on
+	hud.visible = on
+	if not on:
+		pemain.velocity = Vector3.ZERO
+	if not bot:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if on and not Setelan.sentuh() else Input.MOUSE_MODE_VISIBLE
+
+func _unhandled_input(e: InputEvent) -> void:
+	if mode != "main" or sibuk > 0:
+		return
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		pemain.input_kamera(e.relative)
+	elif e is InputEventMouseButton and e.pressed and not Setelan.sentuh() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif e.is_action_pressed("aksi"):
+		get_viewport().set_input_as_handled()
+		_interaksi()
+	elif e.is_action_pressed("hp"):
+		get_viewport().set_input_as_handled()
+		buka_ponsel()
+	elif e.is_action_pressed("jurnal"):
+		get_viewport().set_input_as_handled()
+		buka_ponsel(3)
+	elif e.is_action_pressed("jeda"):
+		get_viewport().set_input_as_handled()
+		buka_jeda()
+
+func buka_ponsel(tab := -1) -> void:
+	if mode != "main" or sibuk > 0 or pemain.naik_motor and absf(pemain.laju) > 1:
+		return
+	pegang()
+	ponsel.buka(tab)
+
+func buka_jeda() -> void:
+	if mode != "main" or sibuk > 0:
+		return
+	_catat_posisi()
+	pegang()
+	menu.visible = true
+	menu.jeda()
+
+func _notification(w: int) -> void:
+	# Android: tombol kembali = jeda; aplikasi masuk latar = simpan otomatis
+	if w == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if mode == "main" and sibuk == 0:
+			buka_jeda()
+	elif w == NOTIFICATION_APPLICATION_PAUSED and mode == "main" and sibuk == 0:
+		simpan_auto()
+
+# ---------- judul & pencipta karakter ----------
+func ke_judul() -> void:
+	mode = "judul"
+	sibuk = 0
+	if pemain.naik_motor:
+		pemain.turun()
+	Game.S = Game.baru()
+	Game.S.jam = 6.72
+	_segarkan_kendali()
+	pemain.cam_bebas = true
+	pemain.tokoh.visible = false
+	dunia.langit.hour = 6.72
+	dunia.langit.set_weather(.22, 0, true)
+	dunia.langit.indoor = 0
+	dunia.update_lamps(6.72, .2)
+	motor.global_position = Vector3(-150, 0, 14)
+	for n: Npc in npc.values():
+		n.tahan = 0
+		n.segarkan(6.72, true)
+	npc.syahrani.global_position = Vector3(-1.8, 0, 9.5)
+	_cam_t = 0
+	Sfx.musik("judul")
+	Sfx.suasana({"siang": .6})
+	menu.judul()
+	await _buka_tirai(1.2)
+
+func _cam_judul(d: float) -> void:
+	_cam_t += d
+	var x := sin(_cam_t * .05) * 1.5
+	pemain.cam.global_position = Vector3(5.6 + x, 1.75, 8.2)
+	pemain.cam.look_at(Vector3(-7.5 + x * .3, 2.3, -22))
+	pemain.cam.fov = 48
+
+func _cipta() -> void:
+	mode = "cipta"
+	menu.pencipta(func(): permainan_baru(), func(): ke_judul())
+
+func pratinjau() -> void:
+	var p := Vector3(-3.0, 0, 1.0)
+	pemain.cam_bebas = true
+	pemain.global_position = p
+	pemain.tokoh.rotation = Vector3.ZERO
+	pemain.tokoh.rotation.y = .28
+	pemain.tokoh.visible = true
+	pemain.tokoh.main("idle")
+	pemain.cam.global_position = p + Vector3(.92, 1.28, 3.15)
+	pemain.cam.look_at(p + Vector3(.92, 1.0, 0))
+	pemain.cam.fov = 40
+	pemain.tokoh.lihat = pemain.cam.global_position
+
+func permainan_baru() -> void:
+	await _tutup_tirai("", .5)
+	menu.sembunyi()
+	_masuk_dunia()
+	Game.simpan(0)
+	await _cinematic("prolog")
+	_mulai_hari()
+
+func _muat_slot(i: int) -> void:
+	await _tutup_tirai("", .4)
+	if not Game.muat(i):
+		Game.notif.emit("Slot ini tidak bisa dimuat.", "buruk")
+		await _buka_tirai(.4)
+		return
+	menu.sembunyi()
+	_masuk_dunia()
+	if Game.S.get("pos") is Array and Game.S.pos.size() == 4:
+		pemain.taruh(Vector3(Game.S.pos[0], Game.S.pos[1] + .05, Game.S.pos[2]), Game.S.pos[3])
+	sibuk = 0
+	_segarkan_kendali()
+	await _buka_tirai(.8)
+
+func _masuk_dunia() -> void:
+	mode = "main"
+	sibuk = 0
+	jam_beku = false
+	pemain.bentuk()
+	pemain.cam_bebas = false
+	_taruh_motor()
+	_terapkan_cuaca(true)
+	pemain.taruh(_kamar(), PI)
+	_jam_lalu = Game.S.jam
+	_segarkan_npc(true)
+	Sfx.musik("")
+	hud.segarkan()
+
+func _kamar() -> Vector3: return Vector3(-149.5, .6, 7.4)
+
+func _taruh_motor() -> void:
+	var m: Array = Game.S.motor
+	motor.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(m[3]))), Vector3(m[0], m[1], m[2]))
+
+func _terapkan_cuaca(langsung := false) -> void:
+	var c: Array = CUACA.get(int(Game.S.hari), [[.25, 0.0], [.6, 0.0], [.9, .6], [.1, 0.0]][int(Game.S.hari) % 4])
+	Game.S.cuaca = c
+	dunia.langit.hour = Game.S.jam
+	dunia.langit.set_weather(c[0], c[1], langsung)
+	dunia.update_lamps(Game.S.jam, c[0])
+
+# ---------- tirai, waktu ----------
+func _tutup_tirai(t := "", d := .5) -> void:
+	_tirai.visible = true
+	_tirai.mouse_filter = Control.MOUSE_FILTER_STOP
+	_tirai_l.text = Game.isi(t)
+	var tw := create_tween()
+	tw.tween_property(_tirai, "modulate:a", 1.0, d * (.05 if bot else 1.0))
+	await tw.finished
+
+func _buka_tirai(d := .6) -> void:
+	var tw := create_tween()
+	tw.tween_property(_tirai, "modulate:a", 0.0, d * (.05 if bot else 1.0))
+	await tw.finished
+	_tirai.visible = false
+	_tirai.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tirai_l.text = ""
+
+func jeda_detik(d: float) -> void:
+	await get_tree().create_timer(d * (.03 if bot else 1.0)).timeout
+
+func lewat_waktu(menit: float, teks := "", _anim := "") -> void:
+	## waktu melompat dengan layar redup, NPC langsung berada di kegiatan berikutnya
+	await _tutup_tirai(teks, .35)
+	Game.waktu(menit)
+	_jam_lalu = Game.S.jam
+	dunia.langit.hour = Game.S.jam
+	dunia.langit.overcast = Game.S.cuaca[0]
+	_segarkan_npc(true)
+	await jeda_detik(1.7 if teks else .5)
+	await _buka_tirai(.45)
+
+func tunggu_sampai(j: float) -> void:
+	if Game.S.jam >= j:
+		return
+	pegang()
+	var m: float = (j - Game.S.jam) * 60.0
+	Game.ubah("energi", m * .03)
+	Game.ubah("stres", -m * .015)
+	await lewat_waktu(m, "Pukul %s." % Game.jam_teks(j))
+	lepas()
+
+func _segarkan_npc(lompat := false) -> void:
+	for n: Npc in npc.values():
+		n.segarkan(Game.S.jam, lompat)
+
+# ---------- putaran utama ----------
+func _process(d: float) -> void:
+	if mode == "judul":
+		_cam_judul(d)
+	if mode != "main":
+		return
+	if pemain.aktif and not jam_beku:
+		Game.S.jam = minf(Game.S.jam + d * MENIT_PER_DETIK / 60.0, 23.95)
+		dunia.langit.hour = Game.S.jam
+	_t1 -= d
+	if _t1 <= 0:
+		_t1 = .1
+		_ruang()
+		if pemain.aktif:
+			pemain.cari_fokus(_titik())
+	_t2 -= d
+	if _t2 <= 0:
+		_t2 = .5
+		if pemain.aktif and not jam_beku:
+			_segarkan_npc()
+			dunia.update_lamps(Game.S.jam, dunia.langit.overcast)
+			_lonceng()
+			_pengaman()
+			hud.segarkan()
+			hud.area(dunia.area_at(pemain.global_position))
+		_suasana()
+
+func _ruang() -> void:
+	var a: float = dunia.zone_at(pemain.cam.global_position).get("amb", 1.0)
+	if not sinema.jalan:
+		dunia.langit.indoor = 1.0 if a < .6 else (.35 if a < .9 else 0.0)
+	pemain.tokoh.amb(dunia.zone_at(pemain.global_position + Vector3(0, .4, 0)).get("amb", 1.0))
+	for n: Npc in npc.values():
+		if n.visible:
+			n.amb(dunia.zone_at(n.global_position + Vector3(0, .4, 0)).get("amb", 1.0))
+
+func _suasana() -> void:
+	if sesi_aktif or sinema.jalan:
+		return
+	var j: float = Game.S.jam
+	var malam := clampf((j - 17.8) / .8, 0, 1) if j > 12 else clampf((5.9 - j) / .5, 0, 1)
+	var dl: float = dunia.langit.indoor
+	var p := pemain.global_position
+	var h: float = dunia.langit.rain_amt
+	var sg := clampf(1.0 - (Vector2(p.x - 82, p.z + 45).length() - 12) / 45.0, 0, 1)
+	Sfx.suasana({"siang": (1 - malam) * (1 - h) * lerpf(.75, .4, dl), "malam": malam * lerpf(.8, .45, dl), "hujan": h * lerpf(.9, .75, dl), "sungai": sg * .7, "kelas": .22 if j > 7.5 and j < 12.6 and p.distance_to(Vector3(0, 0, -30)) < 24 else 0.0})
+
+func _lonceng() -> void:
+	for b: float in [7.5, 9.3, 10.0, 12.67]:
+		if _jam_lalu < b and Game.S.jam >= b and pemain.global_position.distance_to(dunia.mark("flag")) < 70:
+			Sfx.main("bel", -8)
+	_jam_lalu = Game.S.jam
+
+func posisi_tujuan() -> Variant:
+	var di: String = Game.tujuan().get("di", "")
+	if di.begins_with("npc."):
+		var n: Npc = npc[di.substr(4)]
+		return n.global_position if n.visible else null
+	match di:
+		"rumah.meja": return dunia.tag.meja_kerja.origin
+		"rumah.ranjang": return dunia.tag.ranjang.origin
+		"kelas.mulai": return dunia.node_pos("k_in")
+		"guru.meja": return dunia.tag.meja0.origin
+		"ikan.meja": return dunia.tag.meja_ikan.origin
+	return null
+
+func _pengaman() -> void:
+	## menjaga alur harian tetap bisa diselesaikan walau pemain melewatkan jam atau orang tertentu
+	var j: float = Game.S.jam
+	var h := int(Game.S.hari)
+	var id: String = "hari%d" % h if h <= 3 else "harian"
+	var t := Game.tahap(id)
+	if j > BATAS_KELAS and not Game.flag("ajar_%d" % h) and not Game.flag("bolos_%d" % h):
+		Game.set_flag("bolos_%d" % h)
+		Game.ubah("reputasi", -8, false)
+		Game.ubah("stres", 6)
+		for m: String in Game.MURID:
+			Game.S.murid[m].minat = maxf(0, Game.S.murid[m].minat - 3)
+		Game.pesan("syahrani", "Kelas VIII-B tadi kosong. Anak-anak menunggu sampai bel. Besok jangan terulang ya, %s." % Game.sapaan())
+	if Game.flag("bolos_%d" % h):
+		if id == "hari1" and t >= 2 and t < 4: Game.misi_ke(id, 4)
+		elif id in ["hari2", "hari3", "harian"] and t < 2: Game.misi_ke(id, 2)
+	t = Game.tahap(id)
+	if id == "hari1":
+		if j > 14.55 and t < 5:
+			if t < 2: Game.pesan("syahrani", "Saya tunggu sampai siang. Besok pagi kita bicara, ya.")
+			else: Game.pesan("lestari", "Honor bulan ini belum cair. Maaf saya sampaikan lewat pesan.")
+			Game.misi_ke(id, 5)
+		if j > 20.7 and t == 5:
+			Game.misi_ke(id, 6)
+			Game.notif.emit("Warung sudah tutup.", "info")
+	elif id == "hari2":
+		if j > 14.35 and t < 3:
+			Game.pesan("ratna", "Berkasnya sudah saya rapikan sendiri.")
+			Game.ubah_rel("ratna", -4)
+			Game.misi_ke(id, 3)
+		if j > 14.4 and Game.tahap(id) == 3:
+			Game.jalankan("honor:200000:Honor (sebagian)")
+			Game.pesan("lestari", "Honornya baru cair sebagian, saya kirim lewat rekening.")
+			Game.misi_ke(id, 4)
+	elif id == "hari3":
+		if j > 17.15 and t < 3:
+			Game.pesan("bayu", "Ada lowongan admin gudang di kota. Gajinya tetap. Pikirkan baik-baik.")
+			Game.set_flag("tahu_tawaran")
+			Game.misi_ke(id, 3)
+		if j > 17.2 and Game.tahap(id) == 3:
+			_telepon("syahrani.keputusan")
+	if j > 23.2:
+		_pulang_paksa()
+
+func _pulang_paksa() -> void:
+	pegang()
+	if pemain.naik_motor:
+		pemain.turun()
+	await _tutup_tirai("Sudah larut. Kamu pulang dengan mata setengah terpejam.", .6)
+	Game.ubah("energi", -10)
+	pemain.taruh(_kamar(), PI)
+	await jeda_detik(2)
+	lepas()
+	await tidur()
+
+func _telepon(id: String) -> void:
+	pegang()
+	Sfx.main("dering", -6)
+	pemain.tokoh.main("phone")
+	await jeda_detik(1.2)
+	await percakapan.mulai(id)
+	pemain.tokoh.main("idle")
+	lepas()
+
+# ---------- titik interaksi ----------
+func _titik() -> Array:
+	var o: Array = []
+	if pemain.naik_motor:
+		return o
+	var pp := pemain.global_position
+	var j: float = Game.S.jam
+	var h := int(Game.S.hari)
+	for id: String in npc:
+		var n: Npc = npc[id]
+		if n.visible and n.tahan == 0 and n.global_position.distance_squared_to(pp) < 12:
+			o.append({"pos": n.global_position, "r": 2.7 if id in ["imah"] else 2.0, "label": "Belanja / bicara dengan Acil Imah" if id == "imah" else "Bicara dengan " + n.label, "fn": bicara.bind(id), "urut": -.2})
+	if pp.distance_squared_to(motor.global_position) < 6:
+		o.append({"pos": motor.global_position, "r": 1.9, "label": "Naik motor", "fn": _naik})
+	if pp.x < -140:
+		var tg := dunia.tag
+		var siap: bool = Game.S.siap.get("hari", 0) == h
+		if j < 12 and not siap and not Game.flag("ajar_%d" % h):
+			o.append({"pos": tg.meja_kerja.origin, "r": 1.7, "label": "Siapkan bahan ajar", "fn": meja.bahan_ajar})
+		elif j >= 15 and not Game.flag("malam_%d" % h):
+			o.append({"pos": tg.meja_kerja.origin, "r": 1.7, "label": "Periksa latihan dan atur uang", "fn": _meja_malam})
+		o.append({"pos": tg.kompor.origin, "r": 1.5, "label": "Masak", "fn": meja.masak})
+		o.append({"pos": tg.ranjang.origin, "r": 2.1, "label": "Tidur sampai besok" if j >= 17.5 else "Rebahan satu jam", "fn": tidur if j >= 17.5 else _rebahan, "urut": .3})
+	elif pp.x > -40 and pp.x < 40 and pp.z < 16:
+		if not Game.flag("ajar_%d" % h) and j < BATAS_KELAS:
+			o.append({"pos": dunia.node_pos("teach"), "r": 3.4, "label": "Mulai mengajar" if j >= MULAI_KELAS - .1 else "Tunggu bel lalu mengajar", "fn": mengajar})
+		if Game.flag("ajar_%d" % h) and not Game.flag("jurnal_%d" % h):
+			o.append({"pos": dunia.tag.meja0.origin, "r": 1.9, "label": "Isi jurnal mengajar", "fn": _isi_jurnal})
+		if not Game.flag("baca_%d" % h):
+			o.append({"pos": dunia.mark("perpus.room_PERPUS"), "r": 2.4, "label": "Baca buku metode mengajar (30 menit)", "fn": _baca})
+		o.append({"pos": dunia.mark("kantin.counter"), "r": 1.9, "label": "Kantin kejujuran: pisang goreng Rp2.000", "fn": _pisang})
+	elif pp.x > 60:
+		if Game.tahap("rangga") == 3:
+			o.append({"pos": dunia.tag.meja_ikan.origin, "r": 2.0, "label": "Pilah ikan", "fn": _pilah_ikan, "urut": -.5})
+		if not Game.flag("sungai_%d" % h):
+			o.append({"pos": dunia.node_pos("jetty"), "r": 2.2, "label": "Duduk memandang sungai", "fn": _sungai})
+	elif pp.distance_squared_to(dunia.node_pos("ms")) < 40 and not Game.flag("teras_%d" % h):
+		o.append({"pos": dunia.node_pos("ms"), "r": 2.2, "label": "Duduk sejenak di teras musholla", "fn": _teras})
+	return o
+
+func _interaksi() -> void:
+	if mode != "main" or sibuk > 0:
+		return
+	if pemain.naik_motor:
+		if absf(pemain.laju) < 3:
+			pemain.turun()
+			_catat_posisi()
+		else:
+			Game.notif.emit("Pelankan motor dulu.", "info")
+		return
+	if pemain.fokus == null:
+		return
+	var f: Dictionary = pemain.fokus
+	pemain.fokus = null
+	pegang()
+	await (f.fn as Callable).call()
+	lepas()
+
+func _naik() -> void:
+	if Game.S.bensin <= 0:
+		Game.notif.emit("Tangkinya kosong. Acil Imah menjual bensin botolan.", "info")
+	Sfx.main("starter", -6)
+	pemain.naik()
+
+func bicara(id: String) -> void:
+	await percakapan.mulai("npc." + id, id)
+	if Game.flag("buka_warung"):
+		Game.S.flag.erase("buka_warung")
+		await meja.warung()
+	if Game.flag("mulai_berkas"):
+		Game.S.flag.erase("mulai_berkas")
+		var s: float = await meja.pilah(Meja.BERKAS)
+		Game.set_flag("berkas_rapi", s >= .6)
+		Game.ubah_rel("ratna", 4 if s >= .6 else 1)
+		await percakapan.mulai("ratna.berkas_selesai", "ratna")
+
+# ---------- kegiatan ----------
+func mapel_data() -> Dictionary: return mapel_semua.mapel[int(Game.S.mapel)]
+
+func mengajar() -> void:
+	var h := int(Game.S.hari)
+	if h == 1 and Game.tahap("hari1") < 2:
+		Game.notif.emit("Temui Pak Syahrani dulu di ruang guru.", "info")
+		return
+	if Game.S.jam < MULAI_KELAS - .1:
+		await lewat_waktu((MULAI_KELAS - Game.S.jam) * 60, "Kamu menata kursi baris belakang sambil menunggu bel.")
+	await _tutup_tirai("", .4)
+	await get_tree().process_frame
+	_tirai_l.text = "VIII-B"
+	_buka_tirai(.9)
+	await sesi.jalankan()
+	Game.set_flag("ajar_%d" % h)
+	_jam_lalu = Game.S.jam
+	Game.misi_ke("hari%d" % h if h <= 3 else "harian", 3 if h == 1 else 1)
+	simpan_auto()
+
+func _isi_jurnal() -> void:
+	var h := int(Game.S.hari)
+	await meja.jurnal()
+	if Game.flag("jurnal_%d" % h):
+		Game.misi_ke("hari%d" % h if h <= 3 else "harian", 4 if h == 1 else 2)
+		simpan_auto()
+
+func _meja_malam() -> void:
+	await meja.malam()
+	var h := int(Game.S.hari)
+	if Game.flag("malam_%d" % h):
+		if h == 1: Game.misi_ke("hari1", 7)
+		elif h == 2: Game.misi_ke("hari2", 5)
+		if Game.S.jam >= 17.5:
+			await _telepon_ibu()
+
+func _telepon_ibu() -> void:
+	var h := int(Game.S.hari)
+	if h > 2 or Game.flag("telp_%d" % h):
+		return
+	Game.set_flag("telp_%d" % h)
+	await _telepon("ibu.telepon%d" % h)
+	Game.waktu(8)
+
+func _rebahan() -> void:
+	Game.ubah("energi", 12)
+	Game.ubah("stres", -3)
+	await lewat_waktu(60, "Kipas angin berputar pelan.")
+
+func _baca() -> void:
+	Game.set_flag("baca_%d" % Game.S.hari)
+	await lewat_waktu(30, "Halaman 41 dilipat pembaca sebelumnya. Kamu berhenti di sana juga.")
+	Game.ubah("mengajar", 2, false)
+	Game.ubah("stres", -4)
+
+func _pisang() -> void:
+	if Game.uang(-2000, "Pisang goreng"):
+		Game.ubah("energi", 6, false)
+		Game.waktu(3)
+
+func _sungai() -> void:
+	Game.set_flag("sungai_%d" % Game.S.hari)
+	await lewat_waktu(15, "Air cokelat itu mengalir pelan, membawa ranting dan tutup botol.")
+	Game.ubah("stres", -8, false)
+
+func _teras() -> void:
+	Game.set_flag("teras_%d" % Game.S.hari)
+	await lewat_waktu(10, "Angin lewat di antara tiang teras. Sebentar saja sudah cukup.")
+	Game.ubah("stres", -5, false)
+
+func _pilah_ikan() -> void:
+	var s: float = await meja.pilah(Meja.IKAN)
+	Game.waktu(25)
+	Game.ubah("energi", -5)
+	Game.set_flag("ikan_rapi", s >= .6)
+	Game.ubah_rel("karim", 6 if s >= .6 else 2)
+	Game.misi_ke("rangga", 4)
+
+# ---------- hari ----------
+func _catat_posisi() -> void:
+	var p := pemain.global_position
+	Game.S.pos = [p.x, p.y, p.z, pemain.tokoh.rotation.y]
+	pemain.simpan_motor()
+
+func simpan_auto() -> void:
+	_catat_posisi()
+	Game.simpan(0)
+
+func _mulai_hari() -> void:
+	var h := int(Game.S.hari)
+	pemain.taruh(_kamar(), PI)
+	_segarkan_npc(true)
+	Game.misi_mulai("hari%d" % h if h <= 3 else "harian")
+	sibuk = 0
+	_segarkan_kendali()
+	_tirai_l.text = ""
+	await _buka_tirai(1.0)
+	hud.area("%s, hari ke-%d" % [Game.nama_hari(), h])
+	simpan_auto()
+	if h == 1 and not Game.flag("tips"):
+		Game.set_flag("tips")
+		if Setelan.sentuh():
+			Game.notif.emit("Kiri layar: berjalan. Geser kanan: melihat sekitar. Tombol tangan: berinteraksi.", "info")
+		else:
+			Game.notif.emit("%s%s%s%s berjalan, tetikus melihat, %s berinteraksi, %s ponsel." % [Setelan.nama_kunci("maju"), Setelan.nama_kunci("kiri"), Setelan.nama_kunci("mundur"), Setelan.nama_kunci("kanan"), Setelan.nama_kunci("aksi"), Setelan.nama_kunci("hp")], "info")
+
+func tidur() -> void:
+	var h := int(Game.S.hari)
+	await _telepon_ibu()
+	pegang()
+	var id := "hari%d" % h if h <= 3 else "harian"
+	if h == 3 and not Game.flag("bertahan") and not Game.flag("mundur"):
+		await _telepon("syahrani.keputusan")
+	Game.misi_ke(id, Game.misi_def[id].tahap.size())
+	if h == 1:
+		await _cinematic("malam1")
+	else:
+		await _tutup_tirai("", .5)
+	_tirai_l.text = ""
+	_ui.move_child(meja, -1)
+	await meja.ringkasan()
+	_ui.move_child(meja, sinema.get_index())
+	if h == 3:
+		await tamat()
+	else:
+		await _hari_baru()
+	lepas()
+
+func _hari_baru() -> void:
+	Game.S.hari = int(Game.S.hari) + 1
+	Game.S.jam = 5.6
+	if Game.nama_hari() == "Minggu":
+		Game.S.hari += 1
+		Game.uang(-8000, "Sabun cuci dan pulsa", true)
+		Game.ubah("stres", -12)
+	var h := int(Game.S.hari)
+	var makan: bool = Game.flag("makan_malam") or Game.flag("makan_%d_malam" % (h - 1))
+	Game.S.flag.erase("makan_malam")
+	Game.S.energi = clampf(64.0 + (18 if makan else -10) - Game.S.stres * .16, 15, 100)
+	Game.ubah("stres", -5)
+	if not makan:
+		Game.notif.emit("Perutmu kosong sejak semalam.", "buruk")
+	if h >= 2 and not Game.S.tagihan.get("listrik", false):
+		Game.ubah("stres", 6)
+		Game.notif.emit("Token listrik habis. Kamu mandi dalam gelap.", "buruk")
+	if h > 3:
+		Game.S.misi.erase("harian")
+		if h % 6 == 0:
+			Game.jalankan("honor:250000:Honor mengajar")
+		for m: String in Game.MURID:
+			Game.S.murid[m].paham = maxf(20, Game.S.murid[m].paham - .8)
+	_jam_lalu = Game.S.jam
+	_terapkan_cuaca(true)
+	_segarkan_npc(true)
+	if h == 2:
+		await _cinematic("hujan")
+	elif h == 3:
+		await _cinematic("subuh3")
+	else:
+		await _tutup_tirai("", .2)
+	_mulai_hari()
+
+func pilih_akhir() -> String:
+	if Game.flag("mundur"):
+		return "akhir_pamit"
+	if Game.misi_selesai("rangga") and Game.flag("atap_beres") and meja.rata("paham") >= 60:
+		return "akhir_harapan"
+	return "akhir_sunyi"
+
+func tamat() -> void:
+	var a := pilih_akhir()
+	Game.S["tamat"] = a
+	await _cinematic(a)
+	await _cinematic("kredit")
+	if a == "akhir_pamit":
+		Game.simpan(0)
+		ke_judul()
+		return
+	Game.notif.emit("Bab 1 sampai 3 selesai. Kamu bisa melanjutkan hari-hari biasa.", "baik")
+	await _hari_baru()
+
+func _cinematic(id: String) -> void:
+	_tirai.modulate.a = 1.0
+	_tirai.visible = true
+	_tirai_l.text = ""
+	pegang()
+	_ui.move_child(sinema, _tirai.get_index() - 1)
+	_tirai.visible = false
+	await sinema.putar(id)
+	_tirai.visible = true
+	_tirai.modulate.a = 1.0
+	dunia.langit.hour = Game.S.jam
+	lepas()
+
+func _galeri(id: String) -> void:
+	menu.visible = false
+	mode = "main"
+	sibuk = 1
+	Sfx.musik("")
+	await _cinematic(id)
+	ke_judul()
+	menu.galeri()
+
+# ---------- bot uji ----------
+func bot_pilih(ops: Array) -> int:
+	if bot_gaya == "buruk":
+		return ops.size() - 1
+	return 0
+
+func bot_opsi(o: Array) -> int:
+	## pilih jawaban dengan nilai tertinggi bila datanya tersedia
+	if bot_gaya == "buruk":
+		return o.size() - 1
+	return 0
+
+func bot_aktivitas(a: Aktivitas) -> void:
+	await get_tree().process_frame
+	while is_instance_valid(a) and a.is_inside_tree():
+		if not a.sibuk and a.solusi.is_valid():
+			a.solusi.call()
+		await get_tree().create_timer(.05).timeout

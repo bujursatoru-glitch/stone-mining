@@ -1,0 +1,1914 @@
+{
+"prolog": {
+"nama": "Prolog",
+"musik": "prolog",
+"adegan": [
+{
+"judul": "Sotek, Penajam Paser Utara",
+"besar": 34,
+"dur": 3.0
+},
+{
+"jam": 5.55,
+"cuaca": [
+0.25,
+0
+],
+"suasana": {
+"sungai": 0.8,
+"malam": 0.35
+},
+"aktor": [
+{
+"id": "karim",
+"di": [
+76.6,
+0.25,
+-46.2
+],
+"yaw": 90,
+"anim": "fix"
+},
+{
+"id": "rangga",
+"di": [
+76.2,
+0.25,
+-44.2
+],
+"yaw": 70,
+"anim": "fix"
+}
+],
+"cam": [
+[
+69.5,
+2.6,
+-36.5
+],
+[
+71.5,
+2.2,
+-38.5
+]
+],
+"lihat": [
+[
+82,
+0.4,
+-49
+],
+[
+80,
+0.6,
+-47
+]
+],
+"fov": 48,
+"dur": 7.5,
+"teks": [
+"|Di tepi sungai ini, pagi datang lebih dulu daripada sinyal.",
+"|Sebagian anak sudah bekerja sebelum bel sekolah berbunyi."
+]
+},
+{
+"jam": 5.95,
+"suasana": {
+"siang": 0.6
+},
+"aktor": [
+{
+"id": "nabila",
+"di": [
+-60,
+0,
+18.2
+],
+"yaw": 90,
+"anim": "walk",
+"ke": [
+-48,
+0,
+18.2
+]
+},
+{
+"id": "aisyah",
+"di": [
+-60.6,
+0,
+19.2
+],
+"yaw": 90,
+"anim": "walk",
+"ke": [
+-48.6,
+0,
+19.2
+]
+}
+],
+"cam": [
+[
+-44,
+1.5,
+21.6
+],
+[
+-43,
+1.5,
+21.4
+]
+],
+"lihat": [
+[
+-60,
+1.1,
+17.5
+],
+[
+-52,
+1.1,
+18.2
+]
+],
+"fov": 38,
+"dur": 7,
+"teks": [
+"|Sebagian lagi berjalan jauh demi satu bangku di kelas."
+]
+},
+{
+"jam": 5.75,
+"suasana": {
+"siang": 0.35
+},
+"aktor": [
+{
+"id": "aku",
+"di": [
+-148.9,
+0.55,
+9.05
+],
+"yaw": 45,
+"anim": "sit_write",
+"kursi": 0.45
+}
+],
+"cam": [
+[
+-151.6,
+1.75,
+6.6
+],
+[
+-151.0,
+1.6,
+7.2
+]
+],
+"lihat": [
+[
+-148.6,
+1.15,
+9.3
+],
+[
+-148.6,
+1.15,
+9.3
+]
+],
+"fov": 44,
+"dur": 8,
+"teks": [
+"|Dan di rumah kontrakan ini, seorang guru baru menghitung ulang uangnya.",
+"|{uang}. Untuk sebulan, mungkin lebih."
+]
+},
+{
+"jam": 5.8,
+"aktor": [
+{
+"id": "aku",
+"di": [
+-148.9,
+0.55,
+9.05
+],
+"yaw": 45,
+"anim": "sit_write",
+"kursi": 0.45,
+"mood": "senyum"
+}
+],
+"cam": [
+[
+-148.0,
+1.55,
+10.75
+],
+[
+-148.15,
+1.5,
+10.6
+]
+],
+"lihat": [
+[
+-148.9,
+1.22,
+9.05
+],
+[
+-148.9,
+1.22,
+9.05
+]
+],
+"fov": 34,
+"dur": 7,
+"teks": [
+"aku|Hari pertama. Mapel {mapel}, kelas VIII-B.",
+"aku|Mudah-mudahan mereka belum bosan sebelum aku mulai."
+]
+},
+{
+"jam": 6.3,
+"suasana": {
+"siang": 0.7
+},
+"cam": [
+[
+15,
+2.2,
+12
+],
+[
+10,
+2.7,
+8
+]
+],
+"lihat": [
+[
+-2,
+2.2,
+-14
+],
+[
+-4,
+2.6,
+-20
+]
+],
+"fov": 50,
+"dur": 6,
+"teks": [
+"|SMP Cahaya Rimba. Tiga ruang kelas, satu tiang bendera, dan atap yang sudah tiga kali diusulkan untuk diperbaiki."
+],
+"keluar": 1.0
+},
+{
+"judul": "Aku Seorang\nGuru Honorer",
+"besar": 64,
+"dur": 4.2
+}
+]
+},
+"malam1": {
+"nama": "Malam Pertama",
+"musik": "malam",
+"adegan": [
+{
+"jam": 20.3,
+"cuaca": [
+0.3,
+0
+],
+"suasana": {
+"malam": 0.7
+},
+"cam": [
+[
+-158.5,
+1.9,
+21.5
+],
+[
+-157,
+1.8,
+20.2
+]
+],
+"lihat": [
+[
+-150.5,
+1.5,
+9.5
+],
+[
+-150.5,
+1.5,
+9.5
+]
+],
+"fov": 46,
+"dur": 6.5,
+"teks": [
+"|Satu lampu di kontrakan ujung jalan masih menyala."
+]
+},
+{
+"jam": 20.3,
+"aktor": [
+{
+"id": "aku",
+"di": [
+-148.9,
+0.55,
+9.05
+],
+"yaw": 45,
+"anim": "sit_write",
+"kursi": 0.45,
+"mood": "sedih"
+}
+],
+"cam": [
+[
+-151.3,
+1.6,
+7.4
+],
+[
+-150.9,
+1.5,
+7.8
+]
+],
+"lihat": [
+[
+-148.7,
+1.15,
+9.2
+],
+[
+-148.7,
+1.15,
+9.2
+]
+],
+"fov": 40,
+"dur": 11,
+"teks": [
+"|Honor bulan ini: {honor}, belum turun.",
+"|Sepuluh buku latihan menunggu diperiksa.",
+"aku|Dimas menggambar kapal di pinggir jawabannya. Kapalnya bagus. Jawabannya tenggelam."
+]
+},
+{
+"jam": 20.35,
+"aktor": [
+{
+"id": "aku",
+"di": [
+-148.9,
+0.55,
+9.05
+],
+"yaw": 45,
+"anim": "sit_write",
+"kursi": 0.45,
+"mood": "senyum"
+}
+],
+"cam": [
+[
+-148.05,
+1.5,
+10.6
+],
+[
+-148.2,
+1.46,
+10.45
+]
+],
+"lihat": [
+[
+-148.9,
+1.2,
+9.05
+],
+[
+-148.9,
+1.2,
+9.05
+]
+],
+"fov": 32,
+"dur": 8,
+"teks": [
+"aku|Tapi tadi, waktu Sari menjawab, suaranya terdengar sampai baris depan.",
+"aku|Untuk hari ini, itu cukup."
+],
+"keluar": 1.4
+}
+]
+},
+"hujan": {
+"nama": "Hujan Pertama",
+"musik": "",
+"adegan": [
+{
+"jam": 6.4,
+"cuaca": [
+0.95,
+0.8
+],
+"suasana": {
+"hujan": 0.9
+},
+"cam": [
+[
+-9,
+2.0,
+-20
+],
+[
+-6.5,
+1.9,
+-23
+]
+],
+"lihat": [
+[
+2,
+2.0,
+-34
+],
+[
+2,
+1.8,
+-34
+]
+],
+"fov": 48,
+"dur": 6,
+"teks": [
+"|Hujan turun sejak subuh."
+]
+},
+{
+"jam": 6.9,
+"suasana": {
+"hujan": 0.6
+},
+"bunyi": "tetes",
+"aktor": [
+{
+"id": "bagas",
+"di": [
+1.9,
+0.3,
+-38.3
+],
+"yaw": 120,
+"anim": "think",
+"mood": "ragu"
+},
+{
+"id": "dullah",
+"di": [
+3.3,
+0.3,
+-37.2
+],
+"yaw": 200,
+"anim": "point"
+}
+],
+"cam": [
+[
+-1.6,
+1.6,
+-35.0
+],
+[
+-1.2,
+1.5,
+-35.6
+]
+],
+"lihat": [
+[
+2.9,
+1.7,
+-38.6
+],
+[
+2.9,
+1.2,
+-38.6
+]
+],
+"fov": 46,
+"dur": 8,
+"teks": [
+"dullah|Embernya geser sedikit, Gas. Yang bocor pindah tempat.",
+"bagas|Atapnya jalan-jalan, Paman."
+]
+}
+]
+},
+"subuh3": {
+"nama": "Sebelum Subuh",
+"musik": "sungai",
+"adegan": [
+{
+"jam": 5.5,
+"cuaca": [
+0.35,
+0
+],
+"suasana": {
+"sungai": 0.9,
+"malam": 0.3
+},
+"aktor": [
+{
+"id": "rangga",
+"di": [
+76.4,
+0.25,
+-45.0
+],
+"yaw": 80,
+"anim": "fix",
+"mood": "ngantuk"
+},
+{
+"id": "karim",
+"di": [
+74.0,
+0.25,
+-44.0
+],
+"yaw": 70,
+"anim": "fix"
+}
+],
+"cam": [
+[
+79.6,
+1.7,
+-42.4
+],
+[
+79.2,
+1.6,
+-42.9
+]
+],
+"lihat": [
+[
+76.2,
+1.0,
+-45
+],
+[
+76.2,
+1.0,
+-45
+]
+],
+"fov": 40,
+"dur": 8,
+"syarat": "!rangga_kembali",
+"teks": [
+"karim|Sudah, pulang. Nanti kamu terlambat lagi.",
+"rangga|Sedikit lagi, Pak. Tinggal satu tarikan."
+]
+},
+{
+"jam": 5.6,
+"cuaca": [
+0.35,
+0
+],
+"suasana": {
+"sungai": 0.9,
+"siang": 0.3
+},
+"aktor": [
+{
+"id": "karim",
+"di": [
+74.6,
+0.25,
+-44.0
+],
+"yaw": 70,
+"anim": "fix",
+"mood": "senyum"
+}
+],
+"cam": [
+[
+79.6,
+1.7,
+-42.4
+],
+[
+79.2,
+1.6,
+-42.9
+]
+],
+"lihat": [
+[
+75.2,
+1.0,
+-44.4
+],
+[
+75.2,
+1.0,
+-44.4
+]
+],
+"fov": 40,
+"dur": 8,
+"syarat": "rangga_kembali",
+"teks": [
+"|Pagi ini Pak Karim menarik jala sendirian.",
+"karim|Biar pelan. Anak itu ada ulangan."
+]
+},
+{
+"jam": 6.0,
+"suasana": {
+"siang": 0.6
+},
+"cam": [
+[
+-160,
+5.5,
+26
+],
+[
+-152,
+4.6,
+25
+]
+],
+"lihat": [
+[
+-120,
+1,
+18
+],
+[
+-120,
+1,
+18
+]
+],
+"fov": 46,
+"dur": 5,
+"teks": [
+"|Hari ketiga. Rasanya sudah lebih lama dari itu."
+]
+}
+]
+},
+"akhir_sunyi": {
+"nama": "Halaman yang Kosong",
+"musik": "akhir",
+"adegan": [
+{
+"judul": "Akhir tahun ajaran",
+"besar": 38,
+"dur": 3.2
+},
+{
+"jam": 15.6,
+"cuaca": [
+0.3,
+0
+],
+"suasana": {
+"siang": 0.5
+},
+"aktor": [
+{
+"id": "dimas",
+"di": [
+1.5,
+0,
+-8
+],
+"yaw": 0,
+"anim": "walk",
+"ke": [
+1.0,
+0,
+9
+]
+},
+{
+"id": "fajar",
+"di": [
+2.4,
+0,
+-8.6
+],
+"yaw": 0,
+"anim": "walk",
+"ke": [
+1.9,
+0,
+8.4
+]
+},
+{
+"id": "melati",
+"di": [
+-0.6,
+0,
+-11
+],
+"yaw": 0,
+"anim": "walk",
+"ke": [
+-0.4,
+0,
+6
+]
+},
+{
+"id": "aku",
+"di": [
+0,
+0.28,
+-31.0
+],
+"yaw": 0,
+"anim": "wave"
+}
+],
+"cam": [
+[
+9,
+2.0,
+9
+],
+[
+8,
+2.0,
+7
+]
+],
+"lihat": [
+[
+0,
+1.4,
+-14
+],
+[
+0,
+1.4,
+-18
+]
+],
+"fov": 44,
+"dur": 8.5,
+"teks": [
+"|Rapor sudah dibagikan. Anak-anak pulang membawa cita-cita masing-masing.",
+"dimas|Dadah, {sapa}! Jangan lupa kami!"
+]
+},
+{
+"jam": 16.7,
+"suasana": {
+"siang": 0.35
+},
+"aktor": [
+{
+"id": "aku",
+"di": [
+-1.9,
+0.3,
+-34.7
+],
+"yaw": 180,
+"anim": "walk_slow",
+"ke": [
+-2.0,
+0.3,
+-38.0
+],
+"laju": 0.5
+}
+],
+"cam": [
+[
+2.9,
+1.6,
+-34.2
+],
+[
+2.7,
+1.6,
+-34.5
+]
+],
+"lihat": [
+[
+-2.2,
+1.1,
+-36.6
+],
+[
+-2.2,
+1.1,
+-37
+]
+],
+"fov": 48,
+"dur": 8,
+"teks": [
+"|Sepuluh bangku kosong. Kamu masih hafal siapa duduk di mana.",
+"|Di laci meja guru, di bawah kotak kapur, ada selembar surat."
+]
+},
+{
+"jam": 16.8,
+"aktor": [
+{
+"id": "aku",
+"di": [
+-2.55,
+0.42,
+-35.4
+],
+"yaw": 100,
+"anim": "read",
+"mood": "sedih"
+}
+],
+"cam": [
+[
+-1.15,
+1.75,
+-35.0
+],
+[
+-1.35,
+1.72,
+-35.05
+]
+],
+"lihat": [
+[
+-2.55,
+1.62,
+-35.42
+],
+[
+-2.55,
+1.62,
+-35.42
+]
+],
+"fov": 36,
+"dur": 13,
+"teks": [
+"sari|Untuk {sapa} {nama}. Saya tidak pandai bicara, jadi saya tulis saja.",
+"sari|Waktu {sapa} menunggu saya selesai menjawab, tidak ada yang tertawa.",
+"sari|Sejak itu saya berani mengangkat tangan. Terima kasih."
+]
+},
+{
+"jam": 8.2,
+"suasana": {
+"kelas": 0.35
+},
+"aktor": [
+{
+"id": "nabila",
+"di": [
+-0.23,
+0.3,
+-36.19
+],
+"yaw": -90,
+"anim": "sit_hand",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "sari",
+"di": [
+-0.23,
+0.3,
+-35.61
+],
+"yaw": -90,
+"anim": "sit_hand",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "melati",
+"di": [
+-0.23,
+0.3,
+-33.99
+],
+"yaw": -90,
+"anim": "sit",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "aisyah",
+"di": [
+-0.23,
+0.3,
+-33.41
+],
+"yaw": -90,
+"anim": "sit",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "putri",
+"di": [
+-0.23,
+0.3,
+-37.86
+],
+"yaw": -90,
+"anim": "sit",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "dimas",
+"di": [
+1.52,
+0.3,
+-36.19
+],
+"yaw": -90,
+"anim": "sit",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "fajar",
+"di": [
+1.52,
+0.3,
+-35.61
+],
+"yaw": -90,
+"anim": "sit",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "yohanes",
+"di": [
+1.52,
+0.3,
+-33.99
+],
+"yaw": -90,
+"anim": "sit_hand",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "bagas",
+"di": [
+3.27,
+0.3,
+-38.44
+],
+"yaw": -90,
+"anim": "sit",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "rangga",
+"di": [
+3.27,
+0.3,
+-35.61
+],
+"yaw": -90,
+"anim": "sit",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "aku",
+"di": [
+-3.1,
+0.42,
+-36.4
+],
+"yaw": 90,
+"anim": "explain",
+"mood": "senyum"
+}
+],
+"cam": [
+[
+2.9,
+1.9,
+-33.6
+],
+[
+2.2,
+1.8,
+-33.9
+]
+],
+"lihat": [
+[
+-1.4,
+1.0,
+-36.4
+],
+[
+-1.8,
+1.1,
+-36.4
+]
+],
+"fov": 52,
+"dur": 7,
+"teks": [
+"|Mereka melanjutkan hidup. Memang itu gunanya sekolah."
+]
+},
+{
+"jam": 17.55,
+"suasana": {
+"siang": 0.3,
+"malam": 0.25
+},
+"aktor": [
+{
+"id": "aku",
+"di": [
+-6.5,
+0,
+-8
+],
+"yaw": 150,
+"anim": "idle",
+"mood": "sedih"
+}
+],
+"cam": [
+[
+-3.8,
+1.5,
+1.5
+],
+[
+-3.2,
+3.6,
+5.5
+]
+],
+"lihat": [
+[
+-6.5,
+1.3,
+-10
+],
+[
+-5,
+3.4,
+-20
+]
+],
+"fov": 44,
+"dur": 12,
+"teks": [
+"|Honor tiga bulan terakhir masih tercatat sebagai \"segera\".",
+"|Pertanyaan itu ikut pulang bersamamu."
+],
+"keluar": 1.6
+},
+{
+"judul": "Aku tidak pernah menyesal menjadi guru.\nAku hanya terkadang bertanya, apakah perjuangan kami benar-benar dihargai?",
+"besar": 32,
+"dur": 7.5
+},
+{
+"judul": "Mereka mendidik generasi masa depan.\nTetapi siapa yang memperjuangkan masa depan mereka?",
+"besar": 30,
+"dur": 6
+}
+]
+},
+"akhir_harapan": {
+"nama": "Bangku yang Terisi",
+"musik": "harapan",
+"adegan": [
+{
+"judul": "Enam bulan kemudian",
+"besar": 38,
+"dur": 3.0
+},
+{
+"jam": 7.6,
+"cuaca": [
+0.2,
+0
+],
+"suasana": {
+"siang": 0.6
+},
+"aktor": [
+{
+"id": "dullah",
+"di": [
+2.8,
+0.28,
+-31.4
+],
+"yaw": 20,
+"anim": "point",
+"mood": "senyum"
+},
+{
+"id": "bayu",
+"di": [
+1.4,
+0.28,
+-31.2
+],
+"yaw": 60,
+"anim": "talk1",
+"mood": "senyum"
+},
+{
+"id": "imah",
+"di": [
+4.0,
+0.28,
+-30.9
+],
+"yaw": 320,
+"anim": "idle",
+"mood": "senyum"
+}
+],
+"cam": [
+[
+9,
+1.9,
+-23.5
+],
+[
+7.5,
+1.8,
+-24.5
+]
+],
+"lihat": [
+[
+2.6,
+1.6,
+-31.5
+],
+[
+2.6,
+1.6,
+-31.5
+]
+],
+"fov": 42,
+"dur": 8,
+"teks": [
+"dullah|Tiga kali hujan. Tidak setetes pun.",
+"imah|Seng Acil itu. Tolong dicatat dalam sejarah."
+]
+},
+{
+"jam": 8.0,
+"suasana": {
+"kelas": 0.35
+},
+"aktor": [
+{
+"id": "nabila",
+"di": [
+-0.23,
+0.3,
+-36.19
+],
+"yaw": -90,
+"anim": "sit_write",
+"kursi": 0.45,
+"mood": "senyum"
+},
+{
+"id": "sari",
+"di": [
+-0.23,
+0.3,
+-35.61
+],
+"yaw": -90,
+"anim": "sit_hand",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "melati",
+"di": [
+-0.23,
+0.3,
+-33.99
+],
+"yaw": -90,
+"anim": "sit",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "aisyah",
+"di": [
+-0.23,
+0.3,
+-33.41
+],
+"yaw": -90,
+"anim": "sit",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "putri",
+"di": [
+-0.23,
+0.3,
+-37.86
+],
+"yaw": -90,
+"anim": "sit",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "dimas",
+"di": [
+1.52,
+0.3,
+-36.19
+],
+"yaw": -90,
+"anim": "sit",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "fajar",
+"di": [
+1.52,
+0.3,
+-35.61
+],
+"yaw": -90,
+"anim": "sit",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "yohanes",
+"di": [
+1.52,
+0.3,
+-33.99
+],
+"yaw": -90,
+"anim": "sit",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "bagas",
+"di": [
+3.27,
+0.3,
+-38.44
+],
+"yaw": -90,
+"anim": "sit_write",
+"kursi": 0.45,
+"mood": "senyum"
+},
+{
+"id": "rangga",
+"di": [
+3.27,
+0.3,
+-35.61
+],
+"yaw": -90,
+"anim": "sit_hand",
+"kursi": 0.45,
+"mood": "senyum",
+"lihat": "aku"
+},
+{
+"id": "aku",
+"di": [
+-3.1,
+0.42,
+-36.4
+],
+"yaw": 90,
+"anim": "explain",
+"mood": "senyum"
+}
+],
+"cam": [
+[
+-3.5,
+1.9,
+-33.7
+],
+[
+-3.0,
+1.75,
+-34.2
+]
+],
+"lihat": [
+[
+2.2,
+0.9,
+-37.0
+],
+[
+2.6,
+0.95,
+-37.6
+]
+],
+"fov": 50,
+"dur": 9,
+"teks": [
+"|Sepuluh nama dipanggil. Sepuluh tangan terangkat.",
+"rangga|Hadir, {sapa}. Dari tadi, malah."
+]
+},
+{
+"jam": 16.4,
+"suasana": {
+"sungai": 0.7,
+"siang": 0.4
+},
+"aktor": [
+{
+"id": "karim",
+"di": [
+74.6,
+0.25,
+-44.0
+],
+"yaw": 250,
+"anim": "idle",
+"mood": "senyum"
+},
+{
+"id": "aku",
+"di": [
+73.0,
+0.1,
+-43.4
+],
+"yaw": 100,
+"anim": "talk2",
+"mood": "senyum"
+}
+],
+"cam": [
+[
+71.2,
+1.8,
+-39.8
+],
+[
+71.5,
+1.75,
+-40.2
+]
+],
+"lihat": [
+[
+74,
+1.35,
+-43.9
+],
+[
+74,
+1.35,
+-43.9
+]
+],
+"fov": 40,
+"dur": 9,
+"teks": [
+"karim|Rapornya saya simpan di kaleng biskuit. Yang paling kering di rumah.",
+"karim|Dia bilang mau jadi guru. Saya tanya, kuat kah?"
+]
+},
+{
+"jam": 17.5,
+"suasana": {
+"siang": 0.35
+},
+"aktor": [
+{
+"id": "aku",
+"di": [
+-6.5,
+0,
+-8
+],
+"yaw": 30,
+"anim": "idle",
+"mood": "senyum"
+}
+],
+"cam": [
+[
+-3.8,
+1.55,
+-3.2
+],
+[
+-4.2,
+1.6,
+-4.2
+]
+],
+"lihat": [
+[
+-6.5,
+1.45,
+-8
+],
+[
+-6.5,
+1.5,
+-8
+]
+],
+"fov": 38,
+"dur": 12,
+"teks": [
+"|Honormu tetap sering terlambat. Statusmu masih menunggu.",
+"|Tapi hari ini, tidak ada bangku yang kosong."
+],
+"keluar": 1.6
+},
+{
+"judul": "Aku tidak pernah menyesal menjadi guru.\nAku hanya terkadang bertanya, apakah perjuangan kami benar-benar dihargai?",
+"besar": 32,
+"dur": 7.5
+},
+{
+"judul": "Mereka mendidik generasi masa depan.\nTetapi siapa yang memperjuangkan masa depan mereka?",
+"besar": 30,
+"dur": 6
+}
+]
+},
+"akhir_pamit": {
+"nama": "Papan yang Dihapus",
+"musik": "akhir",
+"adegan": [
+{
+"judul": "Hari terakhir",
+"besar": 38,
+"dur": 3.0
+},
+{
+"jam": 8.3,
+"cuaca": [
+0.55,
+0
+],
+"suasana": {
+"kelas": 0.15
+},
+"aktor": [
+{
+"id": "nabila",
+"di": [
+-0.23,
+0.3,
+-36.19
+],
+"yaw": -90,
+"anim": "sit_sad",
+"kursi": 0.45,
+"mood": "sedih",
+"lihat": "aku"
+},
+{
+"id": "sari",
+"di": [
+-0.23,
+0.3,
+-35.61
+],
+"yaw": -90,
+"anim": "sit_sad",
+"kursi": 0.45,
+"mood": "sedih",
+"lihat": "aku"
+},
+{
+"id": "melati",
+"di": [
+-0.23,
+0.3,
+-33.99
+],
+"yaw": -90,
+"anim": "sit_sad",
+"kursi": 0.45,
+"mood": "sedih",
+"lihat": "aku"
+},
+{
+"id": "aisyah",
+"di": [
+-0.23,
+0.3,
+-33.41
+],
+"yaw": -90,
+"anim": "sit_sad",
+"kursi": 0.45,
+"mood": "sedih",
+"lihat": "aku"
+},
+{
+"id": "putri",
+"di": [
+-0.23,
+0.3,
+-37.86
+],
+"yaw": -90,
+"anim": "sit_sad",
+"kursi": 0.45,
+"mood": "sedih",
+"lihat": "aku"
+},
+{
+"id": "dimas",
+"di": [
+1.52,
+0.3,
+-36.19
+],
+"yaw": -90,
+"anim": "sit_bored",
+"kursi": 0.45,
+"mood": "sedih",
+"lihat": "aku"
+},
+{
+"id": "fajar",
+"di": [
+1.52,
+0.3,
+-35.61
+],
+"yaw": -90,
+"anim": "sit_sad",
+"kursi": 0.45,
+"mood": "sedih",
+"lihat": "aku"
+},
+{
+"id": "yohanes",
+"di": [
+1.52,
+0.3,
+-33.99
+],
+"yaw": -90,
+"anim": "sit_sad",
+"kursi": 0.45,
+"mood": "sedih",
+"lihat": "aku"
+},
+{
+"id": "bagas",
+"di": [
+3.27,
+0.3,
+-38.44
+],
+"yaw": -90,
+"anim": "sit_sad",
+"kursi": 0.45,
+"mood": "sedih",
+"lihat": "aku"
+},
+{
+"id": "rangga",
+"di": [
+3.27,
+0.3,
+-35.61
+],
+"yaw": -90,
+"anim": "sit_sad",
+"kursi": 0.45,
+"mood": "sedih",
+"lihat": "aku"
+},
+{
+"id": "aku",
+"di": [
+-3.15,
+0.42,
+-36.4
+],
+"yaw": 90,
+"anim": "talk1",
+"mood": "sedih"
+}
+],
+"cam": [
+[
+2.9,
+1.8,
+-33.6
+],
+[
+2.4,
+1.7,
+-33.8
+]
+],
+"lihat": [
+[
+-2.4,
+1.2,
+-36.4
+],
+[
+-2.6,
+1.3,
+-36.4
+]
+],
+"fov": 48,
+"dur": 11,
+"teks": [
+"aku|Mulai besok, Bu Ratna yang menemani kalian.",
+"fajar|{sapa}... kami nakal ya?",
+"aku|Tidak, Jar. Bukan karena kalian."
+]
+},
+{
+"jam": 8.6,
+"aktor": [
+{
+"id": "aku",
+"di": [
+-3.4,
+0.42,
+-36.9
+],
+"yaw": -90,
+"anim": "write",
+"mood": "sedih"
+}
+],
+"cam": [
+[
+-1.4,
+1.75,
+-34.6
+],
+[
+-1.6,
+1.75,
+-34.8
+]
+],
+"lihat": [
+[
+-3.7,
+1.6,
+-36.9
+],
+[
+-3.7,
+1.6,
+-36.9
+]
+],
+"fov": 38,
+"dur": 7,
+"teks": [
+"|Kamu menghapus papan pelan-pelan, supaya mereka sempat menyalin baris terakhir."
+]
+},
+{
+"jam": 12.9,
+"suasana": {
+"siang": 0.5
+},
+"aktor": [
+{
+"id": "nabila",
+"di": [
+1.2,
+0,
+8.6
+],
+"yaw": 10,
+"anim": "wave",
+"mood": "sedih"
+},
+{
+"id": "rangga",
+"di": [
+2.4,
+0,
+8.2
+],
+"yaw": 0,
+"anim": "idle",
+"mood": "sedih"
+},
+{
+"id": "yohanes",
+"di": [
+0.1,
+0,
+8.0
+],
+"yaw": 10,
+"anim": "wave",
+"mood": "sedih"
+},
+{
+"id": "aku",
+"di": [
+1.0,
+0,
+12.5
+],
+"yaw": 0,
+"anim": "walk_slow",
+"ke": [
+-3,
+0,
+19
+],
+"laju": 0.6,
+"mood": "sedih"
+}
+],
+"cam": [
+[
+-2.5,
+1.6,
+21.5
+],
+[
+-1.5,
+1.6,
+21.8
+]
+],
+"lihat": [
+[
+1,
+1.2,
+9
+],
+[
+0.6,
+1.2,
+10
+]
+],
+"fov": 42,
+"dur": 9,
+"teks": [
+"|Pekerjaan barumu bergaji tetap. Obat Ibu tidak pernah terlambat lagi.",
+"|Dan setiap pagi pukul setengah delapan, kamu masih menoleh ke arah jam."
+]
+},
+{
+"jam": 17.7,
+"suasana": {
+"malam": 0.3
+},
+"cam": [
+[
+-1.2,
+1.6,
+-33.9
+],
+[
+-1.2,
+1.5,
+-34.6
+]
+],
+"lihat": [
+[
+2.4,
+0.8,
+-37.4
+],
+[
+2.4,
+0.8,
+-37.4
+]
+],
+"fov": 50,
+"dur": 8,
+"teks": [
+"|Berhenti bukan berarti tidak cinta. Kadang hanya berarti lelah menanggungnya sendirian."
+],
+"keluar": 1.6
+},
+{
+"judul": "Aku tidak pernah menyesal menjadi guru.\nAku hanya terkadang bertanya, apakah perjuangan kami benar-benar dihargai?",
+"besar": 32,
+"dur": 7.5
+},
+{
+"judul": "Mereka mendidik generasi masa depan.\nTetapi siapa yang memperjuangkan masa depan mereka?",
+"besar": 30,
+"dur": 6
+}
+]
+},
+"kredit": {
+"nama": "Kredit",
+"musik": "akhir",
+"adegan": [
+{
+"judul": "Untuk setiap guru yang tetap datang,\nwalau namanya belum ada di daftar.",
+"besar": 30,
+"dur": 5
+},
+{
+"judul": "Pengembang proyek\nMuhammad Samsuri Al Aziz",
+"besar": 32,
+"dur": 4.5
+},
+{
+"judul": "Cerita, tokoh, dan sekolah ini fiksi.\nKeadaan yang melatarinya tidak.",
+"besar": 28,
+"dur": 5
+}
+]
+}
+}

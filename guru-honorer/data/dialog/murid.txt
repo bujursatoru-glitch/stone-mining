@@ -1,0 +1,87 @@
+# npc.nabila
+? jam<7.5 -> .pagi
+nabila(senyum): {sapa}, kalau mau jadi perawat, harus pintar {mapel} juga, ya?
+> Harus sabar dulu, baru pintar. {rel.nabila:+3;murid.nabila.minat:+3} -> .sabar
+> Semua pelajaran kepakai suatu hari. {rel.nabila:+2} -> selesai
+# npc.nabila.pagi
+nabila(senyum): Pagi, {sapa}! Papan tulisnya sudah saya hapus.
+-> selesai
+# npc.nabila.sabar
+nabila(senyum): Kalau sabar, saya sudah latihan. Adik saya empat.
+-> selesai
+
+# npc.rangga
+? misi.rangga==1 -> rangga.bicara
+? misi.rangga>=5 -> .akrab
+? misi.rangga>=2 -> .tunggu
+rangga(ragu): Eh... {sapa}. Saya tidak tidur kok tadi. Cuma memejam.
+-> selesai
+# npc.rangga.tunggu
+rangga(ragu): {sapa} jadi ke rumah? Bapak sudah saya bilangi. Beliau menyapu teras dua kali.
+-> selesai
+# npc.rangga.akrab
+rangga(senyum): {sapa}, saya hitung semalam. Kalau jala diangkat berdua, waktunya tinggal separuh. Itu termasuk {mapel} tidak?
+> Itu termasuk hidup. Dan ya, itu termasuk. {rel.rangga:+2;murid.rangga.paham:+2} -> selesai
+
+# npc.sari
+sari(ragu): ...{sapa}, tulisan saya terlalu kecil, ya?
+> Tulisanmu rapi sekali. Saya hanya perlu kacamata. {rel.sari:+4;murid.sari.minat:+5} -> .s1
+> Boleh dibesarkan sedikit. {rel.sari:+1} -> selesai
+# npc.sari.s1
+sari(senyum): ...Terima kasih, {sapa}.
+-> selesai
+
+# npc.dimas
+dimas(senyum,wave): {sapa}! Tebak-tebakan. Guru apa yang paling kaya?
+> Guru yang... kaya pengalaman? {rel.dimas:+4;stres:-3} -> .d1
+> Dimas, istirahat tinggal sebentar. {rel.dimas:-1} -> selesai
+# npc.dimas.d1
+dimas(kaget): Yah, sudah tahu. ...Eh, tapi jawabannya jadi sedih ya, {sapa}.
+-> selesai
+
+# npc.yohanes
+? misi.rangga==0 -> yohanes.rangga
+yohanes(senyum): Kata Pak Bayu, servis saya sudah seperti pemain provinsi. Provinsi mana, beliau tidak bilang.
+-> selesai
+
+# npc.putri
+putri(senyum): Ini gambar {sapa} waktu mengajar. Rambutnya saya rapikan sedikit.
+> Boleh saya simpan? {rel.putri:+5;murid.putri.minat:+4;stres:-4;flag:gambar_putri} -> .p1
+# npc.putri.p1
+putri(kaget): Boleh! Nanti saya buatkan yang tidak ada bekas penghapusnya.
+-> selesai
+
+# npc.fajar
+fajar(sedih): Saya memang tidak bisa {mapel}, {sapa}. Dari dulu.
+> "Belum bisa." Ganti satu kata itu dulu. {rel.fajar:+5;murid.fajar.minat:+6} -> .f1
+> Yang mana yang paling sulit? {rel.fajar:+3;murid.fajar.paham:+3;waktu:5} -> .f2
+# npc.fajar.f1
+fajar(ragu): ...Belum bisa. Aneh. Rasanya jadi ada lanjutannya.
+-> selesai
+# npc.fajar.f2
+fajar(ragu): Bagian awal, {sapa}. ...Sama tengah. Akhirnya juga.
+aku(senyum): Berarti kita mulai dari awal. Itu paling mudah dicari.
+-> selesai
+
+# npc.melati
+melati(ragu): {sapa}, kalau guru penting, kenapa banyak yang berhenti?
+> Pertanyaan bagus. Saya belum punya jawaban yang adil. {rel.melati:+5;murid.melati.minat:+4;stres:+2} -> .m1
+> Tidak semua berhenti. {rel.melati:+1} -> .m2
+# npc.melati.m1
+melati: Kalau saya sudah besar, saya mau jadi yang menjawab.
+-> selesai
+# npc.melati.m2
+melati(ragu): Itu bukan jawaban, {sapa}. Tapi saya catat.
+-> selesai
+
+# npc.aisyah
+aisyah(senyum): {sapa}, Sari tadi mau bertanya, tapi malu. Boleh saya yang titip?
+> Boleh. Lain kali, temani dia angkat tangan. {rel.aisyah:+4;rel.sari:+3;murid.sari.minat:+4} -> selesai
+
+# npc.bagas
+bagas(ragu): {sapa}, radio di rumah sudah bunyi lagi. Cuma satu siaran. Harga ikan, diulang-ulang.
+> Hebat! Bawa ke kelas, ceritakan caranya. {rel.bagas:+6;murid.bagas.minat:+9} -> .b1
+> Hati-hati dengan listriknya. {rel.bagas:+2} -> selesai
+# npc.bagas.b1
+bagas(kaget): Di depan kelas? ...Kalau radionya yang bicara, saya mau.
+-> selesai

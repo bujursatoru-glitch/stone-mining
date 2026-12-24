@@ -1,0 +1,49 @@
+extends SceneTree
+# Menjalankan game asli dan mengambil gambar. langkah dipisah koma: judul, cipta, menu:<nama>, cine:<id>[:n], main, jam:x, taruh:x:y:z:yaw, sesi, foto:nama, tunggu:detik
+var u: Node
+var arg := {}
+func _initialize():
+	for a in OS.get_cmdline_user_args(): if "=" in a: arg[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
+	_jalan.call_deferred()
+func t(d: float): await create_timer(d).timeout
+func foto(n: String): await process_frame; await process_frame; await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png(arg.out + "/" + n + ".png"); print("foto ", n)
+func _jalan():
+	await process_frame
+	var G = root.get_node("Game"); var St = root.get_node("Setelan"); G.dir = "user://uji"; DirAccess.make_dir_recursive_absolute(G.dir); if arg.has("sentuh"): St.v.sentuh = 1
+	if arg.has("q"): St.v.grafis = int(arg.q)
+	u = load("res://src/utama.tscn").instantiate(); root.add_child(u); current_scene = u
+	while u.mode == "muat": await process_frame
+	await t(1.3)
+	for s in arg.get("do", "foto:judul").split(","):
+		var p: PackedStringArray = s.split(":")
+		match p[0]:
+			"foto": await foto(p[1])
+			"tunggu": await t(float(p[1]))
+			"menu": u.menu.call(p[1])
+			"cipta": u._cipta()
+			"main":
+				G.S = G.baru(); G.S.nama = "Ratih"; G.S.mapel = int(arg.get("mapel", 0)); G.S.gender = arg.get("g", "p"); if arg.get("g", "p") == "l": G.S.nama = "Arif"
+				if arg.has("hari"): G.S.hari = int(arg.hari)
+				if arg.has("flag"): for f in arg.flag.split("+"): G.S.flag[f] = true
+				u.menu.sembunyi(); u._masuk_dunia(); G.misi_mulai("hari%d" % G.S.hari); u._segarkan_kendali(); u._tirai.visible = false
+			"jam": G.S.jam = float(p[1]); u.dunia.langit.hour = G.S.jam; u._segarkan_npc(true)
+			"taruh": u.pemain.taruh(Vector3(float(p[1]), float(p[2]), float(p[3])), deg_to_rad(float(p[4])))
+			"hp": u.buka_ponsel(int(p[1]))
+			"aksi": u._interaksi()
+			"misi": G.misi_ke(p[1], int(p[2]))
+			"bicara": u.pegang(); u.bicara(p[1])
+			"maju": u.percakapan._maju()
+			"panggil": u.call(p[1])
+			"meja": u.pegang(); u.meja.call(p[1])
+			"sesi": u.pegang(); u.sesi.jalankan()
+			"tekan": u.sesi._p.emit(int(p[1]))
+			"cine":
+				u.menu.sembunyi(); u.mode = "main"; if G.S.nama == "": G.S.nama = "Ratih"
+				var d = u.sinema._data[p[1]]; var simpan = d.adegan; var k := 0; u.sinema.visible = true
+				for ad in simpan:
+					if p.size() > 2 and str(k) != p[2]: k += 1; continue
+					d.adegan = [ad]; u.sinema.putar(p[1]); await t(float(arg.get("ct", "1.6"))); await foto("%s_%d" % [p[1], k]); u.sinema._batal = true
+					while u.sinema.jalan: await process_frame
+					k += 1
+				d.adegan = simpan
+	quit()

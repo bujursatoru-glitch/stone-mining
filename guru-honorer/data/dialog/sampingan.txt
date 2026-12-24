@@ -1,0 +1,78 @@
+// ===== BANGKU YANG SERING KOSONG =====
+# yohanes.rangga
+yohanes(ragu): Rangga ya, {sapa}? Dia... sebenarnya bukan malas.
+yohanes: Subuh dia ikut bapaknya ke sungai, angkat jala. Bapaknya sakit pinggang, jadi tidak kuat sendiri.
+yohanes(ragu): Jangan bilang saya yang cerita, {sapa}. Dia malu kalau dikasihani.
+@ misi:rangga:1; waktu:4
+> Terima kasih sudah jujur, Yohanes. {rel.yohanes:+4} -> selesai
+> Kamu teman yang baik. {rel.yohanes:+3;murid.yohanes.minat:+4} -> selesai
+
+# rangga.bicara
+rangga(ragu): {sapa} mau marah soal terlambat?
+> Tidak. Saya mau tahu kamu sudah sarapan atau belum. {rel.rangga:+7} -> .sarapan
+> Saya mau dengar dari kamu sendiri. {rel.rangga:+4} -> .dengar
+> Kamu terlambat lagi. Ini sudah keberapa kali? {rel.rangga:-5;stres:+2} -> .marah
+# rangga.bicara.sarapan
+rangga(kaget): ...Belum.
+rangga(sedih): Guru yang dulu tidak pernah tanya itu.
+-> rangga.bicara.cerita
+# rangga.bicara.dengar
+rangga(ragu): Kalau saya cerita, nanti {sapa} datang ke rumah. Nanti Bapak malu.
+aku: Kalau saya datang, saya datang untuk mendengar. Bukan untuk melapor.
+-> rangga.bicara.cerita
+# rangga.bicara.marah
+rangga(sedih): ...Tidak tahu, {sapa}. Saya tidak menghitung.
+aku(ragu): Maaf. Itu bukan pertanyaan yang benar. Coba ulang dari awal, ya?
+-> rangga.bicara.cerita
+# rangga.bicara.cerita
+rangga: Saya suka sekolah, {sapa}. Tapi jala tidak bisa naik sendiri.
+rangga(sedih): Mungkin tahun depan saya berhenti. Bapak tidak menyuruh. Cuma... pinggangnya itu kelihatan.
+> Boleh saya bertemu bapakmu? Sebagai tamu, bukan sebagai petugas. {rel.rangga:+4} -> .boleh
+# rangga.bicara.boleh
+rangga(ragu,nod): Sore biasanya di dermaga. Jalan tanah sebelum jembatan, ke utara. Rumahnya yang tinggi.
+rangga(senyum): Awas anak tangganya. Yang ketiga suka lepas.
+@ misi:rangga:2; waktu:5; catat:rangga:Membantu ayahnya menjala sebelum subuh.
+-> selesai
+
+# karim.temu
+karim(ragu): Dari sekolah? Kalau soal Rangga terlambat, saya yang salah. Jangan anaknya dihukum.
+> Tidak ada yang dihukum, Pak. Saya cuma mau kenalan. {rel.karim:+5} -> .kenal
+> Rangga anak yang cepat menangkap, Pak. Sayang kalau berhenti. {rel.karim:+2} -> .sayang
+# karim.temu.sayang
+karim(marah): Saya juga tahu sayang, {sapa}. Tapi sayang tidak bisa dimasukkan ke periuk.
+aku(ragu): Bapak benar. Maaf, saya datang bukan untuk mengajari.
+-> karim.temu.kenal
+# karim.temu.kenal
+karim(ragu): ...Saya sekolah sampai kelas empat. Saya tahu rasanya disuruh berhenti. Tidak pernah saya suruh dia.
+karim(sedih): Cuma pinggang ini. Kalau pagi, seperti ada paku.
+karim: Ikan harus dipilah sebelum pengepul datang. Kalau {sapa} mau bicara, tangannya sambil bekerja, ya.
+@ misi:rangga:3; waktu:6
+-> selesai
+
+# karim.sepakat
+karim(senyum): Tangan guru rupanya bisa juga bau ikan.
+aku(senyum): Besok saya mengajar pakai aroma lokal, Pak.
+karim(sedih): {sapa}... kalau Rangga masuk tiap hari, siapa yang mengangkat jala?
+> Pak Bayu dan anak-anak voli mau bergilir membantu, dua pagi seminggu. {flag:jadwal_jala;rel.karim:+5} -> .gilir
+> Bagaimana kalau Rangga masuk jam kedua di hari Bapak melaut? Saya bantu mengejar materinya. {flag:jam_kedua;rel.karim:+5;energi:-3} -> .kedua
+> Sejujurnya saya belum tahu, Pak. Tapi saya tidak mau dia menanggungnya sendirian. {rel.karim:+3;flag:belum_tahu} -> .jujur
+# karim.sepakat.gilir
+karim(kaget): Anak-anak itu mau?
+aku: Yohanes yang mengusulkan. Katanya mengangkat jala lebih bagus dari angkat beban.
+-> karim.sepakat.tutup
+# karim.sepakat.kedua
+karim(ragu): Boleh begitu? Saya kira sekolah itu, kalau terlambat, pintunya tutup.
+aku: Akan saya bicarakan dengan Pak Syahrani. Pintunya memang ada, Pak. Tapi kuncinya di orang.
+-> karim.sepakat.tutup
+# karim.sepakat.jujur
+karim(senyum): Baru kali ini ada orang sekolah bilang "belum tahu". Saya lebih percaya yang begitu.
+-> karim.sepakat.tutup
+# karim.sepakat.tutup
+karim(sedih): Ibunya dulu ingin Rangga jadi guru. Saya tertawa waktu itu. Kata saya, guru itu mau makan apa.
+karim(ragu): ...Maaf, {sapa}. Saya tidak bermaksud.
+aku(senyum): Tidak apa-apa, Pak. Pertanyaannya bagus.
+@ misi:rangga:5; murid.rangga.minat:+22; rel.rangga:+10; stres:-6; waktu:10; flag:rangga_kembali
+@ catat:rangga:Kesepakatan dengan Pak Karim agar Rangga tetap bersekolah.
+karim: Bawa ini. Ikan haruan dua ekor. Bukan sogokan. Ini lauk.
+@ tas.lauk:+2; notif:Mendapat ikan haruan untuk lauk
+-> selesai

@@ -92,7 +92,8 @@ func _graph() -> void:
 
 func route(from: Vector3, to_node: String) -> PackedVector3Array:
 	var a := astar.get_closest_point(from); var p := astar.get_point_path(a, ids[to_node])
-	if p.size() > 1:   # jangan mundur ke simpul bila sudah berada di ruas pertama
+	if p.size() > 1:
+		# jangan mundur ke simpul bila sudah berada di ruas pertama
 		var q := Geometry3D.get_closest_point_to_segment(from, p[0], p[1])
 		if q.distance_to(from) < 0.6: p.remove_at(0)
 	return p
