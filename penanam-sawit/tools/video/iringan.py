@@ -1,4 +1,4 @@
-"""Musik latar video, memakai alat bunyi yang sama dengan musik gamenya. python3 iringan.py keluaran.wav [folder suara]
+"""Musik latar video, memakai alat bunyi yang sama dengan musik gamenya. python3 iringan.py keluaran.wav
 Setiap bagian lagu mengikuti bagian naskah, jadi pergantian suasananya jatuh tepat pada pergantian gambar."""
 import os, sys, wave
 import numpy as np
@@ -8,11 +8,11 @@ from musik import CH, root, low, arp
 import naskah
 
 
-def main(keluar, folder=None):
-    r = naskah.susun(folder)
+def main(keluar):
+    r = naskah.susun()
     k = naskah.KETUK
     bag = [round(x / k) for x in r["bagian"]]
-    puncak = r["kalimat"][15][0] / k
+    puncak = r["kalimat"][-1][0] / k
     s = Lagu(84, int(r["total"] / k) + 16)
 
     def akor(i, urut):
@@ -67,7 +67,7 @@ def main(keluar, folder=None):
     alas(ak, 0.05)
     petikan(ak, [0, 2, 1, 3, 2, 1, 3, 2], 0.18)
     dasar(ak, [(0, 2.2), (2.5, 1.2)], 0.28)
-    s.tune(suling, "D5 2 G5 1 A5 1 B5 1.5 A5 .5 F#5 2 G5 1 E5 1 B4 1 D5 1 E5 3 r 1", bag[2], 0.15, 0.2, 0.55)
+    s.tune(suling, "D5 2 G5 1 A5 1 B5 1.5 A5 .5 F#5 2 G5 1 E5 1", bag[2], 0.15, 0.2, 0.55)
     # 4. bekerja di kebun: berirama
     a, b = bag[3], bag[4]
     ak = akor(3, ["C", "G", "Em", "D", "C", "D"])
@@ -76,31 +76,31 @@ def main(keluar, folder=None):
     dasar(ak, [(0, 1.6), (2, 1), (3.5, .5)], 0.36)
     irama(a, b, 1.0)
     s.tune(petik, "E5 1 G5 1 C6 1 B5 1 D5 .5 E5 .5 G5 1 B4 2 G5 .5 A5 .5 B5 1 G5 1 E5 1 D5 1 E5 .5 F#5 .5 A5 2 G5 1 E5 1", a, 0.32, 0.2, 0.3, ring=2.2, bright=0.75, damp=0.998)
-    # 5. tantangan: gelap, denyut rendah
+    # 5. dunia yang hidup: penuh dan hangat
     a, b = bag[4], bag[5]
-    ak = akor(4, ["Em", "C", "Am", "Em", "Bm"])
+    ak = akor(4, ["G", "D", "Em", "C", "G", "Am", "D"])
+    alas(ak, 0.055)
+    petikan(ak, [0, 2, 1, 3, 2, 3, 1, 2], 0.2)
+    dasar(ak, [(0, 1.6), (2, 1), (3.5, .5)], 0.38)
+    irama(a, b, 1.15)
+    s.tune(suling, "B5 1.5 A5 .5 G5 2 A5 1 F#5 1 D5 2 E5 1 G5 1 B5 2 A5 1 G5 1 E5 2 D5 2", a, 0.17, 0.25, 0.5)
+    s.tune(bilah, "G5 .5 B5 .5 D6 1 B5 1 G5 1 F#5 .5 A5 .5 D6 1 A5 2 G5 .5 B5 .5 E6 1 B5 2 G5 .5 C6 .5 E6 1 C6 2 ", a, 0.09, -0.35, 0.45, ring=2.2)
+    # 6. tantangan: gelap, denyut rendah
+    a, b = bag[5], bag[6]
+    ak = akor(5, ["Em", "C", "Bm"])
     s.put(gong(6, 62), a, 0.24, 0, 0.6)
     alas(ak, 0.085, 5, 0.6)
     dasar(ak, [(0, 1.8), (2, 1.8)], 0.34)
     for i in range(int(b - a)):
         s.put(dut(.4, False), a + i, 0.26 if i % 2 == 0 else 0.13, 0, 0.35)
-    s.tune(bilah, "E5 1.5 G5 .5 B5 2 r 4 A5 1.5 G5 .5 E5 2 r 4", a + 2, 0.12, 0.25, 0.7, ring=3, soft=True)
-    s.tune(suling, "B4 3 r 1 C5 3 r 1", a + 8, 0.08, -0.25, 0.85, breath=0.2)
-    # 6. dunia yang hidup: penuh dan hangat
-    a, b = bag[5], bag[6]
-    ak = akor(5, ["G", "D", "Em", "C", "G", "Am", "D"])
-    alas(ak, 0.055)
-    petikan(ak, [0, 2, 1, 3, 2, 3, 1, 2], 0.2)
-    dasar(ak, [(0, 1.6), (2, 1), (3.5, .5)], 0.38)
-    irama(a, b, 1.15)
-    s.tune(suling, "B5 1.5 A5 .5 G5 2 A5 1 F#5 1 D5 2 E5 1 G5 1 B5 2 A5 1 G5 1 E5 2 D5 2 G5 1 B5 1", a, 0.17, 0.25, 0.5)
-    s.tune(bilah, "G5 .5 B5 .5 D6 1 B5 1 G5 1 F#5 .5 A5 .5 D6 1 A5 2 G5 .5 B5 .5 E6 1 B5 2 G5 .5 C6 .5 E6 1 C6 2 ", a, 0.09, -0.35, 0.45, ring=2.2)
+    s.tune(bilah, "E5 1.5 G5 .5 B5 2", a + 2, 0.12, 0.25, 0.7, ring=3, soft=True)
     # 7. harapan: menipis lagi
-    ak = akor(6, ["C", "G", "Am", "D"])
+    ak = akor(6, ["C", "G", "Am", "D", "C", "D"])
     alas(ak, 0.065, 5, 0.6)
     petikan(ak, [0, 1, 2, 3, 2, 3, 1, 2], 0.18)
     dasar(ak, [(0, 3)], 0.26)
     s.tune(petik, "G5 1.5 E5 .5 C5 2 D5 1 G5 1 B5 2 A5 1.5 G5 .5 E5 2", bag[6], 0.32, 0.15, 0.4, ring=2.6, bright=0.7, damp=0.998)
+    s.tune(suling, "r 12 G5 1 A5 1 B5 2 A5 1 G5 1 E5 2 ", bag[6], 0.10, -0.2, 0.7)
     # 8. penutup: menahan napas, lalu judul
     ak = akor(7, ["C", "D"])
     alas(ak, 0.08, 6, 0.6)

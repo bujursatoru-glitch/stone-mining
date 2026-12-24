@@ -1,5 +1,5 @@
 """Menyusun rekaman adegan, tulisan, subtitle, dan suara menjadi satu MP4.
-python3 gabung.py <folder rekaman> <keluaran.mp4> [folder suara] [--cuplik t1,t2,...]"""
+python3 gabung.py <folder rekaman> <keluaran.mp4> [narasi.mp3] [--cuplik t1,t2,...]"""
 import os, subprocess, sys, tempfile, wave
 from functools import lru_cache
 from multiprocessing import Pool
@@ -13,9 +13,9 @@ W, H, FPS = 1920, 1080, naskah.FPS
 SINI = os.path.dirname(os.path.abspath(__file__))
 F, KELUAR = sys.argv[1], sys.argv[2]
 SUARA = sys.argv[3] if len(sys.argv) > 3 and not sys.argv[3].startswith("--") else None
-R = naskah.susun(SUARA)
+R = naskah.susun()
 AD, KAL, TOTAL = R["adegan"], R["kalimat"], R["total"]
-SUB = [x for x in naskah.subtitle([k for i, k in enumerate(KAL) if i not in (3, 15)])]      # dua kalimat judul sudah tertulis sebagai logo
+SUB = [x[:3] for x in R["subtitle"] if x[3] not in naskah.JUDUL]
 KREM, EMAS, GELAP = (255, 243, 214), (255, 215, 106), (27, 20, 18)
 
 
@@ -77,7 +77,7 @@ def gambar(i, t):
     if n == "sam":
         return potong(im, 1.0 + 0.62 * halus((t - a) / (b - a)), 0.5, 0.56)
     if n == "penutup":
-        return potong(im, 2.0 - 1.0 * halus((t - a) / (KAL[15][0] - a + 0.4)), 0.5, 0.74)
+        return potong(im, 2.0 - 1.0 * halus((t - a) / (KAL[-1][0] - a + 0.4)), 0.5, 0.74)
     if n in ("harga", "vina"):
         return bingkai(im)
     return im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)
@@ -177,7 +177,7 @@ def lukis(t):
         im = gelapkan(im, 0.34 * k)
         taruh(im, W / 2, H / 2 - 10, logo(), k, 0.94 + 0.06 * k)
     if n == "penutup":
-        t0 = KAL[15][0]
+        t0 = KAL[-1][0]
         k = pelan((t - t0) / 0.9)
         g = halus((t - t0 + 0.2) / 1.0)                          # gelap di belakang tulisan, terang di tempat karakternya berdiri
         if g > 0: im = Image.composite(im, gelapkan(im, 0.58 * g), tirai())
@@ -232,9 +232,9 @@ def keras(x):
 def audio(keluar):
     import iringan
     n = int(TOTAL * SR)
-    mus = os.path.join(F, "musik.wav"); iringan.main(mus, SUARA)
+    mus = os.path.join(F, "musik.wav"); iringan.main(mus)
     m = baca(mus)[:n]; m = np.vstack([m, np.zeros((n - len(m), 2), np.float32)])
-    m *= 0.085 / keras(m)
+    m *= 0.078 / keras(m)
     lat = np.zeros((n, 2), np.float32)
     kuat = {"fajar": 2.4, "sam": 1.5, "hamparan": .8, "jembatan": .7, "badai": 1.1, "kebakaran": .8, "festival": .7, "kota": .7, "mancing": 1.0, "penutup": 1.6, "angkut": .38, "sungai": .36, "sawah": 1.6, "berangkat": 1.4}
     for nm, a, b, masuk, dalam in AD:
@@ -250,11 +250,13 @@ def audio(keluar):
     lat = np.tanh(lat * 1.4) / 1.4
     v = np.zeros((n, 2), np.float32)
     ada = 0
-    for k, (a, b, _) in enumerate(KAL, 1):
-        p = naskah.suara(SUARA, k)
-        if p:
-            ada += 1
-            x = baca(p); x *= 0.16 / keras(x); q = min(n, int(a * SR) + len(x)); v[int(a * SR):q] += x[: q - int(a * SR)]
+    if SUARA:                                                   # satu penguatan untuk seluruh rekaman, supaya naik turunnya suara tetap alami
+        b = subprocess.check_output(["ffmpeg", "-v", "error", "-i", SUARA, "-af", "highpass=f=70,acompressor=threshold=-22dB:ratio=2:attack=6:release=140", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"])
+        x = np.frombuffer(b, np.float32).reshape(-1, 2); x = x * (0.16 / keras(x))
+        for a, b, t in R["potong"]:
+            s = x[int(a * SR):int(b * SR)].copy(); k = int(.015 * SR)
+            s[:k] *= np.linspace(0, 1, k)[:, None]; s[-k:] *= np.linspace(1, 0, k)[:, None]
+            p = int(t * SR); v[p:p + len(s)] += s; ada += 1
     if ada:                                                     # musik dan suara dunia merunduk selagi narator berbicara
         w = int(.02 * SR); e = np.abs(v).max(1)
         e = np.repeat(np.array([e[i:i + w].max() for i in range(0, n, w)]) > 0.012, w)[:n].astype(np.float32)
@@ -262,17 +264,18 @@ def audio(keluar):
         for i in range(len(g)):
             z = e[min(n - 1, i * w)]; y += (z - y) * (0.16 if z > y else 0.035); g[i] = y
         g = np.interp(np.arange(n), np.arange(len(g)) * w, g)[:, None]
-        m *= 1 - 0.55 * g; lat *= 1 - 0.6 * g
+        m *= 1 - 0.63 * g; lat *= 1 - 0.66 * g
     x = m + lat + v
     x[-int(.9 * SR):] *= np.linspace(1, 0, int(.9 * SR))[:, None]
-    x *= min(1.0, 0.9 / np.abs(x).max())
+    x *= min(1.0, 0.98 / np.abs(x).max())
     with wave.open(keluar, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype("<i2").tobytes())
     return ada
 
 
 def jam(t):
-    return "%02d:%02d:%02d,%03d" % (t // 3600, t // 60 % 60, t % 60, round(t % 1 * 1000) % 1000)
+    d = round(t * 1000)
+    return "%02d:%02d:%02d,%03d" % (d // 3600000, d // 60000 % 60, d // 1000 % 60, d % 1000)
 
 
 if __name__ == "__main__":
@@ -291,13 +294,11 @@ if __name__ == "__main__":
         ps = p.map(bagian, [(a, b, "%s/%04d.mp4" % (tmp, a)) for a, b in zip(batas, batas[1:])], 1)
         ada = s.get()
     open(tmp + "/daftar", "w").write("".join("file '%s'\n" % x for x in ps))
-    ukur = subprocess.run(["ffmpeg", "-hide_banner", "-i", tmp + "/a.wav", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
-    import json
-    j = json.loads(ukur[ukur.rindex("{"):])
-    ln = "loudnorm=I=-16:TP=-1.5:LRA=11:linear=true:measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s" % (j["input_i"], j["input_tp"], j["input_lra"], j["input_thresh"], j["target_offset"])
+    ukur = subprocess.run(["ffmpeg", "-hide_banner", "-i", tmp + "/a.wav", "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    ln = "volume=%.2fdB,alimiter=limit=0.82:attack=3:release=60:level=false" % (-15.8 - float(ukur[ukur.rindex("I:") + 2:].split()[0]))
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", tmp + "/daftar", "-i", tmp + "/a.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", ln, "-ar", "48000", "-c:a", "aac", "-b:a", "256k",
                     "-metadata", "title=Aku Sang Penanam Sawit", "-metadata", "artist=Samsuri Al Aziz", "-movflags", "+faststart", KELUAR], check=True)
     with open(os.path.splitext(KELUAR)[0] + ".srt", "w") as f:
-        for i, (a, b, teks) in enumerate(naskah.subtitle(KAL), 1): f.write("%d\n%s --> %s\n%s\n\n" % (i, jam(a), jam(b), teks))
+        for i, (a, b, teks, _) in enumerate(R["subtitle"], 1): f.write("%d\n%s --> %s\n%s\n\n" % (i, jam(a), jam(b), teks))
     subprocess.run(["rm", "-r", tmp])
     print("%s: %.1f detik, kalimat bersuara %d dari %d" % (KELUAR, TOTAL, ada, len(KAL)))
