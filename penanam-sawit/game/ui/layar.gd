@@ -15,6 +15,7 @@ var _panel := PanelContainer.new()
 var _head: Label
 var _head_icon: TextureRect
 var _money: Label
+var _dompet: PanelContainer
 var _scroll := ScrollContainer.new()
 var _foot := HFlowContainer.new()
 var _rail: Container
@@ -55,20 +56,22 @@ func _ready() -> void:
 	_head_icon = Kit.icon("tas")
 	_head = Kit.title("", 18, Color("ffe3a0"))
 	_head.clip_text = true
+	_head.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_head.size_flags_horizontal = SIZE_EXPAND_FILL
+	h.resized.connect(_muat_judul)
 	h.add_child(_head_icon)
 	h.add_child(_head)
 	if Game.sim != null:
-		var purse := PanelContainer.new()
-		purse.add_theme_stylebox_override("panel", Kit.box("gelap", [6], [8, 3, 9, 4]))
-		purse.size_flags_vertical = SIZE_SHRINK_CENTER
-		purse.mouse_filter = MOUSE_FILTER_IGNORE
+		_dompet = PanelContainer.new()
+		_dompet.add_theme_stylebox_override("panel", Kit.box("gelap", [6], [8, 3, 9, 4]))
+		_dompet.size_flags_vertical = SIZE_SHRINK_CENTER
+		_dompet.mouse_filter = MOUSE_FILTER_IGNORE
 		var ph := Kit.row(5)
-		purse.add_child(ph)
+		_dompet.add_child(ph)
 		ph.add_child(Kit.icon("koin", 0.7))
 		_money = Kit.strong("", 13, Color("ffd76a"))
 		ph.add_child(_money)
-		h.add_child(purse)
+		h.add_child(_dompet)
 	if can_close:
 		var x := Kit.button("", close, "Merah", "tutup")
 		x.tooltip_text = Db.t("Tutup")
@@ -129,6 +132,22 @@ func _fit() -> void:
 	_panel.size = Vector2(w, minf(tinggi, minf(room.y, 460.0)) if size.x > size.y else minf(maxf(want.y, 520.0), room.y))
 	_panel.position = ((size - _panel.size) * 0.5).round()
 	_build_tabs()
+
+
+## Judul yang panjang dikecilkan sedikit. Kalau tetap tidak muat, kotak uangnya yang mengalah.
+func _muat_judul() -> void:
+	var h := _head.get_parent() as BoxContainer
+	if h.size.x < 60.0 or _head.text == "":
+		return
+	for dompet in ([true, false] if _dompet != null else [false]):
+		if _dompet != null:
+			_dompet.visible = dompet
+		var ruang := h.size.x
+		for c: Control in h.get_children():
+			if c != _head and c.visible:
+				ruang -= c.get_combined_minimum_size().x + 7.0
+		if Kit.muat(_head, ruang, [Kit.big(18), Kit.big(16), Kit.big(14), Kit.big(13)]):
+			return
 
 
 ## Kelompok halaman yang memuat halaman ke-i: [urutan kelompok, halaman pertama, jumlah].
@@ -213,6 +232,7 @@ func show_page(i: int) -> void:
 		b.custom_minimum_size.x = 150 if Kit.sempit else 170
 		_foot.add_child(b)
 	_head.text = p.judul
+	_muat_judul()
 	_head_icon.texture = Art.icon(p.ikon)
 	if pages.size() > 1 and is_node_ready():
 		_build_tabs.call_deferred()
@@ -222,10 +242,12 @@ func show_page(i: int) -> void:
 
 
 func _process(_d: float) -> void:
-	if _money != null and Game.sim != null:
+	if _money != null and Game.sim != null and _money.text != Fmt.rp(Game.sim.s.money):
 		_money.text = Fmt.rp(Game.sim.s.money)
+		_muat_judul()
 	if _head.text != pages[index].judul:
 		_head.text = pages[index].judul
+		_muat_judul()
 
 
 func grab_first() -> void:

@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -67,9 +68,10 @@ class Main {
 }
 
 const buka = {};
-async function open(name, opts, url = URL_) {
+async function open(name, opts, url = URL_, simpanan = '') {
 	const ctx = await browser.newContext(opts);
 	const page = await ctx.newPage();
+	if (simpanan) await page.addInitScript((t) => { if (!localStorage.getItem('sawit_slot_1')) localStorage.setItem('sawit_slot_1', t); }, simpanan);
 	const g = buka[name] = new Main(name, page);
 	page.on('pageerror', (e) => g.errors.push('pageerror ' + e.message));
 	page.on('console', (m) => { if (m.type() === 'error' || /SCRIPT ERROR|ERROR:/.test(m.text())) g.errors.push(m.text().slice(0, 300)); });
@@ -214,6 +216,55 @@ const tests = {
 		await g.page.touchscreen.tap(T.tas[0], T.tas[1]);
 		await g.until('tas terbuka', (s) => s.layar.length === 1);
 		await g.shot('tas');
+		return g;
+	},
+	async motor_sentuh() {
+		// simpanan yang sudah punya motor: tidur lewat sentuhan, lalu naik, mengemudi, membunyikan klakson, dan turun
+		const teks = execFileSync(process.env.GODOT || 'godot', ['--headless', '--path', path.join(ROOT, 'game'), 'res://tests/bekal.tscn'], { encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] })
+			.split('\n').find((l) => l.startsWith('SIMPANAN ')).slice(9);
+		const g = await open('motor_sentuh', { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/140 Mobile Safari/537.36' }, URL_, teks);
+		await g.press('Lanjutkan', true);
+		await g.press('Mengerti', true);
+		const a = await g.until('kebun termuat', (s) => !s.judul && !s.layar.length && s.nama === 'Sari' && s.sentuh);
+		const T = a.sentuh;
+		const tap = (n) => g.page.touchscreen.tap(T[n][0], T[n][1]);
+		ok(a.jam >= 20, 'simpanan malam terbaca, pukul ' + a.jam);
+		const cdp = await g.ctx.newCDPSession(g.page);
+		const send = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+		const A = { x: T.analog[0], y: T.analog[1], id: 1 }, U = { ...A, y: A.y - 55 }, D = { ...A, y: A.y + 60 }, R = { ...A, x: A.x + 60 }, K = { x: T.aksi[0], y: T.aksi[1], id: 2 };
+		await send('touchStart', [A]);
+		await send('touchMove', [U]);
+		await g.until('sampai di pintu', (s) => s.target === 'Masuk rumah');      // motornya parkir di samping, pintu tetap didahulukan
+		await send('touchEnd', []);
+		await tap('interaksi');
+		await g.until('rumah terbuka', (s) => s.layar.length === 1);
+		await g.press('Tidur', true);
+		const pagi = await g.until('laporan pagi', (s) => s.hari === a.hari + 1 && s.layar.length === 1);
+		ok(pagi.jam >= 6 && pagi.jam < 6.6 && pagi.energi > a.energi - 1, `bangun pukul ${pagi.jam}, tenaga ${pagi.energi}`);
+		await g.page.waitForTimeout(700);
+		await g.press('Mulai hari', true);
+		await g.until('kebun pagi', (s) => !s.layar.length);
+		await tap('kendaraan');
+		const b = await g.until('naik motor', (s) => s.kendaraan === 'motor');
+		ok(!b.sentuh.lari, 'tombol lari tidak dipakai saat berkendara');
+		await send('touchStart', [A]);
+		await send('touchMove', [D]);
+		await g.until('motor turun ke jalan', (s) => s.y > 1440);
+		await send('touchMove', [R]);
+		await g.until('motor melaju ke kanan', (s) => s.x > b.x + 260);
+		await send('touchStart', [R, K]);              // jari kedua membunyikan klakson, gas tidak terputus
+		await g.page.waitForTimeout(90);
+		await send('touchEnd', [K]);
+		const c = await g.st();
+		await g.until('motor tetap melaju', (s) => s.x > c.x + 120 && s.analog > 0.9);
+		await g.shot('berkendara');
+		await send('touchEnd', []);
+		await g.page.waitForTimeout(1500);
+		const d = await g.st(); await g.page.waitForTimeout(500); const e = await g.st();
+		ok(Math.hypot(d.x - e.x, d.y - e.y) < 2, 'motor berhenti setelah analog dilepas');
+		await tap('kendaraan');
+		await g.until('turun dari motor', (s) => s.kendaraan === '' && !!s.sentuh.lari);
+		await g.shot('turun');
 		return g;
 	},
 	async ketik_ponsel() {

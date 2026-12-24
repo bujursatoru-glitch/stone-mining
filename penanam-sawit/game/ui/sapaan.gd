@@ -41,7 +41,7 @@ func mulai() -> void:
 	sim.after()
 	var kalimat := [buka]
 	if baru:
-		kalimat.append((Db.t("Aku %s, %s.") if n.anak() else Db.t("Saya %s, %s.")) % [d.nama, _kecil(NpcLogic.sebutan(d))])
+		kalimat.append((Db.t("Aku %s, %s.") if n.anak() or n.gaya == "remaja" else Db.t("Saya %s, %s.")) % [d.nama, _kecil(NpcLogic.sebutan(d))])
 	else:
 		kalimat[0] += " " + _celoteh()
 	_tampil(kalimat)
@@ -159,7 +159,7 @@ func _kabar() -> void:
 	elif s.hour >= 15.5 and randf() < 0.6: k = "lelah"
 	elif i >= 1.12: k = "harga_naik"
 	elif i <= 0.9: k = "harga_turun"
-	var out := [t[k][randi() % t[k].size()]]
+	var out := [Obrolan.kalimat(t[k], n)]
 	if not Layanan.sudah(s, "kabar_" + id):
 		Layanan.tandai(s, "kabar_" + id)
 		Hubungan.tambah(s, id, 1.0, 1.0)
@@ -196,7 +196,7 @@ func _diri() -> void:
 	var out := []
 	var serumah: Array = w.penghuni(d.rumah).filter(func(m): return m != n).map(func(m): return m.def.nama)
 	if serumah.size() > 0 and not d.rumah in ["barak", "barak_riski", "apartemen", "sasana"]:
-		out.append(Db.t("Saya tinggal serumah dengan %s.") % _dan(serumah) if not n.anak() else Db.t("Aku tinggal sama %s.") % _dan(serumah))
+		out.append(Db.t("Saya tinggal serumah dengan %s.") % _dan(serumah) if not n.anak() and n.gaya != "remaja" else Db.t("Aku tinggal sama %s.") % _dan(serumah))
 	var dekat := Sosial.terdekat(s, id)
 	if dekat != "":
 		out.append(Db.t("Paling sering ngobrol dengan %s.") % Db.orang(dekat).nama if not n.anak() else Db.t("Teman mainku %s.") % Db.orang(dekat).nama)

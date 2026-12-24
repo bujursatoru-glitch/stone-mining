@@ -61,6 +61,7 @@ func _ready() -> void:
 		r.size_flags_horizontal = SIZE_EXPAND_FILL
 		r.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		r.clip_text = true
+		r.resized.connect(func(): Kit.muat(r, r.size.x, [11, 10, 9]))
 		top.add_child(r)
 		if bond >= 0.0:
 			top.add_child(Kit.icon("hati", 0.7))

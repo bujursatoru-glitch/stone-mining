@@ -224,7 +224,7 @@ func uji_sasana_salon_baju() -> bool:
 	yes(Layanan.latih(sim) != "", "tidak bisa lewat puncak")
 	eq(Layanan.pangkas(sim, 20000), "", "potong rambut")
 	var a := sim.s.relations.get("rina", 0.0) as float
-	sim.talk("rina", 0)
+	sim.talk("rina")
 	yes(s.relations.rina - a > 3.0, "rapi membuat orang lebih ramah: %s" % (s.relations.rina - a))
 	eq(Layanan.ganti_baju(sim, 3), "", "beli baju")
 	var kas := s.money

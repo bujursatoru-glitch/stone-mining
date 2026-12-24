@@ -1134,8 +1134,8 @@ func sapa(id: String) -> bool:
 	return true
 
 
-## Berbicara dengan tokoh. Kembali {teks, misi: [[id, "selesai"|"baru"]], pertama: bool}.
-func talk(npc_id: String, turn := 0) -> Dictionary:
+## Berbicara dengan tokoh di suatu tempat. Kembali {teks, misi: [[id, "selesai"|"baru"]], pertama: bool}.
+func talk(npc_id: String, di := "") -> Dictionary:
 	var npc := Db.get_def("npc", npc_id)
 	var first := sapa(npc_id)
 	for id in s.quests:
@@ -1144,7 +1144,9 @@ func talk(npc_id: String, turn := 0) -> Dictionary:
 		for st in Db.get_def("quest", id).langkah:
 			if st.has("temui") and st.temui.has(npc_id) and not s.quests[id].temui.has(npc_id):
 				s.quests[id].temui.append(npc_id)
-	var out := {"teks": NpcLogic.line(s, npc, turn), "misi": Quests.for_npc(s, npc_id), "pertama": first}
+	var kata: Array = NpcLogic.urutan(s, npc, di)[0]
+	NpcLogic.ingat(s, npc_id, kata[0])
+	var out := {"teks": kata[1], "misi": Quests.for_npc(s, npc_id), "pertama": first}
 	after()
 	return out
 

@@ -24,6 +24,7 @@ var kemudi := Kemudi.new()
 var duduk := false
 var bicara := false
 var muka := "r"
+var melipir := true               ## boleh menyamping sendiri di benda tipis. Dunia mematikannya kalau di depan ada yang bisa dipakai
 var _step := 0.0
 var _stuck := 0.0
 var _long := 1.0
@@ -249,6 +250,9 @@ func _walk(delta: float, wish: Vector2, run: bool) -> void:
 		var before := pos
 		pos = lalin.halangi(pos, grid.slide(pos, half, want), half)
 		var moved := pos.distance_to(before)
+		if melipir and moved < want.length() * 0.12:
+			pos = lalin.halangi(before, _samping(before, want), half)
+			moved = pos.distance_to(before)
 		set_anim(beban_ if angkat else ("lari" if speed_now > b.kecepatan * 1.22 else "jalan"))
 		if moved < want.length() * 0.12 and want.length() > 0.2:
 			set_anim(beban_ + "_diam" if angkat else "diam")         # mendorong tembok: berdiri, bukan berjalan di tempat
@@ -277,6 +281,19 @@ func _walk(delta: float, wish: Vector2, run: bool) -> void:
 		else:
 			set_anim(beban_ + "_diam" if angkat else "diam")
 		advance(delta)
+
+
+## Menabrak tiang, batang pohon, atau ujung bangku: melangkah ke sisi terdekat yang lapang, seperti orang berjalan biasa.
+## Dinding yang lebar tidak punya sisi lapang sedekat itu, jadi pemain tetap berhenti di sana.
+func _samping(p: Vector2, mau: Vector2) -> Vector2:
+	var maju := Vector2(signf(mau.x), 0.0) if absf(mau.x) > absf(mau.y) else Vector2(0.0, signf(mau.y))
+	var tepi := Vector2(maju.y, maju.x)
+	for j in range(3, 20, 2):
+		for sisi: float in [1.0, -1.0]:
+			var q := p + tepi * j * sisi
+			if not grid.blocked(q, half) and not grid.blocked(q + maju * 6.0, half):
+				return grid.slide(p, half, tepi * sisi * minf(mau.length() * 0.75, j))
+	return p
 
 
 func _drive(delta: float, wish: Vector2) -> void:

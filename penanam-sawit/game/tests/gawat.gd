@@ -54,6 +54,77 @@ func uji_data_kejadian() -> bool:
 	return true
 
 
+## Setiap kejadian punya penyebab yang masuk akal menurut keadaan, terlihat oleh pemain pada saatnya, dan jarang terulang sesudah ditangani bersama.
+func uji_penyebab_kejadian() -> bool:
+	for j in Db.kejadian.jenis:
+		if j == "api": continue
+		var l: Array = Db.kejadian.karena[j]
+		yes(l.size() >= 3, "%s: %d penyebab" % [j, l.size()])
+		yes(l.any(func(c): return not c.has("bila") or c.bila == "parit"), j + ": selalu ada penyebab yang mungkin")
+		for c in l:
+			yes(c.nama != "" and c.teks.ends_with(".") and c.ingat != "", c.id + ": nama, penjelasan, dan pencegahannya")
+			if j == "laka": yes(c.saksi != "" and c.fakta != "", c.id + ": keterangan saksi")
+	var hitung := func(jenis_: String, di: String, atur: Callable) -> Dictionary:
+		var n := {}
+		for i in 60:
+			var g := _sim(9.0)
+			g.s.day = 20 + i
+			atur.call(g.s)
+			var k := Kejadian.mulai(g, jenis_, di)
+			n[k.karena] = n.get(k.karena, 0) + 1
+		return n
+	var diam := func(_s: GameState) -> void: pass
+	var kering: Dictionary = hitung.call("laka", "laka_balai", diam)
+	yes(not kering.has("licin") and not kering.has("gelap") and not kering.has("lubang") and kering.size() >= 3, "siang kering di desa: %s" % [kering])
+	yes(not hitung.call("laka", "laka_kantor", diam).has("ayam"), "ayam hanya menyeberang di desa")
+	var hujan: Dictionary = hitung.call("laka", "laka_balai", func(s: GameState): s.weather = "hujan")
+	yes(hujan.get("licin", 0) > 25, "hujan membuat jalan licin: %s" % [hujan])
+	var malam: Dictionary = hitung.call("laka", "laka_balai", func(s: GameState): s.hour = 19.0)
+	yes(malam.get("gelap", 0) > 25, "malam gelap: %s" % [malam])
+	var badai: Dictionary = hitung.call("listrik", "listrik_desa", func(s: GameState): s.weather = "petir")
+	yes(badai.get("petir", 0) + badai.get("angin", 0) > 45, "badai merobohkan pohon: %s" % [badai])
+	yes(not hitung.call("listrik", "listrik_desa", diam).has("petir"), "tanpa petir tidak ada yang tersambar")
+	var hijau: Dictionary = hitung.call("banjir", "banjir_pasar", func(s: GameState):
+		for i in 12: s.bank[str(i)] = 1)
+	yes(not hijau.has("gundul") and hitung.call("banjir", "banjir_pasar", diam).get("gundul", 0) > 10, "sempadan hijau menghapus satu penyebab banjir: %s" % [hijau])
+	# jalan rusak yang dibiarkan membuat orang celaka, dan kisah saksinya cocok dengan penyebabnya
+	var lubang := 0
+	for i in 30:
+		var g := _sim(9.0)
+		g.s.day = 20 + i
+		Kejadian.mulai(g, "jalan", "jalan_warung")
+		if Kejadian.mulai(g, "laka", "laka_balai").karena == "lubang": lubang += 1
+	yes(lubang > 12, "%d dari 30 kecelakaan karena lubang" % lubang)
+	var g := _sim(9.0)
+	var s := g.s
+	var k := Kejadian.mulai(g, "laka", "laka_balai", {"karena": "rem"})
+	eq(Kejadian.penyebab(k), [], "belum ada yang tahu sebelum petugas datang")
+	Kejadian.lapor(g, k, "pemain")
+	eq(Kejadian.bantu(g, k), "", "pemain menolong")
+	var saksi: Dictionary = s.tugas.langkah.filter(func(l): return l.k == "temui")[0]
+	var c := Kejadian.karena(k)
+	yes(saksi.kata[0] == c.saksi and c.fakta in saksi.pilihan[0].teks and not "{fakta}" in str(saksi) and not "{saksi}" in str(saksi), "saksi bercerita sesuai kejadiannya: " + saksi.kata[0])
+	Kejadian._ganti(g, k, "tangani")
+	eq(Kejadian.penyebab(k), [c.nama, c.teks], "sesudah petugas datang penyebabnya diketahui")
+	# ditangani bersama: tercatat, tersimpan, dan jarang terulang
+	k.jasa = 2.0
+	Kejadian._usai(g, k, "pulang")
+	yes(Kejadian.waspada(s, "rem"), "warga waspada")
+	yes(c.nama in Kejadian.teks_sebab(s.lapor.riwayat[0]), "riwayat menyebut penyebabnya: " + Kejadian.teks_sebab(s.lapor.riwayat[0]))
+	var balik: GameState = SaveCodec.decode(SaveCodec.encode(s)).state
+	yes(Kejadian.waspada(balik, "rem"), "kewaspadaan tersimpan")
+	var dulu: int = kering.get("rem", 0)
+	var kini: int = hitung.call("laka", "laka_balai", func(x: GameState): x.lapor["waspada"] = {"rem": x.day - 3}).get("rem", 0)
+	yes(kini < dulu * 0.6, "rem tipis jadi lebih jarang: %d menjadi %d dari 60" % [dulu, kini])
+	# penyebab yang berat memperlama akibatnya
+	yes(Kejadian.mulai(_sim(9.0), "jalan", "jalan_warung", {"karena": "muatan"}).sisa > Kejadian.mulai(_sim(9.0), "jalan", "jalan_warung", {"karena": "kikis"}).sisa, "kerusakan karena muatan berlebih lebih lama ditambal")
+	# simpanan lama tanpa penyebab tetap berjalan
+	var tua := Kejadian.mulai(_sim(9.0), "jalan", "jalan_warung")
+	tua.erase("karena")
+	yes(not "{" in Kejadian.teks(tua) and Kejadian.penyebab(tua).is_empty(), "kejadian dari simpanan lama: " + Kejadian.teks(tua))
+	return true
+
+
 func uji_semua_sampai_pulih() -> bool:
 	for l in Db.kejadian.lokasi:
 		for jembatan in [true, false]:

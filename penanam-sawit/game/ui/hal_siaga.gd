@@ -150,4 +150,4 @@ func _riwayat() -> void:
 		return
 	add_child(Kit.head(Db.t("Catatan sebelumnya")))
 	for r in l.slice(0, 4):
-		add_child(Kit.item(Kit.icon(Db.kejadian.jenis[r.jenis].ikon), Db.t("Hari %d") % int(r.hari), Kejadian.teks_akhir(r) + (" " + Db.t("Kamu ikut membantu.") if r.jasa else "")))
+		add_child(Kit.item(Kit.icon(Db.kejadian.jenis[r.jenis].ikon), Db.t("Hari %d") % int(r.hari), Kejadian.teks_akhir(r) + Kejadian.teks_sebab(r) + (" " + Db.t("Kamu ikut membantu.") if r.jasa else "")))

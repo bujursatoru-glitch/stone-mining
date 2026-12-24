@@ -72,11 +72,55 @@ static func nama(k: Dictionary) -> String:
 
 
 static func _isi(k: Dictionary) -> Dictionary:
-	return {"korban": Db.orang(k.korban).nama if k.get("korban", "") != "" else "", "nama": Db.orang(k.pelaku).nama if k.get("pelaku", "") != "" else "", "genset": Tempat.nama(lok(k).get("genset", ""))}
+	var c := karena(k)
+	return {"korban": Db.orang(k.korban).nama if k.get("korban", "") != "" else "", "nama": Db.orang(k.pelaku).nama if k.get("pelaku", "") != "" else "", "genset": Tempat.nama(lok(k).get("genset", "")), "sebab": c.get("teks", ""), "saksi": c.get("saksi", ""), "fakta": c.get("fakta", "")}
 
 
 static func teks(k: Dictionary) -> String:
-	return (jenis(k).tahap[k.tahap].teks as String).format(_isi(k))
+	return (jenis(k).tahap[k.tahap].teks as String).format(_isi(k)).strip_edges()
+
+
+# ---------------------------------------------------------------- penyebab
+## Penyebab kejadian selain kebakaran. Kebakaran punya penyelidikannya sendiri (`sebab`).
+static func karena(k: Dictionary) -> Dictionary:
+	for c in Db.kejadian.karena.get(k.jenis, []):
+		if c.id == k.get("karena", ""):
+			return c
+	return {}
+
+
+## Warga masih ingat penyebab yang sama dari kejadian yang dulu ditangani bersama pemain.
+static func waspada(s: GameState, sebab_: String) -> bool:
+	return s.day - int(s.lapor.get("waspada", {}).get(sebab_, -99)) <= 40
+
+
+## Dipilih menurut keadaan: cuaca, jam, jalan yang sedang rusak, parit, dan sempadan. Yang sudah diwaspadai warga jarang terulang.
+static func _pilih_karena(s: GameState, k: Dictionary) -> String:
+	var bobot := {}
+	for c in Db.kejadian.karena[k.jenis]:
+		var b := 1.0
+		match c.get("bila", ""):
+			"basah": b = 5.0 if WeatherLogic.is_wet(s.weather) or s.basah > 0.5 else 0.0
+			"rusak": b = 6.0 if ada(s, "jalan") else 0.0
+			"gelap": b = 5.0 if s.hour >= 18.3 or s.hour < 5.5 else 0.0
+			"desa": b = 0.8 if lok(k).sisi == "barat" else 0.0
+			"angin": b = 5.0 if s.weather in ["angin", "deras", "petir"] else 0.0
+			"petir": b = 6.0 if s.weather == "petir" else 0.0
+			"parit": b = 0.2 if s.day - int(s.acara.get("bersih", -99)) <= 8 else 1.4
+			"gundul": b = 1.8 * (1.0 - clampf(s.bank.size() / 12.0, 0.0, 1.0))
+		if b > 0.0:
+			bobot[c.id] = b * (0.2 if waspada(s, c.id) else 1.0)
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([s.seed_value, k.id, k.di, s.day])
+	return _pilih(r, bobot)
+
+
+## [nama, penjelasan] yang sudah boleh diketahui pemain, atau [] kalau belum ada yang tahu.
+static func penyebab(k: Dictionary) -> Array:
+	if k.jenis == "api":
+		return [Db.kejadian.sebab[k.sebab].nama, ""] if k.has("putus") else []
+	var c := karena(k)
+	return [] if c.is_empty() or k.jenis == "laka" and k.tahap == "baru" else [c.nama, c.teks]
 
 
 static func siaga(s: GameState) -> float:
@@ -107,6 +151,9 @@ static func mulai(sim: Sim, jenis_: String, di: String, opsi := {}) -> Dictionar
 			k["saksi"] = o[0] if not o.is_empty() else "mang_ujang"
 		"jalan": k.sisa = 2.0
 		"listrik": k.sisa = 2.6
+	if jenis_ != "api":
+		k["karena"] = opsi.get("karena", _pilih_karena(s, k))
+		k.sisa = float(k.sisa) * float(karena(k).get("lama", 1.0))
 	k.merge(opsi, true)
 	s.kejadian.append(k)
 	_ganti(sim, k, AWAL[jenis_])
@@ -142,7 +189,9 @@ static func _usai(sim: Sim, k: Dictionary, akhir: String) -> void:
 	for u in k.tim.keys():
 		_pulangkan(k, u)
 	var r: Array = s.lapor.get_or_add("riwayat", [])
-	var e := {"jenis": k.jenis, "di": k.di, "hari": int(k.t0 / 24.0), "akhir": akhir, "orang": k.get("korban", ""), "jasa": k.jasa > 0.0}
+	var e := {"jenis": k.jenis, "di": k.di, "hari": int(k.t0 / 24.0), "akhir": akhir, "orang": k.get("korban", ""), "jasa": k.jasa > 0.0, "karena": k.get("karena", ""), "sebab": k.get("sebab", "") if k.has("putus") else ""}
+	if k.jasa > 0.0 and k.get("karena", "") != "":     # yang ditangani bersama tidak mudah dilupakan
+		(s.lapor.get_or_add("waspada", {}) as Dictionary)[k.karena] = s.day
 	r.push_front(e)
 	if r.size() > 12:
 		r.resize(12)
@@ -165,6 +214,12 @@ static func teks_akhir(e: Dictionary) -> String:
 		"nyala": return Db.t("Listrik di %s sudah menyala lagi.") % di
 		"bersih": return Db.t("Lumpur di %s sudah bersih. Semua kembali beraktivitas.") % di
 	return e.get("teks", "")
+
+
+## Tambahan " Penyebabnya ..." untuk catatan yang penyebabnya sudah diketahui.
+static func teks_sebab(e: Dictionary) -> String:
+	var n: String = Db.kejadian.sebab[e.sebab].nama if Db.kejadian.sebab.has(e.get("sebab", "")) else karena(e).get("nama", "")
+	return " " + Db.t("Penyebabnya %s.") % n if n != "" else ""
 
 
 # ---------------------------------------------------------------- siapa yang datang
@@ -772,7 +827,7 @@ static func _banjir(sim: Sim, k: Dictionary, dt: float, h: float) -> void:
 		"naik":
 			if lama >= 2.5: _ganti(sim, k, "genang")
 		"genang":
-			var tahan := 9.0 - (3.0 if "siaga" in k.bantu or "naik" in k.bantu else 0.0) - (2.5 if s.day - int(s.acara.get("bersih", -99)) <= 8 else 0.0)
+			var tahan := 9.0 * float(karena(k).get("lama", 1.0)) - (3.0 if "siaga" in k.bantu or "naik" in k.bantu else 0.0) - (2.5 if s.day - int(s.acara.get("bersih", -99)) <= 8 else 0.0)
 			if lama >= tahan and not s.weather in ["deras", "petir"] or lama > 30.0:
 				_ganti(sim, k, "surut")
 		"surut":
@@ -961,6 +1016,8 @@ static func bantu(sim: Sim, k: Dictionary) -> String:
 	var langkah: Array = _sebab(s, k) if b.langkah is String else _siap(lok(k), b.langkah.duplicate(true), k)
 	for l in langkah:
 		l.teks = (l.teks as String).format(isi)
+		if l.has("kata"): l.kata = l.kata.map(func(t): return (t as String).format(isi))
+		for p in l.get("pilihan", []): p.teks = (p.teks as String).format(isi)
 	return Tugas.buat(sim, "kejadian:%s:%s" % [k.id, k.tahap], b.judul, jenis(k).ikon, Kerja.langkah(s, langkah, hash("%s%s%d" % [k.id, k.tahap, s.day])))
 
 
@@ -1136,7 +1193,10 @@ static func _rencana(sim: Sim) -> void:
 		return
 	if sim.rng.randf() > 0.45 + 0.12 * (s.day - int(s.lapor.get("terakhir", 0)) - 3):
 		return
-	var bobot := {"api": 3.0 * Musim.bahaya_api(s) * (1.0 - siaga(s) / 130.0), "laka": 3.6 if WeatherLogic.is_wet(s.weather) else 2.4, "listrik": 4.0 if s.weather in ["angin", "petir", "deras"] else 1.0, "jalan": (1.6 if s.basah > 0.5 else 0.6) * Acara.efek(s, "rusak") * Cerita.pengali(s, "rusak")}
+	var bobot := {"api": 3.0 * Musim.bahaya_api(s) * (1.0 - siaga(s) / 130.0), "laka": (3.6 if WeatherLogic.is_wet(s.weather) else 2.4) * (1.5 if ada(s, "jalan") else 1.0), "listrik": 4.0 if s.weather in ["angin", "petir", "deras"] else 1.0, "jalan": (1.6 if s.basah > 0.5 else 0.6) * Acara.efek(s, "rusak") * Cerita.pengali(s, "rusak")}
+	for x in Db.kejadian.karena:                           # penyebab yang sudah diwaspadai menurunkan peluangnya
+		if bobot.has(x) and Db.kejadian.karena[x].any(func(c): return waspada(s, c.id)):
+			bobot[x] *= 0.75
 	var j := _pilih(sim.rng, bobot)
 	var timur := Tempat.timur(s.player_pos)
 	if s.flags.get("jembatan", false) and sim.rng.randf() < 0.4:

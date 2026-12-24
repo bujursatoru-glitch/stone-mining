@@ -569,10 +569,11 @@ LAGI = {
     'kotak': 'petani', 'kotak_diam': 'petani', 'foto': 'petani', 'atur': 'petani', 'aduk': 'petani', 'selang': 'petani', 'pancing': 'petani', 'poster': 'pekerja_a nelayan petani ibu_a ibu_b bapak_a warga_d pedagang_a pedagang_b', 'bendera': 'ibu_a',
 }
 PELENGKAP = {     # gerak yang dipakai jadwal, acara, dan cerita tetapi belum dipunyai penampilannya
-    'duduk': 'afan ariski', 'hormat': 'bapak_a', 'pancing': 'bapak_a bapak_b dimas remaja_a sopir_a', 'ambil': 'bapak_b guru_b', 'lari': 'bapak_b', 'tepuk': 'dimas jurnalis pak_joko rina', 'lambai': 'pabrik pekerja_c tukang warga_e',
-    'cangkul': 'pekerja_a', 'catat': 'pekerja_c', 'tendang': 'remaja_b', 'tanam': 'warga_b warga_d',
+    'duduk': 'afan ariski kepsek', 'hormat': 'bapak_a', 'pancing': 'bapak_a bapak_b dimas remaja_a sopir_a', 'ambil': 'bapak_b guru_b', 'lari': 'bapak_b', 'tepuk': 'dimas jurnalis pak_joko rina', 'lambai': 'pabrik pekerja_c tukang warga_e',
+    'cangkul': 'pekerja_a pedagang_a', 'catat': 'pekerja_c koki_a damkar_a', 'tendang': 'remaja_b murid_smp_p', 'tanam': 'warga_b warga_d',
     'gerobak_es': 'pedagang_b', 'gerobak_siomay': 'pedagang_b', 'gerobak_sayur': 'pedagang_b', 'gerobak_perabot': 'pedagang_b', 'gerobak_buah': 'pedagang_a',
     'periksa': 'afan perawat_a perawat_b ibu_b', 'kotak': 'bapak_b pedagang_a', 'kotak_diam': 'bapak_b pedagang_a perawat_b',
+    'sapu': 'bapak_b damkar_a damkar_b guru_a kantor_b koki_b remaja_a satpam vina', 'baca': 'nenek', 'bawa': 'pekerja_a',
 }
 for _k, _v in PELENGKAP.items(): LAGI[_k] = (LAGI.get(_k, '') + ' ' + _v).strip()
 for _k, _v in LAGI.items():

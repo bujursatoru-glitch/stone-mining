@@ -97,6 +97,7 @@ var news: Array = []
 var penanda := ""          ## tempat yang ditandai pemain di peta: id tempat atau "@x,y"
 var percaya := {}          ## orang -> kepercayaan 0..100
 var riwayat := {}          ## orang -> [[hari, kunci, isi]]
+var dengar := {}           ## tokoh -> kunci kalimat yang terakhir didengar pemain, terbaru di belakang
 var akrab := {}            ## "a|b" -> keakraban antarwarga -100..100, hanya yang sudah berubah
 var gosip: Array = []      ## kabar yang beredar: {k, a, h, n, t}
 var cerita := {}           ## cerita bercabang -> {st, l, h, v, pilih}
@@ -118,7 +119,7 @@ const PLAIN := ["player_name", "farm_name", "seed_value", "rng_state", "play_sec
 	"tabungan", "emas", "asuransi", "sewa", "mitra", "pulih_hutan", "money", "energy", "xp", "level", "reputation", "rep", "mutu_jual", "karier", "jenjang", "putusan", "jejak", "tunda", "tiket", "no_tiket", "harian", "lestari", "tools", "parcels", "spots", "next_palm_id", "market", "events", "contract", "offer",
 	"facilities", "workers", "candidates", "settings_work", "docs", "tax", "vehicles", "active_vehicle", "quests", "tracked", "stats", "flags",
 	"relations", "talked", "gifted", "dex", "combos", "achievements", "ledger", "ledger_month", "ledger_last", "forage", "trash", "bank", "news", "penanda",
-	"percaya", "riwayat", "akrab", "gosip", "cerita", "kejadian", "agenda", "kerja", "kopdes", "laku", "lapor", "kasus", "tugas", "griya", "acara", "bedeng", "sekolah", "mbg"]
+	"percaya", "riwayat", "akrab", "gosip", "cerita", "kejadian", "agenda", "kerja", "kopdes", "laku", "lapor", "kasus", "tugas", "griya", "acara", "bedeng", "sekolah", "mbg", "dengar"]
 
 
 func to_dict() -> Dictionary:

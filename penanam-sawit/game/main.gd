@@ -8,7 +8,6 @@ var ui := Antarmuka.new()
 var world: World
 var title: Judul
 var _pan := 0.0
-var _turn := {}
 var _sapaan: Sapaan               ## percakapan warga yang sedang berjalan
 var _lelah_warned := false
 var _night_warned := false
@@ -329,9 +328,8 @@ func _talk(id: String) -> void:
 		Kisah.buka(ui, janji)
 		return
 	var def := Db.get_def("npc", id)
-	var turn: int = _turn.get(id, 0) if int(s.talked.get(id, 0)) == s.day else 0
-	_turn[id] = turn + 1
-	var r := Game.sim.talk(id, turn)
+	var n: Warga = world.penduduk.per_id[id]
+	var r := Game.sim.talk(id, NpcLogic.di(def, n.place) if n.path.is_empty() else "jalan")
 	var opts := Sapaan.tugas(ui, id) + Sapaan.urusan(ui, id)
 	for m in r.misi:
 		var q := Db.get_def("quest", m[0])

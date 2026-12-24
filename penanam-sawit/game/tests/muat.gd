@@ -256,6 +256,15 @@ func _fits(p: Control, ui: Antarmuka, what: String) -> void:
 		print("TIDAK MUAT ", what, " ", r, " layar ", ui.root.size)
 
 
+	for l: Label in p.find_children("*", "Label", true, false):      # tulisan yang terpotong tanpa bisa dibaca seluruhnya
+		if l.clip_text and l.is_visible_in_tree() and l.autowrap_mode == TextServer.AUTOWRAP_OFF and not l.has_meta("ringkas"):
+			checks += 1
+			var perlu := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+			if perlu > l.size.x + 1.0:
+				fails += 1
+				print("TERPOTONG ", what, " '", l.text, "' perlu ", roundi(perlu), " ada ", roundi(l.size.x))
+
+
 func _hud(ui: Antarmuka, what: String) -> void:
 	var h := ui.hud
 	h.refresh()

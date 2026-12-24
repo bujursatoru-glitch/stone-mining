@@ -8,6 +8,7 @@ const MAKS := 2                   ## percakapan yang berjalan bersamaan
 const JEDA_ORANG := 13.0
 const JEDA_NASKAH := 260.0
 const JEDA_SAPA := 45.0
+const PELAYAN := ["pedagang", "toko", "kopdes", "medis", "kantin"]
 
 var p: Penduduk
 var jalan: Array = []             ## {a, b, baris, i, sisa, gosip, hasil}
@@ -81,13 +82,22 @@ func _mulai(s: GameState) -> void:
 	siap.shuffle()
 	for i in mini(4, siap.size()):
 		var a: Warga = siap[i]
+		var melayani := randf() < 0.6
+		var jarak := func(n: Warga) -> float: return n.pos.distance_to(a.pos) - (80.0 if melayani and _dilayani(a, n) else 0.0)
 		var dekat := siap.filter(func(n): return n != a and n.pos.distance_to(a.pos) < JARAK)
-		dekat.sort_custom(func(x, y): return x.pos.distance_squared_to(a.pos) < y.pos.distance_squared_to(a.pos))
+		dekat.sort_custom(func(x, y): return jarak.call(x) < jarak.call(y))
 		for j in mini(3, dekat.size()):
 			var c := pilih(s, a, dekat[j])
 			if not c.is_empty():
 				buka(s, c)
 				return
+
+
+## Guru lebih suka berbicara dengan murid, dan penjual dengan pembeli, daripada dengan sesamanya.
+static func _dilayani(a: Warga, b: Warga) -> bool:
+	if "guru" in [a.gaya, b.gaya]:
+		return a.anak() != b.anak()
+	return (a.gaya in PELAYAN) != (b.gaya in PELAYAN)
 
 
 ## Di kerumunan yang sama cukup satu percakapan, supaya balonnya terbaca dan orangnya tetap terlihat.
@@ -160,7 +170,7 @@ func buka(s: GameState, c: Dictionary) -> void:
 		n._wait = 0.0
 	if not a.terpaku(): a.face(b.pos - a.pos)
 	if not b.terpaku(): b.face(a.pos - b.pos)
-	var isi := {"a": Db.orang(a.id).nama, "b": Db.orang(b.id).nama, "pemain": s.player_name, "gosip": "" if c.gosip.is_empty() else Sosial.teks(s, c.gosip)}
+	var isi := {"a": Db.orang(a.id).nama, "b": Db.orang(b.id).nama, "pa": NpcLogic.sapa(a.def, b.anak()), "pb": NpcLogic.sapa(b.def, a.anak()), "pemain": s.player_name, "gosip": "" if c.gosip.is_empty() else Sosial.teks(s, c.gosip)}
 	var baris := []
 	for l in c.naskah.baris:
 		var t: String = (l[1] as String).format(isi)
@@ -275,7 +285,40 @@ func _menyapa(s: GameState, pemain: Pemain) -> void:
 			return
 
 
-## Kalimat pembuka untuk pemain menurut jam, cuaca, dan hubungan.
+static var _terpakai: Array[String] = []            ## pembuka yang baru saja terdengar, dari mulut siapa pun
+
+
+## Pilih kalimat yang paling lama tidak terdengar supaya dua orang berdekatan tidak mengucapkan hal yang sama.
+static func kalimat(semua: Array, n: Warga) -> String:
+	var l := semua
+	if n.gaya == "remaja":                              # remaja menyebut dirinya "aku"
+		var aku := l.filter(func(x): return not "saya" in (x as String).to_lower())
+		if not aku.is_empty(): l = aku
+	var segar := l.filter(func(x): return not x in _terpakai)
+	var t := ""
+	if not segar.is_empty():
+		t = segar[randi() % segar.size()]
+	else:
+		for x in _terpakai:
+			if x in l:
+				t = x
+				break
+	_terpakai.erase(t)
+	_terpakai.append(t)
+	if _terpakai.size() > 40:
+		_terpakai.pop_front()
+	return t
+
+
+## Kalimat yang hanya pantas di tempat ia berdiri sekarang, menurut golongannya. Kosong kalau ia sedang di jalan atau menghadiri sesuatu.
+static func setempat(n: Warga) -> Array:
+	if not n.path.is_empty() or n.mode == "hadir" or n.place.begins_with("kejadian:"):
+		return []
+	var d: Dictionary = Db.talks.sapaan_di.get(NpcLogic.di(n.def, n.place), {})
+	return d.get(n.gaya, d.get("anak" if n.anak() else "", []))
+
+
+## Kalimat pembuka untuk pemain menurut jam, cuaca, hubungan, dan tempat.
 static func pembuka(s: GameState, n: Warga) -> String:
 	var t: Dictionary = Db.talks.sapaan
 	var teman := Hubungan.teman(s, n.id)
@@ -292,4 +335,9 @@ static func pembuka(s: GameState, n: Warga) -> String:
 		k = "hujan"
 	elif s.weather == "kemarau" and randf() < 0.6:
 		k = "panas"
-	return (t[k][randi() % t[k].size()] as String).format({"pemain": s.player_name})
+	var l: Array = t[k]
+	if k != "segan" and randf() < (0.6 if k in ["pagi", "siang", "sore", "malam", "anak"] else 0.35):
+		var baru := _terpakai.slice(-10)
+		var di := setempat(n).filter(func(x): return not x in baru)
+		if not di.is_empty(): l = di
+	return kalimat(l, n).format({"pemain": s.player_name})

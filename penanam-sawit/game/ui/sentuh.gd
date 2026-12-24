@@ -221,6 +221,7 @@ func lepas() -> void:
 
 
 func _process(d: float) -> void:
+	d = minf(d, 0.05)                               # gambar yang tersendat tidak boleh mengubah ketukan menjadi tahanan
 	if _finger >= 0:
 		var goal := olah(_raw)
 		Kendali.stick = goal if goal == Vector2.ZERO else Kendali.stick.lerp(goal, 1.0 - exp(-d * HALUS))

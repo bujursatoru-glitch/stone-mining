@@ -129,6 +129,20 @@ static func title(text: String, size := 18, color := INK) -> Label:
 	return l
 
 
+## Perkecil huruf label satu baris sampai tulisannya muat di `lebar`. Kembali false kalau ukuran terkecil pun belum cukup.
+static func muat(l: Label, lebar: float, ukuran: Array) -> bool:
+	var pas: int = ukuran[-1]
+	var cukup := false
+	for u: int in ukuran:
+		if l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, u).x <= lebar:
+			pas = u
+			cukup = true
+			break
+	if l.get_theme_font_size("font_size") != pas:            # mengganti ukuran memicu `resized` lagi, jadi hanya kalau memang berbeda
+		l.add_theme_font_size_override("font_size", pas)
+	return cukup
+
+
 static func outline(l: Label, color := Color("12211f"), px := 5) -> Label:
 	l.add_theme_color_override("font_outline_color", color)
 	l.add_theme_constant_override("outline_size", px)

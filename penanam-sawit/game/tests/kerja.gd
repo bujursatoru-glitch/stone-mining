@@ -126,9 +126,21 @@ func uji_semua_pekerjaan() -> bool:
 	return true
 
 
-func uji_menyetir() -> bool:
+func uji_menyetir_truk() -> bool:
+	return await _menyetir(["sopir"])
+
+
+func uji_menyetir_angkot() -> bool:
+	return await _menyetir(["angkot"])
+
+
+func uji_menyetir_kurir() -> bool:
+	return await _menyetir(["kurir", "penambang"])
+
+
+func _menyetir(daftar: Array) -> bool:
 	await _dunia(9.0, true)
-	for id in ["sopir", "angkot", "kurir", "penambang"]:
+	for id in daftar:
 		var d := Kerja.def(id)
 		for i in d.giliran.size():
 			_siap(d, i)
@@ -147,9 +159,7 @@ func uji_simpan_di_tengah() -> bool:
 	_siap(d)
 	eq(Kerja.mulai(w.sim, "kurir"), "", "mulai")
 	while Tugas.kini(w.sim.s).k != "rute":
-		var k := Tugas.kini(w.sim.s)
-		if k.k == "gim": Tugas.nilai_gim(w.sim, 80.0)
-		else: Tugas.tandai(w.sim, Tugas.sasaran(w.sim.s)[0].i)
+		lewati(w.sim)
 	var dinas: String = w.sim.s.tugas.dinas
 	yes(w.sim.s.vehicles.has(dinas), "kendaraan dinas tersedia")
 	var b: GameState = SaveCodec.decode(SaveCodec.encode(w.sim.s)).state
@@ -185,9 +195,7 @@ func uji_ditinggal() -> bool:
 	eq(Kerja.mulai(w.sim, "sopir"), "", "mulai")
 	eq(Kerja.tutup(s, "petani"), Db.t("Selesaikan dulu pekerjaan yang sedang berjalan."), "satu pekerjaan dalam satu waktu")
 	while Tugas.kini(s).k != "rute":
-		var k := Tugas.kini(s)
-		if k.k == "gim": Tugas.nilai_gim(w.sim, 80.0)
-		else: Tugas.tandai(w.sim, Tugas.sasaran(s)[0].i)
+		lewati(w.sim)
 	w.player.pos = Vector2(s.vehicles.d_truk.x, s.vehicles.d_truk.y)
 	w._mount("d_truk")
 	eq(s.active_vehicle, "d_truk", "menyetir truk perusahaan")

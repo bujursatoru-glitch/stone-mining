@@ -141,8 +141,7 @@ func _ready() -> void:
 				w.player.pos = Tempat.titik(d.tempat)
 				print(k, " ", Kerja.mulai(sim, e[0]))
 				while e.size() > 1 and Tugas.ada(s) and int(s.tugas.i) < int(e[1]):
-					if Tugas.kini(s).k == "gim": Tugas.nilai_gim(sim, 90.0)
-					else: Tugas.tandai(sim, maxi(0, int(Tugas.sasaran(s)[0].i)))
+					DasarUji.lewati(sim, 90.0)
 				var t0: Dictionary = Tugas.sasaran(s)[0]
 				if t0.i < 0:
 					w.player.pos = t0.at

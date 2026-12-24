@@ -81,6 +81,7 @@ func _meja() -> void:
 		g.add_child(b)
 		var h := _kolom(b, baris[i], false, jawab >= 0 and (i == beda or i == jawab))
 		h.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 6)
+		h.minimum_size_changed.connect(func(): b.custom_minimum_size.y = maxf(28.0, h.get_combined_minimum_size().y + 8.0))
 	var semua := beda == baris.size()
 	var k := Kit.button(Db.t("Semuanya cocok"), pilih.bind(baris.size()), "Krem" if jawab < 0 else ("Hijau" if semua else ("Merah" if jawab == baris.size() else "Krem")), "cek")
 	k.custom_minimum_size = Vector2(170, 30)
@@ -100,8 +101,7 @@ func _kolom(induk: Control, isi_: Array, tebal: bool, terang := false) -> HBoxCo
 		l.size_flags_stretch_ratio = 1.25 if i == 0 else 1.0
 		l.size_flags_vertical = SIZE_FILL
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l.clip_text = true
-		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART       # catatan yang panjang turun ke baris kedua: bagian yang berbeda harus terbaca
 		l.mouse_filter = MOUSE_FILTER_IGNORE
 		h.add_child(l)
 	return h

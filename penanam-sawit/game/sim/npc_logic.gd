@@ -17,6 +17,8 @@ extends RefCounted
 ##   "kejadian:api_pasar:api:0:2"  yang datang ke lokasi kejadian, lihat sim/kejadian.gd
 
 const ANAK := ["murid_sd", "murid_smp", "murid_sma", "kecil"]
+const GELAR := ["Pak", "Bu", "Bang", "Mbak", "Mas", "Kak", "Ners", "Bidan", "Kai", "Mang", "Nek", "Mbah", "Mbok", "Mak", "Bude", "Uda", "Koh", "Cak", "Acil", "Om", "Daeng", "Mandor"]
+const SAPAAN := {"afan": "Dok", "ariski": "Pak", "briptu_sari": "Bu", "bripka_dodi": "Pak", "aipda_marwan": "Pak", "danton_iwan": "Pak"}
 
 
 ## Jadwal yang berlaku hari ini: hari libur, sesudah jembatan terbuka, atau hari biasa.
@@ -82,7 +84,9 @@ static func plan(s: GameState, d: Dictionary, tokoh := true, geser := 0.0) -> Ar
 		return undangan
 	var e := _entri(s, jadwal(s, d, tokoh), fposmod(s.hour + geser, 24.0))
 	var at: String = e[1]
-	var act: String = e[2] if e.size() > 2 else (Db.folk.kegiatan.get(d.id, {}).get(at, "") if tokoh else "")
+	var act: String = e[2] if e.size() > 2 else ""
+	if tokoh and act == "":                                  # kebiasaannya di tempat itu
+		act = Db.folk.kegiatan.get(d.id, {}).get(at, "")
 	if at == "peron_desa":
 		at = "lapak"
 	var rumah: String = Db.folk.rumah.get(d.id, "") if tokoh else d.rumah
@@ -125,6 +129,16 @@ static func jabatan(d: Dictionary) -> String:
 	return sebutan(d) if Db.has_def("orang", d.get("id", "")) else d.get("peran", "")
 
 
+## Panggilan singkat untuk orang ini: "Bu", "Pak", "Dok", atau namanya kalau tidak bergelar. Anak-anak menambahkan "Kak".
+static func sapa(d: Dictionary, oleh_anak := false) -> String:
+	if SAPAAN.has(d.id):
+		return SAPAAN[d.id]
+	var depan := (d.nama as String).get_slice(" ", 0)
+	if depan in GELAR:
+		return depan
+	return "Kak " + d.nama if oleh_anak and not gaya(d) in ANAK else d.nama
+
+
 ## Golongan bicara: menentukan kalimat dan obrolan yang cocok.
 static func gaya(d: Dictionary) -> String:
 	return d.get("gaya", _profil(d).get("ujar", ""))
@@ -141,7 +155,7 @@ static func is_open(s: GameState, npc: Dictionary) -> bool:
 	return s.hour >= npc.buka[0] and s.hour < npc.buka[1]
 
 
-static func matches(s: GameState, c: Dictionary, npc_id: String) -> bool:
+static func matches(s: GameState, c: Dictionary, npc_id: String, di_ := "") -> bool:
 	for k in c:
 		var v: Variant = c[k]
 		var ok := true
@@ -152,6 +166,9 @@ static func matches(s: GameState, c: Dictionary, npc_id: String) -> bool:
 			"musim": ok = (v as Array).has(Musim.id(s))
 			"jam": ok = s.hour >= v[0] and s.hour < v[1]
 			"pekan": ok = _hari(s, v)
+			"di":
+				var d := Db.orang(npc_id)
+				ok = (v as Array).has(di_ if di_ != "" else di(d, plan(s, d, Db.has_def("npc", npc_id))[0]))
 			"relasi": ok = s.relations.get(npc_id, 0.0) >= v
 			"relasi_maks": ok = s.relations.get(npc_id, 0.0) < v
 			"percaya": ok = Hubungan.percaya(s, npc_id) >= v
@@ -190,21 +207,58 @@ static func matches(s: GameState, c: Dictionary, npc_id: String) -> bool:
 	return true
 
 
-## Kalimat hari ini. Baris bersyarat yang cocok didahulukan, sisanya bergilir per hari.
-static func line(s: GameState, npc: Dictionary, turn: int) -> String:
-	var hot := []
-	var cold := []
-	hot.append_array(Cerita.kenangan(s, npc.id, 6))
-	for d in npc.dialog:
-		if d.has("jika"):
-			if matches(s, d.jika, npc.id):
-				hot.append(d.teks)
-		else:
-			cold.append(d.teks)
-	cold.append_array(Cerita.kenangan(s, npc.id))
-	if turn < hot.size():
-		return hot[turn]
-	return cold[(s.day + turn - hot.size() + npc.id.length()) % cold.size()]
+## Nama pendek sebuah tempat untuk memilih kalimat: halaman rumah sendiri, rute patroli, atau tempatnya.
+static func di(d: Dictionary, at: String) -> String:
+	if at.begins_with("@"):
+		var rumah: String = d.get("rumah", Db.folk.rumah.get(d.id, ""))
+		return "rumah" if Db.has_def("bangunan", rumah) and at == "@" + _depan(rumah) else at
+	return "patroli_" + at.get_slice(":", 1) if at.begins_with("patroli:") else pokok(at)
+
+
+const GENTING := ["sakit", "kejadian", "cerita", "event", "acara_dekat", "siaga", "energi_maks"]           ## lebih dulu dibicarakan
+const KINI := ["cuaca", "musim", "jam", "pekan", "di", "harga_min", "harga_maks", "purnama", "pajak", "kontrak"]
+const INGATAN := 16                                    ## sebanyak ini kalimat terakhir tiap tokoh diingat
+
+
+## Kalimat tokoh yang pantas diucapkan sekarang, [kunci, teks], yang terbaik di depan. Yang menyangkut saat ini didahulukan,
+## dan yang baru didengar pemain turun ke belakang, jadi tidak ada tokoh yang membuka percakapan dengan kalimat sama tiap hari.
+static func urutan(s: GameState, npc: Dictionary, di_ := "") -> Array:
+	var ingat: Array = s.dengar.get(npc.id, [])
+	var calon := {}                                    # kunci -> [teks, bobot]
+	var segar := Cerita.kenangan(s, npc.id, 6)
+	for t: String in Cerita.kenangan(s, npc.id):
+		var k := "k" + String.num_int64(t.hash(), 36)
+		calon[k] = [t, 30.0 if t in segar and not k in ingat else 3.0]
+	for i in npc.dialog.size():
+		var d: Dictionary = npc.dialog[i]
+		if not d.has("jika"):
+			calon[str(i)] = [d.teks, 0.0]
+		elif matches(s, d.jika, npc.id, di_):
+			var syarat: Array = d.jika.keys()
+			calon[str(i)] = [d.teks, 12.0 if syarat.any(func(k): return k in GENTING) else (5.0 if syarat.any(func(k): return k in KINI) else 2.0)]
+	var out := []
+	var jeda := mini(4, calon.size() - 1)              # sebanyak ini kalimat lain dulu sebelum kalimat yang sama
+	for k: String in calon:
+		var lama := ingat.rfind(k)                      # sudah berapa kalimat sejak ini terakhir terdengar
+		var umur := float(ingat.size() - 1 - lama) if lama >= 0 else INGATAN + 8.0
+		if umur < jeda: umur -= 60.0
+		out.append([k, calon[k][0], umur + float(calon[k][1]) + float(absi((k + npc.id + str(s.day)).hash()) % 100) * 0.03])
+	out.sort_custom(func(a, b): return a[2] > b[2])
+	return out
+
+
+static func line(s: GameState, npc: Dictionary, turn: int, di_ := "") -> String:
+	var l := urutan(s, npc, di_)
+	return l[turn % l.size()][1]
+
+
+## Catat kalimat yang baru didengar pemain.
+static func ingat(s: GameState, npc_id: String, kunci: String) -> void:
+	var l: Array = s.dengar.get_or_add(npc_id, [])
+	l.erase(kunci)
+	l.append(kunci)
+	if l.size() > INGATAN:
+		l.pop_front()
 
 
 static func bond_name(v: float) -> String:

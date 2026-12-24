@@ -255,7 +255,7 @@ func uji_petani_berjualan() -> bool:
 
 
 func uji_naskah_lengkap() -> bool:
-	var isi := {"a": "A", "b": "B", "pemain": "P", "gosip": "G"}
+	var isi := {"a": "A", "b": "B", "pa": "Bu A", "pb": "Pak B", "pemain": "P", "gosip": "G"}
 	for c in Db.talks.cakap:
 		yes(c.baris.size() >= 2 and c.baris.size() <= 6, "panjang naskah " + c.id)
 		for l in c.baris:
@@ -354,6 +354,98 @@ func uji_hubungan() -> bool:
 	eq(JSON.stringify(d.riwayat), JSON.stringify(JSON.parse_string(JSON.stringify(s.to_dict().riwayat))), "riwayat tersimpan")
 	eq(d.gosip.size(), 1, "kabar tersimpan")
 	yes(absf(float(d.percaya.get("bu_lilis", 0.0)) - Hubungan.percaya(s, "bu_lilis")) < 0.01, "kepercayaan tersimpan")
+	return true
+
+
+## Tokoh tidak membuka percakapan dengan kalimat sama tiap hari, dan kalimatnya mengikuti tempat, jam, serta keadaan.
+func uji_kalimat_tokoh() -> bool:
+	var sim := game(3)
+	var s := sim.s
+	s.flags["jembatan"] = true
+	for d in Db.npcs:
+		var di_mana := {}
+		for k in ["jadwal", "jadwal_jembatan"]:
+			for e in d.get(k, []):
+				if not (e[1] as String).begins_with("dalam:"): di_mana[NpcLogic.di(d, "@" + NpcLogic._depan(Db.folk.rumah[d.id]) if e[1] == "@rumah" else e[1])] = true
+		for x in d.dialog:
+			for t in x.get("jika", {}).get("di", []): yes(di_mana.has(t), "%s memang pernah berada di %s" % [d.id, t])
+		yes(d.dialog.filter(func(x): return x.has("jika") and x.jika.has("di")).size() >= 2, d.id + ": punya kalimat menurut tempat")
+		yes(d.dialog.any(func(x): return x.has("jika") and x.jika.has("jam") or d.id in ["pak_rahmat", "bu_maya"]), d.id + ": punya kalimat menurut jam")
+		# dua pekan bertemu tiga kali sehari: kalimat yang sama paling cepat terdengar lagi sesudah beberapa kalimat lain
+		s.relations[d.id] = 72.0
+		var urut: Array[String] = []
+		for hari in 14:
+			s.day = 20 + hari
+			for jam in [8.0, 12.5, 17.0]:
+				s.hour = jam
+				urut.append(sim.talk(d.id).teks)
+		var jarak := 99
+		var akhir := {}
+		for i in urut.size():
+			if akhir.has(urut[i]): jarak = mini(jarak, i - int(akhir[urut[i]]))
+			akhir[urut[i]] = i
+		yes(jarak >= 4, "%s: kalimat berulang paling cepat sesudah %d percakapan" % [d.id, jarak])
+		yes(akhir.size() >= 8, "%s: %d kalimat berbeda dalam dua pekan" % [d.id, akhir.size()])
+	# tempat yang disebutkan penonton lebih dipercaya daripada jadwalnya
+	s.dengar.clear()
+	var vina := Db.get_def("npc", "vina")
+	var di := func(t: String) -> Array: return NpcLogic.urutan(s, vina, t).map(func(x): return x[1])
+	var pasar: Array = di.call("pasar_baru")
+	var masjid: Array = di.call("masjid")
+	eq([pasar.filter(func(t): return not t in masjid).size(), masjid.filter(func(t): return not t in pasar).size()], [1, 1], "pasar dan masjid masing-masing punya satu kalimat sendiri")
+	eq(di.call("jalan").filter(func(t): return t in pasar and not t in masjid), [], "di jalan tidak membicarakan pasar")
+	# yang genting dibicarakan lebih dulu walaupun kalimat lain belum pernah terdengar
+	s.sakit = {"id": "flu", "sisa": 2}
+	eq(NpcLogic.line(s, Db.get_def("npc", "afan"), 0), Db.get_def("npc", "afan").dialog[0].teks, "Afan melihat pemain sakit")
+	s.sakit = {}
+	# ingatannya pendek, ikut tersimpan, dan tidak rusak oleh JSON
+	yes(s.dengar.values().all(func(l): return l.size() <= NpcLogic.INGATAN), "ingatan dibatasi")
+	sim.talk("vina")
+	var balik: GameState = SaveCodec.decode(SaveCodec.encode(s)).state
+	eq(balik.dengar, s.dengar, "ingatan percakapan tersimpan")
+	eq(NpcLogic.line(balik, vina, 0), NpcLogic.line(s, vina, 0), "kalimat berikutnya sama sesudah dimuat")
+	return true
+
+
+## Pembuka warga menurut tempat: kalimatnya ada untuk tempat yang ramai, anak tidak memakai kalimat orang dewasa,
+## remaja tidak menyebut dirinya "saya", dan dua orang berturut-turut tidak mengucapkan hal yang sama.
+func uji_pembuka_menurut_tempat() -> bool:
+	var sim := game(3)
+	var s := sim.s
+	s.flags["jembatan"] = true
+	s.day = 16
+	s.weather = "cerah"
+	var w := dunia(sim)
+	for t in Db.talks.sapaan_di:
+		for g in Db.talks.sapaan_di[t]: yes(g in ["", "anak"] or Db.folk.ujar.has(g) and not g in NpcLogic.ANAK, "%s: golongan %s dikenal" % [t, g])
+	var punya := 0
+	var berdiri := 0
+	var tempat := {}
+	for jam in [7.6, 9.8, 12.2, 16.2]:
+		s.hour = jam
+		w.penduduk.atur_ulang()
+		for n in w.penduduk.semua:
+			if n.inside or n.tokoh or not n.path.is_empty() or n.mode == "hadir": continue
+			berdiri += 1
+			var l := Obrolan.setempat(n)
+			if l.is_empty(): continue
+			punya += 1
+			tempat[NpcLogic.di(n.def, n.place)] = true
+			var lain: Dictionary = Db.talks.sapaan_di[NpcLogic.di(n.def, n.place)]
+			if n.anak(): yes(l == lain.get("anak", []), n.id + ": anak memakai kalimat anak")
+			else: yes(l != lain.get("anak", [""]), n.id + ": dewasa tidak memakai kalimat anak")
+	yes(punya > berdiri * 0.6, "%d dari %d warga yang berdiri punya kalimat menurut tempatnya (%d tempat)" % [punya, berdiri, tempat.size()])
+	yes(tempat.size() >= 22, "%d tempat berbeda" % tempat.size())
+	# kalimatnya berganti-ganti
+	var n: Warga = w.penduduk.per_id["dimas_k"]
+	eq(n.gaya, "remaja", "remaja")
+	var lalu := ""
+	for i in 60:
+		var t := Obrolan.pembuka(s, n)
+		yes(t != lalu, "pembuka tidak berulang: " + t)
+		yes(not "saya" in t.to_lower(), "remaja menyebut dirinya aku: " + t)
+		lalu = t
+	tutup(w)
 	return true
 
 

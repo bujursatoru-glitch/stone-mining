@@ -670,6 +670,7 @@ static func _utama(t: Dictionary) -> float:
 		"warga", "acara": return 8.0
 		"kejadian": return t.utama
 		"perkara": return 30.0
+		"kendaraan": return -24.0                          # punya tombol sendiri, jadi pintu dan orang yang terjangkau didahulukan
 	return 0.0
 
 
@@ -1076,6 +1077,7 @@ func _process(delta: float) -> void:
 			tumpang.tick(delta)
 	elif control:
 		player.bicara = false
+		player.melipir = target.is_empty() or wish.normalized().dot(player.pos.direction_to(target.pos)) < 0.7
 		player.tick(delta, wish, Kendali.run())
 		if player.duduk and not Game.paused:
 			sim.s.energy = minf(sim.s.max_energy(), sim.s.energy + delta * 0.35)

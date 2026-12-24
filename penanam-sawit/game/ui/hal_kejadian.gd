@@ -23,11 +23,16 @@ func isi() -> void:
 		return
 	var j := Kejadian.jenis(k)
 	add_child(Kit.item(Kit.icon(j.ikon), j.tahap[k.tahap].nama, Kejadian.teks(k), [], "kartu_pilih" if Kejadian.gawat(k) else "kartu"))
+	var sebab := Kejadian.penyebab(k)
+	if not sebab.is_empty():
+		add_child(Kit.item(Kit.icon("petunjuk"), Db.t("Penyebab: %s") % sebab[0], sebab[1] if sebab[1] != "" and not sebab[1] in Kejadian.teks(k) else ""))
+	elif k.jenis in ["api", "laka"]:
+		add_child(Kit.item(Kit.icon("tanya"), Db.t("Penyebab belum diketahui"), Db.t("Petugas memeriksanya sesudah api padam.") if k.jenis == "api" else Db.t("Saksi masih ditanyai.")))
 	_kemajuan(k)
 	_petugas(k)
 	_bagian(k)
 	add_child(Kit.head(Db.t("Supaya semua selamat")))
-	for t in j.ingat:
+	for t in j.ingat + ([Kejadian.karena(k).ingat] if not sebab.is_empty() and k.jenis != "api" else []):
 		var h := Kit.row(6)
 		h.add_child(Kit.icon("cek", 0.7))
 		h.add_child(Kit.label(t, 12, Kit.INK, true))

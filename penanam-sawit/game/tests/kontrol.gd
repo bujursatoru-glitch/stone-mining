@@ -138,6 +138,12 @@ func _bersamaan() -> void:
 	await jari(1, pusat("lari"), true)
 	await jari(1, pusat("lari"), false)
 	yes(not Kendali.run(), "ketukan kedua memadamkan lari")
+	await jari(1, pusat("lari"), true)
+	ui.touch._process(0.7)                          # layar tersendat tepat saat tombol diketuk
+	await jari(1, pusat("lari"), false)
+	yes(Kendali.run(), "ketukan saat layar tersendat tetap terbaca sebagai ketukan")
+	await jari(1, pusat("lari"), true)
+	await jari(1, pusat("lari"), false)
 	# jari kedua membuka tas, lalu menutupnya, sementara analog tidak pernah dilepas
 	await jari(1, pusat("tas"), true)
 	await jari(1, pusat("tas"), false)
@@ -353,6 +359,13 @@ func _pc() -> void:
 	await _secs(0.3)
 	await ketuk(KEY_F)
 	yes(w.player.vehicle == "", "F turun kendaraan")
+	# kendaraan yang parkir di samping pintu tidak merebut tombol interaksi, ke mana pun pemain menghadap
+	w.player.pos = Vector2(Db.map.tempat.rumah[0], Db.map.tempat.rumah[1] - 6)
+	Game.sim.s.vehicles["sepeda"].merge({"x": w.player.pos.x + 14.0, "y": w.player.pos.y + 14.0}, true)
+	w.refresh_parked()
+	await _until_free()
+	await _secs(0.2)
+	yes(w.target.get("jenis", "") == "pintu" and w.dekat_kendaraan, "pintu didahulukan dari sepeda di sampingnya, sasaran %s" % w.target.get("teks", "-"))
 	# panduan PC memuat kalimat yang diminta dan tidak muncul di Android
 	ui.panduan()
 	await _wait()

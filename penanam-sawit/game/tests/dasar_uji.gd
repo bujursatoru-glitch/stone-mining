@@ -61,3 +61,12 @@ func ripe(sim: Sim) -> String:
 		if sim.s.palms[k].is_ripe():
 			return k
 	return ""
+
+
+## Selesaikan langkah pekerjaan yang sedang berjalan tanpa memainkannya.
+static func lewati(sim: Sim, nilai := 80.0) -> void:
+	var l := Tugas.kini(sim.s)
+	match l.k:
+		"gim": Tugas.nilai_gim(sim, nilai)
+		"temui": Tugas.jawab(sim, 0 if l.has("pilihan") else -1)
+		_: Tugas.tandai(sim, maxi(0, int(Tugas.sasaran(sim.s)[0].i)))
