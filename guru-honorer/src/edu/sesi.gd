@@ -36,7 +36,7 @@ func _kam(p: Vector3, l: Vector3, f: float, t := .9) -> void:
 	var c: Camera3D = u.pemain.cam; var ke := Transform3D(Basis.looking_at(l - p), p)
 	if t <= 0 or not Setelan.v.gerak_kamera: c.global_transform = ke; c.fov = f; return
 	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_SINE); var a := c.global_transform; tw.tween_method(func(x: float): c.global_transform = a.interpolate_with(ke, x), 0.0, 1.0, t); tw.tween_property(c, "fov", f, t)
-func _depan(t := .9) -> void: _kam(Vector3(-3.55, 2.12, -34.5), Vector3(1.7, .72, -36.25), 64, t)
+func _depan(t := .9) -> void: _kam(Vector3(-3.55, 2.12, -34.5), Vector3(1.7, .72, -35.55), 64, t)
 func _murid(id: String) -> Npc: return u.npc[id]
 func _dekat(id: String, t := .8) -> void: var h := _murid(id).kepala(); _kam(h + Vector3(-1.25, .16, .42), h + Vector3(0, -.10, -.22), 40, t)
 func _tidur(d: float) -> void: await get_tree().create_timer(d * (.04 if bot else 1.0)).timeout

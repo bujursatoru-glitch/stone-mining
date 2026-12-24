@@ -36,6 +36,16 @@ func _jalan():
 			"panggil": u.call(p[1])
 			"meja": u.pegang(); u.meja.call(p[1])
 			"sesi": u.pegang(); u.sesi.jalankan()
+			"akt":
+				u.pegang(); u.sesi_aktif = true; u.sesi.visible = true
+				for i in range(int(p[1]), int(p[2]) + 1):
+					G.S.mapel = i; var se = u.sesi; se.m = u.mapel_data(); se.hadir = {}
+					for id in G.MURID: se.hadir[id] = "H"; se.paham[id] = 0.0
+					se._bangun(); se._tempat(); se._latihan(); await t(1.4); await foto("akt%d" % i)
+					var a = null
+					for c in se._isi.get_children(): if c.has_method("_lanjut"): a = c
+					for k in int(arg.get("maju", "2")): if a and a.solusi.is_valid(): a.solusi.call(); await t(.12)
+					await t(.4); await foto("akt%db" % i)
 			"tekan": u.sesi._p.emit(int(p[1]))
 			"cine":
 				u.menu.sembunyi(); u.mode = "main"; if G.S.nama == "": G.S.nama = "Ratih"

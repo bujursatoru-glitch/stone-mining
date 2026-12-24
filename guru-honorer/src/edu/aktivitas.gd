@@ -206,13 +206,17 @@ func _a_simetri() -> void:
 			a.append(_r.randi() % 3 if _r.randf() < (.42 if babak == 0 else .55) else -1)
 		kiri.append(a); kn.append([-1, -1, -1, -1])
 	_kepala("Motif cermin", "Lengkapi sisi kanan agar menjadi pantulan sisi kiri. Pilih warna, lalu ketuk petaknya."); var h := Ui.hbox(8); _w.add_child(h)
+	var grup := ButtonGroup.new()
 	for i in 3:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(0, 44)
 		for k in ["normal", "hover", "pressed"]:
 			b.add_theme_stylebox_override(k, Ui.kotak(W[i], 10))
-		b.text = ["Merah", "Kuning", "Hijau"][i]; b.pressed.connect(func(): s.w = i; Sfx.main("klik", -10)); h.add_child(Ui.isi(b))
+		b.text = ["Merah", "Kuning", "Hijau"][i]; b.toggle_mode = true; b.button_group = grup; b.button_pressed = i == 0; b.add_theme_stylebox_override("pressed", Ui.kotak(W[i], 10, 8, Ui.KERTAS, 4)); b.pressed.connect(func(): s.w = i; Sfx.main("klik", -10)); h.add_child(Ui.isi(b))
 	var hp := Ui.tombol("Hapus", func(): s.w = -1)
+	hp.toggle_mode = true
+	hp.button_group = grup
+	hp.add_theme_stylebox_override("pressed", Ui.kotak(Color("1b2a26"), 10, 8, Ui.KERTAS, 4))
 	hp.custom_minimum_size.y = 44
 	h.add_child(Ui.isi(hp))
 	var g := Gambar.new(func(q: Control):

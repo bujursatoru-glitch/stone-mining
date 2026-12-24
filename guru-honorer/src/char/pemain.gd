@@ -23,11 +23,14 @@ var _langkah := 0.0
 var fokus: Variant = null       # titik interaksi terdekat
 var cam_bebas := false          # kamera dipegang cinematic / pelajaran
 var capai := 0.0
+var _ofs := Vector3.ZERO        # peredam visual saat naik undakan
 
 func _ready() -> void:
 	var cs := CollisionShape3D.new(); var c := CapsuleShape3D.new(); c.radius = .26; c.height = 1.6; cs.shape = c; cs.position.y = .82; cs.name = "Badan"; add_child(cs)
 	floor_max_angle = deg_to_rad(50); floor_snap_length = .35; safe_margin = .02
 	cam.near = .08; cam.far = 900; cam.top_level = true; add_child(cam); cam.make_current()
+
+func _rata() -> bool: return _ofs.length_squared() < .000001
 
 func bentuk() -> void:
 	if tokoh: tokoh.queue_free()
@@ -36,7 +39,7 @@ func bentuk() -> void:
 func pasang_motor(m: Node3D) -> void: motor = m
 
 func taruh(p: Vector3, y: float) -> void:
-	global_position = p; velocity = Vector3.ZERO; _vy = 0; tokoh.rotation.y = y; yaw = y + PI; pitch = -.12; _jarak = jarak; if not cam_bebas: _kamera(1.0)
+	global_position = p; velocity = Vector3.ZERO; _vy = 0; _ofs = Vector3.ZERO; tokoh.position = Vector3.ZERO; tokoh.rotation.y = y; yaw = y + PI; pitch = -.12; _jarak = jarak; if not cam_bebas: _kamera(1.0)
 
 func input_kamera(d: Vector2) -> void:
 	var s: float = Setelan.v.sens * .0042; yaw -= d.x * s; pitch = clampf(pitch - d.y * s * (-1 if Setelan.v.balik_y else 1), -1.1, .62)
@@ -71,13 +74,20 @@ func _jalan(d: float) -> void:
 	if _langkah > h * (1.25 if sp > h * 2.3 else .82) and is_on_floor(): _langkah = 0; Sfx.langkah(global_position, dunia.zone_at(global_position).size() > 0)
 
 func _undakan(hv: Vector3, d: float) -> void:
-	var m := hv.normalized() * maxf(hv.length() * d, .06); var t := global_transform
-	if not test_move(t, m): return
+	## naik undakan sampai 36 cm: angkat, maju, turunkan. Loncatan kecilnya diredam lewat _ofs agar mata tidak melihatnya.
+	var arah := hv.normalized()
+	var t := global_transform
+	if not test_move(t, arah * maxf(hv.length() * d, .06)): return
+	var m := arah * .17
 	var up := t.translated(Vector3.UP * .36)
 	if test_move(t, Vector3.UP * .36) or test_move(up, m): return
 	var k := KinematicCollision3D.new()
-	if test_move(up.translated(m), Vector3.DOWN * .36, k):
-		if k.get_normal().y > .7: global_position.y += .36 - k.get_travel().length() + .01
+	if not test_move(up.translated(m), Vector3.DOWN * .36, k) or k.get_normal().y < .7: return
+	var naik_ := .36 - k.get_travel().length()
+	if naik_ < .03: return
+	var pindah := m + Vector3.UP * (naik_ + .005)
+	global_position += pindah
+	_ofs -= pindah
 
 # ---------- motor ----------
 func naik() -> void:
@@ -110,11 +120,13 @@ func _motor(d: float) -> void:
 
 # ---------- kamera ----------
 func _process(d: float) -> void:
+	_ofs = _ofs.lerp(Vector3.ZERO, 1 - exp(-d * 12))
+	if tokoh and not _rata(): tokoh.position = _ofs
 	if tokoh and not cam_bebas: _kamera(d)
 
 func _kamera(d: float) -> void:
 	var dalam: bool = dunia != null and dunia.zone_at(global_position).get("amb", 1.0) < .7; var tj := 4.6 if naik_motor else (1.95 if dalam else jarak)
-	var h := tokoh.tinggi * .90; var pusat := global_position + Vector3(0, h, 0); var b := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch); var kanan := b.x * (.0 if naik_motor else (.34 if dalam else .42)); var asal := pusat + kanan * .9
+	var h := tokoh.tinggi * .90; var pusat := global_position + _ofs + Vector3(0, h, 0); var b := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch); var kanan := b.x * (.0 if naik_motor else (.34 if dalam else .42)); var asal := pusat + kanan * .9
 	var q := PhysicsRayQueryParameters3D.create(pusat, asal, 1, [get_rid()]); var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit: asal = pusat.lerp(hit.position, .7)
 	var ke := asal + b.z * tj; q = PhysicsRayQueryParameters3D.create(asal, ke + b.z * .2, 1, [get_rid()]); hit = get_world_3d().direct_space_state.intersect_ray(q)

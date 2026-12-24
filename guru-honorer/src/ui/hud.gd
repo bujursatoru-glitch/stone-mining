@@ -119,7 +119,7 @@ func _process(_d: float) -> void:
 	var main_: bool = u.pemain.aktif; var f: Variant = u.pemain.fokus; _aksi.visible = main_ and f != null
 	if f != null: _aksi_l.text = f.label
 	if _tb.has("aksi"): _tb.aksi.modulate.a = 1.0 if f != null or u.pemain.naik_motor else .35; _tb.lompat.visible = not u.pemain.naik_motor; _tb.lari.visible = not u.pemain.naik_motor
-	_bensin.visible = u.pemain.naik_motor; u.pemain.stik = stik.nilai if main_ else Vector2.ZERO
+	_bensin.visible = u.pemain.naik_motor; if not u.bot: u.pemain.stik = stik.nilai if main_ else Vector2.ZERO
 	_ic.ganti("hujan" if u.dunia.langit.rain_amt > .1 else ("awan" if u.dunia.langit.overcast > .55 else "titik"), Ui.KUNYIT if u.dunia.langit.rain_amt < .1 else Ui.REDUP)
 
 func _unhandled_input(e: InputEvent) -> void:

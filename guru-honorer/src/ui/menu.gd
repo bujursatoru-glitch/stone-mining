@@ -81,7 +81,10 @@ func pengaturan(tab := 0) -> void:
 	_bingkai("Pengaturan", v, 820); _tab = tab
 var _tab := 0
 func _input(e: InputEvent) -> void:
-	if _rebind != "" and e is InputEventKey and e.pressed: get_viewport().set_input_as_handled(); if e.keycode != KEY_ESCAPE or _rebind == "jeda": Setelan.atur_kunci(_rebind, e.physical_keycode if e.physical_keycode else e.keycode)
+	if _rebind != "" and e is InputEventKey and e.pressed:
+		get_viewport().set_input_as_handled()
+		if e.keycode != KEY_ESCAPE or _rebind == "jeda":
+			Setelan.atur_kunci(_rebind, e.physical_keycode if e.physical_keycode else e.keycode)
 	elif visible and e.is_action_pressed("jeda") and _rebind == "" and asal == "jeda" and _isi: get_viewport().set_input_as_handled(); tutup.emit(); return
 	else: return
 	_rebind = ""; pengaturan(1)

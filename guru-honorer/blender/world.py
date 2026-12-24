@@ -32,7 +32,7 @@ pr('cupboard', -7.6, f, -1.0, 90, A, 1, 'kantor'); pr('shelf', .75, f, -1.2, -90
 pr('tdesk', 4.6, f, -.6, 0, A, 1, 'kantor', 'meja_tu'); pr('chair', 4.6, f, -1.25, 0, A, 1, 'kantor'); pr('laptop', 4.4, f + .78, -.6, 0, A, 1, 'kantor'); pr('papers', 5.0, f + .78, -.5, 10, A, 1, 'kantor'); pr('cupboard', 2.2, f, -3.1, 0, A, 1, 'kantor'); pr('cupboard', 3.35, f, -3.1, 0, A, 1, 'kantor'); pr('shelf', 7.6, f, -1.6, -90, A, 1, 'kantor'); pr('tdesk', 2.3, f, 1.3, 90, A, 1, 'kantor', 'meja_kepsek'); pr('chair', 1.62, f, 1.3, 90, A, 1, 'kantor'); pr('chair', 3.1, f, 1.3, -90, A, 1, 'kantor')
 for x in (-6.6, -5.2, -3.8, -2.4, -1.0): pr('shelf', x, f, -3.25, 0, A, 1, 'perpus')
 for x in (-5, -2.4): pr('table', x, f, -.2, 0, A, 1, 'perpus'); pr('stool', x, f, .5, 0, A, 1, 'perpus'); pr('stool', x, f, -.9, 0, A, 1, 'perpus')
-for x in (-9.4, -3.3, 2.6, 8.7): pr('stool', x, f - .02, 4.2, 0, .8, 1, 'kelas')
+for x in (-9.4, -1.0, 5.4, 8.7): pr('stool', x, f - .02, 4.2, 0, .8, 1, 'kelas')
 for x in (-10.4, -2.2, 6.1, 12.2): pr('pot', x, f - .02, 5.6, 0, 1, 1, 'kelas')
 pr('stool', -3.6, f - .02, 3.95, 0, .8, 1, 'kantor'); pr('stool', 2.6, f - .02, 3.95, 0, .8, 1, 'kantor')
 for z in (.9, 2.0): pr('table', -1.6, .15, z, 0, .9, 1, 'kantin'); pr('stool', -1.6, .15, z + .5, 0, .9, 1, 'kantin'); pr('table', 1.7, .15, z, 0, .9, 1, 'kantin'); pr('stool', 1.7, .15, z + .5, 0, .9, 1, 'kantin')
@@ -162,11 +162,11 @@ nd('teach', *[L('kelas', -3.1, 0, .9)[i] for i in (0, 2)], .42); ln('k_front', '
 for c, z in enumerate((-1.02, 1.2, 3.25)):
     for rr, x in enumerate((-1.6, .2, 1.95, 3.55)): nd(f'a{c}_{rr}', *[L('kelas', x, 0, z)[i] for i in (0, 2)], .30)
     ln(*[f'a{c}_{rr}' for rr in range(4)])
-ln('k_front', 'a2_0'); ln('k_front', 'a1_0'); ln('a0_0', 'a1_0', 'a2_0'); ln('a0_3', 'a1_3', 'a2_3')
+ln('k_front', 'a2_0'); ln('k_front', 'a1_0'); ln('a0_0', 'a1_0', 'a2_0')
 nd('ov0', *[L('kantor', -6.95, 0, 7.2)[i] for i in (0, 2)]); nd('ov1', *[L('kantor', -6.95, 0, 5.2)[i] for i in (0, 2)], .28); nd('og', *[L('kantor', -6.95, 0, 4.3)[i] for i in (0, 2)], .28); nd('og_in', *[L('kantor', -6.95, 0, 2.6)[i] for i in (0, 2)], .30); nd('og_mid', *[L('kantor', -6.0, 0, -.7)[i] for i in (0, 2)], .30); nd('og_mid2', *[L('kantor', -3.2, 0, -.75)[i] for i in (0, 2)], .30); nd('og_c', *[L('kantor', -4.2, 0, 2.2)[i] for i in (0, 2)], .30); ln('ov0', 'ov1', 'og', 'og_in', 'og_mid', 'og_mid2'); ln('og_in', 'og_c')
-nd('ot', *[L('kantor', 6.95, 0, 4.3)[i] for i in (0, 2)], .28); nd('om', *[L('kantor', 0, 0, 4.7)[i] for i in (0, 2)], .28); ln('ov1', 'om', 'ot'); nd('ot_in', *[L('kantor', 6.95, 0, 2.6)[i] for i in (0, 2)], .30); nd('tu_front', *[L('kantor', 5.6, 0, .9)[i] for i in (0, 2)], .30); ln('ot', 'ot_in', 'tu_front'); ln('ov0', 'yardw'); ln('ov0', 'cw')
+nd('ot', *[L('kantor', 6.95, 0, 4.3)[i] for i in (0, 2)], .28); nd('om', *[L('kantor', 0, 0, 4.7)[i] for i in (0, 2)], .28); ln('ov1', 'om', 'ot'); nd('ot_in', *[L('kantor', 6.95, 0, 2.6)[i] for i in (0, 2)], .30); nd('tu_front', *[L('kantor', 5.6, 0, .9)[i] for i in (0, 2)], .30); ln('ot', 'ot_in', 'tu_front'); nd('tu_k', -23.1, -18.4, .30); nd('tu_k2', -23.2, -17.55, .30); ln('ot_in', 'tu_k', 'tu_k2'); ln('ov0', 'yardw'); ln('ov0', 'cw')
 nd('lb0', *[L('perpus', -6.45, 0, 7.0)[i] for i in (0, 2)]); nd('lb1', *[L('perpus', -6.45, 0, 4.6)[i] for i in (0, 2)], .28); nd('lb_in', *[L('perpus', -6.45, 0, 1.6)[i] for i in (0, 2)], .30); ln('lb0', 'lb1', 'lb_in'); ln('lb0', 'ce'); ln('lb0', 'yarde')
-nd('kt', *[L('kantin', .2, 0, 3.6)[i] for i in (0, 2)]); nd('kt1', *[L('kantin', 0, 0, .2)[i] for i in (0, 2)], .15); ln('yarde', 'kt', 'kt1'); nd('park', -16, 6); ln('yardw', 'park'); ln('gate', 'park')
+nd('kt', *[L('kantin', .53, 0, 3.6)[i] for i in (0, 2)]); nd('kt1', *[L('kantin', .53, 0, .2)[i] for i in (0, 2)], .15); ln('yarde', 'kt', 'kt1'); nd('park', -16, 6); ln('yardw', 'park')
 nd('wr', -70.6, 14.4); nd('wr1', -70.6, 12.6, .18); ln(near(-70), 'wr', 'wr1'); nd('ms', -95, 14.2); ln(near(-95), 'ms')
 for o in B:
     m = META[o['n']]['mark']
@@ -174,6 +174,7 @@ for o in B:
         k = o['id']; q = [tw(o, m[a]) for a in ('front', 'ramp0', 'ramp1', 'door')]; [nd(f'{k}_{i}', a[0], a[2], a[1]) for i, a in enumerate(q)]; ln(*[f'{k}_{i}' for i in range(4)]); s = 1 if o['yaw'] == 0 else -1
         if s > 0: nd(f'{k}_j', q[0][0], 17.0); ln(f'{k}_0', f'{k}_j', near(q[0][0]))
         else: nd(f'{k}_j', q[0][0], 23.6); nd(f'{k}_x', q[0][0], 17.0); ln(f'{k}_0', f'{k}_j', f'{k}_x', near(q[0][0]))
+m = META['rumah_pemain']['mark']; o = by['rumah_pemain']; q = tw(o, m['in']); nd('rp_in', q[0], q[2], q[1]); ln('rumah_pemain_3', 'rp_in'); nd('rp_c', -150.2, 9.0, .55); ln('rp_in', 'rp_c'); nd('rp_n', -150.2, 7.2, .55); ln('rp_c', 'rp_n')
 o = by['rumah_rangga']; m = META['rumah_rangga']['mark']; q = [tw(o, m[a]) for a in ('front', 'ramp0', 'ramp1', 'door')]; [nd(f'rg_{i}', a[0], a[2], a[1]) for i, a in enumerate(q)]; ln('rg_0', 'rg_1', 'rg_2', 'rg_3')
 for i, (x, z) in enumerate(((55, 17), (55, 4), (55, -10), (55, -24), (56, -40.5), (66, -42.5), (71.3, -42.5))): nd(f'l{i}', x, z)
 ln(*[f'l{i}' for i in range(7)]); ln(near(55), 'l0'); ln('l6', 'rg_0'); nd('jetty', 77, -44, .25); nd('fishtable', 71.6, -40.5); ln('l6', 'jetty'); ln('l6', 'fishtable')

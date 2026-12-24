@@ -67,7 +67,7 @@ func _muat() -> void:
 	dunia.progress.connect(func(p: float, _t: String): bar.nilai = p * 60)
 	await dunia.build()
 	mapel_semua = Game.baca_json("res://data/mapel.json")
-	Dialog.naskah.size()
+	Dialog.muat()
 	pemain = Pemain.new()
 	pemain.dunia = dunia
 	add_child(pemain)
@@ -472,12 +472,14 @@ func _titik() -> Array:
 	if pp.x < -140:
 		var tg := dunia.tag
 		var siap: bool = Game.S.siap.get("hari", 0) == h
+		var tj: String = Game.tujuan().get("di", "")
+		var bobo: bool = j >= 17.5 or tj == "rumah.ranjang"
 		if j < 12 and not siap and not Game.flag("ajar_%d" % h):
 			o.append({"pos": tg.meja_kerja.origin, "r": 1.7, "label": "Siapkan bahan ajar", "fn": meja.bahan_ajar})
-		elif j >= 15 and not Game.flag("malam_%d" % h):
+		elif not Game.flag("malam_%d" % h) and (j >= 15 or tj == "rumah.meja"):
 			o.append({"pos": tg.meja_kerja.origin, "r": 1.7, "label": "Periksa latihan dan atur uang", "fn": _meja_malam})
 		o.append({"pos": tg.kompor.origin, "r": 1.5, "label": "Masak", "fn": meja.masak})
-		o.append({"pos": tg.ranjang.origin, "r": 2.1, "label": "Tidur sampai besok" if j >= 17.5 else "Rebahan satu jam", "fn": tidur if j >= 17.5 else _rebahan, "urut": .3})
+		o.append({"pos": tg.ranjang.origin, "r": 2.1, "label": "Akhiri hari dan tidur" if bobo else "Rebahan satu jam", "fn": tidur if bobo else _rebahan, "urut": .3})
 	elif pp.x > -40 and pp.x < 40 and pp.z < 16:
 		if not Game.flag("ajar_%d" % h) and j < BATAS_KELAS:
 			o.append({"pos": dunia.node_pos("teach"), "r": 3.4, "label": "Mulai mengajar" if j >= MULAI_KELAS - .1 else "Tunggu bel lalu mengajar", "fn": mengajar})
