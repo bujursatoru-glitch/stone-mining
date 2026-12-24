@@ -41,7 +41,7 @@ class Tanda extends Control:
 		if p == null: return
 		var c: Camera3D = get_viewport().get_camera_3d(); var w: Vector3 = p + Vector3(0, 1.9, 0); var d: float = u.pemain.global_position.distance_to(p)
 		if d < 2.2: return
-		var di_blk := c.is_position_behind(w); var s := c.unproject_position(w); var r := Rect2(Vector2(46, 120), size - Vector2(92, 300)); var luar := di_blk or not r.has_point(s)
+		var di_blk := c.is_position_behind(w); var s := c.unproject_position(w) - global_position; var r := Rect2(Vector2(46, 120), size - Vector2(92, 300)); var luar := di_blk or not r.has_point(s)
 		if luar:
 			var cl := c.global_transform.affine_inverse() * w; var a := Vector2(cl.x, -cl.y); if a.length() < .01: a = Vector2(0, 1)
 			if di_blk and a.y < 0: a.y = -a.y

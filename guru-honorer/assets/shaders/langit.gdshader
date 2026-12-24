@@ -12,7 +12,7 @@ void fragment() {
 	vec3 c = mix(hor, top, pow(y, 0.5));
 	float sd = max(dot(d, sun_d), 0.0);
 	c += sun_c * (pow(sd, 6.0) * 0.10 + pow(sd, 60.0) * 0.30);
-	float disc = smoothstep(0.9993, 0.9997, sd);
+	float disc = smoothstep(0.99965, 0.99985, sd);
 	if (night > 0.01) { vec2 g = floor(d.xz / (d.y + 0.35) * 170.0); float h = fract(sin(dot(g, vec2(12.98, 78.23))) * 43758.5); c += vec3(0.7, 0.8, 1.0) * step(0.9965, h) * night * smoothstep(0.03, 0.3, d.y) * fract(h * 1713.0) * 0.8; }
 	vec2 p = d.xz / (d.y + 0.16) * 0.105 + vec2(TIME * 0.0009, TIME * 0.0004);
 	float a = n(p) * 0.62 + n(p * 2.7 + 0.31) * 0.27 + n(p * 7.1) * 0.13;

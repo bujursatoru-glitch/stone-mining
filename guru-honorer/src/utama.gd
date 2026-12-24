@@ -101,6 +101,8 @@ func _bangun_ui() -> void:
 		_ui.add_child(c)
 		c.siapkan(self)
 	hud.visible = false
+	_area_aman()
+	get_viewport().size_changed.connect(_area_aman)
 	var kotak := hud._notif
 	kotak.reparent(_ui, false)
 	kotak.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -119,6 +121,20 @@ func _bangun_ui() -> void:
 	menu.tutup.connect(func(): menu.sembunyi(); lepas())
 	menu.ke_judul.connect(ke_judul)
 	menu.putar_galeri.connect(_galeri)
+
+func _area_aman() -> void:
+	## geser HUD, sesi, dan ponsel dari poni atau lubang kamera
+	var jendela := Vector2(DisplayServer.window_get_size())
+	var aman := DisplayServer.get_display_safe_area()
+	var kiri := 0.0
+	var kanan := 0.0
+	if Setelan.sentuh() and aman.size.x > 0 and jendela.x > 0:
+		var k := get_viewport().get_visible_rect().size.x / jendela.x
+		kiri = clampf(aman.position.x * k, 0, 90)
+		kanan = clampf((jendela.x - aman.end.x) * k, 0, 90)
+	for c: Control in [hud, sesi, ponsel]:
+		c.offset_left = kiri
+		c.offset_right = -kanan
 
 func _kualitas() -> void:
 	dunia.set_quality(Setelan.grafis())

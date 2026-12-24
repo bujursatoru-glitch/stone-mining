@@ -29,6 +29,7 @@ func _jalan():
 			"jam": G.S.jam = float(p[1]); u.dunia.langit.hour = G.S.jam; u._segarkan_npc(true)
 			"taruh": u.pemain.taruh(Vector3(float(p[1]), float(p[2]), float(p[3])), deg_to_rad(float(p[4])))
 			"hp": u.buka_ponsel(int(p[1]))
+			"motor": u.pemain.motor.global_position = u.pemain.global_position; u.pemain.motor.rotation.y = deg_to_rad(float(p[1])); u.pemain.naik(); u.pemain.yaw = deg_to_rad(float(p[1])); u.pemain.laju = 6.0
 			"aksi": u._interaksi()
 			"misi": G.misi_ke(p[1], int(p[2]))
 			"bicara": u.pegang(); u.bicara(p[1])

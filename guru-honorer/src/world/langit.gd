@@ -77,7 +77,7 @@ func apply_now() -> void:
 	var cl := _v(sky) * 1.25 + _v(sc) * se * 0.16; sm.set_shader_parameter("cl_a", cl); sm.set_shader_parameter("cl_b", _v(sky) * lerpf(0.78, 0.62, o) + _v(hor) * 0.12)
 	RenderingServer.global_shader_parameter_set("g_sky", _v(sky)); RenderingServer.global_shader_parameter_set("g_gnd", _v(gnd)); RenderingServer.global_shader_parameter_set("g_hor", _v(hor)); RenderingServer.global_shader_parameter_set("g_wet", wet)
 	env.background_color = hor; env.fog_light_color = hor.lerp(sky, 0.35); env.fog_density = lerpf(0.0022, 0.0075, maxf(o * 0.5, rain_amt)) + (0.0022 if hour < 7.2 and hour > 5 else 0.0); env.fog_light_energy = 1.0
-	env.tonemap_exposure = 1.18 * expo * lerpf(1.0, 1.5, nightf) * (lerpf(.80, 1.12, indoor) if gl else 1.0)
+	env.tonemap_exposure = 1.18 * expo * lerpf(1.0, 1.95, nightf) * (lerpf(.80, 1.12, indoor) if gl else 1.0)
 	rain.visible = rain_amt > 0.02; rm.set_shader_parameter("kuat", rain_amt); rm.set_shader_parameter("rmin", 6.5 * indoor)
 
 func _v(c: Color) -> Vector3: return Vector3(c.r, c.g, c.b)

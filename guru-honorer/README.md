@@ -1,0 +1,43 @@
+# Aku Seorang Guru Honorer
+
+Drama naratif dan simulasi kehidupan 3D tentang guru honorer SMP di Sotek, Penajam Paser Utara.
+Pengembang proyek: **Muhammad Samsuri Al Aziz**.
+
+> Mereka mendidik generasi masa depan. Tetapi siapa yang memperjuangkan masa depan mereka?
+
+Status: **vertical slice 0.1.0** (tiga hari sekolah, tiga akhir cerita). Karya fiksi. SMP Cahaya Rimba, tokoh,
+dan percakapannya rekaan. Besaran honor hanya skenario cerita, bukan standar nasional.
+
+| | |
+|---|---|
+| Mesin | Godot 4.6.3 (Vulkan mobile, cadangan OpenGL ES 3) |
+| Aset | Dibuat lewat skrip Blender (`bpy`) di `blender/`, audio disintesis di `tools/buat_audio.py` |
+| Platform | Android (APK diekspor). Windows: preset tersedia, belum diuji. iOS: perlu Mac dan Xcode |
+
+## Menjalankan
+```bash
+godot --path guru-honorer                 # main di PC
+godot --headless --path guru-honorer --export-release Android build/guru-honorer.apk
+```
+Ekspor rilis membaca kunci dari `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER`, dan `_PASSWORD`.
+Kunci tidak disimpan di repositori.
+
+## Kendali
+| | PC | Ponsel |
+|---|---|---|
+| Berjalan | WASD | Joystick kiri |
+| Melihat | Tetikus | Geser sisi kanan |
+| Interaksi, naik motor | E | Tombol tangan |
+| Lari / lompat | Shift / Spasi | Tombol di kanan |
+| Ponsel dalam game | Tab | Ikon ponsel |
+| Jeda | Esc | Ikon jeda atau tombol kembali |
+
+Tombol PC bisa diubah di Pengaturan. Ukuran tombol ponsel dan tata letak kidal juga bisa diatur.
+
+## Dokumen
+- [Laporan audit dan cakupan PRD](docs/LAPORAN.md)
+- [Arsitektur dan pipeline aset](docs/ARSITEKTUR.md)
+- [Roadmap dan risiko](docs/ROADMAP_RISIKO.md)
+- [Panduan seni](docs/ART_BIBLE.md)
+- [Hasil pengujian dan masalah yang diketahui](docs/QA.md)
+- [Sumber riset dan lisensi](docs/SUMBER_DAN_LISENSI.md)
