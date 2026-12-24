@@ -72,11 +72,11 @@ def ao(parts, rays=28, dist=.35):
 def make(name):
     t0 = time.time(); c = cast.CAST[name]; v, mor = build_body(c); b = G.Body(v); W = b.W; pl = c.get('player'); nodes = {}
     base = mh.base()[0]; side = np.where(v[:, 0] > 0, 'L', 'R'); at = np.where(v[:, 0] > 0, b.arm_t(v, 'L'), b.arm_t(v, 'R')); aw = b.armw(W) + sum(W[:, IX[n]] for n in IX if n[:5] in ('thumb', 'index', 'finge')); sl = c['top']['sleeve']
-    cl = [G.shirt(b, **c['top'])]; sh = cl[0]
+    cl = [G.shirt(b, **c['top'], rok=G.rok_luar(b) if c['bottom'] == 'skirt' and not c['top'].get('tuck', True) else None)]; sh = cl[0]
     colr = [G.collar(b, sh)] if pl and c.get('hijab') else []
     if 'collar' in c['extra'] and not colr: cl.append(G.collar(b, sh, .95 if c.get('kid') else 1.))
     if 'tie' in c['extra']: cl.append(G.tie(b, sh, .27))
-    bot = [G.pants(b, loose=1.0 if c.get('kid') else 1.05) if c['bottom'] == 'pants' else G.skirt(b)]
+    bot = [G.pants(b, loose=1.0 if c.get('kid') else 1.05) if c['bottom'] == 'pants' else G.skirt(b, mulai=None if c['top'].get('tuck', True) else b.j['hips'][1] + .035 - c['top'].get('length', 0) + .05)]
     if 'belt' in c['extra']: bot.append(G.belt(b, off=.013 if c['bottom'] == 'pants' else .019))
     bot.append(G.shoes(b)); head_on = []; hj = None
     if c.get('hijab'): hj = G.hijab(b, **c['hijab']); hj['nrm'] = G.normals(hj['pos'], hj['tri'])
@@ -85,13 +85,13 @@ def make(name):
     vis[:13380] = ((v[:, 1] > yn - .025) & (aw < .05) | (aw > .5) & (at > sl - .10))[:13380]
     if hj and not pl: f = G.head_frame(b); fr = (v[:, 2] > f['c'][2] - .0) & face_ok(v) | (W[:, IX['head']] > .5) & (np.abs(v[:, 0]) < .035) & (v[:, 1] > f['chin'] - .0) & (v[:, 2] > f['c'][2] - .03) & (v[:, 1] < f['eye'][1] + .02); vis[:13380] &= (fr | (aw > .5))[:13380]
     bd = body_part(b, c, mor, vis)
-    teeth = helper(b, mor, ('helper-upper-teeth', 'helper-lower-teeth'), lambda p, u: np.full((len(p), 2), (.985, .985))); tc = teeth['pos'].mean(0); teeth['pos'] = tc + (teeth['pos'] - tc) * [.84, .9, .84] - [0, 0, .005]
+    teeth = helper(b, mor, ('helper-upper-teeth', 'helper-lower-teeth'), lambda p, u: np.full((len(p), 2), (.985, .985))); tc = teeth['pos'].mean(0); teeth['pos'] = tc + (teeth['pos'] - tc) * [.80, .88, .80] - [0, 0, .013]; teeth['col'] = (.62 * (1 - .75 * np.clip((np.abs(teeth['pos'][:, :1]) - .006) / .014, 0, 1))) * np.ones((1, 3))
     def euv(p, u):
         o = []
         for x, i in zip(p, u): s = 'L' if x[0] > 0 else 'R'; k = [j for j in u if (b.v[j, 0] > 0) == (s == 'L')]; ce = b.v[k].mean(0); d = x - ce; d /= np.linalg.norm(d); a = np.arccos(np.clip(d[2], -1, 1)); h = np.hypot(d[0], d[1]) + 1e-9; o.append([.5 + d[0] / h * a / np.pi, .5 - d[1] / h * a / np.pi])
         return np.array(o)
     eyes = helper(b, mor, ('helper-l-eye', 'helper-r-eye'), euv); eyes['noao'] = 1
-    lash = helper(b, mor, ('helper-l-eyelashes-2', 'helper-r-eyelashes-2') if c['gender'] == 'male' or c.get('kid') else ('helper-l-eyelashes-2', 'helper-r-eyelashes-2', 'helper-l-eyelashes-1', 'helper-r-eyelashes-1'), lambda p, u: np.full((len(p), 2), .5)); lash['noao'] = 1
+    lash = helper(b, mor, ('helper-l-eyelashes-2', 'helper-r-eyelashes-2'), lambda p, u: np.full((len(p), 2), .5)); lash['noao'] = 1
     parts = dict(Body=[(bd, 'skin'), (teeth, 'skin')], Eyes=[(eyes, 'eye')], Lash=[(lash, 'lash')])
     ex = []
     if 'glasses' in c['extra']: ex.append(('Glasses', G.glasses(b, bool(hj) and not pl)))

@@ -26,6 +26,8 @@ var jam_beku := false
 var sesi_aktif := false
 var bot := false
 var bot_gaya := "baik"
+var bot_ulang := 0
+var akhir_terakhir := ""
 var _ui := CanvasLayer.new()
 var _tirai := ColorRect.new()
 var _tirai_l: Label
@@ -631,6 +633,7 @@ func _mulai_hari() -> void:
 	_tirai_l.text = ""
 	await _buka_tirai(1.0)
 	hud.area("%s, hari ke-%d" % [Game.nama_hari(), h])
+	Sfx.musik("hari")
 	simpan_auto()
 	if h == 1 and not Game.flag("tips"):
 		Game.set_flag("tips")
@@ -705,10 +708,11 @@ func pilih_akhir() -> String:
 func tamat() -> void:
 	var a := pilih_akhir()
 	Game.S["tamat"] = a
+	akhir_terakhir = a
 	await _cinematic(a)
 	await _cinematic("kredit")
 	if a == "akhir_pamit":
-		Game.simpan(0)
+		# simpanan pagi hari ketiga dibiarkan, supaya pemain bisa kembali dan memilih lain
 		ke_judul()
 		return
 	Game.notif.emit("Bab 1 sampai 3 selesai. Kamu bisa melanjutkan hari-hari biasa.", "baik")
@@ -739,7 +743,7 @@ func _galeri(id: String) -> void:
 # ---------- bot uji ----------
 func bot_pilih(ops: Array) -> int:
 	if bot_gaya == "buruk":
-		return ops.size() - 1
+		return maxi(0, ops.size() - 1 - bot_ulang)   # saat mengulang, coba jawaban lain
 	return 0
 
 func bot_opsi(o: Array) -> int:

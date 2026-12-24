@@ -103,7 +103,7 @@ def swatch(name, uv01):
     uv01 = np.clip(uv01, .04, .96); return np.c_[(SW[name] + uv01[:, 0]) / 12, .86 + .14 * uv01[:, 1]]
 
 # ---------- kemeja ----------
-def shirt(b, sleeve=.75, tuck=True, length=0., loose=1.0, neck_h=.012, long_loose=1.12):
+def shirt(b, sleeve=.75, tuck=True, length=0., loose=1.0, neck_h=.012, long_loose=1.12, rok=None):
     ti = b.tights; mask = np.zeros(len(b.v), bool); p = b.v; W = b.W; aw = b.armw(W)
     side = np.where(p[:, 0] > 0, 'L', 'R'); at = np.where(p[:, 0] > 0, b.arm_t(p, 'L'), b.arm_t(p, 'R'))
     yn = b.j['neck'][1]; yw = b.j['hips'][1] + .035
@@ -150,7 +150,7 @@ def shirt(b, sleeve=.75, tuck=True, length=0., loose=1.0, neck_h=.012, long_loos
         lp = np.array(hem); rows = max(2, int(length / .045)); cz = b.j['hips'][2]; prev = lp; P = [x]; Q = [q]; Wn = [W]; base = len(x)
         for i in range(1, rows + 1):
             y = yw - length * i / rows; a = x[lp].copy(); a[:, 1] = y; rr = np.hypot(a[:, 0], a[:, 2] - cz); tt = np.arctan2(a[:, 0], a[:, 2] - cz)
-            need = support(b, y, tt, cz) + .027; g = np.maximum(need, rr * (1 + .05 * i / rows)); a[:, 0] = g * np.sin(tt); a[:, 2] = cz + g * np.cos(tt)
+            need = support(b, y, tt, cz) + .027; need = np.maximum(need, rok(y, tt) + .016) if rok else need; g = np.maximum(need, rr * (1 + .05 * i / rows)); a[:, 0] = g * np.sin(tt); a[:, 2] = cz + g * np.cos(tt)
             P.append(a); ids = base + np.arange(len(lp)); base += len(lp)
             nxt = np.roll(ids, -1); pn = np.roll(prev, -1); Q.append(np.c_[prev, ids, nxt, pn][:, ::1]); prev = ids; Wn.append(skirt_w(b, a, shin=.0, amt=1.))
         x = np.concatenate(P); q = np.concatenate(Q); W = np.concatenate(Wn); hem_y = yw - length
@@ -183,7 +183,7 @@ def skirt_w(b, p, shin=.8, amt=1.):
     for d, w in (('L', s), ('R', 1 - s)): W[:, IX[f'thigh.{d}']] = t * w * (1 - k); W[:, IX[f'shin.{d}']] = t * w * k
     return W
 
-def skirt(b, hem=.09, flare=.045, pleat=.004, cols=44, rows=16):
+def skirt_r(b, hem=.09, flare=.045, pleat=.004, cols=44, rows=16):
     top = b.j['hips'][1] + .055; cz = b.j['hips'][2]; ys = np.linspace(top, hem, rows); th = np.linspace(0, 2 * np.pi, cols, endpoint=False); R = []
     prev = np.zeros(cols)
     for i, y in enumerate(ys):
@@ -191,6 +191,19 @@ def skirt(b, hem=.09, flare=.045, pleat=.004, cols=44, rows=16):
     R = np.array(R); R[:3] -= np.array([.012, .008, .004])[:, None]
     for _ in range(3): R[1:-1] = .5 * R[1:-1] + .25 * (R[:-2] + R[2:])
     k = np.linspace(0, 1, rows)[:, None]; R = R + flare * k ** 1.3 + pleat * np.clip(k - .3, 0, 1) * np.sin(th * 11) * 2.2
+    return top, cz, ys, th, R
+
+def rok_luar(b):
+    """jari-jari rok sebagai fungsi (tinggi, sudut), supaya blus yang jatuh di luar tidak tertembus rok"""
+    top, cz, ys, th, R = skirt_r(b); R = np.maximum(R, np.maximum(np.roll(R, 1, 1), np.roll(R, -1, 1)))
+    def f(y, t):
+        k = np.clip(np.interp(-y, -ys, np.arange(len(ys))), 0, len(ys) - 1.001); i = int(k); r = R[i] + (R[i + 1] - R[i]) * (k - i); return np.interp(np.mod(t, 2 * np.pi), np.r_[th, 2 * np.pi], np.r_[r, r[0]]) if y < top else np.zeros_like(t)
+    return f
+
+def skirt(b, hem=.09, flare=.045, pleat=.004, cols=44, rows=16, mulai=None):
+    top, cz, ys, th, R = skirt_r(b, hem, flare, pleat, cols, rows)
+    if mulai is not None:  # bagian di balik blus tidak perlu ada
+        k = max(0, int((ys > mulai).sum()) - 1); ys, R = ys[k:], R[k:]; rows = len(ys)
     P = np.stack([R * np.sin(th), np.repeat(ys[:, None], cols, 1), cz + R * np.cos(th)], -1).reshape(-1, 3)
     i = np.arange(rows - 1)[:, None] * cols; j = np.arange(cols); a = (i + j).ravel(); c = (i + (j + 1) % cols).ravel(); q = np.c_[a, a + cols, c + cols, c]
     return split_frontback(P, q2t(q), skirt_w(b, P), bottom_uv(b, top, hem))
@@ -344,7 +357,7 @@ def hijab(b, length=.20, rim=None, spread=.195):
     t = np.r_[t, np.c_[a[ai], o + nx, a[nx]], np.c_[a[ai], o + ai, o + nx]]
     W = np.zeros((len(v), len(IX))); hy = ss(b.j['neck'][1] + .01, f['chin'] + .015, v[:, 1]); W[:, IX['head']] = hy; ch = skin_from(b, v); ch[:, [IX[f'{n}.{d}'] for n in ('upperarm', 'forearm') for d in 'LR']] *= .35
     ch[:, IX['neck']] *= .6; ch /= ch.sum(1, keepdims=True); W += (1 - hy)[:, None] * ch
-    uv = np.c_[(np.arctan2(v[:, 0], v[:, 2] - c[2]) / np.pi + 1) / 2, np.clip((f['top'] - v[:, 1]) / .5, 0, 1)]
+    uv = np.c_[.04 + .92 * np.abs(np.arctan2(v[:, 0], v[:, 2] - c[2])) / np.pi, np.clip((f['top'] - v[:, 1]) / .5, .03, .97)]  # cermin: tanpa jahitan di belakang
     return dict(pos=v, tri=t, uv=swatch('veil', uv), W=W, face=lambda p: q(p) < 1.35, oval=q)
 
 def peci(b):

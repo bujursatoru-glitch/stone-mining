@@ -19,7 +19,11 @@ func _ready() -> void:
 	_mot.bus = "Efek"; _mot.stream = _s("motor"); add_child(_mot); Setelan.terapkan()
 
 func _s(n: String) -> AudioStream:
-	if not _c.has(n): var p := "res://assets/audio/%s.ogg" % n; _c[n] = load(p) if ResourceLoader.exists(p) else null
+	if not _c.has(n):
+		var p := "res://assets/audio/%s.ogg" % n
+		_c[n] = load(p) if ResourceLoader.exists(p) else null
+		if _c[n] is AudioStreamOggVorbis:
+			_c[n].loop = n.begins_with("amb_") or n == "motor" or (n.begins_with("mus_") and n != "mus_hari")
 	return _c[n]
 
 func main(n: String, db := 0.0, pitch := 1.0) -> void:

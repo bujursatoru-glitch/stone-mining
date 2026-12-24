@@ -137,7 +137,7 @@ def scatter(n, cnt, box, s, d, col, gap):
     pts = []; t = 0
     while len(pts) < cnt and t < cnt * 40:
         t += 1; x, z = r.uniform(box[0], box[1]), r.uniform(box[2], box[3])
-        if free(x, z, d) and all((x - a) ** 2 + (z - c) ** 2 > gap * gap for a, c in pts[-400:]): pts.append((x, z)); veg(n, x, z, r.uniform(*s), None, col)
+        if free(x, z, d) and all((x - a) ** 2 + (z - c) ** 2 > gap * gap for a, c in pts[-400:]): pts.append((x, z)); k = r.uniform(*s); (n == 'banana' and abs(x) < 34 and -44 < z < 14) or veg(n, x, z, k, None, col)  # tidak ada pisang di halaman sekolah
 scatter('tree_b', 60, (-186, -40, -90, -8), (.8, 1.4), 5, .25, 6); scatter('tree_a', 45, (-186, -4, 42, 125), (.8, 1.5), 5, .22, 6); scatter('tree_b', 40, (-186, -4, 46, 125), (.9, 1.5), 5, .25, 7); scatter('coconut', 16, (-186, 74, 27, 44), (.85, 1.2), 4, .2, 9); scatter('banana', 30, (-184, 74, -6, 42), (.8, 1.2), 2.5, 0, 5); scatter('tree_a', 26, (97, 126, -95, 125), (.9, 1.6), 3, .22, 7); scatter('tree_b', 20, (97, 126, -95, 125), (.9, 1.4), 3, .22, 7); scatter('tree_a', 14, (40, 76, -90, -48), (.9, 1.3), 5, .22, 8)
 scatter('bush', 340, (-186, 126, -92, 110), (.6, 1.5), 1.2, 0, 2.2)
 for x in np.arange(-34, 35, 1.1):

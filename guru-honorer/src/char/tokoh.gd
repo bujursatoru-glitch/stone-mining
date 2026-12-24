@@ -26,6 +26,7 @@ var _w := {}
 var _amb := -1.0
 var _meshes: Array[MeshInstance3D] = []
 var _kembali := ""
+var _kertas: MeshInstance3D
 
 class Pandang extends SkeletonModifier3D:
 	var yaw := 0.0
@@ -76,6 +77,25 @@ func main(a: String, kembali := "", laju := 1.0) -> void:
 	if not _lib.has_animation(a): push_error("Animasi tidak ada: " + a); return
 	anim = a; ap.speed_scale = laju; _kembali = kembali if kembali else ("idle" if a in LOOPLESS else ""); ap.play(a)
 	model.position.y = 0.0
+	_surat(a == "read")
+
+func _surat(ada: bool) -> void:
+	## lembar kertas di antara kedua tangan selama animasi membaca
+	if _kertas == null:
+		if not ada: return
+		var q := PlaneMesh.new()
+		q.size = Vector2(.17, .23)
+		var mt := StandardMaterial3D.new()
+		mt.albedo_color = Color(.93, .90, .82)
+		mt.roughness = .95
+		mt.emission_enabled = true
+		mt.emission = Color(.42, .40, .36)
+		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+		q.material = mt
+		_kertas = MeshInstance3D.new()
+		_kertas.mesh = q
+		add_child(_kertas)
+	_kertas.visible = ada
 
 func duduk(a: String, tinggi_kursi := .45) -> void:
 	main(a); model.position.y = tinggi_kursi + .085 * hips / .8 - hips_y(a) * hips
@@ -97,6 +117,13 @@ func _process(d: float) -> void:
 	if _acc < step: return
 	var dd := _acc; _acc = 0; ap.advance(dd)
 	if _kembali and not ap.is_playing(): var k := _kembali; _kembali = ""; anim = ""; main(k)
+	if _kertas != null and _kertas.visible:
+		var a := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("hand.L")).origin
+		var b := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("hand.R")).origin
+		var maju := global_basis.z.normalized()
+		var m := (a + b) * .5 + maju * .085 + Vector3.UP * .035
+		_kertas.look_at_from_position(m, m + maju * .72 - Vector3.UP * .55, Vector3.UP)
+		_kertas.rotate_object_local(Vector3.RIGHT, PI / 2)
 	if dist > 26 or badan == null: return
 	# pandangan
 	var ty := 0.0; var tp := 0.0

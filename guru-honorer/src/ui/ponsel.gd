@@ -32,6 +32,8 @@ func _pesan(b: Control) -> void:
 	if Game.S.pesan.is_empty(): b.add_child(Ui.mini("Belum ada pesan."))
 	for i in range(Game.S.pesan.size() - 1, -1, -1): var m: Dictionary = Game.S.pesan[i]; _kartu(b, Game.NPC.get(m.d, m.d), m.t, "Hari %d, %s" % [m.h, Game.jam_teks(m.j)], Ui.KERTAS if m.b else Ui.KUNYIT); m.b = true
 	b.add_child(Ui.label("Kontak", 18, Ui.KUNYIT, "Jakarta-Bold"))
+	if Game.S.rel.is_empty():
+		b.add_child(Ui.mini("Nomor rekan kerja akan muncul setelah kamu berkenalan."))
 	for k in ["syahrani", "ratna", "bayu", "lestari", "imah", "karim"]: if Game.S.rel.has(k): var v := _kartu(b, Game.NPC[k], {"syahrani": "Kepala sekolah", "ratna": "Guru senior, kurikulum", "bayu": "Guru PJOK honorer", "lestari": "Tata usaha", "imah": "Pemilik warung", "karim": "Ayah Rangga, nelayan sungai"}[k]); v.add_child(Ui.bar(Game.rel(k), Ui.hijau(), 100, 7))
 
 func _jadwal(b: Control) -> void:

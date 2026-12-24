@@ -52,7 +52,7 @@ func _adegan(sh: Dictionary, cam: Camera3D, la: Langit) -> void:
 		for n: Npc in u.npc.values(): n.visible = false; n.tiba = true
 		u.pemain.tokoh.visible = false
 		for a: Dictionary in sh.aktor:
-			var t: Tokoh = u.pemain.tokoh if a.id == "aku" else u.npc[a.id]; t.process_mode = Node.PROCESS_MODE_INHERIT; t.visible = true; t.global_position = _tempat(a.di); t.global_rotation = Vector3(0, deg_to_rad(a.get("yaw", 0)), 0); t.model.position = Vector3.ZERO; t.anim = ""; t.lihat = null; t.ekspresi(a.get("mood", ""))
+			var t: Tokoh = u.pemain.tokoh if a.id == "aku" else u.npc[a.id]; t.set_meta("jl", -1); t.process_mode = Node.PROCESS_MODE_INHERIT; t.visible = true; t.global_position = _tempat(a.di); t.global_rotation = Vector3(0, deg_to_rad(a.get("yaw", 0)), 0); t.model.position = Vector3.ZERO; t.anim = ""; t.lihat = null; t.ekspresi(a.get("mood", ""))
 			if a.has("kursi"): t.duduk(a.anim, a.kursi)
 			else: t.main(a.get("anim", "idle"))
 			if a.has("ke"): _jalan(t, _tempat(a.ke), float(a.get("laju", 1.0)))

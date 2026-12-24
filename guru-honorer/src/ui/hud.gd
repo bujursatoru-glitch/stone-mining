@@ -15,6 +15,8 @@ var _tj: Label
 var _tjk: Label
 var _ptp: PanelContainer
 var _notif := VBoxContainer.new()
+var _antri: Array = []
+var _antri_t := 0.0
 var _aksi: PanelContainer
 var _aksi_l: Label
 var _aksi_k: Label
@@ -104,6 +106,11 @@ func segarkan() -> void:
 	var t := Game.tujuan(); _ptp.visible = not t.is_empty(); if t: _tjk.text = t.judul; _tj.text = t.teks
 
 func notif(t: String, j := "info") -> void:
+	# kabar yang tidak mendesak menunggu sampai panel, pelajaran, atau adegan selesai
+	if u != null and u.sibuk > 0 and not u.bot and j in ["misi", "pesan", "baik"]:
+		if _antri.size() < 5 and not _antri.has([t, j]):
+			_antri.append([t, j])
+		return
 	var ik: Array = {"baik": ["ok", Ui.hijau()], "buruk": ["seru", Ui.merah()], "uang": ["uang", Ui.KUNYIT], "misi": ["tugas", Ui.KUNYIT], "pesan": ["pesan", Ui.KERTAS]}.get(j, ["titik", Ui.REDUP])
 	for c in _notif.get_children(): if c.has_meta("t") and c.get_meta("t") == t: return
 	var p := Ui.panel(11, Color(.05, .08, .07, .86), 12); p.set_meta("t", t); p.mouse_filter = MOUSE_FILTER_IGNORE; var h := Ui.hbox(10); p.add_child(h); var i := Ui.Ikon.new(ik[0], 20, ik[1]); i.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(i); h.add_child(Ui.isi(Ui.label(t, 17, Ui.KERTAS, "Jakarta-SemiBold", true))); _notif.add_child(p); Sfx.main("pesan" if j == "pesan" else "notif", -12); p.modulate.a = 0
@@ -114,8 +121,16 @@ func area(n: String) -> void:
 	if n == _at or n == "": return
 	_at = n; _area.text = n; var tw := create_tween(); tw.tween_property(_area, "modulate:a", 1.0, .5); tw.tween_interval(1.8); tw.tween_property(_area, "modulate:a", 0.0, .8)
 
-func _process(_d: float) -> void:
+func _process(d: float) -> void:
 	if u == null: return
+	var ruang: float = get_viewport_rect().size.y
+	_notif.position.y = ruang - _notif.size.y - 18 if u.sibuk > 0 else 22.0
+	if u.sibuk == 0 and u.mode == "main" and not _antri.is_empty():
+		_antri_t -= d
+		if _antri_t <= 0:
+			_antri_t = .7
+			var a: Array = _antri.pop_front()
+			notif(a[0], a[1])
 	var main_: bool = u.pemain.aktif; var f: Variant = u.pemain.fokus; _aksi.visible = main_ and f != null
 	if f != null: _aksi_l.text = f.label
 	if _tb.has("aksi"): _tb.aksi.modulate.a = 1.0 if f != null or u.pemain.naik_motor else .35; _tb.lompat.visible = not u.pemain.naik_motor; _tb.lari.visible = not u.pemain.naik_motor

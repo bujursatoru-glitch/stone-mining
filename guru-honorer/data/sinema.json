@@ -158,26 +158,26 @@
 ],
 "cam": [
 [
--151.6,
+-150.7,
 1.75,
-6.6
+11.0
 ],
 [
--151.0,
-1.6,
-7.2
+-150.3,
+1.65,
+10.7
 ]
 ],
 "lihat": [
 [
--148.6,
-1.15,
-9.3
+-148.7,
+1.25,
+9.1
 ],
 [
--148.6,
-1.15,
-9.3
+-148.7,
+1.25,
+9.1
 ]
 ],
 "fov": 44,
@@ -205,29 +205,29 @@
 ],
 "cam": [
 [
--148.0,
-1.55,
-10.75
+-147.75,
+1.62,
+11.0
 ],
 [
--148.15,
-1.5,
-10.6
+-147.9,
+1.58,
+10.85
 ]
 ],
 "lihat": [
 [
--148.9,
-1.22,
-9.05
+-148.85,
+1.5,
+9.15
 ],
 [
--148.9,
-1.22,
-9.05
+-148.85,
+1.5,
+9.15
 ]
 ],
-"fov": 34,
+"fov": 36,
 "dur": 7,
 "teks": [
 "aku|Hari pertama. Mapel {mapel}, kelas VIII-B.",
@@ -241,26 +241,26 @@
 },
 "cam": [
 [
-15,
-2.2,
-12
+5,
+2.0,
+6
 ],
 [
-10,
-2.7,
-8
+2.5,
+2.6,
+2
 ]
 ],
 "lihat": [
 [
--2,
+-4,
 2.2,
--14
+-20
 ],
 [
--4,
-2.6,
--20
+-5,
+2.7,
+-24
 ]
 ],
 "fov": 50,
@@ -338,26 +338,26 @@
 ],
 "cam": [
 [
--151.3,
-1.6,
-7.4
+-150.6,
+1.7,
+11.0
 ],
 [
--150.9,
-1.5,
-7.8
+-150.25,
+1.6,
+10.7
 ]
 ],
 "lihat": [
 [
 -148.7,
-1.15,
-9.2
+1.25,
+9.1
 ],
 [
 -148.7,
-1.15,
-9.2
+1.25,
+9.1
 ]
 ],
 "fov": 40,
@@ -386,29 +386,29 @@
 ],
 "cam": [
 [
--148.05,
-1.5,
-10.6
+-147.75,
+1.6,
+10.95
 ],
 [
--148.2,
-1.46,
-10.45
+-147.9,
+1.56,
+10.8
 ]
 ],
 "lihat": [
 [
--148.9,
-1.2,
-9.05
+-148.85,
+1.48,
+9.15
 ],
 [
--148.9,
-1.2,
-9.05
+-148.85,
+1.48,
+9.15
 ]
 ],
-"fov": 32,
+"fov": 34,
 "dur": 8,
 "teks": [
 "aku|Tapi tadi, waktu Sari menjawab, suaranya terdengar sampai baris depan.",
@@ -654,26 +654,26 @@
 },
 "cam": [
 [
--160,
-5.5,
-26
+-158,
+4.4,
+19.2
 ],
 [
--152,
-4.6,
-25
+-150,
+3.6,
+19.0
 ]
 ],
 "lihat": [
 [
--120,
-1,
-18
+-110,
+1.2,
+17.6
 ],
 [
--120,
-1,
-18
+-110,
+1.2,
+17.6
 ]
 ],
 "fov": 46,
@@ -786,7 +786,7 @@
 "fov": 44,
 "dur": 8.5,
 "teks": [
-"|Rapor sudah dibagikan. Anak-anak pulang membawa cita-cita masing-masing.",
+"|Rapor sudah dibagikan. Anak-anak pulang membawa cita-citanya.",
 "dimas|Dadah, {sapa}! Jangan lupa kami!"
 ]
 },
@@ -861,29 +861,29 @@
 ],
 "cam": [
 [
--1.15,
-1.75,
--35.0
+-1.0,
+1.95,
+-34.7
 ],
 [
--1.35,
-1.72,
--35.05
+-1.2,
+1.92,
+-34.8
 ]
 ],
 "lihat": [
 [
--2.55,
-1.62,
+-2.5,
+1.72,
 -35.42
 ],
 [
--2.55,
-1.62,
+-2.5,
+1.74,
 -35.42
 ]
 ],
-"fov": 36,
+"fov": 38,
 "dur": 13,
 "teks": [
 "sari|Untuk {sapa} {nama}. Saya tidak pandai bicara, jadi saya tulis saja.",
@@ -1121,7 +1121,7 @@
 "keluar": 1.6
 },
 {
-"judul": "Aku tidak pernah menyesal menjadi guru.\nAku hanya terkadang bertanya, apakah perjuangan kami benar-benar dihargai?",
+"judul": "Aku tidak pernah menyesal menjadi guru.\nAku hanya terkadang bertanya,\napakah perjuangan kami benar-benar dihargai?",
 "besar": 32,
 "dur": 7.5
 },
@@ -1176,40 +1176,40 @@
 {
 "id": "imah",
 "di": [
-4.0,
+0.55,
 0.28,
--30.9
+-31.0
 ],
-"yaw": 320,
+"yaw": 70,
 "anim": "idle",
 "mood": "senyum"
 }
 ],
 "cam": [
 [
-9,
-1.9,
--23.5
+3.6,
+1.75,
+-24.6
 ],
 [
-7.5,
-1.8,
--24.5
+3.1,
+1.7,
+-25.6
 ]
 ],
 "lihat": [
 [
-2.6,
-1.6,
--31.5
+2.7,
+1.45,
+-31.3
 ],
 [
-2.6,
-1.6,
--31.5
+2.7,
+1.45,
+-31.3
 ]
 ],
-"fov": 42,
+"fov": 40,
 "dur": 8,
 "teks": [
 "dullah|Tiga kali hujan. Tidak setetes pun.",
@@ -1505,7 +1505,7 @@
 "keluar": 1.6
 },
 {
-"judul": "Aku tidak pernah menyesal menjadi guru.\nAku hanya terkadang bertanya, apakah perjuangan kami benar-benar dihargai?",
+"judul": "Aku tidak pernah menyesal menjadi guru.\nAku hanya terkadang bertanya,\napakah perjuangan kami benar-benar dihargai?",
 "besar": 32,
 "dur": 7.5
 },
@@ -1879,7 +1879,7 @@
 "keluar": 1.6
 },
 {
-"judul": "Aku tidak pernah menyesal menjadi guru.\nAku hanya terkadang bertanya, apakah perjuangan kami benar-benar dihargai?",
+"judul": "Aku tidak pernah menyesal menjadi guru.\nAku hanya terkadang bertanya,\napakah perjuangan kami benar-benar dihargai?",
 "besar": 32,
 "dur": 7.5
 },

@@ -55,7 +55,7 @@ func ke_titik(p: Vector3, k: String) -> bool:
 	salah("interaksi tidak muncul: " + k); return false
 
 func sampingan() -> bool:
-	if arg.get("gaya", "baik") == "buruk": return false
+	if arg.get("gaya", "baik") != "baik": return false
 	var r: int = G.tahap("rangga"); var a: int = G.tahap("atap"); var j: float = G.S.jam
 	if G.S.misi.has("rangga") and not G.misi_selesai("rangga"):
 		if r == 3 and j < 18: return await ke_titik(u.dunia.tag.meja_ikan.origin, "Pilah ikan")
@@ -77,7 +77,7 @@ func _jalan():
 		_cek_npc()
 		if G.S.hari != hari_lalu: hari_lalu = G.S.hari; await _uji_simpan()
 		if G.S.has("tamat"): break
-		var tj: Dictionary = G.tujuan(); var kc := str(tj.get("id", "")) + str(tj.get("di", "")) + str(G.tahap(tj.get("id", "")) if tj else ""); ulang = ulang + 1 if kc == kunci_lalu else 0; kunci_lalu = kc
+		var tj: Dictionary = G.tujuan(); var kc := str(tj.get("id", "")) + str(tj.get("di", "")) + str(G.tahap(tj.get("id", "")) if tj else ""); ulang = ulang + 1 if kc == kunci_lalu else 0; kunci_lalu = kc; u.bot_ulang = ulang
 		if ulang > 14: salah("tujuan tidak maju: " + kc); break
 		if G.S.has("tamat"): break
 		if G.flag("jurnal_%d" % G.S.hari) and await sampingan(): ulang = 0; continue
@@ -98,7 +98,7 @@ func _jalan():
 		else: salah("tujuan tak dikenal " + di); break
 	if G.S.has("tamat"): await tunggu_bebas(200)
 	var hs := []; for k in G.S.hasil: hs.append("%.2f" % G.S.hasil[k].skor)
-	print("HASIL mapel=%s gaya=%s akhir=%s mode=%s skor=%s uang=%d paham=%d macet=%d gagal=%d" % [G.MAPEL[G.S.mapel], arg.get("gaya", "baik"), G.S.get("tamat", "-"), u.mode, ",".join(hs), G.S.uang, u.meja.rata("paham"), macet, gagal.size()])
+	print("HASIL mapel=%s gaya=%s akhir=%s mode=%s skor=%s uang=%d paham=%d macet=%d gagal=%d" % [G.MAPEL[G.S.mapel], arg.get("gaya", "baik"), (u.akhir_terakhir if u.akhir_terakhir else "-"), u.mode, ",".join(hs), G.S.uang, u.meja.rata("paham"), macet, gagal.size()])
 	for g in gagal: print("   - ", g)
 	quit(1 if gagal else 0)
 
