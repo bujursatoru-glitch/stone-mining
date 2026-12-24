@@ -1,0 +1,41 @@
+; Aku Seorang Guru Honorer
+config_version=5
+
+[application]
+
+config/name="Aku Seorang Guru Honorer"
+config/version="0.1.0"
+config/features=PackedStringArray("4.6", "Mobile")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=1
+
+[shader_globals]
+
+g_sky={
+"type": "vec3",
+"value": Vector3(0.55, 0.68, 0.85)
+}
+g_gnd={
+"type": "vec3",
+"value": Vector3(0.24, 0.22, 0.17)
+}
+g_hor={
+"type": "vec3",
+"value": Vector3(0.75, 0.8, 0.82)
+}
+g_wet={
+"type": "float",
+"value": 0.0
+}

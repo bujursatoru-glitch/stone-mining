@@ -1,0 +1,230 @@
+{
+"guru_l": {
+"h": 1.768,
+"eye": 1.657,
+"hips": 0.9419,
+"outfit": "hitamputih_l",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 24850
+},
+"guru_p": {
+"h": 1.631,
+"eye": 1.527,
+"hips": 0.8622,
+"outfit": "hitamputih_p",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 29730
+},
+"syahrani": {
+"h": 1.678,
+"eye": 1.571,
+"hips": 0.8976,
+"outfit": "batik_kepsek",
+"haircol": [
+70,
+66,
+64
+],
+"tri": 16450
+},
+"ratna": {
+"h": 1.545,
+"eye": 1.441,
+"hips": 0.8127,
+"outfit": "keki_p",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 15327
+},
+"bayu": {
+"h": 1.812,
+"eye": 1.7,
+"hips": 0.9666,
+"outfit": "olahraga",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 18568
+},
+"lestari": {
+"h": 1.496,
+"eye": 1.4,
+"hips": 0.7795,
+"outfit": "tu",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 14830
+},
+"imah": {
+"h": 1.441,
+"eye": 1.348,
+"hips": 0.7508,
+"outfit": "warung",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 14855
+},
+"dullah": {
+"h": 1.605,
+"eye": 1.497,
+"hips": 0.8483,
+"outfit": "penjaga",
+"haircol": [
+150,
+146,
+142
+],
+"tri": 16496
+},
+"karim": {
+"h": 1.647,
+"eye": 1.543,
+"hips": 0.8713,
+"outfit": "nelayan",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 18284
+},
+"nabila": {
+"h": 1.484,
+"eye": 1.383,
+"hips": 0.7774,
+"outfit": "smp_p",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 12839
+},
+"rangga": {
+"h": 1.504,
+"eye": 1.402,
+"hips": 0.7817,
+"outfit": "smp_l",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 16052
+},
+"sari": {
+"h": 1.391,
+"eye": 1.3,
+"hips": 0.7201,
+"outfit": "smp_p",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 12431
+},
+"dimas": {
+"h": 1.487,
+"eye": 1.389,
+"hips": 0.7733,
+"outfit": "smp_l",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 16412
+},
+"yohanes": {
+"h": 1.705,
+"eye": 1.597,
+"hips": 0.9092,
+"outfit": "smp_l",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 16646
+},
+"putri": {
+"h": 1.597,
+"eye": 1.49,
+"hips": 0.8477,
+"outfit": "smp_p",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 17500
+},
+"fajar": {
+"h": 1.38,
+"eye": 1.283,
+"hips": 0.6996,
+"outfit": "smp_l",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 16612
+},
+"melati": {
+"h": 1.434,
+"eye": 1.342,
+"hips": 0.7486,
+"outfit": "smp_p",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 19178
+},
+"aisyah": {
+"h": 1.45,
+"eye": 1.355,
+"hips": 0.7572,
+"outfit": "smp_p",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 12467
+},
+"bagas": {
+"h": 1.494,
+"eye": 1.395,
+"hips": 0.7782,
+"outfit": "smp_l",
+"haircol": [
+26,
+21,
+20
+],
+"tri": 16046
+}
+}

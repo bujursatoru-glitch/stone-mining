@@ -1,0 +1,48 @@
+shader_type spatial;
+render_mode ambient_light_disabled;
+#include "cahaya.gdshaderinc"
+uniform sampler2D splat : filter_linear, repeat_disable;
+uniform sampler2D t_g : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D t_l : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D t_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D t_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D n_l : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D n_a : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D awan : filter_linear_mipmap, repeat_enable;
+varying vec3 wp;
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec4 s = texture(splat, UV);
+	vec2 p = wp.xz;
+	float m1 = texture(awan, p * 0.021).r; float m2 = texture(awan, p * 0.13).r;
+	vec3 g = texture(t_g, p * 0.42).rgb; vec3 g2 = texture(t_g, p.yx * 0.071 + 0.3).rgb;
+	g = mix(g, g2, 0.45); g = mix(vec3(dot(g, vec3(0.4, 0.45, 0.15))), g, 0.84) * mix(vec3(0.72, 0.80, 0.66), vec3(1.22, 1.12, 0.92), m1);
+	vec3 l = texture(t_l, p * 0.33).rgb * mix(0.74, 1.08, m1); l = mix(vec3(dot(l, vec3(0.4, 0.45, 0.15))), l, 0.74);
+	vec3 a = texture(t_a, p * 0.30).rgb * mix(0.86, 1.10, m2);
+	vec3 c = texture(t_c, p * 0.33).rgb * mix(0.88, 1.06, m1);
+	float jag = (m2 - 0.5) * 0.55 + (g.g - 0.25) * 0.7;
+	float wl = smoothstep(0.36, 0.60, s.g + jag * 0.55);
+	float wa = smoothstep(0.44, 0.56, s.r + (m2 - 0.5) * 0.22);
+	float wc = smoothstep(0.46, 0.54, s.b);
+	vec3 col = mix(mix(mix(g, l, wl), a, wa), c, wc);
+	if (wc > 0.01) { // garis lapangan voli/upacara
+		vec2 q = abs(p - vec2(0.0, -12.0)); float w = 0.035;
+		float ln = max(step(abs(q.x - 9.0), w) * step(q.y, 4.5), step(abs(q.y - 4.5), w) * step(q.x, 9.0));
+		ln = max(ln, step(q.x, w) * step(q.y, 4.5)); ln = max(ln, step(abs(q.x - 3.0), w) * step(q.y, 4.5));
+		col = mix(col, vec3(0.80, 0.80, 0.74), ln * wc * smoothstep(0.3, 0.6, m2 + 0.25) * 0.85);
+	}
+	vec3 nl = texture(n_l, p * 0.33).rgb * 2.0 - 1.0; vec3 na = texture(n_a, p * 0.30).rgb * 2.0 - 1.0;
+	vec2 nn = mix(nl.xy * mix(0.5, 1.0, wl), na.xy * 0.8, max(wa, wc));
+	float low = smoothstep(0.50, 0.32, m1 + (m2 - 0.5) * 0.35);
+	float pud = clamp(g_wet * 1.5 - 0.35, 0.0, 1.0) * low * max(max(wl, wa), wc * 0.6);
+	pud = smoothstep(0.25, 0.6, pud);
+	vec3 nw0 = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec3 nw = normalize(nw0 + vec3(nn.x, 0.0, nn.y) * 0.75 * (1.0 - pud));
+	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
+	col *= mix(1.0, 0.62, g_wet * (1.0 - pud * 0.3));
+	ALBEDO = col;
+	ROUGHNESS = mix(mix(0.95, 0.5, g_wet * max(wa, wc)), 0.06, pud); SPECULAR = mix(0.22, 0.5, pud);
+	vec3 rw = normalize((INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz);
+	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
+	EMISSION = col * langit(nw) * s.a + pantul(rw) * (pud * (0.08 + 0.62 * fr) + g_wet * max(wa, wc) * 0.22 * fr) * s.a;
+}

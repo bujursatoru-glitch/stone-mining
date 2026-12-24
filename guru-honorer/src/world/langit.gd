@@ -1,0 +1,82 @@
+class_name Langit
+extends Node3D
+## Matahari, langit, kabut, hujan, dan warna GI global menurut jam & cuaca.
+
+var env := Environment.new()
+var sun := DirectionalLight3D.new()
+var dome := MeshInstance3D.new()
+var rain := MeshInstance3D.new()
+var sm := ShaderMaterial.new()
+var rm := ShaderMaterial.new()
+var hour := 7.0
+var overcast := 0.0      # 0 cerah .. 1 mendung
+var rain_amt := 0.0
+var wet := 0.0
+var target_overcast := 0.15
+var target_rain := 0.0
+var indoor := 0.0        # adaptasi mata saat di dalam ruangan
+var expo := 1.0
+var _t := 0.0
+
+# [jam, langit_atas, cakrawala, matahari, energi_matahari, ambien_atas, ambien_bawah]
+const K := [
+	[0.0, Color(.006, .010, .026), Color(.018, .026, .046), Color(.45, .55, .80), .12, Color(.030, .042, .075), Color(.012, .014, .020)],
+	[5.0, Color(.020, .030, .070), Color(.110, .095, .110), Color(.45, .55, .80), .08, Color(.055, .068, .110), Color(.022, .024, .030)],
+	[5.7, Color(.10, .16, .32), Color(.72, .42, .28), Color(1.0, .52, .28), .25, Color(.22, .23, .32), Color(.09, .075, .07)],
+	[6.4, Color(.20, .34, .60), Color(.92, .70, .48), Color(1.0, .68, .40), 1.35, Color(.40, .44, .54), Color(.19, .16, .125)],
+	[8.0, Color(.17, .36, .70), Color(.68, .79, .88), Color(1.0, .88, .70), 2.2, Color(.52, .63, .80), Color(.26, .235, .175)],
+	[12.0, Color(.14, .33, .70), Color(.62, .76, .88), Color(1.0, .96, .88), 2.7, Color(.60, .71, .86), Color(.31, .285, .215)],
+	[15.5, Color(.16, .34, .68), Color(.72, .78, .82), Color(1.0, .89, .70), 2.3, Color(.54, .62, .76), Color(.28, .25, .185)],
+	[17.4, Color(.20, .30, .54), Color(.96, .66, .40), Color(1.0, .62, .32), 1.5, Color(.42, .42, .50), Color(.20, .16, .12)],
+	[18.3, Color(.10, .14, .30), Color(.78, .36, .24), Color(1.0, .42, .22), .3, Color(.20, .19, .28), Color(.08, .065, .065)],
+	[19.0, Color(.018, .026, .062), Color(.085, .070, .095), Color(.45, .55, .80), .10, Color(.050, .060, .100), Color(.020, .021, .028)],
+	[24.0, Color(.006, .010, .026), Color(.018, .026, .046), Color(.45, .55, .80), .12, Color(.030, .042, .075), Color(.012, .014, .020)]]
+
+func _ready() -> void:
+	env.background_mode = Environment.BG_COLOR; env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_energy = 0.0; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_EXPONENTIAL; env.fog_sky_affect = 0.0; env.fog_sun_scatter = 0.12
+	env.adjustment_enabled = true; env.adjustment_saturation = 1.14; env.adjustment_contrast = 1.06
+	var we := WorldEnvironment.new(); we.environment = env; add_child(we)
+	sun.shadow_enabled = true; sun.shadow_blur = 1.2; sun.shadow_bias = 0.04; sun.shadow_normal_bias = 1.6; sun.light_angular_distance = 0.4; add_child(sun)
+	var sp := SphereMesh.new(); sp.radius = 1.0; sp.height = 2.0; sp.radial_segments = 48; sp.rings = 24; dome.mesh = sp; dome.scale = Vector3.ONE * 700.0; dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dome.extra_cull_margin = 10000
+	sm.shader = load("res://assets/shaders/langit.gdshader"); sm.set_shader_parameter("awan", EnvMat.tex("clouds")); sm.render_priority = -100; dome.material_override = sm; add_child(dome)
+	_make_rain(); apply_now()
+
+func _make_rain() -> void:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT); var r := RandomNumberGenerator.new(); r.seed = 5
+	for i in 1500:
+		var c := Color(r.randf(), r.randf(), r.randf(), r.randf())
+		for q: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(1, 1), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1)]: st.set_custom(0, c); st.set_uv(Vector2(q.x, q.y)); st.add_vertex(Vector3(q.x, q.y, 0))
+	rain.mesh = st.commit(); rm.shader = load("res://assets/shaders/hujan.gdshader"); rain.material_override = rm; rain.extra_cull_margin = 10000; rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; rain.visible = false; add_child(rain)
+
+func set_weather(o: float, r: float, instant := false) -> void:
+	target_overcast = o; target_rain = r
+	if instant: overcast = o; rain_amt = r; wet = 1.0 if r > 0.05 else (0.55 if o > 0.6 else 0.0); apply_now()
+
+func _process(d: float) -> void:
+	overcast = move_toward(overcast, target_overcast, d * 0.05); rain_amt = move_toward(rain_amt, target_rain, d * 0.08); wet = move_toward(wet, 1.0 if rain_amt > 0.05 else 0.0, d * (0.05 if rain_amt > 0.05 else 0.004))
+	expo = lerpf(expo, lerpf(1.0, 1.75, indoor), 1.0 - exp(-d * 2.2))
+	var c := get_viewport().get_camera_3d()
+	if c: dome.global_position = c.global_position; rain.global_position = c.global_position
+	_t -= d
+	if _t <= 0: _t = 0.1; apply_now()
+
+func apply_now() -> void:
+	var i := 0
+	while i < K.size() - 2 and hour >= K[i + 1][0]: i += 1
+	var a: Array = K[i]; var b: Array = K[i + 1]; var t: float = clampf((hour - a[0]) / (b[0] - a[0]), 0, 1); t = t * t * (3 - 2 * t)
+	var top: Color = a[1].lerp(b[1], t); var hor: Color = a[2].lerp(b[2], t); var sc: Color = a[3].lerp(b[3], t); var se: float = lerpf(a[4], b[4], t); var sky: Color = a[5].lerp(b[5], t); var gnd: Color = a[6].lerp(b[6], t)
+	var o := overcast; var lum := sky.get_luminance(); var grey := Color(.80, .86, .92) * lum * 0.92
+	var g2 := Color(.74, .79, .84) * hor.get_luminance() * 0.86; top = top.lerp(g2 * 0.82, o); hor = hor.lerp(g2, o); sky = sky.lerp(grey, o * 0.85); gnd = gnd.lerp(gnd * 0.85, o); se *= lerpf(1.0, 0.10, smoothstep(0.25, 1.0, o))
+	var day := hour > 5.35 and hour < 18.65; var h2 := (hour - 6.0) / 12.2 * PI; var el := sin(h2) if day else 0.75
+	var dir := Vector3(cos(h2) * 0.92, maxf(sin(h2), 0.03), 0.42).normalized() if day else Vector3(-0.4, 0.8, 0.45).normalized()
+	sun.look_at_from_position(dir * 50, Vector3.ZERO); sun.light_color = sc; sun.light_energy = se * (clampf(el * 6.0 + 0.15, 0, 1) if day else 1.0); sun.shadow_opacity = lerpf(1.0, 0.75, o)
+	var nightf := clampf((5.6 - hour) / 0.8, 0, 1) if hour < 12 else clampf((hour - 18.5) / 0.7, 0, 1)
+	sm.set_shader_parameter("top", _v(top)); sm.set_shader_parameter("hor", _v(hor)); sm.set_shader_parameter("sun_c", _v(sc) * minf(se, 1.6) * (1.0 - o * 0.9) * (0.0 if not day else 1.0)); sm.set_shader_parameter("sun_d", dir); sm.set_shader_parameter("cover", lerpf(0.40, 1.02, o)); sm.set_shader_parameter("night", nightf * (1.0 - o))
+	var cl := _v(sky) * 1.25 + _v(sc) * se * 0.16; sm.set_shader_parameter("cl_a", cl); sm.set_shader_parameter("cl_b", _v(sky) * lerpf(0.78, 0.62, o) + _v(hor) * 0.12)
+	RenderingServer.global_shader_parameter_set("g_sky", _v(sky)); RenderingServer.global_shader_parameter_set("g_gnd", _v(gnd)); RenderingServer.global_shader_parameter_set("g_hor", _v(hor)); RenderingServer.global_shader_parameter_set("g_wet", wet)
+	env.background_color = hor; env.fog_light_color = hor.lerp(sky, 0.35); env.fog_density = lerpf(0.0022, 0.0075, maxf(o * 0.5, rain_amt)) + (0.0022 if hour < 7.2 and hour > 5 else 0.0); env.fog_light_energy = 1.0
+	env.tonemap_exposure = 1.18 * expo * lerpf(1.0, 1.5, nightf)
+	rain.visible = rain_amt > 0.02; rm.set_shader_parameter("kuat", rain_amt); rm.set_shader_parameter("rmin", 6.5 * indoor)
+
+func _v(c: Color) -> Vector3: return Vector3(c.r, c.g, c.b)

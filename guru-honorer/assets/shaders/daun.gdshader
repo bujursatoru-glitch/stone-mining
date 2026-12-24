@@ -1,0 +1,30 @@
+shader_type spatial;
+render_mode ambient_light_disabled, cull_disabled, depth_draw_opaque;
+#include "cahaya.gdshaderinc"
+uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform float sway = 1.0;
+uniform float far_fade = 0.0;
+instance uniform float amb = 1.0;
+varying float hue;
+void vertex() {
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float k = clamp(VERTEX.y * 0.16, 0.0, 1.0) * sway;
+	vec2 o = vec2(sin(TIME * 1.1 + w.x * 0.35 + w.z * 0.2) + 0.4 * sin(TIME * 3.1 + w.y * 1.7 + w.x), cos(TIME * 0.9 + w.z * 0.4)) * 0.075 * k;
+	VERTEX += (inverse(MODEL_MATRIX) * vec4(o.x, 0.0, o.y, 0.0)).xyz * length(MODEL_MATRIX[0].xyz);
+	hue = fract(sin(dot(floor(MODEL_MATRIX[3].xz * 3.0), vec2(12.9, 78.2))) * 43758.5);
+}
+void fragment() {
+	vec4 t = texture(tex, UV);
+	ALPHA = t.a; ALPHA_SCISSOR_THRESHOLD = 0.42;
+	ALBEDO = t.rgb * COLOR.rgb * mix(vec3(0.86, 0.95, 0.80), vec3(1.12, 1.05, 0.92), hue);
+	ROUGHNESS = 0.62; SPECULAR = 0.22;
+	if (!FRONT_FACING) { NORMAL = -NORMAL; }
+	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	EMISSION = ALBEDO * mix(langit(nw), langit(vec3(0.0, 0.6, 0.0)), 0.5) * amb;
+}
+void light() {
+	float n = dot(NORMAL, LIGHT);
+	DIFFUSE_LIGHT += (clamp(n * 0.6 + 0.4, 0.0, 1.0) + clamp(-n, 0.0, 1.0) * vec3(0.30, 0.42, 0.10)) * ATTENUATION * LIGHT_COLOR / PI;
+	vec3 h = normalize(VIEW + LIGHT);
+	SPECULAR_LIGHT += pow(clamp(dot(NORMAL, h), 0.0, 1.0), 24.0) * 0.10 * clamp(n, 0.0, 1.0) * ATTENUATION * LIGHT_COLOR / PI;
+}
