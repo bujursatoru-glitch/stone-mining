@@ -98,7 +98,7 @@ func kartu(d: Dictionary, urut: int) -> Control:
 	b.add_child(ket)
 	if urut < 2:
 		if not Kerja.dekat(s, d.id):
-			b.add_child(Kit.button(Db.t("Tandai"), _tandai.bind(d), "Krem", "seru"))
+			b.add_child(Kit.button(Db.t("Tandai"), _tandai.bind(d), "Krem", "peta"))
 		elif why == "":
 			b.add_child(Kit.button(Db.t("Mulai kerja"), mulai.bind(d.id), "Emas", "cek"))
 	return c

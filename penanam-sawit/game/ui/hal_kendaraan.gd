@@ -55,7 +55,7 @@ func kartu(id: String) -> Control:
 	act.size_flags_horizontal = SIZE_SHRINK_END
 	outer.add_child(act)
 	if v.get("mogok", false):
-		act.add_child(Kit.button(Db.t("Perbaiki"), func(): ui.window([HalMogok.new(id)], 0, Vector2(430, 210)), "Merah", "naik"))
+		act.add_child(Kit.button(Db.t("Perbaiki"), func(): ui.window([HalMogok.new(id)], 0, Vector2(430, 210)), "Merah", "kit_servis"))
 	elif s.active_vehicle != id:
 		act.add_child(Kit.button(Db.t("Antar %s") % Fmt.rp_short(Db.bal.mogok.antar), _fetch.bind(id), "Hijau"))
 	if s.has_fac("garasi") and v.kondisi < 98.5:

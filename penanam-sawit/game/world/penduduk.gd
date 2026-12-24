@@ -307,9 +307,11 @@ func rute(a: Vector2, b: Vector2, geser := 9.0) -> PackedVector2Array:
 	return out
 
 
+## Paling banyak dua jalur per bingkai, dan yang kedua ditunda kalau yang pertama sudah lama dihitungnya.
 func _hitung_jalur() -> void:
+	var t0 := Time.get_ticks_usec()
 	for i in JALUR_PER_BINGKAI:
-		if _antre.is_empty():
+		if _antre.is_empty() or i > 0 and Time.get_ticks_usec() - t0 > 500:
 			return
 		var n: Warga = _antre.pop_front()
 		if not n.antre:
@@ -342,7 +344,7 @@ func tick(delta: float, view: Rect2, live: bool) -> void:
 				n.lewat = waktu
 	if not live:
 		return
-	var banyak := mini(semua.size(), ceili(semua.size() * delta / JEDA_JAUH))
+	var banyak := mini(semua.size(), ceili(semua.size() * delta / (JEDA_JAUH if Settings.tier() > 0 else JEDA_JAUH * 1.7)))
 	for i in banyak:
 		_giliran = (_giliran + 1) % semua.size()
 		var n := semua[_giliran]

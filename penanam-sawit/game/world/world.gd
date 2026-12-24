@@ -68,6 +68,9 @@ var _ring := Sprite2D.new()
 var _bridge := Node2D.new()
 var _lit := {}                        ## id bangunan -> jendela menyala
 var _later: Array = []                ## [detik tersisa, Callable]
+var _menyala := true                   ## masih ada jendela yang mungkin perlu dipadamkan
+var _sawit: Array[PalmView] = []       ## pohon sawit yang terlihat pada bingkai ini
+var _segar: Array = []                ## pohon yang gambarnya menunggu disegarkan sesudah pergantian jam
 var _mark_n := 0
 var _basah := 0.0
 var _gersang := 0.35
@@ -307,7 +310,7 @@ func _on_kabar(kind: String, data: Dictionary) -> void:
 		"jam":
 			Kisah.tandai(self)
 			if int(sim.s.hour) % 6 == 0:
-				refresh_all_palms()
+				_segar = palms.keys()                    # dicicil di _process
 				refresh_griya()
 		"bedeng", "dekor", "kasus":
 			dekor.segarkan()
@@ -1052,6 +1055,8 @@ func _process(delta: float) -> void:
 			var cb: Callable = _later[i][1]
 			_later.remove_at(i)
 			cb.call()
+	for i in mini(8, _segar.size()):
+		refresh_palm(_segar.pop_back())
 	var wish := Kendali.move() if control else Vector2.ZERO
 	if _mau != "":
 		_mau_sisa -= delta
@@ -1111,10 +1116,12 @@ func _process(delta: float) -> void:
 		gawat.tick(delta)
 	dekor.tick(_t)
 	var big := view.grow_individual(70, 24, 70, 130)
+	_sawit.clear()
 	for k in palms:
 		var v: PalmView = palms[k]
 		v.visible = big.has_point(v.position)
 		if v.visible:
+			_sawit.append(v)
 			v.tick(delta)
 			v.fade(player.pos, delta)
 			if v.glow.a > 0.0 and randf() < delta * 2.2:
@@ -1233,11 +1240,13 @@ func _lights() -> void:
 	var o := view.position
 	var h := sim.s.hour
 	var awake := h < 22.5 and h > 5.0
-	for set_ in [[houses, _dekat_rumah()], [lots, lots.keys()], [_griya, _griya.keys()]]:
+	if n <= 0.2 and _menyala:                # fajar: padamkan semua jendela satu kali, termasuk yang jauh, lalu tidak perlu diperiksa lagi
+		for id in _lit: _lit[id].visible = false
+	for set_ in ([[houses, _dekat_rumah()], [lots, lots.keys()], [_griya, _griya.keys()]] if n > 0.2 else []):
 		for id in set_[1]:
 			var sp: Sprite2D = set_[0][id]
 			var lamp: Sprite2D = _lit[id]
-			var on: bool = n > 0.2 and lamp.get_meta("ada", false) and (awake or Tempat.malam(id)) and not gawat.padam.has_point(sp.position)
+			var on: bool = lamp.get_meta("ada", false) and (awake or Tempat.malam(id)) and not gawat.padam.has_point(sp.position)
 			lamp.visible = on
 			if on:
 				lamp.modulate.a = clampf(n * 1.6, 0.0, 1.0)
@@ -1245,6 +1254,7 @@ func _lights() -> void:
 				if view.grow(130).has_point(c):
 					light.lights.append([c - o, maxf(74.0, lamp.region_rect.size.x * 0.62), _dim(Color(1.0, 0.72, 0.36), n * 0.95)])
 					light.lights.append([sp.position + Vector2(0, 14) - o, lamp.region_rect.size.x * 0.75, _dim(Color(0.62, 0.42, 0.20), n * 0.6)])
+	_menyala = n > 0.2
 	dekor.cahaya(o, n)
 	if n > 0.12:
 		var lebar := view.grow(130)
@@ -1268,9 +1278,8 @@ func _lights() -> void:
 		if not WeatherLogic.is_wet(sim.s.weather):
 			for g in life.glow_points():
 				light.lights.append([g[0] - o, 15.0, _dim(Color(0.6, 0.75, 0.2), n * g[1])])
-	for k in palms:
-		var v: PalmView = palms[k]
-		if v.visible and v.glow.a > 0.0:
+	for v in _sawit:
+		if v.glow.a > 0.0:
 			light.lights.append([v.position + Vector2(0, -60) - o, 84.0, _dim(v.glow, (0.10 + 0.75 * n) * (0.85 + 0.15 * sin(_t * 2.6 + v.position.x)))])
 
 

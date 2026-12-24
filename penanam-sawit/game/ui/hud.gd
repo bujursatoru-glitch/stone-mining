@@ -317,7 +317,7 @@ func refresh() -> void:
 	var s := ui.world.sim.s
 	_clock.text = Fmt.clock(s.hour)
 	_date.text = "%s, %s\n%s" % [s.weekday_name(), s.date_text(), Db.t("Tahun %d") % s.year()]
-	_weather.texture = Art.icon(Db.weather.jenis[s.weather].ikon)
+	_weather.texture = Art.icon(WeatherLogic.ikon(s))
 	_energy.max_value = s.max_energy()
 	_energy.value = s.energy
 	_energy.color = Kit.bar_color(s.energy / s.max_energy() * 100.0)

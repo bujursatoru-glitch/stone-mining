@@ -32,6 +32,7 @@ func _ready() -> void:
 					var a_: String = x.get_slice(":", 1)
 					(sim.s.acara.get_or_add("bekal", {}) as Dictionary)[a_] = [Acara.def(a_).bekal.keys()[0], sim.s.day]
 				"jembatan": sim.s.flags["jembatan"] = true
+				"mutu": Settings.values.mutu = x.get_slice(":", 1)      # mutu:hemat|sedang|tinggi
 				"flag":                        # flag:hutan_pulih[:30] = penanda cerita, dicatat 30 hari yang lalu
 					sim.s.day = maxi(sim.s.day, 90)
 					sim.s.flags[x.get_slice(":", 1)] = sim.s.day - (int(x.get_slice(":", 2)) if x.get_slice_count(":") > 2 else 0)

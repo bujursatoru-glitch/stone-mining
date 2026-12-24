@@ -14,6 +14,7 @@ var _fog := ColorRect.new()
 var _next_bolt := 6.0
 var _size := Vector2(640, 360)
 var _last := Vector2.INF
+var _hangat := 3
 
 
 func _init(l: Cahaya) -> void:
@@ -41,7 +42,8 @@ func tick(delta: float, s: GameState, size: Vector2, cam_: Vector2, fx: Fx, view
 	var goal: float = {"hujan": 0.45, "deras": 1.0, "petir": 0.85}.get(s.weather, 0.0)
 	rain = move_toward(rain, goal, delta * 0.4)
 	fog = move_toward(fog, (1.0 if s.hour < 12.0 or s.hour > 18.0 else 0.6) if s.weather == "kabut" else 0.0, delta * 0.2)
-	_fog.visible = fog > 0.01
+	_hangat = maxi(0, _hangat - 1)
+	_fog.visible = fog > 0.01 or _hangat > 0        # dua bingkai pertama digambar kosong supaya penyusunan shadernya tidak menyendat nanti
 	if _fog.visible:
 		_fog.material.set_shader_parameter("kuat", fog)
 		_fog.material.set_shader_parameter("geser", cam)

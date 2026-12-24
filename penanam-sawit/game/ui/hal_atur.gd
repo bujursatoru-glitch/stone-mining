@@ -26,9 +26,9 @@ func isi() -> void:
 	_pick("Bahasa / Language", "bahasa", [["id", "Indonesia"], ["en", "English"]])
 	_pick(Db.t("Ukuran antarmuka"), "skala_ui", [[0.85, Db.t("Kecil")], [1.0, Db.t("Sedang")], [1.15, Db.t("Besar")], [1.3, Db.t("Sangat besar")]])
 	_pick(Db.t("Mutu gambar"), "mutu", [["otomatis", Db.t("Otomatis")], ["tinggi", Db.t("Tinggi")], ["sedang", Db.t("Sedang")], ["hemat", Db.t("Hemat")]])
-	add_child(Kit.label(Db.t("Otomatis menurunkan mutu, lalu mengunci 30 FPS kalau perangkat masih berat."), 11, Kit.SOFT, true))
+	add_child(Kit.label(Db.t("Otomatis memilih menurut memori perangkat, menurunkan mutu kalau berat, lalu mengunci 30 FPS kalau masih berat.") + (" " + Db.t("Sekarang: %s.") % [Db.t("Hemat"), Db.t("Sedang"), Db.t("Tinggi")][Settings.tier()] if Settings.values.mutu == "otomatis" else ""), 11, Kit.SOFT, true))
 	_flag(Db.t("Bayangan"), "bayangan")
-	_pick(Db.t("Batas laju gambar"), "fps", [[60, "60 FPS"], [30, Db.t("30 FPS, hemat baterai")]])
+	_pick(Db.t("Batas laju gambar"), "fps", [[60, Db.t("%d FPS, mengikuti layar") % Settings.layar_hz], [30, Db.t("30 FPS, hemat baterai")]])
 	_flag(Db.t("Kilat saat badai"), "kilat")
 	_flag(Db.t("Goyangan tanaman dan layar"), "goyang")
 	if not OS.has_feature("mobile"):

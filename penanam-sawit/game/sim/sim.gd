@@ -13,6 +13,7 @@ var report := {}                 ## laporan pagi terakhir
 var selected_seed := "rakyat"
 
 var _queue: Array = []           ## pohon yang belum dihitung untuk jam berjalan
+var _kumpul := {}                ## pertemuan warga jam ini yang belum selesai dihitung
 var _env := {}
 var _tidur := false
 
@@ -89,9 +90,11 @@ func _new_palm(parcel: String, spot: int, seed_type: String) -> Palm:
 func advance(seconds: float, budget := 24) -> void:
 	s.play_seconds += seconds
 	_drain(budget)
+	if not _kumpul.is_empty() and Sosial.cicil(s, _kumpul, 10):
+		_kumpul = {}
 	var h := s.hour + seconds * 24.0 / float(Db.bal.waktu.detik_per_hari)
 	if int(h) != int(s.hour):
-		_drain(1 << 30)
+		settle()
 		s.hour = h
 		_hour()
 	else:
@@ -107,7 +110,8 @@ func _hour() -> void:
 		Istirahat.jam(s)
 		_kesehatan()
 	Musim.jam(s)
-	Sosial.jam(s)
+	if _tidur: Sosial.jam(s)
+	else: _kumpul = Sosial.siapkan(s)
 	Acara.jam(self)
 	Cerita.periksa(self)
 	if _tidur:
@@ -157,6 +161,8 @@ func _drain(n: int) -> void:
 
 func settle() -> void:
 	_drain(1 << 30)
+	Sosial.cicil(s, _kumpul, 1 << 30)
+	_kumpul = {}
 
 
 ## Tidur sampai pagi. Kembali laporan pagi. `tempat` menentukan mutu istirahatnya.

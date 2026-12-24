@@ -418,7 +418,7 @@ func tick(delta: float, view: Rect2) -> void:
 	for m in tampak:
 		_maju(m, delta)
 		m.lewat = w._t
-	for i in mini(cars.size(), ceili(cars.size() * delta / JEDA_JAUH)):
+	for i in mini(cars.size(), ceili(cars.size() * delta / (JEDA_JAUH if Settings.tier() > 0 else JEDA_JAUH * 1.7))):
 		_giliran = (_giliran + 1) % cars.size()
 		var m := cars[_giliran]
 		if not m.dekat:

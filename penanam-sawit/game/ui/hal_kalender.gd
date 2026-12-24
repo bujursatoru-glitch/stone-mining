@@ -13,7 +13,7 @@ func _init() -> void:
 
 
 func isi() -> void:
-	add_child(Kit.item(Kit.icon(Db.weather.jenis[s.weather].ikon), "%s, %s" % [s.long_date(), Fmt.clock(s.hour)], Db.t("Hari ini %s. Besok %s.") % [(Db.weather.jenis[s.weather].nama as String).to_lower(), (Db.weather.jenis[s.weather_next].nama as String).to_lower()]))
+	add_child(Kit.item(Kit.icon(WeatherLogic.ikon(s)), "%s, %s" % [s.long_date(), Fmt.clock(s.hour)], Db.t("Hari ini %s. Besok %s.") % [(Db.weather.jenis[s.weather].nama as String).to_lower(), (Db.weather.jenis[s.weather_next].nama as String).to_lower()]))
 	_bulan()
 	var l := Acara.mendatang(s, 7).filter(func(e): return e[0] > s.day or s.hour < e[1].jam[1])
 	if not l.is_empty():

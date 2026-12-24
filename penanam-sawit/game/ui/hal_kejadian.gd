@@ -33,7 +33,7 @@ func isi() -> void:
 		h.add_child(Kit.label(t, 12, Kit.INK, true))
 		add_child(h)
 	if s.penanda != "kejadian:" + id and ui.world.player.pos.distance_to(Kejadian.pusat(k)) > 260.0:
-		kaki.push_front([Db.t("Tandai"), _tandai, "Krem", "seru"])
+		kaki.push_front([Db.t("Tandai"), _tandai, "Krem", "peta"])
 
 
 ## Batang pemulihan atau kerusakan, sesuai tahapnya.

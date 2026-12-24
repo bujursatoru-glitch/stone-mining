@@ -27,6 +27,7 @@ func _init() -> void:
 
 
 func weather(basah: float, hujan: float, siang: float, gersang := 0.35, sungai := 0.5) -> void:
+	mat.set_shader_parameter("rinci", Settings.tier() > 0)
 	mat.set_shader_parameter("gersang", gersang)
 	mat.set_shader_parameter("sungai", sungai)
 	mat.set_shader_parameter("basah", basah)

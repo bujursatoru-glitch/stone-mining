@@ -15,6 +15,13 @@ static func pick(month: int, rng: RandomNumberGenerator) -> String:
 	return "cerah"
 
 
+## Ikon cuaca saat ini. Langit cerah pada malam hari bergambar bulan, bukan matahari.
+static func ikon(s: GameState) -> String:
+	if s.weather in ["cerah", "kemarau"] and (s.hour >= 18.4 or s.hour < 5.5):
+		return "w_bulan"
+	return Db.weather.jenis[s.weather].ikon
+
+
 static func is_wet(w: String) -> bool:
 	return w == "hujan" or w == "deras" or w == "petir"
 

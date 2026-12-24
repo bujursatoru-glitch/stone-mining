@@ -459,3 +459,25 @@ func uji_dua_bulan() -> bool:
 		if OS.has_environment("RINCI"):
 			print("  benih %d: %d kejadian %s, %d hari ada kejadian, riwayat %d" % [sd, jumlah.size(), hitung, hari_ada, g.s.lapor.get("riwayat", []).size()])
 	return true
+
+
+# ---------------------------------------------------------------- lampu
+func uji_jendela_padam_di_siang_hari() -> bool:
+	await _dunia(20.5, true)
+	var rumah_: Vector2 = Tempat.titik("rumah")
+	var hitung := func() -> int: return w._lit.values().filter(func(l): return l.visible).size()
+	var tunggu := func(at: Vector2, jam: float) -> void:
+		w.sim.s.hour = jam
+		w.player.pos = w.grid.unstuck(at, w.player.half)
+		w._camera(0.0, true)
+		for i in 12: w._process(0.05)
+	tunggu.call(rumah_, 20.5)
+	yes(hitung.call() > 0, "malam hari ada jendela yang menyala: %d" % hitung.call())
+	tunggu.call(Tempat.titik("alun_alun"), 20.6)
+	tunggu.call(Tempat.titik("alun_alun"), 9.0)          # pagi datang waktu pemain jauh dari rumah-rumah tadi
+	eq(hitung.call(), 0, "siang hari semua jendela padam, juga yang jauh")
+	tunggu.call(rumah_, 10.0)
+	eq(hitung.call(), 0, "tetap padam waktu pemain kembali")
+	tunggu.call(rumah_, 21.0)
+	yes(hitung.call() > 0, "menyala lagi malam berikutnya")
+	return true

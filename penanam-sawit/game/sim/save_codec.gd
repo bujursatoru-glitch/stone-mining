@@ -4,31 +4,58 @@ extends RefCounted
 
 
 static func encode(s: GameState) -> String:
-	var body := JSON.stringify(s.to_dict(), "", true, true)
+	return bungkus(s.to_dict())
+
+
+## Potret keadaan (GameState.to_dict) menjadi teks simpanan. Aman dipanggil dari utas lain.
+static func bungkus(potret: Dictionary) -> String:
+	var body := JSON.stringify(potret, "", true, true)
 	return JSON.stringify({"game": "aku-sang-penanam-sawit", "v": GameState.VERSION, "sum": body.sha256_text(), "body": body})
+
+
+## Baca teks simpanan sampai isinya terbukti utuh, tanpa membuat GameState. Kembali [kode galat, isi].
+## Aman dipanggil dari utas lain: tidak menyentuh data permainan maupun terjemahan.
+static func buka(text: String) -> Array:
+	if text.strip_edges() == "":
+		return ["kosong", {}]
+	var json := JSON.new()
+	if json.parse(text) != OK or not json.data is Dictionary:
+		return ["rusak", {}]
+	var wrap: Dictionary = json.data
+	if wrap.get("game", "") != "aku-sang-penanam-sawit" or not wrap.get("body") is String:
+		return ["asing", {}]
+	if str(wrap.get("sum", "")) != (wrap.body as String).sha256_text():
+		return ["tanda", {}]
+	var inner := JSON.new()
+	if inner.parse(wrap.body) != OK or not inner.data is Dictionary:
+		return ["isi", {}]
+	var from := int((inner.data as Dictionary).get("v", 0))
+	if from < 1:
+		return ["versi", {}]
+	if from > GameState.VERSION:
+		return ["baru", {}]
+	return ["", inner.data]
+
+
+static func galat(kode: String) -> String:
+	match kode:
+		"kosong": return Db.t("Berkas simpanan kosong")
+		"rusak": return Db.t("Berkas simpanan rusak")
+		"asing": return Db.t("Ini bukan simpanan permainan ini")
+		"tanda": return Db.t("Isi simpanan tidak cocok dengan tandanya")
+		"isi": return Db.t("Isi simpanan rusak")
+		"versi": return Db.t("Versi simpanan tidak dikenal")
+		"baru": return Db.t("Simpanan ini dari versi permainan yang lebih baru")
+	return ""
 
 
 ## Kembali {ok, state, pesan, migrasi}.
 static func decode(text: String) -> Dictionary:
-	if text.strip_edges() == "":
-		return {"ok": false, "pesan": Db.t("Berkas simpanan kosong")}
-	var json := JSON.new()
-	if json.parse(text) != OK or not json.data is Dictionary:
-		return {"ok": false, "pesan": Db.t("Berkas simpanan rusak")}
-	var wrap: Dictionary = json.data
-	if wrap.get("game", "") != "aku-sang-penanam-sawit" or not wrap.get("body") is String:
-		return {"ok": false, "pesan": Db.t("Ini bukan simpanan permainan ini")}
-	if str(wrap.get("sum", "")) != (wrap.body as String).sha256_text():
-		return {"ok": false, "pesan": Db.t("Isi simpanan tidak cocok dengan tandanya")}
-	var inner := JSON.new()
-	if inner.parse(wrap.body) != OK or not inner.data is Dictionary:
-		return {"ok": false, "pesan": Db.t("Isi simpanan rusak")}
-	var d: Dictionary = inner.data
+	var isi := buka(text)
+	if isi[0] != "":
+		return {"ok": false, "pesan": galat(isi[0])}
+	var d: Dictionary = isi[1]
 	var from := int(d.get("v", 0))
-	if from < 1:
-		return {"ok": false, "pesan": Db.t("Versi simpanan tidak dikenal")}
-	if from > GameState.VERSION:
-		return {"ok": false, "pesan": Db.t("Simpanan ini dari versi permainan yang lebih baru")}
 	d = migrate(d)
 	var s := from_dict(d)
 	if from < 3:

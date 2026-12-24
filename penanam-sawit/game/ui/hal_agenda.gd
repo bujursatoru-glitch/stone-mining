@@ -44,8 +44,8 @@ static func baris(h: Halaman, hari: int, a: Dictionary) -> Control:
 			st.penanda = "" if st.penanda == tanda else tanda
 			Sfx.play("klik")
 			if st.penanda != "":
-				h.puas(Db.t("%s ditandai. Ikuti panah biru.") % a.nama, "seru")
-			h.ulang(), "Krem", "seru"))
+				h.puas(Db.t("%s ditandai. Ikuti panah biru.") % a.nama, "peta")
+			h.ulang(), "Krem", "peta"))
 	else:
 		kanan.append(Kit.label(Db.t("Di seberang sungai"), 11, Kit.SOFT))
 	var kini: bool = hari == st.day and Acara.berlangsung(st, a.id)

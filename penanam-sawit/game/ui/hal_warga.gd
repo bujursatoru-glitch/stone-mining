@@ -107,7 +107,7 @@ func _rinci() -> void:
 	var b := Kit.flow(5)
 	add_child(b)
 	var kunci := "orang:" + orang
-	b.add_child(Kit.button(Db.t("Hapus tanda") if s.penanda == kunci else Db.t("Tandai di peta"), _tandai.bind(kunci), "Hijau", "seru"))
+	b.add_child(Kit.button(Db.t("Hapus tanda") if s.penanda == kunci else Db.t("Tandai di peta"), _tandai.bind(kunci), "Hijau", "peta"))
 	b.add_child(Kit.button(Db.t("Semua warga"), _lihat.bind(""), "Krem"))
 	for t in Db.cerita.tetap:
 		if t.flag == "sahabat_" + orang and Cerita.berlaku(s, t.flag):

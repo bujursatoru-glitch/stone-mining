@@ -577,7 +577,7 @@ func uji_mutu_gambar_otomatis() -> bool:
 	var had := [Settings.values.mutu, Settings.auto_tier, Settings.auto_cap, Engine.max_fps]
 	Settings.values.mutu = "otomatis"
 	Settings.auto_tier = 2
-	Settings.auto_cap = 60
+	Settings.auto_cap = Settings.BEBAS
 	Settings.apply_cap()
 	Settings.judge(58.0)
 	eq(Settings.tier(), 2, "lancar: mutu tetap")
@@ -590,6 +590,11 @@ func uji_mutu_gambar_otomatis() -> bool:
 	eq(Engine.max_fps, 30, "sudah 30 FPS: tidak berubah lagi")
 	Settings.values.mutu = "tinggi"
 	eq(Settings.tier(), 2, "pilihan pemain didahulukan")
+	# mutu awal menurut memori ponsel, dan batas laju menurut layar
+	var gb := func(x: float) -> int: return int(x * 1073741824.0)
+	eq([Settings.mutu_awal(true, gb.call(2.8)), Settings.mutu_awal(true, gb.call(3.7)), Settings.mutu_awal(true, gb.call(5.6)), Settings.mutu_awal(true, gb.call(7.5))], [0, 1, 1, 2], "ponsel 3, 4, 6, dan 8 GB")
+	eq([Settings.mutu_awal(true, 0), Settings.mutu_awal(true, -1), Settings.mutu_awal(false, gb.call(3.7))], [1, 1, 2], "memori tidak diketahui: sedang, komputer: penuh")
+	eq([Settings.laju_pas(-1.0), Settings.laju_pas(59.94), Settings.laju_pas(60.0), Settings.laju_pas(120.0), Settings.laju_pas(90.0), Settings.laju_pas(144.0)], [60, 60, 60, 60, 90, 144], "laju yang membagi rata laju layar")
 	Settings.values.mutu = had[0]
 	Settings.auto_tier = had[1]
 	Settings.auto_cap = had[2]
@@ -659,6 +664,86 @@ func uji_migrasi_v1() -> bool:
 	eq(r.state.bank.size(), 2, "sempadan pindah")
 	var newer := text.replace("\\\"v\\\":1", "\\\"v\\\":99")
 	yes(not SaveCodec.decode(newer).ok, "versi lebih baru ditolak")
+	return true
+
+
+## Simpan otomatis di utas lain: isinya keadaan saat dipotret, bukan saat selesai ditulis.
+func uji_simpan_di_latar() -> bool:
+	var sim := game(12)
+	var s := sim.s
+	s.money = 111_000
+	eq(SaveStore.write(1, s), "", "tulisan pertama")
+	s.money = 222_000
+	SaveStore.latar(1, s)
+	yes(SaveStore.sibuk(), "sedang menulis")
+	s.money = 333_000                                  # permainan jalan terus selama menulis
+	s.palms.clear()
+	var r := SaveStore.read(1)                         # membaca menunggu tulisan selesai
+	yes(not SaveStore.sibuk(), "selesai menulis")
+	eq(SaveStore.pesan_latar(), "", "tanpa galat")
+	yes(r.ok, "terbaca")
+	eq(r.state.money, 222_000, "isinya potret saat simpan dimulai")
+	yes(not r.state.palms.is_empty(), "pohonnya ikut")
+	eq(SaveCodec.decode(FileAccess.get_file_as_string(SaveStore.path(1) + ".bak")).state.money, 111_000, "simpanan sebelumnya menjadi cadangan")
+	yes(not FileAccess.file_exists(SaveStore.path(1) + ".tmp"), "tidak ada sisa berkas sementara")
+	# simpan biasa tepat sesudah simpan latar: yang terakhir yang menang
+	var t := game(12).s
+	t.money = 444_000
+	SaveStore.latar(1, t)
+	t.money = 555_000
+	eq(SaveStore.write(1, t), "", "simpan biasa menyusul")
+	eq(SaveStore.read(1).state.money, 555_000, "yang terakhir yang tersimpan")
+	# berkas utama yang rusak tidak menimpa cadangan yang baik
+	var f := FileAccess.open(SaveStore.path(1), FileAccess.WRITE)
+	f.store_string("{rusak")
+	f.close()
+	t.money = 666_000
+	SaveStore.latar(1, t)
+	while not SaveStore.usai(): OS.delay_msec(1)
+	eq(SaveStore.read(1).state.money, 666_000, "tersimpan lagi")
+	eq(SaveCodec.decode(FileAccess.get_file_as_string(SaveStore.path(1) + ".bak")).state.money, 444_000, "cadangan yang baik tidak tertimpa berkas rusak")
+	# lewat Game, seperti waktu bermain
+	Game.sim = Sim.new(t)
+	Game.slot = 1
+	Game.paused = false
+	var kabar := []
+	var cb := func(p: String): kabar.append(p)
+	Game.tersimpan.connect(cb)
+	Game._auto = 91.0
+	Game._process(0.016)
+	for i in 400:
+		if not kabar.is_empty(): break
+		OS.delay_msec(1)
+		Game._process(0.0)
+	eq(kabar, [""], "simpan otomatis memberi kabar satu kali")
+	yes(Game._auto < 1.0, "penghitung mulai lagi")
+	Game.tersimpan.disconnect(cb)
+	Game.paused = true
+	Game.sim = null
+	return true
+
+
+## Pertemuan tiap jam yang dicicil hasilnya sama dengan yang dihitung sekaligus.
+func uji_sosial_dicicil() -> bool:
+	var a := game(12)
+	var b := game(12)
+	for x: Sim in [a, b]: x.s.hour = 9.0
+	for i in 6:
+		a.s.hour = 9.0 + i
+		b.s.hour = 9.0 + i
+		Sosial.jam(a.s)
+		var k := Sosial.siapkan(b.s)
+		var kali := 0
+		while not Sosial.cicil(b.s, k, 10): kali += 1
+		yes(kali > 10, "benar-benar dicicil: %d kali" % kali)
+	eq(JSON.stringify(b.s.akrab), JSON.stringify(a.s.akrab), "keakraban sama")
+	eq(JSON.stringify(b.s.gosip), JSON.stringify(a.s.gosip), "kabar yang beredar sama")
+	# menyimpan di tengah cicilan tidak menghilangkan pertemuan
+	b.s.hour = 15.999
+	b.advance(0.2)
+	yes(not b._kumpul.is_empty(), "cicilan sedang berjalan")
+	b.settle()
+	yes(b._kumpul.is_empty(), "diselesaikan sebelum disimpan")
 	return true
 
 
@@ -886,6 +971,23 @@ func uji_migrasi_v2() -> bool:
 
 
 # ---------------------------------------------------------------- waktu, tidur, dan musim
+func uji_ikon_cuaca() -> bool:
+	var s := game(4).s
+	s.weather = "cerah"
+	s.hour = 12.0
+	eq(WeatherLogic.ikon(s), "w_cerah", "siang cerah bergambar matahari")
+	s.hour = 20.0
+	eq(WeatherLogic.ikon(s), "w_bulan", "malam cerah bergambar bulan")
+	s.weather = "hujan"
+	eq(WeatherLogic.ikon(s), "w_hujan", "hujan tetap hujan di malam hari")
+	for w in Db.weather.jenis:
+		s.weather = w
+		for h: float in [3.0, 9.0, 20.0]:
+			s.hour = h
+			yes(Art.has("ikon/" + WeatherLogic.ikon(s)) and Art.has("ikon_k/" + WeatherLogic.ikon(s)), "gambar cuaca " + w)
+	return true
+
+
 func uji_tanah_di_penyuluh() -> bool:
 	var sim := game(4)
 	var s := sim.s

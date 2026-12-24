@@ -7,6 +7,8 @@ const CERMIN := "sawit_slot_"
 
 static var dir := "user://simpanan"
 static var _restored := false
+static var _kerja := -1            ## tugas utas yang sedang menulis, -1 kalau tidak ada
+static var _hasil := ["", 0]       ## [kode galat, slot] dari tulisan latar terakhir
 
 
 static func path(slot: int) -> String:
@@ -17,28 +19,86 @@ static func path(slot: int) -> String:
 static func write(slot: int, s: GameState) -> String:
 	if s == null or s.palms.is_empty() and s.day <= 1 and s.money <= 0:
 		return Db.t("Tidak ada yang bisa disimpan")
-	DirAccess.make_dir_recursive_absolute(dir)
+	tunggu()
 	var text := SaveCodec.encode(s)
 	if not SaveCodec.decode(text).ok:
-		return Db.t("Data permainan tidak lolos pemeriksaan")
-	var p := path(slot)
+		return galat("periksa")
+	var kode := _tulis(path(slot), text)
+	if kode == "":
+		_mirror(slot, text)
+	return galat(kode)
+
+
+static func galat(kode: String) -> String:
+	match kode:
+		"periksa": return Db.t("Data permainan tidak lolos pemeriksaan")
+		"tulis": return Db.t("Penyimpanan tidak bisa ditulis")
+		"penuh": return Db.t("Penyimpanan penuh atau terganggu")
+		"ganti": return Db.t("Simpanan tidak bisa diganti")
+	return ""
+
+
+## Tulis ke berkas sementara, baca ulang, simpan yang lama sebagai cadangan, baru ganti nama. Kembali kode galat.
+static func _tulis(p: String, text: String) -> String:
+	DirAccess.make_dir_recursive_absolute(p.get_base_dir())
 	var f := FileAccess.open(p + ".tmp", FileAccess.WRITE)
 	if f == null:
-		return Db.t("Penyimpanan tidak bisa ditulis")
+		return "tulis"
 	f.store_string(text)
 	f.close()
 	if FileAccess.get_file_as_string(p + ".tmp") != text:
 		DirAccess.remove_absolute(p + ".tmp")
-		return Db.t("Penyimpanan penuh atau terganggu")
-	if FileAccess.file_exists(p) and SaveCodec.decode(FileAccess.get_file_as_string(p)).ok:
+		return "penuh"
+	if FileAccess.file_exists(p) and SaveCodec.buka(FileAccess.get_file_as_string(p))[0] == "":
 		DirAccess.copy_absolute(p, p + ".bak")
 	if DirAccess.rename_absolute(p + ".tmp", p) != OK:
 		# sebagian sistem berkas menolak menimpa lewat ganti nama
 		DirAccess.remove_absolute(p)
 		if DirAccess.rename_absolute(p + ".tmp", p) != OK:
-			return Db.t("Simpanan tidak bisa diganti")
-	_mirror(slot, text)
+			return "ganti"
 	return ""
+
+
+# ---------------------------------------------------------------- menulis di latar
+## Simpan otomatis tidak boleh membuat gambar tersendat: potretnya diambil di utas utama, lalu disusun, diperiksa,
+## dan ditulis oleh utas lain. Peramban tidak punya utas, jadi di sana dikerjakan langsung.
+static func latar(slot: int, s: GameState) -> void:
+	tunggu()
+	var potret := s.to_dict()
+	if OS.has_feature("web"):
+		var text := SaveCodec.bungkus(potret)
+		var kode := _tulis(path(slot), text) if SaveCodec.buka(text)[0] == "" else "periksa"
+		if kode == "": _mirror(slot, text)
+		_hasil = [kode, slot]
+		_kerja = -2
+		return
+	var p := path(slot)
+	_kerja = WorkerThreadPool.add_task(func():
+		var text := SaveCodec.bungkus(potret)
+		_hasil = [_tulis(p, text) if SaveCodec.buka(text)[0] == "" else "periksa", slot], false, "simpan otomatis")
+
+
+static func sibuk() -> bool:
+	return _kerja != -1
+
+
+## Sudah selesaikah tulisan latar? Kembali true satu kali, sesudah itu `pesan_latar()` berisi hasilnya.
+static func usai() -> bool:
+	if _kerja == -1 or _kerja >= 0 and not WorkerThreadPool.is_task_completed(_kerja):
+		return false
+	tunggu()
+	return true
+
+
+static func pesan_latar() -> String:
+	return galat(_hasil[0])
+
+
+## Setiap yang membaca atau menulis slot menunggu tulisan latar selesai lebih dulu.
+static func tunggu() -> void:
+	if _kerja >= 0:
+		WorkerThreadPool.wait_for_task_completion(_kerja)
+	_kerja = -1
 
 
 # Di peramban, Godot memindahkan berkas ke IndexedDB beberapa detik setelah ditulis, sehingga menutup tab
@@ -73,6 +133,7 @@ static func _restore_mirror() -> void:
 
 ## Kembali {ok, state, pesan, cadangan}. Kalau berkas utama rusak, cadangan dicoba.
 static func read(slot: int) -> Dictionary:
+	tunggu()
 	_restore_mirror()
 	var p := path(slot)
 	var main := {"ok": false, "pesan": Db.t("Slot kosong")}
@@ -92,11 +153,13 @@ static func read(slot: int) -> Dictionary:
 
 
 static func exists(slot: int) -> bool:
+	tunggu()
 	_restore_mirror()
 	return FileAccess.file_exists(path(slot)) or FileAccess.file_exists(path(slot) + ".bak")
 
 
 static func erase(slot: int) -> void:
+	tunggu()
 	_mirror(slot, "")
 	for ext in ["", ".bak", ".tmp", ".sebelum_migrasi"]:
 		if FileAccess.file_exists(path(slot) + ext):

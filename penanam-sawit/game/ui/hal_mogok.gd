@@ -17,7 +17,7 @@ func isi() -> void:
 		return
 	add_child(Kit.label(Db.t("Mesin batuk dua kali, lalu diam. Kondisi tinggal %d%%. Kendaraan yang rutin diservis jarang begini.") % int(s.vehicles[id].kondisi), 12, Kit.INK, true))
 	var n := int(s.bag.count("kit_servis"))
-	add_child(Kit.item(Kit.icon("naik"), Db.t("Pakai Kit Servis"), Db.t("Setengah jam kerja. Kondisi naik %d%%. Punya %d.") % [int(Db.bal.mogok.kit), n], [Kit.button(Db.t("Perbaiki"), _do.bind("kit"), "Hijau", "", "x" if n < 1 else "")]))
+	add_child(Kit.item(Kit.icon("kit_servis"), Db.t("Pakai Kit Servis"), Db.t("Setengah jam kerja. Kondisi naik %d%%. Punya %d.") % [int(Db.bal.mogok.kit), n], [Kit.button(Db.t("Perbaiki"), _do.bind("kit"), "Hijau", "", "x" if n < 1 else "")]))
 	add_child(Kit.item(Kit.icon("kendaraan"), Db.t("Panggil Andi"), Db.t("Datang dalam satu jam dengan alat lengkap. Kondisi menjadi paling sedikit 60%."), [Kit.button(Fmt.rp(Db.bal.mogok.derek), _do.bind("andi"), "Emas", "", "x" if s.money < int(Db.bal.mogok.derek) else "")]))
 
 

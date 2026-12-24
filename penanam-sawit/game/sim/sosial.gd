@@ -82,15 +82,36 @@ static func rumah_dari(id: String) -> String:
 
 ## Satu jam pergaulan di seluruh desa dan kota.
 static func jam(s: GameState) -> void:
+	cicil(s, siapkan(s), 1 << 30)
+
+
+## Pertemuan satu jam menghitung tempat 160 orang lebih. Selama bermain dikerjakan sedikit demi sedikit lewat `cicil`.
+static func siapkan(s: GameState) -> Dictionary:
 	if s.hour < 5.5 or s.hour > 22.0:
-		return
+		return {}
+	return {"benih": s.seed_value * 31 + s.day * 24 + int(s.hour), "i": 0, "per": {}}
+
+
+## Kembali true kalau pertemuan jam ini sudah selesai dihitung.
+static func cicil(s: GameState, k: Dictionary, n: int) -> bool:
+	if k.is_empty():
+		return true
+	var tokoh: int = Db.npcs.size()
+	var semua: int = tokoh + Db.folk.orang.size()
+	while n > 0 and int(k.i) < semua:
+		var i: int = k.i
+		_catat(k.per, s, Db.npcs[i] if i < tokoh else Db.folk.orang[i - tokoh], i < tokoh)
+		k.i = i + 1
+		n -= 1
+	if int(k.i) < semua:
+		return false
+	_bertemu(s, k.per, int(k.benih))
+	return true
+
+
+static func _bertemu(s: GameState, per: Dictionary, benih: int) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = s.seed_value * 31 + s.day * 24 + int(s.hour)
-	var per := {}
-	for d in Db.npcs:
-		_catat(per, s, d, true)
-	for d in Db.folk.orang:
-		_catat(per, s, d, false)
+	rng.seed = benih
 	for t in per:
 		var l: Array = per[t]
 		if l.size() < 2:

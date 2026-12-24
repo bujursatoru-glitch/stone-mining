@@ -285,7 +285,10 @@ def icons():
     # cuaca
     sun = lambda cv, x=12, y=12, r=5: ([cv.line(x + math.cos(k * math.pi / 4) * (r + 2), y + math.sin(k * math.pi / 4) * (r + 2), x + math.cos(k * math.pi / 4) * (r + 4), y + math.sin(k * math.pi / 4) * (r + 4), rgb('f4b03f'), 2) for k in range(8)], cv.ell(x, y, r, r, rgb('f9cf4a')), cv.ell(x - 1, y - 1, r - 2, r - 2, rgb('fff0a0')))
     def cloud(cv, c='e4ecee', y=0): s = shade(c); cv.ell(8, 11 + y, 5, 4, s[2]); cv.ell(14, 9 + y, 5.5, 5, s[2]); cv.ell(18, 12 + y, 4, 3, s[2]); cv.rect(6, 11 + y, 13, 5, s[2]); cv.rect(6, 15 + y, 13, 1, s[1]); cv.ell(13, 7 + y, 3, 2, mix(s[2], (255, 255, 255), .6))
-    ic('w_cerah', lambda cv: sun(cv)); ic('w_kemarau', lambda cv: (sun(cv, 12, 9, 5), [cv.line(4 + k * 6, 20, 8 + k * 6, 20, R['laterit'][3], 2) for k in range(3)]))
+    def bulan(cv, x=11, y=12, r=8, bintang=True):
+        cv.ell(x, y, r, r, rgb('f2dc8a')); cv.ell(x - 1, y - 1, r - 2, r - 2, rgb('fff0b4')); cv.ell(x + r * .5, y - r * .32, r - 1, r - 1, (0, 0, 0), 0)
+        if bintang: [cv.px(*q, rgb('ffffff')) for q in ((18, 5), (17, 5), (19, 5), (18, 4), (18, 6), (21, 12), (16, 15))]
+    ic('w_cerah', lambda cv: sun(cv)); ic('w_bulan', bulan); ic('w_kemarau', lambda cv: (sun(cv, 12, 9, 5), [cv.line(4 + k * 6, 20, 8 + k * 6, 20, R['laterit'][3], 2) for k in range(3)]))
     drops = lambda cv, n, c='5ab0e0': [cv.line(7 + k * 4, 16 + k % 2, 6 + k * 4, 19 + k % 2, rgb(c), 1) for k in range(n)]
     ic('w_hujan', lambda cv: (cloud(cv, 'c4d0d6', -3), drops(cv, 3))); ic('w_deras', lambda cv: (cloud(cv, '8494a2', -3), drops(cv, 4), [cv.line(5 + k * 5, 20, 4 + k * 5, 22, rgb('5ab0e0')) for k in range(4)]))
     ic('w_petir', lambda cv: (cloud(cv, '6a7486', -3), cv.poly([(13, 12), (8, 18), (12, 18), (10, 23), (17, 16), (13, 16)], rgb('ffe03f')))); ic('w_kabut', lambda cv: [cv.rect(3 + (k % 2) * 3, 5 + k * 4, 16, 2, mix(rgb('dfe8ea'), rgb('8fa3aa'), k * .15)) for k in range(4)])

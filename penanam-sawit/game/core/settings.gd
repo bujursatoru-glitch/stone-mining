@@ -5,6 +5,7 @@ signal berubah
 signal ganti_bahasa
 
 const PATH := "user://pengaturan.cfg"
+const BEBAS := 999
 const ACTIONS := {
 	"atas": ["Gerak ke atas", [KEY_W, KEY_UP]], "bawah": ["Gerak ke bawah", [KEY_S, KEY_DOWN]], "kiri": ["Gerak ke kiri", [KEY_A, KEY_LEFT]], "kanan": ["Gerak ke kanan", [KEY_D, KEY_RIGHT]],
 	"interaksi": ["Interaksi", [KEY_E]], "aksi": ["Aksi sesuai alat", [KEY_SPACE]], "lari": ["Lari", [KEY_SHIFT]], "alat": ["Ganti alat", [KEY_Q]], "kendaraan": ["Naik atau turun kendaraan", [KEY_F]],
@@ -15,7 +16,8 @@ var values := {"musik": 0.7, "efek": 0.85, "suasana": 0.6, "skala_ui": 1.0, "ska
 var pixel_scale := 2
 var touch_seen := false
 var auto_tier := 2                 ## mutu yang sedang dipakai saat pilihannya "otomatis"
-var auto_cap := 60
+var auto_cap := BEBAS              ## batas laju yang dipasang mode otomatis di perangkat yang berat
+var layar_hz := 60                 ## laju tercepat yang pas dengan layar perangkat ini
 var _seen := 0.0
 var _frames := 0
 
@@ -36,8 +38,27 @@ func _ready() -> void:
 	apply_keys()
 	get_window().size_changed.connect(apply_display)
 	apply_display()
-	auto_tier = 1 if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") else 2
+	layar_hz = laju_pas(DisplayServer.screen_get_refresh_rate())
+	auto_tier = mutu_awal(ponsel(), int(OS.get_memory_info().get("physical", 0)))
 	apply_cap()
+
+
+## Mutu awal mode otomatis. Ponsel dengan memori 3 GB ke bawah mulai dari yang ringan, 4 sampai 6 GB dari yang sedang,
+## yang lebih lapang dari yang penuh. Memori yang tidak diketahui (peramban) dianggap sedang.
+static func mutu_awal(ponsel_: bool, memori: int) -> int:
+	if not ponsel_:
+		return 2
+	var gb := memori / 1073741824.0
+	if gb <= 0.0:
+		return 1
+	return 0 if gb < 3.1 else (1 if gb < 6.6 else 2)
+
+
+## Batas laju yang membagi rata laju layar. Layar 90 Hz yang dibatasi 60 FPS bergerak patah-patah, jadi ikut 90.
+static func laju_pas(hz: float) -> int:
+	if hz < 50.0 or absf(hz / 60.0 - roundf(hz / 60.0)) < 0.03:
+		return 60
+	return roundi(hz)
 
 
 ## Mutu gambar: 2 penuh, 1 sedang, 0 hemat. Bayangan, partikel, dan satwa mengikuti angka ini.
@@ -46,13 +67,17 @@ func tier() -> int:
 
 
 func apply_cap() -> void:
-	Engine.max_fps = mini(int(values.fps), auto_cap if values.mutu == "otomatis" else 60)
+	Engine.max_fps = mini(layar_hz if int(values.fps) >= 60 else int(values.fps), auto_cap if values.mutu == "otomatis" else BEBAS)
 
 
 ## Mode otomatis menilai laju tiap lima detik. Kalau berat, mutu turun setingkat.
 ## Kalau mutu terendah pun masih berat, laju dikunci 30 FPS supaya rata.
 func _process(delta: float) -> void:
 	if values.mutu != "otomatis" or get_tree().paused or DisplayServer.get_name() == "headless":
+		return
+	if delta > 0.5:                    # baru kembali dari aplikasi lain atau habis memuat, bukan tanda perangkat berat
+		_seen = 0.0
+		_frames = 0
 		return
 	_seen += delta / Engine.time_scale
 	_frames += 1
@@ -76,7 +101,7 @@ func judge(rate: float) -> void:
 func put(k: String, v: Variant) -> void:
 	values[k] = v
 	if k == "mutu":
-		auto_cap = 60
+		auto_cap = BEBAS
 	if k in ["fps", "mutu"]:
 		apply_cap()
 	save()

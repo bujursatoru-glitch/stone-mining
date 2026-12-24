@@ -87,7 +87,7 @@ func _rinci() -> void:
 	if pilih.begins_with("kejadian:"):
 		_info.add_child(Kit.label(Kejadian.teks(Kejadian.ambil(s, pilih.substr(9))), 11, Kit.INK, true))
 		_info.add_child(Kit.button(Db.t("Keadaan di sana"), func(): ui.window([HalKejadian.new(pilih.substr(9))], 0, Vector2(500, 300)), "Emas", "petunjuk"))
-	_info.add_child(Kit.button(Db.t("Hapus tanda") if s.penanda == pilih else Db.t("Tandai"), _tandai, "Hijau", "seru"))
+	_info.add_child(Kit.button(Db.t("Hapus tanda") if s.penanda == pilih else Db.t("Tandai"), _tandai, "Hijau", "peta"))
 	if STOPS.any(func(e): return e[0] == pilih):
 		var n := sim.ojek_harga(pilih)
 		_info.add_child(Kit.button(Db.t("Ojek %s") % Fmt.rp_short(n), _go.bind(pilih, nama), "Emas", "kendaraan", "" if bisa and s.money >= n else "x"))

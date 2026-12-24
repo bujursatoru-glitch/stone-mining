@@ -55,13 +55,25 @@ func save_now() -> String:
 	return err
 
 
+## Simpan otomatis: keadaannya dipotret sekarang, menulisnya di latar supaya permainan tidak tersendat.
+func simpan_latar() -> void:
+	if sim == null or SaveStore.sibuk():
+		return
+	sim.settle()
+	sim.s.rng_state = sim.rng.state
+	_auto = 0.0
+	SaveStore.latar(slot, sim.s)
+
+
 func _process(delta: float) -> void:
+	if SaveStore.sibuk() and SaveStore.usai():
+		tersimpan.emit(SaveStore.pesan_latar())
 	if sim == null or paused:
 		return
 	sim.advance(minf(delta, World.LANGKAH))            # jam dan warga melambat bersama di perangkat lambat, supaya tidak ada yang terlambat datang
 	_auto += delta
 	if _auto > 90.0:
-		save_now()
+		simpan_latar()
 
 
 func _notification(what: int) -> void:

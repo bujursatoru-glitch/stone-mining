@@ -8,6 +8,7 @@ uniform float hujan = 0.0;       // rintik yang sedang jatuh
 uniform float siang = 1.0;
 uniform float gersang = 0.35;    // 0 rumput segar musim hujan, 1 rumput menguning musim kemarau
 uniform float sungai = 0.5;      // muka air: 0 surut, 1 meluap
+uniform bool rinci = true;       // false di mutu hemat: riak, kilau, dan bercak rumput dilewati
 varying vec2 dunia;
 
 float acak(vec2 p) {
@@ -39,7 +40,7 @@ void fragment() {
 		float surut = step(d, 0.0);                   // dasar sungai yang tersingkap saat kemarau
 		d = clamp(d, 0.0, 1.0);
 		float n1 = texture(derau, (p + vec2(3.0 * sin(jam * 0.4), -jam * 13.0)) / vec2(192.0, 128.0)).r;
-		float n2 = texture(derau, (p * vec2(1.0, 2.1) + vec2(-jam * 4.0, -jam * 7.0)) / vec2(110.0, 128.0)).r;
+		float n2 = rinci ? texture(derau, (p * vec2(1.0, 2.1) + vec2(-jam * 4.0, -jam * 7.0)) / vec2(110.0, 128.0)).r : n1 - 0.05;
 		float k = d + (n1 - 0.5) * 0.34;
 		vec3 w = mix(c.rgb * 0.82, vec3(0.42, 0.50, 0.33), smoothstep(0.02, 0.20, d));
 		w = mix(w, vec3(0.30, 0.44, 0.34), step(0.30, k));
@@ -53,13 +54,13 @@ void fragment() {
 		w += step(0.80, tepi) * (1.0 - smoothstep(0.10, 0.24, d)) * step(0.02, d) * vec3(0.17, 0.17, 0.12);
 		w = mix(w, w * vec3(1.42, 1.06, 0.72) + vec3(0.03, 0.015, 0.0), smoothstep(0.55, 0.95, sungai) * 0.75);
 		w = mix(w, c.rgb * vec3(0.92, 0.86, 0.76), surut);
-		w += rintik(p, hujan) * vec3(0.24, 0.26, 0.24);
+		if (rinci) w += rintik(p, hujan) * vec3(0.24, 0.26, 0.24);
 		COLOR = vec4(w, 1.0);
 	} else {
 		float gelap = basah * 0.17;
 		vec3 g = c.rgb;
 		float hijau = clamp((g.g - max(g.r, g.b)) * 8.0, 0.0, 1.0);
-		float bercak = texture(derau, p / 420.0).r;    // menguning lebih dulu di sebagian tempat
+		float bercak = rinci ? texture(derau, p / 420.0).r : 0.5;    // menguning lebih dulu di sebagian tempat
 		float kuning = smoothstep(0.35, 1.0, gersang + (bercak - 0.5) * 0.5);
 		g = mix(g, vec3(g.g * 1.16, g.g * 0.98, g.b * 0.82), hijau * kuning * 0.85);
 		g = mix(g, g * vec3(0.90, 1.03, 0.93), hijau * (1.0 - smoothstep(0.0, 0.35, gersang)));
@@ -80,7 +81,7 @@ void fragment() {
 				g = mix(g, langit, step(0.585, n) * smoothstep(0.10, 0.45, dalam) * 0.42);
 				g = mix(g, langit * 1.12, step(0.66, n) * step(0.5, n2) * smoothstep(0.2, 0.5, dalam) * 0.45);
 				g *= 1.0 - 0.20 * (1.0 - step(0.035, lebih));
-				g += rintik(p, hujan) * 0.22;
+				if (rinci) g += rintik(p, hujan) * 0.22;
 			} else if (isi > batas - 0.10) {
 				g *= 0.88;
 			}
