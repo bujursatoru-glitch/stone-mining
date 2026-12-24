@@ -55,10 +55,22 @@ static func apply(root: Node, n: String) -> void:
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count(): mi.set_surface_override_material(i, get_mat(mi.mesh.surface_get_material(i).resource_name, gi))
 
-static func mesh_of(n: String) -> Mesh:
-	## mesh dengan material siap pakai untuk MultiMesh
-	var k := "mesh|" + n
+static func mesh_of(n: String, amb := 1.0) -> Mesh:
+	## mesh dengan material siap pakai untuk MultiMesh; amb = porsi cahaya langit yang masuk
+	var k := "mesh|%s|%.2f" % [n, amb]
 	if _c.has(k): return _c[k]
-	var s: Node = (load(DIR + n + ".glb") as PackedScene).instantiate(); var mi: MeshInstance3D = s.find_children("*", "MeshInstance3D", true, false)[0]; var me: Mesh = mi.mesh.duplicate()
-	for i in me.get_surface_count(): me.surface_set_material(i, get_mat(mi.mesh.surface_get_material(i).resource_name, n if info(n).get("bake", false) else ""))
-	s.free(); _c[k] = me; return me
+	var s: Node = (load(DIR + n + ".glb") as PackedScene).instantiate()
+	var mi: MeshInstance3D = s.find_children("*", "MeshInstance3D", true, false)[0]
+	var me: Mesh = mi.mesh.duplicate()
+	for i in me.get_surface_count():
+		var m := get_mat(mi.mesh.surface_get_material(i).resource_name, n if info(n).get("bake", false) else "")
+		if amb < 1.0:
+			var q := "amb|%d|%.2f" % [m.get_instance_id(), amb]
+			if not _c.has(q):
+				_c[q] = m.duplicate()
+				_c[q].set_shader_parameter("amb", amb)
+			m = _c[q]
+		me.surface_set_material(i, m)
+	s.free()
+	_c[k] = me
+	return me

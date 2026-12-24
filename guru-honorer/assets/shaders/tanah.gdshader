@@ -26,10 +26,11 @@ void fragment() {
 	float wc = smoothstep(0.46, 0.54, s.b);
 	vec3 col = mix(mix(mix(g, l, wl), a, wa), c, wc);
 	if (wc > 0.01) { // garis lapangan voli/upacara
-		vec2 q = abs(p - vec2(0.0, -12.0)); float w = 0.035;
-		float ln = max(step(abs(q.x - 9.0), w) * step(q.y, 4.5), step(abs(q.y - 4.5), w) * step(q.x, 9.0));
-		ln = max(ln, step(q.x, w) * step(q.y, 4.5)); ln = max(ln, step(abs(q.x - 3.0), w) * step(q.y, 4.5));
-		col = mix(col, vec3(0.80, 0.80, 0.74), ln * wc * smoothstep(0.3, 0.6, m2 + 0.25) * 0.85);
+		vec2 q = abs(p - vec2(0.0, -12.0)); vec2 e = fwidth(p) * 0.75; vec2 w = max(vec2(0.035), e * 0.6); // garis tetap terbaca dari jauh
+		vec3 vx = 1.0 - smoothstep(vec3(w.x), vec3(w.x + e.x), abs(q.xxx - vec3(9.0, 0.0, 3.0)));
+		float ln = max(max(vx.x, vx.y), vx.z) * step(q.y, 4.5);
+		ln = max(ln, (1.0 - smoothstep(w.y, w.y + e.y, abs(q.y - 4.5))) * step(q.x, 9.0));
+		col = mix(col, vec3(0.80, 0.80, 0.74), ln * wc * smoothstep(0.3, 0.6, m2 + 0.25) * 0.85 * clamp(0.05 / w.x, 0.45, 1.0));
 	}
 	vec3 nl = texture(n_l, p * 0.33).rgb * 2.0 - 1.0; vec3 na = texture(n_a, p * 0.30).rgb * 2.0 - 1.0;
 	vec2 nn = mix(nl.xy * mix(0.5, 1.0, wl), na.xy * 0.8, max(wa, wc));

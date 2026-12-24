@@ -4,7 +4,7 @@ render_mode ambient_light_disabled, cull_disabled, depth_draw_opaque;
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float sway = 1.0;
 uniform float far_fade = 0.0;
-instance uniform float amb = 1.0;
+uniform float amb = 1.0;
 varying float hue;
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;

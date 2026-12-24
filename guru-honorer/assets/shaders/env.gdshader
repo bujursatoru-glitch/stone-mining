@@ -11,11 +11,10 @@ uniform float spec = 0.35;
 uniform float nscale = 1.0;
 uniform float gloss = 0.0;
 uniform float gi_on = 0.0;
-instance uniform float amb = 1.0;
-instance uniform vec4 warna : source_color = vec4(1.0);
+uniform float amb = 1.0;
 void fragment() {
 	vec4 t = texture(tex, UV);
-	vec3 a = t.rgb * base.rgb * warna.rgb * pow(COLOR.rgb, vec3(1.45));
+	vec3 a = t.rgb * base.rgb * pow(COLOR.rgb, vec3(1.45));
 	ALBEDO = a;
 	NORMAL_MAP = texture(nrm, UV).rgb; NORMAL_MAP_DEPTH = nscale;
 	ROUGHNESS = clamp(rough + (t.g - 0.5) * 0.12, 0.05, 1.0); METALLIC = metal; SPECULAR = spec;

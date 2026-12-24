@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode ambient_light_disabled;
 #include "cahaya.gdshaderinc"
-instance uniform float amb = 1.0;
+uniform float amb = 1.0;
 // Kulit: difus "wrap" kemerahan (hamburan bawah kulit murah) + spekular GGX. Aman untuk renderer mobile.
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D nrm : hint_normal, filter_linear_mipmap;

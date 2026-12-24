@@ -25,6 +25,7 @@ var _acc := 0.0
 var _w := {}
 var _amb := -1.0
 var _meshes: Array[MeshInstance3D] = []
+var _mats: Array = []
 var _kembali := ""
 var _kertas: MeshInstance3D
 
@@ -41,7 +42,7 @@ class Pandang extends SkeletonModifier3D:
 
 func siapkan(cid: String, outfit := "", tone := Color.WHITE) -> Tokoh:
 	id = cid; var inf := CharMat.info(cid); hips = inf.hips; tinggi = inf.h
-	model = (load("res://assets/char/%s.glb" % cid) as PackedScene).instantiate(); add_child(model); CharMat.apply(model, cid, outfit, tone)
+	model = (load("res://assets/char/%s.glb" % cid) as PackedScene).instantiate(); add_child(model); _mats = CharMat.apply(model, cid, outfit, tone)
 	skel = model.find_children("*", "Skeleton3D", true, false)[0]; skel.motion_scale = hips
 	if _lib == null: _lib = load("res://assets/char/anims.res")
 	ap = AnimationPlayer.new(); skel.get_parent().add_child(ap); ap.add_animation_library("", _lib); ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL; ap.playback_default_blend_time = .28
@@ -65,12 +66,12 @@ func rupa_pemain(r: Dictionary, g: String) -> void:
 		var n := String(m.name)
 		if n.begins_with("Hair_"): t[n] = n == "Hair_" + gaya[int(r.rambut)] and not (g == "p" and r.kepala)
 	t["Glasses"] = bool(r.kacamata); t["Peci"] = bool(r.kepala); t["Hijab"] = bool(r.kepala); t["Collar"] = not bool(r.kepala); bagian(t)
-	CharMat.apply(model, "guru_" + g, "%s_%s" % [r.baju, g], TONE[int(r.tone)]); _amb = -1
+	_mats = CharMat.apply(model, "guru_" + g, "%s_%s" % [r.baju, g], TONE[int(r.tone)]); _amb = -1
 
 func amb(a: float) -> void:
 	if absf(a - _amb) < .01: return
 	_amb = a
-	for m in _meshes: m.set_instance_shader_parameter("amb", a)
+	for m: ShaderMaterial in _mats: m.set_shader_parameter("amb", a)
 
 func main(a: String, kembali := "", laju := 1.0) -> void:
 	if a == anim and not a in LOOPLESS: ap.speed_scale = laju; return

@@ -2,7 +2,7 @@ shader_type spatial;
 // Rambut: kartu helai, kilau anisotropik dua lobus (Kajiya-Kay) searah helai.
 render_mode ambient_light_disabled, cull_disabled, depth_draw_opaque;
 #include "cahaya.gdshaderinc"
-instance uniform float amb = 1.0;
+uniform float amb = 1.0;
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 color : source_color = vec3(0.10, 0.08, 0.075);
 varying vec3 tan_v;

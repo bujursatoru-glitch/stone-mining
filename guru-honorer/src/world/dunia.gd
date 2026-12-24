@@ -41,10 +41,9 @@ func _terrain() -> void:
 	var w := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(26, 260); w.mesh = pm; w.position = Vector3(88, -.95, 16); var wm := ShaderMaterial.new(); wm.shader = load("res://assets/shaders/air.gdshader"); wm.set_shader_parameter("nrm", EnvMat.tex("water_n")); w.material_override = wm; w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(w)
 
 func _mm(n: String, xf: Array, amb: float, parent: Node3D) -> MultiMeshInstance3D:
-	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = EnvMat.mesh_of(n); mm.instance_count = xf.size()
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = EnvMat.mesh_of(n, amb); mm.instance_count = xf.size()
 	for i in xf.size(): mm.set_instance_transform(i, xf[i])
 	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; parent.add_child(mi)
-	if amb < 1.0: mi.set_instance_shader_parameter("amb", amb)
 	return mi
 
 func _props() -> void:

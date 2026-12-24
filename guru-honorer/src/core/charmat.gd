@@ -38,7 +38,9 @@ static func _simple(k: String) -> Material:
 		_cache[k] = m
 	return _cache[k]
 
-static func apply(root: Node, id: String, outfit := "", tone := Color.WHITE) -> void:
+static func apply(root: Node, id: String, outfit := "", tone := Color.WHITE) -> Array:
+	## mengembalikan material milik karakter ini saja (dipakai untuk mengatur cahaya sekitar per karakter)
+	var milik := {}
 	var inf := info(id); var sk := skin(id, tone); var hc: Array = inf.get("haircol", [26, 21, 20])
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
@@ -48,4 +50,7 @@ static func apply(root: Node, id: String, outfit := "", tone := Color.WHITE) -> 
 				"cloth": m = cloth(outfit if outfit else str(inf.get("outfit")))
 				"hair": m = hair(Color(hc[0] / 255.0, hc[1] / 255.0, hc[2] / 255.0) * 1.15)
 				_: m = _simple(n)
-			mi.set_surface_override_material(i, m)
+			if not milik.has(m):
+				milik[m] = m.duplicate()
+			mi.set_surface_override_material(i, milik[m])
+	return milik.values()

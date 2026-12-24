@@ -123,8 +123,9 @@ func area(n: String) -> void:
 
 func _process(d: float) -> void:
 	if u == null: return
-	var ruang: float = get_viewport_rect().size.y
-	_notif.position.y = ruang - _notif.size.y - 18 if u.sibuk > 0 else 22.0
+	# saat panel terbuka, kabar pindah ke pojok kiri atas supaya tidak menutupi teks
+	var tepi: bool = u.sibuk > 0
+	_notif.position = Vector2(16, 60 if u.sesi.visible else 14) if tepi else Vector2((get_viewport_rect().size.x - _notif.size.x) * .5, 22)
 	if u.sibuk == 0 and u.mode == "main" and not _antri.is_empty():
 		_antri_t -= d
 		if _antri_t <= 0:

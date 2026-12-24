@@ -3,7 +3,7 @@ render_mode ambient_light_disabled, cull_disabled;
 #include "cahaya.gdshaderinc"
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D nrm : hint_normal, filter_linear_mipmap, repeat_enable;
-instance uniform float amb = 1.0;
+uniform float amb = 1.0;
 void fragment() {
 	ALBEDO = texture(tex, UV).rgb * COLOR.rgb;
 	NORMAL_MAP = texture(nrm, UV).rgb; NORMAL_MAP_DEPTH = 0.8;
