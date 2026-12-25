@@ -31,7 +31,7 @@ func judul() -> void:
 	v.add_child(Ui.label("Aku Seorang", 34, Ui.REDUP, "Lora-Italic")); var j := Ui.label("Guru Honorer", 64, Ui.KERTAS, "Lora-SemiBold"); v.add_child(j); var tg := Ui.label("Mereka mendidik generasi masa depan. Tetapi siapa yang memperjuangkan masa depan mereka?", 17, Ui.REDUP, "Jakarta-Regular", true); tg.custom_minimum_size.x = 430; v.add_child(tg); v.add_child(Ui.jarak(14))
 	var t := Game.terakhir(); var lj := Ui.tombol("Lanjutkan", func(): muat_slot.emit(t), true); lj.disabled = t < 0; lj.visible = t >= 0; v.add_child(lj); v.add_child(Ui.tombol("Permainan Baru", func(): mulai_baru.emit(), t < 0)); v.add_child(Ui.tombol("Pilih Slot", slot.bind(false)))
 	var gd := Ui.grid(2, 9); v.add_child(gd); gd.add_child(Ui.isi(Ui.tombol("Pengaturan", pengaturan))); gd.add_child(Ui.isi(Ui.tombol("Galeri", galeri))); gd.add_child(Ui.isi(Ui.tombol("Kredit", kredit))); gd.add_child(Ui.isi(Ui.tombol("Keluar", func(): get_tree().quit())))
-	var d := Ui.label("Karya fiksi. Tokoh, sekolah, dan peristiwa adalah rekaan. Besaran honor hanya skenario cerita, bukan standar nasional.\nv" + str(ProjectSettings.get_setting("application/config/version")) + " · " + Setelan.perangkat(), 13, Color(Ui.KERTAS, .55), "Jakarta-Regular", true); d.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT); d.offset_left = -560; d.offset_right = -24; d.offset_top = -52; d.offset_bottom = -14; d.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; r.add_child(d); _ganti(r)
+	var d := Ui.label("Karya fiksi. Tokoh, sekolah, dan peristiwa adalah rekaan. Besaran honor hanya skenario cerita, bukan standar nasional.\nv" + str(ProjectSettings.get_setting("application/config/version")) + " · " + Setelan.perangkat(), 13, Color(Ui.KERTAS, .55), "Jakarta-Regular", true); d.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT); d.offset_left = -560; d.offset_right = -24; d.offset_top = -78; d.offset_bottom = -14; d.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; r.add_child(d); _ganti(r)
 
 func _bingkai(jd: String, isi: Control, lebar := 760, kembali := Callable()) -> void:
 	var p := Ui.panel(26); p.custom_minimum_size = Vector2(lebar, 0); var v := Ui.vbox(14); p.add_child(v); var h := Ui.hbox(); v.add_child(h); h.add_child(Ui.isi(Ui.judul(jd))); h.add_child(Ui.tombol("Kembali", kembali if kembali.is_valid() else _balik)); v.add_child(Ui.garis()); v.add_child(isi); _ganti(Ui.tengah(p, .6))
@@ -113,7 +113,7 @@ func pencipta(selesai: Callable, batal: Callable) -> void:
 func _cipta(selesai: Callable, batal: Callable) -> void:
 	var S := Game.S; u.pemain.bentuk(); u.pratinjau(); var r := Control.new(); r.set_anchors_and_offsets_preset(PRESET_FULL_RECT); r.mouse_filter = MOUSE_FILTER_IGNORE; var p := Ui.panel(24); p.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE); p.offset_left = -600; p.offset_right = -20; p.offset_top = 16; p.offset_bottom = -16; r.add_child(p); var luar := Ui.vbox(10); p.add_child(luar); luar.add_child(Ui.judul("Siapa kamu?", 30)); var v := Ui.vbox(10); luar.add_child(Ui.gulir(v)); var ul := func(): _cipta(selesai, batal)
 	var h := Ui.hbox(); v.add_child(h); for x in [["p", "Perempuan"], ["l", "Laki-laki"]]: h.add_child(Ui.isi(Ui.tombol(x[1], func(): S.gender = x[0]; S.rupa.rambut = 0; S.rupa.kepala = false; ul.call(), S.gender == x[0])))
-	v.add_child(Ui.mini("Nama panggilan")); var n := LineEdit.new(); n.text = S.nama; n.placeholder_text = "Tulis namamu"; n.max_length = 14; n.text_changed.connect(func(t): S.nama = t.strip_edges()); v.add_child(n)
+	v.add_child(Ui.mini("Nama panggilan")); var n := LineEdit.new(); n.text = S.nama; n.placeholder_text = "Ratih" if S.gender == "p" else "Arif"; n.max_length = 14; n.text_changed.connect(func(t): S.nama = t.strip_edges()); v.add_child(n)
 	v.add_child(Ui.mini("Warna kulit")); var hk := Ui.hbox(8); v.add_child(hk)
 	for i in 4:
 		var b := Button.new()
@@ -138,7 +138,7 @@ func _cipta(selesai: Callable, batal: Callable) -> void:
 	luar.add_child(bw)
 	bw.add_child(Ui.isi(Ui.tombol("Batal", batal)))
 	bw.add_child(Ui.isi(Ui.tombol("Mulai Mengabdi", func():
-		if S.nama.length() < 2: Game.notif.emit("Tulis nama minimal 2 huruf.", "buruk"); n.grab_focus(); return
+		if S.nama == "": S.nama = "Ratih" if S.gender == "p" else "Arif"
 		selesai.call(), true)))
 	var sc := 0
 	if _isi: for x in _isi.find_children("*", "ScrollContainer", true, false): sc = x.scroll_vertical

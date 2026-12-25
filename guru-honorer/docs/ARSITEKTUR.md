@@ -38,6 +38,14 @@ Cahaya langit dan pantulan dihitung di shader (`assets/shaders/cahaya.gdshaderin
 diubah `Langit` sepanjang hari. Ruangan memakai peta GI yang dipanggang. Cara ini murah untuk ponsel dan sama
 di Vulkan maupun OpenGL. Shader tidak memakai variabel per objek, karena batasnya mudah terlampaui di OpenGL.
 
+Android memakai OpenGL ES 3 (`rendering_method.mobile`), bukan Vulkan. Renderer Vulkan Godot bergantung pada driver
+GPU ponsel dan punya laporan layar hitam atau crash yang masih terbuka di Adreno dan Mali. Di OpenGL ponsel, MSAA,
+glow, dan penyesuaian warna dimatikan.
+
+**Mode aman.** `Setelan.mulai_muat()` menaruh tanda di `user://memuat.txt`, dan tanda itu dihapus setelah menu judul
+tergambar. Bila tanda masih ada saat aplikasi dibuka, atau gambar 3D ternyata polos, permainan memakai kualitas Rendah
+tanpa bayangan. GPU dan renderer yang dipakai tertulis di pojok kanan bawah layar judul.
+
 ## Optimisasi
 - Properti dan vegetasi digabung per petak 60 m dengan `MultiMesh`, dengan jarak tampil per jenis.
 - Animasi NPC diperbarui lebih jarang pada jarak di atas 14 m dan 30 m. Ekspresi berhenti pada jarak 26 m.

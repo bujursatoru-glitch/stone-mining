@@ -66,10 +66,11 @@ func _muat() -> void:
 	bar.offset_bottom = 76
 	_tirai.add_child(bar)
 	_tirai_l.text = "Menyiapkan pagi di Sotek"
+	get_viewport().disable_3d = true   # dunia tertutup tirai; jangan digambar selama memuat
 	await get_tree().process_frame
 	dunia = Dunia.new()
 	add_child(dunia)
-	dunia.progress.connect(func(p: float, _t: String): bar.nilai = p * 60)
+	dunia.progress.connect(func(p: float, _t: String): bar.nilai = p * 45)
 	await dunia.build()
 	mapel_semua = Game.baca_json("res://data/mapel.json")
 	Dialog.muat()
@@ -90,13 +91,35 @@ func _muat() -> void:
 		n.pasang(dunia, id, d.jadwal[id])
 		npc[id] = n
 		i += 1
-		bar.nilai = 60 + 36.0 * i / d.jadwal.size()
+		bar.nilai = 45 + 20.0 * i / d.jadwal.size()
 		await get_tree().process_frame
 	_bangun_ui()
 	_kualitas()
 	Setelan.berubah.connect(_kualitas)
+	await _siapkan_gambar(bar)
 	bar.queue_free()
 	print("[muat] %d ms, %d NPC, renderer %s" % [Time.get_ticks_msec() - t0, npc.size(), RenderingServer.get_current_rendering_method()])
+
+func _siapkan_gambar(bar: Control) -> void:
+	## Tampilkan dunia sedikit demi sedikit di balik tirai. Shader dikompilasi bertahap,
+	## jadi bilah kemajuan tetap bergerak dan tidak ada satu bingkai yang tertahan lama.
+	_tirai_l.text = "Menyiapkan gambar. Pertama kali agak lama."
+	dunia.langit.hour = 6.72
+	dunia.langit.set_weather(.22, 0, true)
+	for n: Npc in npc.values():
+		n.segarkan(6.72, true)
+	pemain.cam_bebas = true
+	_cam_judul(0)
+	var benda: Array[Node] = dunia.find_children("*", "GeometryInstance3D", true, false).filter(func(g): return g.visible)
+	for g: GeometryInstance3D in benda:
+		g.visible = false
+	get_viewport().disable_3d = false
+	var isi := maxi(1, ceili(benda.size() / 48.0))
+	for i in range(0, benda.size(), isi):
+		for g: GeometryInstance3D in benda.slice(i, i + isi):
+			g.visible = true
+		bar.nilai = 65 + 35.0 * i / benda.size()
+		await get_tree().process_frame
 
 func _periksa_gambar() -> void:
 	## Pastikan dunia 3D benar-benar tergambar di balik menu judul. Bila polos, turunkan ke mode aman.

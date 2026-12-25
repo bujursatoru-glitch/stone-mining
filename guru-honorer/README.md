@@ -5,12 +5,12 @@ Pengembang proyek: **Muhammad Samsuri Al Aziz**.
 
 > Mereka mendidik generasi masa depan. Tetapi siapa yang memperjuangkan masa depan mereka?
 
-Status: **vertical slice 0.1.0** (tiga hari sekolah, tiga akhir cerita). Karya fiksi. SMP Cahaya Rimba, tokoh,
+Status: **vertical slice 0.1.1** (tiga hari sekolah, tiga akhir cerita). Karya fiksi. SMP Cahaya Rimba, tokoh,
 dan percakapannya rekaan. Besaran honor hanya skenario cerita, bukan standar nasional.
 
 | | |
 |---|---|
-| Mesin | Godot 4.6.3 (Vulkan mobile, cadangan OpenGL ES 3) |
+| Mesin | Godot 4.6.3 (OpenGL ES 3 di Android dan iOS, Vulkan di PC) |
 | Aset | Dibuat lewat skrip Blender (`bpy`) di `blender/`, audio disintesis di `tools/buat_audio.py` |
 | Platform | Android (APK diekspor). Windows: preset tersedia, belum diuji. iOS: perlu Mac dan Xcode |
 
