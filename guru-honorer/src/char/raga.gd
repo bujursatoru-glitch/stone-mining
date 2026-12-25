@@ -33,7 +33,7 @@ var pitch := 0.0
 var miring := 0.0               # condong ke samping saat berbelok
 var maju := 0.0                 # condong ke depan saat menambah laju
 var mata := Vector2.ZERO
-var pegang := {}                # {"L": [Transform3D dunia, bobot], "R": ...}
+var pegang := {}                # {"L": [Transform3D dunia, bobot, letak saja?, arah siku dunia?], "R": ...}
 var pasca := Callable()         # dipanggil setelah pose akhir jadi
 
 var s: Skeleton3D
@@ -276,7 +276,7 @@ func _ruas(a: int, b: int, c: int, t: Transform3D, siku: Vector3, w: float) -> v
 	var lama := (C.origin - A.origin).normalized()
 	var tekuk := B.origin - A.origin
 	tekuk -= lama * tekuk.dot(lama)
-	if siku != Vector3.ZERO: tekuk = siku
+	if siku != Vector3.ZERO: tekuk = tekuk.normalized().lerp(siku, w)
 	elif tekuk.length_squared() < 1e-5: tekuk = C.basis.z
 	tekuk = Quaternion(lama, v) * tekuk if siku == Vector3.ZERO else tekuk
 	tekuk = (tekuk - v * tekuk.dot(v)).normalized()
@@ -297,8 +297,8 @@ func _tangan() -> void:
 	var gi := s.global_transform.affine_inverse()
 	for sd: String in pegang:
 		var p: Array = pegang[sd]
-		if p.size() > 2: p[0].basis = (s.global_transform * s.get_bone_global_pose(_b["ha" + sd])).basis   # letak saja, putaran pergelangan dari klip
-		if p[1] > .001: _ruas(_b["ua" + sd], _b["fa" + sd], _b["ha" + sd], gi * (p[0] as Transform3D), Vector3.ZERO, p[1])
+		if p.size() > 2 and p[2]: p[0].basis = (s.global_transform * s.get_bone_global_pose(_b["ha" + sd])).basis   # letak saja, putaran pergelangan dari klip
+		if p[1] > .001: _ruas(_b["ua" + sd], _b["fa" + sd], _b["ha" + sd], gi * (p[0] as Transform3D), (gi.basis * (p[3] as Vector3)).normalized() if p.size() > 3 else Vector3.ZERO, p[1])
 
 func _process_modification_with_delta(d: float) -> void:
 	if s == null: return

@@ -94,6 +94,13 @@ def ikat_pinggang(b, bag, y):
     for p, a, c in ((bag[0], y + .075, y + .022), (bag[1], y - .10, y - .035)):
         k = G.ss(a, c, p['pos'][:, 1])[:, None]; W = p['W'] * (1 - k); W[:, IX['hips']] += k[:, 0]; p['W'] = W
 
+def selipkan(b, baju, celana, hem):
+    """Bagian celana di balik baju luar: dikempiskan dan mengikuti tulang baju, supaya tidak menembus saat badan membungkuk."""
+    from scipy.spatial import cKDTree
+    k = G.ss(hem + .025, hem + .075, celana['pos'][:, 1]); n = G.normals(celana['pos'], celana['tri'])
+    celana['pos'] = celana['pos'] - n * (.016 * k)[:, None]
+    W = baju['W'][cKDTree(baju['pos']).query(celana['pos'])[1]]; celana['W'] = celana['W'] * (1 - k)[:, None] + W * k[:, None]
+
 def make(name):
     t0 = time.time(); c = cast.CAST[name]; v, mor = build_body(c); b = G.Body(v); W = b.W; pl = c.get('player'); nodes = {}
     base = mh.base()[0]; side = np.where(v[:, 0] > 0, 'L', 'R'); at = np.where(v[:, 0] > 0, b.arm_t(v, 'L'), b.arm_t(v, 'R')); aw = b.armw(W) + sum(W[:, IX[n]] for n in IX if n[:5] in ('thumb', 'index', 'finge')); sl = c['top']['sleeve']
@@ -102,6 +109,7 @@ def make(name):
     if 'collar' in c['extra'] and not colr: cl.append(G.collar(b, sh, .95 if c.get('kid') else 1.))
     if 'tie' in c['extra']: cl.append(G.tie(b, sh, .27))
     bot = [G.pants(b, loose=1.0 if c.get('kid') else 1.05) if c['bottom'] == 'pants' else G.skirt(b, mulai=None if c['top'].get('tuck', True) else b.j['hips'][1] + .035 - c['top'].get('length', 0) + .05)]
+    if c['bottom'] == 'pants' and not c['top'].get('tuck', True): selipkan(b, sh, bot[0], b.j['hips'][1] + .035 - c['top'].get('length', 0))
     if 'belt' in c['extra']: bot.append(G.belt(b, off=.013 if c['bottom'] == 'pants' else .019, kain=[sh['pos'], bot[0]['pos']]))
     if 'belt' in c['extra']: ikat_pinggang(b, (sh, bot[0]), b.j['hips'][1] + .038)
     bot.append(G.shoes(b)); head_on = []; hj = None

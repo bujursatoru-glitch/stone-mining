@@ -15,6 +15,7 @@ func cek(ok: bool, t: String) -> void:
 	print("  ok    " if ok else "  GAGAL ", t)
 
 func bingkai(n := 3) -> void: for i in n: await process_frame
+func berlaku() -> void: for i in 45: await process_frame   # setelan diterapkan bertahap
 
 func potret() -> Dictionary:
 	## Keadaan mesin yang sebenarnya, dibaca dari node dan server, bukan dari nilai setelan.
@@ -107,17 +108,17 @@ func _satu() -> void:
 	cek(tombol("Terapkan"), "tombol Terapkan bisa ditekan")
 	await bingkai()
 	if not St.berat(p._d).is_empty(): cek(tombol("Tetap Terapkan"), "konfirmasi setelan berat")
-	await bingkai()
+	await berlaku()
 	cek(St.preset_dari(St.g) == 2, "preset Sedang berlaku")
 	cek(tombol("Kembalikan"), "bisa dikembalikan")
-	await bingkai()
+	await berlaku()
 	cek(St.preset_dari(St.g) == 0, "setelan lama kembali")
 	p._lk.veg.geser(1)
 	p._lk.skala.geser(1)
 	await bingkai()
 	cek(p._preset.nama[p._preset.i] == "Kustom", "mengubah satu nilai menjadikan preset Kustom")
 	tombol("Terapkan")
-	await bingkai()
+	await berlaku()
 	tombol("Pertahankan")
 	await bingkai()
 	cek(is_equal_approx(St.g.veg, .4) and is_equal_approx(St.g.skala, .67), "nilai Kustom berlaku: vegetasi %s, skala %s" % [St.g.veg, St.g.skala])
@@ -150,5 +151,5 @@ func _dua(awal: Dictionary) -> void:
 	await u.menu._isi._deteksi()
 	cek(u.menu._isi._hasil.begins_with("Hasil:"), u.menu._isi._hasil)
 	tombol("Reset")
-	await bingkai()
+	await berlaku()
 	cek(St.preset_dari(St.g) == St.saran(), "Reset kembali ke saran: %s" % St.PRESET[St.saran()])

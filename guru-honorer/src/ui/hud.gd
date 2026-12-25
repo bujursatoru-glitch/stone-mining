@@ -32,6 +32,10 @@ var _at := ""
 var _sentuh := Control.new()
 var _tb := {}
 var _geser := {}
+var _fps := Ui.bayangan(Ui.label("", 14, Color(Ui.KERTAS, .85), "Jakarta-SemiBold"))
+var _fps_t := 0.0
+var _fps_n := 0
+var _fps_maks := 0.0
 
 class Tanda extends Control:
 	## penanda tujuan di dunia; menempel di tepi layar bila tujuan berada di luar pandangan
@@ -100,6 +104,10 @@ func siapkan(utama: Node) -> void:
 	_notif.add_theme_constant_override("separation", 6)
 	_notif.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_notif)
+	_fps.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
+	_fps.offset_left = TEPI
+	_fps.offset_top = -30
+	add_child(_fps)
 	_sentuh.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_sentuh.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_sentuh)
@@ -311,9 +319,23 @@ func area(n: String) -> void:
 	tw.tween_interval(1.9)
 	tw.tween_property(_area, "modulate:a", 0.0, .9)
 
+func _hitung_fps(d: float) -> void:
+	_fps.visible = Setelan.v.tampil_fps
+	if not _fps.visible: return
+	_fps_t += d
+	_fps_n += 1
+	_fps_maks = maxf(_fps_maks, d)
+	if _fps_t < 1.0: return
+	var pr := Setelan.preset_dari(Setelan.g)
+	_fps.text = "%d FPS, terlama %d ms, %s" % [roundi(_fps_n / _fps_t), roundi(_fps_maks * 1000), "Kustom" if pr == Setelan.KUSTOM else Setelan.PRESET[pr]]
+	_fps_t = 0
+	_fps_n = 0
+	_fps_maks = 0
+
 func _process(d: float) -> void:
 	if u == null: return
 	_letak_notif(d)
+	_hitung_fps(d)
 	for k: String in _ukur:
 		var x: Array = _ukur[k]
 		x[3] -= d

@@ -213,6 +213,7 @@ func _grafis() -> void:
 			l.diubah.connect(func(i: int): _d[k] = float(_nilai[k][i]); _segarkan())
 			_lk[k] = l
 			_baris(BARIS[k][0], BARIS[k][3], l)
+	_saklar("Tampilkan FPS", "tampil_fps", "Angka kecil di kiri bawah saat bermain: rata-rata FPS dan bingkai terlama dalam satu detik terakhir.")
 	_kaki.add_child(Ui.isi(Ui.tombol("Deteksi Otomatis", _deteksi)))
 	_kaki.add_child(Ui.isi(Ui.tombol("Reset", _reset)))
 	_terapkan = Ui.tombol("Terapkan", _tekan_terapkan, true)
@@ -283,7 +284,7 @@ func _pasang(lalu := Callable()) -> void:
 	var lama := Setelan.g.duplicate()
 	var naik := Setelan.beban(_d) > Setelan.beban(lama) + .02
 	var oto := Setelan.otomatis
-	Setelan.atur_grafis(_d)
+	await Setelan.terapkan_grafis(_d)
 	_hasil = "Setelan diterapkan dan disimpan."
 	_segarkan()
 	if lalu.is_valid() and not naik: lalu.call()
@@ -291,21 +292,24 @@ func _pasang(lalu := Callable()) -> void:
 
 func _pertahankan(lama: Dictionary, oto: bool, lalu: Callable) -> void:
 	## kembali otomatis bila layar jadi kosong atau terlalu lambat untuk dijawab
-	var l := _tanya("Pertahankan setelan ini?", "", "Pertahankan", func(): if lalu.is_valid(): lalu.call(), func(): Setelan.atur_grafis(lama, not oto); _d = lama; _hasil = "Setelan lama dikembalikan."; _bangun(), "Kembalikan")
+	var l := _tanya("Pertahankan setelan ini?", "", "Pertahankan", func(): if lalu.is_valid(): lalu.call(), _kembalikan.bind(lama, oto), "Kembalikan")
 	for s in range(15, 0, -1):
 		if not is_instance_valid(l) or not l.is_inside_tree(): return
 		l.text = "Kembali ke setelan lama dalam %d detik." % s
 		await get_tree().create_timer(1.0).timeout
 	if is_instance_valid(l) and l.is_inside_tree():
 		_tutup_tanya()
-		Setelan.atur_grafis(lama, not oto)
-		_d = lama
-		_hasil = "Setelan lama dikembalikan."
-		_bangun()
+		_kembalikan(lama, oto)
+
+func _kembalikan(lama: Dictionary, oto: bool) -> void:
+	await Setelan.terapkan_grafis(lama, not oto)
+	_d = lama
+	_hasil = "Setelan lama dikembalikan."
+	_bangun()
 
 func _reset() -> void:
 	_d = Setelan.isi_preset(Setelan.saran())
-	Setelan.atur_grafis(_d, false)
+	await Setelan.terapkan_grafis(_d, false)
 	_hasil = "Kembali ke saran perangkat: %s." % Setelan.PRESET[Setelan.saran()]
 	_bangun()
 

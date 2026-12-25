@@ -114,7 +114,7 @@ func _gambar() -> void:
 	gr.offset_top = -2
 	gr.offset_bottom = 3
 	gb.add_child(gr)
-	gb.pressed.connect(func(): if tab < 0: tutup_layar() else: _ke(-1))
+	gb.pressed.connect((func(): if tab < 0: tutup_layar() else: _ke(-1)), CONNECT_DEFERRED)
 	v.add_child(gb)
 
 func _beranda(v: VBoxContainer) -> void:
@@ -157,7 +157,7 @@ func _beranda(v: VBoxContainer) -> void:
 			bd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			bd.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			b.add_child(bd)
-		b.pressed.connect(_ke.bind(i))
+		b.pressed.connect(_ke.bind(i), CONNECT_DEFERRED)
 		c.add_child(b)
 		var l := Ui.label(APL[i][1], 14, Ui.KERTAS, "Jakarta-SemiBold")
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

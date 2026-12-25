@@ -4,7 +4,7 @@ extends Node
 signal berubah
 signal grafis_berubah
 const PATH := "user://setelan.cfg"
-const DEF := {"sens": 1.0, "balik_y": false, "fov": 62, "gerak_kamera": true, "tombol": 1.0, "kidal": false, "subtitle": 1.0, "teks": 1.0, "warna": 0, "v_utama": 0.9, "v_musik": 0.7, "v_suasana": 0.8, "v_efek": 0.9, "peta": true, "bantu": true, "sentuh": -1}
+const DEF := {"sens": 1.0, "balik_y": false, "fov": 62, "gerak_kamera": true, "tombol": 1.0, "kidal": false, "subtitle": 1.0, "teks": 1.0, "warna": 0, "v_utama": 0.9, "v_musik": 0.7, "v_suasana": 0.8, "v_efek": 0.9, "peta": true, "bantu": true, "sentuh": -1, "tampil_fps": false}
 const AKSI := {"maju": KEY_W, "mundur": KEY_S, "kiri": KEY_A, "kanan": KEY_D, "lari": KEY_SHIFT, "lompat": KEY_SPACE, "aksi": KEY_E, "hp": KEY_TAB, "peta": KEY_M, "tas": KEY_I, "jurnal": KEY_J, "jeda": KEY_ESCAPE}
 const NAMA_AKSI := {"maju": "Maju", "mundur": "Mundur", "kiri": "Kiri", "kanan": "Kanan", "lari": "Lari", "lompat": "Lompat / lewati", "aksi": "Berinteraksi", "hp": "Buka ponsel", "peta": "Peta desa", "tas": "Tas", "jurnal": "Daftar tugas", "jeda": "Jeda"}
 const PRESET := ["Sangat Rendah", "Rendah", "Sedang", "Tinggi", "Ultra"]
@@ -38,6 +38,8 @@ var kunci := AKSI.duplicate()
 
 func _ready() -> void:
 	g = isi_preset(saran()); muat(); _petakan(); terapkan(); _pasang()
+	var a := alat()
+	print("[perangkat] %s, kelas %d, RAM %.1f GB, %d inti, %s, disarankan %s" % [a.gpu, a.kelas, a.ram, a.inti, a.api, PRESET[saran()]])
 
 func muat() -> void:
 	var c := ConfigFile.new()
@@ -106,6 +108,11 @@ func atur_grafis(d: Dictionary, manual := true) -> void:
 	if manual: aman = false
 	_pasang(); simpan(); grafis_berubah.emit()
 
+var penerap := Callable()   # diisi Utama: menerapkan setelan sambil menampilkan kemajuan
+func terapkan_grafis(d: Dictionary, manual := true) -> void:
+	if penerap.is_valid(): await penerap.call(d, manual)
+	else: atur_grafis(d, manual)
+
 func aa_efektif(x: float) -> int:
 	## FXAA tidak ada di OpenGL. MSAA pada sebagian GPU Mali membuat layar kosong (godotengine/godot#126228).
 	var i := int(x)
@@ -126,7 +133,19 @@ func langsung() -> bool:
 
 func ssao_ada() -> bool: return RenderingServer.get_current_rendering_method() != "mobile"
 func gpu() -> String: return RenderingServer.get_video_adapter_name()
-func ram_gb() -> float: return maxf(0.0, float(OS.get_memory_info().get("physical", 0)) / 1073741824.0)
+var _ram := -1.0
+func ram_gb() -> float:
+	if _ram >= 0: return _ram
+	_ram = maxf(0.0, float(OS.get_memory_info().get("physical", 0)) / 1073741824.0)
+	if _ram <= 0 and OS.has_feature("android"):
+		# Godot 4.6 tidak melaporkan RAM di Android, jadi dibaca lewat Java dari /proc/meminfo
+		var kelas: Variant = JavaClassWrapper.wrap("java.io.RandomAccessFile")
+		var berkas: Variant = kelas.RandomAccessFile("/proc/meminfo", "r") if kelas else null
+		if berkas:
+			var a := RegEx.create_from_string("MemTotal:\\s+(\\d+)").search(str(berkas.readLine()))
+			berkas.close()
+			if a: _ram = float(a.get_string(1)) / 1048576.0
+	return _ram
 
 func alat() -> Dictionary:
 	var r := ram_gb(); var n := gpu(); var layar := DisplayServer.window_get_size()

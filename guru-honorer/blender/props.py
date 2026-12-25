@@ -52,7 +52,7 @@ def bucket():
     k = K(); k.tint = (.16, .36, .62); k.cyl('paint', (0, 0, 0), (0, .26, 0), .11, .145, 16, cap=False); k.cyl('paint', (0, .26, 0), (0, .005, 0), .142, .107, 16, cap=False); k.cyl('paint', (0, 0, 0), (0, .006, 0), .11, .11, 16); k.tint = (.5, .55, .55); k.cyl('paint', (0, .06, 0), (0, .062, 0), .118, .118, 16); k.tint = (1, 1, 1); a = np.linspace(0, np.pi, 9); k.tube('metal', [(np.cos(t) * .145, .25 + np.sin(t) * .06, .10 * np.sin(t)) for t in a], .003, 5); return k
 def broom():
     k = K(); k.cyl('papan', (0, .32, 0), (0, 1.35, 0), .011, .011, 7)
-    for i in range(26): a = R.uniform(0, 6.28); r = R.uniform(.02, .085); k.tint = (.62, .46, .26); k.cyl('papan', (0, .36, 0), (np.cos(a) * r, 0, np.sin(a) * r * .5), .008, .004, 4, cap=False)
+    for i in range(26): a = R.uniform(0, 6.28); r = R.uniform(.02, .085); c = R.uniform(.8, 1.1); k.tint = (.60 * c, .43 * c, .22 * c); k.cyl('paint', (0, .36, 0), (np.cos(a) * r, 0, np.sin(a) * r * .5), .008, .004, 4, cap=False)
     k.tint = (.7, .2, .2); k.cyl('paint', (0, .30, 0), (0, .38, 0), .022, .018, 8); k.tint = (1, 1, 1); return k
 def bed():
     k = K(); k.box('lacquer', (-.55, .16, -.98), (.55, .28, .98), uvrot=True); k.box('lacquer', (-.55, 0, -1.0), (.55, .82, -.96), uvrot=True)

@@ -31,6 +31,8 @@ var _meshes: Array[MeshInstance3D] = []
 var _mats: Array = []
 var _kembali := ""
 var _kertas: MeshInstance3D
+var _sapu: MeshInstance3D
+var _t_klip_sejak := 0.0       # detik sejak klip dimulai
 var tempo := 1.0               # kecepatan putar klip keadaan "aksi"
 var variasi := true            # sesekali mengubah gaya berdiri
 var _t_klip := 0.0             # umur klip sekarang
@@ -119,10 +121,13 @@ func _duduk_klip(a: String) -> bool: return a.begins_with("sit") or a in ["ride"
 func _ganti(k: String, a: String, lama: float) -> void:
 	if _dekat: raga.redam(lama)
 	else: raga.tenang()
-	anim = a; _t_klip = 0.0; _kembali = ""; tempo = 1.0
+	anim = a; _t_klip = 0.0; _t_klip_sejak = 0.0; _kembali = ""; tempo = 1.0
 	if k != "diri": _t_diam = 0.0
-	gerak.mulai(k, a, randf() * _lib.get_animation(a).length if k in ["duduk", "aksi"] and _lib.get_animation(a).loop_mode != Animation.LOOP_NONE and a in ["sit", "sit_write", "sit_read", "sit_bored", "sit_chat", "sit_santai", "sit_sad", "fix", "sweep"] else 0.0)
+	var awal := randf() * _lib.get_animation(a).length if k in ["duduk", "aksi"] and _lib.get_animation(a).loop_mode != Animation.LOOP_NONE and a in ["sit", "sit_write", "sit_read", "sit_bored", "sit_chat", "sit_santai", "sit_sad", "fix", "sweep"] else 0.0
+	gerak.mulai(k, a, awal)
+	if a == "sweep": _t_klip = awal
 	_surat(a in ["read", "sit_read"])
+	_pegang_sapu(a == "sweep")
 
 func jalan(v: float, nama := "") -> void:
 	## Berjalan atau berlari dengan laju nyata v (meter per detik); gaya langkah mengikuti laju.
@@ -200,6 +205,44 @@ func _surat(ada: bool) -> void:
 		add_child(_kertas)
 	_kertas.visible = ada
 
+func _pegang_sapu(ada: bool) -> void:
+	if _sapu == null:
+		if not ada: return
+		_sapu = MeshInstance3D.new()
+		_sapu.mesh = EnvMat.mesh_of("broom")
+		_sapu.visibility_range_end = 40.0
+		_sapu.top_level = true
+		add_child(_sapu)
+	if _sapu.visible and not ada:
+		raga.pegang.erase("L")
+		raga.pegang.erase("R")
+	_sapu.visible = ada
+
+func _ayun_sapu() -> void:
+	## Ujung sapu mengayun mengikuti irama klip, dan kedua tangan menggenggam gagangnya.
+	var ayun := cos(TAU * _t_klip / _lib.get_animation("sweep").length)
+	var ujung := global_transform * Vector3(ayun * .26, .012 + absf(ayun) * .02, .82)
+	var atas := global_transform * Vector3(-.07 + ayun * .03, 1.22, .36)
+	var gagang := (atas - ujung).normalized()
+	var x := (global_basis.x - gagang * global_basis.x.dot(gagang)).normalized()
+	_sapu.global_transform = Transform3D(Basis(x, gagang, x.cross(gagang)), ujung)
+	var w := smoothstep(0.0, .4, _t_klip_sejak)
+	raga.pegang["R"] = [_genggam(ujung + gagang * 1.20, gagang, -1.0), w, false, global_basis * Vector3(-.85, -.5, -.15)]
+	raga.pegang["L"] = [_genggam(ujung + gagang * 1.03, gagang, 1.0), w]
+
+func _genggam(titik: Vector3, batang: Vector3, sisi: float) -> Transform3D:
+	## Letak tangan (ruang dunia) supaya jari melingkari batang di titik ini. sisi: 1 = kiri, -1 = kanan.
+	## Poros diukur dari kerangka: kelingking ke telunjuk = poros genggam, pergelangan ke buku jari = arah tangan.
+	var poros := Vector3(-.51 * sisi, .44, .74).normalized()
+	var arah := Vector3(.40 * sisi, -.468, .789)
+	arah = (arah - poros * arah.dot(poros)).normalized()
+	var dalam := arah.cross(poros) * sisi
+	var bahu := skel.global_transform * skel.get_bone_global_pose(raga._b["uaL" if sisi > 0 else "uaR"]).origin
+	var maju := titik - bahu
+	maju = (maju - batang * maju.dot(batang)).normalized()
+	var b := Basis(maju, batang, maju.cross(batang)) * Basis(arah, poros, arah.cross(poros)).inverse()
+	return Transform3D(b, titik - b * (arah * .078 + dalam * .030))
+
 static func hips_y(a: String) -> float:
 	if not _sit_y.has(a):
 		var an := _lib.get_animation(a); var y := 1.0
@@ -217,7 +260,7 @@ func _process(d: float) -> void:
 	_dekat = dist < 16.0 and tampak
 	_acc += d; var step := 0.0 if _dekat else (.05 if dist < 30 and tampak else (.12 if tampak else .3))   # LOD animasi
 	if _acc < step: return
-	var dd := _acc; _acc = 0; _t_klip += dd * tempo
+	var dd := _acc; _acc = 0; _t_klip += dd * tempo; _t_klip_sejak += dd
 	if not is_nan(_yaw_tuju): _hadap_halus(dd)
 	if _y_t < 1.0:
 		_y_t = minf(1.0, _y_t + dd / maxf(_y.z, .01)); model.position.y = lerpf(_y.x, _y.y, _y_t * _y_t * (3 - 2 * _y_t))
@@ -225,6 +268,7 @@ func _process(d: float) -> void:
 	if gerak.keadaan == "turun" and _t_klip > _lib.get_animation("turun").length + .02: gerak.keadaan = "duduk"
 	elif gerak.keadaan == "bangun" and _t_klip >= _lib.get_animation("bangun").length: _usai_bangun()
 	elif gerak.keadaan == "aksi" and _lib.get_animation(anim).loop_mode == Animation.LOOP_NONE and _t_klip > _lib.get_animation(anim).length - .05: main(_kembali if _kembali else _gaya_diri())
+	if _sapu != null and _sapu.visible: _ayun_sapu()
 	raga.active = dist < 26.0
 	if dist > 26 or badan == null: return
 	_ragawi(dd, dist)

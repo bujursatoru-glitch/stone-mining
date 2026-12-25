@@ -47,6 +47,7 @@ func _jalan():
 				u.hud.visible = false; u.pemain.cam_bebas = true; u.pemain.aktif = false; u.pemain.tokoh.visible = true
 				u.pemain.cam.look_at_from_position(Vector3(k[0], k[1], k[2]), Vector3(k[3], k[4], k[5])); u.pemain.cam.fov = k[6]
 			"atur": var dd: Dictionary = St.g.duplicate(); dd[p[1]] = float(p[2]); St.atur_grafis(dd)
+			"saklar": St.atur(p[1], p[2] == "1")
 			"env": u.dunia.langit.env.set(p[1], float(p[2]))
 			"pose": u.pemain.tokoh.main(p[1])
 			"sembunyi_hud": u._ui.visible = false

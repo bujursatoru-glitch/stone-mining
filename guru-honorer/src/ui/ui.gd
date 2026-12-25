@@ -139,7 +139,7 @@ static func tombol(t: String, cb: Callable, utama := false, ikon := "") -> Butto
 			s.content_margin_left = 50
 			b.add_theme_stylebox_override(k, s)
 	b.pressed.connect(func(): Sfx.main("klik", -8))
-	b.pressed.connect(cb)
+	b.pressed.connect(cb, CONNECT_DEFERRED)   # sesudah kejadian sentuh selesai, karena cb sering membuang tombolnya sendiri
 	return b
 
 static func opsi(t: String, cb: Callable) -> Button:
@@ -161,7 +161,7 @@ static func tombol_ikon(n: String, cb: Callable, d := 52) -> Button:
 	b.add_child(i)
 	i.position = Vector2.ONE * (d - i.size.x) * .5
 	b.pressed.connect(func(): Sfx.main("klik", -8))
-	b.pressed.connect(cb)
+	b.pressed.connect(cb, CONNECT_DEFERRED)
 	return b
 
 # ---------- tata letak ----------
@@ -321,7 +321,7 @@ class Butir extends Button:
 		add_theme_font_size_override("font_size", int(ukuran * Setelan.v.teks))
 		for k: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]: add_theme_color_override(k, Color.TRANSPARENT)
 		pressed.connect(func(): Sfx.main("klik", -8))
-		pressed.connect(cb)
+		pressed.connect(cb, CONNECT_DEFERRED)
 		mouse_entered.connect(func(): if not disabled: grab_focus())
 	func _process(d: float) -> void:
 		var tuju := 1.0 if (has_focus() or is_hovered()) and not disabled else 0.0
