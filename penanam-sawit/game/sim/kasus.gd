@@ -80,14 +80,33 @@ static func mulai(sim: Sim, petak: String, rng: RandomNumberGenerator) -> void:
 	s.lapor["curi"] = s.day
 	s.kasus = {"no": int(s.lapor.get("nomor", 0)) + 1, "hari": s.day, "tahap": "hilang", "kg": snappedf(kg, 0.1), "nilai": _harga(s, kg), "petak": petak, "pohon": pohon, "bukti": [0, 0, 0], "salah": 0, "lapor": 0, "sampai": 0, "tuduh": -1}
 	s.lapor["nomor"] = s.kasus.no
-	_susun(s.kasus, rng, Tempat.timur(Rect2(_petak(petak)).get_center()))
+	_susun(s.kasus, rng, Tempat.timur(Rect2(_petak(petak)).get_center()), haqi(s, rng))
 	Lacak.pasang(s, "kasus")
 	Sosial.tentang_pemain(s, "curi", [], s.kasus.saksi[2].id)
 	sim.kabar.emit("kasus", {"apa": "hilang"})
 
 
-## Pilih pelaku, tiga orang lain yang mirip sebagian, dan tiga saksi.
-static func _susun(k: Dictionary, rng: RandomNumberGenerator, timur: bool) -> void:
+## Peran Haqi dalam kasus baru: -1 tidak terseret, 0 memang pelakunya, 2 dituduh padahal punya saksi, 3 cuma disebut orang.
+## Lebih sering namanya saja yang terbawa. Sesudah punya pekerjaan tetap ia tidak pernah lagi mengambil tandan.
+static func haqi(s: GameState, rng: RandomNumberGenerator) -> int:
+	var u := rng.randf()
+	if Cerita.berlaku(s, "haqi_tahan", 6) or u > 0.7:
+		return -1
+	var jujur: bool = s.flags.get("haqi_kerja", false) or s.flags.get("sahabat_haqi", false) or Hubungan.percaya(s, "haqi") >= 60.0
+	return 0 if u < 0.2 and not jujur else 2 if u < 0.38 else 3
+
+
+static func _punya(id: String) -> int:
+	return Db.kasus.orang.find_custom(func(e): return e.get("id", "") == id)
+
+
+## Pelakunya orang yang dikenal pemain, atau "".
+static func tokoh(o: Dictionary) -> String:
+	return Db.kasus.orang[int(o.o)].get("id", "")
+
+
+## Pilih pelaku, tiga orang lain yang mirip sebagian, dan tiga saksi. `peran_haqi` dari `haqi()`.
+static func _susun(k: Dictionary, rng: RandomNumberGenerator, timur: bool, peran_haqi := -1) -> void:
 	var benar := []
 	var lain := []                                            # untuk tiap petunjuk: dua pilihan yang salah
 	for b in BAGIAN:
@@ -95,13 +114,14 @@ static func _susun(k: Dictionary, rng: RandomNumberGenerator, timur: bool) -> vo
 		benar.append(l.pop_at(rng.randi() % l.size()))
 		lain.append(l)
 	k["ciri"] = benar
-	var orang := range(Db.kasus.orang.size())
+	var orang := range(Db.kasus.orang.size()).filter(func(i): return not Db.kasus.orang[i].has("id"))
 	var lemah := range(Db.kasus.alibi.lemah.size())
 	var ciri := [benar, [benar[0], lain[1][rng.randi() % 2], benar[2]], [lain[0][rng.randi() % 2], benar[1], benar[2]], [lain[0][rng.randi() % 2], lain[1][rng.randi() % 2], benar[2]]]
 	var out := []
 	for i in 4:
 		var kuat := i == 2                                      # yang satu ini memang sedang di tempat lain
-		out.append({"o": orang.pop_at(rng.randi() % orang.size()), "ciri": ciri[i], "alibi": rng.randi() % Db.kasus.alibi.kuat.size() if kuat else lemah.pop_at(rng.randi() % lemah.size()), "kuat": kuat, "bebas": false, "benar": i == 0, "kabar": i == 3})
+		var o: int = orang.pop_at(rng.randi() % orang.size())
+		out.append({"o": _punya("haqi") if i == peran_haqi else o, "ciri": ciri[i], "alibi": rng.randi() % Db.kasus.alibi.kuat.size() if kuat else lemah.pop_at(rng.randi() % lemah.size()), "kuat": kuat, "bebas": false, "benar": i == 0, "kabar": i == 3})
 	for i in range(3, 0, -1):
 		var j := rng.randi_range(0, i)
 		var t: Dictionary = out[i]
@@ -122,6 +142,8 @@ static func nama(o: Dictionary) -> String:
 
 
 static func alibi(o: Dictionary) -> String:
+	if o.kuat and tokoh(o) != "":
+		return Db.kasus.alibi[tokoh(o)][int(o.alibi)]
 	return Db.kasus.alibi["kuat" if o.kuat else "lemah"][int(o.alibi)]
 
 
@@ -216,7 +238,8 @@ static func keterangan(s: GameState, x: Dictionary) -> String:
 		0: return _isi(0, k.ciri[0]).lihat
 		1: return _isi(2, k.ciri[2]).lihat
 	var o: Dictionary = k.orang[k.orang.find_custom(func(e): return e.kabar)]
-	return (Db.kasus.katanya[int(k.no) % Db.kasus.katanya.size()] as String).format({"nama": nama(o)})
+	var kata: Array = Db.kasus["katanya_haqi" if tokoh(o) == "haqi" else "katanya"]
+	return (kata[int(k.no) % kata.size()] as String).format({"nama": nama(o)})
 
 
 static func dengar(sim: Sim, id: String) -> String:
@@ -268,6 +291,9 @@ static func tuduh(sim: Sim, i: int) -> Dictionary:
 	Reputasi.add(s, "patuh", -1.5)
 	Reputasi.add(s, "warga", -1.5)
 	Sosial.tentang_pemain(s, "tuduh", [], "vina")
+	if tokoh(o) != "":
+		Hubungan.tambah(s, tokoh(o), -4.0, -14.0)
+		Hubungan.catat(s, tokoh(o), "kecewa", "dituduh mencuri tanpa bukti yang cukup")
 	var teks := (Db.t("%s punya saksi. Malam itu orangnya memang di tempat lain.") if o.kuat else Db.t("%s sudah kami periksa. Ada bekas yang tidak cocok dengan orangnya.")) % nama(o)
 	if int(k.salah) >= 2:
 		_serah(sim)
@@ -314,6 +340,14 @@ static func putus(sim: Sim, cara: String) -> Dictionary:
 		Hubungan.catat(s, "ariski", "bantu")
 		sim.gain_xp(60)
 	Sosial.tentang_pemain(s, "tuntas", [], "ariski")
+	if tokoh(k.orang[int(k.pelaku)]) == "haqi":
+		if cara == "damai":
+			Hubungan.tambah(s, "haqi", 4.0, 12.0)
+			hasil.append(["percaya", Db.t("%s makin percaya kepadamu") % "Haqi"])
+		else:
+			s.flags["haqi_tahan"] = s.day
+			Hubungan.tambah(s, "haqi", 0.0, -3.0)
+			hasil.append(["polisi", Db.t("Haqi ditahan tiga hari di kantor polisi")])
 	_tutup(s)
 	sim.kabar.emit("kasus", {"apa": "usai"})
 	sim.after()

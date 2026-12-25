@@ -29,11 +29,13 @@
 		{"nama": "Soni", "kerja": "tukang cat keliling"},
 		{"nama": "Tomi", "kerja": "pengepul rongsok"},
 		{"nama": "Gito", "kerja": "penjaga gudang sewaan"},
-		{"nama": "Deka", "kerja": "montir panggilan"}
+		{"nama": "Deka", "kerja": "montir panggilan"},
+		{"id": "haqi", "nama": "Haqi", "kerja": "buruh serabutan"}
 	],
 	"alibi": {
 		"kuat": ["Malam itu memancing sampai pagi bersama dua temannya. Keduanya membenarkan.", "Tercatat berobat di rumah sakit malam itu karena alergi udang.", "Mengecat toko di kota sampai subuh. Pemilik tokonya masih punya fotonya."],
-		"lemah": ["Mengaku tidur di rumah. Belum ada yang bisa membenarkan.", "Bilang lupa sedang di mana malam itu.", "Jawabannya berubah dua kali.", "Mengaku menunggu teman yang tidak datang."]
+		"lemah": ["Mengaku tidur di rumah. Belum ada yang bisa membenarkan.", "Bilang lupa sedang di mana malam itu.", "Jawabannya berubah dua kali.", "Mengaku menunggu teman yang tidak datang."],
+		"haqi": ["Malam itu Mak Ijah menahannya di warung sampai jam dua, mencuci piring untuk membayar utang.", "Terekam kamera pos ronda sedang tidur di bangku, mulut terbuka, sampai subuh.", "Bang Somad mengajaknya main catur sampai pagi. Haqi kalah sebelas kali, dan hafal semuanya."]
 	},
 	"katanya": ["Kata orang di pasar sih {nama}. Saya sendiri tidak melihat apa-apa.", "Semua bilang {nama}, soalnya jarang menyapa. Cuma itu alasannya.", "Saya dengar {nama}. Dari siapa ya? Lupa."],
 	"saksi": {
@@ -80,5 +82,6 @@
 	"suara": {
 		"juru": [{"teks": "Siapa saja yang merasakan hal yang sama?", "jawab": "Banyak. Namanya saya catat satu-satu, supaya tidak dibilang cuma katanya.", "nilai": 80}, {"teks": "Tenang saja, nanti juga beres sendiri.", "jawab": "Itu yang kami dengar tahun lalu. Ya sudah, saya tetap mau duduk bersama.", "nilai": 35}, {"teks": "Kalau bulan ini cuma satu yang bisa dibereskan, yang mana?", "jawab": "Pertanyaan bagus. Saya tulis satu saja, yang paling berat. Sisanya boleh menyusul.", "nilai": 100}],
 		"lawan": [{"teks": "Bagian mana yang sebenarnya masih bisa digeser?", "jawab": "Kalau ditanya begitu, ya ada. Tidak banyak, tapi ada. Hitungannya saya bawa.", "nilai": 100}, {"teks": "Hitungan warga begini. Hitunganmu bagaimana?", "jawab": "Oh, mereka menghitung dari sana. Pantas angkanya beda. Kita samakan dulu.", "nilai": 85}, {"teks": "Warga sudah kesal. Sebaiknya mengalah saja.", "jawab": "Saya datang untuk bicara, bukan untuk kalah. Tapi baik, saya tetap datang.", "nilai": 35}]
-	}
+	},
+	"katanya_haqi": ["Ya {nama}. Siapa lagi? ... Lihat sendiri? Tidak. Tapi siapa lagi?", "{nama} lewat depan rumah saya bawa karung. Isinya? Ya tidak saya buka.", "Semua orang tahu itu {nama}. Saya tahu dari semua orang."]
 }

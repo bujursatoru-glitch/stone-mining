@@ -47,6 +47,40 @@ func uji_data() -> bool:
 	return true
 
 
+## Nama Haqi sering terbawa, tetapi jarang memang dia. Sesudah punya pekerjaan ia tidak pernah lagi mengambil.
+func uji_haqi() -> bool:
+	var g := _sim(9, 7.0, true, 9)
+	var s := g.s
+	var n := {-1: 0, 0: 0, 2: 0, 3: 0}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for i in 2000:
+		n[Kasus.haqi(s, rng)] += 1
+	yes(n[-1] > 400 and n[0] > 200 and n[2] + n[3] > n[0] * 2, "lebih sering dituduh daripada bersalah: %s" % n)
+	s.flags["haqi_kerja"] = true
+	for i in 500:
+		yes(Kasus.haqi(s, rng) != 0, "yang sudah bekerja tidak mencuri")
+	s.flags = {"jembatan": true}
+	for cara in ["hukum", "damai"]:
+		var k := {"petak": "pemula", "no": 1, "hari": s.day, "tahap": "selidik", "kg": 60.0, "nilai": 100000, "pohon": ["pemula:0"], "bukti": [1, 1, 1], "salah": 0, "lapor": s.day, "sampai": 0, "tuduh": -1}
+		Kasus._susun(k, rng, false, 0)
+		s.kasus = k
+		s.flags.erase("haqi_tahan")
+		var p := Hubungan.percaya(s, "haqi")
+		var lain: int = k.orang.find_custom(func(o): return Kasus.tokoh(o) != "haqi")
+		yes(not Kasus.tuduh(g, lain).benar and Kasus.tuduh(g, int(k.pelaku)).benar, "Haqi terbukti")
+		Kasus.putus(g, cara)
+		eq(Cerita.berlaku(s, "haqi_tahan", 2), cara == "hukum", cara + ": ditahan hanya lewat proses hukum")
+		yes(NpcLogic.jadwal(s, Db.orang("haqi")) == Db.orang("haqi").jadwal_flag[0][1] if cara == "hukum" else Hubungan.percaya(s, "haqi") > p, cara + ": akibatnya terasa")
+	var k2 := {"petak": "pemula", "no": 1, "hari": s.day, "tahap": "selidik", "kg": 60.0, "nilai": 100000, "pohon": ["pemula:0"], "bukti": [1, 1, 1], "salah": 0, "lapor": s.day, "sampai": 0, "tuduh": -1}
+	Kasus._susun(k2, rng, false, 2)
+	s.kasus = k2
+	var dulu := Hubungan.percaya(s, "haqi")
+	Kasus.tuduh(g, k2.orang.find_custom(func(o): return Kasus.tokoh(o) == "haqi"))
+	yes(Hubungan.percaya(s, "haqi") < dulu - 10.0, "menuduh Haqi tanpa bukti melukai kepercayaannya")
+	return true
+
+
 ## Hanya satu orang yang cocok dengan ketiga petunjuk, dan pelakunya tidak pernah punya alibi kuat.
 func uji_teka_teki() -> bool:
 	var tempat := {}
@@ -55,7 +89,11 @@ func uji_teka_teki() -> bool:
 		var k := {"petak": "pemula", "no": sd}
 		var rng := RandomNumberGenerator.new()
 		rng.seed = sd
-		Kasus._susun(k, rng, sd % 2 == 1)
+		var peran: int = [-1, 0, 2, 3][sd % 4]
+		Kasus._susun(k, rng, sd % 2 == 1, peran)
+		var haqi: Array = k.orang.filter(func(o): return Kasus.tokoh(o) == "haqi")
+		eq(haqi.size(), 0 if peran < 0 else 1, "Haqi terseret kalau perannya ada")
+		yes(peran < 0 or haqi[0].benar == (peran == 0) and Kasus.alibi(haqi[0]) != "", "peran Haqi %d sesuai" % peran)
 		g.s.kasus = k
 		var cocok: Array = k.orang.filter(func(o): return o.ciri == k.ciri)
 		eq(cocok.size(), 1, "satu orang yang cocok")
