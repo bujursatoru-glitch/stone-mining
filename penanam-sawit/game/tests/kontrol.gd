@@ -96,6 +96,7 @@ func _ready() -> void:
 	await _tertinggal()
 	await _papan_ketik()
 	await _pc()
+	_sendat()
 	Kendali.lepas()
 	print("kontrol: %d benar, %d salah" % [ok_n, bad])
 	get_tree().quit(1 if bad > 0 else 0)
@@ -278,6 +279,20 @@ func _papan_ketik() -> void:
 	ui.jeda()
 	main.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	yes(ui.stack.is_empty(), "tanpa papan ketik, tombol kembali menutup jendela")
+
+
+## HP lambat: ketukan kedua baru terbaca sesudah gambar yang tersendat. Jamnya diisi sendiri supaya hasilnya pasti.
+func _sendat() -> void:
+	var e := InputEventAction.new()
+	e.action = "kiri"
+	e.pressed = true
+	for d in [[3, 720, true], [30, 420, false], [3, 1300, false]]:             # [banyak gambar, milidetik antar ketukan, lari?]
+		Kendali.lepas()
+		Kendali.catat(e, 5000000)
+		for i in d[0]: Kendali.jaga(5000000 + i)
+		Kendali.catat(e, 5000000 + d[1])
+		yes(Kendali.kilat == d[2], "ketuk dua kali berjarak %d ms dan %d gambar" % [d[1], d[0]])
+	Kendali.lepas()
 
 
 func _pc() -> void:

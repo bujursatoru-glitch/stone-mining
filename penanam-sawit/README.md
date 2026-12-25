@@ -109,11 +109,11 @@ di Chromium dengan papan ketik, sentuhan beberapa jari, papan ketik ponsel, tidu
 
 Belum:
 
-- **HP Android sungguhan**, termasuk target RAM 3 sampai 4 GB dan 60 FPS. APK baru diperiksa tanda tangan, orientasi, dan susunannya. Kode permainan butuh sekitar 1 ms per gambar di komputer uji, 2,3 ms dengan 173 warga di layar, tetapi beban kartu grafisnya belum terukur.
+- **HP Android sungguhan**, termasuk target RAM 3 sampai 4 GB dan 60 FPS. APK baru diperiksa tanda tangan, orientasi, dan susunannya. Kode permainan butuh sekitar 1 ms per gambar di komputer uji, 2,8 ms dengan 192 warga di layar, tetapi beban kartu grafisnya belum terukur.
 - **Windows**: berkasnya jadi, belum pernah dibuka di Windows.
 - **Safari dan Firefox**.
 - **Telinga manusia**: nada, panjang, dan kerasnya suara diukur dengan program, belum didengarkan.
-- **Pemain sungguhan**: keseimbangan harga baru diuji oleh bot, yang tamat pada hari ke-67 sampai 76.
+- **Pemain sungguhan**: keseimbangan harga baru diuji oleh bot, yang tamat pada hari ke-49 sampai 52.
 
 ## Lisensi
 

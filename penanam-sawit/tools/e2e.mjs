@@ -258,9 +258,14 @@ const tests = {
 		await g.until('motor tetap melaju', (s) => s.x > c.x + 120 && s.analog > 0.9);
 		await g.shot('berkendara');
 		await send('touchEnd', []);
-		await g.page.waitForTimeout(1500);
-		const d = await g.st(); await g.page.waitForTimeout(500); const e = await g.st();
-		ok(Math.hypot(d.x - e.x, d.y - e.y) < 2, 'motor berhenti setelah analog dilepas');
+		let d = await g.st(), henti = false;           // di perangkat lunak 2 fps pengeremannya butuh beberapa detik nyata
+		for (let i = 0; i < 12 && !henti; i++) {
+			await g.page.waitForTimeout(1200);
+			const e = await g.st();
+			henti = e.analog === 0 && Math.hypot(d.x - e.x, d.y - e.y) < 2;
+			d = e;
+		}
+		ok(henti, 'motor berhenti setelah analog dilepas');
 		await tap('kendaraan');
 		await g.until('turun dari motor', (s) => s.kendaraan === '' && !!s.sentuh.lari);
 		await g.shot('turun');
