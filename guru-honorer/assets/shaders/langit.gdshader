@@ -1,6 +1,7 @@
 shader_type spatial;
 #define MUTU 2
 render_mode unshaded, cull_disabled, fog_disabled, shadows_disabled, depth_draw_never;
+#include "res://assets/shaders/cahaya.gdshaderinc"
 uniform sampler2D awan : filter_linear_mipmap, repeat_enable;
 uniform vec3 top; uniform vec3 hor; uniform vec3 sun_c; uniform vec3 sun_d = vec3(0.0, 1.0, 0.0);
 uniform vec3 cl_a; uniform vec3 cl_b;
@@ -28,4 +29,5 @@ void fragment() {
 	c = mix(c + sun_c * disc * 4.0, cc, k * 0.94);
 	c = mix(c, hor, smoothstep(0.06, -0.04, d.y));
 	ALBEDO = c * energi;
+	KELUAR_POLOS
 }

@@ -1,4 +1,5 @@
 shader_type spatial;
+#define MUTU 2
 render_mode ambient_light_disabled, blend_mix, depth_draw_never, shadows_disabled;
 #include "res://assets/shaders/cahaya.gdshaderinc"
 void fragment() {
@@ -7,4 +8,5 @@ void fragment() {
 	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	EMISSION = pantul(rw) * (0.10 + 0.6 * fr);
 	ALPHA = 0.20 + 0.5 * fr;
+	KELUAR
 }

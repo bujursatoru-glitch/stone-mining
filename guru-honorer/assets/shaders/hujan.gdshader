@@ -1,4 +1,5 @@
 shader_type spatial;
+#define MUTU 2
 render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_never;
 #include "res://assets/shaders/cahaya.gdshaderinc"
 uniform float kuat = 1.0; uniform float rmin = 0.0; uniform float jumlah = 1.0;
@@ -13,4 +14,4 @@ void vertex() {
 	fade = smoothstep(rmin, rmin + 1.2, rr) * step(CUSTOM0.w, kuat * jumlah) * (1.0 - smoothstep(10.0, 13.0, rr));
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz;
 }
-void fragment() { ALBEDO = g_hor * 0.9 + 0.06; ALPHA = fade * 0.26 * UV.y; }
+void fragment() { ALBEDO = g_hor * 0.9 + 0.06; ALPHA = fade * 0.26 * UV.y; KELUAR_POLOS }

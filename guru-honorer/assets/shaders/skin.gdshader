@@ -13,7 +13,7 @@ uniform sampler2D nrm : hint_normal, filter_linear_mipmap;
 uniform vec3 tone = vec3(1.0);
 uniform float detail = 1.0;
 void fragment() {
-	ALBEDO = texture(tex, UV).rgb * tone;
+	ALBEDO = warna(texture(tex, UV)).rgb * tone;
 	ALBEDO = mix(vec3(dot(ALBEDO, vec3(0.35, 0.5, 0.15))), ALBEDO, 0.80) * 1.06;
 	float ao = COLOR.r;
 	ALBEDO *= mix(vec3(0.80, 0.68, 0.63), vec3(1.0), smoothstep(0.25, 0.95, ao));
@@ -31,6 +31,7 @@ void fragment() {
 	vec3 sy = vec3(0.0);
 #endif
 	EMISSION = sy + ALBEDO * langit(nw) * amb * mix(0.55, 1.0, ao) + langit(nw) * amb * fr * 0.10;
+	KELUAR
 }
 #if MUTU >= 1
 void light() {

@@ -92,7 +92,7 @@ func _pilih(j: String, o: Array, acak := false) -> int:
 	Ui.bersih(_isi); var ix: Array = range(o.size()); if acak: for i in range(o.size() - 1, 0, -1): var k := _rng.randi() % (i + 1); var t: int = ix[i]; ix[i] = ix[k]; ix[k] = t
 	var p := Ui.panel(20, Color(.035, .052, .046, .84), 18); p.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT); p.offset_right = -22; p.offset_left = -560; p.grow_vertical = GROW_DIRECTION_BOTH; _isi.add_child(p); var v := Ui.vbox(9); p.add_child(v); v.add_child(Ui.label(Game.isi(j), 21, Ui.KERTAS, "Lora-SemiBold", true)); var bs: Array = []
 	for i: int in ix: var t: String = Game.isi(o[i][0]) + ("\n" + o[i][1] if o[i].size() > 1 and o[i][1] is String else ""); var b := Ui.opsi(t, func(): _p.emit(i)); v.add_child(b); bs.append(b)
-	if not Setelan.sentuh() and bs: bs[0].grab_focus.call_deferred()
+	if not Setelan.sentuh() and bs: Ui.fokus(bs[0])
 	var r: int
 	if bot: await get_tree().process_frame; r = u.bot_opsi(o)
 	else: r = await _p

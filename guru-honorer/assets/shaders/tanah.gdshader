@@ -22,16 +22,16 @@ void fragment() {
 	float m1 = texture(awan, p * 0.021).r;
 #if MUTU >= 1
 	float m2 = texture(awan, p * 0.13).r;
-	vec3 g = texture(t_g, p * 0.42).rgb; vec3 g2 = texture(t_g, p.yx * 0.071 + 0.3).rgb; g = mix(g, g2, 0.45);
+	vec3 g = warna(texture(t_g, p * 0.42)).rgb; vec3 g2 = warna(texture(t_g, p.yx * 0.071 + 0.3)).rgb; g = mix(g, g2, 0.45);
 #else
 	float m2 = 0.5;
-	vec3 g = texture(t_g, p * 0.30).rgb;
+	vec3 g = warna(texture(t_g, p * 0.30)).rgb;
 #endif
 	g = mix(vec3(dot(g, vec3(0.4, 0.45, 0.15))), g, 0.84) * mix(vec3(0.72, 0.80, 0.66), vec3(1.22, 1.12, 0.92), m1);
-	vec3 l = texture(t_l, p * 0.33).rgb * mix(0.74, 1.08, m1); l = mix(vec3(dot(l, vec3(0.4, 0.45, 0.15))), l, 0.74);
-	vec3 a = texture(t_a, p * 0.30).rgb * mix(0.86, 1.10, m2);
+	vec3 l = warna(texture(t_l, p * 0.33)).rgb * mix(0.74, 1.08, m1); l = mix(vec3(dot(l, vec3(0.4, 0.45, 0.15))), l, 0.74);
+	vec3 a = warna(texture(t_a, p * 0.30)).rgb * mix(0.86, 1.10, m2);
 #if MUTU >= 1
-	vec3 c = texture(t_c, p * 0.33).rgb * mix(0.88, 1.06, m1);
+	vec3 c = warna(texture(t_c, p * 0.33)).rgb * mix(0.88, 1.06, m1);
 #else
 	vec3 c = a * 1.45;
 #endif
@@ -75,4 +75,5 @@ void fragment() {
 	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	EMISSION += pantul(rw) * (pud * (0.06 + 0.52 * fr) + g_wet * max(wa, wc) * 0.14 * fr) * s.a;
 #endif
+	KELUAR
 }

@@ -23,7 +23,8 @@ void fragment() {
 	vec3 pt = pantul(rw);
 #if PANTUL >= 2
 	vec2 cu = vec2(SCREEN_UV.x, 1.0 - SCREEN_UV.y) + nw.xz * vec2(0.05, 0.10);
-	pt = mix(pt, texture(cermin, clamp(cu, vec2(0.002), vec2(0.998))).rgb, cermin_on * 0.92);
+	pt = mix(pt, warna(texture(cermin, clamp(cu, vec2(0.002), vec2(0.998)))).rgb, cermin_on * 0.92);
 #endif
 	EMISSION = ALBEDO * langit(nw) * 1.4 + ALBEDO * surya(nw, 0.0) * float(SURYA) + pt * fr * vec3(0.86, 0.86, 0.76);
+	KELUAR
 }

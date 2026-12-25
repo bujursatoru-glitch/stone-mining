@@ -112,6 +112,18 @@ func aa_efektif(x: float) -> int:
 	if not gl: return i
 	return 0 if i == 1 or "mali" in gpu().to_lower() else i
 
+func rapuh() -> bool:
+	## GPU yang gagal menggambar dengan pemrosesan akhir di OpenGL (godotengine/godot#126228)
+	return gl and ("mali" in gpu().to_lower() or "powervr" in gpu().to_lower())
+
+func pasca_mesin() -> bool:
+	## Tahap akhir milik mesin dipakai? Di OpenGL hanya bersama pendar; tanpa pendar warna terang terpotong menjadi abu-abu.
+	return q("pasca") >= (2 if gl else 1) and not rapuh()
+
+func langsung() -> bool:
+	## OpenGL menggambar langsung ke layar tanpa penyangga perantara
+	return q("skala") >= 1.0 and q("adaptif") < 1 and q("ao") < 3 and not pasca_mesin()
+
 func ssao_ada() -> bool: return RenderingServer.get_current_rendering_method() != "mobile"
 func gpu() -> String: return RenderingServer.get_video_adapter_name()
 func ram_gb() -> float: return maxf(0.0, float(OS.get_memory_info().get("physical", 0)) / 1073741824.0)
@@ -166,7 +178,7 @@ func jarak_ik() -> float: return [3.0, 6.0, 11.0, 16.0][int(q("lod"))]   # sejau
 
 func _pasang() -> void:
 	## Bagian yang tidak butuh dunia. Sisanya di Dunia.atur_mutu(), dipanggil lewat sinyal grafis_berubah.
-	Tekstur.atur(3 - int(q("tekstur"))); Mutu.atur(int(q("shader")), int(q("pantul")), 1 if q("ao") > 0 else 0, 1 if q("bayang") < 1 else 0)
+	Tekstur.atur(3 - int(q("tekstur"))); Mutu.atur(int(q("shader")), int(q("pantul")), 1 if q("ao") > 0 else 0, 1 if q("bayang") < 1 else 0, 1 if gl and q("pasca") >= 1 and not pasca_mesin() else 0)
 	Engine.max_fps = int(q("fps"))
 	DisplayServer.window_set_vsync_mode([DisplayServer.VSYNC_DISABLED, DisplayServer.VSYNC_ENABLED, DisplayServer.VSYNC_ADAPTIVE][int(q("vsync"))])
 	var vp := get_viewport(); var a := aa_efektif(q("aa"))
@@ -175,7 +187,9 @@ func _pasang() -> void:
 	vp.mesh_lod_threshold = [6.0, 3.0, 1.6, 1.0][int(q("lod"))]
 	_skala()
 
-func _skala() -> void: get_viewport().scaling_3d_scale = clampf(q("skala") * faktor, .4, 1.0)
+func _skala() -> void:
+	# OpenGL memakai jalur gambar lain pada skala tepat 100%. Dengan resolusi adaptif, jalurnya dijaga tetap sama supaya warna tidak melompat.
+	get_viewport().scaling_3d_scale = clampf(q("skala") * faktor, .4, .98 if gl and q("adaptif") >= 1 else 1.0)
 
 var _ad_n := 0
 var _ad_t := 0.0

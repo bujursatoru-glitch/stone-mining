@@ -12,8 +12,8 @@ uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_d
 uniform vec3 color : source_color = vec3(0.10, 0.08, 0.075);
 varying vec3 tan_v;
 void fragment() {
-	vec4 t = texture(tex, UV);
-	ALBEDO = color * (0.30 + 1.05 * t.r) * COLOR.r;
+	vec4 t = warna(texture(tex, UV));
+	ALBEDO = ke_linear(color) * (0.30 + 1.05 * t.r) * COLOR.r;
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.38;
 	tan_v = BINORMAL;
@@ -25,6 +25,7 @@ void fragment() {
 #if SURYA == 1
 	EMISSION += ALBEDO * surya(nw, 0.3) * terbuka(amb);
 #endif
+	KELUAR
 }
 #if MUTU >= 1
 void light() {

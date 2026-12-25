@@ -252,7 +252,7 @@ func _ragawi(dd: float, dist: float) -> void:
 	## kaki, condong badan, arah pandang, dan gerak mata
 	var berjalan := gerak.keadaan == "jalan"
 	raga.kaki_aktif = _dekat and dist < Setelan.jarak_ik() and not anim in ["ride", "lie", "fix"]
-	raga.berjalan = berjalan; raga.duduk = duduk_kah(); raga.laju = _laju
+	raga.berjalan = berjalan; raga.duduk = duduk_kah() or gerak.keadaan == "bangun"; raga.laju = _laju
 	var w := wrapf(rotation.y - _yaw_lama, -PI, PI) / maxf(dd, .001); _yaw_lama = rotation.y; _putar = lerpf(_putar, clampf(w, -5, 5), 1 - exp(-dd * 9))
 	var v := _laju if berjalan else 0.0; var a := clampf((v - _v_lama) / maxf(dd, .001), -9, 9); _v_lama = v
 	raga.miring = lerpf(raga.miring, clampf(-_putar * v * .030, -.24, .24), 1 - exp(-dd * 7)); raga.maju = lerpf(raga.maju, clampf(a * .020, -.12, .14), 1 - exp(-dd * 6))

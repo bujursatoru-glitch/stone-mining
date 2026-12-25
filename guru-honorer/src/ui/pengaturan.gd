@@ -184,6 +184,9 @@ func _tersedia(k: String) -> Array:
 	if k == "ao" and not Setelan.ssao_ada():
 		n.pop_back()
 		x.pop_back()
+	if k == "pasca" and Setelan.rapuh():
+		n.pop_back()
+		x.pop_back()
 	return [n, x]
 
 func _indeks(k: String) -> int:
@@ -206,7 +209,7 @@ func _grafis() -> void:
 			_nilai[k] = t[1]
 			var l := Ui.Langkah.new(t[0], _indeks(k))
 			l.custom_minimum_size.x = _lebar()
-			l.redup = t[0].size() == 1 or (k == "pasca" and Setelan.gl and "mali" in Setelan.gpu().to_lower())
+			l.redup = t[0].size() == 1
 			l.diubah.connect(func(i: int): _d[k] = float(_nilai[k][i]); _segarkan())
 			_lk[k] = l
 			_baris(BARIS[k][0], BARIS[k][3], l)

@@ -10,7 +10,7 @@ uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_e
 uniform sampler2D nrm : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform float amb = 1.0;
 void fragment() {
-	ALBEDO = texture(tex, UV).rgb * COLOR.rgb;
+	ALBEDO = warna(texture(tex, UV)).rgb * COLOR.rgb;
 #if MUTU >= 1
 	NORMAL_MAP = texture(nrm, UV).rgb; NORMAL_MAP_DEPTH = 0.8;
 #endif
@@ -23,4 +23,5 @@ void fragment() {
 	vec3 sy = vec3(0.0);
 #endif
 	EMISSION = sy + ALBEDO * langit(nw) * amb * COLOR.r + langit(nw) * amb * rim * 0.05;
+	KELUAR
 }

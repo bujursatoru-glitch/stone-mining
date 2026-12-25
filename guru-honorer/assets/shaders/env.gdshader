@@ -24,8 +24,8 @@ varying vec3 wp;
 varying vec3 wn;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize(mat3(MODEL_MATRIX) * NORMAL); }
 void fragment() {
-	vec4 t = texture(tex, UV);
-	vec3 a = t.rgb * base.rgb * pow(COLOR.rgb, vec3(1.45));
+	vec4 t = warna(texture(tex, UV));
+	vec3 a = t.rgb * ke_linear(base.rgb) * pow(COLOR.rgb, vec3(1.45));
 	float r = rough; float gl = gloss; float kilap = spec;
 #if BAKE == 1
 	float g = mix(1.0, texture(gi, UV2).r, gi_on);
@@ -70,4 +70,5 @@ void fragment() {
 	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	EMISSION += pantul(rw) * occ * gl * (0.05 + 0.75 * fr);
 #endif
+	KELUAR
 }

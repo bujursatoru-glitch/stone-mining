@@ -13,4 +13,5 @@ void fragment() {
 #if SURYA == 1
 	EMISSION += ALBEDO * surya(nw, 0.0);
 #endif
+	KELUAR
 }

@@ -19,7 +19,7 @@ void vertex() {
 	hue = fract(sin(dot(floor(MODEL_MATRIX[3].xz * 3.0), vec2(12.9, 78.2))) * 43758.5);
 }
 void fragment() {
-	vec4 t = texture(tex, UV);
+	vec4 t = warna(texture(tex, UV));
 	ALPHA = t.a; ALPHA_SCISSOR_THRESHOLD = 0.42;
 	ALBEDO = t.rgb * COLOR.rgb * mix(vec3(0.86, 0.95, 0.80), vec3(1.12, 1.05, 0.92), hue);
 	ROUGHNESS = 0.62; SPECULAR = 0.22;
@@ -29,6 +29,7 @@ void fragment() {
 #if SURYA == 1
 	EMISSION += ALBEDO * surya(nw, 0.4) * terbuka(amb);
 #endif
+	KELUAR
 }
 #if MUTU >= 1
 void light() {

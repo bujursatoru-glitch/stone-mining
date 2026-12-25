@@ -46,6 +46,8 @@ func _jalan():
 				var k := Array(p.slice(1)).map(func(x): return float(x))
 				u.hud.visible = false; u.pemain.cam_bebas = true; u.pemain.aktif = false; u.pemain.tokoh.visible = true
 				u.pemain.cam.look_at_from_position(Vector3(k[0], k[1], k[2]), Vector3(k[3], k[4], k[5])); u.pemain.cam.fov = k[6]
+			"atur": var dd: Dictionary = St.g.duplicate(); dd[p[1]] = float(p[2]); St.atur_grafis(dd)
+			"env": u.dunia.langit.env.set(p[1], float(p[2]))
 			"pose": u.pemain.tokoh.main(p[1])
 			"sembunyi_hud": u._ui.visible = false
 			"maju_": u.pemain.stik = Vector2(0, -float(p[1]))
@@ -66,6 +68,13 @@ func _jalan():
 					for k in int(arg.get("maju", "2")): if a and a.solusi.is_valid(): a.solusi.call(); await t(.12)
 					await t(.4); await foto("akt%db" % i)
 			"tekan": u.sesi._p.emit(int(p[1]))
+			"tulis":      # adegan menulis di papan, difoto dari samping
+				u.pegang(); u.sesi_aktif = true; u.sesi.visible = true; var se = u.sesi; se.m = u.mapel_data(); se.hadir = {}
+				for id in G.MURID: se.hadir[id] = "H"; se.paham[id] = 0.0
+				se._bangun(); se._tempat(); await t(.5)
+				var tk = u.pemain.tokoh; tk.global_position = Vector3(-3.45, .42, -36.9); tk.rotation.y = -PI / 2; tk.main("write"); se._kam(Vector3(-1.7, 1.75, -38.4), Vector3(-3.7, 1.55, -36.8), 50); await t(.6)
+				se._tulis("Persamaan linear satu variabel")
+				for i in 3: await t(.8); await foto("tulis%d" % i)
 			"cine":
 				u.menu.sembunyi(); u.mode = "main"; if G.S.nama == "": G.S.nama = "Ratih"
 				var d = u.sinema._data[p[1]]; var simpan = d.adegan; var k := 0; u.sinema.visible = true
