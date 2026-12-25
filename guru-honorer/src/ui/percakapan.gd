@@ -8,7 +8,7 @@ var u: Node
 var jalan := false
 var _nama := Label.new()
 var _teks: Label
-var _kotak: PanelContainer
+var _kotak: VBoxContainer
 var _ops := VBoxContainer.new()
 var _ketik := 0.0
 var _penuh := false
@@ -17,19 +17,61 @@ var _cam_t := Transform3D()
 var _cam_f := 40.0
 var riwayat: Array = []
 var bot := false
+var _giliran := 0              # berganti gerak tangan supaya penutur tidak mengulang gerak yang sama
 
 func siapkan(utama: Node) -> void:
-	u = utama; set_anchors_and_offsets_preset(PRESET_FULL_RECT); theme = Ui.tema(); mouse_filter = MOUSE_FILTER_STOP; visible = false
-	for a: Array in [[0.0, 0], [1.0, -1]]: var c := ColorRect.new(); c.color = Color(.02, .03, .03, 1); c.mouse_filter = MOUSE_FILTER_IGNORE; add_child(c); c.set_anchors_and_offsets_preset(PRESET_TOP_WIDE if a[1] == 0 else PRESET_BOTTOM_WIDE); c.offset_top = 0 if a[1] == 0 else -44; c.offset_bottom = 44 if a[1] == 0 else 0
-	_kotak = Ui.panel(20, Color(.045, .072, .063, .90), 18); _kotak.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE); _kotak.anchor_left = .16; _kotak.anchor_right = .84; _kotak.offset_left = 0; _kotak.offset_right = 0; _kotak.offset_top = -190; _kotak.offset_bottom = -58; _kotak.grow_vertical = GROW_DIRECTION_BEGIN; _kotak.mouse_filter = MOUSE_FILTER_IGNORE; add_child(_kotak)
-	var v := Ui.vbox(6); _kotak.add_child(v); _nama = Ui.label("", 17, Ui.KUNYIT, "Jakarta-Bold"); v.add_child(_nama); _teks = Ui.label("", 23, Ui.KERTAS, "Jakarta-Regular", true); _teks.size_flags_vertical = SIZE_EXPAND_FILL; v.add_child(_teks); _hint = Ui.label("", 14, Ui.REDUP); _hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; v.add_child(_hint)
-	_ops.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE); _ops.anchor_left = .44; _ops.anchor_right = .92; _ops.offset_left = 0; _ops.offset_right = 0; _ops.offset_bottom = -214; _ops.offset_top = -214; _ops.grow_vertical = GROW_DIRECTION_BEGIN; _ops.add_theme_constant_override("separation", 8); add_child(_ops)
+	u = utama
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	theme = Ui.tema()
+	mouse_filter = MOUSE_FILTER_STOP
+	visible = false
+	add_child(Ui.kabut(Vector2(0, 1), Vector2(0, .46), .95))
+	_kotak = Ui.vbox(4)
+	_kotak.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
+	_kotak.anchor_left = .5
+	_kotak.anchor_right = .5
+	_kotak.offset_left = -430
+	_kotak.offset_right = 430
+	_kotak.offset_top = -176
+	_kotak.offset_bottom = -40
+	_kotak.grow_vertical = GROW_DIRECTION_BEGIN
+	_kotak.alignment = BoxContainer.ALIGNMENT_CENTER
+	_kotak.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_kotak)
+	_nama = Ui.label("", 18, Ui.KUNYIT, "Jakarta-Bold")
+	_kotak.add_child(_nama)
+	_teks = Ui.bayangan(Ui.label("", 23, Ui.KERTAS, "Jakarta-Regular", true))
+	_teks.custom_minimum_size.y = 74
+	_kotak.add_child(_teks)
+	_hint = Ui.label("", 14, Ui.REDUP)
+	_hint.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
+	_hint.grow_horizontal = GROW_DIRECTION_BEGIN
+	_hint.offset_right = -40
+	_hint.offset_left = -40
+	_hint.offset_top = -44
+	_hint.offset_bottom = -20
+	add_child(_hint)
+	_ops.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
+	_ops.anchor_left = .5
+	_ops.anchor_right = .5
+	_ops.offset_left = -430
+	_ops.offset_right = 430
+	_ops.offset_bottom = -196
+	_ops.offset_top = -196
+	_ops.grow_vertical = GROW_DIRECTION_BEGIN
+	_ops.add_theme_constant_override("separation", 6)
+	add_child(_ops)
 
-func _gui_input(e: InputEvent) -> void: if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: _maju()
+func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: _maju()
+
 func _unhandled_input(e: InputEvent) -> void:
 	if not jalan: return
-	if e.is_action_pressed("aksi") or e.is_action_pressed("lompat") or e.is_action_pressed("ui_accept"): _maju(); get_viewport().set_input_as_handled()
+	if e.is_action_pressed("aksi") or e.is_action_pressed("lompat") or e.is_action_pressed("ui_accept"):
+		_maju()
+		get_viewport().set_input_as_handled()
 	elif e is InputEventKey and e.pressed and e.keycode >= KEY_1 and e.keycode <= KEY_4 and _ops.get_child_count() > e.keycode - KEY_1: pilih.emit(e.keycode - KEY_1)
+
 func _maju() -> void:
 	if not _penuh: _ketik = 9999
 	elif _ops.get_child_count() == 0: lanjut.emit()
@@ -78,12 +120,19 @@ func _alamat(to: String, akar: String) -> String: return akar + to if to.begins_
 func _kalimat(n: Dictionary, ops: Array, lw: Tokoh) -> String:
 	var w: String = n.w; var tk := _tokoh(w); var t := Game.isi(n.t); _nama.text = "" if w == "narasi" else (str(Game.S.nama) if w == "aku" else Game.NPC.get(w, w)); _nama.visible = _nama.text != ""; _teks.text = t; _teks.visible_characters = 0; _penuh = false; _ketik = 0; _hint.text = ""; riwayat.append([_nama.text, t]); if riwayat.size() > 60: riwayat.pop_front()
 	if tk:
-		tk.ekspresi(n.m); tk.ucap(t); if n.a != "" and not tk.anim.begins_with("sit"): tk.main(n.a, "talk1" if n.a in Tokoh.LOOPLESS else "")
-		elif not tk.anim.begins_with("sit"): tk.main(["talk1", "talk2"][t.length() % 2] if t.length() > 24 else "idle")
+		tk.ekspresi(n.m)
+		tk.ucap(t)
+		_gerak_penutur(tk, n.a, t)
 		if lw: _bingkai(tk, u.pemain.tokoh if tk == lw else lw, false)
+	var pendengar: Tokoh = (u.pemain.tokoh if tk == lw else lw) if lw and tk else null
+	var angguk := 34 + absi(hash(t)) % 30 if pendengar and t.length() > 44 else 9999
 	Sfx.main("ketik", -20)
 	while _teks.visible_characters < t.length():
-		_ketik += get_process_delta_time() * 46 * (30.0 if bot else 1.0); _teks.visible_characters = int(_ketik); await get_tree().process_frame
+		_ketik += get_process_delta_time() * 46 * (30.0 if bot else 1.0); _teks.visible_characters = int(_ketik)
+		if _ketik > angguk and _ketik < 9000:
+			angguk = 9999
+			pendengar.main("nod")
+		await get_tree().process_frame
 	_teks.visible_characters = -1; _penuh = true
 	if tk and not tk.anim.begins_with("sit"): tk.main("idle")
 	if ops.is_empty():
@@ -93,15 +142,45 @@ func _kalimat(n: Dictionary, ops: Array, lw: Tokoh) -> String:
 		return ""
 	var o: Dictionary = await _pilihan(ops); return o.to if o.to != "" else ""
 
+func _gerak_penutur(tk: Tokoh, minta: String, t: String) -> void:
+	## Gerak tangan dan kepala menurut isi kalimat. Naskah boleh meminta gerak tertentu lewat kolom gerak.
+	var duduk := tk.anim.begins_with("sit")
+	var awal := t.to_lower().substr(0, 26)
+	if minta != "" and not duduk:
+		tk.main(minta, "talk1" if minta in Tokoh.LOOPLESS else "")
+		return
+	if not duduk:
+		_giliran += 1
+		tk.main(["talk1", "talk3", "talk2"][_giliran % 3] if t.length() > 24 else "idle")
+	if awal.begins_with("tidak") or awal.begins_with("belum") or awal.begins_with("jangan") or awal.begins_with("bukan"): tk.main("geleng")
+	elif awal.begins_with("entah") or "tidak tahu" in awal: tk.main("bahu")
+	elif awal.begins_with("iya") or awal.begins_with("inggih") or awal.begins_with("baik") or awal.begins_with("siap"): tk.main("nod")
+
 func _pilihan(ops: Array) -> Dictionary:
 	Ui.bersih(_ops); _penuh = true
 	for i in ops.size():
-		var b := Ui.opsi(Game.isi(ops[i].t), func(): pilih.emit(i)); _ops.add_child(b)
-		if i == 0 and not Setelan.sentuh(): b.grab_focus.call_deferred()
+		var b := _tombol_pilihan(i, Game.isi(ops[i].t))
+		_ops.add_child(b)
+		Ui.muncul(b, Vector2(0, 10), .2, .05 * i)
+		if i == 0 and not Setelan.sentuh(): Ui.fokus(b)
 	var k: int = await _bot_pilih(ops) if bot else await pilih
 	k = clampi(k, 0, ops.size() - 1); Ui.bersih(_ops); var o: Dictionary = ops[k]
 	if o.e != "": Game.jalankan(o.e)
 	return o
+
+func _tombol_pilihan(i: int, t: String) -> Button:
+	var b := Ui.opsi(t, func(): pilih.emit(i))
+	for k: String in ["normal", "hover", "pressed"]:
+		var s := Ui.kotak({"normal": Color(.035, .052, .046, .78), "hover": Color(.10, .13, .12, .90), "pressed": Color(.16, .19, .17, .95)}[k], 12, 12)
+		s.content_margin_left = 54
+		b.add_theme_stylebox_override(k, s)
+	var n := Ui.label(str(i + 1), 17, Ui.KUNYIT, "Jakarta-Bold")
+	n.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE)
+	n.offset_left = 22
+	n.offset_right = 44
+	n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	b.add_child(n)
+	return b
 
 func _bot_pilih(ops: Array) -> int: await get_tree().process_frame; return u.bot_pilih(ops) if u.has_method("bot_pilih") else 0
 

@@ -43,7 +43,7 @@ func _ready() -> void:
 	_tirai.color = Color(.035, .055, .048, 1)
 	_tirai.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_tirai.theme = Ui.tema()
-	_tirai_l = Ui.label("", 25, Ui.KERTAS, "Lora-Italic", true)
+	_tirai_l = Ui.label("", 27, Ui.KERTAS, "Lora-Italic", true)
 	_tirai_l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_tirai_l.anchor_left = .15
 	_tirai_l.anchor_right = .85
@@ -59,19 +59,13 @@ func _ready() -> void:
 
 func _muat() -> void:
 	var t0 := Time.get_ticks_msec()
-	var bar := Ui.bar(0, Ui.KUNYIT, 360, 6)
-	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	bar.offset_left = -180
-	bar.offset_right = 180
-	bar.offset_top = 70
-	bar.offset_bottom = 76
+	var bar := LayarMuat.new()
 	_tirai.add_child(bar)
-	_tirai_l.text = "Menyiapkan pagi di Desa Sotek"
 	get_viewport().disable_3d = true   # dunia tertutup tirai; jangan digambar selama memuat
 	await get_tree().process_frame
 	dunia = Dunia.new()
 	add_child(dunia)
-	dunia.progress.connect(func(p: float, _t: String): bar.nilai = p * 45)
+	dunia.progress.connect(func(p: float, t: String): bar.nilai = p * 45; bar.ket = t)
 	await dunia.build()
 	mapel_semua = Game.baca_json("res://data/mapel.json")
 	Dialog.muat()
@@ -101,13 +95,14 @@ func _muat() -> void:
 	Setelan.grafis_berubah.connect(_kualitas)
 	var t1 := Time.get_ticks_msec()
 	await _siapkan_gambar(bar)
+	_tirai.remove_child(bar)
 	bar.queue_free()
 	print("[muat] %d ms (gambar pertama %d ms), %d NPC, renderer %s" % [Time.get_ticks_msec() - t0, Time.get_ticks_msec() - t1, npc.size(), RenderingServer.get_current_rendering_method()])
 
-func _siapkan_gambar(bar: Control) -> void:
+func _siapkan_gambar(bar: LayarMuat) -> void:
 	## Tampilkan dunia sedikit demi sedikit di balik tirai. Shader dikompilasi bertahap,
 	## jadi bilah kemajuan tetap bergerak dan tidak ada satu bingkai yang tertahan lama.
-	_tirai_l.text = "Menyiapkan gambar. Pertama kali agak lama."
+	bar.ket = "Menyiapkan gambar. Pertama kali agak lama."
 	dunia.langit.hour = 6.72
 	dunia.langit.set_weather(.22, 0, true)
 	for n: Npc in npc.values():
@@ -162,13 +157,14 @@ func _bangun_ui() -> void:
 	kotak.reparent(_ui, false)
 	kotak.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	kotak.offset_top = 22
-	kotak.offset_left = -210
-	kotak.offset_right = 210
+	kotak.offset_left = -240
+	kotak.offset_right = 240
 	kotak.theme = Ui.tema()
 	_ui.move_child(_tirai, -1)
 	hud.aksi.connect(_interaksi)
 	hud.hp.connect(buka_ponsel)
 	hud.jeda.connect(buka_jeda)
+	hud.buka_peta.connect(buka_halaman.bind("peta"))
 	ponsel.tutup.connect(func(): lepas())
 	ponsel.tunggu.connect(func(j: float): tunggu_sampai(j))
 	menu.mulai_baru.connect(_cipta)
@@ -228,6 +224,12 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("jurnal"):
 		get_viewport().set_input_as_handled()
 		buka_ponsel(3)
+	elif e.is_action_pressed("peta"):
+		get_viewport().set_input_as_handled()
+		buka_halaman("peta")
+	elif e.is_action_pressed("tas"):
+		get_viewport().set_input_as_handled()
+		buka_halaman("tas")
 	elif e.is_action_pressed("jeda"):
 		get_viewport().set_input_as_handled()
 		buka_jeda()
@@ -243,14 +245,34 @@ func buka_jeda() -> void:
 		return
 	_catat_posisi()
 	pegang()
+	await _potret()
 	menu.visible = true
 	menu.jeda()
+
+func buka_halaman(n: String) -> void:
+	## peta atau tas langsung dari permainan; menutupnya kembali ke permainan
+	if mode != "main" or sibuk > 0:
+		return
+	pegang()
+	menu.asal = "main"
+	menu.call(n)
+
+func _potret() -> void:
+	## gambar kecil tanpa HUD untuk kartu simpanan
+	if DisplayServer.get_name() == "headless": return
+	await RenderingServer.frame_post_draw
+	var im := get_viewport().get_texture().get_image()
+	if im == null or im.is_empty(): return
+	im.convert(Image.FORMAT_RGB8)
+	im.resize(384, 216, Image.INTERPOLATE_BILINEAR)
+	Game.potret = im
 
 func _notification(w: int) -> void:
 	# Android: tombol kembali = jeda; aplikasi masuk latar = simpan otomatis
 	if w == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if mode == "main" and sibuk == 0:
-			buka_jeda()
+		if mode == "main" and sibuk == 0: buka_jeda()
+		elif menu != null and menu.kembali_android(): pass
+		elif ponsel != null and ponsel.visible: ponsel.tutup_layar()
 	elif w == NOTIFICATION_APPLICATION_PAUSED and mode == "main" and sibuk == 0:
 		simpan_auto()
 

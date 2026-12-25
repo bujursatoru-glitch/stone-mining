@@ -5,8 +5,8 @@ signal berubah
 signal grafis_berubah
 const PATH := "user://setelan.cfg"
 const DEF := {"sens": 1.0, "balik_y": false, "fov": 62, "gerak_kamera": true, "tombol": 1.0, "kidal": false, "subtitle": 1.0, "teks": 1.0, "warna": 0, "v_utama": 0.9, "v_musik": 0.7, "v_suasana": 0.8, "v_efek": 0.9, "peta": true, "bantu": true, "sentuh": -1}
-const AKSI := {"maju": KEY_W, "mundur": KEY_S, "kiri": KEY_A, "kanan": KEY_D, "lari": KEY_SHIFT, "lompat": KEY_SPACE, "aksi": KEY_E, "hp": KEY_TAB, "jeda": KEY_ESCAPE, "jurnal": KEY_J}
-const NAMA_AKSI := {"maju": "Maju", "mundur": "Mundur", "kiri": "Kiri", "kanan": "Kanan", "lari": "Lari", "lompat": "Lompat / lewati", "aksi": "Berinteraksi", "hp": "Buka ponsel", "jeda": "Jeda", "jurnal": "Daftar tugas"}
+const AKSI := {"maju": KEY_W, "mundur": KEY_S, "kiri": KEY_A, "kanan": KEY_D, "lari": KEY_SHIFT, "lompat": KEY_SPACE, "aksi": KEY_E, "hp": KEY_TAB, "peta": KEY_M, "tas": KEY_I, "jurnal": KEY_J, "jeda": KEY_ESCAPE}
+const NAMA_AKSI := {"maju": "Maju", "mundur": "Mundur", "kiri": "Kiri", "kanan": "Kanan", "lari": "Lari", "lompat": "Lompat / lewati", "aksi": "Berinteraksi", "hp": "Buka ponsel", "peta": "Peta desa", "tas": "Tas", "jurnal": "Daftar tugas", "jeda": "Jeda"}
 const PRESET := ["Sangat Rendah", "Rendah", "Sedang", "Tinggi", "Ultra"]
 const KUSTOM := 5
 ## Isi tiap preset, urut dari Sangat Rendah sampai Ultra. Semua kunci ini benar-benar dipakai oleh _pasang() dan Dunia.atur_mutu().
@@ -151,6 +151,16 @@ func berat(d: Dictionary) -> Array[String]:
 	for x: Array in [["tekstur", "tekstur", 2], ["bayang", "bayangan", 2], ["shader", "shader", 2], ["ao", "ambient occlusion", 2], ["skala", "skala render", .26], ["aa", "anti-aliasing", 2], ["pantul", "pantulan", 2], ["veg", "vegetasi", .55], ["pandang", "jarak pandang", .5]]:
 		if float(d[x[0]]) - float(s[x[0]]) >= x[2]: o.append(x[1])
 	return o
+
+func beban(d: Dictionary) -> float:
+	## Perkiraan beban GPU, 0 sampai 1 (1 = Ultra). Hanya untuk ditampilkan sebagai gambaran di menu.
+	var f := func(x: Dictionary) -> float:
+		var piksel := float(x.skala) * float(x.skala) * (.30 + .16 * float(x.shader) + .05 * float(x.pantul) + (.12 if float(x.ao) >= 3 and ssao_ada() else 0.0) + .05 * float(x.pasca)) * (1.0 + .10 * aa_efektif(x.aa))
+		var isi_ := .10 + .07 * float(x.bayang) + .16 * float(x.veg) + .14 * float(x.pandang) + .03 * float(x.lod) + .02 * float(x.partikel)
+		return piksel + isi_
+	return clampf(f.call(d) / f.call(isi_preset(4)), 0, 1)
+
+func memori_tekstur(d: Dictionary) -> int: return [10, 12, 17, 49][int(d.tekstur)]   # MB, hasil ukur di dalam gim (tests/ukur.gd)
 
 func jarak_ik() -> float: return [3.0, 6.0, 11.0, 16.0][int(q("lod"))]   # sejauh ini telapak kaki tokoh lain dihitung menapak
 

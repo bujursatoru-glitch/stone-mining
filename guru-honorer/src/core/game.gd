@@ -135,6 +135,8 @@ func jalankan(e: String) -> bool:
 	return ok
 
 # ---------- simpan / muat ----------
+var potret: Image          # tangkapan layar kecil untuk kartu simpanan
+func path_potret(slot: int) -> String: return "%s/slot%d.jpg" % [dir, slot]
 func _path(slot: int, bak := false) -> String: return "%s/slot%d%s" % [dir, slot, ".bak" if bak else ".json"]
 
 func simpan(slot: int) -> bool:
@@ -145,6 +147,7 @@ func simpan(slot: int) -> bool:
 	if err != OK or _baca(tmp).is_empty(): notif.emit("Gagal menyimpan: ruang penyimpanan mungkin penuh.", "buruk"); return false
 	if not _baca(_path(slot)).is_empty(): DirAccess.copy_absolute(_path(slot), _path(slot, true))
 	if DirAccess.rename_absolute(tmp, _path(slot)) != OK: notif.emit("Gagal menyimpan berkas.", "buruk"); return false
+	if potret: potret.save_jpg(path_potret(slot), .82)
 	return true
 
 func _baca(p: String) -> Dictionary:
@@ -179,7 +182,7 @@ func _gabung(dasar: Dictionary, d: Dictionary) -> Dictionary:
 	return dasar
 
 func hapus(slot: int) -> void:
-	for p in [_path(slot), _path(slot, true)]: if FileAccess.file_exists(p): DirAccess.remove_absolute(p)
+	for p in [_path(slot), _path(slot, true), path_potret(slot)]: if FileAccess.file_exists(p): DirAccess.remove_absolute(p)
 
 func terakhir() -> int:
 	var b := -1; var t := ""

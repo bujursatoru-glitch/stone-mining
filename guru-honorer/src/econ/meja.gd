@@ -6,7 +6,8 @@ signal usai(r: Variant)
 var u: Node
 var bot := false
 var _ot: Callable
-const WARUNG := [["Beras 1 kg", 15000, "tas.beras:+3", "Tiga kali masak"], ["Telur 3 butir", 7500, "tas.lauk:+2", "Dua kali lauk"], ["Tempe dan sayur", 9000, "tas.lauk:+2", "Dua kali lauk"], ["Nasi bungkus", 13000, "energi:+26;stres:-3;flag:makan_malam", "Dimakan sekarang"], ["Kopi seduh", 3000, "energi:+8", "Kepala lebih ringan"], ["Bensin 1 botol", 12000, "bensin:+34", "Kira-kira dua hari pulang pergi"], ["Kerupuk untuk kelas", 5000, "flag:kerupuk", "Kejutan kecil untuk VIII-B"]]
+const WARUNG := [["Beras 1 kg", 15000, "tas.beras:+3", "Tiga kali masak"], ["Telur 3 butir", 7500, "tas.lauk:+2", "Dua kali lauk"], ["Tempe dan sayur", 9000, "tas.lauk:+2", "Dua kali lauk"], ["Bekal roti dan air", 8000, "tas.bekal:+1", "Disimpan di Tas, dimakan kapan saja"], ["Nasi bungkus", 13000, "energi:+26;stres:-3;flag:makan_malam", "Dimakan sekarang"], ["Kopi seduh", 3000, "energi:+8", "Kepala lebih ringan"], ["Bensin 1 botol", 12000, "bensin:+34", "Kira-kira dua hari pulang pergi"], ["Kerupuk untuk kelas", 5000, "flag:kerupuk", "Kejutan kecil untuk VIII-B"]]
+const IKON_WARUNG := ["beras", "mangkuk", "mangkuk", "tas", "mangkuk", "mangkuk", "bensin", "kotak"]
 const TAGIHAN := [{"id": "obat", "n": "Obat Ibu", "h": 120000, "dari": 1, "k": "Persediaan di kampung tinggal beberapa hari."}, {"id": "listrik", "n": "Token listrik", "h": 22500, "dari": 1, "k": "Meteran rumah kontrakan sudah berbunyi."}, {"id": "sewa", "n": "Sisa sewa kontrakan", "h": 150000, "dari": 2, "k": "Pemilik rumah sudah dua kali bertanya baik-baik."}]
 const BERKAS := {"pilah": [{"judul": "Berkas penilaian administrasi", "p": "Letakkan tiap dokumen ke map yang benar.", "b": ["Pembelajaran", "Kesiswaan", "Keuangan"], "i": [["Modul ajar kelas VIII", 0], ["Daftar hadir VIII-B", 1], ["Kuitansi kapur dan spidol", 2], ["Jurnal mengajar minggu ini", 0], ["Surat izin Putri", 1], ["Rekap honor bulan berjalan", 2], ["Kisi-kisi ulangan", 0], ["Buku catatan wali kelas", 1]]}, {"judul": "Map lama di lemari", "p": "Yang ini dari tahun-tahun lalu. Tetap harus rapi.", "b": ["Pembelajaran", "Kesiswaan", "Keuangan"], "i": [["Usulan perbaikan atap (ketiga)", 2], ["Data alamat murid", 1], ["Program semester", 0], ["Tagihan listrik sekolah", 2], ["Prestasi voli tingkat kecamatan", 1], ["Catatan supervisi Bu Indah", 0]]}]}
 const IKAN := {"pilah": [{"judul": "Memilah ikan", "p": "25 cm ke atas dijual, 10 sampai 24 cm dijemur, di bawah 10 cm dilepas lagi.", "b": ["Dijual", "Dijemur", "Dilepas"], "i": [["Haruan 34 cm", 0], ["Sepat 14 cm", 1], ["Anak haruan 7 cm", 2], ["Baung 41 cm", 0], ["Papuyu 12 cm", 1], ["Sepat 8 cm", 2], ["Haruan 25 cm", 0]]}, {"judul": "Keranjang kedua", "p": "Aturannya sama. Pengepul datang sebentar lagi.", "b": ["Dijual", "Dijemur", "Dilepas"], "i": [["Baung 24 cm", 1], ["Papuyu 9 cm", 2], ["Haruan 29 cm", 0], ["Sepat 16 cm", 1], ["Baung 52 cm", 0], ["Anak baung 6 cm", 2]]}]}
@@ -16,7 +17,7 @@ func _buka(c: Control) -> void:
 	Ui.bersih(self); add_child(c); visible = true
 	if not Setelan.sentuh():
 		var b := u.menu._tombol_pertama(c) as Button
-		if b: b.grab_focus.call_deferred()
+		if b: Ui.fokus(b)
 func _tutup(r: Variant = null) -> void: Ui.bersih(self); visible = false; usai.emit(r)
 func _tunggu(ot: Callable) -> Variant:
 	if bot: _bot(ot)
@@ -71,8 +72,11 @@ func warung() -> void:
 	g.f = func():
 		var v := _lembar("Warung Acil Imah", "Uangmu %s. Beras %d, lauk %d, bensin %d%%." % [Game.rp(Game.S.uang), int(Game.S.tas.beras), int(Game.S.tas.lauk), int(Game.S.bensin)], 700); var b := Ui.vbox(6); var s := Ui.gulir(b); s.custom_minimum_size.y = 380; v.add_child(s)
 		for x in WARUNG:
-			var h := Ui.hbox(10)
+			var h := Ui.hbox(14)
 			b.add_child(h)
+			var ik := Ui.Ikon.new(IKON_WARUNG[WARUNG.find(x)], 28, Ui.KUNYIT)
+			ik.size_flags_vertical = SIZE_SHRINK_CENTER
+			h.add_child(ik)
 			var vv := Ui.vbox(0)
 			h.add_child(Ui.isi(vv))
 			vv.add_child(Ui.label(x[0], 18, Ui.KERTAS, "Jakarta-SemiBold"))

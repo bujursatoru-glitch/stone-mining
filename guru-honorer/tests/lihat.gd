@@ -13,14 +13,18 @@ func _jalan():
 	var G = root.get_node("Game"); var St = root.get_node("Setelan"); G.dir = "user://uji"; DirAccess.make_dir_recursive_absolute(G.dir); if arg.has("sentuh"): St.v.sentuh = 1
 	if arg.has("q"): St.atur_grafis(St.isi_preset(int(arg.q)))
 	u = load("res://src/utama.tscn").instantiate(); root.add_child(u); current_scene = u
-	while u.mode == "muat": await process_frame
+	var fr := 0
+	while u.mode == "muat":
+		await process_frame
+		fr += 1
+		if arg.has("muat") and fr == int(arg.muat): await foto("muat")
 	await t(1.3)
 	for s in arg.get("do", "foto:judul").split(","):
 		var p: PackedStringArray = s.split(":")
 		match p[0]:
 			"foto": await foto(p[1])
 			"tunggu": await t(float(p[1]))
-			"menu": u.menu.call(p[1])
+			"menu": u.menu.callv(p[1], [int(p[2]) != 0] if p.size() > 2 else [])
 			"cipta": u._cipta()
 			"main":
 				G.S = G.baru(); G.S.nama = "Ratih"; G.S.mapel = int(arg.get("mapel", 0)); G.S.gender = arg.get("g", "p"); if arg.get("g", "p") == "l": G.S.nama = "Arif"
@@ -38,6 +42,12 @@ func _jalan():
 					if p[1] in x.label and not ada: ada = true; print("-> ", x.label); u.pegang(); _coba(x)
 				if not ada: print("TIDAK ADA: ", p[1], " dari ", u._titik().map(func(x): return x.label))
 			"yaw": u.pemain.yaw = deg_to_rad(float(p[1])); u.pemain.pitch = float(p[2]) if p.size() > 2 else -.12
+			"kam":
+				var k := Array(p.slice(1)).map(func(x): return float(x))
+				u.hud.visible = false; u.pemain.cam_bebas = true; u.pemain.aktif = false; u.pemain.tokoh.visible = true
+				u.pemain.cam.look_at_from_position(Vector3(k[0], k[1], k[2]), Vector3(k[3], k[4], k[5])); u.pemain.cam.fov = k[6]
+			"pose": u.pemain.tokoh.main(p[1])
+			"sembunyi_hud": u._ui.visible = false
 			"maju_": u.pemain.stik = Vector2(0, -float(p[1]))
 			"misi": G.misi_ke(p[1], int(p[2]))
 			"bicara": u.pegang(); u.bicara(p[1])

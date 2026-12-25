@@ -1,147 +1,310 @@
 class_name Menu
 extends Control
-## Menu utama, slot simpan, pengaturan, galeri, kredit, jeda, dan pembuat karakter.
+## Menu utama, jeda, simpanan, galeri, dan kredit. Pengaturan, pembuat karakter, peta, dan tas punya berkas sendiri.
 
 signal mulai_baru
 signal muat_slot(i: int)
 signal tutup
 signal ke_judul
 signal putar_galeri(id: String)
+const TEPI := 64
 var u: Node
-var asal := ""      # "judul" atau "jeda"
+var asal := ""      # "judul", "jeda", "cipta", atau "main" (dibuka langsung dari permainan)
 var _isi: Control
-var _rebind := ""
+var _kembali := Callable()
 
-func siapkan(utama: Node) -> void: u = utama; set_anchors_and_offsets_preset(PRESET_FULL_RECT); theme = Ui.tema(); mouse_filter = MOUSE_FILTER_IGNORE; visible = false
+func siapkan(utama: Node) -> void:
+	u = utama
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	theme = Ui.tema()
+	mouse_filter = MOUSE_FILTER_IGNORE
+	visible = false
 
-func _ganti(c: Control) -> void:
-	Ui.bersih(self); _isi = c; add_child(c); visible = true; mouse_filter = MOUSE_FILTER_STOP
-	var b := _tombol_pertama(c); if b and not Setelan.sentuh(): b.grab_focus.call_deferred()
-func _tombol_pertama(n: Node) -> Button:
+func _ganti(c: Control, kembali := Callable()) -> void:
+	Ui.bersih(self)
+	_isi = c
+	_kembali = kembali
+	add_child(c)
+	visible = true
+	mouse_filter = MOUSE_FILTER_STOP
+	var b := _tombol_pertama(c)
+	if b and not Setelan.sentuh(): Ui.fokus(b)
+
+func _tombol_pertama(n: Node) -> Control:
 	for c in n.get_children():
-		if c is Button and not c.disabled and c.focus_mode == FOCUS_ALL: return c
+		if c is Control and c.focus_mode == FOCUS_ALL and not (c is Button and c.disabled) and not c.has_meta("lewat") and not c is ScrollContainer: return c
 		var r := _tombol_pertama(c)
 		if r: return r
 	return null
-func sembunyi() -> void: Ui.bersih(self); visible = false; mouse_filter = MOUSE_FILTER_IGNORE; asal = ""
 
-func judul() -> void:
-	asal = "judul"; var r := Control.new(); r.set_anchors_and_offsets_preset(PRESET_FULL_RECT); var g := TextureRect.new(); var gt := GradientTexture2D.new(); var gr := Gradient.new(); gr.set_color(0, Color(.03, .05, .045, .92)); gr.set_color(1, Color(.03, .05, .045, 0)); gt.gradient = gr; gt.fill_to = Vector2(1, 0); g.texture = gt; g.set_anchors_and_offsets_preset(PRESET_FULL_RECT); g.anchor_right = .62; g.mouse_filter = MOUSE_FILTER_IGNORE; r.add_child(g)
-	var v := Ui.vbox(9); v.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE); v.offset_left = 72; v.offset_right = 520; v.offset_top = 40; v.offset_bottom = -28; v.alignment = BoxContainer.ALIGNMENT_CENTER; r.add_child(v)
-	v.add_child(Ui.label("Aku Seorang", 34, Ui.REDUP, "Lora-Italic")); var j := Ui.label("Guru Honorer", 64, Ui.KERTAS, "Lora-SemiBold"); v.add_child(j); var tg := Ui.label("Mereka mendidik generasi masa depan. Tetapi siapa yang memperjuangkan masa depan mereka?", 17, Ui.REDUP, "Jakarta-Regular", true); tg.custom_minimum_size.x = 430; v.add_child(tg); v.add_child(Ui.jarak(14))
-	var t := Game.terakhir(); var lj := Ui.tombol("Lanjutkan", func(): muat_slot.emit(t), true); lj.disabled = t < 0; lj.visible = t >= 0; v.add_child(lj); v.add_child(Ui.tombol("Permainan Baru", func(): mulai_baru.emit(), t < 0)); v.add_child(Ui.tombol("Pilih Slot", slot.bind(false)))
-	var gd := Ui.grid(2, 9); v.add_child(gd); gd.add_child(Ui.isi(Ui.tombol("Pengaturan", pengaturan))); gd.add_child(Ui.isi(Ui.tombol("Galeri", galeri))); gd.add_child(Ui.isi(Ui.tombol("Kredit", kredit))); gd.add_child(Ui.isi(Ui.tombol("Keluar", func(): get_tree().quit())))
-	var d := Ui.label("Karya fiksi. Tokoh, sekolah, dan peristiwa adalah rekaan. Besaran honor hanya skenario cerita, bukan standar nasional.\nv" + str(ProjectSettings.get_setting("application/config/version")) + " · " + Setelan.perangkat(), 13, Color(Ui.KERTAS, .55), "Jakarta-Regular", true); d.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT); d.offset_left = -560; d.offset_right = -24; d.offset_top = -78; d.offset_bottom = -14; d.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; r.add_child(d); _ganti(r)
+func sembunyi() -> void:
+	Ui.bersih(self)
+	visible = false
+	mouse_filter = MOUSE_FILTER_IGNORE
+	asal = ""
 
-func _bingkai(jd: String, isi: Control, lebar := 760, kembali := Callable()) -> void:
-	var p := Ui.panel(26); p.custom_minimum_size = Vector2(lebar, 0); var v := Ui.vbox(14); p.add_child(v); var h := Ui.hbox(); v.add_child(h); h.add_child(Ui.isi(Ui.judul(jd))); h.add_child(Ui.tombol("Kembali", kembali if kembali.is_valid() else _balik)); v.add_child(Ui.garis()); v.add_child(isi); _ganti(Ui.tengah(p, .6))
 func _balik() -> void:
-	if asal == "judul": judul()
-	else: jeda()
+	match asal:
+		"judul": judul()
+		"main": tutup.emit()
+		_: jeda()
 
+func _input(e: InputEvent) -> void:
+	if not visible or not e.is_action_pressed("jeda") or e.is_echo(): return
+	if _kembali.is_valid():
+		get_viewport().set_input_as_handled()
+		_kembali.call()
+
+func kembali_android() -> bool:
+	## tombol kembali Android: mundur satu halaman
+	if visible and _kembali.is_valid():
+		_kembali.call()
+		return true
+	return false
+
+func _penuh() -> Control:
+	var r := Control.new()
+	r.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	r.mouse_filter = MOUSE_FILTER_IGNORE
+	return r
+
+func halaman(jd: String, sub := "", lebar := 0, gelap := .80) -> VBoxContainer:
+	## kerangka halaman penuh: panah kembali, judul, lalu ruang isi. Mengembalikan wadah isinya.
+	var r := _penuh()
+	var bg := ColorRect.new()
+	bg.color = Color(.022, .034, .030, gelap)
+	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	r.add_child(bg)
+	var v := Ui.vbox(18)
+	v.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	v.offset_left = TEPI
+	v.offset_right = -TEPI
+	v.offset_top = 30
+	v.offset_bottom = -26
+	if lebar > 0:
+		v.anchor_left = .5
+		v.anchor_right = .5
+		v.offset_left = -lebar / 2.0
+		v.offset_right = lebar / 2.0
+	r.add_child(v)
+	var h := Ui.hbox(16)
+	v.add_child(h)
+	var b := Ui.tombol_ikon("kiri", func(): _kembali.call(), 48)
+	h.add_child(b)
+	var t := Ui.vbox(0)
+	t.size_flags_vertical = SIZE_SHRINK_CENTER
+	h.add_child(Ui.isi(t))
+	t.add_child(Ui.judul(jd, 32))
+	if sub: t.add_child(Ui.mini(sub))
+	var isi := Ui.vbox(12)
+	v.add_child(Ui.isi(isi, true, true))
+	Ui.muncul(v)
+	r.set_meta("kepala", h)
+	r.set_meta("isi", isi)
+	return isi
+
+func _akar(isi: Control) -> Control: return isi.get_parent().get_parent()
+
+# ---------- menu utama ----------
+func judul() -> void:
+	asal = "judul"
+	var r := _penuh()
+	r.add_child(Ui.kabut(Vector2.ZERO, Vector2(.62, 0), .94))
+	r.add_child(Ui.kabut(Vector2(0, 1), Vector2(0, .72), .55))
+	var v := Ui.vbox(0)
+	v.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE)
+	v.offset_left = 84
+	v.offset_right = 640
+	v.offset_top = 34
+	v.offset_bottom = -58
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	r.add_child(v)
+	v.add_child(Ui.label("Aku Seorang", 28, Ui.KUNYIT, "Lora-Italic"))
+	v.add_child(Ui.label("Guru Honorer", 66, Ui.KERTAS, "Lora-SemiBold"))
+	var tg := Ui.label("Mereka mendidik generasi masa depan. Tetapi siapa yang memperjuangkan masa depan mereka?", 17, Ui.REDUP, "Jakarta-Regular", true)
+	tg.custom_minimum_size.x = 430
+	tg.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	v.add_child(tg)
+	v.add_child(Ui.jarak(24))
+	var t := Game.terakhir()
+	if t >= 0:
+		var d := Game.info(t)
+		v.add_child(Ui.Butir.new("Lanjutkan", func(): muat_slot.emit(t), "%s %s, hari ke-%d, pukul %s" % ["Pak" if d.gender == "l" else "Bu", d.nama, int(d.hari), Game.jam_teks(float(d.jam))]))
+	v.add_child(Ui.Butir.new("Permainan Baru", func(): mulai_baru.emit()))
+	if t >= 0: v.add_child(Ui.Butir.new("Muat Permainan", slot.bind(false)))
+	v.add_child(Ui.Butir.new("Galeri Adegan", galeri))
+	v.add_child(Ui.Butir.new("Pengaturan", pengaturan))
+	v.add_child(Ui.Butir.new("Kredit", kredit))
+	v.add_child(Ui.Butir.new("Keluar", func(): get_tree().quit()))
+	var n := 0
+	for c in v.get_children():
+		if c is Ui.Butir: Ui.muncul(c, Vector2(-18, 0), .30, .05 * n)
+		n += 1
+	var k := Ui.label("Karya fiksi. Tokoh dan peristiwanya rekaan, besaran honor hanya skenario cerita.   v%s" % str(ProjectSettings.get_setting("application/config/version")), 13, Color(Ui.KERTAS, .5))
+	k.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
+	k.offset_left = 84
+	k.offset_top = -40
+	k.offset_bottom = -20
+	r.add_child(k)
+	_ganti(r)
+
+# ---------- jeda ----------
 func jeda() -> void:
-	asal = "jeda"; var p := Ui.panel(28); p.custom_minimum_size = Vector2(400, 0); var v := Ui.vbox(10); p.add_child(v); v.add_child(Ui.judul("Jeda")); v.add_child(Ui.mini("%s, hari ke-%d pukul %s" % [Game.nama_hari(), Game.S.hari, Game.jam_teks()])); v.add_child(Ui.jarak(6)); v.add_child(Ui.tombol("Lanjutkan", func(): tutup.emit(), true)); v.add_child(Ui.tombol("Simpan Permainan", slot.bind(true))); v.add_child(Ui.tombol("Muat Permainan", slot.bind(false))); v.add_child(Ui.tombol("Pengaturan", pengaturan))
-	v.add_child(Ui.tombol("Simpan & Keluar ke Menu", func(): if Game.simpan(0): ke_judul.emit())); _ganti(Ui.tengah(p, .6))
+	asal = "jeda"
+	var r := _penuh()
+	var bg := ColorRect.new()
+	bg.color = Color(.022, .034, .030, .42)
+	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	r.add_child(bg)
+	r.add_child(Ui.kabut(Vector2.ZERO, Vector2(.60, 0), .92))
+	var v := Ui.vbox(0)
+	v.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE)
+	v.offset_left = 84
+	v.offset_right = 560
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	r.add_child(v)
+	v.add_child(Ui.label("%s, hari ke-%d" % [Game.nama_hari(), int(Game.S.hari)], 17, Ui.KUNYIT, "Jakarta-SemiBold"))
+	v.add_child(Ui.label(Game.jam_teks(), 58, Ui.KERTAS, "Lora-SemiBold"))
+	v.add_child(Ui.jarak(18))
+	for x: Array in [["Lanjutkan", func(): tutup.emit()], ["Peta Desa", peta], ["Tas", tas], ["Simpan Permainan", slot.bind(true)], ["Muat Permainan", slot.bind(false)], ["Pengaturan", pengaturan], ["Simpan dan Keluar", func(): if Game.simpan(0): ke_judul.emit()]]:
+		v.add_child(Ui.Butir.new(x[0], x[1], "", 23))
+	var tj := Game.tujuan()
+	if tj:
+		var w := Ui.vbox(4)
+		w.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
+		w.offset_left = -480
+		w.offset_right = -TEPI
+		w.offset_top = -150
+		w.offset_bottom = -48
+		w.alignment = BoxContainer.ALIGNMENT_END
+		r.add_child(w)
+		for x: Array in [[tj.judul, 15, Ui.KUNYIT, "Jakarta-SemiBold"], [tj.teks, 20, Ui.KERTAS, "Jakarta-SemiBold"]]:
+			var l := Ui.bayangan(Ui.label(x[0], x[1], x[2], x[3], true))
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			w.add_child(l)
+	Ui.muncul(v, Vector2(-22, 0))
+	_ganti(r, func(): tutup.emit())
 
+# ---------- simpanan ----------
 func slot(menyimpan: bool) -> void:
-	var v := Ui.vbox(10)
+	var v := halaman("Simpan Permainan" if menyimpan else "Muat Permainan", "", 860)
 	for i in Game.SLOT:
 		if menyimpan and i == 0: continue
-		var d := Game.info(i); var h := Ui.hbox(10); var t := "Kosong"
-		if d.has("rusak"): t = "Berkas rusak dan cadangannya tidak terbaca"
-		elif d: t = "%s %s · %s · Hari %d · %s\n%s" % ["Pak" if d.gender == "l" else "Bu", d.nama, Game.MAPEL[int(d.mapel)], int(d.hari), Game.rp(int(d.uang)), str(d.get("waktu_simpan", ""))]
-		var tx := Ui.isi(Ui.label(("Otomatis" if i == 0 else "Slot %d" % i) + "\n" + t, 17, Ui.KERTAS, "Jakarta-Regular", true)); h.add_child(tx); var ok := not d.is_empty() and not d.has("rusak")
-		if menyimpan: h.add_child(Ui.tombol("Timpa" if ok else "Simpan", func(): if Game.simpan(i): Game.notif.emit("Tersimpan di slot %d" % i, "baik"); slot(true), true))
-		else: var b := Ui.tombol("Muat", func(): muat_slot.emit(i), true); b.disabled = not ok; h.add_child(b)
-		if not d.is_empty() and i > 0: h.add_child(Ui.tombol("Hapus", func(): _yakin("Hapus slot %d? Progres di dalamnya hilang permanen." % i, func(): Game.hapus(i); slot(menyimpan), func(): slot(menyimpan))))
-		v.add_child(h); v.add_child(Ui.garis())
-	_bingkai("Simpan Permainan" if menyimpan else "Pilih Slot", v, 780)
+		v.add_child(_kartu_slot(i, menyimpan))
+	_ganti(_akar(v), _balik)
 
-func _yakin(t: String, ya: Callable, tidak: Callable) -> void:
-	var p := Ui.panel(28); p.custom_minimum_size.x = 480; var v := Ui.vbox(16); p.add_child(v); v.add_child(Ui.label(t, 21, Ui.KERTAS, "Jakarta-SemiBold", true)); var h := Ui.hbox(); v.add_child(h); h.add_child(Ui.isi(Ui.tombol("Batal", tidak))); h.add_child(Ui.isi(Ui.tombol("Ya, hapus", ya))); _ganti(Ui.tengah(p, .6))
+func _kartu_slot(i: int, menyimpan: bool) -> Control:
+	var d := Game.info(i)
+	var rusak := d.has("rusak")
+	var ada := not d.is_empty() and not rusak
+	var p := Ui.panel(12, Color(1, 1, 1, .055), 14)
+	var h := Ui.hbox(18)
+	p.add_child(h)
+	h.add_child(_potret(i, ada))
+	var t := Ui.vbox(2)
+	t.size_flags_vertical = SIZE_SHRINK_CENTER
+	h.add_child(Ui.isi(t))
+	t.add_child(Ui.label("Simpanan otomatis" if i == 0 else "Slot %d" % i, 14, Ui.KUNYIT, "Jakarta-SemiBold"))
+	if ada:
+		t.add_child(Ui.label("%s %s, guru %s" % ["Pak" if d.gender == "l" else "Bu", d.nama, Game.MAPEL[int(d.mapel)]], 20, Ui.KERTAS, "Jakarta-SemiBold"))
+		t.add_child(Ui.mini("Hari ke-%d pukul %s, %s" % [int(d.hari), Game.jam_teks(float(d.jam)), Game.rp(int(d.uang))]))
+		t.add_child(Ui.mini("Disimpan " + str(d.get("waktu_simpan", "")), Color(Ui.REDUP, .7)))
+	else: t.add_child(Ui.label("Berkas rusak dan cadangannya tidak terbaca" if rusak else "Kosong", 18, Ui.REDUP))
+	var b := Ui.vbox(6)
+	b.size_flags_vertical = SIZE_SHRINK_CENTER
+	h.add_child(b)
+	var utama: Button
+	if menyimpan:
+		var simpan := func():
+			if Game.simpan(i): Game.notif.emit("Tersimpan di slot %d" % i, "baik")
+			slot(true)
+		utama = Ui.tombol("Timpa" if ada else "Simpan", func(): _yakin("Timpa simpanan di slot %d?" % i, "Simpanan lama di slot ini akan diganti.", simpan, slot.bind(true), "Timpa") if ada else simpan.call(), true)
+	else:
+		utama = Ui.tombol("Muat", func(): muat_slot.emit(i), true)
+		utama.disabled = not ada
+		if utama.disabled: utama.visible = false
+	utama.custom_minimum_size.x = 120
+	b.add_child(utama)
+	if not d.is_empty() and i > 0:
+		b.add_child(Ui.tombol("Hapus", func(): _yakin("Hapus slot %d?" % i, "Progres di dalamnya hilang permanen.", func(): Game.hapus(i); slot(menyimpan), slot.bind(menyimpan), "Hapus")))
+	return p
 
-# ---------- pengaturan ----------
+func _potret(i: int, ada: bool) -> Control:
+	var k := Ui.panel(0, Color(1, 1, 1, .05), 8)
+	k.custom_minimum_size = Vector2(192, 108)
+	k.clip_contents = true
+	var im := Image.new()
+	if ada and FileAccess.file_exists(Game.path_potret(i)) and im.load_jpg_from_buffer(FileAccess.get_file_as_bytes(Game.path_potret(i))) == OK:
+		var t := TextureRect.new()
+		t.texture = ImageTexture.create_from_image(im)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		k.add_child(t)
+	else:
+		var c := CenterContainer.new()
+		c.add_child(Ui.Ikon.new("buku", 30, Color(Ui.REDUP, .5)))
+		k.add_child(c)
+	return k
+
+func _yakin(t: String, ket: String, ya: Callable, tidak: Callable, kata := "Ya") -> void:
+	var p := Ui.panel(28)
+	p.custom_minimum_size.x = 460
+	var v := Ui.vbox(8)
+	p.add_child(v)
+	v.add_child(Ui.judul(t, 25))
+	if ket: v.add_child(Ui.label(ket, 17, Ui.REDUP, "Jakarta-Regular", true))
+	v.add_child(Ui.jarak(8))
+	var h := Ui.hbox()
+	v.add_child(h)
+	h.add_child(Ui.isi(Ui.tombol("Batal", tidak)))
+	h.add_child(Ui.isi(Ui.tombol(kata, ya, true)))
+	_ganti(Ui.tengah(p, .72), tidak)
+
+# ---------- halaman lain ----------
 func pengaturan(tab := 0) -> void:
-	var v := Ui.vbox(10); var h := Ui.hbox(8); v.add_child(h); var nama := ["Grafis", "Kontrol", "Audio", "Teks & Akses"]
-	for i in nama.size(): h.add_child(Ui.isi(Ui.tombol(nama[i], pengaturan.bind(i), i == tab)))
-	var b := Ui.vbox(12); var s := Ui.gulir(b); s.custom_minimum_size.y = 400; v.add_child(s); b.add_child(Ui.jarak(2))
-	match tab:
-		0:
-			_pilih(b, "Kualitas grafis", "grafis", [[-1, "Otomatis"], [0, "Rendah"], [1, "Sedang"], [2, "Tinggi"], [3, "Ultra"]]); _geser(b, "Skala resolusi 3D", "skala", .5, 1.0, .05, "%d%%", 100); _pilih(b, "Batas FPS", "fps", [[30, "30"], [60, "60"], [90, "90"], [0, "Bebas"]]); _geser(b, "Sudut pandang", "fov", 50, 85, 1, "%d derajat"); _saklar(b, "Mode hemat baterai (30 FPS)", "hemat")
-			b.add_child(Ui.mini("Terpilih sekarang: " + ["Rendah", "Sedang", "Tinggi", "Ultra"][Setelan.grafis()] + ". Kualitas mengatur bayangan, kepadatan rumput, jarak detail, dan anti-aliasing."))
-		1:
-			_geser(b, "Sensitivitas kamera", "sens", .2, 2.5, .1, "%.1f"); _saklar(b, "Balik sumbu vertikal", "balik_y"); _pilih(b, "Tampilan kontrol", "sentuh", [[-1, "Otomatis"], [0, "PC"], [1, "Sentuh"]]); _geser(b, "Ukuran tombol sentuh", "tombol", .7, 1.5, .1, "%d%%", 100); _saklar(b, "Tata letak kidal (joystick di kanan)", "kidal"); _saklar(b, "Peta kecil", "peta"); _saklar(b, "Penanda tujuan", "bantu"); b.add_child(Ui.label("Tombol keyboard", 19, Ui.KUNYIT, "Jakarta-Bold")); var g := Ui.grid(4); b.add_child(g)
-			for a: String in Setelan.AKSI: g.add_child(Ui.isi(Ui.label(Setelan.NAMA_AKSI[a], 17))); var t := Ui.tombol("Tekan tombol..." if _rebind == a else Setelan.nama_kunci(a), func(): _rebind = a; pengaturan(1), _rebind == a); t.custom_minimum_size = Vector2(150, 44); g.add_child(t)
-		2:
-			for x in [["Volume utama", "v_utama"], ["Musik", "v_musik"], ["Suasana", "v_suasana"], ["Efek", "v_efek"]]: _geser(b, x[0], x[1], 0, 1, .05, "%d%%", 100)
-			b.add_child(Ui.mini("Dialog belum bersuara; semuanya tampil sebagai subtitle."))
-		3:
-			_geser(b, "Ukuran subtitle", "subtitle", .8, 1.6, .1, "%d%%", 100); _geser(b, "Ukuran teks menu", "teks", .85, 1.25, .05, "%d%%", 100); _pilih(b, "Mode buta warna", "warna", [[0, "Normal"], [1, "Protanopia"], [2, "Deuteranopia"], [3, "Tritanopia"]]); _saklar(b, "Gerakan kamera dan efek gerak", "gerak_kamera")
-			b.add_child(Ui.mini("Status di layar selalu disertai ikon atau teks, tidak hanya warna."))
-	_bingkai("Pengaturan", v, 820); _tab = tab
-var _tab := 0
-func _input(e: InputEvent) -> void:
-	if _rebind != "" and e is InputEventKey and e.pressed:
-		get_viewport().set_input_as_handled()
-		if e.keycode != KEY_ESCAPE or _rebind == "jeda":
-			Setelan.atur_kunci(_rebind, e.physical_keycode if e.physical_keycode else e.keycode)
-	elif visible and e.is_action_pressed("jeda") and _rebind == "" and asal == "jeda" and _isi: get_viewport().set_input_as_handled(); tutup.emit(); return
-	else: return
-	_rebind = ""; pengaturan(1)
+	var p := Pengaturan.new()
+	p.menu = self
+	p.tab = tab
+	_ganti(p, func(): if p.boleh_keluar(): _balik())
 
-func _baris(b: Control, t: String) -> HBoxContainer: var h := Ui.hbox(14); b.add_child(h); var l := Ui.label(t, 18); l.custom_minimum_size.x = 270; l.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(l); return h
-func _geser(b: Control, t: String, k: String, a: float, z: float, st: float, f: String, kali := 1.0) -> void:
-	var h := _baris(b, t); var s := HSlider.new(); s.min_value = a; s.max_value = z; s.step = st; s.value = Setelan.v[k]; s.custom_minimum_size.y = 40; Ui.isi(s); var l := Ui.label(f % (Setelan.v[k] * kali), 17, Ui.KUNYIT); l.custom_minimum_size.x = 90; l.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(s); h.add_child(l); s.value_changed.connect(func(x): l.text = f % (x * kali); Setelan.atur(k, x))
-func _pilih(b: Control, t: String, k: String, o: Array) -> void:
-	var h := _baris(b, t); for x in o: var bt := Ui.tombol(x[1], func(): Setelan.atur(k, x[0]); pengaturan(_tab), Setelan.v[k] == x[0]); bt.custom_minimum_size.y = 42; bt.add_theme_font_size_override("font_size", 15); h.add_child(Ui.isi(bt))
-func _saklar(b: Control, t: String, k: String) -> void: var h := _baris(b, t); h.get_child(0).custom_minimum_size.x = 420; h.add_child(Ui.isi(Control.new())); var bt := Ui.tombol("Aktif" if Setelan.v[k] else "Mati", func(): Setelan.atur(k, not Setelan.v[k]); pengaturan(_tab), Setelan.v[k]); bt.custom_minimum_size = Vector2(120, 42); h.add_child(bt)
+func peta() -> void: _ganti(LayarPeta.buat(self), _balik)
+func tas() -> void:
+	var v := halaman("Tas", "Barang yang kamu bawa hari ini", 940)
+	LayarTas.isi(self, v)
+	_ganti(_akar(v), _balik)
 
 func galeri() -> void:
-	var v := Ui.vbox(10); var g := Game.baca_json("res://data/sinema.json")
-	for id: String in g: var ada := Game.galeri_ada(id); var h := Ui.hbox(); h.add_child(Ui.isi(Ui.label(g[id].nama if ada else "Belum terbuka", 19, Ui.KERTAS if ada else Ui.REDUP))); var b := Ui.tombol("Putar" if ada else "Terkunci", func(): putar_galeri.emit(id)); b.disabled = not ada; h.add_child(b); v.add_child(h)
-	_bingkai("Galeri Adegan", v, 640)
+	var v := halaman("Galeri Adegan", "Adegan terbuka setelah kamu melihatnya di dalam cerita", 980)
+	var g := Ui.grid(2, 12)
+	v.add_child(Ui.gulir(g))
+	var s := Game.baca_json("res://data/sinema.json")
+	for id: String in s:
+		var ada := Game.galeri_ada(id)
+		var p := Ui.panel(16, Color(1, 1, 1, .06 if ada else .03), 12)
+		var h := Ui.hbox(14)
+		p.add_child(h)
+		var ik := Ui.Ikon.new("putar" if ada else "gembok", 26, Ui.KUNYIT if ada else Color(Ui.REDUP, .5))
+		ik.size_flags_vertical = SIZE_SHRINK_CENTER
+		h.add_child(ik)
+		var l := Ui.label(s[id].nama if ada else "Belum terbuka", 19, Ui.KERTAS if ada else Color(Ui.REDUP, .6), "Jakarta-SemiBold", true)
+		l.size_flags_vertical = SIZE_SHRINK_CENTER
+		h.add_child(Ui.isi(l))
+		if ada: h.add_child(Ui.tombol("Putar", func(): putar_galeri.emit(id)))
+		else: p.custom_minimum_size.y = 82
+		g.add_child(Ui.isi(p))
+	_ganti(_akar(v), _balik)
 
 func kredit() -> void:
-	var v := Ui.vbox(8)
-	for x: Array in Game.baca_json("res://data/kredit.json").bagian:
-		v.add_child(Ui.label(x[0], 15, Ui.KUNYIT, "Jakarta-SemiBold"))
-		for t: String in x[1]: v.add_child(Ui.label(t, 18, Ui.KERTAS, "Jakarta-Medium", true))
-	_bingkai("Kredit", v, 720)
+	var k := LayarKredit.new()
+	k.selesai.connect(_balik)
+	_ganti(k, _balik)
 
-# ---------- pembuat karakter ----------
 func pencipta(selesai: Callable, batal: Callable) -> void:
-	asal = "cipta"; Game.S = Game.baru(); Game.S.nama = ""; _cipta(selesai, batal)
-
-func _cipta(selesai: Callable, batal: Callable) -> void:
-	var S := Game.S; u.pemain.bentuk(); u.pratinjau(); var r := Control.new(); r.set_anchors_and_offsets_preset(PRESET_FULL_RECT); r.mouse_filter = MOUSE_FILTER_IGNORE; var p := Ui.panel(24); p.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE); p.offset_left = -600; p.offset_right = -20; p.offset_top = 16; p.offset_bottom = -16; r.add_child(p); var luar := Ui.vbox(10); p.add_child(luar); luar.add_child(Ui.judul("Siapa kamu?", 30)); var v := Ui.vbox(10); luar.add_child(Ui.gulir(v)); var ul := func(): _cipta(selesai, batal)
-	var h := Ui.hbox(); v.add_child(h); for x in [["p", "Perempuan"], ["l", "Laki-laki"]]: h.add_child(Ui.isi(Ui.tombol(x[1], func(): S.gender = x[0]; S.rupa.rambut = 0; S.rupa.kepala = false; ul.call(), S.gender == x[0])))
-	v.add_child(Ui.mini("Nama panggilan")); var n := LineEdit.new(); n.text = S.nama; n.placeholder_text = "Ratih" if S.gender == "p" else "Arif"; n.max_length = 14; n.text_changed.connect(func(t): S.nama = t.strip_edges()); v.add_child(n)
-	v.add_child(Ui.mini("Warna kulit")); var hk := Ui.hbox(8); v.add_child(hk)
-	for i in 4:
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(0, 40)
-		var c: Color = [Color("e3b48f"), Color("c98f66"), Color("a06a48"), Color("71472f")][i]
-		for k in ["normal", "hover", "pressed"]:
-			b.add_theme_stylebox_override(k, Ui.kotak(c, 10, 4, Ui.KUNYIT if S.rupa.tone == i else Color(1, 1, 1, .15), 4 if S.rupa.tone == i else 1))
-		b.pressed.connect(func(): S.rupa.tone = i; ul.call()); hk.add_child(Ui.isi(b))
-	v.add_child(Ui.mini("Rambut")); var hr := Ui.hbox(8); v.add_child(hr); var gy: Array = ["Rapi", "Cepak", "Ikal"] if S.gender == "l" else ["Kuncir", "Bob", "Panjang"]
-	for i in 3:
-		var b := Ui.tombol(gy[i], func():
-			S.rupa.rambut = i
-			if S.gender == "p":
-				S.rupa.kepala = false
-			ul.call(), S.rupa.rambut == i and not (S.gender == "p" and S.rupa.kepala)); hr.add_child(Ui.isi(b))
-	hr.add_child(Ui.isi(Ui.tombol("Peci" if S.gender == "l" else "Kerudung", func(): S.rupa.kepala = not S.rupa.kepala; ul.call(), S.rupa.kepala)))
-	v.add_child(Ui.mini("Pakaian")); var hb := Ui.hbox(8); v.add_child(hb); for x in [["hitamputih", "Hitam putih"], ["batik", "Batik"], ["keki", "Keki"]]: hb.add_child(Ui.isi(Ui.tombol(x[1], func(): S.rupa.baju = x[0]; ul.call(), S.rupa.baju == x[0])))
-	hb.add_child(Ui.isi(Ui.tombol("Kacamata", func(): S.rupa.kacamata = not S.rupa.kacamata; ul.call(), S.rupa.kacamata)))
-	v.add_child(Ui.mini("Mata pelajaran (menentukan aktivitas utama di kelas)")); var g := Ui.grid(3, 8); v.add_child(g)
-	for i in Game.MAPEL.size(): var b := Ui.tombol(Game.MAPEL[i], func(): S.mapel = i; ul.call(), S.mapel == i); b.add_theme_font_size_override("font_size", 16); b.custom_minimum_size.y = 46; g.add_child(Ui.isi(b))
-	var bw := Ui.hbox()
-	luar.add_child(bw)
-	bw.add_child(Ui.isi(Ui.tombol("Batal", batal)))
-	bw.add_child(Ui.isi(Ui.tombol("Mulai Mengabdi", func():
-		if S.nama == "": S.nama = "Ratih" if S.gender == "p" else "Arif"
-		selesai.call(), true)))
-	var sc := 0
-	if _isi: for x in _isi.find_children("*", "ScrollContainer", true, false): sc = x.scroll_vertical
-	_ganti(r); if sc: var s2: ScrollContainer = r.find_children("*", "ScrollContainer", true, false)[0]; s2.set_deferred("scroll_vertical", sc); await get_tree().process_frame; if is_instance_valid(s2): s2.scroll_vertical = sc
+	asal = "cipta"
+	Game.S = Game.baru()
+	Game.S.nama = ""
+	var c := Pencipta.new()
+	c.u = u
+	c.selesai = selesai
+	c.batal = batal
+	_ganti(c, batal)

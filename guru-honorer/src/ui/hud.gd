@@ -1,145 +1,360 @@
 class_name Hud
 extends Control
-## HUD: jam, tujuan + penanda, saldo, energi, peta kecil, petunjuk aksi, notifikasi, dan kendali sentuh.
+## HUD permainan: jam, tujuan, keadaan guru, peta kecil, petunjuk aksi, kabar, dan kendali sentuh.
+## Tanpa kotak: teks berbayang di atas gradasi tipis, supaya pandangan ke dunia tetap luas.
 
 signal aksi
 signal hp
 signal jeda
+signal buka_peta
+const TEPI := 28
 var u: Node           # Utama
-var _jam := Label.new()
+var peta := GambarPeta.Kecil.new()
+var stik := Joystick.new()
+var _jam: Label
 var _hari: Label
+var _cuaca := Ui.Ikon.new("matahari", 20, Ui.KUNYIT)
+var _tujuan := Ui.hbox(12)
+var _tj_judul: Label
+var _tj_teks: Label
 var _uang: Label
-var _en: Ui.Bar
-var _st: Ui.Bar
-var _tj: Label
-var _tjk: Label
-var _ptp: PanelContainer
+var _ukur := {}               # nama -> [baris, Bar, nilai terakhir, sisa waktu terang]
+var _pintasan := Ui.hbox(6)
+var _aksi := Ui.hbox(12)
+var _aksi_l: Label
+var _aksi_k := Kunci.new()
+var _aksi_lama := ""
 var _notif := VBoxContainer.new()
 var _antri: Array = []
 var _antri_t := 0.0
-var _aksi: PanelContainer
-var _aksi_l: Label
-var _aksi_k: Label
-var stik := Joystick.new()
-var _tb := {}
-var _sentuh := Control.new()
-var peta: Peta
-var tanda: Tanda
-var _geser := {}
-var _area := Label.new()
+var _area: Label
 var _at := ""
-var _bensin: Control
-var _bb: Ui.Bar
-var _ic: Ui.Ikon
+var _sentuh := Control.new()
+var _tb := {}
+var _geser := {}
 
 class Tanda extends Control:
+	## penanda tujuan di dunia; menempel di tepi layar bila tujuan berada di luar pandangan
 	var u: Node
-	func _process(_d): queue_redraw()
+	func _process(_d: float) -> void: queue_redraw()
 	func _draw() -> void:
 		if u == null or not u.pemain.aktif or not Setelan.v.bantu: return
 		var p: Variant = u.posisi_tujuan()
 		if p == null: return
-		var c: Camera3D = get_viewport().get_camera_3d(); var w: Vector3 = p + Vector3(0, 1.9, 0); var d: float = u.pemain.global_position.distance_to(p)
-		if d < 2.2: return
-		var di_blk := c.is_position_behind(w); var s := c.unproject_position(w) - global_position; var r := Rect2(Vector2(46, 120), size - Vector2(92, 300)); var luar := di_blk or not r.has_point(s)
-		if luar:
-			var cl := c.global_transform.affine_inverse() * w; var a := Vector2(cl.x, -cl.y); if a.length() < .01: a = Vector2(0, 1)
-			if di_blk and a.y < 0: a.y = -a.y
-			a = a.normalized(); var o := r.get_center(); var k := minf(absf(r.size.x / 2 / a.x) if absf(a.x) > .001 else 1e9, absf(r.size.y / 2 / a.y) if absf(a.y) > .001 else 1e9); s = o + a * k
-		draw_circle(s, 17, Color(.05, .08, .07, .7), true, -1, true); var dm := PackedVector2Array([s + Vector2(0, -9), s + Vector2(8, 0), s + Vector2(0, 9), s + Vector2(-8, 0)]); draw_colored_polygon(dm, Ui.KUNYIT)
-		var t := "%d m" % int(d); var f := Ui.huruf("Jakarta-Bold"); var tw := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x; draw_string_outline(f, s + Vector2(-tw / 2, 34), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, Color(0, 0, 0, .6)); draw_string(f, s + Vector2(-tw / 2, 34), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Ui.KERTAS)
+		var jauh: float = u.pemain.global_position.distance_to(p)
+		if jauh < 2.2: return
+		var c := get_viewport().get_camera_3d()
+		var w: Vector3 = p + Vector3(0, 1.9, 0)
+		var s := c.unproject_position(w) - global_position
+		var r := Rect2(Vector2(46, 130), size - Vector2(92, 320))
+		if c.is_position_behind(w) or not r.has_point(s):
+			var l := c.global_transform.affine_inverse() * w
+			var a := Vector2(l.x, -l.y)
+			if a.length() < .01: a = Vector2(0, 1)
+			if c.is_position_behind(w) and a.y < 0: a.y = -a.y
+			a = a.normalized()
+			var kx := absf(r.size.x / 2 / a.x) if absf(a.x) > .001 else 1e9
+			var ky := absf(r.size.y / 2 / a.y) if absf(a.y) > .001 else 1e9
+			s = r.get_center() + a * minf(kx, ky)
+		GambarPeta.tujuan(self, s, 8)
+		var t := "%d m" % int(jauh)
+		var f := Ui.huruf("Jakarta-Bold")
+		var o := s + Vector2(-f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x / 2, 32)
+		draw_string_outline(f, o, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 6, Color(0, 0, 0, .55))
+		draw_string(f, o, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Ui.KERTAS)
 
-class Peta extends Control:
-	var u: Node
-	var rects: Array = []
-	var skala := 1.5
-	func siap() -> void:
-		for b in u.dunia.data.b:
-			var m := EnvMat.info(b.n); var q := PackedVector2Array(); var bs := Basis(Vector3.UP, deg_to_rad(b.yaw))
-			for c in [[0, 0], [1, 0], [1, 1], [0, 1]]: var v := bs * Vector3(m.max[0] if c[0] else m.min[0], 0, m.max[2] if c[1] else m.min[2]); q.append(Vector2(v.x + b.p[0], v.z + b.p[2]))
-			rects.append([q, b.n])
-	func _process(_d): queue_redraw()
+class Kunci extends Control:
+	## gambar tuts papan tik untuk petunjuk aksi
+	var h := 34.0
+	var t := "E":
+		set(v):
+			t = v
+			custom_minimum_size = Vector2(maxf(h, h * .55 + v.length() * h * .30), h)
+			queue_redraw()
+	func _init(tinggi := 34.0) -> void:
+		h = tinggi
+		mouse_filter = MOUSE_FILTER_IGNORE
 	func _draw() -> void:
-		var o := size / 2; var pp: Vector3 = u.pemain.global_position; var p := Vector2(pp.x, pp.z); var T := func(v: Vector2) -> Vector2: return o + (v - p) * skala
-		draw_rect(Rect2(Vector2.ZERO, size), Color(.16, .22, .16, .86)); draw_line(T.call(Vector2(-200, 20)), T.call(Vector2(130, 20)), Color(.52, .5, .5), 5.5 * skala); draw_polyline(PackedVector2Array([T.call(Vector2(55, 20)), T.call(Vector2(55, -20)), T.call(Vector2(56, -36)), T.call(Vector2(76, -44))]), Color(.52, .34, .24), 3.4 * skala); draw_line(T.call(Vector2(88, -110)), T.call(Vector2(88, 140)), Color(.36, .42, .38), 14 * skala)
-		for r in rects: var q := PackedVector2Array(Array(r[0]).map(T)); draw_colored_polygon(q, Color(.86, .80, .66) if r[1] in ["kelas", "kantor", "perpus"] else Color(.62, .55, .46))
-		var tj: Variant = u.posisi_tujuan()
-		if tj != null: var s: Vector2 = T.call(Vector2(tj.x, tj.z)); s = s.clamp(Vector2(8, 8), size - Vector2(8, 8)); draw_circle(s, 5.5, Ui.TINTA, true, -1, true); draw_circle(s, 4.2, Ui.KUNYIT, true, -1, true)
-		var a: float = -u.pemain.tokoh.rotation.y; var f := Vector2(0, 1).rotated(a); var n := f.orthogonal(); draw_colored_polygon(PackedVector2Array([o + f * 9, o - f * 6 + n * 6, o - f * 2.5, o - f * 6 - n * 6]), Color.WHITE); draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, .22), false, 1.5)
+		draw_style_box(Ui.kotak(Color(Ui.KERTAS, 1.0 if h > 30 else .82), int(h * .24)), Rect2(Vector2.ZERO, size))
+		var f := Ui.huruf("Jakarta-Bold")
+		var s := int(h * .5)
+		draw_string(f, Vector2((size.x - f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x) / 2, h * .68), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, Ui.TINTA)
 
+# ---------- susunan ----------
 func siapkan(utama: Node) -> void:
-	u = utama; set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; theme = Ui.tema()
-	tanda = Tanda.new(); tanda.u = u; tanda.set_anchors_and_offsets_preset(PRESET_FULL_RECT); tanda.mouse_filter = MOUSE_FILTER_IGNORE; add_child(tanda); add_child(stik)
-	# kiri atas: jam + tujuan
-	var ka := Ui.vbox(8); ka.position = Vector2(24, 20); ka.mouse_filter = MOUSE_FILTER_IGNORE; add_child(ka)
-	var p := Ui.panel(12, Color(.05, .08, .07, .62), 14); p.mouse_filter = MOUSE_FILTER_IGNORE; ka.add_child(p); var h := Ui.hbox(12); p.add_child(h); _jam = Ui.label("06.00", 25, Ui.KERTAS, "Jakarta-Bold"); h.add_child(_jam); _ic = Ui.Ikon.new("titik", 20, Ui.KUNYIT); _ic.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(_ic); _hari = Ui.label("", 15, Ui.REDUP); _hari.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(_hari)
-	_ptp = Ui.panel(12, Color(.05, .08, .07, .55), 14); _ptp.mouse_filter = MOUSE_FILTER_IGNORE; ka.add_child(_ptp); var tv := Ui.vbox(1); _ptp.add_child(tv); _tjk = Ui.label("", 14, Ui.KUNYIT, "Jakarta-SemiBold"); _tj = Ui.label("", 18, Ui.KERTAS, "Jakarta-SemiBold", true); _tj.custom_minimum_size.x = 330; tv.add_child(_tjk); tv.add_child(_tj); _ptp.size_flags_horizontal = SIZE_SHRINK_BEGIN; p.size_flags_horizontal = SIZE_SHRINK_BEGIN
-	# kanan atas: saldo, energi, peta
-	var kn := Ui.vbox(8); kn.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT); kn.grow_horizontal = GROW_DIRECTION_BEGIN; kn.offset_right = -24; kn.offset_left = -24; kn.offset_top = 20; kn.mouse_filter = MOUSE_FILTER_IGNORE; add_child(kn)
-	var ps := Ui.panel(12, Color(.05, .08, .07, .62), 14); ps.mouse_filter = MOUSE_FILTER_IGNORE; ps.size_flags_horizontal = SIZE_SHRINK_END; kn.add_child(ps); var hs := Ui.hbox(14); ps.add_child(hs); _uang = Ui.label("", 20, Ui.KERTAS, "Jakarta-Bold"); hs.add_child(_uang); _en = Ui.bar(80, Ui.hijau(), 74); _st = Ui.bar(20, Ui.merah(), 74)
-	for x: Array in [["petir", _en], ["awan", _st]]: var hh := Ui.hbox(6); hh.add_child(Ui.Ikon.new(x[0], 18, Ui.REDUP)); x[1].size_flags_vertical = SIZE_SHRINK_CENTER; hh.add_child(x[1]); hs.add_child(hh)
-	_bensin = Ui.hbox(6); _bensin.add_child(Ui.Ikon.new("motor", 18, Ui.REDUP)); _bb = Ui.bar(50, Ui.KUNYIT, 74); _bb.size_flags_vertical = SIZE_SHRINK_CENTER; _bensin.add_child(_bb); hs.add_child(_bensin)
-	var hb := Ui.hbox(8); hb.size_flags_horizontal = SIZE_SHRINK_END; hb.mouse_filter = MOUSE_FILTER_IGNORE; kn.add_child(hb)
-	for x: Array in [["hp", "hp", hp], ["jeda", "jeda", jeda]]:
-		var b := Button.new(); b.custom_minimum_size = Vector2(52, 52); b.focus_mode = FOCUS_NONE; var ik := Ui.Ikon.new(x[1], 24, Ui.KERTAS); b.add_child(ik); ik.position = Vector2(14, 14); b.pressed.connect(func(): x[2].emit()); b.name = x[0]; hb.add_child(b)
-	peta = Peta.new(); peta.u = u; peta.custom_minimum_size = Vector2(164, 128); peta.clip_contents = true; peta.size_flags_horizontal = SIZE_SHRINK_END; peta.mouse_filter = MOUSE_FILTER_IGNORE; kn.add_child(peta); peta.siap()
-	# notifikasi
-	_notif.set_anchors_and_offsets_preset(PRESET_CENTER_TOP); _notif.offset_top = 22; _notif.offset_left = -210; _notif.offset_right = 210; _notif.add_theme_constant_override("separation", 6); _notif.mouse_filter = MOUSE_FILTER_IGNORE; add_child(_notif)
-	_area = Ui.label("", 34, Ui.KERTAS, "Lora-SemiBold"); _area.set_anchors_and_offsets_preset(PRESET_CENTER_LEFT); _area.offset_left = 30; _area.offset_top = 60; _area.modulate.a = 0; _area.add_theme_color_override("font_outline_color", Color(0, 0, 0, .5)); _area.add_theme_constant_override("outline_size", 8); add_child(_area)
-	# petunjuk aksi
-	_aksi = Ui.panel(10, Color(.05, .08, .07, .80), 14); _aksi.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM); _aksi.grow_horizontal = GROW_DIRECTION_BOTH; _aksi.offset_top = -150; _aksi.offset_bottom = -104; add_child(_aksi); var ha := Ui.hbox(12); _aksi.add_child(ha); var kp := Ui.panel(4, Ui.KUNYIT, 8); _aksi_k = Ui.label("E", 18, Ui.TINTA, "Jakarta-Bold"); _aksi_k.custom_minimum_size.x = 26; _aksi_k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; kp.add_child(_aksi_k); ha.add_child(kp); _aksi_l = Ui.label("", 19, Ui.KERTAS, "Jakarta-SemiBold"); ha.add_child(_aksi_l); _aksi.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and not Setelan.sentuh(): aksi.emit()); _aksi.mouse_filter = MOUSE_FILTER_STOP
-	# sentuh
-	_sentuh.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _sentuh.mouse_filter = MOUSE_FILTER_IGNORE; add_child(_sentuh); _bangun_sentuh(); Setelan.berubah.connect(_bangun_sentuh)
-	Game.notif.connect(notif); Game.berubah.connect(func(_k): segarkan()); Game.misi_berubah.connect(segarkan); segarkan()
+	u = utama
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	theme = Ui.tema()
+	add_child(Ui.kabut(Vector2(0, 0), Vector2(0, .24), .50))
+	var tanda := Tanda.new()
+	tanda.u = u
+	tanda.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	tanda.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(tanda)
+	add_child(stik)
+	_kiri_atas()
+	_kanan_atas()
+	_petunjuk()
+	_notif.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
+	_notif.add_theme_constant_override("separation", 6)
+	_notif.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_notif)
+	_sentuh.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_sentuh.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_sentuh)
+	_bangun_sentuh()
+	Setelan.berubah.connect(_bangun_sentuh)
+	Game.notif.connect(notif)
+	Game.berubah.connect(func(_k): segarkan())
+	Game.misi_berubah.connect(segarkan)
+	segarkan()
+
+func _kiri_atas() -> void:
+	var v := Ui.vbox(10)
+	v.position = Vector2(TEPI, 16)
+	v.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(v)
+	var h := Ui.hbox(12)
+	h.mouse_filter = MOUSE_FILTER_IGNORE
+	v.add_child(h)
+	_jam = Ui.bayangan(Ui.label("06.00", 32, Ui.KERTAS, "Jakarta-Bold"))
+	h.add_child(_jam)
+	_cuaca.size_flags_vertical = SIZE_SHRINK_CENTER
+	h.add_child(_cuaca)
+	_hari = Ui.bayangan(Ui.label("", 15, Color(Ui.KERTAS, .82), "Jakarta-SemiBold"))
+	_hari.size_flags_vertical = SIZE_SHRINK_CENTER
+	h.add_child(_hari)
+	_tujuan.mouse_filter = MOUSE_FILTER_IGNORE
+	v.add_child(_tujuan)
+	var g := ColorRect.new()
+	g.color = Ui.KUNYIT
+	g.custom_minimum_size.x = 3
+	g.mouse_filter = MOUSE_FILTER_IGNORE
+	_tujuan.add_child(g)
+	var t := Ui.vbox(0)
+	t.mouse_filter = MOUSE_FILTER_IGNORE
+	_tujuan.add_child(t)
+	_tj_judul = Ui.bayangan(Ui.label("", 14, Ui.KUNYIT, "Jakarta-SemiBold"))
+	_tj_teks = Ui.bayangan(Ui.label("", 18, Ui.KERTAS, "Jakarta-SemiBold", true))
+	_tj_teks.custom_minimum_size.x = 370
+	t.add_child(_tj_judul)
+	t.add_child(_tj_teks)
+	_area = Ui.bayangan(Ui.label("", 40, Ui.KERTAS, "Lora-SemiBold"))
+	_area.set_anchors_and_offsets_preset(PRESET_CENTER_LEFT)
+	_area.offset_left = TEPI
+	_area.offset_top = 40
+	_area.modulate.a = 0
+	add_child(_area)
+
+func _kanan_atas() -> void:
+	var h := Ui.hbox(18)
+	h.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
+	h.grow_horizontal = GROW_DIRECTION_BEGIN
+	h.offset_right = -TEPI
+	h.offset_left = -TEPI
+	h.offset_top = 18
+	h.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(h)
+	var v := Ui.vbox(7)
+	v.mouse_filter = MOUSE_FILTER_IGNORE
+	h.add_child(v)
+	_uang = Ui.bayangan(Ui.label("", 22, Ui.KERTAS, "Jakarta-Bold"))
+	_uang.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	v.add_child(_uang)
+	for x: Array in [["energi", "petir"], ["stres", "awan"], ["bensin", "bensin"]]:
+		var b := Ui.hbox(8)
+		b.size_flags_horizontal = SIZE_SHRINK_END
+		b.mouse_filter = MOUSE_FILTER_IGNORE
+		b.add_child(Ui.Ikon.new(x[1], 17, Ui.KERTAS))
+		var r: Ui.Bar = Ui.bar(50, Ui.KUNYIT, 96, 5)
+		r.size_flags_vertical = SIZE_SHRINK_CENTER
+		b.add_child(r)
+		v.add_child(b)
+		_ukur[x[0]] = [b, r, -1.0, 0.0]
+	var tb := Ui.hbox(10)
+	tb.name = "Tombol"
+	tb.size_flags_horizontal = SIZE_SHRINK_END
+	tb.mouse_filter = MOUSE_FILTER_IGNORE
+	v.add_child(tb)
+	tb.add_child(Ui.tombol_ikon("hp", func(): hp.emit(), 54))
+	tb.add_child(Ui.tombol_ikon("jeda", func(): jeda.emit(), 54))
+	_pintasan.size_flags_horizontal = SIZE_SHRINK_END
+	_pintasan.mouse_filter = MOUSE_FILTER_IGNORE
+	v.add_child(_pintasan)
+	peta.u = u
+	peta.size_flags_vertical = SIZE_SHRINK_BEGIN
+	peta.dibuka.connect(func(): buka_peta.emit())
+	h.add_child(peta)
+
+func _petunjuk() -> void:
+	_aksi.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM)
+	_aksi.grow_horizontal = GROW_DIRECTION_BOTH
+	_aksi.offset_top = -132
+	_aksi.offset_bottom = -92
+	_aksi.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_aksi)
+	_aksi_k.size_flags_vertical = SIZE_SHRINK_CENTER
+	_aksi.add_child(_aksi_k)
+	_aksi_l = Ui.bayangan(Ui.label("", 20, Ui.KERTAS, "Jakarta-SemiBold"))
+	_aksi_l.size_flags_vertical = SIZE_SHRINK_CENTER
+	_aksi.add_child(_aksi_l)
 
 func _bangun_sentuh() -> void:
-	Ui.bersih(_sentuh); _tb.clear(); var on := Setelan.sentuh(); stik.visible = on; _sentuh.visible = on; peta.visible = Setelan.v.peta; _aksi_k.get_parent().visible = not on; _aksi_k.text = Setelan.nama_kunci("aksi"); _en.warna = Ui.hijau(); _st.warna = Ui.merah(); stik.kidal = Setelan.v.kidal
+	Ui.bersih(_sentuh)
+	_tb.clear()
+	var on := Setelan.sentuh()
+	stik.visible = on
+	_sentuh.visible = on
+	peta.visible = Setelan.v.peta
+	_aksi_k.visible = not on
+	_aksi_k.t = Setelan.nama_kunci("aksi")
+	_uang.get_parent().get_node("Tombol").visible = on
+	_pintasan.visible = not on
+	Ui.bersih(_pintasan)
+	for x: Array in [["hp", "Ponsel"], ["tas", "Tas"], ["jeda", "Jeda"]]:
+		var kk := Kunci.new(20.0)
+		kk.t = Setelan.nama_kunci(x[0])
+		kk.size_flags_vertical = SIZE_SHRINK_CENTER
+		_pintasan.add_child(kk)
+		_pintasan.add_child(Ui.bayangan(Ui.label(x[1], 13, Color(Ui.KERTAS, .85), "Jakarta-SemiBold")))
+	_ukur.energi[1].warna = Ui.hijau()
+	_ukur.stres[1].warna = Ui.merah()
 	if not on: return
-	var s: float = Setelan.v.tombol; var kd: bool = Setelan.v.kidal
-	for x: Array in [["aksi", "tangan", 104, 150, 150, true], ["lari", "lari", 78, 268, 96, false], ["lompat", "lompat", 72, 92, 278, false]]:
-		var b := TombolBulat.new(x[1], "", x[2] * s); b.tonjol = x[5]; b.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT if kd else PRESET_BOTTOM_RIGHT); _sentuh.add_child(b); var r: float = x[2] * s / 2; b.offset_left = (x[3] * s - r) * (1 if kd else -1) - (0 if kd else 2 * r) + (0 if kd else 2 * r) - (0 if kd else r * 0); var cx: float = x[3] * s; var cy: float = x[4] * s
-		b.offset_left = (cx - r) if kd else (-cx - r); b.offset_right = b.offset_left + 2 * r; b.offset_top = -cy - r; b.offset_bottom = b.offset_top + 2 * r; _tb[x[0]] = b
-	_tb.aksi.ditekan.connect(func(): aksi.emit()); _tb.lari.ditekan.connect(func(): u.pemain.lari_layar = not u.pemain.lari_layar; _tb.lari.tonjol = false; _tb.lari.modulate = Ui.KUNYIT if u.pemain.lari_layar else Color.WHITE); _tb.lompat.ditekan.connect(func(): Input.action_press("lompat"); await get_tree().physics_frame; await get_tree().physics_frame; Input.action_release("lompat"))
+	var s: float = Setelan.v.tombol
+	var kd: bool = Setelan.v.kidal
+	stik.kidal = kd
+	for x: Array in [["aksi", "tangan", 104, 118, 122, true], ["lari", "lari", 76, 232, 82, false], ["lompat", "lompat", 70, 92, 236, false]]:
+		var b := TombolBulat.new(x[1], "", x[2] * s)
+		b.tonjol = x[5]
+		b.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT if kd else PRESET_BOTTOM_RIGHT)
+		_sentuh.add_child(b)
+		var r: float = x[2] * s / 2
+		var cx: float = x[3] * s
+		var cy: float = x[4] * s
+		b.offset_left = (cx - r) if kd else (-cx - r)
+		b.offset_right = b.offset_left + 2 * r
+		b.offset_top = -cy - r
+		b.offset_bottom = b.offset_top + 2 * r
+		_tb[x[0]] = b
+	_tb.aksi.ditekan.connect(func(): aksi.emit())
+	_tb.lari.ditekan.connect(_ganti_lari)
+	_tb.lompat.ditekan.connect(func(): Input.action_press("lompat"); get_tree().create_timer(.1).timeout.connect(func(): Input.action_release("lompat")))
 
+func _ganti_lari() -> void:
+	u.pemain.lari_layar = not u.pemain.lari_layar
+	_tb.lari.modulate = Ui.KUNYIT if u.pemain.lari_layar else Color.WHITE
+
+# ---------- isi ----------
 func segarkan() -> void:
-	var S: Dictionary = Game.S; _jam.text = Game.jam_teks(); _hari.text = "%s · Hari %d" % [Game.nama_hari(), S.hari]; _uang.text = Game.rp(S.uang); _en.nilai = S.energi; _st.nilai = S.stres; _bb.nilai = S.bensin
-	var t := Game.tujuan(); _ptp.visible = not t.is_empty(); if t: _tjk.text = t.judul; _tj.text = t.teks
+	var S: Dictionary = Game.S
+	_jam.text = Game.jam_teks()
+	_hari.text = "%s, hari ke-%d" % [Game.nama_hari(), S.hari]
+	_uang.text = Game.rp(S.uang)
+	for k: String in _ukur:
+		var x: Array = _ukur[k]
+		x[1].nilai = S[k]
+		if absf(float(S[k]) - x[2]) >= 1.0:
+			x[2] = float(S[k])
+			x[3] = 5.0
+	var t := Game.tujuan()
+	_tujuan.visible = not t.is_empty()
+	if t.is_empty(): return
+	if _tj_teks.text != t.teks and is_inside_tree():
+		_tujuan.modulate.a = 0
+		create_tween().tween_property(_tujuan, "modulate:a", 1.0, .5)
+	_tj_judul.text = t.judul
+	_tj_teks.text = t.teks
 
 func notif(t: String, j := "info") -> void:
 	# kabar yang tidak mendesak menunggu sampai panel, pelajaran, atau adegan selesai
-	if u != null and u.sibuk > 0 and not u.bot and j in ["misi", "pesan", "baik"]:
-		if _antri.size() < 5 and not _antri.has([t, j]):
-			_antri.append([t, j])
+	if u != null and u.sibuk > 0 and not u.bot and (j in ["misi", "pesan"] or (j == "baik" and not u.menu.visible)):
+		if _antri.size() < 5 and not _antri.has([t, j]): _antri.append([t, j])
 		return
+	for c in _notif.get_children(): if c.get_meta("t") == t: return
 	var ik: Array = {"baik": ["ok", Ui.hijau()], "buruk": ["seru", Ui.merah()], "uang": ["uang", Ui.KUNYIT], "misi": ["tugas", Ui.KUNYIT], "pesan": ["pesan", Ui.KERTAS]}.get(j, ["titik", Ui.REDUP])
-	for c in _notif.get_children(): if c.has_meta("t") and c.get_meta("t") == t: return
-	var p := Ui.panel(11, Color(.05, .08, .07, .86), 12); p.set_meta("t", t); p.mouse_filter = MOUSE_FILTER_IGNORE; var h := Ui.hbox(10); p.add_child(h); var i := Ui.Ikon.new(ik[0], 20, ik[1]); i.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(i); h.add_child(Ui.isi(Ui.label(t, 17, Ui.KERTAS, "Jakarta-SemiBold", true))); _notif.add_child(p); Sfx.main("pesan" if j == "pesan" else "notif", -12); p.modulate.a = 0
-	while _notif.get_child_count() > 4: var o := _notif.get_child(0); _notif.remove_child(o); o.queue_free()
-	var tw := p.create_tween(); tw.tween_property(p, "modulate:a", 1.0, .2); tw.tween_interval(3.6); tw.tween_property(p, "modulate:a", 0.0, .5); tw.tween_callback(p.queue_free)
+	var p := Ui.panel(0, Color(.030, .046, .041, .84), 20)
+	var sb := p.get_theme_stylebox("panel") as StyleBoxFlat
+	sb.content_margin_left = 14
+	sb.content_margin_right = 20
+	sb.content_margin_top = 9
+	sb.content_margin_bottom = 9
+	p.set_meta("t", t)
+	p.mouse_filter = MOUSE_FILTER_IGNORE
+	p.size_flags_horizontal = SIZE_SHRINK_CENTER if u == null or u.sibuk == 0 or u.menu.visible else SIZE_SHRINK_BEGIN
+	var h := Ui.hbox(10)
+	p.add_child(h)
+	var i := Ui.Ikon.new(ik[0], 20, ik[1])
+	i.size_flags_vertical = SIZE_SHRINK_CENTER
+	h.add_child(i)
+	var l := Ui.label(t, 16, Ui.KERTAS, "Jakarta-SemiBold", t.length() > 52)
+	if t.length() > 52: l.custom_minimum_size.x = 420
+	h.add_child(l)
+	Ui.muncul(p, Vector2(0, -16), .25)
+	_notif.add_child(p)
+	if j in ["misi", "pesan"]: Sfx.main("notif" if j == "misi" else "pesan", -10)
+	while _notif.get_child_count() > 4:
+		var o := _notif.get_child(0)
+		_notif.remove_child(o)
+		o.queue_free()
+	var tw := p.create_tween()
+	tw.tween_interval(3.8 + t.length() * .018)
+	tw.tween_property(p, "modulate:a", 0.0, .45)
+	tw.tween_callback(p.queue_free)
 
 func area(n: String) -> void:
 	if n == _at or n == "": return
-	_at = n; _area.text = n; var tw := create_tween(); tw.tween_property(_area, "modulate:a", 1.0, .5); tw.tween_interval(1.8); tw.tween_property(_area, "modulate:a", 0.0, .8)
+	_at = n
+	_area.text = n
+	var tw := create_tween()
+	tw.tween_property(_area, "modulate:a", 1.0, .6)
+	tw.tween_interval(1.9)
+	tw.tween_property(_area, "modulate:a", 0.0, .9)
 
 func _process(d: float) -> void:
 	if u == null: return
+	_letak_notif(d)
+	for k: String in _ukur:
+		var x: Array = _ukur[k]
+		x[3] -= d
+		var genting: bool = (k == "energi" and x[2] < 25) or (k == "stres" and x[2] > 75) or (k == "bensin" and x[2] < 12)
+		x[0].modulate.a = move_toward(x[0].modulate.a, 1.0 if x[3] > 0 or genting else .55, d * 1.5)
+	_ukur.bensin[0].visible = u.pemain.naik_motor
+	var main_: bool = u.pemain.aktif
+	var f: Variant = u.pemain.fokus
+	_aksi.visible = main_ and f != null
+	if f != null and f.label != _aksi_lama:
+		_aksi_lama = f.label
+		_aksi_l.text = f.label
+		_aksi.modulate.a = 0
+		create_tween().tween_property(_aksi, "modulate:a", 1.0, .16)
+	if _tb.has("aksi"):
+		_tb.aksi.visible = f != null or u.pemain.naik_motor
+		_tb.lompat.visible = not u.pemain.naik_motor
+		_tb.lari.visible = not u.pemain.naik_motor and not u.pemain.membawa
+	if not u.bot: u.pemain.stik = stik.nilai if main_ else Vector2.ZERO
+	var L: Langit = u.dunia.langit
+	var malam := L.hour < 5.4 or L.hour > 18.5
+	_cuaca.ganti("hujan" if L.rain_amt > .1 else ("awan" if L.overcast > .55 else ("bulan" if malam else "matahari")), Ui.KERTAS if L.rain_amt > .1 or L.overcast > .55 or malam else Ui.KUNYIT)
+
+func _letak_notif(d: float) -> void:
 	# saat panel terbuka, kabar pindah ke pojok kiri atas supaya tidak menutupi teks
-	var tepi: bool = u.sibuk > 0
-	_notif.position = Vector2(16, 60 if u.sesi.visible else 14) if tepi else Vector2((get_viewport_rect().size.x - _notif.size.x) * .5, 22)
-	if u.sibuk == 0 and u.mode == "main" and not _antri.is_empty():
-		_antri_t -= d
-		if _antri_t <= 0:
-			_antri_t = .7
-			var a: Array = _antri.pop_front()
-			notif(a[0], a[1])
-	var main_: bool = u.pemain.aktif; var f: Variant = u.pemain.fokus; _aksi.visible = main_ and f != null
-	if f != null: _aksi_l.text = f.label
-	if _tb.has("aksi"): _tb.aksi.modulate.a = 1.0 if f != null or u.pemain.naik_motor else .35; _tb.lompat.visible = not u.pemain.naik_motor; _tb.lari.visible = not u.pemain.naik_motor
-	_bensin.visible = u.pemain.naik_motor; if not u.bot: u.pemain.stik = stik.nilai if main_ else Vector2.ZERO
-	_ic.ganti("hujan" if u.dunia.langit.rain_amt > .1 else ("awan" if u.dunia.langit.overcast > .55 else "titik"), Ui.KUNYIT if u.dunia.langit.rain_amt < .1 else Ui.REDUP)
+	var tepi: bool = u.sibuk > 0 and not u.menu.visible
+	var layar := get_viewport_rect().size
+	var tg := Vector2((layar.x - _notif.size.x) * .5, 22)
+	if u.menu.visible: tg.y = layar.y - _notif.size.y - 24      # di menu, kabar muncul di bawah supaya judul tetap terbaca
+	_notif.position = Vector2(16, 66 if u.sesi.visible else 14) if tepi else tg
+	if u.sibuk > 0 or u.mode != "main" or _antri.is_empty(): return
+	_antri_t -= d
+	if _antri_t > 0: return
+	_antri_t = .7
+	var a: Array = _antri.pop_front()
+	notif(a[0], a[1])
 
 func _unhandled_input(e: InputEvent) -> void:
-	if not visible or not u.pemain.aktif: _geser.clear(); return
+	if not visible or not u.pemain.aktif:
+		_geser.clear()
+		return
 	if e is InputEventScreenTouch:
 		if e.pressed and not stik.punya(e.index): _geser[e.index] = true
 		else: _geser.erase(e.index)
