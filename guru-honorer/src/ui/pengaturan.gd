@@ -112,7 +112,7 @@ func _pindah(i: int) -> void:
 	_bangun()
 
 func boleh_keluar() -> bool:
-	if get_node_or_null("tanya"): return false
+	if get_node_or_null("tanya") or Setelan.menerapkan: return false
 	if tab != 0 or not _berubah(): return true
 	_tanya("Simpan perubahan grafis?", "Perubahan belum diterapkan.", "Terapkan", func(): _pasang(func(): menu._balik()), func(): menu._balik(), "Buang")
 	return false
@@ -212,7 +212,7 @@ func _grafis() -> void:
 			l.redup = t[0].size() == 1
 			l.diubah.connect(func(i: int): _d[k] = float(_nilai[k][i]); _segarkan())
 			_lk[k] = l
-			_baris(BARIS[k][0], BARIS[k][3], l)
+			_baris(BARIS[k][0], BARIS[k][3] + (" Di HP hanya bekerja pada skala render 100% tanpa resolusi adaptif dan SSAO, dan menggantikan pendar." if k == "aa" and Setelan.gl and Setelan.hp and _nilai[k].size() > 1 else ""), l)
 	_saklar("Tampilkan FPS", "tampil_fps", "Angka kecil di kiri bawah saat bermain: rata-rata FPS dan bingkai terlama dalam satu detik terakhir.")
 	_kaki.add_child(Ui.isi(Ui.tombol("Deteksi Otomatis", _deteksi)))
 	_kaki.add_child(Ui.isi(Ui.tombol("Reset", _reset)))
@@ -237,6 +237,7 @@ func _samping() -> Control:
 	v.add_child(Ui.label(a.gpu, 17, Ui.KERTAS, "Jakarta-SemiBold", true))
 	v.add_child(Ui.mini("%s RAM, %d inti, %s" % ["%.1f GB" % a.ram if a.ram > 0 else "? GB", a.inti, a.api]))
 	v.add_child(Ui.mini("Disarankan: " + Setelan.PRESET[Setelan.saran()], Ui.KERTAS))
+	if Setelan.aman: v.add_child(Ui.label("Mode aman: gim sebelumnya tertutup saat menyiapkan gambar, jadi sekarang memakai Sangat Rendah. Tekan Terapkan untuk mencoba setelanmu lagi.", 15, Ui.merah(), "Jakarta-SemiBold", true))
 	v.add_child(Ui.jarak(8))
 	v.add_child(Ui.bagian("Perkiraan beban"))
 	_beban = Ui.bar(0, Ui.KUNYIT, 268, 6)
@@ -269,43 +270,34 @@ func _segarkan() -> void:
 	_beban.nilai = b * 100
 	_beban.warna = Ui.merah() if w else Ui.KUNYIT
 	_beban_l.text = "GPU %d%% dari Ultra, tekstur sekitar %d MB" % [int(round(b * 100)), Setelan.memori_tekstur(_d)]
-	_peringatan.text = "Terlalu berat untuk perangkat ini: %s. Gim bisa patah-patah atau tertutup sendiri." % ", ".join(w) if w else _hasil
-	_peringatan.add_theme_color_override("font_color", Ui.merah() if w else Ui.hijau())
+	_peringatan.text = "Terlalu berat untuk perangkat ini: %s. Gim bisa patah-patah atau tertutup sendiri." % ", ".join(w) if w and _berubah() else _hasil
+	_peringatan.add_theme_color_override("font_color", Ui.merah() if (w and _berubah()) or "hanya" in _hasil else Ui.hijau())
 	_peringatan.visible = _peringatan.text != ""
-	_terapkan.disabled = not _berubah()
+	_terapkan.disabled = not _berubah() and not Setelan.aman
 	_terapkan.modulate.a = .75 if _terapkan.disabled else 1.0
 
 func _tekan_terapkan() -> void:
 	var w := Setelan.berat(_d)
-	if w: _tanya("Setelan ini berat", "Bagian yang melebihi kemampuan perangkat: %s. Bila tidak kamu pertahankan, setelan lama kembali sendiri." % ", ".join(w), "Tetap Terapkan", _pasang)
+	if w: _tanya("Setelan ini berat", "Bagian yang melebihi kemampuan perangkat: %s. Gim bisa patah-patah atau tertutup sendiri. Kamu bisa menurunkannya lagi kapan saja di sini." % ", ".join(w), "Tetap Terapkan", _pasang)
 	else: _pasang()
 
 func _pasang(lalu := Callable()) -> void:
-	var lama := Setelan.g.duplicate()
-	var naik := Setelan.beban(_d) > Setelan.beban(lama) + .02
-	var oto := Setelan.otomatis
 	await Setelan.terapkan_grafis(_d)
 	_hasil = "Setelan diterapkan dan disimpan."
 	_segarkan()
-	if lalu.is_valid() and not naik: lalu.call()
-	elif naik: _pertahankan(lama, oto, lalu)
+	if lalu.is_valid(): lalu.call()
+	else: _nilai_hasil()
 
-func _pertahankan(lama: Dictionary, oto: bool, lalu: Callable) -> void:
-	## kembali otomatis bila layar jadi kosong atau terlalu lambat untuk dijawab
-	var l := _tanya("Pertahankan setelan ini?", "", "Pertahankan", func(): if lalu.is_valid(): lalu.call(), _kembalikan.bind(lama, oto), "Kembalikan")
-	for s in range(15, 0, -1):
-		if not is_instance_valid(l) or not l.is_inside_tree(): return
-		l.text = "Kembali ke setelan lama dalam %d detik." % s
-		await get_tree().create_timer(1.0).timeout
-	if is_instance_valid(l) and l.is_inside_tree():
-		_tutup_tanya()
-		_kembalikan(lama, oto)
-
-func _kembalikan(lama: Dictionary, oto: bool) -> void:
-	await Setelan.terapkan_grafis(lama, not oto)
-	_d = lama
-	_hasil = "Setelan lama dikembalikan."
-	_bangun()
+func _nilai_hasil() -> void:
+	## Setelan tidak pernah kembali sendiri. Bila ternyata berat, katakan saja dan sarankan preset yang lebih ringan.
+	var g := Setelan.g.duplicate()
+	await get_tree().create_timer(2.5).timeout
+	if tab != 0 or Setelan.menerapkan or g != Setelan.g: return
+	var fps := int(Engine.get_frames_per_second())
+	var p := Setelan.preset_dari(g)
+	var turun: String = "preset " + Setelan.PRESET[clampi((p if p < Setelan.KUSTOM else Setelan.saran() + 1) - 1, 0, 4)] if p != 0 else "skala render yang lebih kecil"
+	_hasil = "Diterapkan. %d FPS di adegan ini." % fps if fps >= mini(24, int(Setelan.q("fps")) if Setelan.q("fps") > 0 else 24) else "Diterapkan, tetapi hanya %d FPS di adegan ini. Coba %s." % [fps, turun]
+	_segarkan()
 
 func _reset() -> void:
 	_d = Setelan.isi_preset(Setelan.saran())
@@ -314,24 +306,15 @@ func _reset() -> void:
 	_bangun()
 
 func _deteksi() -> void:
-	var t := ColorRect.new()
-	t.color = Color(.022, .034, .030, .0)
-	t.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	t.mouse_filter = MOUSE_FILTER_STOP
-	t.name = "tanya"
-	var l := Ui.bayangan(Ui.label("Mengukur kecepatan perangkat", 24, Ui.KERTAS, "Lora-SemiBold"))
-	l.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	t.add_child(l)
-	for c in get_children(): c.visible = false
-	add_child(t)
-	var r: Dictionary = await Setelan.deteksi()
-	remove_child(t)
-	t.queue_free()
+	if Setelan.menerapkan: return
+	Setelan.menerapkan = true
+	var t: TutupBeku = await menu.u.tutup_beku("Mengukur kecepatan perangkat")
+	var r: Dictionary = await Setelan.deteksi(func(x: float): t.nilai = x * 100)
+	Setelan.menerapkan = false
 	_d = Setelan.isi_preset(r.preset)
 	_hasil = "Hasil: %s, %d FPS pada adegan ini. Tekan Terapkan untuk memakainya." % [Setelan.PRESET[r.preset], int(r.fps)]
 	_bangun()
+	await t.buka()
 
 # ---------- pertanyaan ----------
 func _tanya(jd: String, ket: String, ya: String, cb: Callable, tidak := Callable(), kata_tidak := "Batal") -> Label:

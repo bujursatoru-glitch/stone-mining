@@ -104,28 +104,38 @@ func q(k: String) -> float:
 
 func atur_grafis(d: Dictionary, manual := true) -> void:
 	for k: String in G: g[k] = float(d[k])
-	otomatis = not manual; faktor = 1.0
+	otomatis = not manual; faktor = 1.0; _atap = 1.0; _ad_tunda = 3.0
 	if manual: aman = false
 	_pasang(); simpan(); grafis_berubah.emit()
 
 var penerap := Callable()   # diisi Utama: menerapkan setelan sambil menampilkan kemajuan
+var menerapkan := false
 func terapkan_grafis(d: Dictionary, manual := true) -> void:
+	if menerapkan: return
+	menerapkan = true
 	if penerap.is_valid(): await penerap.call(d, manual)
 	else: atur_grafis(d, manual)
+	menerapkan = false
 
 func aa_efektif(x: float) -> int:
-	## FXAA tidak ada di OpenGL. MSAA pada sebagian GPU Mali membuat layar kosong (godotengine/godot#126228).
+	## FXAA tidak ada di OpenGL. MSAA di GPU Mali bisa membocorkan memori sampai gim tertutup (godotengine/godot#126228).
 	var i := int(x)
 	if not gl: return i
 	return 0 if i == 1 or "mali" in gpu().to_lower() else i
 
+var hp := OS.has_feature("mobile")
+func msaa_boleh() -> bool:
+	## Kebocoran memori itu muncul bila MSAA dipakai bersama skala selain 100% atau penyesuaian warna. GPU selain Mali belum
+	## diketahui aman, jadi di semua HP MSAA hanya menyala sendirian, dan efek akhir mesin mengalah kepadanya.
+	return not (gl and hp) or (q("skala") >= 1.0 and q("adaptif") < 1 and q("ao") < 3)
+
 func rapuh() -> bool:
-	## GPU yang gagal menggambar dengan pemrosesan akhir di OpenGL (godotengine/godot#126228)
+	## GPU yang efek akhir mesinnya dimatikan di OpenGL sebagai pencegahan
 	return gl and ("mali" in gpu().to_lower() or "powervr" in gpu().to_lower())
 
 func pasca_mesin() -> bool:
 	## Tahap akhir milik mesin dipakai? Di OpenGL hanya bersama pendar; tanpa pendar warna terang terpotong menjadi abu-abu.
-	return q("pasca") >= (2 if gl else 1) and not rapuh()
+	return q("pasca") >= (2 if gl else 1) and not rapuh() and not (gl and hp and aa_efektif(q("aa")) >= 2 and msaa_boleh())
 
 func langsung() -> bool:
 	## OpenGL menggambar langsung ke layar tanpa penyangga perantara
@@ -200,7 +210,7 @@ func _pasang() -> void:
 	Tekstur.atur(3 - int(q("tekstur"))); Mutu.atur(int(q("shader")), int(q("pantul")), 1 if q("ao") > 0 else 0, 1 if q("bayang") < 1 else 0, 1 if gl and q("pasca") >= 1 and not pasca_mesin() else 0)
 	Engine.max_fps = int(q("fps"))
 	DisplayServer.window_set_vsync_mode([DisplayServer.VSYNC_DISABLED, DisplayServer.VSYNC_ENABLED, DisplayServer.VSYNC_ADAPTIVE][int(q("vsync"))])
-	var vp := get_viewport(); var a := aa_efektif(q("aa"))
+	var vp := get_viewport(); var a := aa_efektif(q("aa")) if msaa_boleh() else 0
 	vp.msaa_3d = Viewport.MSAA_4X if a == 3 else (Viewport.MSAA_2X if a == 2 else Viewport.MSAA_DISABLED)
 	if not gl: vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if a == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 	vp.mesh_lod_threshold = [6.0, 3.0, 1.6, 1.0][int(q("lod"))]
@@ -215,17 +225,30 @@ var _ad_t := 0.0
 var _ad_baik := 0
 func _process(d: float) -> void:
 	## Resolusi adaptif: turun bila bingkai terlambat, naik pelan-pelan bila longgar.
-	if q("adaptif") < 1 or get_viewport().disable_3d or d > .5: _ad_n = 0; _ad_t = 0; return
+	if q("adaptif") < 1 or get_viewport().disable_3d or menerapkan or d > .5: _ad_n = 0; _ad_t = 0; return
+	if _ad_tunda > 0: _ad_tunda -= d; return
 	_ad_n += 1; _ad_t += d
 	if _ad_t < 1.5: return
-	var fps := _ad_n / _ad_t; var target := float(Engine.max_fps) if Engine.max_fps > 0 else 60.0; _ad_n = 0; _ad_t = 0
+	var fps := _ad_n / _ad_t; _ad_n = 0; _ad_t = 0
+	if sesuaikan(fps, float(Engine.max_fps) if Engine.max_fps > 0 else 60.0, Time.get_ticks_msec() * .001): _skala()
+
+var _atap := 1.0          # batas atas sementara: naik ke atas ini tadi terbukti terlalu berat
+var _atap_t := 0.0
+var _naik_t := -1e6
+var _ad_tunda := 3.0      # detik tanpa penilaian sesudah setelan berubah
+func sesuaikan(fps: float, target: float, kini: float) -> bool:
+	## Satu keputusan resolusi adaptif. Setiap perubahan membuat ulang penyangga gambar, jadi dibuat sejarang mungkin:
+	## turun sekali langsung ke ukuran yang diperkirakan cukup, dan tidak bolak-balik di sekitar batas.
 	var lama := faktor
-	if fps < target * .86: faktor = maxf(.65, faktor - (.10 if fps < target * .65 else .05)); _ad_baik = 0
+	if fps < target * .86:
+		faktor = clampf(snappedf(faktor * sqrt(fps / target) - .024, .05), .65, maxf(.65, lama - .05)); _ad_baik = 0
+		if kini - _naik_t < 12.0: _atap = maxf(.65, lama - .05); _atap_t = kini
 	elif fps > target * .96:
+		if _atap < 1.0 and kini - _atap_t > 120.0: _atap = 1.0; _atap_t = kini
 		_ad_baik += 1
-		if _ad_baik >= 5: _ad_baik = 0; faktor = minf(1.0, faktor + .05)
+		if _ad_baik >= 5 and faktor < _atap: _ad_baik = 0; faktor = minf(_atap, faktor + .05); _naik_t = kini
 	else: _ad_baik = 0
-	if faktor != lama: _skala()
+	return not is_equal_approx(faktor, lama)
 
 func uji_kecepatan(detik := 2.0) -> float:
 	## Ukur bingkai per detik yang nyata pada adegan yang sedang tampil, tanpa batas FPS.
@@ -236,11 +259,12 @@ func uji_kecepatan(detik := 2.0) -> float:
 	Engine.max_fps = m; DisplayServer.window_set_vsync_mode(vs)
 	return n * 1e6 / (Time.get_ticks_usec() - t0)
 
-func deteksi() -> Dictionary:
+func deteksi(kemajuan := Callable()) -> Dictionary:
 	## Deteksi otomatis: mulai dari saran perangkat, lalu turunkan preset selama kecepatan nyata belum cukup.
-	var p := saran(); var fps := 0.0; var awal := g.duplicate(); var lama := otomatis
+	var p := saran(); var fps := 0.0; var awal := g.duplicate(); var lama := otomatis; var n := p + 1.0
 	while true:
 		var d := isi_preset(p); d.adaptif = 0.0; g = d; faktor = 1.0; _pasang(); grafis_berubah.emit()
+		if kemajuan.is_valid(): kemajuan.call((n - p - .5) / n)
 		fps = await uji_kecepatan()
 		if p == 0 or fps >= float(G.fps[p]) * (.95 if int(G.fps[p]) > 30 else 1.1): break
 		p -= 1
@@ -258,6 +282,11 @@ func mulai_muat() -> void:
 	var f := FileAccess.open(TANDA, FileAccess.WRITE)
 	if f: f.store_string(perangkat()); f.close()
 	if aman: _pasang()
+
+func tandai(ada: bool) -> void:
+	if not ada: selesai_muat(); return
+	var f := FileAccess.open(TANDA, FileAccess.WRITE)
+	if f: f.store_string(perangkat()); f.close()
 
 func selesai_muat() -> void:
 	if FileAccess.file_exists(TANDA): DirAccess.remove_absolute(TANDA)

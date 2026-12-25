@@ -43,7 +43,7 @@ hasilnya lewat makro `KELUAR`. Shader tidak memakai variabel per objek, karena b
 
 Android memakai OpenGL ES 3 (`rendering_method.mobile`), bukan Vulkan. Renderer Vulkan Godot bergantung pada driver
 GPU ponsel dan punya laporan layar hitam atau crash yang masih terbuka di Adreno dan Mali. Di OpenGL ponsel, MSAA,
-glow, dan penyesuaian warna dimatikan.
+glow, dan penyesuaian warna dibatasi menurut GPU (`Setelan.msaa_boleh()` dan `rapuh()`).
 
 **Mode aman.** `Setelan.mulai_muat()` menaruh tanda di `user://memuat.txt`, dan tanda itu dihapus setelah menu judul
 tergambar. Bila tanda masih ada saat aplikasi dibuka, atau gambar 3D ternyata polos, permainan memakai preset
@@ -58,7 +58,8 @@ paling ringan. GPU, RAM, dan renderer yang dipakai tertulis di Pengaturan, tab G
 - Tekstur ETC2 untuk ponsel, dalam beberapa tingkat ukuran.
 - `Setelan` punya lima preset, Kustom, dan 15 setelan. Saran awal dihitung dari GPU, RAM, dan jumlah inti. Di Android, RAM
   dibaca lewat Java karena Godot tidak melaporkannya. Deteksi Otomatis mengukur FPS nyata pada adegan yang sedang tampil.
-- Setelan yang mengubah shader atau tekstur diterapkan bertahap oleh `Utama._terapkan_grafis()`, supaya ponsel lambat tidak membeku.
+- Setelan yang mengubah shader atau tekstur diterapkan bertahap oleh `Utama._terapkan_grafis()`, di balik `TutupBeku`,
+  yaitu gambar layar terakhir yang dibekukan, supaya layar tidak menjadi hitam.
 
 ## Simpanan
 Ditulis ke berkas sementara, dibaca ulang, lalu menggantikan yang lama. Simpanan sebelumnya menjadi cadangan.

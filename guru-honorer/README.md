@@ -5,7 +5,7 @@ Pengembang proyek: **Muhammad Samsuri Al Aziz**.
 
 > Mereka mendidik generasi masa depan. Tetapi siapa yang memperjuangkan masa depan mereka?
 
-Status: **vertical slice 0.2.0** (tiga hari sekolah, tiga akhir cerita). Karya fiksi. SMP7, tokoh,
+Status: **vertical slice 0.2.1** (tiga hari sekolah, tiga akhir cerita). Karya fiksi. SMP7, tokoh,
 dan percakapannya rekaan. Besaran honor hanya skenario cerita, bukan standar nasional.
 
 | | |

@@ -110,17 +110,17 @@ func _satu() -> void:
 	if not St.berat(p._d).is_empty(): cek(tombol("Tetap Terapkan"), "konfirmasi setelan berat")
 	await berlaku()
 	cek(St.preset_dari(St.g) == 2, "preset Sedang berlaku")
-	cek(tombol("Kembalikan"), "bisa dikembalikan")
+	cek(not tombol("Kembalikan") and not tombol("Pertahankan"), "tidak ada hitungan mundur yang mengembalikan setelan")
+	p._pilih_preset(0)
+	tombol("Terapkan")
 	await berlaku()
-	cek(St.preset_dari(St.g) == 0, "setelan lama kembali")
+	cek(St.preset_dari(St.g) == 0, "bisa diturunkan lagi")
 	p._lk.veg.geser(1)
 	p._lk.skala.geser(1)
 	await bingkai()
 	cek(p._preset.nama[p._preset.i] == "Kustom", "mengubah satu nilai menjadikan preset Kustom")
 	tombol("Terapkan")
 	await berlaku()
-	tombol("Pertahankan")
-	await bingkai()
 	cek(is_equal_approx(St.g.veg, .4) and is_equal_approx(St.g.skala, .67), "nilai Kustom berlaku: vegetasi %s, skala %s" % [St.g.veg, St.g.skala])
 	cek(is_equal_approx(root.scaling_3d_scale, .67 * St.faktor), "skala render mesin %s" % root.scaling_3d_scale)
 	u.menu.pengaturan(2)
@@ -137,6 +137,7 @@ func _dua(awal: Dictionary) -> void:
 	u.menu.pengaturan(0)
 	await bingkai()
 	cek(u.menu._isi._preset.i == St.KUSTOM, "menu menampilkan Kustom")
+	_adaptif()
 	print("Resolusi adaptif:")
 	var d: Dictionary = St.isi_preset(1)
 	d.adaptif = 1.0
@@ -153,3 +154,16 @@ func _dua(awal: Dictionary) -> void:
 	tombol("Reset")
 	await berlaku()
 	cek(St.preset_dari(St.g) == St.saran(), "Reset kembali ke saran: %s" % St.PRESET[St.saran()])
+
+func _adaptif() -> void:
+	# GPU tiruan: FPS = tenaga / jumlah piksel. Resolusi harus cepat tenang, bukan naik-turun terus.
+	print("Resolusi adaptif, tiga menit di GPU tiruan:")
+	var f0: float = St.faktor
+	for tenaga: float in [14.0, 28.0, 38.0, 44.0, 50.0, 55.0, 58.0, 62.0, 90.0]:
+		St.faktor = 1.0; St._atap = 1.0; St._naik_t = -1e6; St._ad_baik = 0
+		var ganti := 0; var akhir := 0; var t := 0.0
+		while t < 180.0:
+			t += 1.5
+			if St.sesuaikan(minf(60.0, tenaga / (St.faktor * St.faktor)) * randf_range(.985, 1.0), 60.0, t): ganti += 1; akhir += 1 if t > 60.0 else 0
+		cek(ganti <= 8 and akhir <= 4, "tenaga %d FPS: berganti %d kali, %d di antaranya sesudah menit pertama, berhenti di %.2f" % [tenaga, ganti, akhir, St.faktor])
+	St.faktor = f0; St._atap = 1.0; St._naik_t = -1e6

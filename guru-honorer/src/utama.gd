@@ -130,29 +130,26 @@ func _panaskan(bagian: int, kemajuan: Callable) -> void:
 
 const BERAT := ["tekstur", "bayang", "shader", "ao", "pantul", "aa", "pasca"]   # setelan yang membuat shader atau tekstur disusun ulang
 func _terapkan_grafis(d: Dictionary, manual: bool) -> void:
-	## Dipanggil Pengaturan lewat Setelan.terapkan_grafis(). Bila shader harus disusun ulang, tutup layar dan tunjukkan kemajuannya.
+	## Dipanggil Pengaturan lewat Setelan.terapkan_grafis(). Bila shader harus disusun ulang, bekukan gambar terakhir dan tunjukkan kemajuannya.
 	if not BERAT.any(func(k: String): return not is_equal_approx(float(d[k]), float(Setelan.g[k]))):
 		Setelan.atur_grafis(d, manual)
 		return
-	var t := ColorRect.new()
-	t.color = Color(.035, .055, .048, 1)
-	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	t.theme = Ui.tema()
-	var v := Ui.vbox(14)
-	v.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
-	v.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	v.grow_vertical = Control.GROW_DIRECTION_BOTH
-	var l := Ui.judul("Menerapkan setelan", 28)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(l)
-	var b := Ui.bar(0, Ui.KUNYIT, 320, 6) as Ui.Bar
-	v.add_child(b)
-	t.add_child(v)
+	var t := await tutup_beku("Menerapkan setelan")
+	Setelan.tandai(true)   # bila gim tertutup paksa di sini, peluncuran berikutnya memakai mode aman
+	Setelan.atur_grafis(d, manual)
+	await _panaskan(24, func(x: float): t.nilai = x * 100)
+	await t.buka()
+	get_tree().create_timer(4.0).timeout.connect(Setelan.tandai.bind(false))
+
+func tutup_beku(judul: String) -> TutupBeku:
+	## Bekukan gambar terakhir sebagai penutup, supaya layar tidak menjadi hitam selama gambar 3D disusun ulang.
+	var t := TutupBeku.new(judul)
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		t.gambar(get_viewport().get_texture().get_image())
 	_ui.add_child(t)
 	for i in 2: await get_tree().process_frame
-	Setelan.atur_grafis(d, manual)
-	await _panaskan(24, func(x: float): b.nilai = maxf(2, x * 100))
-	t.queue_free()
+	return t
 
 func _periksa_gambar() -> void:
 	## Pastikan dunia 3D benar-benar tergambar di balik menu judul. Bila polos, turunkan ke mode aman.

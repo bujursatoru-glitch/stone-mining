@@ -1,4 +1,4 @@
-# Hasil pengujian 0.2.0
+# Hasil pengujian 0.2.1
 
 Uji dijalankan di Linux tanpa GPU dan di emulator Android. **Belum ada uji di HP fisik**, jadi FPS, panas, baterai, dan rasa
 kendali sentuh belum diketahui. HP dengan RAM 2 GB **tidak dijamin lancar**; preset Sangat Rendah dibuat untuk memberi
@@ -12,6 +12,7 @@ peluang terbaik di kelas itu.
 | Semua tombol | `tests/menu.gd` menekan 60 tombol | 0 gagal |
 | Setelan grafis | `tests/setelan.gd`: tiap setelan diperiksa pengaruhnya pada keadaan mesin, di OpenGL dan Vulkan | 0 gagal. V-Sync tidak bisa diuji di layar tiruan |
 | Setelan tersimpan | Tahap 2 uji yang sama: aplikasi ditutup lalu dibuka lagi | Nilai Kustom terbaca kembali |
+| Layar tidak pernah hitam saat setelan dinaikkan | `tests/kedip.gd`: membaca kecerahan setiap bingkai selama dan sesudah Terapkan, di OpenGL dan Vulkan | 0 layar hitam. Di 0.2.0 ada 2 dalam 20 detik |
 | Main penuh | `tests/qa.gd`: bot berjalan, mengajar, dan tidur selama 3 hari sampai akhir cerita | Tiga akhir tercapai, 0 macet, 0 gagal |
 | Kaki menapak | `tests/gerak.gd` pada 4 tokoh | Kaki tumpuan bergeser paling jauh 0,8 cm per langkah. Telapak melayang paling jauh 0,9 cm saat duduk dan bangun |
 | Kebocoran | `tests/bocor.gd`: 8 kali judul, main, judul | Memori 160–162 MB, jumlah objek stabil |
@@ -59,7 +60,7 @@ rendah terutama meringankan GPU dan memori, bukan logika permainan.
 
 ## Masalah yang diketahui
 - Rambut kuncir dan ikal masih terlihat seperti lembaran bila didekati.
-- Tepi objek lebih bergerigi di HP Mali dan PowerVR karena MSAA dimatikan.
+- Tepi objek lebih bergerigi di HP Mali karena MSAA dimatikan, dan di HP lain pada preset di bawah Tinggi.
 - Tidak ada sulih suara.
 - Pesan `resources still in use` dari mesin muncul saat aplikasi ditutup. Tidak memengaruhi permainan.
 
