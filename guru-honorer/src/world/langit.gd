@@ -17,6 +17,7 @@ var target_rain := 0.0
 var indoor := 0.0        # adaptasi mata saat di dalam ruangan
 var expo := 1.0
 var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+var warnai := false      # penyesuaian warna aktif; tanpanya kecerahan dikoreksi lewat pajanan
 var _t := 0.0
 
 # [jam, langit_atas, cakrawala, matahari, energi_matahari, ambien_atas, ambien_bawah]
@@ -36,11 +37,11 @@ const K := [
 func _ready() -> void:
 	env.background_mode = Environment.BG_COLOR; env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_energy = 0.0; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_EXPONENTIAL; env.fog_sky_affect = 0.0; env.fog_sun_scatter = 0.12
-	env.adjustment_enabled = not gl; env.adjustment_saturation = 1.14; env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 1.14; env.adjustment_contrast = 1.06
 	var we := WorldEnvironment.new(); we.environment = env; add_child(we)
 	sun.shadow_enabled = true; sun.shadow_blur = 1.2; sun.shadow_bias = 0.04; sun.shadow_normal_bias = 1.6; sun.light_angular_distance = 0.4; add_child(sun)
 	var sp := SphereMesh.new(); sp.radius = 1.0; sp.height = 2.0; sp.radial_segments = 48; sp.rings = 24; dome.mesh = sp; dome.scale = Vector3.ONE * 700.0; dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dome.extra_cull_margin = 10000
-	sm.shader = load("res://assets/shaders/langit.gdshader"); sm.set_shader_parameter("awan", EnvMat.tex("clouds")); sm.render_priority = -100; dome.material_override = sm; add_child(dome)
+	sm.shader = Mutu.shader("langit"); sm.set_shader_parameter("awan", EnvMat.tex("clouds")); sm.render_priority = -100; dome.material_override = sm; add_child(dome)
 	_make_rain(); apply_now()
 
 func _make_rain() -> void:
@@ -48,7 +49,19 @@ func _make_rain() -> void:
 	for i in 1500:
 		var c := Color(r.randf(), r.randf(), r.randf(), r.randf())
 		for q: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(1, 1), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1)]: st.set_custom(0, c); st.set_uv(Vector2(q.x, q.y)); st.add_vertex(Vector3(q.x, q.y, 0))
-	rain.mesh = st.commit(); rm.shader = load("res://assets/shaders/hujan.gdshader"); rain.material_override = rm; rain.extra_cull_margin = 10000; rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; rain.visible = false; add_child(rain)
+	rain.mesh = st.commit(); rm.shader = Mutu.shader("hujan"); rain.material_override = rm; rain.extra_cull_margin = 10000; rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; rain.visible = false; add_child(rain)
+
+var _kabut := 1.0
+func atur_mutu() -> void:
+	var by := int(Setelan.q("bayang")); var ps := int(Setelan.q("pasca")); var rapuh := gl and ("mali" in Setelan.gpu().to_lower() or "powervr" in Setelan.gpu().to_lower())   # GPU yang gagal menggambar dengan pemrosesan warna di OpenGL
+	sun.shadow_enabled = by > 0; sun.visible = by > 0; var i := maxi(by - 1, 0)
+	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 3072, 4096][i], by < 3); sun.directional_shadow_max_distance = [22.0, 40.0, 60.0, 90.0][i]
+	sun.directional_shadow_mode = [DirectionalLight3D.SHADOW_ORTHOGONAL, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS][i]; sun.directional_shadow_blend_splits = by >= 4
+	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][i])
+	warnai = ps >= 1 and not rapuh; env.adjustment_enabled = warnai
+	env.glow_enabled = ps >= 2 and not rapuh; env.glow_intensity = .35; env.glow_bloom = .02; env.glow_hdr_threshold = 1.1
+	env.ssao_enabled = Setelan.q("ao") >= 3 and Setelan.ssao_ada(); env.ssao_radius = .7; env.ssao_intensity = 2.2; env.ssao_light_affect = .15
+	_kabut = pow(1.0 / Setelan.q("pandang"), .8); rm.set_shader_parameter("jumlah", [.30, .62, 1.0][int(Setelan.q("partikel"))]); apply_now()
 
 func set_weather(o: float, r: float, instant := false) -> void:
 	target_overcast = o; target_rain = r
@@ -75,11 +88,13 @@ func apply_now() -> void:
 	var nightf := clampf((5.6 - hour) / 0.8, 0, 1) if hour < 12 else clampf((hour - 18.5) / 0.7, 0, 1)
 	sm.set_shader_parameter("top", _v(top)); sm.set_shader_parameter("hor", _v(hor)); sm.set_shader_parameter("sun_c", _v(sc) * minf(se, 1.6) * (1.0 - o * 0.9) * (0.0 if not day else 1.0)); sm.set_shader_parameter("sun_d", dir); sm.set_shader_parameter("cover", lerpf(0.40, 1.02, o)); sm.set_shader_parameter("night", nightf * (1.0 - o))
 	var cl := _v(sky) * 1.25 + _v(sc) * se * 0.16; sm.set_shader_parameter("cl_a", cl); sm.set_shader_parameter("cl_b", _v(sky) * lerpf(0.78, 0.62, o) + _v(hor) * 0.12)
-	RenderingServer.global_shader_parameter_set("g_sky", _v(sky)); RenderingServer.global_shader_parameter_set("g_gnd", _v(gnd)); RenderingServer.global_shader_parameter_set("g_hor", _v(hor)); RenderingServer.global_shader_parameter_set("g_wet", wet)
-	env.background_color = hor; env.fog_light_color = hor.lerp(sky, 0.35); env.fog_density = lerpf(0.0022, 0.0075, maxf(o * 0.5, rain_amt)) + (0.0022 if hour < 7.2 and hour > 5 else 0.0); env.fog_light_energy = 1.0
+	RenderingServer.global_shader_parameter_set("g_sun_d", dir); RenderingServer.global_shader_parameter_set("g_sun_c", _v(sun.light_color.srgb_to_linear()) * sun.light_energy); RenderingServer.global_shader_parameter_set("g_sky", _v(sky)); RenderingServer.global_shader_parameter_set("g_gnd", _v(gnd)); RenderingServer.global_shader_parameter_set("g_hor", _v(hor)); RenderingServer.global_shader_parameter_set("g_wet", wet)
+	env.background_color = hor; env.fog_light_color = hor.lerp(sky, 0.35); env.fog_density = _kabut * lerpf(0.0022, 0.0075, maxf(o * 0.5, rain_amt)) + (0.0022 if hour < 7.2 and hour > 5 else 0.0)
 	# fajar dan senja: OpenGL tanpa penyesuaian warna lebih gelap di layar ponsel
 	var remang := maxf(1.0 - absf(hour - 5.7) / 1.0, 1.0 - absf(hour - 18.4) / 0.9) if (absf(hour - 5.7) < 1.0 or absf(hour - 18.4) < 0.9) else 0.0
-	env.tonemap_exposure = 1.18 * expo * lerpf(1.0, 1.95, nightf) * (lerpf(lerpf(.92, .60, clampf((se - 1.0) / 1.3, 0.0, 1.0)), 1.12, indoor) * lerpf(1.0, 1.75, remang * (1.0 - indoor)) if gl else 1.0)
+	# Tanpa tahap pemrosesan akhir, OpenGL menjumlahkan cahaya matahari setelah pengodean warna sehingga hasilnya lebih terang.
+	var f := lerpf(lerpf(.92, .60, clampf((se - 1.0) / 1.3, 0.0, 1.0)), 1.12, indoor) * lerpf(1.0, 1.75, remang * (1.0 - indoor)) if gl and not warnai and sun.visible else 1.0
+	env.tonemap_exposure = 1.18 * expo * lerpf(1.0, 1.95, nightf) * f; sm.set_shader_parameter("energi", 1.0 / f); env.fog_light_energy = 1.0 / f
 	rain.visible = rain_amt > 0.02; rm.set_shader_parameter("kuat", rain_amt); rm.set_shader_parameter("rmin", 6.5 * indoor)
 
 func _v(c: Color) -> Vector3: return Vector3(c.r, c.g, c.b)

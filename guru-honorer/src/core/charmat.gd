@@ -6,7 +6,7 @@ const DIR := "res://assets/char/"
 static var _cache := {}
 static var meta: Dictionary = {}
 
-static func tex(n: String) -> Texture2D: return load(DIR + n + ".png")
+static func tex(n: String) -> Texture2D: return Tekstur.ambil(DIR + n + ".png", 128)
 
 static func info(id: String) -> Dictionary:
 	if meta.is_empty(): meta = JSON.parse_string(FileAccess.get_file_as_string(DIR + "meta.json"))
@@ -15,24 +15,24 @@ static func info(id: String) -> Dictionary:
 static func cloth(outfit: String) -> Material:
 	var k := "c_" + outfit
 	if not _cache.has(k):
-		var m := ShaderMaterial.new(); m.shader = load("res://assets/shaders/kain.gdshader"); m.set_shader_parameter("tex", tex("out_" + outfit)); m.set_shader_parameter("nrm", tex("cloth_n"))
+		var m := ShaderMaterial.new(); m.shader = Mutu.shader("kain"); m.set_shader_parameter("tex", tex("out_" + outfit)); m.set_shader_parameter("nrm", tex("cloth_n"))
 		_cache[k] = m
 	return _cache[k]
 
 static func skin(id: String, tone := Color.WHITE) -> ShaderMaterial:
-	var m := ShaderMaterial.new(); m.shader = load("res://assets/shaders/skin.gdshader")
+	var m := ShaderMaterial.new(); m.shader = Mutu.shader("skin")
 	m.set_shader_parameter("tex", tex(id + "_skin")); m.set_shader_parameter("nrm", tex("skin_n")); m.set_shader_parameter("tone", Vector3(tone.r, tone.g, tone.b))
 	return m
 
 static func hair(col: Color) -> ShaderMaterial:
 	var k := "h_" + col.to_html()
 	if not _cache.has(k):
-		var m := ShaderMaterial.new(); m.shader = load("res://assets/shaders/hair.gdshader"); m.set_shader_parameter("tex", tex("hair")); m.set_shader_parameter("color", col); _cache[k] = m
+		var m := ShaderMaterial.new(); m.shader = Mutu.shader("hair"); m.set_shader_parameter("tex", tex("hair")); m.set_shader_parameter("color", col); _cache[k] = m
 	return _cache[k]
 
 static func _simple(k: String) -> Material:
 	if not _cache.has(k):
-		var m := ShaderMaterial.new(); m.shader = load("res://assets/shaders/env.gdshader")
+		var m := ShaderMaterial.new(); m.shader = Mutu.shader("env")
 		if k == "eye": m.set_shader_parameter("tex", tex("eye")); m.set_shader_parameter("rough", 0.12); m.set_shader_parameter("spec", 0.6); m.set_shader_parameter("gloss", 0.7)
 		else: m.set_shader_parameter("base", Color(0.03, 0.025, 0.025)); m.set_shader_parameter("rough", 0.9)
 		_cache[k] = m

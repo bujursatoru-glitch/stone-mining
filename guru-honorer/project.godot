@@ -43,6 +43,14 @@ limits/opengl/max_lights_per_object=4
 
 [shader_globals]
 
+g_sun_d={
+"type": "vec3",
+"value": Vector3(0.4, 0.8, 0.4)
+}
+g_sun_c={
+"type": "vec3",
+"value": Vector3(1, 0.9, 0.7)
+}
 g_sky={
 "type": "vec3",
 "value": Vector3(0.55, 0.68, 0.85)

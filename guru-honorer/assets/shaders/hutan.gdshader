@@ -1,6 +1,7 @@
 shader_type spatial;
+#define MUTU 2
 render_mode ambient_light_disabled, shadows_disabled, cull_disabled;
-#include "cahaya.gdshaderinc"
+#include "res://assets/shaders/cahaya.gdshaderinc"
 uniform sampler2D awan : filter_linear_mipmap, repeat_enable;
 void fragment() {
 	float n = texture(awan, UV * 2.6).r; float n2 = texture(awan, UV * 0.55).r;
@@ -9,4 +10,7 @@ void fragment() {
 	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz + vec3(n - 0.5, 0.0, n2 - 0.5) * 1.4);
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 	EMISSION = ALBEDO * langit(nw);
+#if SURYA == 1
+	EMISSION += ALBEDO * surya(nw, 0.0);
+#endif
 }

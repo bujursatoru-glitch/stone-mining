@@ -95,7 +95,7 @@ func _muat() -> void:
 		await get_tree().process_frame
 	_bangun_ui()
 	_kualitas()
-	Setelan.berubah.connect(_kualitas)
+	Setelan.grafis_berubah.connect(_kualitas)
 	await _siapkan_gambar(bar)
 	bar.queue_free()
 	print("[muat] %d ms, %d NPC, renderer %s" % [Time.get_ticks_msec() - t0, npc.size(), RenderingServer.get_current_rendering_method()])
@@ -129,7 +129,7 @@ func _periksa_gambar() -> void:
 		if _ada_gambar(): return
 		push_warning("[render] gambar 3D polos: " + Setelan.perangkat())
 		Setelan.aman = true
-		Setelan.terapkan()
+		Setelan._pasang()
 		dunia.langit.env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 		dunia.langit.env.fog_enabled = false
 		_kualitas()
@@ -188,7 +188,7 @@ func _area_aman() -> void:
 		c.offset_right = -kanan
 
 func _kualitas() -> void:
-	dunia.set_quality(Setelan.grafis())
+	dunia.atur_mutu()
 
 # ---------- kendali ----------
 func pegang() -> void:

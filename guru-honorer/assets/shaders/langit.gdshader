@@ -1,4 +1,5 @@
 shader_type spatial;
+#define MUTU 2
 render_mode unshaded, cull_disabled, fog_disabled, shadows_disabled, depth_draw_never;
 uniform sampler2D awan : filter_linear_mipmap, repeat_enable;
 uniform vec3 top; uniform vec3 hor; uniform vec3 sun_c; uniform vec3 sun_d = vec3(0.0, 1.0, 0.0);
@@ -17,7 +18,11 @@ void fragment() {
 	vec2 p = d.xz / (d.y + 0.16) * 0.105 + vec2(TIME * 0.0009, TIME * 0.0004);
 	float a = n(p) * 0.62 + n(p * 2.7 + 0.31) * 0.27 + n(p * 7.1) * 0.13;
 	float k = smoothstep(1.0 - cover, 1.0 - cover + 0.34, a) * smoothstep(-0.01, 0.13, d.y);
+#if MUTU >= 1
 	float b = n(p + sun_d.xz * 0.012) * 0.62 + n(p * 2.7 + 0.31 + sun_d.xz * 0.02) * 0.27 + n(p * 7.1) * 0.13;
+#else
+	float b = a - 0.05;
+#endif
 	float lit = clamp(0.62 + (a - b) * 3.4 - (a - (1.0 - cover)) * 0.55, 0.0, 1.0);
 	vec3 cc = mix(cl_b, cl_a, lit) + sun_c * pow(sd, 10.0) * 0.35 * (1.0 - k * 0.6);
 	c = mix(c + sun_c * disc * 4.0, cc, k * 0.94);

@@ -62,10 +62,18 @@ func siapkan(cid: String, outfit := "", tone := Color.WHITE) -> Tokoh:
 		if m.name == "Body":
 			badan = m
 			for i in m.mesh.get_blend_shape_count(): muka[String(m.mesh.get_blend_shape_name(i))] = i
-	if _blob == null: _blob = ShaderMaterial.new(); _blob.shader = load("res://assets/shaders/bayang.gdshader"); _blob.render_priority = -1
-	var b := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(.95, .95); b.mesh = pm; b.material_override = _blob; b.position.y = .012; b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; b.name = "Blob"; add_child(b)
+	if _blob == null: _blob = Mutu.bahan("bayang"); _blob.render_priority = -1
+	var b := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(.95, .95); b.mesh = pm; b.material_override = _blob; b.position.y = .012; b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; b.name = "Blob"; b.add_to_group("blob"); add_child(b)
 	_layar = VisibleOnScreenNotifier3D.new(); _layar.aabb = AABB(Vector3(-.7, 0, -.7), Vector3(1.4, tinggi + .2, 1.4)); add_child(_layar)
-	_kedip = randf_range(.5, 4); _t_diam = randf_range(-6, 3); main("idle"); gerak.advance(randf() * 9.0); return self
+	add_to_group("tokoh"); atur_mutu(); _kedip = randf_range(.5, 4); _t_diam = randf_range(-6, 3); main("idle"); gerak.advance(randf() * 9.0); return self
+
+func atur_mutu() -> void:
+	## Dari jauh bulu mata, bola mata, dan aksesori kecil tidak terlihat; tokohnya sendiri menghilang di batas jarak pandang.
+	var l := int(Setelan.q("lod")); var jp := Setelan.q("pandang")
+	for m in _meshes:
+		var kecil := String(m.name) in ["Lash", "Eyes", "Glasses", "Paper", "Collar"]
+		m.visibility_range_end = [8.0, 12.0, 18.0, 28.0][l] if kecil else 130.0 * jp
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if kecil else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 func bagian(tampil: Dictionary) -> void:
 	for m in _meshes: if tampil.has(String(m.name)): m.visible = tampil[String(m.name)]

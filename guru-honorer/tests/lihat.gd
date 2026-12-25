@@ -10,7 +10,7 @@ func foto(n: String): await process_frame; await process_frame; await RenderingS
 func _jalan():
 	await process_frame
 	var G = root.get_node("Game"); var St = root.get_node("Setelan"); G.dir = "user://uji"; DirAccess.make_dir_recursive_absolute(G.dir); if arg.has("sentuh"): St.v.sentuh = 1
-	if arg.has("q"): St.v.grafis = int(arg.q)
+	if arg.has("q"): St.atur_grafis(St.isi_preset(int(arg.q)))
 	u = load("res://src/utama.tscn").instantiate(); root.add_child(u); current_scene = u
 	while u.mode == "muat": await process_frame
 	await t(1.3)

@@ -10,24 +10,21 @@ const P := {
 static var _c := {}
 static var meta: Dictionary = {}
 
-static func tex(n: String) -> Texture2D: return load(DIR + n + ".png")
+static func tex(n: String) -> Texture2D: return Tekstur.ambil(DIR + n + ".png", 512 if n == "signs" else (256 if n == "leaves" else 128))
 
 static func info(n: String) -> Dictionary:
 	if meta.is_empty(): meta = JSON.parse_string(FileAccess.get_file_as_string(DIR + "meta.json"))
 	return meta.get(n, {})
-
-static func _sh(s: String) -> ShaderMaterial:
-	var m := ShaderMaterial.new(); m.shader = load("res://assets/shaders/%s.gdshader" % s); return m
 
 static func get_mat(n: String, gi := "") -> Material:
 	var k := n + "|" + gi
 	if _c.has(k): return _c[k]
 	var m: ShaderMaterial
 	match n:
-		"leaves": m = _sh("daun"); m.set_shader_parameter("tex", tex("leaves"))
-		"glass": m = _sh("kaca")
+		"leaves": m = Mutu.bahan("daun"); m.set_shader_parameter("tex", tex("leaves"))
+		"glass": m = Mutu.bahan("kaca")
 		_:
-			m = _sh("env")
+			m = Mutu.bahan("env")
 			if P.has(n):
 				var p: Array = P[n]; m.set_shader_parameter("tex", tex(n if n != "dado" else "plaster")); m.set_shader_parameter("nrm", tex((n if n != "dado" else "plaster") + "_n")); _par(m, p)
 			else:

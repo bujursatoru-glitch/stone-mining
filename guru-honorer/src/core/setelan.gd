@@ -2,18 +2,42 @@ extends Node
 ## Autoload "Setelan": pengaturan pemain, tersimpan di user://setelan.cfg.
 
 signal berubah
+signal grafis_berubah
 const PATH := "user://setelan.cfg"
-const DEF := {"grafis": -1, "skala": 1.0, "fps": 60, "sens": 1.0, "balik_y": false, "fov": 62, "gerak_kamera": true, "tombol": 1.0, "kidal": false, "subtitle": 1.0, "teks": 1.0, "warna": 0, "v_utama": 0.9, "v_musik": 0.7, "v_suasana": 0.8, "v_efek": 0.9, "peta": true, "bantu": true, "sentuh": -1, "hemat": false}
+const DEF := {"sens": 1.0, "balik_y": false, "fov": 62, "gerak_kamera": true, "tombol": 1.0, "kidal": false, "subtitle": 1.0, "teks": 1.0, "warna": 0, "v_utama": 0.9, "v_musik": 0.7, "v_suasana": 0.8, "v_efek": 0.9, "peta": true, "bantu": true, "sentuh": -1}
 const AKSI := {"maju": KEY_W, "mundur": KEY_S, "kiri": KEY_A, "kanan": KEY_D, "lari": KEY_SHIFT, "lompat": KEY_SPACE, "aksi": KEY_E, "hp": KEY_TAB, "jeda": KEY_ESCAPE, "jurnal": KEY_J}
 const NAMA_AKSI := {"maju": "Maju", "mundur": "Mundur", "kiri": "Kiri", "kanan": "Kanan", "lari": "Lari", "lompat": "Lompat / lewati", "aksi": "Berinteraksi", "hp": "Buka ponsel", "jeda": "Jeda", "jurnal": "Daftar tugas"}
+const PRESET := ["Sangat Rendah", "Rendah", "Sedang", "Tinggi", "Ultra"]
+const KUSTOM := 5
+## Isi tiap preset, urut dari Sangat Rendah sampai Ultra. Semua kunci ini benar-benar dipakai oleh _pasang() dan Dunia.atur_mutu().
+const G := {
+	"tekstur": [0, 1, 2, 3, 3],            # sisi tekstur: 1/8, 1/4, 1/2, penuh
+	"bayang": [0, 1, 2, 3, 4],             # mati .. peta 4096 dengan 4 lapis jarak
+	"shader": [0, 0, 1, 2, 3],             # MUTU di dalam kode shader
+	"skala": [.60, .75, .85, 1.0, 1.0],    # resolusi gambar 3D terhadap layar
+	"aa": [0, 0, 1, 2, 3],                 # mati, FXAA, MSAA 2x, MSAA 4x
+	"ao": [1, 1, 2, 2, 3],                 # mati, bake, bake + bayangan kontak, ditambah SSAO
+	"pantul": [0, 0, 1, 1, 2],             # mati, langit, langit + cermin sungai
+	"veg": [.2, .4, .7, 1.0, 1.0],
+	"pandang": [.45, .65, .85, 1.0, 1.4],
+	"lod": [0, 1, 2, 3, 3],
+	"partikel": [0, 1, 1, 2, 2],
+	"pasca": [0, 0, 1, 2, 2],
+	"adaptif": [1, 1, 1, 0, 0],
+	"fps": [30, 30, 60, 60, 60],
+	"vsync": [1, 1, 1, 1, 1]}
+const LEPAS := ["fps", "vsync", "adaptif"]  # tidak ikut menentukan nama preset
 const TANDA := "user://memuat.txt"
 var v := DEF.duplicate()
+var g := {}              # setelan grafis yang sedang berlaku
+var otomatis := true     # true = mengikuti saran perangkat, belum diubah pemain
+var faktor := 1.0        # pengali resolusi adaptif, .65 sampai 1
 var aman := false        # mode aman: peluncuran sebelumnya tidak selesai memuat
 var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 var kunci := AKSI.duplicate()
 
 func _ready() -> void:
-	muat(); _petakan(); terapkan()
+	g = isi_preset(saran()); muat(); _petakan(); terapkan(); _pasang()
 
 func muat() -> void:
 	var c := ConfigFile.new()
@@ -22,11 +46,16 @@ func muat() -> void:
 		var x = c.get_value("s", k, DEF[k])
 		if typeof(x) == typeof(DEF[k]) or (x is float and DEF[k] is int) or (x is int and DEF[k] is float): v[k] = x
 	for k in AKSI: kunci[k] = int(c.get_value("k", k, AKSI[k]))
+	if c.has_section("g"):
+		otomatis = false
+		for k: String in G: g[k] = clampf(float(c.get_value("g", k, g[k])), 0, 240)
 
 func simpan() -> void:
 	var c := ConfigFile.new()
 	for k in v: c.set_value("s", k, v[k])
 	for k in kunci: c.set_value("k", k, kunci[k])
+	if not otomatis:
+		for k: String in G: c.set_value("g", k, g[k])
 	c.save(PATH)
 
 func atur(k: String, x) -> void:
@@ -52,21 +81,130 @@ func sentuh() -> bool:
 	if v.sentuh >= 0: return v.sentuh == 1
 	return OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios")
 
-func grafis() -> int:
-	## -1 = otomatis dari perangkat
-	if aman: return 0
-	if v.grafis >= 0: return v.grafis
-	if not sentuh(): return 2
-	var ram: float = float(OS.get_memory_info().get("physical", 0)) / 1073741824.0
-	return 0 if OS.get_processor_count() < 6 or (ram > 0 and ram < 3.6) else 1
+# ---------- grafis ----------
+func isi_preset(p: int) -> Dictionary:
+	var d := {}
+	for k: String in G: d[k] = float(G[k][p])
+	return d
 
-func jarak_ik() -> float: return [3.5, 7.0, 11.0, 16.0][grafis()]   # sejauh ini telapak kaki tokoh lain dihitung menapak
+func preset_dari(d: Dictionary) -> int:
+	for p in PRESET.size():
+		var sama := true
+		for k: String in G:
+			if k in LEPAS: continue
+			if not is_equal_approx(float(d[k]), float(G[k][p])) and not (k == "aa" and aa_efektif(d[k]) == aa_efektif(G[k][p])): sama = false; break
+		if sama: return p
+	return KUSTOM
+
+func q(k: String) -> float:
+	## nilai yang berlaku saat ini; mode aman memaksa preset terendah
+	return float(G[k][0]) if aman else float(g[k])
+
+func atur_grafis(d: Dictionary, manual := true) -> void:
+	for k: String in G: g[k] = float(d[k])
+	otomatis = not manual; faktor = 1.0
+	if manual: aman = false
+	_pasang(); simpan(); grafis_berubah.emit()
+
+func aa_efektif(x: float) -> int:
+	## FXAA tidak ada di OpenGL. MSAA pada sebagian GPU Mali membuat layar kosong (godotengine/godot#126228).
+	var i := int(x)
+	if not gl: return i
+	return 0 if i == 1 or "mali" in gpu().to_lower() else i
+
+func ssao_ada() -> bool: return RenderingServer.get_current_rendering_method() != "mobile"
+func gpu() -> String: return RenderingServer.get_video_adapter_name()
+func ram_gb() -> float: return maxf(0.0, float(OS.get_memory_info().get("physical", 0)) / 1073741824.0)
+
+func alat() -> Dictionary:
+	var r := ram_gb(); var n := gpu(); var layar := DisplayServer.window_get_size()
+	return {"gpu": n.get_slice(" (", 0) if n else "tidak dikenal", "ram": r, "inti": OS.get_processor_count(), "layar": layar, "api": "OpenGL ES 3" if gl else "Vulkan", "kelas": _kelas_gpu(n.to_lower())}
+
+func _kelas_gpu(n: String) -> int:
+	## 0 sangat lemah .. 4 sangat kuat. Dugaan dari nama GPU; kecepatan nyatanya diperiksa lagi oleh uji_kecepatan().
+	var a := RegEx.create_from_string("(\\d{2,4})").search(n); var i := int(a.get_string(1)) if a else 0
+	if n == "" or "llvmpipe" in n or "swiftshader" in n or "softpipe" in n: return 0
+	if "adreno" in n: return 0 if i < 506 else (1 if i < 616 else (2 if i < 650 else (3 if i < 740 else 4)))
+	if "immortalis" in n: return 4
+	if "mali" in n:
+		if "-t" in n or "g31" in n or "g51" in n or "g52" in n: return 1 if "g52" in n else 0
+		if "g57" in n or "g68" in n or "g71" in n or "g72" in n: return 2
+		return 3
+	if "powervr" in n: return 0 if "ge8" in n or "rogue" in n else 2
+	if "xclipse" in n or "apple" in n: return 4
+	if "rtx" in n or "arc a" in n or "rx 6" in n or "rx 7" in n or "rx 9" in n: return 4
+	if "geforce" in n or "radeon" in n: return 3
+	return 2 if "intel" in n else 1
+
+func saran() -> int:
+	## preset yang disarankan: dibatasi oleh bagian terlemah, GPU atau RAM
+	var a := alat(); var r: float = a.ram; var batas := 4
+	if sentuh():
+		if r > 0: batas = 0 if r < 3.2 else (1 if r < 4.3 else (2 if r < 6.5 else 3))
+		if a.inti < 6: batas = mini(batas, 1)
+	elif r > 0 and r < 7: batas = 2
+	return mini(a.kelas, batas)
+
+func berat(d: Dictionary) -> Array[String]:
+	## setelan yang dua tingkat atau lebih di atas saran untuk perangkat ini
+	var s := isi_preset(saran()); var o: Array[String] = []
+	for x: Array in [["tekstur", "tekstur", 2], ["bayang", "bayangan", 2], ["shader", "shader", 2], ["ao", "ambient occlusion", 2], ["skala", "skala render", .26], ["aa", "anti-aliasing", 2], ["pantul", "pantulan", 2], ["veg", "vegetasi", .55], ["pandang", "jarak pandang", .5]]:
+		if float(d[x[0]]) - float(s[x[0]]) >= x[2]: o.append(x[1])
+	return o
+
+func jarak_ik() -> float: return [3.0, 6.0, 11.0, 16.0][int(q("lod"))]   # sejauh ini telapak kaki tokoh lain dihitung menapak
+
+func _pasang() -> void:
+	## Bagian yang tidak butuh dunia. Sisanya di Dunia.atur_mutu(), dipanggil lewat sinyal grafis_berubah.
+	Tekstur.atur(3 - int(q("tekstur"))); Mutu.atur(int(q("shader")), int(q("pantul")), 1 if q("ao") > 0 else 0, 1 if q("bayang") < 1 else 0)
+	Engine.max_fps = int(q("fps"))
+	DisplayServer.window_set_vsync_mode([DisplayServer.VSYNC_DISABLED, DisplayServer.VSYNC_ENABLED, DisplayServer.VSYNC_ADAPTIVE][int(q("vsync"))])
+	var vp := get_viewport(); var a := aa_efektif(q("aa"))
+	vp.msaa_3d = Viewport.MSAA_4X if a == 3 else (Viewport.MSAA_2X if a == 2 else Viewport.MSAA_DISABLED)
+	if not gl: vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if a == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
+	vp.mesh_lod_threshold = [6.0, 3.0, 1.6, 1.0][int(q("lod"))]
+	_skala()
+
+func _skala() -> void: get_viewport().scaling_3d_scale = clampf(q("skala") * faktor, .4, 1.0)
+
+var _ad_n := 0
+var _ad_t := 0.0
+var _ad_baik := 0
+func _process(d: float) -> void:
+	## Resolusi adaptif: turun bila bingkai terlambat, naik pelan-pelan bila longgar.
+	if q("adaptif") < 1 or get_viewport().disable_3d or d > .5: _ad_n = 0; _ad_t = 0; return
+	_ad_n += 1; _ad_t += d
+	if _ad_t < 1.5: return
+	var fps := _ad_n / _ad_t; var target := float(Engine.max_fps) if Engine.max_fps > 0 else 60.0; _ad_n = 0; _ad_t = 0
+	var lama := faktor
+	if fps < target * .86: faktor = maxf(.65, faktor - (.10 if fps < target * .65 else .05)); _ad_baik = 0
+	elif fps > target * .96:
+		_ad_baik += 1
+		if _ad_baik >= 5: _ad_baik = 0; faktor = minf(1.0, faktor + .05)
+	else: _ad_baik = 0
+	if faktor != lama: _skala()
+
+func uji_kecepatan(detik := 2.0) -> float:
+	## Ukur bingkai per detik yang nyata pada adegan yang sedang tampil, tanpa batas FPS.
+	var m := Engine.max_fps; var vs := DisplayServer.window_get_vsync_mode(); Engine.max_fps = 0; DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	for i in 8: await get_tree().process_frame
+	var t0 := Time.get_ticks_usec(); var n := 0
+	while Time.get_ticks_usec() - t0 < detik * 1e6: await get_tree().process_frame; n += 1
+	Engine.max_fps = m; DisplayServer.window_set_vsync_mode(vs)
+	return n * 1e6 / (Time.get_ticks_usec() - t0)
+
+func deteksi() -> Dictionary:
+	## Deteksi otomatis: mulai dari saran perangkat, lalu turunkan preset selama kecepatan nyata belum cukup.
+	var p := saran(); var fps := 0.0; var awal := g.duplicate(); var lama := otomatis
+	while true:
+		var d := isi_preset(p); d.adaptif = 0.0; g = d; faktor = 1.0; _pasang(); grafis_berubah.emit()
+		fps = await uji_kecepatan()
+		if p == 0 or fps >= float(G.fps[p]) * (.95 if int(G.fps[p]) > 30 else 1.1): break
+		p -= 1
+	g = awal; otomatis = lama; _pasang(); grafis_berubah.emit()
+	return {"preset": p, "fps": fps}
 
 func terapkan() -> void:
-	Engine.max_fps = 30 if v.hemat else int(v.fps)
-	var vp := get_viewport(); var q := grafis(); vp.scaling_3d_scale = v.skala * [0.72, 0.85, 1.0, 1.0][q]; vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
-	# MSAA bersama skala 3D atau penyesuaian warna bermasalah di sebagian GPU Mali (godotengine/godot#126228).
-	if gl and sentuh(): vp.msaa_3d = Viewport.MSAA_DISABLED
 	for b: Array in [["Master", v.v_utama], ["Musik", v.v_musik], ["Suasana", v.v_suasana], ["Efek", v.v_efek]]:
 		var i := AudioServer.get_bus_index(b[0])
 		if i >= 0: AudioServer.set_bus_volume_db(i, linear_to_db(maxf(b[1], 0.0001))); AudioServer.set_bus_mute(i, b[1] < 0.01)
@@ -76,7 +214,7 @@ func mulai_muat() -> void:
 	aman = FileAccess.file_exists(TANDA)
 	var f := FileAccess.open(TANDA, FileAccess.WRITE)
 	if f: f.store_string(perangkat()); f.close()
-	terapkan()
+	if aman: _pasang()
 
 func selesai_muat() -> void:
 	if FileAccess.file_exists(TANDA): DirAccess.remove_absolute(TANDA)

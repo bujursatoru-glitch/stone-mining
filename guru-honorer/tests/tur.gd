@@ -6,7 +6,7 @@ func _initialize():
 	for x in OS.get_cmdline_user_args():
 		if "=" in x: a[x.get_slice("=", 0)] = x.substr(x.find("=") + 1)
 		else: out = x
-	w = Dunia.new(); root.add_child(w); cam.far = 900; cam.near = .08; root.add_child(cam); cam.make_current(); shots = a.shots.split(";", false); var t := Time.get_ticks_msec(); await w.build(); w.set_quality(int(a.get("q", "2"))); print("rakit ", Time.get_ticks_msec() - t, " ms"); ok = true; _next()
+	w = Dunia.new(); root.add_child(w); cam.far = 900; cam.near = .08; root.add_child(cam); cam.make_current(); shots = a.shots.split(";", false); var t := Time.get_ticks_msec(); await w.build(); root.get_node("Setelan").atur_grafis(root.get_node("Setelan").isi_preset(int(a.get("q", "3")))); w.atur_mutu(); print("rakit ", Time.get_ticks_msec() - t, " ms"); ok = true; _next()
 func _next():
 	i += 1; f = 0
 	if i >= shots.size(): quit(); return
