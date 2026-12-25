@@ -36,7 +36,7 @@ const K := [
 func _ready() -> void:
 	env.background_mode = Environment.BG_COLOR; env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_energy = 0.0; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_EXPONENTIAL; env.fog_sky_affect = 0.0; env.fog_sun_scatter = 0.12
-	env.adjustment_enabled = true; env.adjustment_saturation = 1.14; env.adjustment_contrast = 1.06
+	env.adjustment_enabled = not gl; env.adjustment_saturation = 1.14; env.adjustment_contrast = 1.06
 	var we := WorldEnvironment.new(); we.environment = env; add_child(we)
 	sun.shadow_enabled = true; sun.shadow_blur = 1.2; sun.shadow_bias = 0.04; sun.shadow_normal_bias = 1.6; sun.light_angular_distance = 0.4; add_child(sun)
 	var sp := SphereMesh.new(); sp.radius = 1.0; sp.height = 2.0; sp.radial_segments = 48; sp.rings = 24; dome.mesh = sp; dome.scale = Vector3.ONE * 700.0; dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dome.extra_cull_margin = 10000

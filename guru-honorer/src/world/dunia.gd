@@ -124,7 +124,7 @@ func set_quality(q: int) -> void:
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 3072, 4096][q], q < 2); langit.sun.directional_shadow_max_distance = [28.0, 42.0, 60.0, 90.0][q]
 	langit.sun.directional_shadow_mode = [DirectionalLight3D.SHADOW_ORTHOGONAL, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS][q]
 	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][q])
-	langit.env.glow_enabled = q >= 2; langit.env.glow_intensity = 0.35; langit.env.glow_bloom = 0.02; langit.env.glow_hdr_threshold = 1.1
+	langit.env.glow_enabled = q >= 2 and not langit.gl; langit.sun.shadow_enabled = not Setelan.aman; langit.env.glow_intensity = 0.35; langit.env.glow_bloom = 0.02; langit.env.glow_hdr_threshold = 1.1
 	for v in veg:
 		var mi: MultiMeshInstance3D = v[0]
 		match v[1]:

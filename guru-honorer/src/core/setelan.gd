@@ -6,7 +6,10 @@ const PATH := "user://setelan.cfg"
 const DEF := {"grafis": -1, "skala": 1.0, "fps": 60, "sens": 1.0, "balik_y": false, "fov": 62, "gerak_kamera": true, "tombol": 1.0, "kidal": false, "subtitle": 1.0, "teks": 1.0, "warna": 0, "v_utama": 0.9, "v_musik": 0.7, "v_suasana": 0.8, "v_efek": 0.9, "peta": true, "bantu": true, "sentuh": -1, "hemat": false}
 const AKSI := {"maju": KEY_W, "mundur": KEY_S, "kiri": KEY_A, "kanan": KEY_D, "lari": KEY_SHIFT, "lompat": KEY_SPACE, "aksi": KEY_E, "hp": KEY_TAB, "jeda": KEY_ESCAPE, "jurnal": KEY_J}
 const NAMA_AKSI := {"maju": "Maju", "mundur": "Mundur", "kiri": "Kiri", "kanan": "Kanan", "lari": "Lari", "lompat": "Lompat / lewati", "aksi": "Berinteraksi", "hp": "Buka ponsel", "jeda": "Jeda", "jurnal": "Daftar tugas"}
+const TANDA := "user://memuat.txt"
 var v := DEF.duplicate()
+var aman := false        # mode aman: peluncuran sebelumnya tidak selesai memuat
+var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 var kunci := AKSI.duplicate()
 
 func _ready() -> void:
@@ -51,6 +54,7 @@ func sentuh() -> bool:
 
 func grafis() -> int:
 	## -1 = otomatis dari perangkat
+	if aman: return 0
 	if v.grafis >= 0: return v.grafis
 	if not sentuh(): return 2
 	var ram: float = float(OS.get_memory_info().get("physical", 0)) / 1073741824.0
@@ -59,6 +63,23 @@ func grafis() -> int:
 func terapkan() -> void:
 	Engine.max_fps = 30 if v.hemat else int(v.fps)
 	var vp := get_viewport(); var q := grafis(); vp.scaling_3d_scale = v.skala * [0.72, 0.85, 1.0, 1.0][q]; vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
+	# MSAA bersama skala 3D atau penyesuaian warna bermasalah di sebagian GPU Mali (godotengine/godot#126228).
+	if gl and sentuh(): vp.msaa_3d = Viewport.MSAA_DISABLED
 	for b: Array in [["Master", v.v_utama], ["Musik", v.v_musik], ["Suasana", v.v_suasana], ["Efek", v.v_efek]]:
 		var i := AudioServer.get_bus_index(b[0])
 		if i >= 0: AudioServer.set_bus_volume_db(i, linear_to_db(maxf(b[1], 0.0001))); AudioServer.set_bus_mute(i, b[1] < 0.01)
+
+func mulai_muat() -> void:
+	## Tanda ini dihapus selesai_muat(). Bila masih ada, peluncuran sebelumnya macet atau tertutup paksa saat memuat.
+	aman = FileAccess.file_exists(TANDA)
+	var f := FileAccess.open(TANDA, FileAccess.WRITE)
+	if f: f.store_string(perangkat()); f.close()
+	terapkan()
+
+func selesai_muat() -> void:
+	if FileAccess.file_exists(TANDA): DirAccess.remove_absolute(TANDA)
+
+func perangkat() -> String:
+	var gpu := RenderingServer.get_video_adapter_name()
+	var api := " ".join(RenderingServer.get_video_adapter_api_version().split(" ").slice(0, 3))
+	return "%s · %s%s" % [gpu.get_slice(" (", 0) if gpu else "GPU tidak dikenal", api if gl else "Vulkan " + api, " · mode aman" if aman else ""]

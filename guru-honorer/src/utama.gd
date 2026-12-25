@@ -50,8 +50,11 @@ func _ready() -> void:
 	_tirai_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_tirai.add_child(_tirai_l)
 	_ui.add_child(_tirai)
+	Setelan.mulai_muat()
 	await _muat()
 	ke_judul()
+	await _periksa_gambar()
+	Setelan.selesai_muat()
 
 func _muat() -> void:
 	var t0 := Time.get_ticks_msec()
@@ -94,6 +97,31 @@ func _muat() -> void:
 	Setelan.berubah.connect(_kualitas)
 	bar.queue_free()
 	print("[muat] %d ms, %d NPC, renderer %s" % [Time.get_ticks_msec() - t0, npc.size(), RenderingServer.get_current_rendering_method()])
+
+func _periksa_gambar() -> void:
+	## Pastikan dunia 3D benar-benar tergambar di balik menu judul. Bila polos, turunkan ke mode aman.
+	if DisplayServer.get_name() == "headless": return
+	for k in 2:
+		await get_tree().create_timer(1.6).timeout
+		if _ada_gambar(): return
+		push_warning("[render] gambar 3D polos: " + Setelan.perangkat())
+		Setelan.aman = true
+		Setelan.terapkan()
+		dunia.langit.env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		dunia.langit.env.fog_enabled = false
+		_kualitas()
+
+func _ada_gambar() -> bool:
+	var im := get_viewport().get_texture().get_image()
+	if im == null or im.is_empty(): return false
+	var lo := 9.0
+	var hi := -1.0
+	for i in 24:
+		for j in 8:
+			var c := im.get_pixel(int(im.get_width() * (.52 + .46 * i / 24.0)), int(im.get_height() * (.05 + .8 * j / 8.0))).get_luminance()
+			lo = minf(lo, c)
+			hi = maxf(hi, c)
+	return hi - lo > .06
 
 func _bangun_ui() -> void:
 	hud = Hud.new(); sesi = Sesi.new(); percakapan = Percakapan.new(); meja = Meja.new(); ponsel = Ponsel.new(); sinema = Sinema.new(); menu = Menu.new()
