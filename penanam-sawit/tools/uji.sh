@@ -3,13 +3,16 @@
 # Yang berjalan bersamaan dibatasi sebanyak inti prosesor (SERENTAK=n mengubahnya); BATAS=detik untuk satu uji; BARIS=n baris hasil.
 cd "$(dirname "$0")/../game" || exit 1
 GODOT=${GODOT:-godot}
-ALL=(uji batin dunia penduduk lalin kerja desa acara besar gawat siaga cerita kisah permintaan:1/3 permintaan:2/3 permintaan:3/3 kontrol gim:sentuh gim:ketik bahasa muat:1 muat:2 muat:inggris1 muat:inggris2 muat:tempat tahan alur:awal alur:usaha alur:kendaraan alur:akhir tamat:1 tamat:2 tamat:3 laju)
+ALL=(uji batin hp dunia penduduk lalin kerja desa acara besar gawat siaga cerita kisah permintaan:1/3 permintaan:2/3 permintaan:3/3 kontrol gim:sentuh gim:ketik bahasa muat:1 muat:2 muat:inggris1 muat:inggris2 muat:tempat tahan alur:awal alur:usaha alur:kendaraan alur:akhir tamat:1 tamat:2 tamat:3 laju)
 [ $# -gt 0 ] && ALL=("$@")
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 "$GODOT" --headless --path . --import > "$T/impor" 2>&1
 if grep -q "Parse Error\|SCRIPT ERROR" "$T/impor"; then grep -A1 "Parse Error\|SCRIPT ERROR" "$T/impor" | head; exit 1; fi
 N=${SERENTAK:-$(nproc)}
 bad=0; siap=()
+if [ $# -eq 0 ] || [[ " $* " == *" bahasa"* ]]; then	# teks yang belum punya terjemahan
+	if ! python3 ../tools/teks.py > "$T/teks"; then bad=1; echo "GAGAL terjemahan: $(wc -l < "$T/teks") teks belum ada di en.json"; head -5 "$T/teks"; fi
+fi
 for t in "${ALL[@]}"; do
 	n=${t%%:*}
 	if "$GODOT" --headless --path . --check-only --script "tests/$n.gd" > "$T/cek" 2>&1; grep -q "Parse Error" "$T/cek"; then grep -A1 "Parse Error" "$T/cek"; echo "GAGAL $t"; bad=1; else siap+=("$t"); fi

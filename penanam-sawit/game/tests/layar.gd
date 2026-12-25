@@ -50,6 +50,7 @@ func _ready() -> void:
 		"tanya": ui.confirm("Hapus slot 1 beserta cadangannya? Ini tidak bisa dibatalkan.", "Hapus", func(): pass)
 		_:
 			if nm.begins_with("toko_"): main._service(nm.substr(5))
+			elif nm.begins_with("hp_"): _ponsel(ui, nm.substr(3))
 			else: ui.menu(nm)
 	await _wait(170 if nm in ["bicara", "bicara2", "laporan"] else 30)
 	if a.has("alat"): ui.window([HalBengkel.new("alat")], 0, Vector2(540, 310))
@@ -61,6 +62,31 @@ func _ready() -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(a[0])
 	get_tree().quit()
+
+
+## hp_depan, hp_<aplikasi>, hp_obrolan, hp_telepon, hp_bidik
+func _ponsel(ui: Antarmuka, apa: String) -> void:
+	var s := Game.sim.s
+	for id in ["vina", "bu_sari", "haqi"]:
+		Hubungan.catat(s, id, "kenal")
+		s.relations[id] = 60.0
+		s.percaya[id] = 60.0
+		if not id in Hp.siap(s).k: s.hp.k.append(id)
+	Hp.kirim(s, "bank", "tagih", ["rp:45000", "hari:%d" % (s.day + 2)])
+	Hp.kirim(s, "bu_sari", "undang", ["$acara:" + Db.acara[0].id, "hari:%d" % (s.day + 1), "jam:16"])
+	Hp.kirim(s, "vina", "sapa")
+	Hp.antar(s)
+	Hp.balas(Game.sim, s.hp.p[-1], 0)
+	Hp.kirim(s, "vina", "rasa_sedih")
+	Hp.antar(s)
+	if apa == "bidik":
+		ui.open(Bidik.new(ui))
+		return
+	ui.ponsel("" if apa == "depan" else {"obrolan": "pesan", "telepon": "kontak"}.get(apa, apa))
+	if apa == "obrolan": ui.stack[-1].halaman().lihat("vina")
+	if apa == "telepon":
+		ui.stack[-1].halaman().lihat("vina")
+		ui.stack[-1].halaman()._panggil()
 
 
 func _wait(n: int) -> void:

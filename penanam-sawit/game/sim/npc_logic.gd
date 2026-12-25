@@ -79,6 +79,8 @@ static func plan(s: GameState, d: Dictionary, tokoh := true, geser := 0.0) -> Ar
 	if undangan.is_empty():
 		undangan = Cerita.panggil(s, d.id)
 	if undangan.is_empty():
+		undangan = Hp.panggil(s, d.id)
+	if undangan.is_empty():
 		undangan = Acara.panggil(s, d.id, fposmod(s.hour + geser, 24.0))
 	if not undangan.is_empty():
 		return undangan

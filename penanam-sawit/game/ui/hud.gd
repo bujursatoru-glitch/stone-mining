@@ -49,6 +49,7 @@ var _prompt2_icon: TextureRect
 var _prompt2_text: Label
 var _prompt2_key: Label
 var _menu := HBoxContainer.new()
+var _pesan: Ponsel.Lencana          ## banyaknya pesan yang belum dibaca
 var _shown_money := -1.0
 var _tick := 0.0
 var _quest_key := ""
@@ -106,12 +107,16 @@ func _ready() -> void:
 
 	_menu.add_theme_constant_override("separation", 3)
 	add_child(_menu)
-	for d in [["tas", "tas"], ["misi", "misi"], ["atur", "menu"]]:
-		var b := Kit.button("", ui.jeda if d[1] == "menu" else ui.menu.bind(d[0]), "Tab", d[0])
+	for d in [["tas", "tas"], ["hp", "hp"], ["misi", "misi"], ["atur", "menu"]]:
+		var b := Kit.button("", ui.jeda if d[1] == "menu" else (ui.ponsel if d[1] == "hp" else ui.menu.bind(d[0])), "Tab", d[0])
 		b.focus_mode = FOCUS_NONE
 		b.tooltip_text = Db.t(Settings.ACTIONS[d[1]][0])
 		b.custom_minimum_size = Vector2(36, 34)
 		_menu.add_child(b)
+		if d[1] == "hp":
+			_pesan = Ponsel.Lencana.new(0)
+			_pesan.position = Vector2(23, -4)
+			b.add_child(_pesan)
 
 	_mini_frame.add_theme_stylebox_override("panel", Kit.box("bingkai", [4], [0]))
 	_mini_frame.mouse_filter = MOUSE_FILTER_IGNORE
@@ -342,6 +347,11 @@ func refresh() -> void:
 	_xp.value = s.xp
 	_choice.visible = not quiet and not s.putusan.is_empty()
 	_choice.text = str(s.putusan.size())
+	var baru := Hp.belum_dibaca(s)
+	_pesan.visible = baru > 0
+	if _pesan.n != baru:
+		_pesan.n = baru
+		_pesan.queue_redraw()
 	var ikut := ui.world.tumpang if ui.world.tumpang.m != null else null
 	_ride.visible = not quiet and (s.active_vehicle != "" or ikut != null)
 	_ride_fuel.get_parent().visible = ikut == null

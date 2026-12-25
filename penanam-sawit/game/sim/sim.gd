@@ -116,6 +116,7 @@ func _hour() -> void:
 	else: _kumpul = Sosial.siapkan(s)
 	Acara.jam(self)
 	Cerita.periksa(self)
+	Hp.jam(self)
 	if _tidur:
 		Kejadian.maju(self)
 	s.basah = WeatherLogic.wetness(s)
@@ -248,6 +249,7 @@ func _new_day() -> void:
 	report.kabar.append_array(Suara.hari(self))
 	report.kabar.append_array(Kunjungan.hari(self))
 	report.kabar.append_array(Cerita.hari(self))
+	Hp.hari(self)
 	for id in s.docs:
 		if int(s.docs[id]) > 0:
 			s.docs[id] = int(s.docs[id]) - 1
@@ -1184,6 +1186,7 @@ func gift(npc_id: String, item: String) -> Dictionary:
 	var loved := Hubungan.suka(npc_id) == item
 	Hubungan.tambah(s, npc_id, 12.0 if loved else 4.0, 1.5 if loved else 0.5)
 	Hubungan.catat(s, npc_id, "hadiah", "$item:" + item)
+	Hp.dibawakan(s, npc_id, item)
 	after()
 	return {"ok": true, "suka": loved}
 

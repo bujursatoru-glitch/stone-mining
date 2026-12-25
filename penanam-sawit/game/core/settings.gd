@@ -9,7 +9,7 @@ const BEBAS := 999
 const ACTIONS := {
 	"atas": ["Gerak ke atas", [KEY_W, KEY_UP]], "bawah": ["Gerak ke bawah", [KEY_S, KEY_DOWN]], "kiri": ["Gerak ke kiri", [KEY_A, KEY_LEFT]], "kanan": ["Gerak ke kanan", [KEY_D, KEY_RIGHT]],
 	"interaksi": ["Interaksi", [KEY_E]], "aksi": ["Aksi sesuai alat", [KEY_SPACE]], "lari": ["Lari", [KEY_SHIFT]], "alat": ["Ganti alat", [KEY_Q]], "kendaraan": ["Naik atau turun kendaraan", [KEY_F]],
-	"tas": ["Tas", [KEY_I]], "peta": ["Peta", [KEY_M]], "misi": ["Misi", [KEY_J]], "dex": ["SAWITDEX", [KEY_K]], "menu": ["Menu dan jeda", [KEY_ESCAPE]],
+	"tas": ["Tas", [KEY_I]], "peta": ["Peta", [KEY_M]], "misi": ["Misi", [KEY_J]], "dex": ["SAWITDEX", [KEY_K]], "hp": ["Handphone", [KEY_H]], "menu": ["Menu dan jeda", [KEY_ESCAPE]],
 }
 
 var values := {"musik": 0.7, "efek": 0.85, "suasana": 0.6, "skala_ui": 1.0, "skala_tombol": 1.0, "getar": true, "kilat": true, "goyang": true, "bayangan": true, "mutu": "otomatis", "fps": 60, "sentuh": "otomatis", "bahasa": "id", "analog": "tetap", "panduan_pc": false, "panduan_sentuh": false, "tombol": {}}

@@ -136,6 +136,21 @@ static func tugas(ui_: Antarmuka, orang: String) -> Array:
 static func urusan(ui_: Antarmuka, orang: String) -> Array:
 	var si := Game.sim
 	var o := Kisah.opsi(ui_, orang)
+	if not Hp.menunggu(si.s, orang).is_empty():
+		o.append([Db.t("Kita jadi bertemu, kan?"), func():
+			var d := Dialog.new(ui_, orang, [Hp.bertemu(si, orang), Batin.ujar(si.s, orang) if Batin.ujar(si.s, orang) != "" else Db.hp.obrol[si.s.day % Db.hp.obrol.size()]])
+			d.raut = "senang"
+			Sfx.play("hati")
+			ui_.open(d), "jabat", "Emas"])
+	if Hp.bisa_minta(si.s, orang):
+		o.append([Db.t("Boleh minta nomormu?"), func():
+			var r := Hp.minta(si, orang)
+			var d := Dialog.new(ui_, orang, [r.teks])
+			d.raut = "senang" if r.ok else "biasa"
+			ui_.open(d)
+			if r.ok:
+				Sfx.play("betul", 0.7)
+				ui_.toast(Db.t("Nomor %s tersimpan di handphone") % Db.orang(orang).nama, "kontak"), "kontak"])
 	if Batin.bisa_dihibur(si.s, orang):
 		o.append([Db.t("Kenapa? Cerita saja, saya dengarkan."), func():
 			Batin.hibur(si.s, orang)

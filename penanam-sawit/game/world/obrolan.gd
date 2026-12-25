@@ -80,7 +80,10 @@ func _mulai(s: GameState) -> void:
 	var siap := p.tampak.filter(func(n): return n.bebas() and _waktu >= _orang.get(n.id, 0.0) and not _ramai(n.pos))
 	if siap.size() < 2:
 		return
-	siap.shuffle()
+	var giliran := {}                                   # yang paling lama diam lebih dulu, supaya semua kebagian bicara
+	for n: Warga in siap:
+		giliran[n] = _orang.get(n.id, 0.0) + randf() * 30.0
+	siap.sort_custom(func(x, y): return giliran[x] < giliran[y])
 	for i in mini(4, siap.size()):
 		var a: Warga = siap[i]
 		var melayani := randf() < 0.8

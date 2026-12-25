@@ -31,7 +31,7 @@ func isi() -> void:
 	if p.elder:
 		v.add_child(_fact("bintang", Db.t("Pohon sesepuh: hasilnya 10% lebih banyak selamanya.")))
 	if p.bears():
-		v.add_child(_bar("tbs_normal", Db.t("Buah"), p.fruit * 100, Db.t("matang") if p.is_ripe() else Db.t("%s jam lagi") % Fmt.num(_hours(p)), "kuning"))
+		v.add_child(_bar("tbs_normal", Db.t("Buah"), p.fruit * 100, Db.t("matang") if p.is_ripe() else Db.t("%s jam lagi") % Fmt.num(Growth.jam_buah(p)), "kuning"))
 		if not p.mutation_ids.is_empty():
 			v.add_child(Kit.strong(Db.t("%s, nilai %s") % [Mutation.label(p.mutation_ids), Fmt.times(Mutation.multiplier(p.mutation_ids))], 13, Kit.GOLD, true))
 	elif p.growth_stage != Palm.TUA:
@@ -136,12 +136,6 @@ func _fact(ico: String, text: String) -> Control:
 	h.add_child(Kit.icon(ico, 0.7))
 	h.add_child(Kit.label(text, 12, Kit.INK, true))
 	return h
-
-
-static func _hours(p: Palm) -> float:
-	var b: Dictionary = Db.bal.tumbuh
-	var rate: float = lerpf(b.laju_min, b.laju_maks, Growth.care(p)) * Db.get_def("seed", p.seed_type).tumbuh
-	return ceilf((1.0 - p.fruit) * b.siklus_buah_jam[b.tahap[p.growth_stage]] / rate)
 
 
 static func advice(p: Palm) -> String:

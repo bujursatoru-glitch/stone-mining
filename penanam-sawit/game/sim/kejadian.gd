@@ -438,6 +438,7 @@ static func lapor(sim: Sim, k: Dictionary, oleh: String) -> void:
 	var s := sim.s
 	k.lapor = k.u
 	k.oleh = oleh
+	Hp.darurat(s, k)
 	for u in regu(s, k):
 		_kirim(s, k, u)
 	_hadirkan(s, k)

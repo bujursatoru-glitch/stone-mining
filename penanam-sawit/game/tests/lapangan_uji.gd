@@ -236,7 +236,10 @@ func _setir(ke: Vector2, r: float) -> bool:
 					print("      tertahan di ", w.player.pos.round(), " menuju ", l[at].round(), " mobil ", w.traffic.cars.filter(func(c): return c.st != "luar" and c.st != "pinjam" and c.pos.distance_to(w.player.pos) < 110.0).map(func(c): return [c.id, c.st, c.pos.round()]), " orang ", w.penduduk.tampak.filter(func(o): return o.pos.distance_to(w.player.pos) < 70.0).map(func(o): return [o.id, o.pos.round()]), " depan ", w.grid.blocked(w.player.pos + w.player.facing() * 20.0, w.player.half))
 				g = (g + 1) % geser.size()
 				if macet % 4 == 3:                          # tersesat ke halaman orang: cari jalan keluarnya
-					var keluar := w.grid.path(w.player.pos, l[at])
+					var keluar := w.grid.path(w.player.pos, j.dekat(w.player.pos, true).titik)
+					if macet >= 7:                         # terjepit di celah selebar badan orang: dorong kembali ke jalan
+						w.player.pos = j.dekat(w.player.pos, true).titik
+						keluar = PackedVector2Array()
 					l = l.slice(0, at) + keluar + l.slice(at)
 			else:
 				macet = 0

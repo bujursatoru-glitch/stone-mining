@@ -12,6 +12,13 @@ static func care(p: Palm) -> float:
 	return w * 0.32 + f * 0.28 + g * 0.2 + h * 0.2
 
 
+## Perkiraan jam sampai buah siklus ini matang, dengan perawatan seperti sekarang.
+static func jam_buah(p: Palm) -> float:
+	var b: Dictionary = Db.bal.tumbuh
+	var rate: float = lerpf(b.laju_min, b.laju_maks, care(p)) * Db.get_def("seed", p.seed_type).tumbuh
+	return ceilf((1.0 - p.fruit) * b.siklus_buah_jam[b.tahap[p.growth_stage]] / rate)
+
+
 ## env: {air, kering, cuaca, setelah_hujan, malam, purnama, sempadan}
 ## Kembali: "" atau nama kejadian ("tahap", "mutasi", "matang").
 static func tick_hour(p: Palm, env: Dictionary, rng: RandomNumberGenerator) -> String:

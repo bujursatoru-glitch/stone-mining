@@ -91,7 +91,7 @@ func _ketuk(p: Vector2) -> void:
 	var best := ""
 	var top := 15.0
 	for t in tanda:
-		var d := ((ke_peta(Tempat.titik(t[0])) - r.position) / r.size * size).distance_to(p)
+		var d := ((ke_peta(_letak(t[0])) - r.position) / r.size * size).distance_to(p)
 		if d < top:
 			top = d
 			best = t[0]
@@ -105,6 +105,11 @@ func _ketuk(p: Vector2) -> void:
 	else:
 		var q := (r.position + p / size * r.size + Vector2(Db.map.x0, Db.map.y0) * 2.0) * 16.0
 		dipilih.emit("@%d,%d" % [int(q.x), int(q.y)])
+
+
+## Orang dicari di dunia, tempat dari daftarnya.
+func _letak(id: String) -> Vector2:
+	return Tujuan.titik(ui.world, id) if id.begins_with("orang:") else Tempat.titik(id)
 
 
 func _draw() -> void:
@@ -121,7 +126,7 @@ func _draw() -> void:
 		draw_line(at - Vector2(4, 4), at + Vector2(4, 4), Color("d6452f"), 2.0)
 		draw_line(at - Vector2(4, -4), at + Vector2(4, -4), Color("d6452f"), 2.0)
 	for t in tanda:
-		var p: Vector2 = di.call(Tempat.titik(t[0])).round()
+		var p: Vector2 = di.call(_letak(t[0])).round()
 		if not Rect2(-8, -8, size.x + 16, size.y + 16).has_point(p):
 			continue
 		var on: bool = t[0] == pilih

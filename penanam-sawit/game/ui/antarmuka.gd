@@ -355,6 +355,14 @@ func _halaman(k: String) -> Halaman:
 	return {"tas": HalTas, "misi": HalMisi, "kerja": HalKerja, "peta": HalPeta, "kalender": HalKalender, "warga": HalWarga, "kebun": HalKebun, "pasar": HalPasar, "dex": HalDex, "kendaraan": HalKendaraan, "usaha": HalUsaha, "kas": HalKas, "pekerja": HalPekerja, "dokumen": HalDokumen, "statistik": HalStatistik, "capaian": HalCapaian, "atur": HalAtur}[k].new()
 
 
+## Handphone bisa dibuka kapan saja saat tidak ada jendela lain. `app` langsung membuka satu aplikasi.
+func ponsel(app := "") -> void:
+	if world == null or busy():
+		return
+	Sfx.play("buka", 0.6)
+	open(Ponsel.new(self, app))
+
+
 ## Menu jeda: tombol Esc di PC, tombol kembali di Android.
 func jeda() -> void:
 	if world == null or busy():
@@ -375,8 +383,13 @@ func _unhandled_input(e: InputEvent) -> void:
 	if busy():
 		var top: Control = stack[-1]
 		if e.is_action("menu") or e.is_action("ui_cancel"):
-			if top.has_method("close"):
+			if top is Ponsel:
+				top.kembali()
+			elif top.has_method("close"):
 				top.close()
+			get_viewport().set_input_as_handled()
+		elif top is Ponsel and e.is_action("hp"):
+			top.close()
 			get_viewport().set_input_as_handled()
 		elif top is Layar and e is InputEventKey:
 			if e.physical_keycode == KEY_Q: top.next_tab(-1)
@@ -388,9 +401,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if world == null:
 		return
-	for a in {"tas": "tas", "peta": "peta", "misi": "misi", "dex": "dex", "menu": "jeda"}:
+	for a in {"tas": "tas", "peta": "peta", "misi": "misi", "dex": "dex", "menu": "jeda", "hp": "hp"}:
 		if e.is_action(a):
 			if a == "menu": jeda()
+			elif a == "hp": ponsel()
 			else: menu(a)
 			get_viewport().set_input_as_handled()
 			return

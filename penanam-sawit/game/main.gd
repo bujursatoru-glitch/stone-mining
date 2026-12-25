@@ -484,6 +484,9 @@ func _harvested(r: Dictionary, _at: Vector2) -> void:
 func _news(kind: String, d: Dictionary) -> void:
 	match kind:
 		"toast": ui.toast(d.teks, d.get("ikon", "cek"))
+		"pesan":
+			Sfx.play("pesan", 0.7)
+			ui.toast("%s: %s" % [Hp.nama(d.o), d.teks if d.teks.length() < 70 else d.teks.left(67) + "..."], "pesan")
 		"mutasi_baru":
 			var ids: Array = d.ids.filter(func(i): return i != "normal")
 			if not ids.is_empty():

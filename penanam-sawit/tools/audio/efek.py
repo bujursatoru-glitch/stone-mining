@@ -131,6 +131,7 @@ SFX = {
     "tinju": lambda: mix((0, sweep(170, 58, .15, 24) * 1.2), (0, grit(.09, 250, 2200, 48) * .9)),
     "tepuk": lambda: mix(*[(rng.uniform(0, 1.7), grit(.03, 900, 4800, 120) * rng.uniform(.3, 1)) for i in range(90)]),
     "gong": lambda: gong(3.2, 96),
+    "pesan": lambda: chime("B5 E6", .09, .5),
     "bel": lambda: chime("E6 C6", .28, .9),
     "kotak": lambda: mix((0, grit(.07, 200, 1700, 46)), (.03, sweep(150, 80, .1, 26) * .8)),
     "salah": lambda: mix((0, sweep(330, 300, .12, 10) * .8), (.13, sweep(250, 215, .2, 9) * .8)),

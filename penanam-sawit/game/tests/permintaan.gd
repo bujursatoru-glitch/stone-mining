@@ -661,7 +661,7 @@ func _menonton(dari: float, sampai: float) -> void:
 			if m.st == "singgah" and m.ke >= 0 and m.ke < m.henti.size():
 				if not singgah.has(m.id): singgah[m.id] = {}
 				singgah[m.id][str(m.henti[m.ke])] = jam
-			if m.st == "jalan" and m.dekat and w.grid.blocked(m.pos, Vector2(6, 4)): tabrak[m.id] = tabrak.get(m.id, 0) + 1
+			if m.st == "jalan" and m.dekat and w.grid.blocked(m.pos, Vector2(6, 4), m.def.has("sungai")): tabrak[m.id] = tabrak.get(m.id, 0) + 1
 	for id in ["kopdes", "mbg", "truk_riski", "truk_tbs"]:
 		if singgah.get(id, {}).size() >= 2: bukti("Sopir mengantar barang (%s)" % id, singgah[id])
 	bukti("pasangan yang mengobrol %02d-%02d" % [int(dari), int(sampai)], pasangan.size())

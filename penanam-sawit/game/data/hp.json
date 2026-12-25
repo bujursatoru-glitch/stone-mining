@@ -1,0 +1,471 @@
+{
+ "pengirim": {
+  "bank": {
+   "nama": "Bank Etam",
+   "ikon": "uang"
+  },
+  "koperasi": {
+   "nama": "Kopdes Sotek",
+   "ikon": "kopdes"
+  },
+  "pajak": {
+   "nama": "Kantor Pajak Desa",
+   "ikon": "pajak"
+  },
+  "cuaca": {
+   "nama": "Stasiun Cuaca",
+   "ikon": "w_petir"
+  },
+  "siaga": {
+   "nama": "Siaga Desa",
+   "ikon": "sirene"
+  },
+  "pasar": {
+   "nama": "Info Harga Tandan",
+   "ikon": "timbang"
+  },
+  "desa": {
+   "nama": "Balai Desa Sotek",
+   "ikon": "kantor"
+  }
+ },
+ "nomor": {
+  "beri": [
+   "Boleh. Jangan telepon waktu magrib, ya.",
+   "Ini. Kalau tidak diangkat, berarti tangan saya kotor.",
+   "Catat pelan-pelan, saya juga lupa urutannya.",
+   "Boleh. Tapi saya balas pesan pakai satu jari."
+  ],
+  "tolak": [
+   "Nanti dulu, ya. Kita belum terlalu kenal.",
+   "Nomor saya baru ganti, belum hafal. Lain kali saja.",
+   "Kalau penting, datang saja ke sini. Lebih enak lihat orangnya."
+  ]
+ },
+ "angkat": {
+  "biasa": [
+   "Halo? Ini siapa? Oh, {pemain}.",
+   "Ya, halo. Suaranya putus-putus, tapi lanjut.",
+   "Halo, {pemain}. Ada apa?",
+   "Sebentar, saya cari sinyal dulu. ... Nah."
+  ],
+  "akrab": [
+   "{pemain}! Baru saja saya mau menelepon. Sungguh.",
+   "Nah, ini dia. Sudah makan?",
+   "Kalau kamu yang menelepon, saya angkat sambil lari."
+  ],
+  "sedih": [
+   "Halo. ... Tidak, tidak apa-apa. Bicara saja.",
+   "Oh, {pemain}. Pas sekali. Hari ini agak berat."
+  ],
+  "marah": [
+   "Apa? ... Maaf, bukan kamu. Lagi kesal saja.",
+   "Cepat saja, ya. Kepala saya sedang panas."
+  ],
+  "senang": [
+   "Haloo! Hari ini bagus, ya?",
+   "{pemain}! Kamu harus dengar ini. ... Eh, kamu dulu."
+  ],
+  "bosan": [
+   "Akhirnya ada yang menelepon. Dari tadi saya menghitung cicak."
+  ]
+ },
+ "obrol": [
+  "Sehat, alhamdulillah. Kamu jangan lupa istirahat.",
+  "Begitu-begitu saja. Itu kabar baik sebenarnya.",
+  "Hari ini panjang, tapi beres.",
+  "Baik. Suaramu kedengaran capek, minum dulu sana.",
+  "Masih utuh. Baru saja selesai beres-beres."
+ ],
+ "temu": {
+  "mau": "Boleh. %s, %s, pukul %s. Jangan telat, saya tidak suka menunggu sambil pura-pura sibuk.",
+  "tolak": "Lain kali, ya. Kita kenal dulu pelan-pelan.",
+  "sudah": "Kan kita sudah janjian. Jangan-jangan kamu lupa?",
+  "penuh": "Beberapa hari ini saya penuh. Nanti saya kabari.",
+  "tepat": "Tepat waktu. Kamu ini langka. Sini duduk, saya mau cerita banyak.",
+  "telat": "Hampir saja saya pulang. ... Tidak apa-apa, yang penting datang."
+ },
+ "pesan": {
+  "tagih": {
+   "teks": [
+    "Angsuran {0} jatuh tempo {1}. Bisa dibayar lewat aplikasi Keuangan."
+   ],
+   "buka": "uang"
+  },
+  "tagih_kini": {
+   "teks": [
+    "Hari ini jatuh tempo: {0}. Bayar sebelum malam supaya riwayatmu tetap baik."
+   ],
+   "buka": "uang"
+  },
+  "tagih_telat": {
+   "teks": [
+    "Pembayaran {0} sudah lewat dari {1}. Denda berjalan setiap hari. Hubungi kami atau bayar lewat aplikasi Keuangan."
+   ],
+   "buka": "uang"
+  },
+  "cuaca_deras": {
+   "teks": [
+    "Prakiraan besok: hujan deras. Amankan pupuk, hindari tepi sungai."
+   ],
+   "buka": "cuaca"
+  },
+  "cuaca_petir": {
+   "teks": [
+    "Prakiraan besok: badai petir. Jangan berteduh di bawah pohon."
+   ],
+   "buka": "cuaca"
+  },
+  "cuaca_angin": {
+   "teks": [
+    "Prakiraan besok: angin kencang. Dahan tua bisa jatuh, api mudah menyebar."
+   ],
+   "buka": "cuaca"
+  },
+  "cuaca_kemarau": {
+   "teks": [
+    "Prakiraan besok: panas kering. Siram pohon muda pagi-pagi."
+   ],
+   "buka": "cuaca"
+  },
+  "sungai": {
+   "teks": [
+    "Muka air Sungai Sotek tinggi. Warga tepi sungai diminta bersiap."
+   ],
+   "buka": "cuaca"
+  },
+  "api": {
+   "teks": [
+    "Bahaya kebakaran sangat tinggi. Jangan membakar apa pun di lahan."
+   ],
+   "buka": "cuaca"
+  },
+  "darurat": {
+   "teks": [
+    "PERINGATAN: {0}. Beri jalan untuk petugas. Kalau mau membantu, ikuti arahan di lokasi."
+   ],
+   "buka": "peta"
+  },
+  "harga_naik": {
+   "teks": [
+    "Harga TBS hari ini {0}/kg, di atas biasanya. Antrean lapak diperkirakan panjang."
+   ],
+   "buka": "berita"
+  },
+  "harga_turun": {
+   "teks": [
+    "Harga TBS hari ini {0}/kg, di bawah biasanya. Yang punya gudang boleh bersabar."
+   ],
+   "buka": "berita"
+  },
+  "kasus": {
+   "teks": [
+    "Orangnya sudah mengaku. Saya tunggu pendapatmu soal penyelesaiannya di pos."
+   ]
+  },
+  "misi": {
+   "teks": [
+    "Kalau sempat, temui saya. Ini soal \"{0}\". Tidak enak kalau lewat pesan.",
+    "Kamu lagi sibuk? Saya butuh pendapat orang yang jernih. Soal \"{0}\".",
+    "Saya di tempat biasa. Ada yang mau saya bicarakan: \"{0}\"."
+   ],
+   "balas": [
+    [
+     "Nanti saya ke sana.",
+     "Saya tunggu. Tidak usah lari.",
+     "hangat"
+    ],
+    [
+     "Belum bisa dalam waktu dekat.",
+     "Baik. Tidak ke mana-mana, kok."
+    ]
+   ],
+   "orang": 1
+  },
+  "undang": {
+   "teks": [
+    "{1} ada {0}, mulai pukul {2}. Datang, ya?",
+    "Kamu datang ke {0} {1}? Mulai pukul {2}. Tidak seru kalau kamu tidak ada.",
+    "Tolong ramaikan {0} {1}, pukul {2}. Kursinya banyak, orangnya yang kurang."
+   ],
+   "balas": [
+    [
+     "Saya datang.",
+     "Sip! Saya simpankan tempat.",
+     "datang"
+    ],
+    [
+     "Maaf, kali ini tidak bisa.",
+     "Tidak apa-apa. Makasih sudah bilang.",
+     "maaf"
+    ]
+   ],
+   "umur": 2,
+   "orang": 1
+  },
+  "rasa_sedih": {
+   "teks": [
+    "Hari ini rasanya berat. Tidak perlu dibalas juga tidak apa-apa.",
+    "Kamu pernah merasa semua orang sibuk, dan kamu sendirian?"
+   ],
+   "balas": [
+    [
+     "Saya di sini. Mau cerita?",
+     "... Terima kasih. Dibaca saja sudah ringan.",
+     "hangat"
+    ],
+    [
+     "Ayam saya juga sedih hari ini, telurnya cuma satu.",
+     "Hahaha. Salam untuk ayammu.",
+     "lucu"
+    ],
+    [
+     "Sabar saja.",
+     "Iya.",
+     "dingin"
+    ]
+   ],
+   "orang": 1
+  },
+  "rasa_senang": {
+   "teks": [
+    "Hari ini bagus sekali. Tidak ada alasannya, cuma mau bilang.",
+    "Coba tebak siapa yang akhirnya menang main domino!"
+   ],
+   "balas": [
+    [
+     "Ikut senang!",
+     "Kamu memang teman yang benar.",
+     "hangat"
+    ],
+    [
+     "Traktir, dong.",
+     "Senangnya langsung berkurang sedikit. Bercanda!",
+     "lucu"
+    ]
+   ],
+   "orang": 1
+  },
+  "rasa_marah": {
+   "teks": [
+    "Ada orang yang kalau parkir seolah jalan itu warisan. Sudah. Saya cuma mau mengeluh."
+   ],
+   "balas": [
+    [
+     "Wajar kesal. Tarik napas dulu.",
+     "Sudah tarik napas tiga kali. Lumayan.",
+     "hangat"
+    ],
+    [
+     "Mungkin memang warisan.",
+     "JANGAN MULAI. ... Hahaha.",
+     "lucu"
+    ],
+    [
+     "Biasa saja.",
+     "Ya sudah.",
+     "dingin"
+    ]
+   ],
+   "orang": 1
+  },
+  "rasa_bosan": {
+   "teks": [
+    "Kamu lagi apa? Saya sudah menyapu halaman dua kali.",
+    "Bosan. Kirim kabar apa saja, yang tidak penting juga boleh."
+   ],
+   "balas": [
+    [
+     "Saya baru lihat biawak menyeberang lewat jalur sepeda.",
+     "Lebih tertib dari Bang Jek!",
+     "lucu"
+    ],
+    [
+     "Nanti sore jalan-jalan, yuk.",
+     "Akhirnya ada rencana.",
+     "hangat"
+    ]
+   ],
+   "orang": 1
+  },
+  "rasa_bangga": {
+   "teks": [
+    "Pekerjaan saya hari ini dipuji. Sekali seumur hidup, jadi saya sebar."
+   ],
+   "balas": [
+    [
+     "Memang pantas!",
+     "Saya simpan pesan ini.",
+     "hangat"
+    ],
+    [
+     "Yang memuji sedang mengantuk, ya?",
+     "Bisa jadi! Tetap saya terima.",
+     "lucu"
+    ]
+   ],
+   "orang": 1
+  },
+  "rasa_kecewa": {
+   "teks": [
+    "Kadang janji orang itu lebih ringan dari kapuk."
+   ],
+   "balas": [
+    [
+     "Semoga bukan janji saya. Kamu baik-baik saja?",
+     "Bukan kamu. Terima kasih sudah tanya.",
+     "hangat"
+    ],
+    [
+     "Namanya juga orang.",
+     "Iya juga.",
+     "dingin"
+    ]
+   ],
+   "orang": 1
+  },
+  "minta": {
+   "teks": [
+    "Punya {0}, tidak? Saya cari dari kemarin tidak ketemu.",
+    "Kalau lewat sini, boleh titip {0}? Tidak buru-buru, tiga hari lagi juga boleh."
+   ],
+   "balas": [
+    [
+     "Nanti saya bawakan.",
+     "Kamu penyelamat. Saya tunggu paling lama tiga hari, ya.",
+     "bawa"
+    ],
+    [
+     "Maaf, sedang tidak ada.",
+     "Tidak apa-apa, saya cari lagi.",
+     "maaf"
+    ]
+   ],
+   "umur": 2,
+   "orang": 1
+  },
+  "terima_bawa": {
+   "teks": [
+    "{0}-nya sudah saya coba. Kamu tidak cuma bicara, ya."
+   ],
+   "orang": 1
+  },
+  "terima_datang": {
+   "teks": [
+    "Terima kasih sudah datang ke {0}. Ramai karena kamu ikut."
+   ],
+   "orang": 1
+  },
+  "ingkar_temu": {
+   "teks": [
+    "Saya tunggu dua jam di {0}. Kopinya dingin, orangnya tidak datang."
+   ],
+   "balas": [
+    [
+     "Maaf, saya benar-benar lupa.",
+     "Ya sudah. Lain kali bilang dulu.",
+     "maaf"
+    ],
+    [
+     "Saya sibuk.",
+     "Saya juga. Tapi saya datang.",
+     "dingin"
+    ]
+   ],
+   "orang": 1
+  },
+  "ingkar_acara": {
+   "teks": [
+    "Kursimu di {0} kosong sampai selesai."
+   ],
+   "balas": [
+    [
+     "Maaf, ya. Saya salah.",
+     "Dimaafkan. Fotonya bagus, kamu tidak ada di dalamnya.",
+     "maaf"
+    ]
+   ],
+   "orang": 1
+  },
+  "ingkar_bawa": {
+   "teks": [
+    "Soal {0} kemarin, sudah saya beli sendiri. Tidak usah repot."
+   ],
+   "balas": [
+    [
+     "Maaf, saya lupa membawanya.",
+     "Iya, tidak apa-apa.",
+     "maaf"
+    ]
+   ],
+   "orang": 1
+  },
+  "gosip": {
+   "teks": [
+    "Sudah dengar? {gosip}",
+    "Jangan bilang dari saya, ya. {gosip}",
+    "Ini baru saya dengar tadi. {gosip}"
+   ],
+   "balas": [
+    [
+     "Kata siapa? Sudah dicek?",
+     "Hm. Belum. Saya tanya lagi, nanti yang salah saya luruskan.",
+     "cek"
+    ],
+    [
+     "Wah! Saya ceritakan ke yang lain, ya.",
+     "Kamu ini. Tapi iya, memang menarik.",
+     "sebar"
+    ],
+    [
+     "Oh, begitu.",
+     "Begitulah."
+    ]
+   ],
+   "orang": 1
+  },
+  "lelucon": {
+   "teks": [
+    "{lelucon}"
+   ],
+   "balas": [
+    [
+     "Hahaha! Simpan buat rapat berikutnya.",
+     "Sudah saya pakai tiga kali.",
+     "hangat"
+    ],
+    [
+     "...",
+     "Ya, memang bukan yang terbaik."
+    ]
+   ],
+   "orang": 1
+  },
+  "sapa": {
+   "teks": [
+    "Pagi tadi lewat depan kebunmu. Pohonnya kelihatan senang.",
+    "Jangan lupa makan. Sawit bisa menunggu, lambung tidak.",
+    "Cuma mau tanya, kamu sehat?",
+    "Kalau ada waktu, mampir. Tehnya selalu kebanyakan."
+   ],
+   "balas": [
+    [
+     "Sehat! Terima kasih sudah tanya.",
+     "Bagus. Itu saja, kok.",
+     "hangat"
+    ],
+    [
+     "Sehat. Pohonnya yang cerewet.",
+     "Hahaha, mirip pemiliknya.",
+     "lucu"
+    ],
+    [
+     "Ya.",
+     "Oke.",
+     "dingin"
+    ]
+   ],
+   "orang": 1
+  }
+ }
+}
