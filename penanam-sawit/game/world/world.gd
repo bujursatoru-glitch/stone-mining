@@ -551,8 +551,11 @@ func _build_targets() -> void:
 	for e in [["sempadan", Db.map.sempadan], ["hutan", Db.map.hutan], ["sampah", Db.map.sampah]]:
 		for i in e[1].size():
 			_sasaran({"jenis": e[0], "id": str(i), "pos": Vector2(e[1][i][0], e[1][i][1]), "r": 38.0})
-	for d in Db.jobs:                    # tempat kerja tanpa pintu: sawah, dermaga, panggung
-		if not Db.shops.has(d.tempat) and not Db.has_def("bangunan", d.tempat):
+	var pintu := {}
+	for b in Db.map.bangunan:
+		if b.has("pintu"): pintu[b.id] = Vector2(b.pintu[0], b.pintu[1])
+	for d in Db.jobs:                    # tempat kerja tanpa pintu (sawah, dermaga, panggung) atau yang pintunya jauh di samping garasi
+		if (not Db.shops.has(d.tempat) and not Db.has_def("bangunan", d.tempat)) or (pintu.has(d.tempat) and Tempat.titik(d.tempat).distance_to(pintu[d.tempat]) > 80.0):
 			_sasaran({"jenis": "kerja", "id": d.id, "pos": Tempat.titik(d.tempat), "r": 40.0})
 	for b in Db.map.bedeng:
 		_sasaran({"jenis": "bedeng", "id": b[0], "pos": Vector2(b[1], b[2]), "r": 36.0})

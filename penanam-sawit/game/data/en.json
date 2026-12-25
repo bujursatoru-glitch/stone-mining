@@ -2147,7 +2147,6 @@
 "Buruh kebun": "Plantation hand",
 "Buruh muat": "Loader",
 "Buruh pelabuhan": "Dock worker",
-"Buruh serabutan, dan nama yang selalu disebut kalau tandan hilang": "Odd-job man, and the name everyone says when fruit goes missing",
 "Burung hantu makan tiga tikus semalam. Gajinya cuma kotak kayu.": "An owl eats three rats a night. Its salary is a wooden box.",
 "Burung hantu makan tikus sawah lebih banyak daripada racun mana pun.": "A barn owl takes more field rats than any poison.",
 "Burung hantu memakan tikus": "Owls eat the rats",
@@ -7442,7 +7441,6 @@
 "Pemeriksanya datang dari kota lain, membawa meteran sendiri. Kontraktornya wajib menyelesaikan pekerjaan dan membayar denda. Nomor tanda terimamu dipakai Laila sebagai judul.": "The inspector came from another town, with their own tape measure. The contractor must finish the job and pay a fine. Laila used your receipt number as the headline.",
 "Pemilik": "Owner",
 "Pemilik Apartemen Benuo": "Owner of Benuo Apartments",
-"Pemilik Bayu Energi, juragan minyak": "Owner of Bayu Energi, the oil boss",
 "Pemilik Kebun Kecil": "Small Farm Owner",
 "Pemilik Perkebunan Menengah": "Mid-size Plantation Owner",
 "Pemilik Perusahaan": "Company Owner",
@@ -7507,7 +7505,6 @@
 "Pengusaha Perkebunan": "Plantation Entrepreneur",
 "Pengusaha Perkebunan Terkenal": "Renowned Plantation Entrepreneur",
 "Pengusaha yang bilang tidak pernah salah itu biasanya belum diaudit.": "A businessman who says he's never been wrong usually hasn't been audited.",
-"Pengusaha, pemilik Graha Iky": "Businessman, owner of Graha Iky",
 "Penjaga hutan mencatat ciri-cirinya. Ternyata ini desa ketiga yang ia datangi.": "The forest guard notes down a description. This turns out to be the third village the stranger has visited.",
 "Penjaga lapak pasar": "Market stall keeper",
 "Penjaga mercusuar": "Lighthouse keeper",
@@ -11741,5 +11738,8 @@
 "{saksi}": "{saksi}",
 "{sebab} Lampu di sekitar sini padam.": "{sebab} The lights around here are out.",
 "{sebab} Truk melambat, motor memilih jalur yang aneh-aneh.": "{sebab} Trucks slow down and motorbikes invent new lines.",
-"{sebab} Warga mulai menata karung pasir.": "{sebab} Residents are stacking sandbags."
+"{sebab} Warga mulai menata karung pasir.": "{sebab} Residents are stacking sandbags.",
+"Buruh serabutan": "Odd-job man",
+"Juragan minyak Bayu Energi": "Oil boss of Bayu Energi",
+"Pemilik Graha Iky": "Owner of Graha Iky"
 }
