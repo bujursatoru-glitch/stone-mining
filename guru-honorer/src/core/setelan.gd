@@ -172,7 +172,7 @@ func beban(d: Dictionary) -> float:
 		return piksel + isi_
 	return clampf(f.call(d) / f.call(isi_preset(4)), 0, 1)
 
-func memori_tekstur(d: Dictionary) -> int: return [10, 12, 17, 49][int(d.tekstur)]   # MB, hasil ukur di dalam gim (tests/ukur.gd)
+func memori_tekstur(d: Dictionary) -> int: return [19, 19, 24, 48][int(d.tekstur)]   # MB, hasil ukur di dalam gim (tests/ukur.gd)
 
 func jarak_ik() -> float: return [3.0, 6.0, 11.0, 16.0][int(q("lod"))]   # sejauh ini telapak kaki tokoh lain dihitung menapak
 

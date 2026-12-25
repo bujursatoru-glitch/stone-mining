@@ -63,7 +63,7 @@ void fragment() {
 	float occ = g * amb;
 	EMISSION = a * mix(langit(nw), (g_sky * 0.62 + g_gnd * 0.38) + g_gnd * max(-nw.y, 0.0) * 0.6, gi_on) * occ;
 #if SURYA == 1
-	EMISSION += a * surya(nw, 0.0) * mix(terbuka(amb), smoothstep(0.30, 0.55, g), gi_on);
+	EMISSION += a * surya(nw, 0.0) * mix(terbuka(amb), smoothstep(0.60, 0.82, g), gi_on);
 #endif
 #if PANTUL >= 1 && MUTU >= 1
 	vec3 rw = normalize((INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz);

@@ -18,7 +18,7 @@ static func panah(c: CanvasItem, o: Vector2, a: float, r: float) -> void:
 	c.draw_polyline(q, Ui.TINTA, 1.5, true)
 
 static func tujuan(c: CanvasItem, s: Vector2, r: float) -> void:
-	c.draw_circle(s, r * 1.7, Color(Ui.TINTA, .85), true, -1, true)
+	Ui.gambar_bundar(c, s, r * 1.7, Color(Ui.TINTA, .85))
 	c.draw_colored_polygon(PackedVector2Array([s + Vector2(0, -r), s + Vector2(r, 0), s + Vector2(0, r), s + Vector2(-r, 0)]), Ui.KUNYIT)
 
 class Kecil extends Control:
@@ -31,6 +31,7 @@ class Kecil extends Control:
 	func _init() -> void:
 		custom_minimum_size = Vector2(132, 132)
 		mouse_filter = MOUSE_FILTER_STOP
+		texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		_tex = GambarPeta.gambar()
 	func _gui_input(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
@@ -54,9 +55,9 @@ class Kecil extends Control:
 			var a := Vector2.from_angle(TAU * i / 48.0) * r
 			titik.append(o + a)
 			uv.append((p + a / SKALA - ASAL) / LUAS)
-		draw_circle(o, r + 2, Color(Ui.TINTA, .55), true, -1, true)
+		Ui.gambar_bundar(self, o, r + 3, Color(Ui.TINTA, .55))
 		draw_polygon(titik, PackedColorArray([Color(.86, .88, .84)]), uv, _tex)
-		draw_arc(o, r, 0, TAU, 64, Color(1, 1, 1, .55), 1.6, true)
+		Ui.gambar_bundar(self, o, r + 1.5, Color(1, 1, 1, .62), true)
 		var tj: Variant = u.posisi_tujuan()
 		if tj != null: GambarPeta.tujuan(self, o + ((Vector2(tj.x, tj.z) - p) * SKALA).limit_length(r - 8), 5)
 		GambarPeta.panah(self, o, -u.pemain.tokoh.rotation.y, 9)

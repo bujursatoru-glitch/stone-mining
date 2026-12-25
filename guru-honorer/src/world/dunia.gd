@@ -9,8 +9,9 @@ var langit := Langit.new()
 var body := StaticBody3D.new()
 var astar := AStar3D.new()
 var ids := {}
-var veg: Array = []          # [MultiMeshInstance3D, nama, jumlah penuh]
-var prop: Array = []         # [MultiMeshInstance3D, nama, porsi cahaya langit]
+var veg: Array = []          # [MultiMeshInstance3D atau mesh gabungan, nama, jumlah penuh]
+var bayang_gedung: Array[MeshInstance3D] = []
+var prop: Array = []         # [GeometryInstance3D, kelas kecil/besar/tiang, porsi cahaya langit]
 var gedung: Array[GeometryInstance3D] = []
 var kontak: MultiMeshInstance3D
 var cermin: Cermin
@@ -29,7 +30,9 @@ func build() -> void:
 	progress.emit(.2, "Membangun sekolah dan desa"); await _frame()
 	for b in data.b:
 		var s: Node3D = (load("res://assets/env/%s.glb" % b.n) as PackedScene).instantiate(); add_child(s); s.position = V(b.p); s.rotation_degrees.y = b.yaw; EnvMat.apply(s, b.n); buildings[b.id] = s
-		for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false): gedung.append(mi)
+		for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
+			gedung.append(mi)
+			bayang_gedung.append(_mesh_bayangan(mi))
 	progress.emit(.45, "Menata perabot"); await _frame(); _props()
 	progress.emit(.6, "Menanam pepohonan"); await _frame(); _veg()
 	progress.emit(.8, "Memasang batas dan jalan"); await _frame(); _collision(); _penghalang(); _graph(); _extras(); _pintu(); add_child(satwa); satwa.siapkan(self); add_child(hawa); hawa.siapkan(self)
@@ -56,6 +59,56 @@ func _mm(n: String, xf: Array, amb: float, parent: Node3D) -> MultiMeshInstance3
 	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; parent.add_child(mi)
 	return mi
 
+static var _m_bayangan := StandardMaterial3D.new()
+static func _mesh_bayangan(mi: MeshInstance3D) -> MeshInstance3D:
+	## Bangunan punya belasan material. Untuk peta bayangan material tidak penting, jadi cukup satu mesh berisi posisi saja.
+	var kasar := ArrayMesh.new()
+	for i in mi.mesh.get_surface_count():
+		if mi.get_active_material(i) == EnvMat.get_mat("glass"): continue
+		var a := mi.mesh.surface_get_arrays(i)
+		var b := []
+		b.resize(Mesh.ARRAY_MAX)
+		b[Mesh.ARRAY_VERTEX] = a[Mesh.ARRAY_VERTEX]
+		b[Mesh.ARRAY_INDEX] = a[Mesh.ARRAY_INDEX]
+		kasar.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, b)
+	var semua := []
+	semua.resize(Mesh.ARRAY_MAX)
+	semua[Mesh.ARRAY_VERTEX] = kasar.get_faces()
+	var st := SurfaceTool.new()
+	st.create_from_arrays(semua)
+	st.index()
+	st.set_material(_m_bayangan)
+	var h := MeshInstance3D.new()
+	h.mesh = st.commit()
+	h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	mi.add_child(h)
+	return h
+
+static func _segitiga(m: ArrayMesh) -> int:
+	var n := 0
+	for i in m.get_surface_count(): n += maxi(m.surface_get_array_index_len(i), 0) / 3
+	return n
+
+func _gabung(isi: Array) -> MeshInstance3D:
+	## [[Mesh, Transform3D], ...] menjadi satu mesh dengan satu permukaan per material
+	var st := {}
+	for x: Array in isi:
+		var me: Mesh = x[0]
+		for i in me.get_surface_count():
+			var m := me.surface_get_material(i)
+			if not st.has(m):
+				st[m] = SurfaceTool.new()
+				st[m].begin(Mesh.PRIMITIVE_TRIANGLES)
+			st[m].append_from(me, i, x[1])
+	var hasil := ArrayMesh.new()
+	for m: Material in st:
+		st[m].set_material(m)
+		st[m].commit(hasil)
+	var mi := MeshInstance3D.new()
+	mi.mesh = hasil
+	add_child(mi)
+	return mi
+
 func _props() -> void:
 	var g := {}
 	for p in data.props:
@@ -63,8 +116,20 @@ func _props() -> void:
 		if p.has("tag"): tag[p.tag] = t
 		var k := "%s|%s|%d|%d" % [p.n, p.amb, floori(p.p[0] / 60.0), floori(p.p[2] / 60.0)]; if not g.has(k): g[k] = []
 		g[k].append(t)
+	# Benda sederhana digabung menurut petak dan material supaya satu ruangan cukup beberapa draw call.
+	var gabung := {}
 	for k: String in g:
-		var q := k.split("|"); prop.append([_mm(q[0], g[k], float(q[1]), self), q[0], float(q[1])])
+		var q := k.split("|")
+		var me := EnvMat.mesh_of(q[0], float(q[1]))
+		if _segitiga(me) > 300 or _segitiga(me) * g[k].size() > 2000:
+			# yang rumit atau banyak (pagar) tetap memakai MultiMesh karena punya versi sederhana untuk jarak jauh
+			prop.append([_mm(q[0], g[k], float(q[1]), self), "kecil" if q[0] in KECIL else "besar", float(q[1])])
+			continue
+		var kelas := "tiang" if q[0] in ["pole", "flagpole"] else ("kecil" if q[0] in KECIL else "besar")
+		var kk := "%s|%s|%s|%s" % [kelas, "dalam" if float(q[1]) < .9 else "luar", q[2], q[3]]
+		if not gabung.has(kk): gabung[kk] = []
+		for t: Transform3D in g[k]: gabung[kk].append([me, t])
+	for k: String in gabung: prop.append([_gabung(gabung[k]), k.get_slice("|", 0), .5 if k.get_slice("|", 1) == "dalam" else 1.0])
 	_bayangan_kontak()
 
 const BERKAKI := ["chair", "stool", "desk", "table", "tdesk", "shelf", "cupboard", "motor", "bed", "pot", "bucket", "chair_broken", "stove"]
@@ -81,8 +146,40 @@ func _bayangan_kontak() -> void:
 
 const RENDAH := ["grassclump", "alang", "pakis", "keladi", "kembang", "bush"]   # tumbuhan tanah: tidak punya versi jauh
 const PUNYA_LO := ["tree_a", "tree_b", "akasia", "meranti", "bambu", "oilpalm"]
+const POHON_GABUNG := ["tree_a", "tree_b", "akasia", "meranti"]   # versi jauhnya memakai material yang sama, jadi bisa digabung
+
+static func _rona(p: Vector3) -> int:
+	## rona daun per pohon (0-7), rumusnya sama dengan daun.gdshader
+	return int(fposmod(floorf(p.x * 3.0) * .618034 + floorf(p.z * 3.0) * .754878, 1.0) * 8.0)
+
+var _jauh := {}
+func _pohon_jauh(n: String, rona: int) -> Mesh:
+	## mesh pohon jauh dengan rona daun yang sudah tersimpan di warna titiknya
+	var k := "%s|%d" % [n, rona]
+	if _jauh.has(k): return _jauh[k]
+	var asal := EnvMat.mesh_of(n + "_lo")
+	var f := Color(.86, .95, .80).lerp(Color(1.12, 1.05, .92), (rona + .5) / 8.0)
+	var h := ArrayMesh.new()
+	for i in asal.get_surface_count():
+		var a := asal.surface_get_arrays(i)
+		var m: ShaderMaterial = asal.surface_get_material(i)
+		if m == EnvMat.get_mat("leaves2"):
+			var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+			for x in c.size(): c[x] = Color(c[x].r * f.r / 1.12, c[x].g * f.g / 1.12, c[x].b * f.b / 1.12, c[x].a)
+			a[Mesh.ARRAY_COLOR] = c
+			if not _jauh.has("daun"):
+				_jauh["daun"] = Mutu.bahan("daun")
+				_jauh["daun"].set_shader_parameter("tex", EnvMat.tex("leaves2"))
+				_jauh["daun"].set_shader_parameter("rona_titik", 1.0)
+			m = _jauh["daun"]
+		h.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		h.surface_set_material(i, m)
+	_jauh[k] = h
+	return h
+
 func _veg() -> void:
 	var g := {}
+	var jauh := {}
 	for n: String in data.veg:
 		var c := 20.0 if n in RENDAH else CELL
 		for v in data.veg[n]:
@@ -92,7 +189,19 @@ func _veg() -> void:
 		var n := k.get_slice("|", 0); var c := 20.0 if n in RENDAH else CELL; var o := Vector3((int(k.get_slice("|", 1)) + .5) * c, 0, (int(k.get_slice("|", 2)) + .5) * c); var xf := []
 		for v in g[k]: xf.append(Transform3D(Basis(Vector3.UP, v[3]).scaled(Vector3.ONE * v[4]), Vector3(v[0], v[1], v[2]) - o))
 		var mi := _mm(n, xf, 1.0, self); mi.position = o; veg.append([mi, n, xf.size()])
-		if n in PUNYA_LO: var lo := _mm(n + "_lo", xf, 1.0, self); lo.position = o; veg.append([lo, n + "_lo", xf.size()])
+		if n in POHON_GABUNG:
+			var kc := k.trim_prefix(n + "|")
+			if not jauh.has(kc): jauh[kc] = {"o": o, "isi": [], "dekat": []}
+			var j: Dictionary = jauh[kc]
+			j.dekat.append(mi)
+			for x: Transform3D in xf: j.isi.append([_pohon_jauh(n, _rona(x.origin + o)), x])
+		elif n in PUNYA_LO: var lo := _mm(n + "_lo", xf, 1.0, self); lo.position = o; veg.append([lo, n + "_lo", xf.size()])
+	for k: String in jauh:
+		var lo := _gabung(jauh[k].isi)
+		lo.position = jauh[k].o
+		veg.append([lo, "pohon_lo", 1])
+		# versi dekat hanya tampil selama gabungan jauhnya tersembunyi, jadi pergantiannya selalu pas
+		for m: MultiMeshInstance3D in jauh[k].dekat: m.visibility_parent = m.get_path_to(lo)
 	var h := {}   # garis hutan di bukit, dibagi per arah supaya yang di belakang kamera tidak digambar
 	for v in data.hutan:
 		var k := int(fposmod(atan2(v[2] - 16.0, v[0] + 32.0), TAU) / TAU * 10.0); if not h.has(k): h[k] = []
@@ -181,22 +290,23 @@ func atur_mutu() -> void:
 	## Terapkan Setelan.g pada isi dunia. Dipanggil saat mulai dan setiap kali pemain menekan Terapkan.
 	var by := int(Setelan.q("bayang")); var jp := Setelan.q("pandang"); var padat := Setelan.q("veg"); var ada := GeometryInstance3D.SHADOW_CASTING_SETTING_ON; var tanpa := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	langit.atur_mutu(); satwa.atur_mutu(); hawa.atur_mutu(); cermin.aktif = Setelan.q("pantul") >= 2 and Setelan.q("shader") >= 1
-	for m in gedung: m.visibility_range_end = 260.0 * jp; m.visibility_range_end_margin = 6; m.cast_shadow = ada
+	for m in gedung: m.visibility_range_end = 260.0 * jp; m.visibility_range_end_margin = 6; m.cast_shadow = tanpa
+	for m in bayang_gedung: m.visible = by >= 1; m.visibility_range_end = 260.0 * jp
 	for p in prop:
-		var mi: MultiMeshInstance3D = p[0]; var dalam: bool = p[2] < .9; var kecil: bool = p[1] in KECIL
-		mi.visibility_range_end = 460.0 * jp if p[1] in ["pole", "flagpole"] else ((26.0 if kecil else 48.0) * jp + 8.0 if dalam else (50.0 if kecil else 105.0) * jp); mi.visibility_range_end_margin = 3
+		var mi: GeometryInstance3D = p[0]; var dalam: bool = p[2] < .9; var kecil: bool = p[1] == "kecil"
+		mi.visibility_range_end = 460.0 * jp if p[1] == "tiang" else ((26.0 if kecil else 48.0) * jp + 8.0 if dalam else (50.0 if kecil else 105.0) * jp); mi.visibility_range_end_margin = 3
 		mi.cast_shadow = ada if by >= (3 if dalam or kecil else 2) else tanpa
 	kontak.visible = Setelan.q("ao") >= 2; kontak.visibility_range_end = 0.0
 	for l in lamps: l.distance_fade_begin = 40.0 * jp; l.distance_fade_length = 10; l.visible = true
 	for v in veg:
-		var mi: MultiMeshInstance3D = v[0]; var n: int = v[2]; mi.cast_shadow = tanpa; mi.visibility_range_end_margin = 5; mi.visible = true
+		var mi: GeometryInstance3D = v[0]; var n: int = v[2]; mi.cast_shadow = tanpa; mi.visibility_range_end_margin = 5; mi.visible = true
 		var j: String = v[1]; var dekat := (48.0 if j.begins_with("bambu") else 58.0) * jp
 		if j == "garishutan": continue
 		if j in ["grassclump", "alang", "pakis", "keladi"]:
 			mi.multimesh.visible_instance_count = int(n * padat); mi.visible = padat > .02; mi.visibility_range_end = (40.0 if j == "grassclump" else 62.0) * jp * lerpf(.6, 1.0, padat)
 		elif j in RENDAH: mi.multimesh.visible_instance_count = ceili(n * lerpf(.35, 1.0, padat)); mi.visibility_range_end = 90.0 * jp; mi.cast_shadow = ada if by >= 3 else tanpa
 		elif j.ends_with("_lo"): mi.visibility_range_begin = dekat; mi.visibility_range_end = 420.0 * jp
-		elif j in PUNYA_LO: mi.visibility_range_end = dekat; mi.cast_shadow = ada if by >= (1 if j == "tree_a" else 2) else tanpa
+		elif j in PUNYA_LO: mi.visibility_range_end = dekat if mi.visibility_parent.is_empty() else 0.0; mi.cast_shadow = ada if by >= (1 if j == "tree_a" else 2) else tanpa
 		else: mi.visibility_range_end = 220.0 * jp; mi.cast_shadow = ada if by >= 2 else tanpa
 	get_tree().call_group("tokoh", "atur_mutu")
 	get_tree().call_group("blob", "set_visible", by == 0 or Setelan.q("ao") >= 2)
