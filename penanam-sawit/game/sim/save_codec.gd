@@ -157,6 +157,7 @@ static func from_dict(d: Dictionary) -> GameState:
 			s.facilities[id].lv = clampi(int(s.facilities[id].lv), 0, Db.get_def("fac", id).kapasitas.size() - 1)
 	s.kejadian = s.kejadian.filter(Kejadian.sah)
 	Dunia.rapikan(s)
+	Latihan.rapikan(s)
 	if not Hp.sah(s.hp):
 		s.hp = {}
 	if not Kasus.sah(s.kasus):

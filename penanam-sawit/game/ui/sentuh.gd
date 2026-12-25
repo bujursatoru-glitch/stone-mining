@@ -70,6 +70,14 @@ func refresh() -> void:
 	queue_redraw()
 
 
+func letak(nama: String) -> Rect2:
+	return _act.get(nama, Rect2())
+
+
+func letak_analog() -> Rect2:
+	return Rect2(_rumah() - Vector2.ONE * 46.0 * _k(), Vector2.ONE * 92.0 * _k())
+
+
 func _pick(t: String) -> void:
 	_picker.visible = false
 	ui.set_tool(t)

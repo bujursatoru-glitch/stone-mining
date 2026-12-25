@@ -306,6 +306,19 @@ func menutupi(p: Vector2) -> bool:
 	return false
 
 
+## Letak satu tombol di layar menurut perangkatnya. Kosong kalau tombolnya tidak sedang tampil.
+func letak_tombol(nama: String) -> Rect2:
+	if nama == "" or quiet:
+		return Rect2()
+	if ui.touch != null and ui.touch.visible:
+		if nama == "analog": return ui.touch.letak_analog()
+		if ui.touch.letak(nama).size.x > 0.0: return ui.touch.letak(nama)
+	var i := ["tas", "hp", "misi", "menu"].find(nama)
+	if i < 0 or not (_menu.get_child(i) as Control).is_visible_in_tree():
+		return Rect2()
+	return Rect2(_menu.position + (_menu.get_child(i) as Control).position, (_menu.get_child(i) as Control).size)
+
+
 func _place_area() -> void:
 	_area.reset_size()
 	_area.position = Vector2((size.x - _area.size.x) * 0.5, 44 if size.x >= size.y else size.y * 0.3).round()
@@ -469,6 +482,7 @@ func _process(delta: float) -> void:
 	_tick -= delta
 	if _tick <= 0.0:
 		_tick = 0.2
+		Latihan.detak(ui.world.sim)
 		refresh()
 	var t: Dictionary = ui.world.target
 	_prompt.visible = not t.is_empty() and not quiet
@@ -522,6 +536,15 @@ class Panah extends Control:
 			return
 		_tunjuk(Tujuan.of(ui.world), Color("ffd84d"))
 		_tunjuk(Tujuan.penanda(ui.world), Color("7fd4f2"))
+		if Latihan.aktif(ui.world.sim.s) and ui.world.sim.s.tracked == "latihan":
+			_sorot(ui.hud.letak_tombol(Latihan.kini(ui.world.sim.s).tunjuk))
+
+	## Bingkai berdenyut di sekeliling tombol yang dibicarakan langkah latihan.
+	func _sorot(r: Rect2) -> void:
+		if r.size.x <= 0.0:
+			return
+		var k := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 220.0)
+		draw_rect(r.grow(3.0 + 3.0 * k), Color(1.0, 0.85, 0.3, 0.55 + 0.45 * k), false, 2.0)
 
 	func _tunjuk(g: Vector2, warna: Color) -> void:
 		if g == Vector2.INF:

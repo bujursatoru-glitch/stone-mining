@@ -75,6 +75,8 @@ func _urusan(id: String) -> void:
 		v.add_child(r)
 	var f := Kit.flow(5)
 	f.alignment = FlowContainer.ALIGNMENT_END
+	if id == "latihan":
+		f.add_child(Kit.button(Db.t("Lewati latihan"), func(): ui.confirm(Db.t("Lewati latihan? Kamu bisa mengulangnya kapan saja dari halaman Cara bermain."), Db.t("Lewati"), func(): Latihan.lewati(s); ulang()), "Krem", "tutup"))
 	if id == "kasus":
 		f.add_child(Kit.button(Db.t("Berkas"), func(): ui.window([HalKasus.new()], 0, Vector2(540, 320)), "Krem"))
 	if kisah != "" and Cerita.langkah(s, kisah).k == "tugas":

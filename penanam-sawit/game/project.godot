@@ -5,7 +5,7 @@ config_version=5
 
 config/name="Aku Sang Penanam Sawit"
 config/description="Simulasi perkebunan 2D pixel art. Dari petani kecil di Kalimantan menjadi legenda perkebunan Indonesia. Cerita, tempat, harga, dan peluang adalah fiksi."
-config/version="3.0.0"
+config/version="4.0.0"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/bg_color=Color(0.098, 0.247, 0.212, 1)

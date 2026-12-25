@@ -1,0 +1,244 @@
+{
+	"langkah": [
+		{
+			"id": "gerak",
+			"judul": "Berjalan",
+			"ikon": "jalan",
+			"kata": "Kaki dulu, baru kebun. Jalan-jalan sebentar di depan rumah, saya tunggu.",
+			"pc": "Tahan {atas} {kiri} {bawah} {kanan} untuk berjalan. Tekan dua kali untuk berlari.",
+			"sentuh": "Geser analog di kiri bawah untuk berjalan. Ketuk tombol lari untuk berlari.",
+			"cek": [
+				{
+					"tanda": "jalan",
+					"teks": "Berjalan di sekitar rumah"
+				}
+			],
+			"tuju": "",
+			"tunjuk": "analog"
+		},
+		{
+			"id": "bicara",
+			"judul": "Berinteraksi",
+			"ikon": "bicara",
+			"kata": "Di desa, menyapa orang itu separuh pekerjaan. Separuhnya lagi mendengarkan.",
+			"pc": "Dekati Pak Tani, lalu tekan {interaksi}.",
+			"sentuh": "Dekati Pak Tani, lalu ketuk tombol besar di kanan bawah.",
+			"cek": [
+				{
+					"tanda": "bicara:pak_tani",
+					"teks": "Bicara dengan Pak Tani"
+				}
+			],
+			"tuju": "orang:pak_tani",
+			"tunjuk": "interaksi"
+		},
+		{
+			"id": "tas",
+			"judul": "Barang bawaan",
+			"ikon": "tas",
+			"kata": "Lihat dulu isi tasmu. Saya titip bibit dan pupuk di sana. Nasinya boleh dimakan, pupuknya jangan.",
+			"pc": "Tekan {tas} untuk membuka tas.",
+			"sentuh": "Ketuk tombol tas di kanan bawah.",
+			"cek": [
+				{
+					"tanda": "menu:tas",
+					"teks": "Buka tas"
+				}
+			],
+			"tuju": "",
+			"tunjuk": "tas"
+		},
+		{
+			"id": "tanam",
+			"judul": "Menanam",
+			"ikon": "cangkul",
+			"kata": "Ada dua titik yang tanahnya sudah saya bersihkan. Tanam satu bibit di sana.",
+			"pc": "Berdiri di dekat titik tanah yang bersih, lalu tekan {interaksi}.",
+			"sentuh": "Berdiri di dekat titik tanah yang bersih, lalu ketuk tombol besar.",
+			"cek": [
+				{
+					"stat": "tanam",
+					"teks": "Tanam satu bibit"
+				}
+			],
+			"tuju": "tanam",
+			"tunjuk": "interaksi"
+		},
+		{
+			"id": "rawat",
+			"judul": "Merawat",
+			"ikon": "gembor",
+			"kata": "Pohon itu tidak bisa mengeluh, jadi kamu yang harus rajin melihat. Siram, dan cabut gulmanya.",
+			"pc": "Dekati pohon, lalu tekan {interaksi}. Alatnya terpilih sendiri, atau pilih dengan angka 1 sampai 8.",
+			"sentuh": "Dekati pohon, lalu ketuk tombol besar. Tahan tombol alat untuk memilih alat sendiri.",
+			"cek": [
+				{
+					"stat": "siram",
+					"teks": "Siram satu pohon"
+				},
+				{
+					"stat": "sabit",
+					"teks": "Bersihkan gulma satu pohon"
+				}
+			],
+			"tuju": "rawat",
+			"tunjuk": "interaksi"
+		},
+		{
+			"id": "panen",
+			"judul": "Memanen",
+			"ikon": "egrek",
+			"kata": "Yang merah tua itu matang. Yang hitam belum, jangan dibujuk.",
+			"pc": "Dekati pohon yang buahnya merah, lalu tekan {interaksi}.",
+			"sentuh": "Dekati pohon yang buahnya merah, lalu ketuk tombol besar.",
+			"cek": [
+				{
+					"stat": "panen",
+					"teks": "Panen satu pohon"
+				}
+			],
+			"tuju": "panen",
+			"tunjuk": "interaksi"
+		},
+		{
+			"id": "jual",
+			"judul": "Menjual",
+			"ikon": "tbs_normal",
+			"kata": "Tandan itu seperti kabar, cepat basi. Bawa ke lapak Pak Joko hari ini juga.",
+			"pc": "Ikuti panah kuning ke lapak Pak Joko. Tekan {interaksi}, lalu pilih Jual tandan.",
+			"sentuh": "Ikuti panah kuning ke lapak Pak Joko. Ketuk tombol besar, lalu pilih Jual tandan.",
+			"cek": [
+				{
+					"stat": "jual_kg",
+					"teks": "Jual tandanmu"
+				}
+			],
+			"tuju": "lapak",
+			"tunjuk": "interaksi"
+		},
+		{
+			"id": "hp",
+			"judul": "Handphone",
+			"ikon": "hp",
+			"kata": "Zaman sekarang petani juga pegang HP. Peta, pesan, cuaca, semua di situ. Saya juga ada di kontaknya.",
+			"pc": "Tekan {hp} untuk membuka HP.",
+			"sentuh": "Ketuk gambar HP di kanan atas.",
+			"cek": [
+				{
+					"tanda": "hp",
+					"teks": "Buka HP"
+				}
+			],
+			"tuju": "",
+			"tunjuk": "hp"
+		},
+		{
+			"id": "uang",
+			"judul": "Uangmu",
+			"ikon": "uang",
+			"kata": "Uang masuk itu enak dilihat. Uang keluar wajib dilihat.",
+			"pc": "Buka HP dengan {hp}, lalu pilih aplikasi Uang.",
+			"sentuh": "Buka HP, lalu ketuk aplikasi Uang.",
+			"cek": [
+				{
+					"tanda": "hp:uang",
+					"teks": "Lihat hasil jualanmu di aplikasi Uang"
+				}
+			],
+			"tuju": "",
+			"tunjuk": "hp"
+		},
+		{
+			"id": "misi",
+			"judul": "Misi",
+			"ikon": "misi",
+			"kata": "Warga sering butuh bantuan. Yang meminta biasanya ada tanda tanyanya.",
+			"pc": "Tekan {misi} untuk membuka daftar misi. Tombol Lacak memindahkan panah penunjuk.",
+			"sentuh": "Ketuk gambar misi di kanan atas. Tombol Lacak memindahkan panah penunjuk.",
+			"cek": [
+				{
+					"tanda": "menu:misi",
+					"teks": "Buka daftar misi"
+				}
+			],
+			"tuju": "",
+			"tunjuk": "misi"
+		},
+		{
+			"id": "tidur",
+			"judul": "Tidur dan waktu",
+			"ikon": "tidur",
+			"kata": "Malam itu untuk tidur. Yang begadang besoknya jalan sambil merem.",
+			"pc": "Pulang ke rumah, tekan {interaksi} di pintu, lalu pilih tidur. Pohonmu tetap tumbuh selama kamu tidur.",
+			"sentuh": "Pulang ke rumah, ketuk tombol besar di pintu, lalu pilih tidur. Pohonmu tetap tumbuh selama kamu tidur.",
+			"cek": [
+				{
+					"stat": "tidur",
+					"teks": "Tidur sampai pagi"
+				}
+			],
+			"tuju": "rumah",
+			"tunjuk": "interaksi"
+		},
+		{
+			"id": "angkut",
+			"judul": "Transportasi",
+			"ikon": "kendaraan",
+			"kata": "Desa ini panjang. Ada angkutan yang lewat halte, ongkosnya lebih murah daripada sol sepatu.",
+			"pc": "Tunggu angkutan di halte desa pada pagi sampai sore. Saat berhenti, tekan {interaksi} dan pilih tujuan.",
+			"sentuh": "Tunggu angkutan di halte desa pada pagi sampai sore. Saat berhenti, ketuk tombol besar dan pilih tujuan.",
+			"cek": [
+				{
+					"cek": "angkut",
+					"teks": "Naik angkutan umum atau kendaraan sendiri"
+				}
+			],
+			"tuju": "halte_desa",
+			"tunjuk": "interaksi"
+		},
+		{
+			"id": "kendaraan",
+			"judul": "Kendaraan sendiri",
+			"ikon": "kunci",
+			"kata": "Bang Andi jual sepeda ontel. Bannya dua, keranjangnya satu, keluhannya tidak ada.",
+			"pc": "Kumpulkan Rp350.000 dan capai level 2, lalu beli sepeda di bengkel Andi. Tekan {kendaraan} untuk naik dan turun.",
+			"sentuh": "Kumpulkan Rp350.000 dan capai level 2, lalu beli sepeda di bengkel Andi. Tombol kendaraan untuk naik dan turun.",
+			"cek": [
+				{
+					"cek": "kendaraan",
+					"teks": "Punya kendaraan pertama"
+				}
+			],
+			"tuju": "bengkel",
+			"tunjuk": "kendaraan"
+		},
+		{
+			"id": "usaha",
+			"judul": "Mengembangkan usaha",
+			"ikon": "usaha",
+			"kata": "Kebun kecil memberi makan. Kebun yang diurus memberi makan orang lain juga.",
+			"pc": "Pilih salah satu: beli lahan kedua di Balai Desa, bangun fasilitas, atau ajak pekerja.",
+			"sentuh": "Pilih salah satu: beli lahan kedua di Balai Desa, bangun fasilitas, atau ajak pekerja.",
+			"cek": [
+				{
+					"cek": "usaha",
+					"teks": "Beli lahan, bangun fasilitas, atau ajak pekerja"
+				}
+			],
+			"tuju": "balai",
+			"tunjuk": ""
+		}
+	],
+	"tamat": [
+		"Selesai sudah pelajaran dari saya. Sisanya diajarkan hujan, harga, dan tetangga.",
+		"Ini sedikit bibit dan modal. Kalau nanti kamu jadi bos sawit, ingat siapa yang menyuruhmu buka tas."
+	],
+	"hadiah": {
+		"uang": 100000,
+		"item": {
+			"bibit_rakyat": 3,
+			"pupuk": 3
+		}
+	},
+	"xp": 10
+}

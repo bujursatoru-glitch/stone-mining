@@ -1175,6 +1175,7 @@ func talk(npc_id: String, di := "") -> Dictionary:
 				s.quests[id].temui.append(npc_id)
 	var kata: Array = NpcLogic.urutan(s, npc, di)[0]
 	NpcLogic.ingat(s, npc_id, kata[0])
+	Latihan.tanda(s, "bicara:" + npc_id)
 	var out := {"teks": kata[1], "misi": Quests.for_npc(s, npc_id), "pertama": first}
 	after()
 	return out

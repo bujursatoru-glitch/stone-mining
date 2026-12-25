@@ -136,6 +136,9 @@ static func tugas(ui_: Antarmuka, orang: String) -> Array:
 static func urusan(ui_: Antarmuka, orang: String) -> Array:
 	var si := Game.sim
 	var o := Kisah.opsi(ui_, orang)
+	if orang == Latihan.MENTOR and Latihan.aktif(si.s):
+		var l := Latihan.kini(si.s)
+		o.append([Db.t("Sekarang aku harus apa?"), func(): ui_.open(Dialog.new(ui_, orang, [l.kata, Latihan.cara(l, Settings.use_touch(), Settings.key_name)])), "tanya", "Emas"])
 	if not Hp.menunggu(si.s, orang).is_empty():
 		o.append([Db.t("Kita jadi bertemu, kan?"), func():
 			var d := Dialog.new(ui_, orang, [Hp.bertemu(si, orang), Batin.ujar(si.s, orang) if Batin.ujar(si.s, orang) != "" else Db.hp.obrol[si.s.day % Db.hp.obrol.size()]])

@@ -84,6 +84,8 @@ static func plan(s: GameState, d: Dictionary, tokoh := true, geser := 0.0) -> Ar
 		undangan = Acara.panggil(s, d.id, fposmod(s.hour + geser, 24.0))
 	if undangan.is_empty():
 		undangan = Dunia.panggil(s, d.id)
+	if undangan.is_empty():
+		undangan = Latihan.panggil(s, d.id)
 	if not undangan.is_empty():
 		return undangan
 	var e := _entri(s, jadwal(s, d, tokoh), fposmod(s.hour + geser, 24.0))

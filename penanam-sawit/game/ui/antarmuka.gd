@@ -348,6 +348,7 @@ func menu(tab := "tas") -> void:
 		for k in g[2]:
 			isi[k] = pages.size()
 			pages.append(_halaman(k))
+	Latihan.tanda(world.sim.s, "menu:" + tab)
 	window(pages, isi.get(tab, 0), Vector2(612, 340), grup)
 
 
@@ -360,6 +361,7 @@ func ponsel(app := "") -> void:
 	if world == null or busy():
 		return
 	Sfx.play("buka", 0.6)
+	Latihan.tanda(world.sim.s, "hp")
 	open(Ponsel.new(self, app))
 
 

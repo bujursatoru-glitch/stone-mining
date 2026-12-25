@@ -52,6 +52,7 @@ func _ready() -> void:
 			if nm.begins_with("toko_"): main._service(nm.substr(5))
 			elif nm.begins_with("hp_"): _ponsel(ui, nm.substr(3))
 			elif nm.begins_with("peristiwa_"): await _peristiwa(main, nm.substr(10), a.has("lembar"))
+			elif nm.begins_with("latihan_"): await _latihan(main, int(nm.substr(8)))
 			elif nm.begins_with("acara_"): await _acara(main, nm.substr(6), a.has("lembar"))
 			else: ui.menu(nm)
 	await _wait(170 if nm in ["bicara", "bicara2", "laporan"] else 30)
@@ -89,6 +90,13 @@ func _acara(main: Node, id: String, lembar: bool) -> void:
 	s.hour = Acara.def(id).jam[0] + 0.5
 	await _ke(main, Acara.pusat(Acara.def(id)) + Vector2(0, 60))
 	if lembar: main._ask("acara", id)
+
+
+func _latihan(main: Node, i: int) -> void:
+	Latihan.mulai(Game.sim.s)
+	Game.sim.s.latihan.at = [Game.sim.s.player_pos.x, Game.sim.s.player_pos.y]
+	Game.sim.s.latihan.i = i
+	await _wait(200)
 
 
 func _ke(main: Node, q: Vector2) -> void:

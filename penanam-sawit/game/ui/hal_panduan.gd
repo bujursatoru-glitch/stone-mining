@@ -47,6 +47,31 @@ func isi() -> void:
 				h.add_child(Kit.icon(d[0]))
 			h.add_child(Kit.label(d[1], 12, Kit.INK, true))
 			add_child(c)
+	if Game.sim != null and ui.world != null:
+		_latihan()
+
+
+## Empat belas langkah bersama Pak Tani, yang sudah dan yang belum. Bisa diulang kapan saja.
+func _latihan() -> void:
+	var st := Game.sim.s
+	add_child(Kit.head(Db.t("Latihan bersama Pak Tani")))
+	var i := 0
+	var jalan := Latihan.aktif(st)
+	for l in Latihan.langkah():
+		var c := Kit.card("kartu_pilih" if jalan and i == int(st.latihan.i) else "kartu", 5)
+		var h := Kit.row(8)
+		c.add_child(h)
+		h.add_child(Kit.icon("cek" if st.latihan.get("tamat", false) or jalan and i < int(st.latihan.i) else l.ikon, 0.8))
+		var v := Kit.col(0)
+		h.add_child(v)
+		v.add_child(Kit.strong("%d. %s" % [i + 1, l.judul], 12))
+		v.add_child(Kit.label(Latihan.cara(l, not pc, Settings.key_name), 11, Kit.SOFT, true))
+		add_child(c)
+		i += 1
+	if not jalan:
+		add_child(Kit.button(Db.t("Mulai latihan dari awal"), func():
+			Latihan.mulai(st)
+			ulang(), "Hijau", "tanya"))
 
 
 func _tengah(l: Label) -> Label:

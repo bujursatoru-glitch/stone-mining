@@ -118,6 +118,7 @@ func beranda() -> void:
 func buka(k: String) -> void:
 	_buang(0)
 	app = k
+	Latihan.tanda(ui.world.sim.s, "hp:" + k)
 	tambah({"kontak": HpKontak, "pesan": HpPesan, "peta": HpPeta, "uang": HpUang, "berita": HpBerita, "kalender": HpKalender, "cuaca": HpCuaca, "kamera": HpKamera}[k].new())
 
 

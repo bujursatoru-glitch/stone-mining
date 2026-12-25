@@ -8,6 +8,8 @@ extends RefCounted
 ## Semua urusan yang sedang berjalan, yang terbaru lebih dulu.
 static func daftar(s: GameState) -> Array:
 	var out := []
+	if Latihan.aktif(s):
+		out.append("latihan")
 	if Kasus.aktif(s):
 		out.append("kasus")
 	if Siaga.temuan(s).get("bawa", false):
@@ -26,6 +28,7 @@ static func aktif(s: GameState, id: String) -> bool:
 ## {judul, ikon, papan: [[teks, selesai]], tuju: "" | tempat | "orang:x" | "@x,y"}
 static func isi(s: GameState, id: String) -> Dictionary:
 	match id:
+		"latihan": return Latihan.pelacak(s)
 		"kasus": return Kasus.pelacak(s)
 		"temuan": return Siaga.pelacak(s)
 		"kunjungan": return Kunjungan.pelacak(s)

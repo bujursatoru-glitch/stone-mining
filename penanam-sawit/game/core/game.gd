@@ -29,6 +29,7 @@ func start_new(at_slot: int, player: String, farm: String) -> void:
 	slot = at_slot
 	sim = Sim.new_game(player, farm, int(Time.get_unix_time_from_system()) ^ (randi() & 0xffffff))
 	boot_message = ""
+	Latihan.mulai(sim.s)
 	save_now()
 	mulai.emit()
 

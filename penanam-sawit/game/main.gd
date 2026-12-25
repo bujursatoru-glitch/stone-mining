@@ -104,7 +104,7 @@ func _new_form(slot: int) -> void:
 		while ui.busy(): ui.closed(ui.stack[-1])
 		Game.start_new(slot, a, b)
 		_enter()
-		ui.later(Dialog.new(ui, "pak_tani", [Db.t("Kamu %s, ya? Wajahmu mirip ayahmu. Selamat datang kembali di Desa Sotek.") % a, Db.t("Lima sawit peninggalan keluargamu masih berdiri di sebelah barat rumah. Dua sudah matang, buahnya merah."), Db.t("Panen itu dulu. Dekati pohonnya, lalu tekan %s. Alatnya terpilih sendiri.") % (Db.t("tombol emas di kanan bawah") if Settings.use_touch() else Settings.key_name("interaksi"))]))
+		ui.later(Dialog.new(ui, "pak_tani", [Db.t("Kamu %s, ya? Wajahmu mirip ayahmu. Selamat datang kembali di Desa Sotek.") % a, Db.t("Lima sawit peninggalan keluargamu masih berdiri di sebelah barat rumah. Dua sudah matang, buahnya merah."), Db.t("Kita mulai pelan-pelan. Ikuti papan latihan di kiri atas, saya tunggu di depan rumahmu.")]))
 	)
 	ui.window([f], 0, Vector2(400, 250))
 
@@ -497,6 +497,12 @@ func _news(kind: String, d: Dictionary) -> void:
 		"misi_siap":
 			Sfx.play("misi", 0.6)
 			ui.toast(Db.t("%s selesai. Temui %s.") % [Db.get_def("quest", d.id).judul, Db.get_def("npc", Db.get_def("quest", d.id).pemberi).nama], "seru")
+		"latihan":
+			Sfx.play("betul", 0.7)
+			if d.apa == "tamat":
+				ui.later(Dialog.new(ui, Latihan.MENTOR, d.kata))
+			else:
+				ui.toast(Db.t("Sudah bisa: %s") % d.judul, "cek")
 		"tugas":
 			match d.apa:
 				"mulai": ui.toast(Db.t("Mulai: %s. Ikuti penanda kuning.") % Game.sim.s.tugas.judul, Game.sim.s.tugas.ikon)
