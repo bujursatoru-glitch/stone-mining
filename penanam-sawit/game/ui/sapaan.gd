@@ -36,6 +36,9 @@ func mulai() -> void:
 		sim.after()
 		Kisah.buka(ui, janji)
 		return
+	if Batin.menolak(s, id):
+		ditolak(ui, id)
+		return
 	var buka := Obrolan.pembuka(s, n)
 	sim.sapa(id)
 	sim.after()
@@ -53,18 +56,47 @@ static func _kecil(t: String) -> String:
 	return t.left(1).to_lower() + t.substr(1)
 
 
+## Ia sedang kesal kepada pemain. Satu-satunya jalan adalah minta maaf atau menunggu reda.
+static func ditolak(ui_: Antarmuka, orang: String) -> void:
+	var s_ := Game.sim.s
+	var g := Dialog.new(ui_, orang, [Db.batin.tolak[(s_.day + absi(orang.hash())) % Db.batin.tolak.size()]], [[Db.t("Minta maaf"), func():
+		var ok := Batin.maaf(s_, orang)
+		if ok: Hubungan.catat(s_, orang, "maaf")
+		var l: Array = Db.batin.terima_maaf if ok else Db.batin.belum_maaf
+		var h := Dialog.new(ui_, orang, [l[s_.day % l.size()]])
+		h.raut = "senang" if ok else "marah"
+		Sfx.play("hati" if ok else "klik")
+		ui_.open(h), "jabat", "Emas"]])
+	g.raut = "marah"
+	ui_.open(g)
+
+
+## Raut wajah menurut perasaannya sekarang.
+static func raut(s_: GameState, orang: String) -> String:
+	match Batin.emosi(s_, orang):
+		"senang", "tertawa", "bangga": return "senang"
+		"marah", "tersinggung": return "marah"
+		"terkejut": return "kaget"
+		"": return "senang" if Hubungan.teman(s_, orang) >= 40.0 else "biasa"
+	return "cemas"
+
+
 ## Kalimat khas orang ini, bergantian dengan kalimat khas pekerjaannya.
 func _celoteh() -> String:
 	var baru := Cerita.kenangan(s, id, 6)
 	if not baru.is_empty() and _putar < baru.size():         # yang baru saja terjadi dibicarakan lebih dulu
 		_putar += 1
 		return baru[_putar - 1]
-	var l: Array = d.ujar + Cerita.kenangan(s, id) + Db.folk.ujar.get(n.gaya, [])
+	var hati := Batin.ujar(s, id)
+	if hati != "" and _putar == 0:                           # perasaannya sekarang lebih dulu
+		_putar += 1
+		return hati
+	var l: Array = Batin.kenang(s, id) + d.ujar + Cerita.kenangan(s, id) + Db.folk.ujar.get(n.gaya, [])
 	_putar += 1
 	return l[(s.day + _putar - 1 + absi(id.hash())) % l.size()]
 
 
-func _tampil(kalimat: Array, raut := "", tambahan: Array = []) -> void:
+func _tampil(kalimat: Array, wajah := "", tambahan: Array = []) -> void:
 	var o := tambahan.duplicate()
 	if Dagang.buka(n):
 		o.append([Db.t("Lihat dagangan"), _belanja, "pasar", "Emas"])
@@ -78,7 +110,7 @@ func _tampil(kalimat: Array, raut := "", tambahan: Array = []) -> void:
 	if int(s.gifted.get(id, 0)) != s.day and s.bag.items.keys().any(Main.boleh_hadiah):
 		o.append([Db.t("Beri hadiah"), _hadiah, "hati"])
 	var g := Dialog.new(ui, id, kalimat, o)
-	g.raut = raut if raut != "" else ("senang" if Hubungan.teman(s, id) >= 40.0 else "biasa")
+	g.raut = wajah if wajah != "" else raut(s, id)
 	g.bond = Hubungan.teman(s, id)
 	ui.open(g)
 
@@ -104,6 +136,24 @@ static func tugas(ui_: Antarmuka, orang: String) -> Array:
 static func urusan(ui_: Antarmuka, orang: String) -> Array:
 	var si := Game.sim
 	var o := Kisah.opsi(ui_, orang)
+	if Batin.bisa_dihibur(si.s, orang):
+		o.append([Db.t("Kenapa? Cerita saja, saya dengarkan."), func():
+			Batin.hibur(si.s, orang)
+			si.after()
+			var l: Array = Db.batin.terima_hibur
+			var d := Dialog.new(ui_, orang, [l[si.s.day % l.size()]])
+			d.raut = "senang"
+			Sfx.play("hati")
+			ui_.open(d), "hati", "Emas"])
+	var kabar := Batin.bisa_dicek(si.s, orang)
+	if not kabar.is_empty():
+		var judul := Sosial.teks(si.s, kabar)
+		o.append([Db.t("Benarkah kabar ini: %s") % judul, func():
+			Batin.sahkan(si.s, kabar)
+			var e := Batin.desas((kabar.a[0] as String).get_slice(":", 1))
+			si.gain_xp(6)
+			ui_.open(Dialog.new(ui_, orang, [e.ya if int(kabar.s) > 0 else e.tidak]))
+			ui_.toast(Db.t("Kabar dicek: %s") % Batin.status_kabar(si.s, kabar), "gosip"), "tanya", "Emas"])
 	if Siaga.milik(si.s, orang):
 		o.append([Db.t("Ini barangmu, bukan?"), func():
 			var d := Dialog.new(ui_, orang, [Siaga.kembalikan(si, orang)])
@@ -176,11 +226,11 @@ func _gosip() -> void:
 	if g.is_empty():
 		_tampil([Db.t("Belum ada yang baru. Coba tanya Vina, biasanya dia sudah tahu besok.") if not n.anak() else Db.t("Tadi ada kucing masuk kelas. Itu saja.")])
 		return
-	var t := Sosial.teks(s, g)
 	var o := []
 	if g.a.has(Sosial.PEMAIN) and int(g.n) > 0:
 		o.append([Db.t("Luruskan ceritanya"), _luruskan.bind(g), "bicara", "Emas"])
-	_tampil([Db.t("Katanya, ") + t], "", o)
+	if not g.t.has(Sosial.PEMAIN): g.t.append(Sosial.PEMAIN)
+	_tampil([Batin.cerita(s, id, g)], "", o)
 
 
 ## Kabar tentang pemain yang sudah melebar dikembalikan ke cerita sebenarnya.

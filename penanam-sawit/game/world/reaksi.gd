@@ -1,0 +1,158 @@
+class_name Reaksi
+extends RefCounted
+## Reaksi warga terhadap yang terjadi di dekatnya: ditabrak pemain, kendaraan yang nyaris menyerempet, suara keras, orang bertengkar,
+## dan teman yang tersandung. Perasaannya dihitung Batin; di sini hanya gerak, tanda, dan ucapannya.
+
+const JEDA_TABRAK := 1.6
+const RADIUS := 250.0
+
+var p: Penduduk
+var _boleh := {}                  ## "macam:id" -> detik boleh bereaksi lagi
+var _nanti: Array = []            ## [detik tersisa, Callable]
+var _suasana := 1.5
+var _sandung := 1.0
+
+
+func _siap(k: String, jeda: float) -> bool:
+	if p.waktu < _boleh.get(k, 0.0):
+		return false
+	_boleh[k] = p.waktu + jeda
+	return true
+
+
+func tick(delta: float, s: GameState, pemain: Pemain) -> void:
+	for i in range(_nanti.size() - 1, -1, -1):
+		_nanti[i][0] -= delta
+		if _nanti[i][0] <= 0.0:
+			var cb: Callable = _nanti[i][1]
+			_nanti.remove_at(i)
+			cb.call()
+	if pemain != null and pemain.busy <= 0.0:
+		if pemain.vehicle == "": _bahu(s, pemain)
+		elif pemain.speed_now > 95.0: _nyaris(s, pemain)
+	_suasana -= delta
+	if _suasana <= 0.0:
+		_suasana = randf_range(1.4, 2.8)
+		_terlihat(s)
+	_sandung -= delta
+	if _sandung <= 0.0:
+		_sandung = 1.0
+		for n in p.tampak:
+			if n.anim == "lari" and not n.path.is_empty() and n.tugas.is_empty() and randf() < (0.012 if s.basah > 0.5 else 0.005):
+				tersandung(n, s)
+				break
+
+
+## Pemain berjalan menembus orang: bahunya beradu.
+func _bahu(s: GameState, pemain: Pemain) -> void:
+	if pemain.speed_now < 34.0:
+		return
+	for n in p.tampak:
+		var ke := n.pos - pemain.pos
+		if absf(ke.x) > 13.0 or absf(ke.y) > 9.0 or ke.dot(pemain.facing()) <= 0.0 or n.gaya == "tamu" or n._aksi_sisa > 0.0:
+			continue
+		if not _siap("t:" + n.id, JEDA_TABRAK):
+			continue
+		var lari := pemain.speed_now > float(Db.bal.pemain.kecepatan) * 1.2
+		pemain.speed_now *= 0.25
+		p.obrolan.putus(n)
+		var r := Batin.tabrak(s, n.id, lari)
+		n.oleng(pemain.facing())
+		Sfx.play("bentur", 0.12)
+		if r.jatuh and not n.terpaku():
+			tersandung(n, s, false)
+		else:
+			tunjukkan(n, r.emosi)
+		_ucap(n, Db.batin.tabrak[r.kata])
+		return
+
+
+func _nyaris(s: GameState, pemain: Pemain) -> void:
+	for n in p.tampak:
+		var ke := n.pos - pemain.pos
+		if ke.length() > 54.0 or n.gaya == "tamu" or n.terpaku() or not _siap("n:" + n.id, 14.0):
+			continue
+		var r := Batin.tabrak(s, n.id, false, true)
+		n.oleng((n.pos - pemain.pos).normalized() if ke.length() > 1.0 else Vector2.DOWN)
+		tunjukkan(n, r.emosi)
+		if _siap("n", 2.5): _ucap(n, Db.batin.tabrak[r.kata])
+		return
+
+
+## Suara keras di `at`: klakson, tabrakan, petir, atau sirene. Yang dekat bereaksi lebih dulu.
+func bising(at: Vector2, kuat := 1.0) -> void:
+	if not _siap("b", 2.0):
+		return
+	var s := p.w.sim.s
+	var l := p.tampak.filter(func(n): return n.pos.distance_to(at) < RADIUS * kuat and n.gaya != "tamu" and n._aksi_sisa <= 0.0 and n.mode != "hadir")
+	l.sort_custom(func(a, b): return a.pos.distance_squared_to(at) < b.pos.distance_squared_to(at))
+	for i in mini(7, l.size()):
+		var n: Warga = l[i]
+		var takut := Batin.sifat(n.id, "takut")
+		var k := "takut" if takut > 0.56 else ("marah" if Batin.sifat(n.id, "marah") > 0.45 else "tenang")
+		_nanti.append([0.08 + n.pos.distance_to(at) / 900.0 + randf() * 0.12, func():
+			if not is_instance_valid(n) or not n.visible: return
+			if not n.terpaku(): n.face(at - n.pos)
+			if k != "tenang":
+				tunjukkan(n, "terkejut" if k == "takut" else "marah")
+				Batin.rasa(s, n.id, k, 0.35, 0.4)
+			elif i > 0: return
+			if i < 2: _ucap(n, Db.batin.bising[k])])
+
+
+## Yang berlari kadang tersandung, dan orang di dekatnya menengok.
+func tersandung(n: Warga, s: GameState, malu := true) -> void:
+	if not n.punya("jatuh"):
+		return
+	n.aksi("jatuh", 1.5)
+	if malu:
+		Batin.rasa(s, n.id, "malu", 0.5)
+		_nanti.append([1.7, func(): if is_instance_valid(n) and n.visible: _ucap(n, Db.batin.jatuh)])
+	for m in p.tampak:
+		if m != n and m.bebas() and m.pos.distance_to(n.pos) < 100.0:
+			m.face(n.pos - m.pos)
+			var geli: bool = Batin.sifat(m.id, "ceria") > 0.6 and Batin.sifat(m.id, "ramah") < 0.75
+			_nanti.append([0.7, func():
+				if not is_instance_valid(m) or not m.visible: return
+				tunjukkan(m, "tertawa" if geli else "terkejut")
+				if not geli: _ucap(m, Db.batin.tolong)])
+			break
+
+
+## Orang di sekitar pertengkaran menoleh; yang dekat dengan keduanya melerai, anak-anak mundur.
+func saksi(a: Warga, b: Warga, s: GameState) -> void:
+	var tengah := (a.pos + b.pos) * 0.5
+	for n in p.tampak:
+		if n in [a, b] or not n.bebas() or n.pos.distance_to(tengah) > 135.0:
+			continue
+		n.face(tengah - n.pos)
+		n._wait = 2.5
+		p.balon.emot(n, Db.batin.emosi["takut" if n.anak() else ("curiga" if Batin.sifat(n.id, "usil") > 0.6 else "bingung")].ikon)
+
+
+## Gerak dan tanda di atas kepala untuk satu perasaan.
+func tunjukkan(n: Warga, e: String, lama := 0.0) -> void:
+	var d: Dictionary = Db.batin.emosi[e]
+	p.balon.emot(n, d.ikon)
+	n.aksi(d.anim, lama if lama > 0.0 else (0.9 if d.anim == "kaget" else 1.7))
+
+
+func _ucap(n: Warga, l: Array) -> void:
+	p.balon.ucap(n, l[randi() % l.size()])
+
+
+## Perasaan dan kebutuhan yang kuat sesekali kelihatan pada orang yang sedang diam.
+func _terlihat(s: GameState) -> void:
+	var l := p.tampak.filter(func(n): return n.bebas() and p.waktu >= _boleh.get("s:" + n.id, 0.0) and (Batin.emosi(s, n.id) != "" or Batin.butuh(s, n.id) != ""))
+	if l.is_empty():
+		return
+	var n: Warga = l[randi() % l.size()]
+	_boleh["s:" + n.id] = p.waktu + randf_range(9.0, 16.0)
+	var e := Batin.emosi(s, n.id)
+	if e != "":
+		tunjukkan(n, e, 2.2 if e == "sedih" else 0.0)
+		return
+	var b := Batin.butuh(s, n.id)
+	p.balon.emot(n, Db.batin.butuh[b].ikon)
+	if b == "haus": n.aksi("minum", 1.6)
+	elif b == "capek": n.aksi("seka", 1.4)

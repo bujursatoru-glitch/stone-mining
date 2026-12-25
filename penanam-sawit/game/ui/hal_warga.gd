@@ -92,7 +92,7 @@ func _rinci() -> void:
 	var percaya := Hubungan.percaya(s, orang)
 	var h := Kit.row(9)
 	add_child(h)
-	h.add_child(Kit.framed(d.get("sprite", orang), "senang" if teman >= 40.0 else "biasa", 80))
+	h.add_child(Kit.framed(d.get("sprite", orang), Sapaan.raut(s, orang), 80))
 	var v := Kit.col(2)
 	h.add_child(v)
 	v.add_child(Kit.title(d.nama, 17, Kit.GREEN))
@@ -103,7 +103,12 @@ func _rinci() -> void:
 		r.add_child(Kit.bar(e[1], 100, e[2], 90, 9))
 		r.add_child(Kit.label(e[3], 11, Kit.SOFT))
 		v.add_child(r)
-	v.add_child(Kit.label(_di(orang), 12, Kit.INK, true))
+	var hati := Batin.suasana(s, orang)
+	var rasa := Kit.row(5)
+	rasa.add_child(Kit.icon(hati[1], 0.7))
+	rasa.add_child(Kit.label(hati[0], 11, Kit.SOFT))
+	v.add_child(rasa)
+	v.add_child(Kit.label(_di(orang) + " " + Db.t("Sekarang: %s.") % Batin.alasan(s, orang), 12, Kit.INK, true))
 	var b := Kit.flow(5)
 	add_child(b)
 	var kunci := "orang:" + orang
@@ -116,6 +121,17 @@ func _rinci() -> void:
 	var suka := Hubungan.suka(orang)
 	var tahu: bool = teman >= 40.0 or s.riwayat.get(orang, []).any(func(e): return e[1] == "hadiah" and e[2] == "$item:" + suka)
 	add_child(Kit.pair(Db.t("Kesukaan"), Db.items[suka].nama if tahu else Db.t("belum tahu")))
+	var pr := Batin.profil(orang)
+	add_child(Kit.pair(Db.t("Umur"), Db.t("%d tahun") % pr.umur))
+	add_child(Kit.pair(Db.t("Sifat"), ", ".join(pr.watak)))
+	if teman >= 10.0:
+		add_child(Kit.pair(Db.t("Hobi"), pr.hobi))
+		add_child(Kit.pair(Db.t("Tidak suka"), pr.benci))
+		add_child(Kit.pair(Db.t("Keadaan ekonomi"), pr.uang))
+	if teman >= 20.0:
+		add_child(Kit.pair(Db.t("Cita-cita"), pr.cita))
+		if not pr.keluarga.is_empty():
+			add_child(Kit.pair(Db.t("Serumah dengan"), ", ".join(pr.keluarga.map(func(i): return Db.orang(i).nama))))
 	if teman >= 25.0:
 		add_child(Kit.pair(Db.t("Biasanya"), _kebiasaan(d)))
 	if teman >= 40.0:

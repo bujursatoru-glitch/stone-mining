@@ -123,6 +123,7 @@ func setup(a: Sim) -> void:
 	add_child(light)
 	sky = Langit.new(light)
 	add_child(sky)
+	sky.guntur.connect(func(): penduduk.reaksi.bising(player.pos, 1.3))
 	var kabel := Kabel.new()
 	kabel.z_index = 6
 	kabel.w = self
@@ -732,6 +733,7 @@ func act() -> void:
 		if player.vehicle != "sepeda" and not player.afloat():
 			Sfx.play("klakson", 0.7)
 			traffic.klakson(player.pos)
+			penduduk.reaksi.bising(player.pos)
 		return
 	if player.busy > 0.0:
 		_ingat("aksi")
@@ -1036,6 +1038,7 @@ func _bump(k: float) -> void:
 	Settings.vibrate(int(30 * k) + 10)
 	sim.hurt_vehicle(k * 4.0)
 	Tugas.bentur(sim.s, k)
+	penduduk.reaksi.bising(player.pos, 0.6 + k * 0.6)
 	for i in 4: fx.dust(player.pos)
 
 

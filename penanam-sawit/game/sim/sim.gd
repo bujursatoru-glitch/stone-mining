@@ -93,6 +93,7 @@ func advance(seconds: float, budget := 24) -> void:
 	if not _kumpul.is_empty() and Sosial.cicil(s, _kumpul, 10):
 		_kumpul = {}
 	var h := s.hour + seconds * 24.0 / float(Db.bal.waktu.detik_per_hari)
+	Batin.cicil(s, seconds * 24.0 / float(Db.bal.waktu.detik_per_hari))
 	if int(h) != int(s.hour):
 		settle()
 		s.hour = h
@@ -222,6 +223,8 @@ func _new_day() -> void:
 		_record_mutations(m, 0.0)
 	Economy.new_day(s, rng)
 	Sosial.hari(s)
+	Batin.hari(s)
+	Batin.desas_hari(s)
 	var griya := Griya.maju(s, Griya.HARIAN)
 	if griya != "":
 		report.kabar.append(griya)

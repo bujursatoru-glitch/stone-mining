@@ -97,6 +97,10 @@ static func plan(s: GameState, d: Dictionary, tokoh := true, geser := 0.0) -> Ar
 		return ["pulang:" + rumah, ""]
 	if at == "@rumah":
 		at = "@" + _depan(rumah)
+	var ingin := Batin.mau(s, d.id)
+	if not ingin.is_empty() and (ingin[0] == "" or at.begins_with("dalam:") or not at.contains(":")):       # upacara dan regu kerja tidak ditinggalkan
+		if ingin[0] != "": at = ingin[0]
+		if not at.begins_with("dalam:"): act = ingin[1]
 	if s.weather in ["deras", "petir"]:
 		var p := pokok(at)
 		if Db.folk.teduh.has(p):
@@ -229,6 +233,11 @@ static func urutan(s: GameState, npc: Dictionary, di_ := "") -> Array:
 	for t: String in Cerita.kenangan(s, npc.id):
 		var k := "k" + String.num_int64(t.hash(), 36)
 		calon[k] = [t, 30.0 if t in segar and not k in ingat else 3.0]
+	var hati := Batin.ujar(s, npc.id)
+	if hati != "":
+		calon["h" + String.num_int64(hati.hash(), 36)] = [hati, 9.0]
+	for t: String in Batin.kenang(s, npc.id):
+		calon["k" + String.num_int64(t.hash(), 36)] = [t, 11.0]
 	for i in npc.dialog.size():
 		var d: Dictionary = npc.dialog[i]
 		if not d.has("jika"):

@@ -22,6 +22,7 @@ var per_id := {}
 var tampak: Array[Warga] = []        ## yang sedang terlihat di layar
 var balon := Gelembung.new()
 var obrolan := Obrolan.new()
+var reaksi := Reaksi.new()
 var waktu := 0.0
 var bola := {}                       ## tempat -> Bola
 var kendara := {}                    ## tugas kendaraan -> daftar penumpangnya
@@ -38,6 +39,7 @@ func siapkan(world: World) -> void:
 	jalan = Jaringan.new(w.sim.s.flags.get("jembatan", false))
 	add_child(balon)
 	obrolan.p = self
+	reaksi.p = self
 	for b in Db.map.benda:
 		if b[0] == "bangku":
 			_bangku.append([Vector2(b[1], b[2]), [null, null]])
@@ -213,7 +215,7 @@ func _letak(n: Warga) -> Vector2:
 			return grid.unstuck(n.pusat + Vector2(cos(a) * 30.0, sin(a) * 20.0), Warga.BADAN)
 		"main", "kerja":
 			return titik_acak(n, 9999.0)
-	if n._work in ["duduk", "baca"]:
+	if n._work in ["duduk", "baca", "makan"]:
 		var b := _cari_bangku(n, c)
 		if b != Vector2.INF:
 			return b
@@ -378,6 +380,7 @@ func tick(delta: float, view: Rect2, live: bool) -> void:
 			bola.erase(k)
 	balon.view = view
 	obrolan.tick(delta, s, w.player if w.player.visible else null)
+	reaksi.tick(delta, s, w.player if w.player.visible else null)
 
 
 # ---------------------------------------------------------------- bola

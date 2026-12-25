@@ -1,0 +1,986 @@
+{
+ "emosi": {
+  "senang": {
+   "nama": "Senang",
+   "ikon": "senang",
+   "anim": "tawa",
+   "lama": 5,
+   "ujar": ["Hari ini rasanya ringan. Padahal belum ada yang berubah.", "Lagi senang, nih. Jangan ditanya sebabnya, nanti habis.", "Senyum terus dari pagi, sampai dikira habis menang undian."]
+  },
+  "tertawa": {
+   "nama": "Geli",
+   "ikon": "tawa",
+   "anim": "tawa",
+   "lama": 1,
+   "ujar": ["Aduh, perutku. Lucu sekali tadi.", "Sebentar, masih ketawa."]
+  },
+  "bangga": {
+   "nama": "Bangga",
+   "ikon": "bangga",
+   "anim": "tawa",
+   "lama": 6,
+   "ujar": ["Akhirnya beres juga. Boleh, dong, bangga sedikit.", "Coba tanya hasil kerja tadi. Ayo, tanya."]
+  },
+  "sedih": {
+   "nama": "Sedih",
+   "ikon": "sedih",
+   "anim": "sedih",
+   "lama": 8,
+   "ujar": ["Maaf, lagi kurang semangat.", "Tidak apa-apa. Cuma butuh duduk sebentar.", "Hari ini berat. Besok mungkin tidak."]
+  },
+  "kecewa": {
+   "nama": "Kecewa",
+   "ikon": "kecewa",
+   "anim": "geleng",
+   "lama": 6,
+   "ujar": ["Sudah berharap, eh, tidak jadi.", "Ya sudahlah. Lain kali jangan berharap duluan."]
+  },
+  "marah": {
+   "nama": "Marah",
+   "ikon": "marah",
+   "anim": "marah",
+   "lama": 3,
+   "ujar": ["Jangan sekarang. Lagi panas kepala.", "Hari ini semua orang menguji kesabaran.", "Hitung sampai sepuluh. Sudah tiga kali."]
+  },
+  "tersinggung": {
+   "nama": "Tersinggung",
+   "ikon": "tersinggung",
+   "anim": "geleng",
+   "lama": 4,
+   "ujar": ["Oh, begitu, ya. Baik.", "Kalau bicara dipikir dulu, bisa?"]
+  },
+  "takut": {
+   "nama": "Takut",
+   "ikon": "takut",
+   "anim": "kaget",
+   "lama": 3,
+   "ujar": ["Tadi itu suara apa? Jantung masih lari duluan.", "Tolong jangan jauh-jauh dulu."]
+  },
+  "malu": {
+   "nama": "Malu",
+   "ikon": "malu",
+   "anim": "geleng",
+   "lama": 2,
+   "ujar": ["Tadi lihat, tidak? Tolong bilang tidak.", "Anggap saja yang barusan itu latihan."]
+  },
+  "terkejut": {
+   "nama": "Terkejut",
+   "ikon": "kaget",
+   "anim": "kaget",
+   "lama": 0.5,
+   "ujar": ["Astaga! Kaget!"]
+  },
+  "bingung": {
+   "nama": "Bingung",
+   "ikon": "bingung",
+   "anim": "geleng",
+   "lama": 2,
+   "ujar": ["Tadi mau ke mana, ya?", "Ada yang tidak masuk akal, tapi belum ketemu yang mana."]
+  },
+  "bosan": {
+   "nama": "Bosan",
+   "ikon": "bosan",
+   "anim": "geleng",
+   "lama": 3,
+   "ujar": ["Bosan. Ada cerita baru, tidak?", "Dari tadi menghitung ayam lewat. Sudah sembilan."]
+  },
+  "curiga": {
+   "nama": "Curiga",
+   "ikon": "curiga",
+   "anim": "geleng",
+   "lama": 4,
+   "ujar": ["Ada yang aneh hari ini. Belum tahu apa, tapi aneh.", "Kamu tidak lihat orang mondar-mandir di sini, kan?"]
+  }
+ },
+ "butuh": {
+  "lapar": {
+   "nama": "Lapar",
+   "ikon": "makan",
+   "ujar": ["Perut sudah bunyi dari tadi. Sampai dikira ada motor lewat.", "Sebentar lagi mau makan. Pikiran sudah sampai duluan."]
+  },
+  "haus": {
+   "nama": "Haus",
+   "ikon": "air",
+   "ujar": ["Panas begini, air putih rasanya paling mewah.", "Haus. Sumur mana sumur."]
+  },
+  "capek": {
+   "nama": "Lelah",
+   "ikon": "kantuk",
+   "ujar": ["Punggung sudah minta cuti.", "Matanya terbuka, tapi orangnya sudah setengah tidur."]
+  },
+  "bosan": {
+   "nama": "Ingin ditemani",
+   "ikon": "bosan",
+   "ujar": ["Untung ada yang menyapa. Dari tadi cuma mengobrol sama tembok.", "Sepi, ya. Ayo cerita apa saja."]
+  }
+ },
+ "gaya": {
+  "murid_sd": {
+   "umur": [7, 12],
+   "uang": "cukup",
+   "sifat": {
+    "ceria": 0.8,
+    "takut": 0.6
+   },
+   "hobi": ["bermain bola", "bermain kelereng", "mengejar kupu-kupu"],
+   "benci": ["pekerjaan rumah", "sayur pare"],
+   "cita": ["Jadi sopir truk pemadam", "Punya sepeda sendiri", "Jadi pemain bola terkenal"]
+  },
+  "kecil": {
+   "umur": [5, 8],
+   "uang": "sederhana",
+   "sifat": {
+    "ceria": 0.85,
+    "takut": 0.65
+   },
+   "hobi": ["bermain perahu kertas", "mengejar kepiting"],
+   "benci": ["disuruh tidur siang"],
+   "cita": ["Punya perahu yang besar sekali"]
+  },
+  "murid_smp": {
+   "umur": [13, 15],
+   "uang": "cukup",
+   "sifat": {
+    "ceria": 0.65
+   },
+   "hobi": ["bermain bola", "mendengar gambus", "menggambar komik"],
+   "benci": ["pekerjaan rumah", "dibanding-bandingkan"],
+   "cita": ["Masuk SMA di kota", "Jadi dokter hewan", "Punya kanal video sendiri"]
+  },
+  "murid_sma": {
+   "umur": [16, 18],
+   "uang": "cukup",
+   "sifat": {
+    "ceria": 0.6
+   },
+   "hobi": ["mendengar gambus", "memotret langit", "bermain bola"],
+   "benci": ["ditanya mau kuliah di mana", "pekerjaan rumah"],
+   "cita": ["Kuliah dengan beasiswa", "Membuat aplikasi untuk petani", "Jadi pramugari atau pilot"]
+  },
+  "guru": {
+   "umur": [26, 54],
+   "uang": "cukup",
+   "sifat": {
+    "rajin": 0.85,
+    "ramah": 0.7
+   },
+   "hobi": ["membaca", "berkebun bunga", "bermain catur"],
+   "benci": ["orang yang terlambat", "sampah di sungai"],
+   "cita": ["Melihat semua muridnya lulus", "Membangun perpustakaan desa"]
+  },
+  "satpam": {
+   "umur": [28, 55],
+   "uang": "sederhana",
+   "sifat": {
+    "rajin": 0.8,
+    "takut": 0.2
+   },
+   "hobi": ["bermain catur", "minum kopi pelan-pelan"],
+   "benci": ["orang yang menyerobot antrean", "knalpot bising"],
+   "cita": ["Anaknya jadi sarjana", "Punya warung kecil"]
+  },
+  "kantin": {
+   "umur": [34, 56],
+   "uang": "sederhana",
+   "sifat": {
+    "ramah": 0.8,
+    "rajin": 0.8
+   },
+   "hobi": ["memasak", "mengobrol di teras"],
+   "benci": ["ditagih utang", "cucian kehujanan"],
+   "cita": ["Membuka rumah makan sendiri", "Naik haji bersama ibunya"]
+  },
+  "mbg": {
+   "umur": [27, 52],
+   "uang": "cukup",
+   "sifat": {
+    "rajin": 0.9,
+    "ramah": 0.7
+   },
+   "hobi": ["memasak", "mendengar gambus"],
+   "benci": ["makanan bersisa", "orang yang terlambat"],
+   "cita": ["Tidak ada anak yang belajar dengan perut kosong"]
+  },
+  "kopdes": {
+   "umur": [28, 50],
+   "uang": "cukup",
+   "sifat": {
+    "rajin": 0.8,
+    "ramah": 0.7
+   },
+   "hobi": ["menghitung stok", "minum kopi pelan-pelan"],
+   "benci": ["ditagih utang", "struk hilang"],
+   "cita": ["Koperasi punya truk sendiri"]
+  },
+  "medis": {
+   "umur": [25, 48],
+   "uang": "mapan",
+   "sifat": {
+    "rajin": 0.9,
+    "takut": 0.2
+   },
+   "hobi": ["membaca", "jalan-jalan sore"],
+   "benci": ["orang yang malas minum obat"],
+   "cita": ["Puskesmas buka dua puluh empat jam"]
+  },
+  "petani": {
+   "umur": [34, 64],
+   "uang": "sederhana",
+   "sifat": {
+    "rajin": 0.8
+   },
+   "hobi": ["memancing", "minum kopi pelan-pelan", "bermain catur"],
+   "benci": ["hama tikus", "ditawar terlalu rendah"],
+   "cita": ["Menyekolahkan anak sampai sarjana", "Memperbaiki atap sebelum musim hujan", "Punya traktor sendiri"]
+  },
+  "ibu": {
+   "umur": [27, 55],
+   "uang": "cukup",
+   "sifat": {
+    "ramah": 0.75
+   },
+   "hobi": ["memasak", "mengobrol di teras", "berkebun bunga"],
+   "benci": ["cucian kehujanan", "digosipkan"],
+   "cita": ["Membuka usaha kue", "Rumah yang halamannya penuh bunga"]
+  },
+  "lansia": {
+   "umur": [63, 78],
+   "uang": "sederhana",
+   "sifat": {
+    "ramah": 0.7,
+    "rajin": 0.35
+   },
+   "hobi": ["mendengar gambus", "mengobrol di teras", "tidur siang"],
+   "benci": ["knalpot bising", "orang yang terlambat"],
+   "cita": ["Sehat sampai cucunya menikah", "Menulis cerita lama desa ini"]
+  },
+  "pedagang": {
+   "umur": [26, 58],
+   "uang": "cukup",
+   "sifat": {
+    "ramah": 0.7,
+    "rajin": 0.8
+   },
+   "hobi": ["mengobrol di teras", "mendengar gambus", "minum kopi pelan-pelan"],
+   "benci": ["ditawar terlalu rendah", "ditagih utang"],
+   "cita": ["Punya kios permanen", "Melunasi rumah"]
+  },
+  "ronda": {
+   "umur": [30, 52],
+   "uang": "sederhana",
+   "sifat": {
+    "takut": 0.15
+   },
+   "hobi": ["bermain catur", "minum kopi pelan-pelan"],
+   "benci": ["kentongan dipakai mainan"],
+   "cita": ["Satu bulan penuh tanpa kejadian"]
+  },
+  "kebun": {
+   "umur": [23, 50],
+   "uang": "sederhana",
+   "sifat": {
+    "rajin": 0.75
+   },
+   "hobi": ["memancing", "bermain bola", "mendengar gambus"],
+   "benci": ["ulat api", "jalanan berdebu"],
+   "cita": ["Punya dua hektare sendiri", "Beli motor tanpa mencicil"]
+  },
+  "tambang": {
+   "umur": [24, 50],
+   "uang": "cukup",
+   "sifat": {
+    "rajin": 0.75,
+    "takut": 0.2
+   },
+   "hobi": ["bermain bola", "minum kopi pelan-pelan"],
+   "benci": ["jalanan berdebu", "helm yang longgar"],
+   "cita": ["Pulang kampung membawa modal usaha"]
+  },
+  "pabrik": {
+   "umur": [25, 54],
+   "uang": "cukup",
+   "sifat": {
+    "rajin": 0.8
+   },
+   "hobi": ["bermain catur", "memancing"],
+   "benci": ["mesin macet", "orang yang terlambat"],
+   "cita": ["Naik jabatan jadi mandor"]
+  },
+  "nelayan": {
+   "umur": [26, 60],
+   "uang": "sederhana",
+   "sifat": {
+    "takut": 0.15
+   },
+   "hobi": ["mendengar gambus", "bermain catur"],
+   "benci": ["sampah di sungai", "badai mendadak"],
+   "cita": ["Punya kapal bermesin besar"]
+  },
+  "tukang": {
+   "umur": [27, 57],
+   "uang": "sederhana",
+   "sifat": {
+    "rajin": 0.8
+   },
+   "hobi": ["membuat sangkar burung", "minum kopi pelan-pelan"],
+   "benci": ["paku bengkok", "orang yang ingkar janji"],
+   "cita": ["Membangun rumahnya sendiri"]
+  },
+  "bersih": {
+   "umur": [32, 60],
+   "uang": "sederhana",
+   "sifat": {
+    "rajin": 0.85
+   },
+   "hobi": ["berkebun bunga", "jalan-jalan sore"],
+   "benci": ["puntung rokok", "sampah di sungai"],
+   "cita": ["Kota tanpa sampah, sehari saja"]
+  },
+  "polisi": {
+   "umur": [25, 50],
+   "uang": "cukup",
+   "sifat": {
+    "rajin": 0.85,
+    "takut": 0.1
+   },
+   "hobi": ["bermain bola", "bermain catur"],
+   "benci": ["orang yang ingkar janji", "knalpot bising"],
+   "cita": ["Bertugas tanpa pernah menyalakan sirene"]
+  },
+  "damkar": {
+   "umur": [24, 46],
+   "uang": "cukup",
+   "sifat": {
+    "rajin": 0.85,
+    "takut": 0.05
+   },
+   "hobi": ["bermain bola", "memasak"],
+   "benci": ["puntung rokok", "orang membakar lahan"],
+   "cita": ["Pensiun tanpa kehilangan satu orang pun"]
+  },
+  "pegawai": {
+   "umur": [25, 56],
+   "uang": "mapan",
+   "sifat": {
+    "rajin": 0.65
+   },
+   "hobi": ["minum kopi pelan-pelan", "jalan-jalan sore", "membaca"],
+   "benci": ["berkas tanpa materai", "orang yang menyerobot antrean"],
+   "cita": ["Naik pangkat tahun ini", "Pensiun di rumah tepi sungai"]
+  },
+  "jurnalis": {
+   "umur": [25, 45],
+   "uang": "cukup",
+   "sifat": {
+    "usil": 0.9,
+    "takut": 0.2
+   },
+   "hobi": ["memotret langit", "minum kopi pelan-pelan"],
+   "benci": ["jawaban \"tidak ada komentar\""],
+   "cita": ["Menulis satu berita yang mengubah sesuatu"]
+  },
+  "sopir": {
+   "umur": [27, 55],
+   "uang": "sederhana",
+   "sifat": {
+    "rajin": 0.75
+   },
+   "hobi": ["mendengar gambus", "minum kopi pelan-pelan"],
+   "benci": ["macet", "lubang di jalan"],
+   "cita": ["Punya angkot sendiri", "Mengantar keluarganya berlibur"]
+  },
+  "toko": {
+   "umur": [21, 48],
+   "uang": "cukup",
+   "sifat": {
+    "ramah": 0.75,
+    "rajin": 0.75
+   },
+   "hobi": ["mendengar gambus", "jalan-jalan sore"],
+   "benci": ["uang kembalian kurang", "orang yang menyerobot antrean"],
+   "cita": ["Membuka cabang kedua"]
+  },
+  "remaja": {
+   "umur": [17, 23],
+   "uang": "sederhana",
+   "sifat": {
+    "ceria": 0.65,
+    "usil": 0.6
+   },
+   "hobi": ["bermain bola", "mendengar gambus", "memotret langit"],
+   "benci": ["ditanya kapan kerja"],
+   "cita": ["Dapat pekerjaan tetap", "Merantau lalu pulang sukses"]
+  },
+  "alam": {
+   "umur": [26, 52],
+   "uang": "cukup",
+   "sifat": {
+    "ramah": 0.7
+   },
+   "hobi": ["mengamati burung", "jalan-jalan sore"],
+   "benci": ["sampah di sungai", "penebangan liar"],
+   "cita": ["Orangutan kembali ke hutan selatan"]
+  },
+  "petinju": {
+   "umur": [20, 45],
+   "uang": "cukup",
+   "sifat": {
+    "rajin": 0.9,
+    "takut": 0.05,
+    "marah": 0.55
+   },
+   "hobi": ["lari pagi", "mendengar gambus"],
+   "benci": ["orang yang malas latihan"],
+   "cita": ["Membawa pulang sabuk juara"]
+  },
+  "juragan": {
+   "umur": [32, 50],
+   "uang": "kaya",
+   "sifat": {
+    "rajin": 0.7
+   },
+   "hobi": ["jalan-jalan sore", "minum kopi pelan-pelan"],
+   "benci": ["orang yang ingkar janji", "orang yang terlambat"],
+   "cita": ["Usahanya tetap berdiri tanpa dirinya"]
+  },
+  "minyak": {
+   "umur": [25, 48],
+   "uang": "cukup",
+   "sifat": {
+    "rajin": 0.8,
+    "takut": 0.15
+   },
+   "hobi": ["bermain bola", "memancing"],
+   "benci": ["jalanan berdebu", "pompa berhenti mendadak"],
+   "cita": ["Pulang dengan selamat setiap giliran", "Membelikan ibunya rumah"]
+  },
+  "pantai": {
+   "umur": [22, 52],
+   "uang": "sederhana",
+   "sifat": {
+    "ramah": 0.75
+   },
+   "hobi": ["memancing", "mendengar gambus"],
+   "benci": ["sampah di sungai", "ubur-ubur"],
+   "cita": ["Pantainya ramai tanpa jadi kotor"]
+  },
+  "tamu": {
+   "umur": [35, 60],
+   "uang": "mapan",
+   "sifat": {
+    "ramah": 0.8
+   },
+   "hobi": ["membaca"],
+   "benci": ["orang yang terlambat"],
+   "cita": ["Menepati janji yang tercatat"]
+  }
+ },
+ "orang": {
+  "pak_tani": {
+   "umur": 63,
+   "uang": "cukup",
+   "sifat": {
+    "ramah": 0.9,
+    "rajin": 0.8,
+    "marah": 0.1
+   },
+   "hobi": "menyapa pohonnya satu per satu",
+   "benci": "bibit ditanam miring",
+   "cita": "Mewariskan ilmunya sebelum lupa di mana menaruhnya"
+  },
+  "bu_sari": {
+   "umur": 48,
+   "uang": "mapan",
+   "sifat": {
+    "ramah": 0.7,
+    "usil": 0.7,
+    "rajin": 0.8
+   },
+   "hobi": "menghafal utang pelanggan",
+   "benci": "ditagih utang",
+   "cita": "Membuka cabang toko di kota"
+  },
+  "pak_joko": {
+   "umur": 52,
+   "uang": "mapan",
+   "sifat": {
+    "ramah": 0.5,
+    "rajin": 0.7
+   },
+   "hobi": "menimbang apa saja",
+   "benci": "batu di dalam tandan",
+   "cita": "Dipercaya semua petani, timbangannya juga"
+  },
+  "rina": {
+   "umur": 27,
+   "uang": "cukup",
+   "sifat": {
+    "rajin": 0.9,
+    "ceria": 0.7
+   },
+   "hobi": "memberi nama pada bibit",
+   "benci": "bibit dibiarkan haus",
+   "cita": "Menemukan jenis sawit unggul Sotek"
+  },
+  "andi": {
+   "umur": 34,
+   "uang": "cukup",
+   "sifat": {
+    "ceria": 0.8,
+    "rajin": 0.7
+   },
+   "hobi": "mendengarkan bunyi mesin",
+   "benci": "baut kurang satu",
+   "cita": "Merakit truk listrik dari barang bekas"
+  },
+  "pak_kades": {
+   "umur": 55,
+   "uang": "mapan",
+   "sifat": {
+    "ramah": 0.8,
+    "rajin": 0.6
+   },
+   "hobi": "berpidato singkat, menurutnya",
+   "benci": "rapat tanpa kue",
+   "cita": "Desa Sotek masuk berita karena hal baik"
+  },
+  "pak_rahmat": {
+   "umur": 50,
+   "uang": "cukup",
+   "sifat": {
+    "rajin": 0.95,
+    "ceria": 0.3
+   },
+   "hobi": "merapikan berkas",
+   "benci": "berkas tanpa materai",
+   "cita": "Kantor tanpa antrean"
+  },
+  "bu_maya": {
+   "umur": 41,
+   "uang": "cukup",
+   "sifat": {
+    "ramah": 0.8,
+    "rajin": 0.85
+   },
+   "hobi": "mengumpulkan contoh tanah",
+   "benci": "penebangan liar",
+   "cita": "Sungai Sotek kembali jernih"
+  },
+  "dimas": {
+   "umur": 22,
+   "uang": "sederhana",
+   "sifat": {
+    "ceria": 0.7,
+    "rajin": 0.5
+   },
+   "hobi": "bermain bola",
+   "benci": "ditanya kapan kerja",
+   "cita": "Punya pekerjaan yang bisa diceritakan ke ibunya"
+  },
+  "pak_budi": {
+   "umur": 47,
+   "uang": "mapan",
+   "sifat": {
+    "rajin": 0.9,
+    "ceria": 0.3
+   },
+   "hobi": "bermain catur",
+   "benci": "orang yang terlambat",
+   "cita": "Pabrik berjalan setahun tanpa macet"
+  },
+  "vina": {
+   "umur": 37,
+   "uang": "cukup",
+   "sifat": {
+    "ramah": 0.95,
+    "usil": 1.0,
+    "ceria": 0.9
+   },
+   "hobi": "mengumpulkan kabar segar",
+   "benci": "kabar basi",
+   "cita": "Mengumpulkan semua ibu desa dalam satu acara"
+  },
+  "tio": {
+   "umur": 45,
+   "uang": "kaya",
+   "sifat": {
+    "rajin": 0.7,
+    "marah": 0.6
+   },
+   "hobi": "bermain golf di halaman sendiri",
+   "benci": "rapat tanpa hasil",
+   "cita": "Tambang yang ditinggalkan dalam keadaan hijau"
+  },
+  "afan": {
+   "umur": 38,
+   "uang": "mapan",
+   "sifat": {
+    "rajin": 0.95,
+    "ramah": 0.7,
+    "takut": 0.1
+   },
+   "hobi": "membaca",
+   "benci": "mi instan tiga kali sehari",
+   "cita": "Ruang tunggu rumah sakit yang kosong"
+  },
+  "reza": {
+   "umur": 36,
+   "uang": "kaya",
+   "sifat": {
+    "ramah": 0.7
+   },
+   "hobi": "menata taman apartemen",
+   "benci": "keran bocor",
+   "cita": "Apartemen yang tetangganya saling kenal"
+  },
+  "ariski": {
+   "umur": 33,
+   "uang": "cukup",
+   "sifat": {
+    "rajin": 0.9,
+    "takut": 0.05,
+    "usil": 0.6
+   },
+   "hobi": "bermain catur",
+   "benci": "orang yang ingkar janji",
+   "cita": "Papan kasus yang kosong"
+  },
+  "bian": {
+   "umur": 39,
+   "uang": "kaya",
+   "sifat": {
+    "rajin": 0.7,
+    "marah": 0.5
+   },
+   "hobi": "jalan-jalan sore",
+   "benci": "harga turun hari Senin",
+   "cita": "Kebun terbesar yang tetap akur dengan tetangga"
+  },
+  "riski": {
+   "umur": 35,
+   "uang": "kaya",
+   "sifat": {
+    "ceria": 0.7,
+    "rajin": 0.7
+   },
+   "hobi": "memancing",
+   "benci": "jembatan putus",
+   "cita": "Membuka jalan untuk wilayah barat"
+  },
+  "geral": {
+   "umur": 29,
+   "uang": "mapan",
+   "sifat": {
+    "rajin": 0.95,
+    "takut": 0.02,
+    "marah": 0.4
+   },
+   "hobi": "lari pagi",
+   "benci": "dikira galak",
+   "cita": "Membuka sasana gratis untuk anak desa"
+  },
+  "haqi": {
+   "umur": 31,
+   "uang": "sederhana",
+   "sifat": {
+    "ramah": 0.75,
+    "ceria": 0.7,
+    "rajin": 0.3,
+    "takut": 0.55,
+    "usil": 0.8
+   },
+   "hobi": "memancing",
+   "benci": "lampu senter",
+   "cita": "Punya kebun sendiri supaya tidak ada yang bisa dituduhkan"
+  },
+  "bayu": {
+   "umur": 44,
+   "uang": "kaya",
+   "sifat": {
+    "rajin": 0.85,
+    "marah": 0.5,
+    "ramah": 0.45
+   },
+   "hobi": "melihat pompa bekerja",
+   "benci": "janji tanpa tanda tangan",
+   "cita": "Menemukan sumur baru sebelum yang lama kering"
+  },
+  "iky": {
+   "umur": 34,
+   "uang": "kaya",
+   "sifat": {
+    "ramah": 0.85,
+    "ceria": 0.8
+   },
+   "hobi": "mengendarai sedan sore-sore",
+   "benci": "rapat pagi",
+   "cita": "Namanya ada di gedung yang berguna"
+  }
+ },
+ "ingat": {
+  "tabrak": {
+   "emosi": "tersinggung",
+   "nilai": -2,
+   "lama": 3,
+   "catat": "Kamu menabraknya saat berjalan.",
+   "ujar": ["Kemarin ada yang jalan sambil melamun, ya? Bahu ini masih ingat.", "Kalau lewat sini, tolong matanya diajak."]
+  },
+  "ganggu": {
+   "emosi": "marah",
+   "nilai": -6,
+   "lama": 5,
+   "catat": "Kamu mengganggunya berkali-kali.",
+   "ujar": ["Yang kemarin itu tidak lucu."]
+  },
+  "maaf": {
+   "emosi": "senang",
+   "nilai": 2,
+   "lama": 4,
+   "catat": "Kamu meminta maaf.",
+   "ujar": ["Soal yang kemarin sudah selesai. Tidak semua orang mau minta maaf."]
+  },
+  "hibur": {
+   "emosi": "senang",
+   "nilai": 4,
+   "lama": 8,
+   "catat": "Kamu menemaninya saat sedih.",
+   "ujar": ["Terima kasih sudah menemani waktu itu. Kelihatannya sepele, tapi tidak."]
+  },
+  "bantu": {
+   "emosi": "senang",
+   "nilai": 4,
+   "lama": 12,
+   "catat": "",
+   "ujar": ["Bantuanmu tempo hari masih sering diceritakan di rumah.", "Kalau butuh apa-apa, bilang. Gantian."]
+  },
+  "ingkar": {
+   "emosi": "kecewa",
+   "nilai": -5,
+   "lama": 12,
+   "catat": "",
+   "ujar": ["Janji yang waktu itu bagaimana? Sudahlah."]
+  },
+  "cekcok": {
+   "emosi": "marah",
+   "nilai": -1,
+   "lama": 6,
+   "catat": "",
+   "ujar": [
+    "Jangan sebut nama {0} dulu. Kepala jadi panas lagi."
+   ]
+  },
+  "damai": {
+   "emosi": "senang",
+   "nilai": 1,
+   "lama": 5,
+   "catat": "",
+   "ujar": [
+    "Sama {0} sudah baikan. Ternyata cuma salah paham."
+   ]
+  },
+  "acara": {
+   "emosi": "senang",
+   "nilai": 1,
+   "lama": 5,
+   "catat": "",
+   "ujar": [
+    "Acara {0} kemarin masih terbayang. Kapan lagi, ya?"
+   ]
+  },
+  "bencana": {
+   "emosi": "takut",
+   "nilai": -1,
+   "lama": 9,
+   "catat": "",
+   "ujar": [
+    "Sejak kejadian di {0}, setiap bau asap bikin menoleh.",
+    "Yang di {0} itu, untung banyak yang turun tangan."
+   ]
+  },
+  "hilang": {
+   "emosi": "sedih",
+   "nilai": -1,
+   "lama": 8,
+   "catat": "",
+   "ujar": ["Barang yang hilang itu belum ketemu juga. Sudah dicari sampai ke kolong."]
+  },
+  "lelucon": {
+   "emosi": "tertawa",
+   "nilai": 1,
+   "lama": 2,
+   "catat": "",
+   "ujar": [
+    "Lelucon {0} kemarin baru lucu sekarang."
+   ]
+  }
+ },
+ "sifat": {
+  "ramah": ["Pendiam", "Mudah akrab"],
+  "ceria": ["Serius", "Periang"],
+  "marah": ["Sabar", "Cepat panas"],
+  "takut": ["Pemberani", "Penakut"],
+  "rajin": ["Santai", "Rajin"],
+  "usil": ["Hati-hati bicara", "Suka kabar baru"]
+ },
+ "uang": {
+  "sederhana": "Sederhana",
+  "cukup": "Cukup",
+  "mapan": "Mapan",
+  "kaya": "Kaya"
+ },
+ "tempat": {
+  "makan": ["warung", "kios_desa", "rumah_makan", "kopi", "pasar_los", "warung_a", "warung_b", "pelelangan", "rumah_vina"],
+  "minum": ["warung", "kopi", "kios_pantai", "kios_desa", "warung_a"],
+  "tenang": ["surau", "taman", "pantai", "masjid", "kolam", "dermaga_desa", "telaga", "dermaga_nelayan"],
+  "ramai": ["lapangan", "pasar_baru", "taman", "pantai", "alun_alun", "pasar_kab", "lapangan_desa"],
+  "main": ["lapangan", "lapangan_desa", "taman", "pantai", "alun_alun"]
+ },
+ "alasan": {
+  "lapar": "lapar, jadi mencari makan",
+  "bekal": "lapar, jadi makan bekal",
+  "haus": "haus, jadi mencari minum",
+  "capek": "lelah, jadi beristirahat",
+  "bosan": "ingin mengobrol dengan {0}",
+  "ramai": "bosan, jadi mencari keramaian",
+  "sedih": "sedih, jadi mencari tempat tenang",
+  "marah": "kesal, jadi menenangkan diri",
+  "cerita": "ingin berbagi kabar gembira dengan {0}",
+  "kerja": "menjalankan kegiatan hariannya",
+  "undangan": "ada urusan penting"
+ },
+ "tabrak": {
+  "biasa": ["Eh! Pelan-pelan.", "Aduh. Jalannya luas, lho.", "Lho, kaget!"],
+  "lari": ["Aduh! Lari kok tidak lihat depan!", "Waduh, kena juga!"],
+  "marah": ["Sudah berapa kali ini?!", "Sengaja, ya?!", "Cukup! Jangan dekat-dekat!"],
+  "anak": ["Aku bilang ke ibu, lho!", "Aduh, Kak!"],
+  "akrab": ["Hahaha, sampai menabrak begitu. Kangen, ya?", "Untung teman sendiri."],
+  "kendaraan": ["Woi! Pelan-pelan!", "Nyaris! Ini jalan, bukan lintasan!"]
+ },
+ "bising": {
+  "takut": ["Apa itu?!", "Astaga, jantungku!"],
+  "marah": ["Berisik!", "Klaksonnya bisa dipelankan, tidak?!"],
+  "tenang": ["Kirain ada apa.", "Suaranya saja yang besar."]
+ },
+ "tolak": ["Maaf, sedang tidak ingin bicara.", "Tidak sekarang. Pergi dulu, ya.", "Nanti saja. Itu pun kalau sudah reda."],
+ "jatuh": ["Aduh! Siapa yang menaruh batu di sini?", "Tidak apa-apa! Tidak apa-apa!"],
+ "tolong": ["Hati-hati, jalannya licin.", "Bisa berdiri?"],
+ "terima_maaf": ["Ya sudah. Lain kali hati-hati.", "Dimaafkan. Asal jangan jadi kebiasaan."],
+ "belum_maaf": ["Maaf didengar. Kesalnya masih di sini."],
+ "terima_hibur": ["Terima kasih, ya. Duduk begini saja sudah cukup.", "Jadi agak lega. Kamu pendengar yang baik."],
+ "timpal": {
+  "ya": ["Betul itu.", "Nah, iya.", "Sudah kuduga."],
+  "ragu": ["Masa, sih?", "Kata siapa?", "Belum tentu, itu."],
+  "tawa": ["Hahaha, bisa saja!", "Aduh, sakit perut.", "Sudah, sudah, hahaha."],
+  "garing": ["Itu lucu, ya?", "Krik. Krik.", "Lelucon itu lebih tua dari jembatan."],
+  "lerai": ["Sudah, sudah. Malu dilihat orang.", "Tarik napas dulu, dua-duanya."]
+ },
+ "percaya": {
+  "yakin": ["Ini kabar yang bisa dipegang: ", "Sudah kucek sendiri. "],
+  "katanya": ["Katanya, ", "Dengar-dengar, "],
+  "ragu": ["Jangan ditelan bulat-bulat dulu, tapi ", "Yang cerita suka melebih-lebihkan. Katanya, "],
+  "tidak": ["Aku sendiri tidak percaya, tapi orang bilang ", "Paling cuma karangan. Katanya, "],
+  "basi": ["Ini kabar lama, sih. "]
+ },
+ "status": {
+  "benar": "Terbukti benar",
+  "keliru": "Ternyata keliru",
+  "saksi": "Ada saksinya",
+  "desas": "Belum dicek",
+  "tambah": "Sudah ditambah-tambahi",
+  "lama": "Kabar lama"
+ },
+ "lelucon": [
+  ["Kenapa sawit tidak pernah bohong?", "Kenapa?", "Karena buahnya selalu berat mengakui."],
+  ["Truk apa yang paling sabar?", "Yang mana?", "Truk yang menunggu jembatan Sotek."],
+  ["Semalam aku mimpi jadi orang kaya.", "Terus?", "Bangunnya tetap disuruh beli garam."],
+  ["Ayam tetangga bertelur di rumahku.", "Telurnya dikembalikan?", "Ayamnya yang kukembalikan."],
+  ["Tadi aku timbang badan di pabrik.", "Hasilnya?", "Disuruh sortir dulu."],
+  ["Ikan apa yang tidak bisa berenang?", "Ikan asin?", "Ikan yang di piringmu."],
+  ["Aku sudah diet tiga hari.", "Turun berapa?", "Turun tiga hari itu."],
+  ["Pak Kades bilang pidatonya sebentar.", "Terus sampai jam berapa?", "Belum selesai. Ini aku lagi istirahat."],
+  ["Motorku sekarang irit sekali.", "Pakai apa?", "Pakai didorong."],
+  ["Kenapa nyamuk suka kamu?", "Darahku manis?", "Cuma kamu yang tidak pernah pindah."]
+ ],
+ "desas": [
+  {
+   "id": "harga",
+   "cek": ["pak_joko", "pak_budi"],
+   "peluang": "pasar",
+   "teks": ["Harga tandan mau naik dalam beberapa hari ini.", "Harga tandan mau naik dua kali lipat.", "Harga tandan mau naik sampai orang beli mobil tunai."],
+   "ya": "Benar. Memang begitu adanya.",
+   "tidak": "Tidak benar. Entah siapa yang memulai."
+  },
+  {
+   "id": "pupuk",
+   "cek": ["rina", "bu_sari"],
+   "peluang": 0.5,
+   "teks": ["Kiriman pupuk bulan ini terlambat.", "Kiriman pupuk hilang di jalan.", "Kiriman pupuk dimakan kambing satu truk."],
+   "ya": "Benar. Memang begitu adanya.",
+   "tidak": "Tidak benar. Entah siapa yang memulai."
+  },
+  {
+   "id": "balai",
+   "cek": ["pak_kades"],
+   "peluang": 0.35,
+   "teks": ["Atap balai desa mau diganti.", "Balai desa mau dibongkar.", "Balai desa mau jadi hotel."],
+   "ya": "Benar. Memang begitu adanya.",
+   "tidak": "Tidak benar. Entah siapa yang memulai."
+  },
+  {
+   "id": "haqi",
+   "cek": ["haqi", "ariski"],
+   "peluang": 0.3,
+   "teks": ["Haqi kelihatan di pinggir kebun orang tadi malam.", "Haqi memanggul sesuatu yang besar tadi malam.", "Haqi memanggul tandan sebesar kulkas."],
+   "ya": "Iya, aku di sana. Numpang lewat. Kebunnya saja yang kebetulan di situ.",
+   "tidak": "Iya, aku lewat situ. Habis memancing. Yang kupanggul itu bubu, bukan tandan."
+  },
+  {
+   "id": "bayu",
+   "cek": ["bayu", "pak_kades"],
+   "peluang": 0.45,
+   "teks": ["Bayu Energi mau mencari titik sumur baru dekat desa.", "Bayu Energi mau membeli setengah desa.", "Bayu Energi menemukan minyak di bawah warung."],
+   "ya": "Benar. Memang begitu adanya.",
+   "tidak": "Tidak benar. Entah siapa yang memulai."
+  },
+  {
+   "id": "iky",
+   "cek": ["iky", "mbak_sinta"],
+   "peluang": 0.6,
+   "teks": ["Graha Iky membuka lowongan.", "Graha Iky membuka lowongan, gajinya dolar.", "Graha Iky menerima siapa saja, asal bisa senyum."],
+   "ya": "Benar. Memang begitu adanya.",
+   "tidak": "Tidak benar. Entah siapa yang memulai."
+  },
+  {
+   "id": "buaya",
+   "cek": ["pak_usup", "bang_rahim"],
+   "peluang": 0.2,
+   "teks": ["Ada buaya di muara.", "Buaya di muara sepanjang perahu.", "Buaya di muara sudah hafal nama nelayannya."],
+   "ya": "Benar. Memang begitu adanya.",
+   "tidak": "Tidak benar. Entah siapa yang memulai."
+  },
+  {
+   "id": "jalan",
+   "cek": ["pak_rahmat", "pak_kades"],
+   "peluang": 0.5,
+   "teks": ["Jalan ke wilayah barat mau diperbaiki.", "Jalan ke wilayah barat mau diaspal empat lajur.", "Jalan ke wilayah barat mau dibuatkan jalan tol."],
+   "ya": "Benar. Memang begitu adanya.",
+   "tidak": "Tidak benar. Entah siapa yang memulai."
+  },
+  {
+   "id": "geral",
+   "cek": ["geral"],
+   "peluang": 0.5,
+   "teks": ["Geral akan bertanding di luar kota.", "Geral akan bertanding di luar negeri.", "Geral akan bertanding melawan dua orang sekaligus."],
+   "ya": "Benar. Memang begitu adanya.",
+   "tidak": "Tidak benar. Entah siapa yang memulai."
+  },
+  {
+   "id": "sekolah",
+   "cek": ["pak_rahmat"],
+   "peluang": 0.55,
+   "teks": ["Sekolah dapat kiriman buku baru.", "Sekolah libur sebulan.", "Sekolah libur sampai jembatan lapuk."],
+   "ya": "Benar. Memang begitu adanya.",
+   "tidak": "Tidak benar. Entah siapa yang memulai."
+  }
+ ]
+}

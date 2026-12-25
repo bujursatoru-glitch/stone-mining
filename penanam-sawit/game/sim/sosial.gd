@@ -38,8 +38,12 @@ static func ubah(s: GameState, a: String, b: String, n: float, tempat := "") -> 
 		kabar(s, "akrab", ["@" + a, "@" + b, "#" + tempat], a)
 	elif lama > MUSUH and baru <= MUSUH:
 		kabar(s, "cekcok", ["@" + a, "@" + b, "#" + tempat], a)
+		Batin.ingat(s, a, "cekcok", "@" + b, 0.8)
+		Batin.ingat(s, b, "cekcok", "@" + a, 0.8)
 	elif lama <= MUSUH and baru >= 0.0:
 		kabar(s, "damai", ["@" + a, "@" + b, "#" + tempat], a)
+		Batin.ingat(s, a, "damai", "@" + b)
+		Batin.ingat(s, b, "damai", "@" + a)
 	if s.akrab.size() > 700:                       # simpan yang benar-benar berbeda dari biasanya
 		for k in s.akrab.keys():
 			if absf(float(s.akrab[k]) - _awal(k.get_slice("|", 0), k.get_slice("|", 1), k)) < 12.0:
@@ -124,7 +128,12 @@ static func _bertemu(s: GameState, per: Dictionary, benih: int) -> void:
 		for g in s.gosip:                         # kabar dibawa ke mana pun orangnya pergi
 			var tahu := l.filter(func(id): return g.t.has(id))
 			if not tahu.is_empty() and tahu.size() < l.size() and rng.randf() < 0.42:
-				dengar(g, l.filter(func(id): return not g.t.has(id))[rng.randi() % (l.size() - tahu.size())])
+				if tahu.all(func(id): return Batin.percaya_kabar(s, id, g) == "tidak"):
+					continue                          # yang tidak percaya tidak ikut menyebarkan
+				var baru: String = l.filter(func(id): return not g.t.has(id))[rng.randi() % (l.size() - tahu.size())]
+				dengar(g, baru)
+				if g.a.has("@" + baru) and g.k in ["cekcok", "curi", "desas"]:
+					Batin.rasa(s, baru, "tersinggung" if Batin.sifat(baru, "marah") > 0.35 else "malu", 0.6)      # mendengar dirinya dibicarakan
 
 
 static func _catat(per: Dictionary, s: GameState, d: Dictionary, tokoh: bool) -> void:
@@ -156,7 +165,7 @@ static func dengar(g: Dictionary, id: String) -> void:
 		return
 	if g.t.size() < 48:
 		g.t.append(id)
-	if id == "vina":
+	if id == "vina" or int(g.get("s", 0)) == 0 and Batin.sifat(id, "usil") > 0.8 and Batin._acak(id, str(g.a)) < 0.4:
 		g.n = mini(2, int(g.n) + 1)
 
 
@@ -207,6 +216,9 @@ static func sebut(s: GameState, a: String) -> String:
 
 
 static func teks(s: GameState, g: Dictionary) -> String:
+	if g.k == "desas":
+		var e := Batin.desas((g.a[0] as String).get_slice(":", 1))
+		return e.teks[mini(2, int(g.n))] if not e.is_empty() else ""
 	return (Db.talks.gosip[g.k][mini(2, int(g.n))] as String).format(g.a.map(func(x): return sebut(s, x)))
 
 
@@ -214,7 +226,7 @@ static func teks(s: GameState, g: Dictionary) -> String:
 static func untuk(s: GameState, a: String, b := "") -> Dictionary:
 	for i in range(s.gosip.size() - 1, -1, -1):
 		var g: Dictionary = s.gosip[i]
-		if g.t.has(a) and not g.a.has("@" + a) and (b == "" or not g.t.has(b) and not g.a.has("@" + b)):
+		if g.t.has(a) and not g.a.has("@" + a) and (b == "" or not g.t.has(b) and not g.a.has("@" + b) and Batin.percaya_kabar(s, a, g) != "tidak"):
 			return g
 	return {}
 

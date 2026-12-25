@@ -18,6 +18,9 @@ const CATATAN := {
 	"kerja": "Kalian bekerja bersama: %s.",
 	"cerita": "Dia bercerita tentang hidupnya.",
 	"sahabat": "Kalian menjadi sahabat.",
+	"hibur": "Kamu menemaninya saat hatinya berat.",
+	"maaf": "Kamu meminta maaf, dan dia menerimanya.",
+	"ganggu": "Kamu mengganggunya sampai dia marah.",
 }
 ## Hadiah kesukaan menurut golongan, untuk warga yang tidak punya kesukaan khusus.
 const SUKA := {"murid_sd": "susu", "kecil": "susu", "murid_smp": "roti", "murid_sma": "roti", "guru": "buku", "satpam": "kopi", "kantin": "bumbu", "mbg": "sayur", "kopdes": "kopi", "medis": "vitamin", "petani": "kopi", "ibu": "bumbu", "lansia": "madu", "pedagang": "nasi", "ronda": "kopi", "kebun": "nasi", "tambang": "nasi", "pabrik": "kopi", "nelayan": "beras", "tukang": "kopi", "bersih": "nasi", "polisi": "kopi", "damkar": "telur", "pegawai": "kopi", "jurnalis": "kopi", "sopir": "kopi", "toko": "roti", "remaja": "roti", "alam": "madu", "petinju": "telur"}
@@ -48,6 +51,10 @@ static func tambah(s: GameState, id: String, teman_ := 0.0, percaya_ := 0.0) -> 
 
 ## Simpan satu kejadian dalam riwayat. `arg` berupa rujukan (lihat Sosial.sebut), jadi ikut berganti bahasa.
 static func catat(s: GameState, id: String, kunci: String, arg := "") -> void:
+	if Batin.PERINTAH.has(kunci):
+		Batin.ingat(s, id, Batin.PERINTAH[kunci], arg, 0.7)
+	elif kunci == "hadiah":
+		Batin.rasa(s, id, "senang", 0.6)
 	if not s.riwayat.has(id):
 		s.riwayat[id] = []
 	var l: Array = s.riwayat[id]

@@ -8,6 +8,7 @@ const MAKS := 4
 
 var view := Rect2(0, 0, 640, 360)
 var _balon: Array = []            ## {n, baris, ukur, sisa, lama, warna}
+var _emot: Array = []              ## {n, i: ikon, s: sisa, l: lama}: tanda perasaan di atas kepala
 var _teks: Array = []             ## {t, p, l, m, c}
 var _node := Node2D.new()
 var _font: Font = preload("res://fonts/teks.woff2")
@@ -36,6 +37,14 @@ func ucap(n: Node2D, teks: String, lama := 0.0, warna := Color("f8f0da")) -> flo
 	if _balon.size() > MAKS:
 		_balon.pop_front()
 	return lama
+
+
+## Tanda perasaan yang muncul sebentar di atas kepala. Kalah oleh balon ucapan orang yang sama.
+func emot(n: Node2D, ikon: String, lama := 1.7) -> void:
+	_emot = _emot.filter(func(e): return e.n != n)
+	_emot.append({"n": n, "i": ikon, "s": lama, "l": lama})
+	if _emot.size() > 8:
+		_emot.pop_front()
 
 
 func banyak() -> int:
@@ -79,8 +88,10 @@ func _bungkus(t: String) -> PackedStringArray:
 
 
 func _process(delta: float) -> void:
-	if _balon.is_empty() and _teks.is_empty():
+	if _balon.is_empty() and _teks.is_empty() and _emot.is_empty():
 		return
+	for e in _emot: e.s -= delta
+	_emot = _emot.filter(func(e): return e.s > 0.0 and is_instance_valid(e.n) and e.n.visible)
 	for i in range(_balon.size() - 1, -1, -1):
 		_balon[i].sisa -= delta
 		if _balon[i].sisa <= 0.0 or not is_instance_valid(_balon[i].n) or not _balon[i].n.visible:
@@ -110,6 +121,14 @@ func _gambar() -> void:
 		_kotak(r, kaki, e.warna, a)
 		for i in e.baris.size():
 			_node.draw_string(_font, r.position + Vector2(6, 13 + i * 12), e.baris[i], HORIZONTAL_ALIGNMENT_LEFT, -1, UKURAN, Color(0.15, 0.13, 0.16, a))
+	for e in _emot:
+		if _balon.any(func(b): return b.n == e.n) or not is_instance_valid(e.n):
+			continue
+		var tex := Art.tex("ikon/" + e.i)
+		var besar := 0.8 * minf(1.0, (e.l - e.s) * 7.0 + 0.3)
+		var uk := tex.get_size() * besar
+		var at: Vector2 = e.n.position - Vector2(uk.x * 0.5, (e.n.tinggi() if e.n.has_method("tinggi") else 52.0) + 7.0 + uk.y + absf(sin(e.s * 5.0)) * 2.0)
+		_node.draw_texture_rect(tex, Rect2(at.round(), uk), false, Color(1, 1, 1, clampf(e.s * 4.0, 0.0, 1.0)))
 	for e in _teks:
 		var a := clampf(e.l * 2.5, 0.0, 1.0)
 		var w := _tebal.get_string_size(e.t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x

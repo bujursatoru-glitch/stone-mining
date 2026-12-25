@@ -8,6 +8,7 @@ const MAKS := 2                   ## percakapan yang berjalan bersamaan
 const JEDA_ORANG := 13.0
 const JEDA_NASKAH := 260.0
 const JEDA_SAPA := 45.0
+const LUCU := 0.11                ## peluang sebuah obrolan menjadi lelucon
 const PELAYAN := ["pedagang", "toko", "kopdes", "medis", "kantin"]
 
 var p: Penduduk
@@ -82,12 +83,13 @@ func _mulai(s: GameState) -> void:
 	siap.shuffle()
 	for i in mini(4, siap.size()):
 		var a: Warga = siap[i]
-		var melayani := randf() < 0.6
+		var melayani := randf() < 0.8
 		var jarak := func(n: Warga) -> float: return n.pos.distance_to(a.pos) - (80.0 if melayani and _dilayani(a, n) else 0.0)
 		var dekat := siap.filter(func(n): return n != a and n.pos.distance_to(a.pos) < JARAK)
 		dekat.sort_custom(func(x, y): return jarak.call(x) < jarak.call(y))
 		for j in mini(3, dekat.size()):
-			var c := pilih(s, a, dekat[j])
+			var c := _lelucon(s, a, dekat[j]) if randf() < LUCU else {}
+			if c.is_empty(): c = pilih(s, a, dekat[j])
 			if not c.is_empty():
 				buka(s, c)
 				return
@@ -151,6 +153,18 @@ func pilih(s: GameState, a: Warga, b: Warga) -> Dictionary:
 	return {}
 
 
+## Yang periang melucu kepada orang yang dikenalnya.
+func _lelucon(s: GameState, a: Warga, b: Warga) -> Dictionary:
+	if Batin.sifat(a.id, "ceria") < 0.5 or Sosial.akrab(s, a.id, b.id) < 5.0 or a.gaya == "tamu" or b.gaya == "tamu":
+		return {}
+	var l := range(Db.batin.lelucon.size()).filter(func(i): return _waktu >= _naskah.get("lu%d" % i, 0.0))
+	if l.is_empty():
+		return {}
+	var i: int = l[randi() % l.size()]
+	var x: Array = Db.batin.lelucon[i]
+	return {"naskah": {"id": "lu%d" % i, "baris": [[0, x[0]], [1, x[1]], [0, x[2]]], "hasil": 1.4}, "a": a, "b": b, "gosip": {}, "lucu": Batin.sifat(b.id, "ceria") + randf_range(-0.25, 0.35) > 0.5}
+
+
 ## Akhir sebuah cerita ramai dibicarakan beberapa hari pertama, lalu mereda.
 static func _hangat(s: GameState, c: Dictionary) -> float:
 	var usai: Variant = c.get("jika", {}).get("usai")
@@ -164,18 +178,38 @@ func buka(s: GameState, c: Dictionary) -> void:
 	var a: Warga = c.a
 	var b: Warga = c.b
 	_naskah[c.naskah.id] = _waktu + JEDA_NASKAH
-	for n in [a, b]:
-		n.cakap = true
-		n._on = 0.0
-		n._wait = 0.0
-	if not a.terpaku(): a.face(b.pos - a.pos)
-	if not b.terpaku(): b.face(a.pos - b.pos)
+	if not c.get("sambil", false):
+		for n in [a, b]:
+			n.cakap = true
+			n._on = 0.0
+			n._wait = 0.0
+		if not a.terpaku(): a.face(b.pos - a.pos)
+		if not b.terpaku(): b.face(a.pos - b.pos)
 	var isi := {"a": Db.orang(a.id).nama, "b": Db.orang(b.id).nama, "pa": NpcLogic.sapa(a.def, b.anak()), "pb": NpcLogic.sapa(b.def, a.anak()), "pemain": s.player_name, "gosip": "" if c.gosip.is_empty() else Sosial.teks(s, c.gosip)}
 	var baris := []
 	for l in c.naskah.baris:
 		var t: String = (l[1] as String).format(isi)
 		baris.append([int(l[0]), Fmt.awal(t)])
-	jalan.append({"a": a, "b": b, "baris": baris, "i": 0, "sisa": 0.25, "gosip": c.gosip, "hasil": float(c.naskah.get("hasil", 0.8))})
+	var lain := []
+	if not c.get("sambil", false):                    # yang berdiri di dekatnya ikut menyimak dan menimpali
+		for n in p.tampak:
+			if lain.size() < 2 and not n in [a, b] and not _dilayani(a, n) and not _dilayani(b, n) and n.bebas() and not n.terpaku() and n.mode in ["", "hadir"] and n.pos.distance_to((a.pos + b.pos) * 0.5) < 82.0 and _waktu >= _orang.get(n.id, 0.0):
+				lain.append(n)
+				n.cakap = true
+				n._on = 0.0
+				n._wait = 0.0
+				n.face((a.pos + b.pos) * 0.5 - n.pos)
+				n.dengar()
+	var ketus := (c.naskah.id as String).begins_with("ms")
+	var t := ""
+	if c.has("lucu"): t = "tawa" if c.lucu else "garing"
+	elif ketus: t = "lerai" if not lain.is_empty() else ""
+	elif not c.gosip.is_empty(): t = "ragu" if Batin.percaya_kabar(s, b.id, c.gosip) in ["ragu", "tidak"] else "ya"
+	elif not lain.is_empty() and randf() < 0.5: t = "ya"
+	if t != "":
+		var l: Array = Db.batin.timpal[t]
+		baris.append([1 if lain.is_empty() or c.has("lucu") else 2, l[randi() % l.size()]])
+	jalan.append({"a": a, "b": b, "lain": lain, "baris": baris, "i": 0, "sisa": 0.25, "gosip": c.gosip, "hasil": float(c.naskah.get("hasil", 0.8)), "lucu": c.get("lucu"), "ketus": ketus, "sambil": c.get("sambil", false)})
 
 
 func _lanjut(c: Dictionary, delta: float, s: GameState) -> void:
@@ -183,7 +217,11 @@ func _lanjut(c: Dictionary, delta: float, s: GameState) -> void:
 	var b: Warga = c.b
 	if c.i < 0:
 		return
-	if not (a.cakap and b.cakap and a.visible and b.visible) or a.talking > 0.0 or b.talking > 0.0 or not a.tugas.is_empty() or not b.tugas.is_empty():
+	if c.sambil:                                       # berjalan sambil berbicara: berakhir kalau terpisah
+		if a.path.is_empty() or b.path.is_empty() or a.cakap or b.cakap or not (a.visible and b.visible) or a.pos.distance_to(b.pos) > 96.0:
+			c.i = -1
+			return
+	elif not (a.cakap and b.cakap and a.visible and b.visible) or a.talking > 0.0 or b.talking > 0.0 or not a.tugas.is_empty() or not b.tugas.is_empty():
 		_akhir(c)
 		return
 	c.sisa -= delta
@@ -193,24 +231,64 @@ func _lanjut(c: Dictionary, delta: float, s: GameState) -> void:
 		Sosial.ubah(s, a.id, b.id, c.hasil, NpcLogic.pokok(a.place))
 		if not c.gosip.is_empty():
 			Sosial.dengar(c.gosip, b.id)
+			for n in c.lain: Sosial.dengar(c.gosip, n.id)
 		_akhir(c)
+		_sesudah(c, s)
 		return
 	var l: Array = c.baris[c.i]
-	var x := a if l[0] == 0 else b
-	var y := b if l[0] == 0 else a
-	x._omong()
-	y.dengar()
+	var x: Warga = a if l[0] == 0 else (b if l[0] == 1 else c.lain[0])
+	if not c.sambil:
+		for n in [a, b] + c.lain:
+			if n == x: n._omong()
+			else: n.dengar()
 	c.sisa = p.balon.ucap(x, l[1]) * 0.86 + 0.15
 	c.i += 1
 
 
 func _akhir(c: Dictionary) -> void:
-	for n: Warga in [c.a, c.b]:
+	if c.sambil:
+		c.i = -1
+		return
+	for n: Warga in [c.a, c.b] + c.lain:
 		n.cakap = false
 		n._wait = randf_range(0.5, 1.5)
 		n.dengar()
-		_orang[n.id] = _waktu + JEDA_ORANG * randf_range(0.8, 1.5)
+		if n == c.a or n == c.b: _orang[n.id] = _waktu + JEDA_ORANG * randf_range(0.8, 1.5)
 	c.i = -1
+
+
+## Obrolan meninggalkan perasaan: lelucon membuat tertawa atau garing, pertengkaran membuat panas dan ditonton orang.
+func _sesudah(c: Dictionary, s: GameState) -> void:
+	var a: Warga = c.a
+	var b: Warga = c.b
+	if c.lucu != null:
+		for n: Warga in [b] + c.lain:
+			var geli: bool = c.lucu if n == b else Batin.sifat(n.id, "ceria") > 0.5
+			p.reaksi.tunjukkan(n, "tertawa" if geli else "bingung")
+			if geli:
+				Batin.ingat(s, n.id, "lelucon", "@" + a.id)
+				isi_ulang(s, n)
+		if c.lucu: p.reaksi.tunjukkan(a, "tertawa")
+		else:
+			p.reaksi.tunjukkan(a, "malu")
+			Batin.rasa(s, a.id, "malu", 0.4)
+	elif c.ketus:
+		for n: Warga in [a, b]:
+			p.reaksi.tunjukkan(n, "marah" if Batin.sifat(n.id, "marah") > 0.3 else "tersinggung")
+			Batin.rasa(s, n.id, "marah", 0.6)
+		p.reaksi.saksi(a, b, s)
+	else:
+		for n: Warga in [a, b] + c.lain: isi_ulang(s, n)
+		if not c.gosip.is_empty() and Batin.percaya_kabar(s, b.id, c.gosip) in ["ragu", "tidak"]:
+			p.reaksi.tunjukkan(b, "curiga")
+		elif randf() < 0.3 and Batin.sifat(b.id, "ceria") > 0.6 and not c.sambil:
+			p.reaksi.tunjukkan(b, "tertawa")
+
+
+## Mengobrol mengurangi rasa bosan.
+static func isi_ulang(s: GameState, n: Warga) -> void:
+	var x := Batin.isi(s, n.id)
+	x.b = maxf(0.0, float(x.b) - 30.0)
 
 
 # ---------------------------------------------------------------- berpapasan, memanggil, menyapa pemain
@@ -222,6 +300,13 @@ func _berpapasan(s: GameState) -> void:
 			var b: Warga = lewat[j]
 			if a.pos.distance_to(b.pos) > 44.0 or a.rumah == b.rumah or Sosial.akrab(s, a.id, b.id) < 5.0 or p.balon.sesak(a.pos):
 				continue
+			if (a.path[0] - a.pos).normalized().dot((b.path[0] - b.pos).normalized()) > 0.6 and a.path.size() > 4 and b.path.size() > 4 and jalan.size() < MAKS and Sosial.akrab(s, a.id, b.id) >= 14.0:
+				var c := pilih(s, a, b)                    # searah: mengobrol sambil berjalan
+				if not c.is_empty():
+					for n in [a, b]: _orang["p:" + n.id] = _waktu + JEDA_SAPA
+					c["sambil"] = true
+					buka(s, c)
+					return
 			if a.anak() and not b.anak() or randf() < 0.5:
 				var t := a
 				a = b

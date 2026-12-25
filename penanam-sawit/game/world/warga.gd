@@ -9,7 +9,7 @@ const LARI := 118.0
 const LEBAT := ["deras", "petir"]
 const BADAN := Vector2(8, 6)
 const ANGKUT := ["bawa", "dorong", "kotak"]
-const DUDUK := ["duduk", "baca", "kelereng", "gendang", "gambus"]
+const DUDUK := ["duduk", "baca", "kelereng", "gendang", "gambus", "makan", "kantuk"]
 const DEPAN := [0, 1, 2, 6, 7]                 ## arah yang punya gambar bicara
 
 var def: Dictionary
@@ -52,6 +52,8 @@ var _tengok := 0.0
 var _tunggu := 0.0                 ## detik menunggu kendaraan lewat di tepi jalan
 var _minggir := 0.0                ## detik tersisa untuk menyingkir dari depan kendaraan
 var _sisi := Vector2.ZERO
+var _aksi := ""                   ## gerak spontan yang menyela kegiatan: tertawa, terkejut, tersandung
+var _aksi_sisa := 0.0
 var ke_mobil := false             ## sedang berjalan ke kendaraannya sendiri
 var peran := {}                   ## perannya di acara yang dihadiri, dari data/acara.json
 var alas := 0.0                   ## berdiri sekian pixel lebih tinggi, misalnya di atas panggung
@@ -95,7 +97,7 @@ func tinggi() -> float:
 
 ## Siap diajak mengobrol: diam di tempat, tidak sibuk, dan tidak sedang menjalankan tugas mendadak.
 func bebas() -> bool:
-	return gaya != "tamu" and visible and not inside and not naik and talking <= 0.0 and not cakap and path.is_empty() and not antre and tugas.is_empty() and (mode in ["", "lingkar", "kerja", "layan"] or mode == "hadir" and _santai or mode in ["patroli", "keliling"] and _wait > 1.0)
+	return gaya != "tamu" and visible and not inside and not naik and talking <= 0.0 and not cakap and _aksi_sisa <= 0.0 and path.is_empty() and not antre and tugas.is_empty() and (mode in ["", "lingkar", "kerja", "layan"] or mode == "hadir" and _santai or mode in ["patroli", "keliling"] and _wait > 1.0)
 
 
 ## Duduk atau memegang gerobak: berbicara tanpa berputar badan.
@@ -278,6 +280,11 @@ func tick(delta: float, s: GameState, near: bool) -> void:
 		_menyingkir(delta)
 		position = pos.round()
 		return
+	if _aksi_sisa > 0.0 and talking <= 0.0:
+		_aksi_sisa -= delta
+		if near: _beraksi(delta)
+		position = pos.round()
+		return
 	if talking > 0.0:
 		talking -= delta
 		if near:
@@ -305,6 +312,38 @@ func tick(delta: float, s: GameState, near: bool) -> void:
 		set_anim("diam")
 		advance(delta)
 	position = pos.round()
+
+
+## Gerak spontan sebentar, lalu kegiatannya dilanjutkan. Yang sedang duduk cukup tandanya saja.
+func aksi(a: String, lama: float) -> void:
+	var x := bisa(a)
+	if terpaku() or naik or inside or x == "" or not punya(x) or mode in ["baris", "pimpin"] or p.jalan.luar_lajur(pos).distance_squared_to(pos) > 4.0:      # tidak berhenti di lajur kendaraan
+		return
+	_aksi = x
+	_aksi_sisa = lama
+	_hadap_kerja(x)
+	set_anim(x)
+
+
+func _beraksi(delta: float) -> void:
+	set_anim(_aksi)
+	if _aksi == "jatuh":                               # tidak berulang: rebah, lalu bangkit lewat bingkai yang sama
+		turn(delta)
+		_t = minf((1.5 - _aksi_sisa) * 6.0, _count(_aksi) - 0.01) if _aksi_sisa > 0.4 else maxf(0.0, _aksi_sisa * 6.0)
+		show_frame()
+	else:
+		advance(delta)
+	if _aksi_sisa <= 0.0:
+		set_anim("diam")
+
+
+## Terdorong selangkah karena tersenggol atau menghindar.
+func oleng(arah: Vector2) -> void:
+	if terpaku() or _work == "atur":
+		return
+	var q := grid.slide(pos, BADAN, arah.normalized() * 11.0)
+	if not grid.blocked(q, BADAN):
+		pos = q
 
 
 ## Diminta memberi jalan oleh kendaraan yang tertahan: melangkah ke luar lajurnya lalu menunggu sebentar.

@@ -4,6 +4,8 @@ extends CanvasLayer
 
 const DROPS := 190
 
+signal guntur
+
 var rain := 0.0
 var fog := 0.0
 var cam := Vector2.ZERO
@@ -55,6 +57,7 @@ func tick(delta: float, s: GameState, size: Vector2, cam_: Vector2, fx: Fx, view
 			if Settings.values.kilat:
 				light.flash = 1.0
 			Sfx.play("petir", 0.9)
+			guntur.emit()
 	if s.weather == "angin" and randf() < delta * 16.0:
 		fx.add("ui/daun_kecil", Vector2(view.position.x - 8, randf_range(view.position.y, view.end.y)), Vector2(randf_range(130, 210), randf_range(-14, 30)), 4.0, Color("cfe08a"))
 	elif s.weather == "kemarau" and randf() < delta * 3.0:

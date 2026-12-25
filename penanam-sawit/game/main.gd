@@ -329,6 +329,9 @@ func _talk(id: String) -> void:
 		Game.sim.after()
 		Kisah.buka(ui, janji)
 		return
+	if Batin.menolak(s, id):
+		Sapaan.ditolak(ui, id)
+		return
 	var def := Db.get_def("npc", id)
 	var n: Warga = world.penduduk.per_id[id]
 	var r := Game.sim.talk(id, NpcLogic.di(def, n.place) if n.path.is_empty() else "jalan")
@@ -354,7 +357,7 @@ func _talk(id: String) -> void:
 	if int(s.gifted.get(id, 0)) != s.day and s.bag.items.keys().any(boleh_hadiah):
 		opts.append([Db.t("Beri hadiah"), _gift_menu.bind(id), "hati"])
 	var d := Dialog.new(ui, id, [r.teks], opts)
-	d.raut = "senang" if s.relations.get(id, 0.0) >= 40.0 else "biasa"
+	d.raut = Sapaan.raut(s, id)
 	d.bond = s.relations.get(id, 0.0)
 	ui.open(d)
 
@@ -367,7 +370,7 @@ func _gossip(id: String) -> void:
 	for g in Sosial.terbaru(s):
 		if (id == "vina" or g.t.has(id)) and not g.a.has("@" + id):
 			l.append(g)
-	var teks := l.slice(0, 3 if id == "vina" else 1).map(func(g): return Sosial.teks(s, g))
+	var teks := l.slice(0, 3 if id == "vina" else 1).map(func(g): return Batin.cerita(s, id, g))
 	var o := []
 	var lebih := l.slice(0, 3).filter(func(g): return g.a.has(Sosial.PEMAIN) and int(g.n) > 0)
 	if not lebih.is_empty():
@@ -378,8 +381,6 @@ func _gossip(id: String) -> void:
 			ui.open(Dialog.new(ui, id, [Db.t("Oh, begitu ceritanya. Yang sampai ke sini sudah ke mana-mana. Nanti saya sampaikan yang benar.")])), "bicara", "Emas"])
 	if teks.is_empty():
 		teks = [Db.t("Belum ada yang baru. Tenang begini malah bikin saya curiga.") if id == "vina" else Db.t("Belum ada yang baru. Coba tanya Vina, biasanya dia sudah tahu besok.")]
-	else:
-		teks[0] = Db.t("Katanya, ") + teks[0]
 	ui.open(Dialog.new(ui, id, teks, o))
 
 
