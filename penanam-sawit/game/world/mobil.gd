@@ -31,6 +31,7 @@ var wait := 0.0
 var selesai := -1                  ## hari dan jendela jam yang sudah dijalani, untuk tugas sekali jalan
 var dekat := false                 ## cukup dekat dengan layar: geraknya dihitung lengkap
 var lewat := 0.0
+var lekat := 0.0                     ## sampai detik ini tetap dihitung penuh walau di luar layar
 var cek := 0.0
 var solid := Rect2()
 

@@ -430,7 +430,7 @@ func tick(delta: float, view: Rect2) -> void:
 	tampak.clear()
 	for m in cars:
 		var dulu := m.dekat
-		m.dekat = m.st != "luar" and m.st != "pinjam" and near.has_point(m.pos)
+		m.dekat = m.st != "luar" and m.st != "pinjam" and (near.has_point(m.pos) or w._t < m.lekat)
 		if m.dekat:
 			tampak.append(m)
 			if not dulu and m.st in ["jalan", "singgah"] and m.line.size() > 1: baru.append(m)
@@ -438,6 +438,7 @@ func tick(delta: float, view: Rect2) -> void:
 			m.node.visible = false
 	for m in baru:
 		_beri_jarak(m)
+		m.lekat = w._t + 6.0                         # yang dimundurkan sampai keluar layar jangan langsung dianggap baru lagi: ia akan mundur terus
 	for m in tampak:
 		_maju(m, delta)
 		m.lewat = w._t

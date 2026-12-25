@@ -36,6 +36,7 @@ var slot := 0                     ## urutan di tempat ini
 var kursi := -1                   ## bangku yang ditempati
 var antre := false                ## menunggu jalurnya dihitung
 var lewat := 0.0                  ## detik dunia saat terakhir dimajukan
+var lekat := 0.0                     ## sampai detik ini tetap dihitung penuh walau di luar layar
 var _work := ""
 var _wait := 0.0
 var _on := 0.0
