@@ -165,6 +165,8 @@ func _ask(kind: String, id: String) -> void:
 		"lot":
 			if id == "gudang" and Game.sim.s.has_fac("gudang"):
 				_loaded([HalGudang.new(), HalUsaha.new(id)])
+			elif id == "kandang" and Game.sim.s.has_fac("kandang"):
+				ui.window([HalTernak.new(), HalUsaha.new(id)], 0, Vector2(560, 320))
 			else:
 				ui.window([HalUsaha.new(id)], 0, Vector2(500, 190))
 		"petunjuk": _sign(id)

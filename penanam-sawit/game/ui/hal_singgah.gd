@@ -6,7 +6,8 @@ const ISI := {
 	"pos_hutan": {"nama": "Pos Jaga Hutan", "ikon": "pohon", "harga": 0, "teks": "Balai papan dan kelambu tipis. Penjaga hutan membolehkan orang yang kemalaman menumpang."},
 	"surau": {"nama": "Serambi surau", "ikon": "rumah", "harga": 0, "teks": "Tikar pandan di serambi. Cukup untuk musafir yang tidak sempat pulang."},
 	"losmen": {"nama": "Losmen Etam", "ikon": "tidur", "harga": 60000, "teks": "Kamar bersih, kipas angin, dan sarapan nasi kuning."},
-	"apartemen": {"nama": "Kamar apartemen", "ikon": "apartemen", "harga": 0, "teks": "Kasur empuk dan jendela menghadap alun-alun."}}
+	"apartemen": {"nama": "Kamar apartemen", "ikon": "apartemen", "harga": 0, "teks": "Kasur empuk dan jendela menghadap alun-alun."},
+	"vila": {"nama": "Vila Bukit Kencana", "ikon": "vila", "harga": 0, "teks": "Kamar atas dengan jendela selebar dinding. Ombaknya terdengar pelan."}}
 
 var tempat := ""
 

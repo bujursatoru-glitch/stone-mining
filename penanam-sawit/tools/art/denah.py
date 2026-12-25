@@ -15,7 +15,7 @@ URUT = ('setapak', 'lumpur', 'kebun', 'desa', 'aspal', 'kota')
 GARIS_JALAN = {nm: [rapat(q) for q in gr] for nm, (tp, hw, gr) in JL.items()}; GARIS_KALI = [rapat(q) for q in KALI]
 
 # suasana tiap daerah menentukan musik dan suara latar
-SUASANA = {n: k for k, v in {'kota': ['Taman Kota', 'Alun-alun Etam', 'Terminal Etam', 'Pusat Kota Etam', 'Kota Utara', 'Kota Kabupaten', 'Pelabuhan', 'Pabrik', 'Tambang Etam Mineral'], 'hutan': ['Hutan Lindung', 'Bukit Utara', 'Hutan Konservasi', 'Bukit Sotek', 'Pedalaman Sotek'], 'kebun': ['Kebun Pemula', 'Perkebunan Rakyat', 'Pekarangan Usaha', 'Lahan Timur', 'Kebun Inti', 'Kebun Riski', 'Kebun Bian', 'Persawahan Sotek']}.items() for n in v}
+SUASANA = {n: k for k, v in {'kota': ['Kawasan Bisnis Timur', 'Ladang Minyak Bayu', 'Panggung Pantai', 'Taman Kota', 'Alun-alun Etam', 'Terminal Etam', 'Pusat Kota Etam', 'Kota Utara', 'Kota Kabupaten', 'Pelabuhan', 'Pabrik', 'Tambang Etam Mineral'], 'hutan': ['Hutan Bakau', 'Hutan Lindung', 'Bukit Utara', 'Hutan Konservasi', 'Bukit Sotek', 'Pedalaman Sotek'], 'kebun': ['Kebun Pemula', 'Perkebunan Rakyat', 'Pekarangan Usaha', 'Lahan Timur', 'Kebun Inti', 'Kebun Riski', 'Kebun Bian', 'Persawahan Sotek']}.items() for n in v}
 
 
 # ---------------------------------------------------------------- jaringan jalan untuk lalu lintas dan warga
@@ -55,6 +55,7 @@ def medan(ox, oy, w, h):
     B = Bumi(w, h, ox, oy); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); xx += ox; yy += oy; tx, ty = xx / T, yy / T; g = B.gel / 7; x1 = np.arange(w, dtype=np.float32) + ox
     D = np.empty((h, w), np.float32)
     for j in range(h): y = (j + oy) / T; D[j] = np.abs(x1 - sungai_x(y) * T) - sungai_w(y) * T
+    LX = laut_x((np.arange(h, dtype=np.float32) + oy) / T)[:, None] * T; D = np.minimum(D, LX - xx + B.gel * .9)
     dk = np.full((h, w), 1e4, np.float32); buang = np.zeros_like(dk); s_ = np.zeros_like(dk)
     for P in GARIS_KALI:
         if B.kena(P[:, 0].min(), P[:, 1].min(), P[:, 0].max(), P[:, 1].max(), 100): jejak(dk, buang, s_, P - np.array([ox, oy], float), 90)
@@ -64,7 +65,7 @@ def medan(ox, oy, w, h):
         if jn == 'kotak': D = np.minimum(D, bulat(xx, yy, (cx - rx) * T, (cy - ry) * T, (cx + rx) * T, (cy + ry) * T, 12) + B.gel * .12)
         else: D = np.minimum(D, (np.hypot((tx - cx) / rx, (ty - cy) / ry) - 1) * min(rx, ry) * T + B.gel * .5)
     B.sungai = D; air = D < 0
-    B.K[zona(tx, ty, g)] = HUTAN; pasir = (D < 26 + 30 * (B.n200 - .35)) & (B.n200 > .45); pasir |= (D < 90 + 60 * (B.n200 - .5)) & (ty + g > 138.5) & (tx + 1.6 * g > 78); B.K[pasir] = PASIR
+    B.K[zona(tx, ty, g)] = HUTAN; pasir = (D < 26 + 30 * (B.n200 - .35)) & (B.n200 > .45); pasir |= (D < 90 + 60 * (B.n200 - .5)) & (ty + g > 138.5) & (tx + 1.6 * g > 78) & (tx < 140); pasir |= (D < 176 + 60 * (B.n200 - .5)) & (tx > 290) & (ty + g > 47) & (ty + g < 76); B.K[pasir] = PASIR
     for x0, y0, x1_, y1_, hanya in KEBUNAN:
         if B.kena(x0 * T, y0 * T, x1_ * T, y1_ * T, 60): B.bidang(x0, y0, x1_, y1_, KEBUN, 40, 1., hanya)
     B.lebar = []
@@ -176,15 +177,16 @@ if __name__ == '__main__':
             else: pohon(nm, x, y, sol, rb)
             k += 1
         return k
-    dH = lambda x, y: bhn(x, y) == HUTAN; dekat = lambda x, y: 14 < c8('D', x, y) < 150; padang = lambda x, y: bhn(x, y) in (RUMPUT, KERING); kota_ = lambda x, y: 160 < x < 268 and 13 < y < 104
+    dH = lambda x, y: bhn(x, y) == HUTAN; dekat = lambda x, y: 14 < c8('D', x, y) < 150 and not pantai_(x, y) and bhn(x, y) != KEBUN; padang = lambda x, y: bhn(x, y) in (RUMPUT, KERING); kota_ = lambda x, y: 160 < x < 303 and 9 < y < 104; pantai_ = lambda x, y: x > 296 and 34 < y < 78
     tepi_ = lambda x, y: padang(x, y) and not kota_(x, y) and (x < X0 + 5 or y > Y1 - 3 or x > X1 - 5 or 26 < y < 31 or (y < 30 and x > 100))
-    sebar(70000, dH, ['pohon_hutan0', 'pohon_hutan1', 'pohon_hutan2', 'pohon_hutan3', 'pohon_ulin0', 'pohon_ulin1', 'pohon_ulin2', 'pohon_meranti0', 'pohon_meranti1', 'pohon_meranti2', 'pohon_jengkol0', 'pohon_mati0'], 1.84)
+    sebar(79000, dH, ['pohon_hutan0', 'pohon_hutan1', 'pohon_hutan2', 'pohon_hutan3', 'pohon_ulin0', 'pohon_ulin1', 'pohon_ulin2', 'pohon_meranti0', 'pohon_meranti1', 'pohon_meranti2', 'pohon_jengkol0', 'pohon_mati0'], 1.84)
+    sebar(9000, lambda x, y: dekat(x, y) and x > 262 and y > 100, ['pohon_nipah0', 'pohon_nipah1', 'pohon_nipah0', 'pohon_mati0'], 2.0, x0=262, y0=100, sol=(20, 9))
     sebar(2600, dekat, ['bambu0', 'bambu1', 'pohon_nipah0', 'pohon_nipah1', 'pohon_hutan2', 'pohon_nipah0'], 3.4, sol=(26, 9)); sebar(4200, tepi_, ['pohon_hutan0', 'pohon_hutan3', 'pohon_jengkol1', 'pohon_ulin1', 'pohon_mangga0', 'pohon_karet0'], 2.5)
     sebar(3300, padang, ['pohon_mangga0', 'pohon_mangga1', 'pohon_rambutan0', 'pohon_rambutan1', 'pohon_kelapa0', 'pohon_kelapa1', 'pisang0', 'pisang1', 'pisang0', 'pohon_jengkol0', 'pohon_jengkol1', 'pohon_pinang0', 'pohon_hutan1'], 4.6, r=2)
     K_ = lambda n: (22, 9) if n.startswith('batu') and n != 'batu0' else ((64, 9) if n == 'kayu_rebah' else None)
-    sebar(36000, dH, ['pakis0', 'pakis1', 'pakis1', 'keladi0', 'keladi1', 'semak1', 'semak0', 'batu1', 'batu2', 'rumput0', 'kayu_rebah', 'pakis0', 'semak_bunga2'], 1.12, kecil=True, sol=K_)
+    sebar(40700, dH, ['pakis0', 'pakis1', 'pakis1', 'keladi0', 'keladi1', 'semak1', 'semak0', 'batu1', 'batu2', 'rumput0', 'kayu_rebah', 'pakis0', 'semak_bunga2'], 1.12, kecil=True, sol=K_)
     sebar(6000, dekat, ['ilalang0', 'keladi0', 'keladi1', 'rumput0', 'batu0', 'batu1', 'semak2', 'ilalang1', 'rumput1'], 1.2, kecil=True, sol=K_, r=0)
-    sebar(24000, padang, ['semak0', 'semak2', 'semak3', 'semak_bunga0', 'semak_bunga1', 'semak_bunga3', 'ilalang0', 'ilalang1', 'rumput0', 'rumput1', 'rumput1', 'batu0', 'batu3', 'pakis0'], 1.6, kecil=True, sol=K_, r=0)
+    sebar(27100, padang, ['semak0', 'semak2', 'semak3', 'semak_bunga0', 'semak_bunga1', 'semak_bunga3', 'ilalang0', 'ilalang1', 'rumput0', 'rumput1', 'rumput1', 'batu0', 'batu3', 'pakis0'], 1.6, kecil=True, sol=K_, r=0)
     for b in bld:                                               # tanaman hias di depan rumah
         if b['id'].startswith('rumah') or b['id'] in ('penyuluh', 'surau', 'balai', 'kantor_kab', 'puskesmas', 'masjid', 'konservasi'):
             a = INFO[b['sprite']]['tapak']
@@ -197,7 +199,7 @@ if __name__ == '__main__':
     for (x, y, w, h), m, k, _ in hasil: s = (slice((y - PY) // 16, (y - PY + h) // 16), slice((x - PX) // 16, (x - PX + w) // 16)); muka[s] = m; mini[s] = k
     muka[:3][muka[:3] == ord('x')] = ord('h'); print('bumi MB', round(sum(q[3] for q in hasil) / 1e6, 1), round(time.time() - t0, 1)); px = lambda q: [round(v * T) for v in q]
     kode = lambda t: np.isin(muka, [ord(c) for c in t])
-    data = dict(x0=X0, y0=Y0, w=WT, h=HT, muka=[bytes(r).decode() for r in muka], buntu=petak_sel(kode('wx')), jalur=petak_sel(kode('abtlsuy')), benda=objs, padat=solids, bangunan=bld, asap=[[b['x'] + q[0], b['y'] + q[1], b['id']] for b in bld for q in asap[b['id']]], petak=petak, lot=lots, lampu=lamps, jembatan=jemb, buka=buka, proyek=[[round(x * T), round(y * T), n] for x, y, n in PROYEK], bedeng=[[i, round(x * T), round(y * T)] for i, x, y in BEDENG], dermaga=[[int(x), int(y)] for x, y in dermaga], tambat=tambat, tempat={k: px(v) for k, v in tempat.items()}, area={k: [round(a * T), round(b * T), round((c - a) * T), round((d - b) * T)] for k, (a, b, c, d) in area.items()}, parkir={k: [round(v[0] * T), round(v[1] * T), v[2]] for k, v in parkir.items()}, kabel=kabel, hutan=hutan, sampah=sampah, sempadan=sempadan,
+    data = dict(x0=X0, y0=Y0, w=WT, h=HT, muka=[bytes(r).decode() for r in muka], buntu=petak_sel(kode('wx')), jalur=petak_sel(kode('abtlsuy')), benda=objs, padat=solids, bangunan=bld, asap=[[b['x'] + q[0], b['y'] + q[1], b['id']] for b in bld for q in asap[b['id']]], petak=petak, lot=lots, lampu=lamps, jembatan=jemb, buka=buka, pompa=[[round(x * T), round(y * T)] for x, y in POMPA], proyek=[[round(x * T), round(y * T), n] for x, y, n in PROYEK], bedeng=[[i, round(x * T), round(y * T)] for i, x, y in BEDENG], dermaga=[[int(x), int(y)] for x, y in dermaga], tambat=tambat, tempat={k: px(v) for k, v in tempat.items()}, area={k: [round(a * T), round(b * T), round((c - a) * T), round((d - b) * T)] for k, (a, b, c, d) in area.items()}, parkir={k: [round(v[0] * T), round(v[1] * T), v[2]] for k, v in parkir.items()}, kabel=kabel, hutan=hutan, sampah=sampah, sempadan=sempadan,
                 rute={nm: [[[round(float(a)), round(float(b))] for a, b in q[::14]] + [[round(float(q[-1][0])), round(float(q[-1][1]))]] for q in G] for nm, G in GARIS_JALAN.items()}, jaringan=dict(simpul=simpul, ruas=ruas), sungai=[[round(sungai_x(y) * T), round(sungai_w(y) * T)] for y in range(0, Y1 + 1, 2)], wilayah=[dict(nama=n, suasana=SUASANA.get(n, 'desa'), rect=[round(a * T), round(b * T), round((c - a) * T), round((d - b) * T)]) for n, a, b, c, d in WIL])
     json.dump(data, open(sys.argv[2], 'w'), separators=(',', ':'), ensure_ascii=False); print('map.json KB', os.path.getsize(sys.argv[2]) // 1024)
     for a, b, c, d in tapak: mini[int((b - PY) // 16) - 1:int((d - PY) // 16) + 1, int((a - PX) // 16):int((c - PX) // 16) + 1] = rgb('b0503a')

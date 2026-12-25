@@ -148,6 +148,29 @@ def motor_polisi(g, u):
     g.bagian(); g.kapsul((0, 26, 20), (0, 26, 36), .5, .5, KROM, 5); g.elips((0, 26, 37), (1.8, 1.8, 2.0), BIRU); g.elips((0, -13.6, 24), (4.6, 2.2, 5.6), p)
 
 
+def truk_tangki(isi, u):
+    """Truk tangki perusahaan minyak: tangki lonjong di atas rangka truk."""
+    g = Bentuk(); c = cat('e6e2d4'); b = cat('23485a'); o = cat('d2902c'); roda4(g, (-17.5, 17.5), (-45,), 9.2, 5.6, u); roda4(g, (-16.5, 16.5), (24, 43), 9.2, 8.5, u); g.bagian(); g.kotak((0, 4, 14), (22, 116, 4), HITAM)
+    g.bagian(); ekstrud(g, [(-62, 11), (-63, 20), (-61, 34), (-34, 34), (-34, 11)], 43, b); g.bagian(); ekstrud(g, [(-61.5, 33), (-57, 51), (-35, 52), (-34, 33)], 42, b, 37, KACA, {0: KACA, 2: b}); g.bagian(); g.kotak((0, -46.5, 52.4), (38, 24, 2), b)
+    for s in (-1, 1): g.kotak((s * 24, -61, 41), (2.6, 1.8, 7), HITAM)
+    B_ = basis((0, 1, 0)); g.bagian(); g.putar([(0, 14), (3, 18), (88, 18), (91, 14), (92, 0)], (0, -30, 36), B_, c, 22); g.bagian(); g.putar([(0, 18.6), (7, 18.6)], (0, 12, 36), B_, o, 22); [g.elips((0, y, 54.6), (5, 5, 2), KROM) for y in (-12, 30)]
+    g.bagian(); g.kotak((0, -63.6, 13), (42, 3, 6), HITAM); [(g.bagian(), g.kotak((s * 16, -63.6, 19.6), (6, 2, 4.6), LAMPU), g.kotak((s * 14, 62.6, 17), (5, 1.6, 3.6), REM)) for s in (-1, 1)]; return g
+
+
+def sedan(isi, u, warna='9a2430'):
+    """Sedan mewah: rendah, panjang, dan mengilap."""
+    g = Bentuk(); c = Bahan(kain(warna), kuat=1.25, dasar=.15); roda4(g, (-15.5, 15.5), (-28, 27), 6.8, 5, u); g.bagian(); g.kotak((0, 0, 7.6), (31, 86, 4), HITAM)
+    g.bagian(); ekstrud(g, [(-47, 7.4), (-49, 12), (-46, 18), (-20, 21.4), (32, 22), (47, 19.6), (48, 13), (46, 7.4)], 38, c, 35.5)
+    for s in (-1, 1): g.segi([(s * 19.2, -44, 11), (s * 19.2, 45, 11), (s * 19.2, 45, 12.4), (s * 19.2, -44, 12.4)], KROM, n=(s, 0, .1))
+    g.bagian(); ekstrud(g, [(-18, 21), (-6, 33.4), (17, 33.8), (32, 21.6)], 34, c, 27, KACA, {0: KACA, 2: KACA}); g.bagian(); g.kotak((0, 5.6, 34.4), (27.4, 22, 1.5), c)
+    for s in (-1, 1): g.kotak((s * 15.6, 6, 27.6), (1.4, 2, 11), c, ry(-s * .26)); g.kotak((s * 20.4, -14, 23), (3.4, 2, 2.8), c)
+    g.bagian(); g.kotak((0, -48.6, 9), (34, 2.2, 3.4), HITAM); g.kotak((0, -48.4, 14), (13, 1.2, 4.6), KROM)
+    for s in (-1, 1): g.bagian(); g.kotak((s * 13.4, -47.6, 15), (8, 1.6, 2.8), LAMPU); g.kotak((s * 13, 47.6, 16.6), (9, 1.4, 2.6), REM)
+    return g
+
+
+BENTUK.update({'truk_tangki': truk_tangki, 'sedan': sedan, 'sedan_b': lambda i, u: sedan(i, u, '2a3040'), 'pickup_bayu': lambda i, u: pickup(i, u, '2f5a70')})
+VARIAN.update({'truk_tangki': ('truk_tangki', None, 0, 2), 'sedan': ('sedan', None, 0, 2), 'sedan_b': ('sedan_b', None, 0, 2), 'pickup_bayu': ('pickup_bayu', None, 0, 2)})
 BENTUK.update({'van_mbg': van_mbg, 'ambulans': ambulans, 'patroli': patroli, 'damkar': damkar, 'dinas': dinas, 'truk_tambang': truk_tambang, 'truk_sampah': truk_sampah, 'angkot': angkot, 'angkot_b': lambda i, u: angkot(i, u, '3f6fa8'),
     'bus_sekolah': bus, 'bus_kota': lambda i, u: bus(i, u, '4a90b8', 'f0ede2'), 'mobil_c': lambda i, u: mobil(i, u, 'a9b4bc'), 'mobil_d': lambda i, u: mobil(i, u, '3f6a5a'), 'pickup_kopdes': lambda i, u: pickup(i, u, 'c23a30'), 'truk_c': lambda i, u: truk(i, u, '4a7ab0')})
 TAMBAHAN = {'motor_polisi': motor_polisi}

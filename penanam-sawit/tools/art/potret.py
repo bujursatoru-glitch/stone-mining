@@ -1,7 +1,7 @@
-"""Potret dialog 96x96: model orang yang sama diperbesar, wajah digambar ulang dengan rincian dan tiga raut muka."""
+"""Potret dialog 96x96: model orang yang sama diperbesar, wajah digambar ulang dengan rincian dan lima raut muka."""
 from orang import *
 
-RAUT = ('biasa', 'senang', 'cemas')
+RAUT = ('biasa', 'senang', 'cemas', 'marah', 'kaget')
 IRIS = {'sawo': 'matang'}
 
 
@@ -45,7 +45,7 @@ def potret(nama, raut='biasa', S=96):
             garis([(x - w, y + 1.2), (x - w * .4, y - .9), (x + w * .4, y - .9), (x + w, y + 1.2)], INK, 2 if pr else 1); garis([(x - w + 1, y + 1.6), (x + w - 1, y + 1.6)], sk[1])
         else:
             oval(x, y, w, hgt, (246, 240, 230)); garis([(x - w + .5, y - hgt + .9), (x + w - .5, y - hgt + .9)], mix((246, 240, 230), sk[1], .5))
-            ix = x + .8; oval(ix, y, 2.1 + .2 * muda, hgt, rgb('3a2218')); oval(ix, y + .3, 1.2, 1.4, rgb('120b0c')); cap(ix - 1.2, y - 1.4, (255, 255, 255)); cap(ix - .2, y - 1.4, (255, 255, 255)); cap(ix + 1, y + 1.2, rgb('7a4a30'))
+            ix = x + .8; oval(ix, y, 2.1 + .2 * muda - .5 * (raut == 'kaget'), hgt - .7 * (raut == 'kaget'), rgb('3a2218')); oval(ix, y + .3, 1.2, 1.4, rgb('120b0c')); cap(ix - 1.2, y - 1.4, (255, 255, 255)); cap(ix - .2, y - 1.4, (255, 255, 255)); cap(ix + 1, y + 1.2, rgb('7a4a30'))
             garis([(x - w - .4, y - hgt * .35), (x - w * .5, y - hgt - .3), (x + w * .5, y - hgt - .3), (x + w + .4, y - hgt * .3)], INK, 2 if pr else 1); garis([(x - w * .7, y + hgt + .1), (x + w * .7, y + hgt + .1)], sk[1])
             if pr: cap(x + s * (w + .8), y - hgt * .7, INK); cap(x + s * (w + 1.6), y - hgt * .7 - 1, INK)
         if sp.get('kaca') == 'hitam':
@@ -55,7 +55,7 @@ def potret(nama, raut='biasa', S=96):
             for a_ in np.linspace(0, TAU, 60): cap(x + math.cos(a_) * (w + 2), y + math.sin(a_) * (hgt + 2.2), fr, 1, True)
             for q in range(3): cap(x - 2 + q, y - 3 + (2 - q), (255, 255, 255), .5)
         # alis
-        bx, by = f(s * 2.1, 2.55); d = {'biasa': .4, 'senang': -.4, 'cemas': -1.6, 'tidur': -.5}[raut] * s; q = 4.6 if not pr else 4.0; al = hr[1] if not tua else hr[2]
+        bx, by = f(s * 2.1, 2.55); by += {'marah': 1.2, 'kaget': -2.2}.get(raut, 0); d = {'biasa': .4, 'senang': -.4, 'cemas': -1.6, 'tidur': -.5, 'marah': 2.4, 'kaget': -.2}[raut] * s; q = 4.6 if not pr else 4.0; al = hr[1] if not tua else hr[2]
         garis([(bx - q, by + (1 if s < 0 else 0) + d), (bx - q * .2, by - 1), (bx + q, by + (1 if s > 0 else 0) - d)], al, 2 if not pr else 1, .92)
     if sp.get('kaca'): a_, b_ = f(-.7, .5), f(.7, .5); garis([a_, b_], (46, 50, 60))
     # hidung
@@ -64,6 +64,8 @@ def potret(nama, raut='biasa', S=96):
     x, y = f(.15, -3.55); bb = mix(sk[1], rgb('b0403c'), .5 if not pr else .72); w = 4.4
     if raut == 'senang':
         garis([(x - w - 1, y - 1.6), (x - w * .5, y), (x + w * .5, y), (x + w + 1, y - 1.6)], rgb('4a1a1c')); garis([(x - w * .7, y), (x + w * .7, y)], (246, 240, 230)); garis([(x - w * .7, y + 1), (x + w * .7, y + 1)], rgb('4a1a1c')); garis([(x - w * .4, y + 2), (x + w * .4, y + 2)], bb)
+    elif raut == 'marah': garis([(x - w * .9, y + 1.6), (x - w * .5, y - .6), (x + w * .5, y - .6), (x + w * .9, y + 1.6)], rgb('4a1a1c')); garis([(x - w * .5, y), (x + w * .5, y)], (246, 240, 230)); garis([(x - w * .6, y + 1), (x + w * .6, y + 1)], rgb('4a1a1c'))
+    elif raut == 'kaget': oval(x, y + .8, 2.6, 3.2, rgb('4a1a1c')); oval(x, y + 2.2, 1.6, 1.2, rgb('a8484a'))
     elif raut == 'cemas': garis([(x - w * .8, y + 1), (x - w * .2, y - .4), (x + w * .3, y - .4), (x + w * .9, y + 1)], sk[0]); garis([(x - 1.6, y + 1.6), (x + 1.8, y + 1.6)], bb, 1, .7)
     else: garis([(x - w, y - .6), (x - w * .4, y + .2), (x + w * .5, y + .2), (x + w, y - .8)], mix(sk[0], bb, .35)); garis([(x - w * .5, y + 1.3), (x + w * .6, y + 1.3)], bb, 1, .8)
     garis([(x - 1.6, y + 4.2), (x + 1.8, y + 4.2)], sk[1], 1, .5)

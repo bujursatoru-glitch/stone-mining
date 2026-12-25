@@ -114,6 +114,10 @@ ORANG.update({
     'bian': O(kulit='langsat', kepala='topi_lebar', kain='ece0c4', pita_topi='2f6b57', baju=PUTIH, celana='4a3a30', rompi_kain='2f6b57', kumis='hitam', lebar=1.12, perut=1.5, tinggi=1.0, muka=1.06, sepatu='kulit', rantai=True),
     'riski': O(kulit='matang', kepala='topi_lebar', kain='7b5b36', pita_topi='2b2019', baju='c5b078', celana='4b5439', janggut='hitam', lebar=.99, bahu=1.06, tinggi=1.04, sepatu='bot_coklat', lengan='gulung', saku=True),
     'geral': O(kulit='gelap', kepala='cepak', baju='c23a33', celana='23272f', lengan='buntung', lebar=1.02, bahu=1.22, tinggi=1.08, sepatu='kets'),
+    # tokoh perluasan kehidupan: maling sawit yang jenaka, bos minyak, dan pengusaha kaya. Semuanya rekaan
+    'haqi': O(kulit='gelap', rambut='coklat', kepala='topi_mundur', kain='b8862f', baju='4b5a3a', celana='39322b', janggut='hitam', lengan='gulung', lebar=.92, bahu=.98, tinggi=.99, sepatu='sandal', tas='7a6a48', noda=True),
+    'bayu': O(kulit='sawo', kepala='belah', baju='23485a', celana='23303c', jas=True, dalam='f1ece2', dasi='d2902c', kumis='hitam', lebar=1.10, perut=1.3, bahu=1.10, tinggi=1.04, muka=1.05, sepatu='kulit', kartu='d2902c'),
+    'iky': O(kulit='langsat', rambut='coklat', kepala='jambul', baju='e9dfc6', celana='d6c8a8', jas=True, dalam='1f2b3c', kaca='hitam', rantai=True, lebar=.97, bahu=1.06, tinggi=1.05, sepatu='kulit', saku=True),
     # aparat dan kesehatan
     'polisi_a': O(kulit='matang', kepala='topi_dinas', kain='4d3a2a', baju='93754e', celana='4b392a', tanda='e8c65a', pangkat='c9b26a', lebar=.98, bahu=1.04, tinggi=1.02, sepatu='kulit'),
     'polisi_b': O(kulit='langsat', kepala='kerudung', kain='5b4531', baju='93754e', celana='4b392a', tanda='e8c65a', lebar=.92, bahu=.92, tinggi=.98, sepatu='kulit', lentik=True),

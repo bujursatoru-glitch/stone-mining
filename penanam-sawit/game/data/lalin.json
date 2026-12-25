@@ -11,7 +11,7 @@
   {"id": "sepeda_anak", "varian": "sepeda_a", "jam": [[14.5, 17.8]], "lama": 6, "henti": ["lapangan_desa", "kolam", "balai", "halte_desa", "masjid"]},
   {"id": "bus_sekolah", "varian": "bus_sekolah", "parkir": "bus_sekolah", "jam": [[5.4, 7.6], [13.4, 16.4]], "hari": [0, 1, 2, 3, 4, 5], "sekali": true, "sopir": true, "balik": true, "lama": 9, "henti": ["rumah_kh", "rumah_ka", "sma_gerbang", "smp_gerbang"], "jembatan": ["halte_desa", "balai", "smp_gerbang"]},
   {"id": "angkot", "varian": "angkot", "parkir": "angkot", "jam": [[6.2, 12], [13.2, 18.4]], "sopir": true, "lama": 6, "henti": ["halte2", "rumah_makan", "rumah_kc", "halte", "kantor_dinas", "rumah_kr", "alun_alun", "apartemen"]},
-  {"id": "angkot2", "varian": "angkot_b", "parkir": "angkot2", "jam": [[5.5, 21]], "lama": 6, "henti": ["halte", "kantor_kab", "spbu", "smp_gerbang", "pasar_los", "rumah_sakit", "halte2"]},
+  {"id": "angkot2", "varian": "angkot_b", "parkir": "angkot2", "jam": [[5.5, 21]], "lama": 6, "henti": ["halte", "kantor_kab", "spbu", "smp_gerbang", "pasar_los", "rumah_sakit", "halte2", "halte3"]},
   {"id": "bus", "varian": "bus_kota", "parkir": "bus", "jam": [[5.2, 21.5]], "lama": 8, "henti": ["halte", "kantor_kab", "sma_gerbang", "rumah_sakit", "halte2", "alun_alun"]},
   {"id": "truk_bian", "varian": "truk_ck", "isi": "truk_c", "parkir": "truk_bian", "jam": [[6.5, 17]], "lama": 11, "muat": [0, 1], "kering": true, "henti": ["@8200,4301", "@6500,4928", "peron"]},
   {"id": "truk_tbs", "varian": "truk_ak", "isi": "truk_a", "jam": [[6, 18]], "lama": 12, "muat": [0], "henti": ["@3354,2784", "peron"]},
@@ -37,13 +37,17 @@
   {"id": "rk_tamu2", "varian": "dinas", "tepi": ["timur"], "tamu": true, "laju": 190, "jam": []},
   {"id": "rk_belakang", "varian": "polisi", "tepi": ["timur"], "tamu": true, "laju": 190, "jam": []},
   {"id": "ces_hulu", "varian": "perahu_a", "sungai": [900, 4700], "jam": [[5.5, 18.5]], "lama": 9},
-  {"id": "ces_nelayan", "varian": "perahu_n", "sungai": [4900, 2200], "jam": [[4, 10], [14, 18]], "lama": 12}
+  {"id": "ces_nelayan", "varian": "perahu_n", "sungai": [4900, 2200], "jam": [[4, 10], [14, 18]], "lama": 12},
+  {"id": "truk_tangki", "varian": "truk_tangki", "parkir": "truk_tangki", "jam": [[7, 11.8], [13, 17]], "sopir": true, "sekali": true, "laju": 120, "lama": 12, "henti": ["ladang_minyak", "halte3", "@7680,1500", "gudang_bayu"]},
+  {"id": "truk_tangki2", "varian": "truk_tangki", "parkir": "truk_tangki2", "jam": [[7.5, 16.5]], "lama": 12, "henti": ["ladang_minyak", "swalayan", "terminal", "pelabuhan", "ladang_minyak"]},
+  {"id": "pickup_bayu", "varian": "pickup_bayu", "parkir": "pickup_bayu", "jam": [[7, 17.5]], "lama": 10, "henti": ["kantor_bayu", "ladang_minyak", "halte3", "swalayan"]},
+  {"id": "motor_pantai", "varian": "motor_a", "jam": [[6, 21]], "lama": 11, "henti": ["warung_pantai", "rumah_ld", "gerbang_bukit", "halte3", "swalayan"]}
 ],
 "pribadi": {
   "tio": "mobil_d", "bian": "mobil_c", "reza": "mobil_a", "vina": "motor_b", "ariski": "motor_polisi", "pak_rahmat": "dinas", "rina": "motor_b", "bu_maya": "motor_a", "nurul": "sepeda_c", "pak_tani": "sepeda",
   "kak_laut": "motor_a", "mbak_vera": "motor_b", "mbak_sri": "motor_b", "pak_bagyo": "motor_a", "bu_nurma": "motor_b", "mbak_gita": "motor_b", "bang_ari": "motor", "mas_bram": "motor_a", "mbak_celine": "motor_b",
   "pak_tarmizi": "mobil", "pak_effendi": "motor_a", "pak_asnan": "motor_a", "bu_ratna": "motor_b", "pak_hamdan": "sepeda", "ners_yoga": "motor_a", "laila": "motor_b", "aipda_marwan": "motor_a", "pak_rudi": "motor", "pak_jamal": "motor_a",
   "koh_acin": "motor", "bang_bobi": "motor_a", "bang_ferdi": "motor_a", "mbak_nisa": "motor_b", "bang_akmal": "motor_kebun", "bang_heri": "motor_kebun", "pak_budiman": "mobil", "om_gatot": "motor", "bu_shinta": "mobil_a", "pak_poniman": "sepeda_c",
-  "gilang": "sepeda_b", "reno": "sepeda_b", "aldi": "sepeda_b", "yusuf": "sepeda_b", "dimas_k": "sepeda_b", "ilham": "sepeda_a", "dafa": "sepeda_a", "joni": "sepeda_a", "bagas": "sepeda_a", "pak_karto": "sepeda", "pak_wagino": "sepeda", "bu_kasih": "sepeda_c"
+  "gilang": "sepeda_b", "reno": "sepeda_b", "aldi": "sepeda_b", "yusuf": "sepeda_b", "dimas_k": "sepeda_b", "ilham": "sepeda_a", "dafa": "sepeda_a", "joni": "sepeda_a", "bagas": "sepeda_a", "pak_karto": "sepeda", "pak_wagino": "sepeda", "bu_kasih": "sepeda_c", "iky": "sedan", "bayu": "sedan_b", "haqi": "motor_kebun", "mbak_sinta": "motor_b", "mas_rama": "motor_a", "pak_haris": "mobil", "kak_lala": "motor_b", "bang_alif": "sepeda_b"
 }
 }

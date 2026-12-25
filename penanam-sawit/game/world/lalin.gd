@@ -17,7 +17,7 @@ const SIFAT := {
 	"bus": [124.0, "diesel", 14.0], "damkar": [150.0, "diesel", 14.0], "van": [132.0, "mobil", 12.0], "ambulans": [168.0, "mobil", 12.0],
 	"angkot": [136.0, "mobil", 12.0], "pickup": [130.0, "mobil", 12.0], "polisi": [150.0, "mobil", 12.0], "dinas": [146.0, "mobil", 12.0],
 	"mobil": [150.0, "mobil", 12.0], "perahu": [62.0, "perahu", 10.0]}
-const TEPI_PETA := {"utara": Vector2(3968, -60), "barat": Vector2(-3130, 1517), "timur": Vector2(8764, 1504), "kebun_timur": Vector2(8570, 4301)}
+const TEPI_PETA := {"utara": Vector2(3968, -60), "barat": Vector2(-3130, 1517), "timur": Vector2(9088, -60), "kebun_timur": Vector2(8570, 4301)}
 
 var cars: Array[Mobil] = []
 var _licin := 1.0                  ## laju di jalan yang sedang rusak, dihitung sekali per bingkai
@@ -1151,7 +1151,7 @@ func masukkan(id: String, ke: Vector2, sirene := "", sampai := Callable(), pingg
 	if m == null or m.st != "luar":
 		return false
 	m.pos = TEPI_PETA.timur
-	m.ang = PI
+	m.ang = PI * 0.5
 	return kirim(id, ke, sirene, sampai, pinggir)
 
 

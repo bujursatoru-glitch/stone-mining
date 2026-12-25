@@ -7,7 +7,7 @@ const WARNA := ["Hijau kebun", "Merah bata", "Biru sungai", "Kuning kunyit", "Pu
 static var _laku := {}                                    ## barang -> pengali harga jual terbaik di pasar mana pun
 const HARGA_BAJU := 85000
 const KOPER := 0.03                                       ## selisih harga jual dan beli emas
-const TUJUAN_ANGKUTAN := [["halte_desa", "Halte Desa", 5000, 0.35], ["pabrik", "Pabrik", 7000, 0.6], ["halte", "Halte Kota", 8000, 0.8], ["halte2", "Halte Taman", 8000, 0.85], ["terminal", "Terminal Etam", 9000, 0.95], ["pelabuhan", "Pelabuhan", 9000, 0.9], ["sma", "SMAN 10 Penajam", 7000, 0.7]]
+const TUJUAN_ANGKUTAN := [["halte_desa", "Halte Desa", 5000, 0.35], ["pabrik", "Pabrik", 7000, 0.6], ["halte", "Halte Kota", 8000, 0.8], ["halte2", "Halte Taman", 8000, 0.85], ["terminal", "Terminal Etam", 9000, 0.95], ["pelabuhan", "Pelabuhan", 9000, 0.9], ["halte3", "Halte Pantai", 10000, 1.1], ["sma", "SMAN 10 Penajam", 7000, 0.7]]
 
 
 static func lewat(sim: Sim, jam: float) -> void:

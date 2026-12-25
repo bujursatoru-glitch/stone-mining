@@ -24,8 +24,12 @@ static func _met(k: Dictionary, p: Palm, env: Dictionary) -> bool:
 		return false
 	if k.has("purnama") and not env.purnama:
 		return false
+	if k.has("lestari") and float(env.get("lestari", 0.0)) < float(k.lestari):
+		return false
 	if p == null:
 		return not k.has("tahap")
+	if float(env.get("mutu_tanah", 0.0)) < float(k.get("tanah_min", 0.0)):
+		return false
 	if p.water < k.get("air_min", 0.0) or p.fertility < k.get("subur_min", 0.0) or p.health < k.get("sehat_min", 0.0):
 		return false
 	if k.has("tahap"):

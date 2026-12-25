@@ -7,7 +7,7 @@ import numpy as np
 from bumi import *
 
 T = 32
-X0, Y0, X1, Y1 = -96, 0, 272, 160
+X0, Y0, X1, Y1 = -96, 0, 320, 160
 WT, HT = X1 - X0, Y1 - Y0
 AT = json.load(open((sys.argv[1] if len(sys.argv) > 1 else '../../game/art') + '/atlas.json')); REC, INFO = AT['rec'], AT['bangunan']
 rnd = random.Random(20)

@@ -5,7 +5,7 @@ extends RefCounted
 const MULAI := 19.5                ## paling awal boleh tidur malam
 const BUTUH := 7.0                 ## jam tidur yang memulihkan penuh
 const AMBRUK := 2.0                ## lewat jam ini pemain tertidur di mana saja
-const TEMPAT := {"rumah": 1.0, "losmen": 1.0, "apartemen": 1.0, "pos_hutan": 0.8, "surau": 0.75}
+const TEMPAT := {"rumah": 1.0, "losmen": 1.0, "apartemen": 1.0, "vila": 1.0, "pos_hutan": 0.8, "surau": 0.75}
 
 
 static func malam(s: GameState) -> bool:

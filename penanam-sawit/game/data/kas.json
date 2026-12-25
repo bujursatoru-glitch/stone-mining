@@ -51,5 +51,12 @@
 	"Denda lingkungan": {"k": [""]},
 	"Tabungan": {"m": ["-"], "k": ["-"]},
 	"Simpanan koperasi": {"m": ["-"], "k": ["-"]},
-	"Pinjaman koperasi": {"m": ["-"], "k": ["-"]}
+	"Pinjaman koperasi": {"m": ["-"], "k": ["-"]},
+	"Pinjaman bank": {"m": ["-"], "k": ["-"]},
+	"Modal usaha": {"m": ["-"], "k": ["-"]},
+	"Properti": {"m": ["u", "Menjual aset usaha."], "k": ["u", "Membeli bangunan untuk disewakan."]},
+	"Sewa properti": {"m": ["u", "Penyewa membayar bangunanmu."]},
+	"Bagi hasil usaha": {"m": ["u", "Untung dari modal yang kamu tanam."]},
+	"Sewa armada": {"m": ["u", "Kendaraan usahamu yang bekerja."]},
+	"Ternak": {"m": ["u", "Menjual hewan dari kandangmu."], "k": ["u", "Bibit hewan dan pakan ternak."]}
 }

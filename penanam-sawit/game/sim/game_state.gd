@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Seluruh keadaan permainan yang disimpan. Hanya data: aturan ada di berkas sim lain.
 
-const VERSION := 5
+const VERSION := 6
 
 var player_name := "Petani"
 var farm_name := "Kebun Sotek"
@@ -119,7 +119,17 @@ const PLAIN := ["player_name", "farm_name", "seed_value", "rng_state", "play_sec
 	"tabungan", "emas", "asuransi", "sewa", "mitra", "pulih_hutan", "money", "energy", "xp", "level", "reputation", "rep", "mutu_jual", "karier", "jenjang", "putusan", "jejak", "tunda", "tiket", "no_tiket", "harian", "lestari", "tools", "parcels", "spots", "next_palm_id", "market", "events", "contract", "offer",
 	"facilities", "workers", "candidates", "settings_work", "docs", "tax", "vehicles", "active_vehicle", "quests", "tracked", "stats", "flags",
 	"relations", "talked", "gifted", "dex", "combos", "achievements", "ledger", "ledger_month", "ledger_last", "forage", "trash", "bank", "news", "penanda",
-	"percaya", "riwayat", "akrab", "gosip", "cerita", "kejadian", "agenda", "kerja", "kopdes", "laku", "lapor", "kasus", "tugas", "griya", "acara", "bedeng", "sekolah", "mbg", "dengar"]
+	"percaya", "riwayat", "akrab", "gosip", "cerita", "kejadian", "agenda", "kerja", "kopdes", "laku", "lapor", "kasus", "tugas", "griya", "acara", "bedeng", "sekolah", "mbg", "dengar", "kredit", "aset", "batin", "ingatan", "hp", "ternak", "latihan", "dunia", "tanah"]
+
+var kredit := {}                   ## pinjaman bank, lihat Kredit
+var aset := {}                     ## properti, modal usaha, dan armada sewaan, lihat Properti
+var batin := {}                    ## kebutuhan dan perasaan warga, lihat Batin
+var ingatan := []                  ## kejadian penting yang diingat bersama, lihat Batin
+var hp := {}                       ## pesan, kontak, dan album ponsel, lihat Hp
+var ternak := {}                   ## hewan peliharaan di kandang, lihat Ternak
+var latihan := {}                  ## kemajuan tutorial, lihat Latihan
+var dunia := {}                    ## peristiwa dunia: jeda, riwayat, dan yang sedang berlangsung, lihat Dunia
+var tanah := {}                    ## mutu tanah setiap petak, lihat Tanah
 
 
 func to_dict() -> Dictionary:

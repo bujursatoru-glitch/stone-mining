@@ -65,6 +65,8 @@ func kartu(id: String) -> Control:
 
 func letak(id: String) -> String:
 	var v: Dictionary = s.vehicles[id]
+	if Properti.disewa(s, id):
+		return Db.t("Disewa Bayu Energi, pulang besok pagi")
 	if s.active_vehicle == id:
 		return Db.t("Sedang kamu kendarai")
 	var p := Vector2(v.get("x", 0.0), v.get("y", 0.0))

@@ -1,6 +1,9 @@
 class_name WeatherLogic
 extends RefCounted
 
+## Cuaca yang disukai sawit. Hujan sedang paling cepat, kabut dan kemarau paling lambat.
+const TUMBUH := {"hujan": 1.08, "deras": 1.02, "petir": 0.98, "kabut": 0.95, "kemarau": 0.92}
+
 
 static func pick(month: int, rng: RandomNumberGenerator) -> String:
 	var w: Dictionary = Db.weather.peluang[month]
@@ -38,5 +41,5 @@ static func wetness(s: GameState) -> float:
 ## Keadaan lingkungan untuk Growth dan Mutation.
 static func env(s: GameState) -> Dictionary:
 	var d: Dictionary = Db.weather.jenis[s.weather]
-	return {"air": d.air, "kering": d.kering * s.event_effect("kering") * float(Musim.def(s).kering), "cuaca": s.weather, "tumbuh": Musim.def(s).tumbuh, "gulma": Musim.def(s).gulma, "setelah_hujan": is_wet(s.weather_prev) and not is_wet(s.weather),
+	return {"air": d.air, "kering": d.kering * s.event_effect("kering") * float(Musim.def(s).kering), "cuaca": s.weather, "tumbuh": Musim.def(s).tumbuh * float(TUMBUH.get(s.weather, 1.0)), "lestari": s.lestari, "gulma": Musim.def(s).gulma, "setelah_hujan": is_wet(s.weather_prev) and not is_wet(s.weather),
 		"malam": s.hour >= 19.0 or s.hour < 5.0, "purnama": s.date() == int(Db.bal.waktu.hari_purnama)}

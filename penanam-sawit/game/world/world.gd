@@ -30,6 +30,8 @@ var props := PropStream.new()
 var light := Cahaya.new()
 var sky: Langit
 var life := Hidup.new()
+var hewan := Hewan.new()
+var _ukur := Node2D.new()               ## batang kemajuan di atas pohon yang sedang didekati
 var ground := Terrain.new()
 var shade := Bayangan.new()
 var traffic := Lalin.new()
@@ -111,6 +113,9 @@ func setup(a: Sim) -> void:
 	life.z_index = 6
 	add_child(life)
 	life.setup(sorted)
+	_ukur.z_index = 7
+	_ukur.draw.connect(_gambar_ukur)
+	add_child(_ukur)
 	fx.z_index = 7
 	add_child(fx)
 	add_child(props)
@@ -164,6 +169,8 @@ func setup(a: Sim) -> void:
 	add_child(lapangan)
 	lapangan.siapkan(self)
 	refresh_parked()
+	add_child(hewan)
+	hewan.siapkan(self)
 	penduduk.atur_ulang()
 	add_child(ramai)
 	ramai.siapkan(self)
@@ -255,7 +262,7 @@ func _live_shadows(pen: Bayangan) -> void:
 			pen.cast_sprite(n.body, n.position)
 	for k in penduduk.bola:
 		pen.cast_sprite(penduduk.bola[k].body, penduduk.bola[k].position)
-	for sp in life.casters():
+	for sp in life.casters() + hewan.bayangan():
 		pen.cast_sprite(sp, sp.position)
 	for id in parked:
 		if parked[id].visible: pen.cast_sprite(parked[id].body, parked[id].position)
@@ -273,7 +280,7 @@ func refresh_parked() -> void:
 		parked[id].queue_free()
 	parked.clear()
 	for id in sim.s.vehicles:
-		if id == player.vehicle:
+		if id == player.vehicle or Properti.disewa(sim.s, id):
 			continue
 		var v: Dictionary = sim.s.vehicles[id]
 		if not v.has("x"):
@@ -574,6 +581,11 @@ func describe(t: Dictionary) -> Dictionary:
 			return t if player.vehicle == "" else {}
 		"bedeng":
 			return t.merged({"aksi": Bedeng.aksi(s, t.id), "teks": Bedeng.teks(s, t.id), "ikon": Bedeng.ikon(s, t.id)}, true) if player.vehicle == "" else {}
+		"hewan":
+			var h := Ternak.cari(s, int(t.id))
+			if h.is_empty() or player.vehicle != "":
+				return {}
+			return t.merged({"teks": Db.t("Ambil %s") % (Db.items[Ternak.jenis(h.j).hasil.item].nama as String).to_lower() if int(h.siap) > 0 else Db.t("Elus %s") % h.nama, "ikon": Ternak.jenis(h.j).ikon}, true)
 		"mancing":
 			return t.merged({"teks": Db.t("Memancing: %s") % Mancing.teks(s, t.id).to_lower(), "ikon": "pancing"}, true) if player.vehicle == "" and not Tugas.ada(s) else {}
 		"umum":
@@ -630,6 +642,7 @@ func _npc_targets() -> Array:
 	out.append_array(tumpang.sasaran())
 	out.append_array(ramai.sasaran)
 	out.append_array(gawat.sasaran())
+	out.append_array(hewan.sasaran())
 	out.append_array(Kasus.sasaran(sim.s) + Siaga.sasaran(sim.s))
 	return out
 
@@ -773,6 +786,11 @@ func use(t: Dictionary) -> void:
 			_bedeng(t)
 		"mancing":
 			_mancing(t)
+		"hewan":
+			_hand("ambil", "ambil", 0.7)
+			var r := hewan.sapa(int(t.id))
+			fx.say(r[0], player.pos - Vector2(0, 58), Color("ffd9a0"))
+			Sfx.play(r[1], 0.6)
 		"bangku":
 			player.sit(t.pos + Vector2(0, 1))
 			Sfx.play("naik", 0.4)
@@ -1045,6 +1063,20 @@ func klik(p: Vector2) -> bool:
 
 
 # ---------------------------------------------------------------- tiap frame
+## Kemajuan tumbuh atau buah, air, dan kesuburan pohon yang sedang didekati, tanpa membuka catatannya.
+func _gambar_ukur() -> void:
+	var p: Palm = sim.s.palms.get(target.get("id", ""))
+	if p == null:
+		return
+	var y := 12.0
+	var maju := p.fruit if p.bears() else Growth.stage_progress(p)
+	for e in [[maju, Color("f2b33d") if maju < 1.0 else Color("7ec850")], [p.water / 100.0, Color("58b4e0")], [p.fertility / 100.0, Color("b98a4a")]]:
+		_ukur.draw_rect(Rect2(-17, y, 34, 5), Color("1c2a26"))
+		_ukur.draw_rect(Rect2(-16, y + 1, 32, 3), Color("4a5a50"))
+		_ukur.draw_rect(Rect2(-16, y + 1, roundf(32.0 * clampf(e[0], 0.0, 1.0)), 3), e[1])
+		y += 6.0
+
+
 func _process(delta: float) -> void:
 	if sim == null:
 		return
@@ -1144,6 +1176,12 @@ func _process(delta: float) -> void:
 	if _ring.visible:
 		_ring.position = target.pos + Vector2(0, 2)
 		_ring.modulate.a = 0.65 + 0.3 * sin(_t * 5.0)
+	hewan.tick(delta if live else 0.0, view)
+	_ukur.visible = target.get("jenis", "") == "titik" and sim.s.palms.has(target.id)
+	if _ukur.visible:
+		_ukur.position = target.pos.round()
+		_ukur.queue_redraw()
+	life.pompa(_t, view, sim.s)
 	life.tick(delta, view, light.night, grid, WeatherLogic.is_wet(sim.s.weather), player.pos, fx)
 	_lights()
 	_smokes(delta)

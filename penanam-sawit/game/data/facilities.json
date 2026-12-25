@@ -6,5 +6,6 @@
   {"id": "mess", "nama": "Mess Pekerja", "harga": 3500000, "level": 7, "operasi": 8000, "aus": 0.8, "kapasitas": [6], "naik": [0], "perlu_bangunan": "kantor", "teks": "Tempat istirahat yang layak. Batas pekerja naik 6 dan tenaga pulih dua kali lipat."},
   {"id": "pabrik_mini", "nama": "Pabrik Mini", "harga": 16000000, "level": 9, "operasi": 45000, "aus": 3.0, "kapasitas": [1200, 3500], "naik": [0, 24000000], "perlu": "izin_olah", "perlu_bangunan": "kantor", "teks": "Mengolah tandan normal dari gudang menjadi CPO dan inti sawit setiap malam."},
   {"id": "distribusi", "nama": "Pusat Distribusi", "harga": 12000000, "level": 11, "operasi": 20000, "aus": 1.0, "kapasitas": [1], "naik": [0], "perlu_bangunan": "pabrik_mini", "tanpa_lot": true, "teks": "Kontrak gudang di pelabuhan. Harga CPO dan inti sawit naik 12%."},
-  {"id": "rumah", "nama": "Rumah", "harga": 0, "level": 1, "operasi": 0, "aus": 0, "kapasitas": [100, 125, 160], "naik": [0, 2200000, 12000000], "tanpa_lot": true, "teks": "Rumah yang lebih nyaman menambah energi maksimum."}
+  {"id": "rumah", "nama": "Rumah", "harga": 0, "level": 1, "operasi": 0, "aus": 0, "kapasitas": [100, 125, 160], "naik": [0, 2200000, 12000000], "tanpa_lot": true, "teks": "Rumah yang lebih nyaman menambah energi maksimum."},
+  {"id": "kandang", "nama": "Kandang Ternak", "harga": 700000, "level": 3, "operasi": 2000, "aus": 0.6, "kapasitas": [8, 18, 34], "naik": [0, 1800000, 5200000], "teks": "Pagar, palung, dan atap untuk ayam sampai sapi. Kucing mengurangi hama, anjing menakuti pencuri."}
 ]

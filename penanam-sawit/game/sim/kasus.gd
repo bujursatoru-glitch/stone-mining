@@ -47,7 +47,7 @@ static func _malam(sim: Sim) -> Array:
 		return []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([s.seed_value, s.day, "curi"])
-	if rng.randf() > 0.04 + rawan(s) * 0.0016:
+	if rng.randf() > (0.04 + rawan(s) * 0.0016) * Ternak.jasa(s, "jaga"):
 		return []
 	for id in s.parcels:
 		if matang(s, id).size() >= 4 and (sim._tidur or not Rect2(_petak(id)).grow(380.0).has_point(s.player_pos)):

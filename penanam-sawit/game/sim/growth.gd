@@ -21,7 +21,7 @@ static func tick_hour(p: Palm, env: Dictionary, rng: RandomNumberGenerator) -> S
 	p.age += 1
 	var size := clampf(float(p.growth_stage) / 5.0, 0.25, 1.0)
 	p.water = clampf(p.water + env.air - b.air_turun * env.kering * seed_def.haus * (0.6 + 0.4 * size), 0.0, 100.0)
-	p.fertility = clampf(p.fertility - b.subur_turun * (0.5 + 0.5 * size) * (1.0 + p.weeds / 120.0), 0.0, 100.0)
+	p.fertility = clampf(p.fertility - b.subur_turun * (0.5 + 0.5 * size) * (1.0 + p.weeds / 120.0) / float(env.get("tanah", 1.0)), 0.0, 100.0)
 	p.weeds = clampf(p.weeds + b.gulma_naik * float(env.get("gulma", 1.0)) * (1.25 if env.air > 0.0 else 0.85), 0.0, 100.0)
 	if p.pests > 0.0:
 		p.pests = clampf(p.pests + b.hama_naik, 0.0, 100.0)
@@ -29,7 +29,7 @@ static func tick_hour(p: Palm, env: Dictionary, rng: RandomNumberGenerator) -> S
 	var target := 25.0 + 75.0 * c
 	p.health = clampf(move_toward(p.health, target, 0.9), 5.0, 100.0)
 	p.productivity = snappedf(lerpf(0.65, 1.2, c) * seed_def.hasil * (1.1 if p.elder else 1.0), 0.01)
-	var rate: float = clampf(lerpf(b.laju_min, b.laju_maks, c), b.laju_min, b.laju_maks) * seed_def.tumbuh * float(env.get("tumbuh", 1.0))
+	var rate: float = clampf(lerpf(b.laju_min, b.laju_maks, c), b.laju_min, b.laju_maks) * seed_def.tumbuh * float(env.get("tumbuh", 1.0)) * float(env.get("tanah", 1.0))
 	p.stage_hours += rate
 	var need: float = b.durasi_jam[p.growth_stage]
 	if need > 0.0 and p.stage_hours >= need:

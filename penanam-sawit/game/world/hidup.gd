@@ -5,10 +5,17 @@ extends Node2D
 
 const HERD := [
 	["ayam0", 1890, 1150], ["ayam1", 1934, 1168], ["ayam2", 1880, 1190], ["ayam0", 470, 1448], ["ayam1", 500, 1470], ["ayam2", 2290, 1436], ["ayam0", 2170, 1812],
-	["ayam1", 4240, 1822], ["ayam2", 4450, 1816], ["sapi", 2700, 1930], ["sapi", 2790, 1960], ["sapi", 4860, 2010], ["kucing", 1450, 1450], ["kucing", 2380, 1812], ["kucing", 4960, 1462]]
+	["ayam1", 4240, 1822], ["ayam2", 4450, 1816], ["sapi", 2700, 1930], ["sapi", 2790, 1960], ["sapi", 4860, 2010], ["kucing", 1450, 1450], ["kucing", 2380, 1812], ["kucing", 4960, 1462],
+	["kambing0", 2240, 1960], ["kambing1", 2290, 1990], ["kambing2", 2200, 2000], ["bebek0", 1960, 2040], ["bebek1", 1985, 2060], ["bebek0", 2010, 2048], ["anjing0", 2520, 1500], ["anjing1", 5200, 1500], ["anjing0", 7700, 3900],
+	["kucing1", 9330, 1640], ["kucing2", 9300, 2050], ["ayam1", 7640, 4080], ["ayam2", 7700, 4110], ["bebek1", -560, 2010], ["bebek0", -600, 2030]]
+## Satwa liar: menjauh dari orang dan kendaraan, dan tidak keluar dari tempat hidupnya.
+const LIAR := [["rusa", 1560, 470, 110.0], ["rusa", 1625, 505, 110.0], ["rusa", 2010, 380, 110.0], ["rusa", 8480, 300, 120.0], ["rusa", 8540, 330, 120.0], ["biawak", 9120, 4180, 60.0], ["biawak", 9010, 4360, 60.0], ["biawak", 3000, 2560, 60.0]]
+const PIPIT := [[2061, 1880], [-1088, 2700], [8800, 520], [7021, 1720], [9700, 1500], [1890, 4010], [4400, 3300]]
 
 var beasts: Array = []
 var egrets: Array = []
+var pipit: Array = []
+var _pompa: Array = []
 var monkeys: Array = []
 var fish := {}
 var hornbill := {"sp": null, "v": Vector2.ZERO, "w": 9.0}
@@ -22,6 +29,15 @@ func setup(sorted_: Node2D) -> void:
 	for h in HERD:
 		var at := Vector2(h[1], h[2])
 		beasts.append({"sp": _add("%s/jalan/0" % h[0], at), "img": h[0], "home": at, "to": at, "w": randf_range(1.0, 5.0), "t": randf() * 4.0, "v": 34.0 if h[0].begins_with("ayam") else (20.0 if h[0] == "sapi" else 40.0), "act": false})
+	for h in LIAR:
+		var at := Vector2(h[1], h[2])
+		beasts.append({"sp": _add("%s/jalan/0" % h[0], at), "img": h[0], "home": at, "to": at, "w": randf_range(1.0, 5.0), "t": randf() * 4.0, "v": 36.0 if h[0] == "rusa" else 22.0, "act": false, "takut": h[3]})
+	for h in PIPIT:
+		for i in 5:
+			var at := Vector2(h[0], h[1]) + Vector2(randf_range(-46, 46), randf_range(-22, 22))
+			pipit.append({"sp": _add("pipit/diam/0", at), "home": at, "t": randf() * 5.0, "fly": 0.0, "v": Vector2.ZERO})
+	for p in Db.map.get("pompa", []):
+		_pompa.append(_add("pompa/0", Vector2(p[0], p[1])))
 	for i in [6, 16, 33, 42, 50]:
 		var r: Array = Db.map.sungai[i]
 		var side := -1.0 if i % 4 == 0 else 1.0
@@ -64,6 +80,8 @@ func tick(delta: float, view: Rect2, night: float, grid: WorldGrid, wet: bool, p
 			_graze(c, sp, delta, grid, player)
 	for e in egrets:
 		_egret(e, delta, near, player)
+	for b in pipit:
+		_burung(b, delta, near, player, night, wet)
 	for m in monkeys:
 		m.sp.visible = near.has_point(m.sp.position)
 		m.t += delta * 1.5
@@ -85,13 +103,16 @@ var _dark := false
 
 func _graze(c: Dictionary, sp: Sprite2D, delta: float, grid: WorldGrid, player: Vector2) -> void:
 	c.t += delta * 7.0
-	var cat: bool = c.img == "kucing"
+	var cat: bool = c.img.begins_with("kucing")
 	if c.img.begins_with("ayam") and sp.position.distance_to(player) < 34.0:
 		c.to = sp.position + (sp.position - player).normalized() * 60.0          # ayam kabur dari kaki
 		c.w = 0.0
+	if c.has("takut") and sp.position.distance_to(player) < c.takut:
+		c.to = sp.position + (sp.position - player).normalized() * 90.0
+		c.w = 0.0
 	if c.w > 0.0:
 		c.w -= delta
-		var idle: String = "duduk" if cat else ("makan" if c.img == "sapi" else "patuk")
+		var idle: String = "duduk" if cat or c.img.begins_with("anjing") else ("makan" if c.img in ["sapi", "rusa"] or c.img.begins_with("kambing") else "patuk")
 		var n := Art.frames("obj/%s/%s" % [c.img, idle])
 		var still: String = "obj/%s/jalan/0" % c.img
 		Art.put(sp, "obj/%s/%s/%d" % [c.img, idle, int(c.t * (0.16 if c.img == "sapi" else 0.5)) % maxi(1, n)] if n > 0 and (cat or c.act) else still)
@@ -113,6 +134,39 @@ func _graze(c: Dictionary, sp: Sprite2D, delta: float, grid: WorldGrid, player: 
 	sp.position = q2
 	sp.scale.x = -1.0 if d.x < 0.0 else 1.0
 	Art.put(sp, "obj/%s/jalan/%d" % [c.img, int(c.t * (0.7 if c.img == "sapi" else 1.4)) % 4])
+
+
+## Kawanan pipit mematuk di tanah, terbang serempak saat didekati, lalu kembali. Malam dan hujan mereka tidak kelihatan.
+func _burung(b: Dictionary, delta: float, near: Rect2, player: Vector2, night: float, wet: bool) -> void:
+	var sp: Sprite2D = b.sp
+	b.t += delta
+	if b.fly > 0.0:
+		b.fly -= delta
+		sp.position += b.v * delta
+		Art.put(sp, "obj/pipit/terbang/%d" % (int(b.t * 14.0) % 4))
+		if b.fly <= 0.0:
+			sp.position = b.home
+		sp.visible = near.has_point(sp.position)
+		return
+	sp.visible = night < 0.4 and not wet and near.has_point(sp.position)
+	if not sp.visible:
+		return
+	Art.put(sp, "obj/pipit/diam/%d" % (int(b.t * 2.6) % 2))
+	if sp.position.distance_to(player) < 58.0:
+		b.fly = randf_range(7.0, 11.0)
+		b.v = Vector2((sp.position - player).normalized().x * 90.0 + randf_range(-26, 26), randf_range(-86, -54))
+		sp.scale.x = -1.0 if b.v.x < 0.0 else 1.0
+		if randf() < 0.3: Sfx.play("kepak", 0.3)
+
+
+## Pompa angguk di ladang minyak. Berhenti saat petir, seperti kata Bayu.
+func pompa(t: float, view: Rect2, s: GameState) -> void:
+	var mati: bool = s.weather == "petir" or s.event_effect("minyak") < 1.0
+	for i in _pompa.size():
+		var sp: Sprite2D = _pompa[i]
+		sp.visible = view.grow(120).has_point(sp.position)
+		if sp.visible and not mati:
+			Art.put(sp, "obj/pompa/%d" % (int(t * 5.0 + i * 3) % 8))
 
 
 func _egret(e: Dictionary, delta: float, near: Rect2, player: Vector2) -> void:
@@ -192,7 +246,10 @@ func _draw() -> void:
 		return
 	for i in flies.size():
 		var f: Dictionary = flies[i]
-		if i % 2 == 0:
+		if i % 5 == 0:
+			var nm := "obj/kupu%d/%d" % [i % 3, int(_t * 9.0 + i) % 4] if i % 2 == 0 else "obj/capung/%d" % (int(_t * 18.0) % 2)
+			draw_texture(Art.tex(nm), (f.p + Art.offset(nm)).round())
+		elif i % 2 == 0:
 			var open := 2.0 if sin(_t * 16.0 * f.s + i) > 0.0 else 1.0
 			draw_rect(Rect2((f.p - Vector2(open, 1)).round(), Vector2(open, 2)), f.c)
 			draw_rect(Rect2((f.p + Vector2(1, -1)).round(), Vector2(open, 2)), f.c)

@@ -2,7 +2,7 @@ extends DasarUji
 ## Uji penduduk: jadwal, perjalanan sehari penuh, obrolan tanpa pemain, kabar, hubungan, dan dagangan.
 ## godot --headless --path . res://tests/penduduk.tscn
 
-const MALAM := ["polisi_malam", "rs_malam", "ronda"]      ## yang memang bekerja malam
+const MALAM := ["polisi_malam", "rs_malam", "ronda", "minyak_malam", "jaga_suar"]      ## yang memang bekerja malam
 
 
 func dunia(sim: Sim, lihat := Vector2(544, 1440)) -> World:

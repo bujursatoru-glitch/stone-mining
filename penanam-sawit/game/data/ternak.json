@@ -1,0 +1,12 @@
+{
+  "pakan": 6000, "ruang": [8, 18, 34], "sakit_hari": 3,
+  "jenis": [
+    {"id": "ayam", "nama": "Ayam Kampung", "ikon": "muka_ayam", "sprite": ["ayam0", "ayam1", "ayam2"], "harga": 45000, "jual": 85000, "level": 3, "dewasa": 4, "ruang": 1, "pakan": 1, "hasil": {"item": "telur", "n": 2, "hari": 1}, "umur": 60, "anak": 0.22, "teks": "Dewasa empat hari, lalu bertelur tiap pagi. Tidak pernah tahu jam sebenarnya."},
+    {"id": "bebek", "nama": "Bebek", "ikon": "muka_bebek", "sprite": ["bebek0", "bebek1"], "harga": 60000, "jual": 115000, "level": 4, "dewasa": 5, "ruang": 1, "pakan": 1, "hasil": {"item": "telur", "n": 3, "hari": 2}, "umur": 60, "anak": 0.18, "teks": "Senang hujan. Selalu berjalan seperti sedang terlambat rapat."},
+    {"id": "kambing", "nama": "Kambing", "ikon": "muka_kambing", "sprite": ["kambing0", "kambing1", "kambing2"], "harga": 650000, "jual": 1150000, "level": 6, "dewasa": 7, "ruang": 3, "pakan": 2, "hasil": {"item": "kompos", "n": 2, "hari": 1}, "umur": 90, "anak": 0.1, "teks": "Kotorannya jadi kompos. Memakan apa saja, termasuk daftar belanja."},
+    {"id": "sapi", "nama": "Sapi", "ikon": "muka_sapi", "sprite": ["sapi"], "harga": 2600000, "jual": 4300000, "level": 8, "dewasa": 10, "ruang": 5, "pakan": 3, "hasil": {"item": "susu", "n": 4, "hari": 1}, "umur": 120, "anak": 0.06, "teks": "Susu setiap pagi dan tatapan yang membuatmu mengaku salah."},
+    {"id": "kucing", "nama": "Kucing", "ikon": "muka_kucing", "sprite": ["kucing", "kucing1", "kucing2"], "harga": 80000, "jual": 0, "level": 3, "dewasa": 3, "ruang": 1, "pakan": 1, "umur": 200, "anak": 0.0, "jasa": "hama", "teks": "Mengusir tikus dan hama kebun. Sebagai imbalan, kamu boleh mengelusnya."},
+    {"id": "anjing", "nama": "Anjing Penjaga", "ikon": "muka_anjing", "sprite": ["anjing0", "anjing1"], "harga": 150000, "jual": 0, "level": 4, "dewasa": 4, "ruang": 2, "pakan": 1, "umur": 200, "anak": 0.0, "jasa": "jaga", "teks": "Menjaga kebun di malam hari. Pencuri tandan berpikir dua kali."}
+  ],
+  "nama": ["Jago", "Belang", "Cemong", "Manis", "Bulan", "Kopi", "Gembul", "Pelan", "Kecap", "Tahu", "Tempe", "Mendung", "Kilat", "Bolu", "Garam", "Dodol", "Rambutan", "Lempok", "Kerupuk", "Bintang", "Onde", "Kelapa", "Jagung", "Sagu"]
+}

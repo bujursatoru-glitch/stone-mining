@@ -236,6 +236,10 @@ func _baju(i: int) -> void:
 
 
 # ---------------------------------------------------------------- uang
+func _l_modal(l: Array) -> void:
+	HalModal.sisip(self, l[1], l[2] if l.size() > 2 else "")
+
+
 func _l_bank(_l: Array) -> void:
 	add_child(Kit.head(Db.t("Tabungan")))
 	add_child(Kit.item(Kit.icon("uang"), Db.t("Saldo %s") % Fmt.rp(s.tabungan), Db.t("Bunga permainan %s%% setiap tanggal 1. Uang di dompet %s.") % [Fmt.dec(float(Db.bal.layanan.bunga_tabungan) * 100.0), Fmt.rp(s.money)]))

@@ -36,7 +36,7 @@ func uji_data_saling_cocok() -> bool:
 
 
 func uji_tabel_pengali_prd() -> bool:
-	var want := {"normal": 1.0, "fresh": 1.5, "golden": 3.0, "giant": 5.0, "crystal": 10.0, "electric": 20.0, "rainbow": 50.0, "celestial": 100.0, "ancient": 250.0}
+	var want := {"normal": 1.0, "fresh": 1.5, "mossy": 2.0, "golden": 3.0, "ember": 4.0, "honey": 7.0, "giant": 5.0, "crystal": 10.0, "electric": 20.0, "rainbow": 50.0, "celestial": 100.0, "ancient": 250.0}
 	eq(Db.muts.size(), want.size(), "jumlah mutasi")
 	for id in want: eq(float(Db.get_def("mut", id).kali), want[id], id)
 	eq(Mutation.multiplier(["golden", "electric"]), 60.0, "Golden + Electric")

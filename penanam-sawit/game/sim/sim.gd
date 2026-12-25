@@ -110,6 +110,7 @@ func _hour() -> void:
 		Istirahat.jam(s)
 		_kesehatan()
 	Musim.jam(s)
+	Ternak.jam(s)
 	if _tidur: Sosial.jam(s)
 	else: _kumpul = Sosial.siapkan(s)
 	Acara.jam(self)
@@ -152,6 +153,8 @@ func _drain(n: int) -> void:
 		var p: Palm = s.palms.get(k)
 		if p == null:
 			continue
+		_env["tanah"] = Tanah.laju(s, p.parcel)
+		_env["mutu_tanah"] = Tanah.mutu(s, p.parcel)
 		var r := Growth.tick_hour(p, _env, rng)
 		if r != "":
 			kabar.emit("pohon", {"key": k, "apa": r})
@@ -228,6 +231,10 @@ func _new_day() -> void:
 		report.kabar.append(mt)
 	report.kabar.append_array(Buku.hari(s))
 	report.kabar.append_array(Kopdes.hari(s))
+	report.kabar.append_array(Kredit.hari(s))
+	report.kabar.append_array(Properti.hari(s, rng))
+	report.kabar.append_array(Ternak.hari(s, rng))
+	Tanah.hari(s)
 	report.kabar.append_array(Bedeng.hari(s, WeatherLogic.is_wet(s.weather_prev)))
 	report.kabar.append_array(Mbg.hari(s))
 	report.kabar.append_array(Sekolah.hari(s))
@@ -260,7 +267,7 @@ func _new_day() -> void:
 	if ask != "":
 		report.kabar.append(Db.t("%s menunggu keputusanmu: %s.") % [Db.get_def("npc", Db.get_def("putusan", ask).dari).nama, Db.get_def("putusan", ask).judul])
 	for k in s.palms:
-		if rng.randf() < Db.bal.tumbuh.peluang_hama_harian * (1.0 + s.palms[k].weeds / 60.0) and s.palms[k].pests <= 0.0 and s.palms[k].growth_stage < Palm.PEREMAJAAN:
+		if rng.randf() < Db.bal.tumbuh.peluang_hama_harian * Ternak.jasa(s, "hama") * (1.0 + s.palms[k].weeds / 60.0) and s.palms[k].pests <= 0.0 and s.palms[k].growth_stage < Palm.PEREMAJAAN:
 			s.palms[k].pests = 12.0
 	_spawn_world(false)
 	s.lestari = clampf(s.lestari - s.trash.size() * Db.bal.lestari.turun_sampah * 0.2, 0.0, 100.0)
@@ -510,6 +517,7 @@ func act(key: String, action: String) -> Dictionary:
 	var x: Dictionary = Db.bal.xp
 	var p: Palm = s.palms.get(key)
 	var out := {"ok": true, "pesan": "", "aksi": action, "juga": []}
+	var fert := fertilizer()
 	match action:
 		"bersihkan":
 			s.spots[key] = 1
@@ -578,6 +586,7 @@ func act(key: String, action: String) -> Dictionary:
 			s.bump("remaja")
 			s.lestari = minf(100.0, s.lestari + 0.6)
 			gain_xp(x.tanam * 2)
+	Tanah.garap(s, key.get_slice(":", 0), fert if action == "pupuk" else action)
 	after()
 	return out
 
@@ -602,6 +611,14 @@ func _perks(key: String, p: Palm, ids: Array) -> Array:
 					elif q.bears() and q.fruit < 1.0: q.fruit = minf(0.99, q.fruit + 0.25)
 			"rainbow":
 				for k in near: s.palms[k].luck = 3.0
+			"mossy":
+				Tanah.ubah(s, p.parcel, 6.0)
+			"ember":
+				for k in near: s.palms[k].weeds = 0.0
+				p.stage_hours += 6.0
+			"honey":
+				s.bag.add("madu", 1)
+				for k in near: s.palms[k].luck = maxf(s.palms[k].luck, 1.6)
 			"celestial":
 				s.energy = s.max_energy()
 			"ancient":
@@ -872,6 +889,8 @@ func request_doc(id: String) -> bool:
 func set_vehicle(id: String) -> String:
 	if id != "" and not s.vehicles.has(id):
 		return Db.t("Belum punya")
+	if id != "" and Properti.disewa(s, id):
+		return Db.t("Sedang disewa sampai besok")
 	var before := s.active_vehicle
 	if before == id:
 		return ""
@@ -1007,6 +1026,8 @@ func hurt_vehicle(n: float) -> void:
 func fetch_vehicle(id: String, at: Vector2) -> String:
 	if not s.vehicles.has(id):
 		return Db.t("Belum punya")
+	if Properti.disewa(s, id):
+		return Db.t("Sedang disewa sampai besok")
 	if s.vehicles[id].get("mogok", false):
 		return Db.t("Masih mogok. Panggil Andi dulu.")
 	if Db.get_def("vehicle", id).get("air", false):

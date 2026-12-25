@@ -241,10 +241,12 @@ def kantor_kebun(teks, c='5f8a5a', lis='2f5f3a'):
     g = Bgn(); D = polos('ebe6d0'); g.k(-82, 82, 0, 76, 0, 8, BETON); g.k(-80, 80, 0, 74, 8, 56, D); g.k(-80.5, 80.5, -.8, 0, 8, 20, polos(c)); g.pintu(-10, 8, w=22, h=38, c='4a3a2c'); jendela_deret(g, (-58, -34, 26, 54), 25, w=18, h=19); g.pelana(-90, 90, -12, 84, 56, 28, seng(c, .1), dinding=D, dx=9); g.teras(-78, 78, 20, 8, 48, 6, False, atap=seng(c, .1), tur=6); g.papan(0, -22, 56, 4 * len(teks) + 16, 11, teks, lis); return g
 
 
-def gudang_besar(teks='GUDANG TBS', c='a8573f', d='b9b7a4'):
+def gudang_besar(teks='GUDANG TBS', c='a8573f', d='b9b7a4', isi=True):
     g = Bgn(); D = seng(d, .25); g.k(-104, 104, 0, 92, 0, 6, BETON); g.k(-102, 102, 0, 90, 6, 72, D)
     for x in (-54, 40): g.k(x - 26, x + 26, -2, 0, 6, 54, seng('5f7a6a', .2)); g.k(x - 28, x + 28, -2.6, 0, 54, 57, HITAM)
-    g.pelana(-111, 111, -10, 100, 72, 32, seng(c, .4), dinding=D, dx=8); g.papan(-8, -11, 76, 4 * len(teks) + 18, 12, teks, '9a4a2a'); muatan_di(g, 72, 98, -18, -4, 0, 4.6, 2, 9); return g
+    g.pelana(-111, 111, -10, 100, 72, 32, seng(c, .4), dinding=D, dx=8); g.papan(-8, -11, 76, 4 * len(teks) + 18, 12, teks, '9a4a2a')
+    if isi: muatan_di(g, 72, 98, -18, -4, 0, 4.6, 2, 9)
+    return g
 
 
 def kantor_tambang():

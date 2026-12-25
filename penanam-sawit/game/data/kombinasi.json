@@ -8,5 +8,9 @@
   {"id": "moyang", "nama": "Moyang Sotek", "isi": ["ancient", "giant"], "kali": 1.6, "teks": "Tetua kebun. Orang menurunkan suara di dekatnya."},
   {"id": "fajar_purba", "nama": "Fajar Purba", "isi": ["ancient", "golden"], "kali": 1.6, "teks": "Emas yang lebih tua daripada desa."},
   {"id": "pelangi_embun", "nama": "Pelangi Embun", "isi": ["fresh", "rainbow"], "kali": 1.35, "teks": "Tujuh warna dan bau tanah basah."},
-  {"id": "malam_abadi", "nama": "Malam Abadi", "isi": ["ancient", "celestial"], "kali": 2.0, "teks": "Baru ada satu catatan tentang ini, dan tulisannya sudah pudar."}
+  {"id": "malam_abadi", "nama": "Malam Abadi", "isi": ["ancient", "celestial"], "kali": 2.0, "teks": "Baru ada satu catatan tentang ini, dan tulisannya sudah pudar."},
+  {"id": "rimba_hujan", "nama": "Rimba Hujan", "isi": ["mossy", "fresh"], "kali": 1.2, "teks": "Sepetak hutan hujan di satu tandan. Anggreknya menyusul."},
+  {"id": "lava_emas", "nama": "Lava Emas", "isi": ["ember", "golden"], "kali": 1.3, "teks": "Emas cair yang lupa menetes."},
+  {"id": "ratu_lebah", "nama": "Ratu Lebah", "isi": ["honey", "golden"], "kali": 1.35, "teks": "Mahkotanya berdengung pelan. Tidak ada yang berani memotong duluan."},
+  {"id": "api_badai", "nama": "Api Badai", "isi": ["ember", "electric"], "kali": 1.45, "teks": "Berkilat dan membara. Asuransi tidak punya kolom untuk ini."}
 ]

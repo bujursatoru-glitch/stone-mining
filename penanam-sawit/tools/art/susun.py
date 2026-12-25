@@ -8,7 +8,7 @@ from PIL import Image
 
 
 def tugas():
-    import orang, kendaraan, bangunan, kota, alam, gerak
+    import orang, kendaraan, bangunan, kota, perluasan, alam, gerak
     N = [n for n in orang.ORANG if n not in kendaraan.kendaraan_kota.PENGENDARA]
     t = [('orang', n, 'orang') for n in N] + [('potret', n, 'ui') for n in N]
     for v in kendaraan.VARIAN: t.append(('kendaraan', v, 'kendaraan' if v.split('_')[0] in ('sepeda', 'motor', 'traktor', 'perahu') else 'kendaraan'))
@@ -16,7 +16,7 @@ def tugas():
     import palms
     for s in palms.STAGES:
         for m in (palms.MUT if s in ('dewasa', 'produktif', 'tua') else ['normal']): t.append(('sawit', (s, m), 'dunia'))
-    t += [('alam', None, 'dunia'), ('perabot', None, 'dunia'), ('perabot_kota', None, 'dunia'), ('lama', None, 'ui')]
+    t += [('alam', None, 'dunia'), ('perabot', None, 'dunia'), ('perabot_kota', None, 'dunia'), ('perluasan', None, 'dunia'), ('lama', None, 'ui')]
     return t
 
 
@@ -37,7 +37,7 @@ def kerja(a):
         for ar in range(9):
             for f in range(k.VARIAN[x][3]): tambah(f'k/{x}/{ar}/{f}', k.kendaraan(x, ar, f), (k.KANVAS[2], k.KANVAS[3]))
     elif jenis == 'bangunan':
-        import bangunan as b, kota
+        import bangunan as b, kota, perluasan
         import numpy as np
         cv, an, malam, asap = b.bangunan(x); tambah('bgn/' + x, cv, an)
         if malam: tambah('malam/' + x, malam, an)
@@ -61,6 +61,9 @@ def kerja(a):
         import perabot_acara
         import perabot_cerita, perabot_desa, perabot_gawat
         for n, (c, an) in {**perabot_kota.perabot_kota(), **perabot_acara.perabot_acara(), **perabot_desa.perabot_desa(), **perabot_gawat.perabot_gawat(), **perabot_cerita.perabot_cerita()}.items(): tambah('obj/' + n, c, an)
+    elif jenis == 'perluasan':
+        import perluasan
+        for n, (c, an) in perluasan.perluasan().items(): tambah('obj/' + n, c, an)
     elif jenis == 'lama':
         import props
         import ikon

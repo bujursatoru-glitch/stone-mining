@@ -96,6 +96,10 @@ static func migrate(d: Dictionary) -> Dictionary:
 			kenal[id] = clampf(20.0 + float(d.relations[id]) * 0.4, 0.0, 100.0)
 		d["percaya"] = kenal
 		d["v"] = 5
+	# v5 -> v6: batin warga, pinjaman bank, aset, ponsel, ternak, dan tutorial. Pemain lama tidak diajari dari awal lagi
+	if int(d.get("v", 0)) == 5:
+		d["latihan"] = {"lewat": true}
+		d["v"] = 6
 	return d
 
 

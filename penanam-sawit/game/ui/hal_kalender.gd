@@ -2,7 +2,7 @@ class_name HalKalender
 extends Halaman
 ## Kalender bulan berjalan, musim, sungai, bahaya api, dan jam buka tempat-tempat penting.
 
-const TEMPAT := ["toko", "lapak", "pembibitan", "bengkel", "balai", "warung", "kopdes", "puskesmas", "los_desa", "dapur_mbg", "kantor_riski", "pabrik", "bank", "swalayan", "pelelangan", "kantor_bian"]
+const TEMPAT := ["toko", "lapak", "pembibitan", "bengkel", "balai", "warung", "kopdes", "puskesmas", "los_desa", "dapur_mbg", "kantor_riski", "pabrik", "bank", "swalayan", "pelelangan", "kantor_bian", "graha_iky", "showroom"]
 const WARNA := {"hujan": Color("4f86a8"), "peralihan": Color("8a9a5b"), "kemarau": Color("d39a3a")}
 
 
