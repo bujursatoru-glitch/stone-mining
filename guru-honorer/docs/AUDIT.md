@@ -19,6 +19,8 @@ Tidak ada sistem permainan yang dihapus. Simpanan tetap memakai format yang sama
 | Kinerja | Setiap ikon digambar dari puluhan garis: antarmuka saja 185 draw call | Satu lembar ikon: 51 draw call |
 | Kinerja | Bangunan digambar ulang per material untuk bayangan | Satu mesh khusus bayangan per bangunan |
 | Kinerja | Perabot dan pohon jauh digambar per jenis | Digabung per petak dan per material |
+| Performa di HP | RAM tidak terbaca di Android, dan Terapkan membekukan layar tanpa penjelasan di perangkat lambat | RAM dibaca lewat Java, setelan diterapkan bertahap dengan garis kemajuan |
+| Animasi | Penjaga sekolah menyapu tanpa sapu, celana menembus baju yang tidak dimasukkan | Sapu digenggam dua tangan dengan IK, bentuk celana di balik baju diperbaiki untuk 4 tokoh |
 
 ## Urutan pengerjaan
 1. Animasi dan rig tokoh.

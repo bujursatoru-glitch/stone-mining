@@ -18,7 +18,27 @@ peluang terbaik di kelas itu.
 | Simpanan rusak | `tests/simpan.gd` | Pulih dari cadangan atau ditolak dengan aman (diuji di 0.1.1, kode simpanan tidak berubah) |
 | APK | `apksigner`, `zipalign`, `aapt` | Tanda tangan v2 dan v3 sah, Android 7.0 ke atas, ARM 32 dan 64 bit |
 
-@@EMU@@
+## Di Android (emulator Android 9, 1280×576, OpenGL ES 3.1)
+Emulator ini menggambar dengan CPU, sekitar 1–3 FPS. Jadi yang dinilai hanya apakah semuanya bekerja, **bukan** kecepatannya.
+Emulator memakai paket x86 dari kode dan aset yang sama. APK rilis berisi pustaka ARM dan belum pernah dijalankan di HP.
+
+| Uji | Hasil |
+|---|---|
+| Dipasang sebagai pembaruan di atas 0.1.1 | Berhasil, simpanan lama tetap bisa dilanjutkan |
+| Joystick, kamera, jeda, Pengaturan | Bekerja |
+| Mengubah preset, lalu Terapkan | Berlaku. Sangat Rendah ke Rendah dan kembali lagi |
+| Aplikasi ditutup paksa lalu dibuka | Preset yang dipilih tetap dipakai |
+| Galat shader atau skrip | Tidak ada di log |
+| Waktu muat | 213 detik menjadi 127 detik di emulator (sebagian mungkin karena cache shader). Di PC 5,4 menjadi 4,2 detik |
+
+Tiga masalah hanya terlihat di Android dan sudah diperbaiki:
+- RAM tidak terbaca (Godot mengembalikan -1), sehingga saran preset mengabaikannya. Sekarang dibaca dari `/proc/meminfo`.
+- Sesudah Terapkan, layar membeku lebih dari satu menit karena semua shader disusun ulang dalam satu bingkai, tanpa
+  penjelasan apa pun. Sekarang dikerjakan bertahap di balik layar "Menerapkan setelan" dengan garis kemajuan.
+- Tombol yang membuang dirinya sendiri saat disentuh memicu galat kecil di mesin. Sekarang dijalankan sesudah sentuhan selesai.
+
+**Untuk mengukur di HP:** Pengaturan, Grafis dan Performa, nyalakan "Tampilkan FPS". Angka FPS, bingkai terlama, dan nama
+preset muncul di kiri bawah.
 
 ## Beban adegan (`tests/ukur.gd`, OpenGL ES 3.0, lima lokasi)
 | Preset | Draw call | Segitiga | Tekstur di GPU | Skala gambar |

@@ -3,7 +3,8 @@
 ## Tahap
 | Tahap | Isi | Keadaan |
 |---|---|---|
-| 1. Vertical slice | Tiga hari, satu kelas, 17 NPC, 9 aktivitas mapel, 3 akhir | Selesai, perlu uji di ponsel |
+| 1. Vertical slice | Tiga hari, satu kelas, 17 NPC, 9 aktivitas mapel, 3 akhir | Selesai |
+| 1b. Poles 0.2.0 | Animasi, grafis, antarmuka, preset performa, kredit | Selesai, perlu uji di ponsel |
 | 2. Uji perangkat | FPS, panas, memori, dan sentuhan di ponsel kelas bawah, menengah, dan atas | Berikutnya |
 | 3. Satu semester | Kalender penuh, ujian, rapor, rapat wali murid, topik tambahan | Belum |
 | 4. Dua akhir lagi | Achievement dan Legacy, alur PPPK dan kelulusan | Belum |

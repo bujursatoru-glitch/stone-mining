@@ -8,5 +8,8 @@
 - **Karakter**: proporsi wajar, kulit sawo matang beragam, seragam SMP putih-biru, batik motif buatan sendiri.
   Murid selalu berpakaian lengkap; tubuh di bawah pakaian tidak pernah dibuat.
 - **Kamera cerita**: bergerak pelan, setinggi mata, dan memberi ruang kosong. Tidak ada musik yang memaksa haru.
+- **Antarmuka**: teks dan ikon langsung di atas gambar, dengan kabut gelap tipis di tepi supaya terbaca. Kotak hanya untuk
+  hal yang memang harus ditekan. Garis kuning kunyit pendek menandai yang sedang dipilih.
+- **Tumbuhan**: akasia, meranti, sawit, kelapa, pisang, bambu, nipah, dan alang-alang. Warna daun berbeda sedikit per pohon.
 - **Huruf**: Lora (judul), Plus Jakarta Sans (antarmuka), Kalam (tulisan tangan).
 - **Teks**: kalimat pendek. Tokoh boleh bercanda. Tidak ada tokoh jahat tunggal, dan tidak ada tuduhan ke lembaga nyata.

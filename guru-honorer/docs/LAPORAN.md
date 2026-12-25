@@ -39,3 +39,6 @@ peta cahaya, serta semua data cerita, misi, jadwal, dan adegan di `data/`. Kode 
 
 ## Sengaja ditunda (bagian 24.2)
 Dunia terbuka besar, puluhan NPC, simpanan awan, sulih suara penuh, dan semua akhir cerita.
+
+## Versi 0.2.0
+Audit, temuan, dan perubahan versi ini ada di [AUDIT.md](AUDIT.md). Hasil ujinya ada di [QA.md](QA.md).
