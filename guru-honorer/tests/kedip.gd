@@ -83,11 +83,19 @@ func _menu(ke: int, lama_: float, jawab: String) -> void:
 	var t := Time.get_ticks_msec(); var dijawab := false
 	while Time.get_ticks_msec() - t < lama_ * 1000:
 		await bingkai()
+		if _usai == 0 and catat.size() > 8 and not St.menerapkan: _usai = Time.get_ticks_msec() - t
 		if jawab != "" and not dijawab and tombol(jawab): dijawab = true; print("tekan ", jawab)
 		if foto != "" and catat.size() in [9, 16, 30]: root.get_texture().get_image().save_png("%s_%d.png" % [foto, catat.size()])
 	var n := 0; var ur := ""; var kini := -1
+	print("layar: tertahan paling lama %d ms, selesai menerapkan sesudah %d ms" % [_lama(), _usai])
 	for c in catat:
 		var k := 0 if c[1] < .056 else 1      # layar penuh warna tirai
 		if k != kini: ur += " %.1fs:%s" % [(c[0] - catat[0][0]) / 1000.0, ["HITAM", "gambar"][k]]; n += 1; kini = k
 	print("layar: paling gelap %.3f, sebelum ditekan %.3f" % [catat.map(func(c): return c[1]).min(), catat[0][1]])
 	print("layar: ", ur); print("pergantian hitam/gambar: ", n - 1, "   preset akhir: ", St.PRESET[St.preset_dari(St.g)] if St.preset_dari(St.g) < 5 else "Kustom", "   terang ", catat.map(func(c): return snappedf(c[1], .01)).slice(0, 8))
+
+var _usai := 0
+func _lama() -> int:
+	var m := 0
+	for i in range(1, catat.size()): if catat[i][0] - catat[0][0] <= _usai: m = maxi(m, catat[i][0] - catat[i - 1][0])
+	return m

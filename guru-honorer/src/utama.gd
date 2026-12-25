@@ -110,23 +110,62 @@ func _siapkan_gambar(bar: LayarMuat) -> void:
 		n.segarkan(6.72, true)
 	pemain.cam_bebas = true
 	_cam_judul(0)
-	await _panaskan(48, func(x: float): bar.nilai = 65 + 35.0 * x)
+	await _panaskan(24, func(x: float): bar.nilai = 65 + 35.0 * x)
 
 func _panaskan(bagian: int, kemajuan: Callable) -> void:
-	## Tampilkan benda sebagian demi sebagian. Shader dikompilasi bertahap, jadi tidak ada satu bingkai yang tertahan lama.
-	var benda: Array[Node] = dunia.find_children("*", "GeometryInstance3D", true, false).filter(func(g): return g.visible)
+	## Tampilkan benda bertahap supaya shader tidak dikompilasi sekaligus dalam satu bingkai: satu wakil tiap jenis bahan
+	## per bingkai lebih dulu, lalu sisanya beberapa bagian sekali.
+	var benda: Array[Node] = dunia.find_children("*", "GeometryInstance3D", true, false)
+	benda.append_array(pemain.find_children("*", "GeometryInstance3D", true, false))
+	benda = benda.filter(func(g): return g.visible)
+	var wakil := {}
 	for g: GeometryInstance3D in benda:
 		g.visible = false
+		var k := _jenis_bahan(g)
+		if not wakil.has(k): wakil[k] = g
 	get_viewport().disable_3d = false
 	get_viewport().scaling_3d_scale = .25   # yang penting shadernya terkompilasi; dunia masih tertutup
 	var isi := maxi(1, ceili(benda.size() / (4.0 if Engine.has_meta("uji") else float(bagian))))
+	var total := wakil.size() * 3.0 + ceili(float(benda.size()) / isi)
+	var n := 0.0
+	for g: GeometryInstance3D in wakil.values():
+		if not is_instance_valid(g): continue
+		var semula := [g.extra_cull_margin, g.visibility_range_begin, g.visibility_range_end]
+		g.extra_cull_margin = 10000.0   # tetap digambar walau di luar pandangan
+		g.visibility_range_begin = 0.0
+		g.visibility_range_end = 0.0
+		g.visible = true
+		await get_tree().process_frame
+		if not is_instance_valid(g): continue
+		g.visible = false
+		g.extra_cull_margin = semula[0]
+		g.visibility_range_begin = semula[1]
+		g.visibility_range_end = semula[2]
+		n += 3.0
+		kemajuan.call(n / total)
 	for i in range(0, benda.size(), isi):
 		for g: GeometryInstance3D in benda.slice(i, i + isi):
 			if is_instance_valid(g): g.visible = true
-		kemajuan.call(float(i) / benda.size())
 		await get_tree().process_frame
+		n += 1.0
+		kemajuan.call(n / total)
 	Setelan._skala()
 	for i in 2: await get_tree().process_frame
+
+func _jenis_bahan(g: GeometryInstance3D) -> String:
+	## Benda dengan kunci yang sama memakai varian shader yang sama.
+	var mesh: Mesh = null
+	var bahan: Array[Material] = []
+	if g is MeshInstance3D: mesh = g.mesh
+	elif g is MultiMeshInstance3D and g.multimesh: mesh = g.multimesh.mesh
+	if g.material_override: bahan.append(g.material_override)
+	elif mesh:
+		for i in mesh.get_surface_count():
+			bahan.append(g.get_active_material(i) if g is MeshInstance3D else mesh.surface_get_material(i))
+	var kode := {}
+	for m in bahan:
+		kode[m.shader.get_instance_id() if m is ShaderMaterial and m.shader else (m.get_class() if m else "")] = true
+	return "%s|%s|%s|%s" % [g.get_class(), g is MeshInstance3D and g.skin != null, g.cast_shadow, kode.keys()]
 
 const BERAT := ["tekstur", "bayang", "shader", "ao", "pantul", "aa", "pasca"]   # setelan yang membuat shader atau tekstur disusun ulang
 func _terapkan_grafis(d: Dictionary, manual: bool) -> void:
@@ -137,7 +176,7 @@ func _terapkan_grafis(d: Dictionary, manual: bool) -> void:
 	var t := await tutup_beku("Menerapkan setelan")
 	Setelan.tandai(true)   # bila gim tertutup paksa di sini, peluncuran berikutnya memakai mode aman
 	Setelan.atur_grafis(d, manual)
-	await _panaskan(24, func(x: float): t.nilai = x * 100)
+	await _panaskan(10, func(x: float): t.nilai = x * 100)
 	await t.buka()
 	get_tree().create_timer(4.0).timeout.connect(Setelan.tandai.bind(false))
 

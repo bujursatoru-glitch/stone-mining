@@ -45,6 +45,7 @@ Dilaporkan pemain. Direproduksi dengan `tests/kedip.gd`, yang mengikuti alur men
 | Layar ditutup hitam total selama setelan diterapkan | Gambar terakhir dibekukan sebagai penutup (`TutupBeku`), lalu memudar ke gambar baru |
 | Setelan lama kembali sendiri bila "Pertahankan" tidak ditekan dalam 15 detik, sehingga layar hitam sekali lagi | Hitungan mundur dihapus. Setelan menetap, dan FPS hasilnya ditampilkan. Bila gim tertutup saat menerapkan, peluncuran berikutnya memakai mode aman |
 | Deteksi Otomatis berganti-ganti preset di depan pemain | Dilakukan di balik penutup yang sama |
+| Hampir semua shader dikompilasi dalam satu bingkai, sehingga garis kemajuan tampak macet (3,9 detik di PC uji) | Satu jenis bahan per bingkai, termasuk tokoh pemain. Bingkai terlama 1,4 detik |
 
 Pencegahan tambahan: resolusi adaptif tidak lagi bolak-balik di sekitar batas FPS, dan MSAA di HP tidak dipakai bersama fitur
 yang bisa membocorkan memori.
