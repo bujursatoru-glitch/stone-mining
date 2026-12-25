@@ -61,6 +61,8 @@ class Tanda extends Control:
 			var kx := absf(r.size.x / 2 / a.x) if absf(a.x) > .001 else 1e9
 			var ky := absf(r.size.y / 2 / a.y) if absf(a.y) > .001 else 1e9
 			s = r.get_center() + a * minf(kx, ky)
+			# di layar sentuh, pojok bawah kiri dan kanan ditempati joystick dan tombol
+			if Setelan.sentuh() and absf(s.x - size.x * .5) > size.x * .5 - 310: s.y = minf(s.y, size.y - 330 * maxf(1.0, Setelan.v.tombol))
 		GambarPeta.tujuan(self, s, 8)
 		var t := "%d m" % int(jauh)
 		var f := Ui.huruf("Jakarta-Bold")

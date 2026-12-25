@@ -33,6 +33,7 @@ Emulator memakai paket x86 dari kode dan aset yang sama. APK rilis berisi pustak
 | Mengubah preset, lalu Terapkan | Berlaku. Sangat Rendah ke Rendah dan kembali lagi |
 | Aplikasi ditutup paksa lalu dibuka | Preset yang dipilih tetap dipakai |
 | Galat shader atau skrip | Tidak ada di log |
+| 0.2.2: tombol kembali di judul dan di permainan, Lanjutkan, tombol aksi | Bekerja. Gim tidak tertutup, tidak ada galat di log |
 | Waktu muat | 213 detik menjadi 127 detik di emulator (sebagian mungkin karena cache shader). Di PC 5,4 menjadi 4,2 detik |
 
 Tiga masalah hanya terlihat di Android dan sudah diperbaiki:
