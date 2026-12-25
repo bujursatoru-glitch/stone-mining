@@ -26,7 +26,12 @@ static func tingkat(s: GameState, id: String) -> int:
 
 
 static func upah(s: GameState, id: String) -> int:
-	return int(snappedf(float(def(id).upah) * TINGKAT[tingkat(s, id)].kali, 500.0))
+	return int(snappedf(float(def(id).upah) * TINGKAT[tingkat(s, id)].kali * lowong(s, id), 500.0))
+
+
+## Upah naik selama pemberi kerjanya kekurangan orang.
+static func lowong(s: GameState, id: String) -> float:
+	return 1.4 if Dunia.ambil(s, "lowongan").get("arg", []).has("$kerja:" + id) else 1.0
 
 
 ## Pekerjaan yang diberikan orang ini.

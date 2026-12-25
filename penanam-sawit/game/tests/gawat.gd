@@ -418,6 +418,32 @@ func uji_bantu_jalan_listrik() -> bool:
 	return true
 
 
+func uji_bantu_halangan() -> bool:
+	await _bantu("tumbang", "tumbang_kampung", "rusak", 9.0, false)
+	await _bantu("tumbang", "tumbang_timur", "kerja", 9.0)
+	await _bantu("longsor", "longsor_kampung", "rusak", 9.0)
+	await _bantu("longsor", "longsor_bukit", "kerja", 9.0)
+	return true
+
+
+## Angin menumbangkan pohon dan hujan berhari-hari melongsorkan tebing, bukan sembarang hari.
+func uji_halangan_menurut_cuaca() -> bool:
+	var n := {}
+	for e in [["cerah", 0.1], ["angin", 0.2], ["deras", 0.95]]:
+		var g := _sim(6.0, true, 40, e[0])
+		for i in 260:
+			g.s.basah = e[1]
+			g.s.day += 4
+			g.s.kejadian.clear()
+			g.s.lapor["terakhir"] = 0
+			Kejadian._rencana(g)
+			var j: String = g.s.lapor.get("rencana", {}).get("jenis", "")
+			n[e[0] + j] = int(n.get(e[0] + j, 0)) + 1
+	yes(n.get("angintumbang", 0) > n.get("cerahtumbang", 0) * 3, "angin menumbangkan pohon: %s" % n)
+	yes(n.get("deraslongsor", 0) > 8 and n.get("cerahlongsor", 0) == 0, "longsor hanya sesudah hujan: %s" % n)
+	return true
+
+
 func uji_bantu_banjir() -> bool:
 	for t in ["siaga", "naik", "genang", "lumpur"]:
 		if Db.kejadian.jenis.banjir.bantu.has(t):
@@ -504,9 +530,14 @@ func uji_banjir_dari_sungai() -> bool:
 	return true
 
 
-func uji_dua_bulan() -> bool:
+func uji_dua_bulan_a() -> bool: return _dua_bulan(3)
+func uji_dua_bulan_b() -> bool: return _dua_bulan(8)
+func uji_dua_bulan_c() -> bool: return _dua_bulan(21)
+
+
+func _dua_bulan(benih: int) -> bool:
 	Kejadian.dunia = false
-	for sd in [3, 8, 21]:
+	for sd in [benih]:
 		var g := game(sd)
 		g.s.flags["jembatan"] = sd != 3
 		var jumlah := {}

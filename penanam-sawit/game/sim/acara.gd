@@ -36,7 +36,7 @@ static func def(id: String) -> Dictionary:
 ## Acara beserta topik bulan ini. Musyawarah membahas hal yang berbeda setiap bulan.
 static func lengkap(s: GameState, id: String) -> Dictionary:
 	var a := def(id)
-	return a.merged(topik(s, a), true) if a.has("topik") else a
+	return a.merged(topik(s, a), true) if a.has("topik") or a.has("rancang") else a
 
 
 ## Yang disiapkan pemain untuk acara ini, atau {}.
@@ -60,6 +60,8 @@ static func tutup(s: GameState) -> Array:
 
 
 static func topik(s: GameState, a: Dictionary) -> Dictionary:
+	if a.has("rancang"):
+		return Dunia.topik(s, a)
 	var t: Dictionary = a.topik[(s.month() + s.seed_value) % a.topik.size()]
 	var pilih: String = s.acara.get("bahas", {}).get(a.id, "")               # aksi damai: topiknya dari alasan yang sedang terjadi
 	for e in a.topik:
@@ -233,7 +235,7 @@ static func _muat(daerah: Array) -> int:
 
 ## Siapa saja yang datang: {orang: [peran, urutan]}. Sama sepanjang hari.
 static func peserta(s: GameState, a: Dictionary) -> Dictionary:
-	var bahas: Dictionary = topik(s, a).bahas if a.has("topik") else {}
+	var bahas: Dictionary = topik(s, a).bahas if a.has("topik") or a.has("rancang") else {}
 	var bekal := Cerita.bekal(s, a.id)
 	var kunci := "%d:%d:%s:%s:%s:%s" % [s.seed_value, s.day, a.id, s.flags.get("jembatan", false), bahas.get("id", ""), bekal]
 	if _hadir.has(kunci):
@@ -433,6 +435,7 @@ static func jam(sim: Sim) -> void:
 			var u: Dictionary = lengkap(s, id).bahas
 			if int(s.acara.get("putus", {}).get(u.id, {}).get("hari", 0)) != s.day:      # tidak ada pemain, desa tetap memutuskan
 				putuskan(s, u.id, u.putus.keys()[hash("%s%d%d" % [u.id, s.day, s.seed_value]) % u.putus.size()])
+		Dunia.usai_acara(sim, id)
 
 
 ## Kabar yang diketahui salah satu yang hadir didengar oleh semuanya.
@@ -577,7 +580,7 @@ static func ikut(sim: Sim, id: String) -> String:
 	var a := lengkap(s, id)
 	if int(a.ikut.get("biaya", 0)) > 0:
 		Economy.pay(s, int(a.ikut.biaya), "Kegiatan warga")
-	return Tugas.buat(sim, "acara:" + id, a.nama, a.ikon, Kerja.langkah(s, a.bahas.langkah if a.has("bahas") else a.ikut.langkah, hash("%s%d%d" % [id, s.day, s.seed_value])), {"warna": a.ikut.get("seragam", "")})
+	return Tugas.buat(sim, "acara:" + id, a.nama, a.ikon, Kerja.langkah(s, a.bahas.langkah if a.get("bahas", {}).has("langkah") else a.ikut.langkah, hash("%s%d%d" % [id, s.day, s.seed_value])), {"warna": a.ikut.get("seragam", "")})
 
 
 ## Bagian pemain selesai. Kembali isi halaman hasilnya.

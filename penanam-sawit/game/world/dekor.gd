@@ -20,7 +20,7 @@ func siapkan(dunia: World) -> void:
 
 
 static func daftar(s: GameState) -> Array:
-	return Acara.benda(s) + Bedeng.benda(s) + Sekolah.benda(s) + Mbg.benda(s) + Kejadian.benda(s) + Kasus.benda(s) + Siaga.benda(s) + Cerita.benda(s)
+	return Acara.benda(s) + Bedeng.benda(s) + Sekolah.benda(s) + Mbg.benda(s) + Kejadian.benda(s) + Kasus.benda(s) + Siaga.benda(s) + Cerita.benda(s) + Dunia.benda(s)
 
 
 ## Papan yang datang belakangan dan bisa dibaca seperti papan pengumuman.
@@ -41,7 +41,7 @@ func segarkan() -> void:
 		if not isi.has(id):
 			_pasang(id, mau[id])
 			berubah = true
-		_atas(isi[id], mau[id].get("atas", ""))
+		_atas(isi[id], mau[id].get("atas", ""), mau[id].get("naik", 0.0))
 	if berubah:
 		w._mark_n += 1
 		var n := dibaca(w.sim.s).size()
@@ -69,7 +69,7 @@ func _pasang(id: String, b: Dictionary) -> void:
 
 
 ## Gambar kedua di atas benda yang sama, misalnya tanaman di bedengan.
-func _atas(e: Dictionary, img: String) -> void:
+func _atas(e: Dictionary, img: String, naik := 0.0) -> void:
 	if e.img == img:
 		return
 	e.img = img
@@ -78,6 +78,7 @@ func _atas(e: Dictionary, img: String) -> void:
 		e.atas = null
 	if img != "":
 		e.atas = Art.sprite("obj/" + img)
+		e.atas.position.y = -naik
 		e.sp.add_child(e.atas)
 	w._mark_n += 1
 

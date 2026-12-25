@@ -115,6 +115,7 @@ func _hour() -> void:
 	if _tidur: Sosial.jam(s)
 	else: _kumpul = Sosial.siapkan(s)
 	Acara.jam(self)
+	Dunia.jam(self)
 	Cerita.periksa(self)
 	Hp.jam(self)
 	if _tidur:
@@ -249,6 +250,7 @@ func _new_day() -> void:
 	report.kabar.append_array(Suara.hari(self))
 	report.kabar.append_array(Kunjungan.hari(self))
 	report.kabar.append_array(Cerita.hari(self))
+	report.kabar.append_array(Dunia.hari(self))
 	Hp.hari(self)
 	for id in s.docs:
 		if int(s.docs[id]) > 0:
@@ -316,6 +318,7 @@ func _events_day() -> void:
 
 func _start_event(e: Dictionary) -> void:
 	s.events.append({"id": e.id, "sisa": int(e.hari)})
+	Dunia.catat(s, "e:" + e.id)
 	report.kabar.append(e.teks)
 	Kejadian.dari_peristiwa(self, e.id)
 	s.bump("event")

@@ -82,6 +82,8 @@ static func plan(s: GameState, d: Dictionary, tokoh := true, geser := 0.0) -> Ar
 		undangan = Hp.panggil(s, d.id)
 	if undangan.is_empty():
 		undangan = Acara.panggil(s, d.id, fposmod(s.hour + geser, 24.0))
+	if undangan.is_empty():
+		undangan = Dunia.panggil(s, d.id)
 	if not undangan.is_empty():
 		return undangan
 	var e := _entri(s, jadwal(s, d, tokoh), fposmod(s.hour + geser, 24.0))
@@ -103,6 +105,9 @@ static func plan(s: GameState, d: Dictionary, tokoh := true, geser := 0.0) -> Ar
 	if not ingin.is_empty() and (ingin[0] == "" or at.begins_with("dalam:") or not at.contains(":")):       # upacara dan regu kerja tidak ditinggalkan
 		if ingin[0] != "": at = ingin[0]
 		if not at.begins_with("dalam:"): act = ingin[1]
+	var sadar := Dunia.cuaca(s, d, tokoh, at, act, rumah)
+	if not sadar.is_empty():
+		return sadar
 	if s.weather in ["deras", "petir"]:
 		var p := pokok(at)
 		if Db.folk.teduh.has(p):

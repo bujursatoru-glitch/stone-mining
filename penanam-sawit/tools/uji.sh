@@ -3,7 +3,7 @@
 # Yang berjalan bersamaan dibatasi sebanyak inti prosesor (SERENTAK=n mengubahnya); BATAS=detik untuk satu uji; BARIS=n baris hasil.
 cd "$(dirname "$0")/../game" || exit 1
 GODOT=${GODOT:-godot}
-ALL=(uji batin hp aset dunia penduduk lalin kerja desa acara besar gawat siaga cerita kisah permintaan:1/3 permintaan:2/3 permintaan:3/3 kontrol gim:sentuh gim:ketik bahasa muat:1 muat:2 muat:inggris1 muat:inggris2 muat:tempat tahan alur:awal alur:usaha alur:kendaraan alur:akhir tamat:1 tamat:2 tamat:3 laju)
+ALL=(uji peristiwa:data,empat,keadaan,ekonomi,cekcok peristiwa:bantu_semua,gagasan,ulang,cuaca,simpan batin hp aset dunia penduduk lalin kerja desa acara besar gawat:data,penyebab,semua,damkar,barisan gawat:memadamkan,mengajak,mencegah,bantu,menjenguk,halangan gawat:tidur,dari_sungai,jendela,bulan_a gawat:bulan_b gawat:bulan_c siaga cerita kisah permintaan:1/3 permintaan:2/3 permintaan:3/3 kontrol gim:sentuh gim:ketik bahasa muat:1 muat:2 muat:inggris1 muat:inggris2 muat:tempat tahan alur:awal alur:usaha alur:kendaraan alur:akhir tamat:1 tamat:2 tamat:3 laju)
 [ $# -gt 0 ] && ALL=("$@")
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 "$GODOT" --headless --path . --import > "$T/impor" 2>&1
@@ -21,11 +21,10 @@ done
 lapor() {	# lapor <uji> <kode>
 	local f="$T/${1//\//_}"
 	err=$(grep -c "SCRIPT ERROR" "$f")
-	if [ "$2" -ne 0 ] || [ "$err" -gt 0 ]; then bad=1; echo "GAGAL $1 (kode $2, $err galat skrip)"; else echo "lulus $1"; fi
+	if [ "$2" -ne 0 ] || [ "$err" -gt 0 ]; then touch "$T/gagal"; echo "GAGAL $1 (kode $2, $err galat skrip)"; else echo "lulus $1"; fi
 	grep -E "SALAH|benar|GAGAL|MUAT|TUMPUK|TERPOTONG|TERTINGGAL|Hasil|pemeriksaan|rata-rata|tamat hari|SCRIPT ERROR|  at: .*res://" "$f" | cut -c1-320 | awk '!lihat[$0]++' | head -${BARIS:-16} | sed 's/^/    /'
 }
 
-declare -A pid
 for t in "${siap[@]}"; do
 	# yang mengukur kecepatan berjalan sendirian supaya angkanya jujur
 	if [ "$t" = laju ]; then wait; fi
@@ -33,8 +32,12 @@ for t in "${siap[@]}"; do
 	f=${t//\//_}		# "nama:1/3" berarti sepertiga pertama; garis miringnya tidak boleh ikut ke nama berkas
 	mkdir -p "$T/data_$f"	# tiap uji punya folder simpanan dan pengaturan sendiri
 	a=${t#*:}; [ "$a" = "$t" ] && a=""
-	(XDG_DATA_HOME="$T/data_$f" timeout ${BATAS:-290} "$GODOT" --headless --path . "res://tests/${t%%:*}.tscn" -- $a > "$T/$f" 2>&1; echo $? > "$T/kode_$f") & pid[$t]=$!
+	(	# hasilnya langsung dilaporkan begitu selesai
+		m=$SECONDS
+		XDG_DATA_HOME="$T/data_$f" timeout ${BATAS:-290} "$GODOT" --headless --path . "res://tests/${t%%:*}.tscn" -- $a > "$T/$f" 2>&1; k=$?
+		flock "$T/kunci" bash -c "$(declare -f lapor); T='$T' BARIS='${BARIS:-16}'; lapor '$t' $k; echo '    $((SECONDS - m)) detik'"
+	) &
 done
 wait
-for t in "${siap[@]}"; do lapor "$t" "$(cat "$T/kode_${t//\//_}")"; done
+[ -e "$T/gagal" ] && bad=1
 exit $bad

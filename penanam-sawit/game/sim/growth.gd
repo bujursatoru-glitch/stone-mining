@@ -12,6 +12,22 @@ static func care(p: Palm) -> float:
 	return w * 0.32 + f * 0.28 + g * 0.2 + h * 0.2
 
 
+## Yang menentukan laju tumbuh saat ini: [[ikon, nama, pengali]]. Hasil kalinya adalah laju sebenarnya di `tick_hour`.
+static func faktor(p: Palm, env: Dictionary) -> Array:
+	var b: Dictionary = Db.bal.tumbuh
+	return [["hati", Db.t("Perawatan"), lerpf(b.laju_min, b.laju_maks, care(p))], ["tanah", Db.t("Tanah"), float(env.get("tanah", 1.0))],
+		["w_cerah", Db.t("Cuaca"), float(env.get("tumbuh", 1.0))], ["subur", Db.t("Bibit"), float(Db.get_def("seed", p.seed_type).tumbuh)]]
+
+
+static func laju(p: Palm, env: Dictionary) -> float:
+	return faktor(p, env).reduce(func(a, f): return a * f[2], 1.0)
+
+
+## Perkiraan jam sampai naik ke tahap berikutnya dengan laju ini.
+static func jam_tahap(p: Palm, laju_: float) -> float:
+	return ceilf(maxf(0.0, Db.bal.tumbuh.durasi_jam[p.growth_stage] - p.stage_hours) / maxf(0.1, laju_))
+
+
 ## Perkiraan jam sampai buah siklus ini matang, dengan perawatan seperti sekarang.
 static func jam_buah(p: Palm) -> float:
 	var b: Dictionary = Db.bal.tumbuh
@@ -36,7 +52,7 @@ static func tick_hour(p: Palm, env: Dictionary, rng: RandomNumberGenerator) -> S
 	var target := 25.0 + 75.0 * c
 	p.health = clampf(move_toward(p.health, target, 0.9), 5.0, 100.0)
 	p.productivity = snappedf(lerpf(0.65, 1.2, c) * seed_def.hasil * (1.1 if p.elder else 1.0), 0.01)
-	var rate: float = clampf(lerpf(b.laju_min, b.laju_maks, c), b.laju_min, b.laju_maks) * seed_def.tumbuh * float(env.get("tumbuh", 1.0)) * float(env.get("tanah", 1.0))
+	var rate := laju(p, env)
 	p.stage_hours += rate
 	var need: float = b.durasi_jam[p.growth_stage]
 	if need > 0.0 and p.stage_hours >= need:

@@ -40,6 +40,7 @@ static func ubah(s: GameState, a: String, b: String, n: float, tempat := "") -> 
 		kabar(s, "cekcok", ["@" + a, "@" + b, "#" + tempat], a)
 		Batin.ingat(s, a, "cekcok", "@" + b, 0.8)
 		Batin.ingat(s, b, "cekcok", "@" + a, 0.8)
+		Dunia.cekcok(s, a, b, tempat)
 	elif lama <= MUSUH and baru >= 0.0:
 		kabar(s, "damai", ["@" + a, "@" + b, "#" + tempat], a)
 		Batin.ingat(s, a, "damai", "@" + b)
@@ -206,6 +207,7 @@ static func sebut(s: GameState, a: String) -> String:
 		var id := a.get_slice(":", 1)
 		match a.get_slice(":", 0):
 			"$item": return Db.items.get(id, {}).get("nama", id)
+			"$peristiwa": return Sapaan._kecil(Dunia.def(id).get("nama", id))
 			"$karier": return Db.career[clampi(int(id), 0, Db.career.size() - 1)].nama
 			"$kisah": return Cerita.penutup(id.get_slice(".", 0), id.get_slice(".", 1)).get("gosip", "").replace("{pemain}", s.player_name)
 		var d := Db.get_def(a.get_slice(":", 0).substr(1), id)

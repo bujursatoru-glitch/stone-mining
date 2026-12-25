@@ -268,6 +268,8 @@ static func _akhir(sim: Sim) -> void:
 		"kejadian": hasil.merge(Kejadian.selesai(sim, t.id.get_slice(":", 1), t.id.get_slice(":", 2), rata))
 		"siaga": hasil.merge(Siaga.selesai(sim, t.id.get_slice(":", 1), rata, t))
 		"suara": hasil.merge(Suara.selesai(sim, t.id.get_slice(":", 1), rata))
+		"dunia": hasil.merge(Dunia.selesai(sim, t.id.get_slice(":", 1), rata))
+		"siap": hasil.merge(Dunia.siap_usai(sim, t.id.get_slice(":", 1), rata))
 		"cerita": Cerita.tugas_usai(sim, t.id.get_slice(":", 1), rata, t)
 	if hasil.has("hasil"):
 		hasil.hasil = t.get("hasil", []) + hasil.hasil
@@ -294,6 +296,10 @@ static func _lepas_kendaraan(sim: Sim) -> void:
 static func hari(sim: Sim) -> void:
 	if ["kerja", "acara", "sekolah"].any(func(k): return dari(sim.s, k) != "") or dari(sim.s, "suara") != "" and sim.s.day >= int(sim.s.lapor.get("suara", {}).get("hari", 0)):
 		batal(sim)
+	var d := dari(sim.s, "dunia")
+	var a := dari(sim.s, "siap")
+	if d != "" and Kejadian.sekarang(sim.s) >= float(Dunia.ambil(sim.s, d).get("sampai", 0.0)) or a != "" and int(Dunia.rencana(sim.s, a).get("hari", 0)) <= sim.s.day:
+		batal(sim)
 
 
 ## Simpanan memuat tugas yang masih bisa dilanjutkan.
@@ -305,6 +311,8 @@ static func sah(t: Dictionary) -> bool:
 		return false
 	var asal: String = t.id.get_slice(":", 0)
 	if asal in ["kerja", "acara", "sekolah", "cerita"] and not Db.has_def(asal, t.id.get_slice(":", 1)):
+		return false
+	if asal == "dunia" and Dunia.def(t.id.get_slice(":", 1)).is_empty() or asal == "siap" and Dunia.gagasan(t.id.get_slice(":", 1)).is_empty():
 		return false
 	return t.langkah.all(_langkah_sah)
 

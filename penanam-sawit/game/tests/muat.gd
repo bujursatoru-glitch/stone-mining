@@ -178,6 +178,16 @@ func _screens(main: Node, ui: Antarmuka) -> Array:
 		var di: String = Db.kejadian.lokasi.filter(func(l): return l.jenis == j)[-1].id
 		for t in Db.kejadian.jenis[j].tahap:
 			out.append(["kejadian %s %s" % [j, t], func(): main._ask("kejadian", _kejadian(di, t))])
+	for d in Db.dunia.peristiwa:
+		out.append(["peristiwa " + d.id, func():
+			Dunia.siap(Game.sim.s).kini.clear()
+			Dunia.mulai(Game.sim, d.id, {"orang": ["bu_ningsih", "bu_romlah"], "arg": ["@bu_ningsih", "@bu_romlah"], "at": [-493, 1840]} if d.id == "cekcok" else {})
+			main._ask("peristiwa", d.id)])
+	for a in Db.acara.filter(func(x): return x.get("digagas", false)):
+		out.append(["gagasan " + a.id, func():
+			if a.get("rancang", "") == "pasangan": (Game.sim.s.acara.get_or_add("bahas", {}) as Dictionary)[a.id] = Db.dunia.pasangan.filter(func(p): return p.acara == a.id)[-1].id
+			if a.get("rancang", "") == "ultah": (Game.sim.s.acara.get_or_add("bahas", {}) as Dictionary)[a.id] = "mbak_rani"
+			main._ask("acara", a.id)])
 	for t in ["hilang", "selidik", "lengkap", "salah", "periksa", "polisi", "putusan"]:
 		for di in ["polisi", "pos_ronda"]:
 			out.append(["%s kasus %s" % [di, t], func(): Bantu.kasus(Game.sim, t); main._door(di)])

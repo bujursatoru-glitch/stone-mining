@@ -51,6 +51,8 @@ func _ready() -> void:
 		_:
 			if nm.begins_with("toko_"): main._service(nm.substr(5))
 			elif nm.begins_with("hp_"): _ponsel(ui, nm.substr(3))
+			elif nm.begins_with("peristiwa_"): await _peristiwa(main, nm.substr(10), a.has("lembar"))
+			elif nm.begins_with("acara_"): await _acara(main, nm.substr(6), a.has("lembar"))
 			else: ui.menu(nm)
 	await _wait(170 if nm in ["bicara", "bicara2", "laporan"] else 30)
 	if a.has("alat"): ui.window([HalBengkel.new("alat")], 0, Vector2(540, 310))
@@ -62,6 +64,40 @@ func _ready() -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(a[0])
 	get_tree().quit()
+
+
+## Peristiwa sehari-hari di tempatnya, orangnya sudah datang. "lembar" membuka halamannya.
+func _peristiwa(main: Node, id: String, lembar: bool) -> void:
+	var s := Game.sim.s
+	s.flags["jembatan"] = true
+	s.level = 15
+	s.hour = Dunia.def(id).jam[0] + 0.4
+	if id == "cekcok": Sosial.ubah(s, "bu_ningsih", "bu_romlah", -200.0, "los_desa")
+	else: Dunia.mulai(Game.sim, id)
+	var k := Dunia.ambil(s, id)
+	await _ke(main, Dunia.pusat(k) + Vector2(0, 46))
+	if lembar: main._ask("peristiwa", id)
+
+
+func _acara(main: Node, id: String, lembar: bool) -> void:
+	var s := Game.sim.s
+	s.flags["jembatan"] = true
+	s.level = 15
+	if Acara.def(id).get("rancang", "") == "pasangan": (s.acara.get_or_add("bahas", {}) as Dictionary)[id] = Db.dunia.pasangan.filter(func(p): return p.acara == id)[0].id
+	if Acara.def(id).get("rancang", "") == "ultah": (s.acara.get_or_add("bahas", {}) as Dictionary)[id] = "pak_wagino" if id == "ulang_tahun" else "bang_ari"
+	Acara.jadwalkan(s, id, s.day)
+	s.hour = Acara.def(id).jam[0] + 0.5
+	await _ke(main, Acara.pusat(Acara.def(id)) + Vector2(0, 60))
+	if lembar: main._ask("acara", id)
+
+
+func _ke(main: Node, q: Vector2) -> void:
+	var w: World = main.world
+	w.player.pos = w.grid.unstuck(q, Pemain.HALF)
+	Game.sim.s.player_pos = w.player.pos
+	w.atur_ulang()
+	w.dekor.segarkan()
+	await _wait(120)
 
 
 ## hp_depan, hp_<aplikasi>, hp_obrolan, hp_telepon, hp_bidik

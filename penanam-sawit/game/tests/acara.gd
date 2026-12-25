@@ -310,7 +310,9 @@ func uji_bekal() -> bool:
 				cerita[a] = d.langkah[k].efek.bekal[a]
 	yes(cerita.size() == 8, "delapan misi menyiapkan acara")
 	for a in Db.acara:
-		yes(cerita.has(a.id) == a.has("bekal"), "%s: bekalnya dan misinya berpasangan" % a.id)
+		yes(cerita.has(a.id) == (a.has("bekal") and not a.get("digagas", false)), "%s: bekalnya dan misinya berpasangan" % a.id)
+		if a.get("digagas", false):                              # gagasan warga disiapkan lewat Dunia.siapkan: tests/peristiwa.gd
+			continue
 		if not a.has("bekal"):
 			continue
 		var kunci: String = cerita[a.id]

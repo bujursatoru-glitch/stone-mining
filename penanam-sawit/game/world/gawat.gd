@@ -197,7 +197,7 @@ static func tempat_lihat(k: Dictionary, l: Dictionary) -> Vector2:
 	match k.jenis:
 		"api": return Kejadian._v(l.kerja)
 		"laka": return Kejadian._v(l.pusat) + Vector2(14, 48)
-		"jalan": return Kejadian._v(l.air)
+		"jalan", "tumbang", "longsor": return Kejadian._v(l.air)
 		"listrik": return Kejadian._v(l.kumpul)
 		"banjir": return Kejadian._v(l.dapur) if k.tahap in ["genang", "surut"] else (Kejadian._v(l.titik[0]) if k.tahap == "lumpur" else Kejadian._v(l.air))
 	return Kejadian._v(l.pusat)
@@ -443,12 +443,12 @@ func _ucapkan() -> void:
 	if w.penduduk.balon.banyak() >= 2:                       # lebih dari dua balon menutupi kejadiannya
 		return
 	for n in w.penduduk.tampak:
-		if n.mode == "hadir" and n.place.begins_with("kejadian:") and n.path.is_empty() and n.talking <= 0.0 and n.peran.has("ujar"):
+		if n.mode == "hadir" and n.path.is_empty() and n.talking <= 0.0 and (n.place.begins_with("kejadian:") and n.peran.has("ujar") or n.place.begins_with("janji:") and not Dunia.ujar(w.sim.s, n.id).is_empty()):
 			calon.append(n)
 	if calon.is_empty():
 		return
 	var n: Warga = calon[randi() % calon.size()]
-	var kata: Array = n.peran.ujar.filter(func(t): return not t in _sudah)
+	var kata: Array = (n.peran.ujar if n.place.begins_with("kejadian:") else Dunia.ujar(w.sim.s, n.id)).filter(func(t): return not t in _sudah)
 	if kata.is_empty():
 		return
 	var pilih: String = kata[randi() % kata.size()]

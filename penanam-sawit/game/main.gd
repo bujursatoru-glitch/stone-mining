@@ -189,6 +189,7 @@ func _ask(kind: String, id: String) -> void:
 				_kopdes(4)
 			else:
 				ui.window([HalAcara.new(id)], 0, Vector2(500, 300))
+		"peristiwa": ui.window([HalPeristiwa.new(id)], 0, Vector2(470, 270))
 		"bedeng": ui.window([HalBedeng.new(id)], 0, Vector2(480, 290))
 		"kejadian":
 			if not Kejadian.ambil(Game.sim.s, id).is_empty():

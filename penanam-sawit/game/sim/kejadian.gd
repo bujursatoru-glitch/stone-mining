@@ -10,14 +10,14 @@ extends RefCounted
 ##   ttk    kuat api tiap titik: -1 belum terbakar, 0 sudah padam
 ## `s.lapor` = {urut, ember, siaga, terakhir, tmp, rencana, riwayat, kabar, ...}: catatan pos siaga desa.
 
-const AWAL := {"api": "asap", "laka": "baru", "jalan": "rusak", "listrik": "putus", "banjir": "siaga"}
+const AWAL := {"api": "asap", "laka": "baru", "jalan": "rusak", "listrik": "putus", "banjir": "siaga", "tumbang": "rusak", "longsor": "rusak"}
 const BESAR := ["api", "laka", "listrik", "banjir"]          ## paling banyak satu yang sedang gawat
 const TENANG := ["pulih", "rawat", "kerja", "rusak", "lumpur"]
 const DUDUK_DIAM := ["lansia"]
 const PETUGAS := ["polisi", "damkar", "medis", "sopir"]       ## sudah punya bagian sendiri, tidak dihitung sebagai warga yang datang
 const EMBER := 3
 const LUAP := 0.76                                          ## muka sungai yang mulai bisa membanjiri
-const KAPAN := {"api": [0.5, 1.0], "laka": [0.5, 1.0], "listrik": [0.6, 1.4], "jalan": [3.0, 9.0], "banjir": [0.0, 0.0]}     ## jam sampai warga melapor sendiri: siang, malam
+const KAPAN := {"api": [0.5, 1.0], "laka": [0.5, 1.0], "listrik": [0.6, 1.4], "jalan": [3.0, 9.0], "banjir": [0.0, 0.0], "tumbang": [0.6, 1.6], "longsor": [0.6, 2.0]}     ## jam sampai warga melapor sendiri: siang, malam
 const LAJU_API := 1.3              ## kuat api bertambah per jam di tiap titik
 const RAMBAT := 0.2                ## jam sampai titik berikutnya terbakar
 const GOSONG := 6.0                ## kerusakan per jam untuk tiap satuan api
@@ -151,6 +151,8 @@ static func mulai(sim: Sim, jenis_: String, di: String, opsi := {}) -> Dictionar
 			k["saksi"] = o[0] if not o.is_empty() else "mang_ujang"
 		"jalan": k.sisa = 2.0
 		"listrik": k.sisa = 2.6
+		"tumbang": k.sisa = 1.4
+		"longsor": k.sisa = 2.8
 	if jenis_ != "api":
 		k["karena"] = opsi.get("karena", _pilih_karena(s, k))
 		k.sisa = float(k.sisa) * float(karena(k).get("lama", 1.0))
@@ -210,6 +212,8 @@ static func teks_akhir(e: Dictionary) -> String:
 		"hijau": return Db.t("%s sudah hijau lagi. Semaknya ditanami ulang.") % Fmt.awal(di)
 		"asap": return Db.t("Asap di %s kamu matikan sebelum sempat membesar.") % di
 		"pulang": return Db.t("%s sudah boleh pulang. Motornya masih di bengkel.") % Db.orang(e.orang).get("nama", "")
+		"angkat": return Db.t("Pohon tumbang di %s sudah disingkirkan. Kayunya dibagi untuk warga.") % di
+		"keruk": return Db.t("Longsoran di %s sudah dikeruk. Tebingnya ditahan karung pasir.") % di
 		"tambal": return Db.t("Lubang di %s sudah ditambal. Truk bisa lewat normal.") % di
 		"nyala": return Db.t("Listrik di %s sudah menyala lagi.") % di
 		"bersih": return Db.t("Lumpur di %s sudah bersih. Semua kembali beraktivitas.") % di
@@ -521,6 +525,7 @@ static func _langkah(sim: Sim, k: Dictionary, dt: float) -> void:
 		"jalan": _jalan(sim, k, dt, h)
 		"listrik": _listrik(sim, k, dt, h)
 		"banjir": _banjir(sim, k, dt, h)
+		"tumbang", "longsor": _halangan(sim, k, dt, h)
 
 
 # ---------------------------------------------------------------- kebakaran
@@ -785,6 +790,20 @@ static func _jalan(sim: Sim, k: Dictionary, dt: float, h: float) -> void:
 				k.sisa = float(k.sisa) - 0.32 * dt * Acara.efek(sim.s, "tambal")
 
 
+## Pohon tumbang dan longsoran: yang di dekatnya segera turun tangan, tetapi tidak ada yang mengeruk tebing saat hujan deras.
+static func _halangan(sim: Sim, k: Dictionary, dt: float, h: float) -> void:
+	var longsor: bool = k.jenis == "longsor"
+	if k.sisa <= 0.0:
+		_catat_jasa(sim, k)
+		_usai(sim, k, "keruk" if longsor else "angkat")
+	elif h < (7.0 if longsor else 6.0) or h >= (17.0 if longsor else 18.5) or sim.s.weather in ["deras", "petir"]:
+		return
+	elif k.tahap == "kerja":
+		k.sisa = float(k.sisa) - (0.3 if longsor else 0.55) * dt
+	elif umum(k) and k.u - float(k.lapor) >= (1.6 if longsor else 0.7):
+		_ganti(sim, k, "kerja")
+
+
 # ---------------------------------------------------------------- listrik padam
 static func _listrik(sim: Sim, k: Dictionary, dt: float, h: float) -> void:
 	match k.tahap:
@@ -893,6 +912,7 @@ static func benda(s: GameState) -> Array:
 			"jalan": _benda_jalan(out, k, l)
 			"listrik": _benda_listrik(out, k, l)
 			"banjir": _benda_banjir(out, k, l)
+			"tumbang", "longsor": _benda_halangan(out, k, l)
 	return out
 
 
@@ -948,6 +968,16 @@ static func _benda_jalan(out: Array, k: Dictionary, l: Dictionary) -> void:
 			_taruh(out, k, "kerucut%d" % i, "kerucut", _v(l.tanda[i]), Vector2(9, 5))
 	if k.tahap == "kerja":
 		_taruh(out, k, "papan", "papan_proyek", _v(l.air) + Vector2(70, 2), Vector2(54, 6))
+
+
+static func _benda_halangan(out: Array, k: Dictionary, l: Dictionary) -> void:
+	var longsor: bool = k.jenis == "longsor"
+	_taruh(out, k, "halang", "longsor" if longsor else "pohon_tumbang", _v(l.pusat), Vector2(70, 12) if longsor else Vector2(92, 10))
+	if longsor:
+		_taruh(out, k, "karung", "karung_pasir", _v(l.air), Vector2(60, 10))
+	if k.tahap == "kerja" or k.has("aman"):
+		for i in 2:
+			_taruh(out, k, "kerucut%d" % i, "kerucut", _v(l.tanda[i]), Vector2(9, 5))
 
 
 static func _benda_listrik(out: Array, k: Dictionary, l: Dictionary) -> void:
@@ -1195,6 +1225,8 @@ static func _rencana(sim: Sim) -> void:
 	if sim.rng.randf() > 0.45 + 0.12 * (s.day - int(s.lapor.get("terakhir", 0)) - 3):
 		return
 	var bobot := {"api": 3.0 * Musim.bahaya_api(s) * (1.0 - siaga(s) / 130.0), "laka": (3.6 if WeatherLogic.is_wet(s.weather) else 2.4) * (1.5 if ada(s, "jalan") else 1.0), "listrik": 4.0 if s.weather in ["angin", "petir", "deras"] else 1.0, "jalan": (1.6 if s.basah > 0.5 else 0.6) * Acara.efek(s, "rusak") * Cerita.pengali(s, "rusak")}
+	bobot["tumbang"] = {"angin": 5.0, "petir": 4.0, "deras": 3.0}.get(s.weather, 0.3)
+	bobot["longsor"] = 4.5 * (s.basah - 0.45) if s.basah > 0.55 and WeatherLogic.is_wet(s.weather) else 0.0
 	for x in Db.kejadian.karena:                           # penyebab yang sudah diwaspadai menurunkan peluangnya
 		if bobot.has(x) and Db.kejadian.karena[x].any(func(c): return waspada(s, c.id)):
 			bobot[x] *= 0.75

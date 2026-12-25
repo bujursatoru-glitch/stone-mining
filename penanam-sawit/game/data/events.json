@@ -10,5 +10,8 @@
   {"id": "siaga_api", "nama": "Siaga kebakaran", "bobot": 10, "hari": 3, "mulai_hari": 10, "cuaca": ["kemarau", "angin"], "siaga": true, "teks": "Lahan sangat kering. Bersihkan gulma supaya api tidak punya jalan masuk.", "saran": "Kebun dengan gulma di bawah 40% aman."},
   {"id": "pekerja_sakit", "nama": "Pekerja sakit", "bobot": 6, "hari": 1, "mulai_hari": 18, "perlu": "pekerja", "sakit": true, "teks": "Seorang pekerja demam dan perlu istirahat."},
   {"id": "mesin_rusak", "nama": "Mesin rusak", "bobot": 7, "hari": 1, "mulai_hari": 25, "perlu": "pabrik_mini", "rusak": 35, "teks": "Sabuk pres putus. Kondisi pabrik mini turun 35%."},
-  {"id": "festival", "nama": "Festival Panen Sotek", "bobot": 0, "hari": 1, "tanggal": [8, 8], "efek": {"harga": 1.05}, "festival": true, "teks": "Hari ini lapangan balai desa ramai. Datang dan sapa warga."}
+  {"id": "festival", "nama": "Festival Panen Sotek", "bobot": 0, "hari": 1, "tanggal": [8, 8], "efek": {"harga": 1.05}, "festival": true, "teks": "Hari ini lapangan balai desa ramai. Datang dan sapa warga."},
+  {"id": "pabrik_ganggu", "nama": "Pabrik terganggu", "bobot": 0, "hari": 2, "efek": {"pabrik": 0.88, "kuota_pabrik": 0.4}, "teks": "Pabrik mengurangi pembelian tandan sampai mesinnya beres.", "saran": "Kopdes, pasar, dan pelabuhan tetap membeli seperti biasa."},
+  {"id": "pupuk_telat", "nama": "Pupuk langka", "bobot": 0, "hari": 3, "efek": {"pupuk": 1.25}, "teks": "Kiriman pupuk terlambat. Harganya naik seperempat untuk sementara.", "saran": "Kompos dari pelepah dan janjang bisa menggantikannya."},
+  {"id": "air_kurang", "nama": "Kekeringan", "bobot": 0, "hari": 3, "efek": {"kering": 1.25}, "teks": "Tanah lebih cepat kering. Kebunmu perlu disiram lebih sering."}
 ]

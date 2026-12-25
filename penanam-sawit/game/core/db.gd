@@ -32,6 +32,7 @@ var kopdes: Dictionary               ## aturan dan usul koperasi: data/koperasi.
 var acara: Array                     ## kegiatan bersama: data/acara.json
 var cerita: Dictionary               ## misi bercabang para tokoh dan warga: data/cerita.json
 var kasus: Dictionary                ## pencurian, ronda, barang temuan, dan warga yang berselisih: data/kasus.json
+var dunia: Dictionary                ## peristiwa harian dan acara gagasan warga: data/dunia.json
 var kejadian: Dictionary             ## kebakaran, kecelakaan, dan sebangsanya: data/kejadian.json
 var sekolah: Dictionary              ## tiga sekolah dan urusannya: data/sekolah.json
 var mbg: Dictionary                  ## menu dan tahap kerja dapur: data/mbg.json
@@ -123,6 +124,7 @@ func _load_all() -> void:
 	kopdes = _translated(load_json("koperasi"))
 	acara = _translated(load_json("acara"))
 	kejadian = _translated(load_json("kejadian"))
+	dunia = _translated(load_json("dunia"))
 	kasus = _translated(load_json("kasus"))
 	cerita = _translated(load_json("cerita"))
 	sekolah = _translated(load_json("sekolah"))

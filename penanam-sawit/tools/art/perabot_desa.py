@@ -134,6 +134,14 @@ def _ban(A, x, y, r):
         q = np.abs(y - s); A[q < 5.6] = (*rgb('b98a5c'), 95); A[q < 4.5] = (*rgb('3a261b'), 130); A[(q < 4.0) & ((x + q * 1.2).astype(int) % 5 < 3)] = (*rgb('2a1b14'), 215)
 
 
+def terpal():
+    """Terpal biru menutupi tumpukan dagangan, diikat dan ditindih batu."""
+    g = Bgn(); b = Bahan(ramp('173a5e 1f5485 2c74ad 4796cd 82bfe6'), lambda u, v, x, y, z: _bising(x * .5, z * .5 + y * .3, 1.2) * 1.4 + np.where(np.mod(x + y * .4, 9) < .8, -.8, .1))
+    g.bagian(); g.elips((-5, 0, 5), (13, 9, 11), b); g.bagian(); g.elips((8, 1, 4), (11, 8.4, 8), b); g.k(-19, 20, -10, 9, 0, 1.2, b)
+    for x, y in ((-17, -9), (18, -8), (0, -10)): g.bagian(); g.elips((x, y, 2), (2.6, 2.2, 2), polos('8b8f94'))
+    return R(g)
+
+
 def lampu_hias():
     g = Bgn(); [g.k(x - 1, x + 1, -1, 1, 0, 52, TIANG) for x in (-60, 60)]; r = random.Random(2); q = lambda t: (-60 + 120 * t, 0, 50 - 13 * (1 - (2 * t - 1) ** 2))
     for i in range(16): g.bagian(); g.kapsul(q(i / 16), q((i + 1) / 16), .35, .35, HITAM, 4)
@@ -146,7 +154,7 @@ def perabot_desa():
     A('bedeng0', bedeng(0), K); A('bedeng1', bedeng(1), K)
     for t in range(1, 5):
         for f in (bayam, kacang, cabai, semangka): A(f'{f.__name__}{t}', f(t), K)
-    A('pojok_baca', pojok_baca(), (45, 66)); A('pengeras', pengeras()); A('panggung_kecil', panggung_kecil(), (65, 66)); A('tenda_darurat', tenda_darurat(), (50, 58)); A('meja_hidang', meja_hidang()); A('topi', topi(), (15, 16)); A('tas_sekolah', tas_sekolah(), (15, 22))
+    A('pojok_baca', pojok_baca(), (45, 66)); A('pengeras', pengeras()); A('panggung_kecil', panggung_kecil(), (65, 66)); A('tenda_darurat', tenda_darurat(), (50, 58)); A('meja_hidang', meja_hidang()); A('terpal', terpal()); A('topi', topi(), (15, 16)); A('tas_sekolah', tas_sekolah(), (15, 22))
     A('jejak', datar(64, 28, _jejak), (32, 14)); A('jejak_ban', datar(96, 34, _ban), (48, 17)); A('lampu_hias', lampu_hias(), (70, 70))
     return o
 

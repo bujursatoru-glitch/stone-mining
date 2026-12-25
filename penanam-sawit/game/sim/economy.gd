@@ -71,6 +71,8 @@ static func quote(s: GameState, buyer: String, lot: Dictionary, kg := -1.0) -> D
 	if s.day % int(ps.hari_pasar) == 0:
 		f.append([Db.t("Hari pasar"), ps.bonus_hari_pasar])
 	f.append([by.nama, by.faktor])
+	if buyer == "pabrik" and s.event_effect("pabrik") < 0.995:
+		f.append([Db.t("Pabrik terganggu"), s.event_effect("pabrik")])
 	if buyer == "kopdes" and Kopdes.bonus(s) > 1.0:
 		f.append([Db.t("Harga anggota koperasi"), Kopdes.bonus(s)])
 	if by.jauh:
@@ -80,6 +82,8 @@ static func quote(s: GameState, buyer: String, lot: Dictionary, kg := -1.0) -> D
 			f.append([Db.t("Jalan rusak"), jh])
 		if not is_equal_approx(sepakat, 1.0):
 			f.append([Db.t("Harga dasar petani kecil"), sepakat])
+		if Dunia.akses(s) < 0.995:
+			f.append([Db.t("Akses jalan terganggu"), snappedf(Dunia.akses(s), 0.01)])
 	f.append([Db.t("Mutu %s") % lot.q, ps.mutu[lot.q]])
 	if s.has_fac("timbang") and not s.fac("timbang").get("mogok", false):
 		f.append([Db.t("Timbangan sendiri"), ps.bonus_timbang])
@@ -107,7 +111,7 @@ static func quote(s: GameState, buyer: String, lot: Dictionary, kg := -1.0) -> D
 
 ## Berat tandan yang ditampung pembeli ini dalam sehari dengan harga penuh.
 static func kuota(s: GameState, buyer: String) -> float:
-	var k := float(Db.bal.pembeli[buyer].kuota)
+	var k := float(Db.bal.pembeli[buyer].kuota) * (s.event_effect("kuota_pabrik") if buyer == "pabrik" else 1.0)
 	return Kopdes.efek(s, "kuota", k) if buyer == "kopdes" else k
 
 

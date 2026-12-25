@@ -812,7 +812,10 @@
    "ujar": [
     "Lelucon {0} kemarin baru lucu sekarang."
    ]
-  }
+  },
+  "ultah": {"emosi": "senang", "nilai": 4, "lama": 20, "catat": "Kamu mengucapkan selamat ulang tahun.", "ujar": ["Ucapanmu waktu ulang tahunku itu yang pertama. Yang kedua dari tagihan listrik."]},
+  "nikah": {"emosi": "bangga", "nilai": 2, "lama": 60, "catat": "", "ujar": ["Sejak menikah dengan {0}, sarapan selalu ada temannya.", "Aku dan {0} masih menghitung sendal yang tertukar di pesta."]},
+  "rusuh": {"emosi": "takut", "nilai": -1, "lama": 4, "catat": "", "ujar": ["Kemarin ada yang ribut di dekat sini. Untung cuma mulutnya yang keluar."]}
  },
  "sifat": {
   "ramah": ["Pendiam", "Mudah akrab"],

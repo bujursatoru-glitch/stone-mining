@@ -579,7 +579,7 @@ func describe(t: Dictionary) -> Dictionary:
 			if a == "tanam":
 				ic = "bibit_" + (sim.seed_in_bag() if sim.seed_in_bag() != "" else "rakyat")
 			return t.merged({"aksi": a, "teks": Db.t(LABEL[a]), "ikon": ic}, true)
-		"tugas", "acara", "kejadian":
+		"tugas", "acara", "kejadian", "peristiwa":
 			return t
 		"perkara":
 			return t if player.vehicle == "" else {}
@@ -647,7 +647,7 @@ func _npc_targets() -> Array:
 	out.append_array(ramai.sasaran)
 	out.append_array(gawat.sasaran())
 	out.append_array(hewan.sasaran())
-	out.append_array(Kasus.sasaran(sim.s) + Siaga.sasaran(sim.s))
+	out.append_array(Kasus.sasaran(sim.s) + Siaga.sasaran(sim.s) + Dunia.sasaran(sim.s))
 	return out
 
 
@@ -685,6 +685,7 @@ static func _utama(t: Dictionary) -> float:
 		"tugas": return t.r + 6.0
 		"umum": return 0.0 if t.get("setop", false) else (70.0 if t.get("minta", false) else 42.0)      # yang baru disetop pemain paling utama
 		"warga", "acara": return 8.0
+		"peristiwa": return 10.0
 		"kejadian": return t.utama
 		"perkara": return 30.0
 		"kendaraan": return -24.0                          # punya tombol sendiri, jadi pintu dan orang yang terjangkau didahulukan
@@ -696,7 +697,7 @@ func _target_at(p: Vector2) -> Dictionary:
 	var best := {}
 	var top := INF
 	for t in _sekitar(p) + _sekitar(p + Vector2(0, 90)).filter(func(e): return e.pos.y > p.y + EMBER) + _npc_targets():
-		var tall: float = {"warga": 54.0, "orang": 54.0, "kendaraan": 44.0, "pintu": 54.0, "lot": 50.0, "papan": 34.0, "tugas": 56.0, "acara": 44.0, "kejadian": 50.0, "bedeng": 26.0}.get(t.jenis, 20.0)
+		var tall: float = {"warga": 54.0, "orang": 54.0, "kendaraan": 44.0, "pintu": 54.0, "lot": 50.0, "papan": 34.0, "tugas": 56.0, "acara": 44.0, "peristiwa": 50.0, "kejadian": 50.0, "bedeng": 26.0}.get(t.jenis, 20.0)
 		if t.jenis == "titik" and palms[t.id].tall:
 			tall = 92.0
 		var box := Rect2(t.pos - Vector2(22, tall), Vector2(44, tall + (26 if t.jenis == "pintu" else 14)))

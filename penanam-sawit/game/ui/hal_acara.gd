@@ -28,7 +28,9 @@ func isi() -> void:
 	v.add_child(Kit.label(Db.t("Pukul %s sampai %s, %s.") % [Fmt.clock(a.jam[0]), Fmt.clock(a.jam[1]), Acara.di(a)], 11, Kit.SOFT, true))
 	if a.get("rekaan", false):
 		add_child(Kit.label(Kunjungan.catatan(), 11, Kit.SOFT, true))
-	if a.has("bahas"):
+	if a.has("rancang"):
+		add_child(Kit.item(Kit.icon(a.bahas.ikon), a.bahas.judul, a.bahas.teks, [], "kartu_pilih"))
+	elif a.has("bahas"):
 		var ket := Db.t("Yang dibahas bulan ini. Keputusannya berlaku mulai besok.")
 		if a.get("aksi", false):
 			ket = Db.t("Yang disuarakan warga. Kesepakatannya berlaku mulai besok, selama sebulan.")
@@ -51,7 +53,7 @@ func _bagian(a: Dictionary) -> void:
 	if not a.has("ikut"):
 		return
 	add_child(Kit.head(Db.t("Bagianmu")))
-	for l in (a.bahas.langkah if a.has("bahas") else a.ikut.langkah):
+	for l in (a.bahas.langkah if a.get("bahas", {}).has("langkah") else a.ikut.langkah):
 		var h := Kit.row(6)
 		h.add_child(Kit.icon(l.ikon, 0.7))
 		h.add_child(Kit.label(l.teks, 12, Kit.INK, true))

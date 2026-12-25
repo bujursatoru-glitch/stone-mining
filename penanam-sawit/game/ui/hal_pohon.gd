@@ -35,13 +35,18 @@ func isi() -> void:
 		if not p.mutation_ids.is_empty():
 			v.add_child(Kit.strong(Db.t("%s, nilai %s") % [Mutation.label(p.mutation_ids), Fmt.times(Mutation.multiplier(p.mutation_ids))], 13, Kit.GOLD, true))
 	elif p.growth_stage != Palm.TUA:
-		v.add_child(_bar("naik", Db.t("Tumbuh"), Growth.stage_progress(p) * 100, "", "kuning"))
+		var n := Growth.stage_progress(p) * 100
+		v.add_child(_bar("naik", Db.t("Tumbuh"), n, "%d%%, %s" % [int(n), Db.t("%s jam lagi") % Fmt.num(Growth.jam_tahap(p, Growth.laju(p, _env(p))))], "kuning"))
+		v.add_child(Kit.label(Db.t("Berikutnya: %s") % Db.bal.tumbuh.nama[Palm.BIBIT if p.growth_stage == Palm.PEREMAJAAN else p.growth_stage + 1], 11, Kit.SOFT))
 	var note := Kit.card("kartu_pilih", 6)
 	var nh := Kit.row(6)
 	note.add_child(nh)
 	nh.add_child(Kit.icon("tanya" if advice(p) != Db.t("Pohon ini terawat.") else "cek", 0.7))
 	nh.add_child(Kit.strong(advice(p), 12, Kit.INK, true))
 	add_child(note)
+	if not p.is_ripe() and advice(p) == Db.t("Pohon ini terawat."):
+		for e in Dunia.selagi(s).slice(0, 1):
+			add_child(Kit.item(Kit.icon(e[0]), Db.t("Selagi menunggu: %s") % e[1], e[2], [Kit.button(Db.t("Tandai"), _tandai.bind(e[1], e[3]), "Emas", "peta")]))
 	add_child(Kit.head(Db.t("Keadaan")))
 	var g := GridContainer.new()
 	g.columns = 1 if Kit.sempit else 2
@@ -52,10 +57,24 @@ func isi() -> void:
 	g.add_child(_bar("air", Db.t("Air"), p.water, "", "biru"))
 	g.add_child(_bar("pupuk", Db.t("Kesuburan"), p.fertility, "", Kit.bar_color(p.fertility)))
 	g.add_child(_bar("gulma_i", Db.t("Gulma"), p.weeds, "", "merah" if p.weeds > 45 else "hijau"))
+	var tanah := Tanah.mutu(s, p.parcel)
+	g.add_child(_bar("tanah", Db.t("Tanah"), tanah, Tanah.sebut(tanah), Kit.bar_color(tanah)))
 	if p.pests > 0.0:
 		g.add_child(_bar("hama_i", Db.t("Hama"), p.pests, "", "merah"))
 	if p.bears():
 		g.add_child(_bar("timbang", Db.t("Mutu buah"), p.fruit_quality, Db.t("mutu ") + Mutation.grade(p.fruit_quality), Kit.bar_color(p.fruit_quality)))
+	if p.growth_stage != Palm.TUA or p.bears():
+		add_child(Kit.head(Db.t("Laju tumbuh %s") % Fmt.times(snappedf(Growth.laju(p, _env(p)), 0.01))))
+		var fl := Kit.flow(4)
+		add_child(fl)
+		for f in Growth.faktor(p, _env(p)):
+			var c := Kit.card("kartu", 4)
+			c.size_flags_horizontal = SIZE_SHRINK_BEGIN
+			var ch := Kit.row(4)
+			c.add_child(ch)
+			ch.add_child(Kit.icon(f[0], 0.7))
+			ch.add_child(Kit.label("%s %s" % [f[1], Fmt.times(snappedf(f[2], 0.01))], 11, Kit.GREEN if f[2] > 1.005 else (Kit.RED if f[2] < 0.97 else Kit.INK)))
+			fl.add_child(c)
 	_care(p)
 	if not p.harvest_history.is_empty():
 		add_child(Kit.head(Db.t("Riwayat panen")))
@@ -67,6 +86,15 @@ func isi() -> void:
 		hist.reverse()
 		for e in hist:
 			hv.add_child(Kit.pair(Db.t("Hari %d, mutu %s%s") % [int(e.d), e.q, ", " + Mutation.label(e.m) if not e.m.is_empty() else ""], Fmt.kg(e.kg)))
+
+
+func _tandai(nama: String, q: Vector2) -> void:
+	s.penanda = "@%d,%d" % [int(q.x), int(q.y)]
+	ui.toast(Db.t("%s ditandai. Ikuti panah biru.") % nama, "peta")
+
+
+func _env(p: Palm) -> Dictionary:
+	return WeatherLogic.env(s).merged({"tanah": Tanah.laju(s, p.parcel)}, true)
 
 
 ## Umur tanaman dalam tahun dan bulan permainan.

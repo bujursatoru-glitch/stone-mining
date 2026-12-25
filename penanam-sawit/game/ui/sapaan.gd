@@ -151,6 +151,23 @@ static func urusan(ui_: Antarmuka, orang: String) -> Array:
 			if r.ok:
 				Sfx.play("betul", 0.7)
 				ui_.toast(Db.t("Nomor %s tersimpan di handphone") % Db.orang(orang).nama, "kontak"), "kontak"])
+	if Dunia.bisa_ucap(si.s, orang):
+		o.append([Db.t("Selamat ulang tahun!"), func():
+			var d := Dialog.new(ui_, orang, [Dunia.ucapkan(si, orang)])
+			d.raut = "senang"
+			Sfx.play("hati")
+			ui_.open(d), "kue", "Emas"])
+	for k in Dunia.siap(si.s).kini:
+		if orang in k.orang.slice(0, 2) and Dunia.ramai(si.s, k):
+			o.append([Dunia.def(k.id).bantu.judul if Dunia.def(k.id).has("bantu") else Db.t("Lerai mereka"), func(): ui_.window([HalPeristiwa.new(k.id)], 0, Vector2(470, 270)), Dunia.def(k.id).ikon, "Emas"])
+	var rencana := Dunia.bisa_siap(si.s, orang)
+	if not rencana.is_empty():
+		var g: Dictionary = Dunia.gagasan(rencana.id).siap
+		o.append([Db.t("Ada yang bisa kubantu untuk acaranya?"), func():
+			ui_.open(Dialog.new(ui_, orang, [g.kata], [[Db.t("Siap, saya bantu"), func():
+				var why := Dunia.siapkan(si, rencana)
+				if why != "": ui_.toast(why, "seru")
+				else: Sfx.play("misi", 0.7), Acara.def(rencana.id).ikon, "Emas"]])), "kalender", "Emas"])
 	if Batin.bisa_dihibur(si.s, orang):
 		o.append([Db.t("Kenapa? Cerita saja, saya dengarkan."), func():
 			Batin.hibur(si.s, orang)

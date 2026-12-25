@@ -147,6 +147,8 @@ static func kenang(s: GameState, id: String) -> Array:
 
 ## Kalimat menurut perasaan atau kebutuhan sekarang, atau "".
 static func ujar(s: GameState, id: String) -> String:
+	if Dunia.bisa_ucap(s, id):
+		return Db.dunia.ultah.minta[absi(id.hash()) % Db.dunia.ultah.minta.size()]
 	var e := emosi(s, id)
 	var l: Array = Db.batin.emosi[e].ujar if e != "" else []
 	if l.is_empty() and butuh(s, id) != "":

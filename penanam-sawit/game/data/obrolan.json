@@ -403,6 +403,8 @@
 		"lomba": ["tandan {0} juara di Festival Panen.", "Bian dan Riski sama-sama kalah dari {0}. Baru kali ini mereka kompak.", "tandan {0} katanya sampai minta difoto dari sisi kiri."],
 		"akrab": ["{0} dan {1} sering kelihatan berdua di {2}.", "{0} dan {1} sekarang ke mana-mana bareng.", "{0} dan {1} mau buka usaha bersama, katanya."],
 		"cekcok": ["{0} dan {1} sempat adu suara di {2}.", "{0} dan {1} tidak saling sapa seharian.", "{0} dan {1} hampir lempar-lemparan sandal."],
+		"peristiwa": ["ada {0} di dekat sini.", "{0} itu katanya lebih parah daripada yang kelihatan.", "gara-gara {0}, ada yang sampai tidak tidur tiga malam."],
+		"undangan": ["{0} sedang menyiapkan {1}.", "{0} mengundang semua orang ke {1}, termasuk yang pura-pura tidak dengar.", "{1} buatan {0} katanya bakal didatangi artis ibu kota."],
 		"damai": ["{0} dan {1} sudah berbaikan.", "{0} dan {1} makan semeja lagi.", "{0} dan {1} berbaikan sampai menangis berdua."],
 		"panen": ["{0} memanen tandan {1}.", "tandan {1} di kebun {0} bercahaya malam-malam.", "kebun {0} terang sampai kelihatan dari kota."],
 		"kendaraan": ["{0} punya {1} baru.", "{0} beli {1} tunai.", "{0} beli {1} dua sekaligus."],
