@@ -29,6 +29,7 @@ var _antri: Array = []
 var _antri_t := 0.0
 var _area: Label
 var _at := ""
+var _area_tw: Tween
 var _sentuh := Control.new()
 var _tb := {}
 var _geser := {}
@@ -90,7 +91,7 @@ func siapkan(utama: Node) -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	theme = Ui.tema()
-	add_child(Ui.kabut(Vector2(0, 0), Vector2(0, .24), .50))
+	add_child(Ui.kabut(Vector2(0, 0), Vector2(0, .36), .78, Color(.022, .034, .030), .80))
 	var tanda := Tanda.new()
 	tanda.u = u
 	tanda.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -202,6 +203,7 @@ func _petunjuk() -> void:
 	_aksi.offset_bottom = -92
 	_aksi.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_aksi)
+	_aksi.draw.connect(func(): _aksi.draw_style_box(Ui.kotak(Color(.030, .046, .041, .58), 20), Rect2(Vector2(-18, 0), _aksi.size + Vector2(36, 0))))
 	_aksi_k.size_flags_vertical = SIZE_SHRINK_CENTER
 	_aksi.add_child(_aksi_k)
 	_aksi_l = Ui.bayangan(Ui.label("", 20, Ui.KERTAS, "Jakarta-SemiBold"))
@@ -245,6 +247,7 @@ func _bangun_sentuh() -> void:
 		b.offset_top = -cy - r
 		b.offset_bottom = b.offset_top + 2 * r
 		_tb[x[0]] = b
+	_tb.lari.modulate = Ui.KUNYIT if u.pemain != null and u.pemain.lari_layar else Color.WHITE
 	_tb.aksi.ditekan.connect(func(): aksi.emit())
 	_tb.lari.ditekan.connect(_ganti_lari)
 	_tb.lompat.ditekan.connect(func(): Input.action_press("lompat"); get_tree().create_timer(.1).timeout.connect(func(): Input.action_release("lompat")))
@@ -295,9 +298,11 @@ func notif(t: String, j := "info") -> void:
 	var i := Ui.Ikon.new(ik[0], 20, ik[1])
 	i.size_flags_vertical = SIZE_SHRINK_CENTER
 	h.add_child(i)
-	var l := Ui.label(t, 16, Ui.KERTAS, "Jakarta-SemiBold", t.length() > 52)
-	if t.length() > 52: l.custom_minimum_size.x = 420
+	var l := Ui.label(t, 16, Ui.KERTAS, "Jakarta-SemiBold", true)
+	l.set_meta("w", ceilf(l.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x) + 2)
+	l.custom_minimum_size.x = minf(l.get_meta("w"), _lebar_notif())
 	h.add_child(l)
+	p.set_meta("l", l)
 	Ui.muncul(p, Vector2(0, -16), .25)
 	_notif.add_child(p)
 	if j in ["misi", "pesan"]: Sfx.main("notif" if j == "misi" else "pesan", -10)
@@ -314,7 +319,9 @@ func area(n: String) -> void:
 	if n == _at or n == "": return
 	_at = n
 	_area.text = n
-	var tw := create_tween()
+	if _area_tw: _area_tw.kill()
+	_area_tw = create_tween()
+	var tw := _area_tw
 	tw.tween_property(_area, "modulate:a", 1.0, .6)
 	tw.tween_interval(1.9)
 	tw.tween_property(_area, "modulate:a", 0.0, .9)
@@ -359,9 +366,24 @@ func _process(d: float) -> void:
 	var malam := L.hour < 5.4 or L.hour > 18.5
 	_cuaca.ganti("hujan" if L.rain_amt > .1 else ("awan" if L.overcast > .55 else ("bulan" if malam else "matahari")), Ui.KERTAS if L.rain_amt > .1 or L.overcast > .55 or malam else Ui.KUNYIT)
 
+func _lebar_notif() -> float:
+	## lebar teks kabar. Saat lembar kerja terbuka di tengah layar, kabar hanya memakai ruang kosong di kirinya.
+	if u == null or not u.meja.visible or u.menu.visible: return 420.0
+	var tepi_kiri := 1e9
+	for c in u.meja.find_children("*", "PanelContainer", true, false): tepi_kiri = minf(tepi_kiri, c.global_position.x)
+	return clampf(tepi_kiri - 16 - 66 - 10, 120.0, 420.0)
+
 func _letak_notif(d: float) -> void:
 	# saat panel terbuka, kabar pindah ke pojok kiri atas supaya tidak menutupi teks
+	# selama adegan film, kabar disimpan dulu; waktunya ikut berhenti
+	_notif.visible = not u.sinema.jalan
+	_notif.process_mode = PROCESS_MODE_DISABLED if u.sinema.jalan else PROCESS_MODE_INHERIT
 	var tepi: bool = u.sibuk > 0 and not u.menu.visible
+	var lb := _lebar_notif()
+	for p in _notif.get_children():
+		var l: Label = p.get_meta("l")
+		l.custom_minimum_size.x = minf(l.get_meta("w"), lb)
+		p.size_flags_horizontal = SIZE_SHRINK_BEGIN if tepi else SIZE_SHRINK_CENTER
 	var layar := get_viewport_rect().size
 	var tg := Vector2((layar.x - _notif.size.x) * .5, 22)
 	if u.menu.visible: tg.y = layar.y - _notif.size.y - 24      # di menu, kabar muncul di bawah supaya judul tetap terbaca

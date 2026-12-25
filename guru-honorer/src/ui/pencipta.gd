@@ -14,7 +14,7 @@ var _nama: LineEdit
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
-	add_child(Ui.kabut(Vector2(1, 0), Vector2(.36, 0), .96))
+	add_child(Ui.kabut(Vector2(1, 0), Vector2(.22, 0), .97, Color(.022, .034, .030), .93))
 	add_child(Ui.kabut(Vector2(0, 1), Vector2(0, .80), .5))
 	var w := Ui.vbox(14)
 	w.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE)

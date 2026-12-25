@@ -3,20 +3,20 @@
 syahrani(senyum,greet): Nah, ini dia. {sapa} {nama}, ya? Saya Syahrani. Selamat datang di SMP7.
 aku(senyum): Terima kasih, Pak. Maaf, saya agak gugup.
 syahrani(senyum): Wajar. Hari pertama saya dulu, saya salah masuk kelas. Dua puluh menit baru sadar.
-syahrani: Kelas {sapa} VIII-B, mapel {mapel}. Anaknya sepuluh. Sedikit, tapi ramainya seperti tiga puluh.
+syahrani: Kelas {anda} VIII-B, mapel {mapel}. Anaknya sepuluh. Sedikit, tapi ramainya seperti tiga puluh.
 syahrani(ragu): Ada yang perlu saya sampaikan di depan, supaya tidak jadi ganjalan.
-syahrani(ragu,think): Honor {sapa} lima ratus ribu sebulan. Dan... kadang turunnya tidak tepat waktu.
+syahrani(ragu,think): Honor {anda} lima ratus ribu sebulan. Dan... kadang turunnya tidak tepat waktu.
 > Saya mengerti, Pak. Saya tetap mau mengajar. {rel.syahrani:+4;flag:terima_ikhlas} -> .ikhlas
 > Boleh saya tahu kenapa bisa terlambat? {rel.syahrani:+2;reputasi:+2} -> .kenapa
 > Jujur, Pak, itu berat untuk hidup sebulan. {stres:-3;flag:jujur_honor} -> .berat
 
 # syahrani.sambut.ikhlas
 syahrani(sedih): Kalimat itu sering saya dengar, {sapa}. Biasanya dari orang yang setahun kemudian pamit.
-syahrani(senyum): Bukan salah mereka. Saya cuma berharap {sapa} jaga diri juga.
+syahrani(senyum): Bukan salah mereka. Saya cuma berharap {anda} jaga diri juga.
 -> syahrani.sambut.tutup
 
 # syahrani.sambut.kenapa
-syahrani: Sekolah ini kecil. Dana cair bertahap, dan aturan pembayarannya ketat. Nomor pendidik {sapa} juga belum terbit, jadi beberapa bantuan belum bisa diajukan.
+syahrani: Sekolah ini kecil. Dana cair bertahap, dan aturan pembayarannya ketat. Nomor pendidik {anda} juga belum terbit, jadi beberapa bantuan belum bisa diajukan.
 syahrani: Bu Lestari di Tata Usaha yang paling paham. Tanyakan saja, beliau tidak suka menutup-nutupi.
 -> syahrani.sambut.tutup
 
@@ -32,12 +32,12 @@ syahrani(senyum): Jam pertama mulai pukul 07.30. Kelasnya di gedung tengah, pint
 -> selesai
 
 # lestari.honor1
-lestari(senyum): {sapa} {nama}. Silakan. Saya sudah menebak {sapa} mau tanya apa.
+lestari(senyum): {sapa} {nama}. Silakan. Saya sudah menebak {anda} mau tanya apa.
 aku(ragu): Soal honor, Bu. Saya dengar bulan ini belum bisa penuh?
 lestari(sedih): Belum bisa sama sekali, {sapa}. Pencairan tahap ini masih diperiksa. Saya sudah kirim berkasnya dua kali.
-lestari: Ini catatannya. {honor}, tercatat atas nama {sapa}. Tidak hilang. Hanya belum ada.
+lestari: Ini catatannya. {honor}, tercatat atas nama {anda}. Tidak hilang. Hanya belum ada.
 aku(sedih): Kira-kira kapan, Bu?
-lestari(ragu,think): Kalau saya jawab "minggu depan", nanti {sapa} menunggu minggu depan. Jadi saya jawab jujur: saya belum tahu.
+lestari(ragu,think): Kalau saya jawab "minggu depan", nanti {anda} menunggu minggu depan. Jadi saya jawab jujur: saya belum tahu.
 > Ibu sendiri bagaimana? {rel.lestari:+6;flag:tanya_lestari} -> .ibu
 > Bisa minta kas bon sedikit? Untuk bensin. {flag:kasbon} -> .kasbon
 > Baik, Bu. Tolong kabari saya kalau ada kepastian. {rel.lestari:+2} -> .baik
@@ -60,7 +60,7 @@ lestari(senyum): Justru karena saya tahu rasanya tidak enak, {sapa}.
 -> lestari.honor1.tutup
 
 # lestari.honor1.baik
-lestari(nod,nod): Pasti. {sapa} orang pertama yang saya telepon. Setelah tukang fotokopi.
+lestari(nod,nod): Pasti. {anda} orang pertama yang saya telepon. Setelah tukang fotokopi.
 -> lestari.honor1.tutup
 
 # lestari.honor1.tutup
@@ -87,7 +87,7 @@ ratna: Jadi kita buat kertasnya jujur. Itu saja yang bisa kita lawan.
 
 # ratna.berkas_selesai
 ratna(senyum): Rapi. Terima kasih, {sapa}.
-ratna(sedih): Dulu ada guru muda di meja {sapa} itu. Namanya Indah. Pintar sekali. Tiga tahun di sini, lalu pamit ke kota karena ibunya sakit dan uangnya tidak cukup.
+ratna(sedih): Dulu ada guru muda di meja {anda} itu. Namanya Indah. Pintar sekali. Tiga tahun di sini, lalu pamit ke kota karena ibunya sakit dan uangnya tidak cukup.
 ratna: Waktu itu saya marah. Saya bilang dia tidak setia. Sampai sekarang saya malu kalau ingat.
 > Ibu masih bisa menghubunginya. {rel.ratna:+6;flag:ratna_indah} -> .hubungi
 > Setia juga butuh makan, Bu. {rel.ratna:+3;stres:-2} -> .makan
@@ -103,13 +103,13 @@ ratna(sedih,nod): Iya. Seharusnya itu yang saya katakan dulu.
 
 # ratna.berkas_selesai.tutup
 @ misi:hari2:3; waktu:25; reputasi:+4
-ratna: Bu Lestari mencari {sapa}. Mukanya setengah senyum. Biasanya itu artinya setengah kabar baik.
+ratna: Bu Lestari mencari {anda}. Mukanya setengah senyum. Biasanya itu artinya setengah kabar baik.
 -> selesai
 
 # lestari.honor2
 lestari(senyum): Ada kabar, {sapa}. Setengahnya baik.
 @ honor:200000:Honor (sebagian)
-lestari: Dua ratus ribu dulu. Pak Syahrani memindahkan pos pengecatan pagar. Jadi kalau pagar kita kusam, {sapa} tahu sebabnya.
+lestari: Dua ratus ribu dulu. Pak Syahrani memindahkan pos pengecatan pagar. Jadi kalau pagar kita kusam, {anda} tahu sebabnya.
 aku(ragu): Sisanya masih tercatat, Bu?
 lestari: {honor}. Saya tulis pakai pulpen, bukan pensil.
 @ misi:hari2:4; waktu:8; stres:-4
@@ -121,7 +121,7 @@ lestari: {honor}. Saya tulis pakai pulpen, bukan pensil.
 bayu(ragu): Sini, {sapa}. Duduk dulu. Eh, tidak ada kursi. Ya sudah, bersandar di motor saya saja.
 bayu(senyum): Tahu tidak, sudah tujuh tahun saya di sini. Pagi melatih voli, sore antar galon, malam ojek. Anak saya kira saya punya tiga ayah.
 bayu(sedih): Sepupu saya menawari kerja. Admin gudang di kota. Dua lowongan. Gaji tetap, tanggal satu masuk, tidak pakai "kalau cair".
-bayu: Saya ambil satu. Yang satu lagi... saya sebut nama {sapa}.
+bayu: Saya ambil satu. Yang satu lagi... saya sebut nama {anda}.
 aku(kaget): Pak Bayu mau berhenti?
 bayu(sedih): Bulan lalu anak saya minta sepatu sekolah. Saya bilang nanti. Saya ini guru olahraga, {sapa}, dan anak saya lari pakai sandal.
 > Bapak tidak perlu minta maaf untuk itu. {rel.bayu:+6;stres:+2} -> .maaf
@@ -138,17 +138,24 @@ bayu(sedih): Itu yang bikin saya belum tidur. Yohanes itu bisa jadi atlet. Siapa
 bayu(ragu): Sore ini. Sepupu saya orangnya baik, tapi gudangnya tidak bisa menunggu.
 -> bayu.tawaran.tutup
 # bayu.tawaran.tutup
-bayu: Pak Syahrani perlu tahu keputusan {sapa} juga. Jangan karena saya, ya. Pikirkan ibunya {sapa}, pikirkan anak-anak. Lalu pikirkan diri sendiri, itu yang biasanya kita lupa.
+bayu: Pak Syahrani perlu tahu keputusan {anda} juga. Jangan karena saya, ya. Pikirkan ibu di kampung, pikirkan anak-anak. Lalu pikirkan diri sendiri, itu yang biasanya kita lupa.
 @ misi:hari3:3; waktu:10; flag:tahu_tawaran
 -> selesai
 
 # syahrani.keputusan
-syahrani(ragu): Bayu sudah bicara dengan saya. Jadi saya bisa menebak kenapa {sapa} kemari.
+syahrani(ragu): Bayu sudah bicara dengan saya. Jadi saya bisa menebak kenapa {anda} kemari.
 syahrani(sedih): Saya tidak akan menahan. Orang yang menahan guru pergi seharusnya orang yang sanggup membayarnya.
 syahrani: Jadi, bagaimana, {sapa} {nama}?
 > Saya bertahan, Pak. Setidaknya sampai mereka lulus. {flag:bertahan;rel.syahrani:+6} -> .bertahan
 > Saya pamit, Pak. Ibu saya butuh saya punya penghasilan tetap. {flag:mundur} -> .mundur
 > Saya belum bisa menjawab sekarang. -> .belum
+
+# syahrani.telepon
+syahrani(ragu): {sapa} {nama}, maaf saya menelepon. Bayu sudah bicara dengan saya soal gudang di kota.
+syahrani(sedih): Saya tidak akan menahan. Orang yang menahan guru pergi seharusnya orang yang sanggup membayarnya.
+syahrani: Tapi besok pagi saya harus menyusun jadwal. Jadi, bagaimana?
+> Saya bertahan, Pak. Setidaknya sampai mereka lulus. {flag:bertahan;rel.syahrani:+6} -> syahrani.keputusan.bertahan
+> Saya pamit, Pak. Ibu saya butuh saya punya penghasilan tetap. {flag:mundur} -> syahrani.keputusan.mundur
 
 # syahrani.keputusan.belum
 syahrani(nod,nod): Ambil waktu. Saya di sini sampai pukul dua. Setelah itu saya di sini juga, sebenarnya.
@@ -156,7 +163,7 @@ syahrani(nod,nod): Ambil waktu. Saya di sini sampai pukul dua. Setelah itu saya 
 
 # syahrani.keputusan.bertahan
 syahrani(sedih): ...
-syahrani: Saya ingin bilang "syukurlah". Tapi rasanya tidak adil kalau saya yang senang dan {sapa} yang menanggung.
+syahrani: Saya ingin bilang "syukurlah". Tapi rasanya tidak adil kalau saya yang senang dan {anda} yang menanggung.
 syahrani(senyum): Listrik ruang guru bulan ini saya yang bayar. Itu saja yang bisa saya sumbang selain terima kasih.
 @ misi:hari3:4; waktu:10
 -> selesai

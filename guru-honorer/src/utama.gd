@@ -195,13 +195,20 @@ func _periksa_gambar() -> void:
 	if DisplayServer.get_name() == "headless": return
 	for k in 2:
 		await get_tree().create_timer(1.6).timeout
-		if _ada_gambar(): return
+		# hanya layar judul yang bisa dinilai: tirai atau halaman menu yang gelap bukan tanda gambar rusak
+		for i in 3:
+			if not _di_judul(): return
+			if _ada_gambar(): return
+			await get_tree().create_timer(.4).timeout
 		push_warning("[render] gambar 3D polos: " + Setelan.perangkat())
 		Setelan.aman = true
 		Setelan._pasang()
 		dunia.langit.env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 		dunia.langit.env.fog_enabled = false
 		_kualitas()
+
+func _di_judul() -> bool:
+	return mode == "judul" and menu.visible and menu.asal == "judul" and not menu.bertumpuk() and not _tirai.visible
 
 func _ada_gambar() -> bool:
 	var im := get_viewport().get_texture().get_image()
@@ -278,6 +285,37 @@ func _segarkan_kendali() -> void:
 	if not bot:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if on and not Setelan.sentuh() else Input.MOUSE_MODE_VISIBLE
 
+var _jari_tikus := -1        # jari pertama; hanya jari ini yang dijadikan ketukan oleh mesin
+var _jari_lain := -1
+func _input(e: InputEvent) -> void:
+	## Jari kedua juga harus bisa menekan tombol, misalnya membuka ponsel selagi ibu jari kiri masih di joystick.
+	if not e is InputEventScreenTouch: return
+	if e.pressed:
+		if _jari_tikus < 0: _jari_tikus = e.index
+		elif e.index != _jari_tikus and _jari_lain < 0:
+			_jari_lain = e.index
+			_ketuk.call_deferred(e.position, true)
+	elif e.index == _jari_tikus: _jari_tikus = -1
+	elif e.index == _jari_lain:
+		_jari_lain = -1
+		_ketuk.call_deferred(e.position, false)
+
+func _ketuk(p: Vector2, tekan: bool) -> void:
+	if not tekan:
+		# geseran ibu jari di joystick ikut terbaca sebagai gerak penunjuk; kembalikan dulu ke titik ketukan
+		var g := InputEventMouseMotion.new()
+		g.position = p
+		g.global_position = p
+		g.button_mask = MOUSE_BUTTON_MASK_LEFT
+		get_viewport().push_input(g, true)
+	var m := InputEventMouseButton.new()
+	m.button_index = MOUSE_BUTTON_LEFT
+	m.pressed = tekan
+	m.position = p
+	m.global_position = p
+	m.button_mask = MOUSE_BUTTON_MASK_LEFT if tekan else 0
+	get_viewport().push_input(m, true)
+
 func _unhandled_input(e: InputEvent) -> void:
 	if mode != "main" or sibuk > 0:
 		return
@@ -338,11 +376,17 @@ func _potret() -> void:
 	Game.potret = im
 
 func _notification(w: int) -> void:
-	# Android: tombol kembali = jeda; aplikasi masuk latar = simpan otomatis
+	# Android: tombol kembali mundur satu layar; dari permainan ia membuka jeda. Gim tidak pernah tertutup tanpa ditanya.
 	if w == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if menu == null or mode == "muat": return
 		if mode == "main" and sibuk == 0: buka_jeda()
-		elif menu != null and menu.kembali_android(): pass
-		elif ponsel != null and ponsel.visible: ponsel.tutup_layar()
+		elif menu.kembali_android(): pass
+		elif ponsel.visible: ponsel.kembali()
+		elif meja.visible: meja.kembali()
+		elif sesi.visible and not percakapan.jalan: menu.jeda_kelas()
+	elif w == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_jari_tikus = -1          # jari yang terangkat di luar aplikasi tidak pernah dilaporkan
+		_jari_lain = -1
 	elif w == NOTIFICATION_APPLICATION_PAUSED and mode == "main" and sibuk == 0:
 		simpan_auto()
 
@@ -406,6 +450,8 @@ func permainan_baru() -> void:
 
 func _muat_slot(i: int) -> void:
 	await _tutup_tirai("", .4)
+	if pemain.naik_motor:
+		pemain.turun()          # sebelum keadaan lama diganti; motor menempel pada tokoh yang akan dibuat ulang
 	if not Game.muat(i):
 		Game.notif.emit("Slot ini tidak bisa dimuat.", "buruk")
 		await _buka_tirai(.4)
@@ -452,16 +498,22 @@ func _tutup_tirai(t := "", d := .5) -> void:
 	_tirai.visible = true
 	_tirai.mouse_filter = Control.MOUSE_FILTER_STOP
 	_tirai_l.text = Game.isi(t)
+	if _tw_tirai: _tw_tirai.kill()
 	var tw := create_tween()
+	_tw_tirai = tw
 	tw.tween_property(_tirai, "modulate:a", 1.0, d * (.05 if bot else 1.0))
-	await tw.finished
+	while tw.is_running(): await get_tree().process_frame
 
+var _tw_tirai: Tween
 func _buka_tirai(d := .6) -> void:
+	_tirai.mouse_filter = Control.MOUSE_FILTER_IGNORE      # begitu dunia mulai terlihat, sentuhan sudah berlaku
+	if _tw_tirai: _tw_tirai.kill()
 	var tw := create_tween()
+	_tw_tirai = tw
 	tw.tween_property(_tirai, "modulate:a", 0.0, d * (.05 if bot else 1.0))
-	await tw.finished
+	while tw.is_running(): await get_tree().process_frame
+	if tw != _tw_tirai: return          # sudah ditutup lagi oleh kejadian lain
 	_tirai.visible = false
-	_tirai.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tirai_l.text = ""
 
 func jeda_detik(d: float) -> void:
@@ -572,6 +624,8 @@ func _pengaman() -> void:
 		for m: String in Game.MURID:
 			Game.S.murid[m].minat = maxf(0, Game.S.murid[m].minat - 3)
 		Game.pesan("syahrani", "Kelas VIII-B tadi kosong. Anak-anak menunggu sampai bel. Besok jangan terulang ya, %s." % Game.sapaan())
+	if id == "hari1" and t == 0 and (j > BATAS_KELAS or pemain.global_position.x > -120):
+		Game.misi_ke(id, 1)          # berangkat tanpa menyiapkan bahan ajar: boleh, tujuan berikutnya tetap terbuka
 	if Game.flag("bolos_%d" % h):
 		if id == "hari1" and t >= 2 and t < 4: Game.misi_ke(id, 4)
 		elif id in ["hari2", "hari3", "harian"] and t < 2: Game.misi_ke(id, 2)
@@ -598,8 +652,8 @@ func _pengaman() -> void:
 			Game.pesan("bayu", "Ada lowongan admin gudang di kota. Gajinya tetap. Pikirkan baik-baik.")
 			Game.set_flag("tahu_tawaran")
 			Game.misi_ke(id, 3)
-		if j > 17.2 and Game.tahap(id) == 3:
-			_telepon("syahrani.keputusan")
+		if Game.tahap(id) == 3 and not npc.syahrani.visible:
+			_telepon("syahrani.telepon")
 	if j > 23.2:
 		_pulang_paksa()
 
@@ -612,11 +666,13 @@ func _pulang_paksa() -> void:
 	Game.ubah("energi", -10)
 	pemain.taruh(_kamar(), PI)
 	await jeda_detik(2)
+	await _buka_tirai(.4)          # telepon dan ringkasan sesudah ini harus terlihat
 	lepas()
 	await tidur()
 
 func _telepon(id: String) -> void:
 	pegang()
+	if _tirai.visible: await _buka_tirai(.3)
 	Sfx.main("dering", -6)
 	pemain.tokoh.main("phone")
 	await jeda_detik(1.2)
@@ -652,7 +708,7 @@ func _titik() -> Array:
 		if j < 12 and not siap and not Game.flag("ajar_%d" % h):
 			o.append({"pos": tg.meja_kerja.origin, "r": 1.7, "label": "Siapkan bahan ajar", "fn": meja.bahan_ajar})
 		elif not Game.flag("malam_%d" % h) and (j >= 15 or tj == "rumah.meja"):
-			o.append({"pos": tg.meja_kerja.origin, "r": 1.7, "label": "Periksa latihan dan atur uang", "fn": _meja_malam})
+			o.append({"pos": tg.meja_kerja.origin, "r": 1.7, "label": "Periksa latihan dan atur uang" if j >= 17.5 else "Tunggu petang, lalu periksa latihan dan atur uang", "fn": _meja_malam})
 		o.append({"pos": tg.kompor.origin, "r": 1.5, "label": "Masak", "fn": meja.masak})
 		o.append({"pos": tg.ranjang.origin, "r": 2.1, "label": "Akhiri hari dan tidur" if bobo else "Rebahan satu jam", "fn": tidur if bobo else _rebahan, "urut": .3})
 	elif pp.x > -40 and pp.x < 40 and pp.z < 16:
@@ -735,7 +791,13 @@ func _isi_jurnal() -> void:
 		Game.misi_ke("hari%d" % h if h <= 3 else "harian", 4 if h == 1 else 2)
 		simpan_auto()
 
+func _petang(teks: String) -> void:
+	## pekerjaan malam dimulai sesudah magrib; sisa siang dilewati lebih dulu
+	if Game.S.jam < 18.4:
+		await lewat_waktu((18.5 - Game.S.jam) * 60.0, teks)
+
 func _meja_malam() -> void:
+	await _petang("Kamu membereskan rumah dan mandi. Lampu meja menyala selepas magrib.")
 	await meja.malam()
 	var h := int(Game.S.hari)
 	if Game.flag("malam_%d" % h):
@@ -817,11 +879,12 @@ func _mulai_hari() -> void:
 
 func tidur() -> void:
 	var h := int(Game.S.hari)
+	await _petang("Siang lewat begitu saja. Malamnya kamu merebahkan badan.")
 	await _telepon_ibu()
 	pegang()
 	var id := "hari%d" % h if h <= 3 else "harian"
 	if h == 3 and not Game.flag("bertahan") and not Game.flag("mundur"):
-		await _telepon("syahrani.keputusan")
+		await _telepon("syahrani.telepon")
 	Game.misi_ke(id, Game.misi_def[id].tahap.size())
 	if h == 1:
 		await _cinematic("malam1")
@@ -847,6 +910,7 @@ func _hari_baru() -> void:
 	var h := int(Game.S.hari)
 	var makan: bool = Game.flag("makan_malam") or Game.flag("makan_%d_malam" % (h - 1))
 	Game.S.flag.erase("makan_malam")
+	Game.S.flag.erase("saran_hari")
 	Game.S.energi = clampf(64.0 + (18 if makan else -10) - Game.S.stres * .16, 15, 100)
 	Game.ubah("stres", -5)
 	if not makan:

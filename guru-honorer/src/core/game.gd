@@ -38,7 +38,7 @@ func jam_teks(j := -1.0) -> String: var x: float = S.jam if j < 0 else j; var m 
 func nama_hari(h := -1) -> String: return HARI[(int(S.hari if h < 0 else h) + 6) % 7]
 func isi(t: String) -> String:
 	var kepada: String = S.nama if S.nama else "Guru"
-	return t.replace("{nama}", kepada).replace("{sapa}", sapaan()).replace("{sapa_kecil}", sapaan().to_lower()).replace("{mapel}", mapel()).replace("{uang}", rp(S.uang)).replace("{honor}", rp(int(S.honor.tertunda)))
+	return t.replace("{nama}", kepada).replace("{sapa}", sapaan()).replace("{anda}", "Bapak" if S.gender == "l" else "Ibu").replace("{sapa_kecil}", sapaan().to_lower()).replace("{mapel}", mapel()).replace("{uang}", rp(S.uang)).replace("{honor}", rp(int(S.honor.tertunda)))
 
 func uang(n: int, ket: String, diam := false) -> bool:
 	if n < 0 and S.uang + n < 0: notif.emit("Uang tidak cukup untuk %s." % ket.to_lower(), "buruk"); return false

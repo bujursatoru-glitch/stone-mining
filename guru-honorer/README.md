@@ -5,7 +5,7 @@ Pengembang proyek: **Muhammad Samsuri Al Aziz**.
 
 > Mereka mendidik generasi masa depan. Tetapi siapa yang memperjuangkan masa depan mereka?
 
-Status: **vertical slice 0.2.1** (tiga hari sekolah, tiga akhir cerita). Karya fiksi. SMP7, tokoh,
+Status: **vertical slice 0.2.2** (tiga hari sekolah, tiga akhir cerita). Karya fiksi. SMP7, tokoh,
 dan percakapannya rekaan. Besaran honor hanya skenario cerita, bukan standar nasional.
 
 | | |
@@ -36,7 +36,7 @@ Kunci tidak disimpan di repositori.
 Tombol PC bisa diubah di Pengaturan. Ukuran tombol ponsel dan tata letak kidal juga bisa diatur.
 
 ## Dokumen
-- [Audit dan perubahan 0.2.0](docs/AUDIT.md)
+- [Audit dan perubahan 0.2.0 sampai 0.2.2](docs/AUDIT.md)
 - [Laporan audit awal dan cakupan PRD](docs/LAPORAN.md)
 - [Arsitektur dan pipeline aset](docs/ARSITEKTUR.md)
 - [Roadmap dan risiko](docs/ROADMAP_RISIKO.md)

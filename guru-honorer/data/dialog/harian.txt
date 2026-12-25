@@ -1,6 +1,6 @@
 // ===== PAK SYAHRANI =====
 # npc.syahrani
-? misi.hari1==1 -> syahrani.sambut
+? misi.hari1>=0&misi.hari1<=1 -> syahrani.sambut
 ? misi.hari3==3 -> syahrani.keputusan
 ? jam<9 -> .pagi
 ? misi.atap>=2&!misi_atap_lapor -> .atap
@@ -19,7 +19,7 @@ syahrani: Bagaimana VIII-B?
 > Saya lelah, Pak. {stres:-3} -> .b2
 > Permisi dulu, Pak. -> selesai
 # npc.syahrani.b1
-syahrani(senyum): Itu tandanya {sapa} sudah jadi wali mereka, walau suratnya belum ada.
+syahrani(senyum): Itu tandanya {anda} sudah jadi wali mereka, walau suratnya belum ada.
 -> selesai
 # npc.syahrani.b2
 syahrani(sedih): Duduklah sebentar kalau perlu. Tidak ada yang lebih rajin dari guru yang tahu kapan harus duduk.
@@ -33,7 +33,7 @@ syahrani(sedih): Duduklah sebentar kalau perlu. Tidak ada yang lebih rajin dari 
 -> .biasa
 # npc.ratna.kenal
 @ flag:kenal_ratna
-ratna: Guru baru? Ratna. Saya pegang kurikulum. Kursi dekat jendela itu kursi {sapa}.
+ratna: Guru baru? Ratna. Saya pegang kurikulum. Kursi dekat jendela itu kursi {anda}.
 ratna(ragu): Jurnal diisi di hari yang sama. Bukan besok, bukan "nanti saya rapel". Di hari yang sama.
 > Siap, Bu. {rel.ratna:+3} -> .k1
 > Kalau sangat lelah, boleh menyusul? {rel.ratna:-1} -> .k2
@@ -44,7 +44,7 @@ ratna(senyum): Bagus. Yang menjawab "siap" biasanya bertahan dua minggu. Buktika
 ratna(ragu): Lelah itu alasan yang jujur. Tapi yang membaca jurnal tidak pernah lelah, {sapa}.
 -> selesai
 # npc.ratna.jurnal
-ratna: Jurnalnya di meja {sapa}. Tulis yang benar-benar terjadi, bukan yang seharusnya terjadi.
+ratna: Jurnalnya di meja {anda}. Tulis yang benar-benar terjadi, bukan yang seharusnya terjadi.
 -> selesai
 # npc.ratna.biasa
 ratna: Ada yang bisa saya bantu?
@@ -93,7 +93,7 @@ bayu(ragu): Sore ini saya antar galon ke tujuh rumah. Hujan begini, jalannya jad
 > Hati-hati, Pak. Titip salam untuk si kecil. {rel.bayu:+3} -> selesai
 > Mau saya bantu antar dua rumah? {rel.bayu:+7;energi:-8;waktu:35;flag:bantu_galon} -> .g2
 # npc.bayu.g2
-bayu(kaget): Serius? {sapa} ini guru atau malaikat?
+bayu(kaget): Serius? {anda} ini guru atau malaikat?
 aku(senyum): Guru. Gajinya kurang lebih sama.
 bayu(senyum): Ha! Itu harus saya ceritakan ke Bu Ratna.
 -> selesai
@@ -186,7 +186,7 @@ dullah(senyum): Pagi, {sapa}. Daun ketapang ini tidak pernah libur.
 dullah(kaget): Jangan, nanti kapurnya tidak sempat habis. ...Ya sudah, yang bagian sana, ya.
 -> selesai
 # npc.dullah.sore
-dullah: Gerbang saya kunci pukul lima. Tapi kalau {sapa} masih di dalam, saya pura-pura lupa.
+dullah: Gerbang saya kunci pukul lima. Tapi kalau {anda} masih di dalam, saya pura-pura lupa.
 -> selesai
 
 // ===== PAK KARIM =====

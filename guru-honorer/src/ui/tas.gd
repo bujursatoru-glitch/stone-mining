@@ -41,7 +41,7 @@ static func _barang(g: Control, ikon: String, nama: String, n: int, ket: String,
 	v.add_child(h)
 	h.add_child(Ui.Ikon.new(ikon, 34, Ui.KUNYIT if ada else Color(Ui.REDUP, .45)))
 	h.add_child(Ui.isi(Control.new()))
-	h.add_child(Ui.label(str(n), 26, Ui.KERTAS if ada else Color(Ui.REDUP, .45), "Jakarta-Bold"))
+	h.add_child(Ui.label(str(n), 26, Ui.KERTAS if ada else Color(Ui.REDUP, .70), "Jakarta-Bold"))
 	v.add_child(Ui.label(nama, 18, Ui.KERTAS if ada else Ui.REDUP, "Jakarta-SemiBold"))
 	v.add_child(Ui.label(ket, 15, Ui.REDUP, "Jakarta-Regular", true))
 	if aksi:

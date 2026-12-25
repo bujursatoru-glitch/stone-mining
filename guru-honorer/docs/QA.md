@@ -1,4 +1,4 @@
-# Hasil pengujian 0.2.1
+# Hasil pengujian 0.2.2
 
 Uji dijalankan di Linux tanpa GPU dan di emulator Android. **Belum ada uji di HP fisik**, jadi FPS, panas, baterai, dan rasa
 kendali sentuh belum diketahui. HP dengan RAM 2 GB **tidak dijamin lancar**; preset Sangat Rendah dibuat untuk memberi
@@ -7,12 +7,15 @@ peluang terbaik di kelas itu.
 ## Yang diuji
 | Uji | Cara | Hasil |
 |---|---|---|
-| Kompilasi | `tests/cek.gd` memuat 39 skrip | 0 gagal |
+| Kompilasi | `tests/cek.gd` memuat 40 skrip | 0 gagal |
 | Semua layar | `tests/menu.gd`: 1280×720, 1024×768, 1920×1080, 2340×1080, teks 100% dan 125%, sentuh dan tetikus | 378–419 unsur per ukuran, tidak ada yang keluar layar |
 | Semua tombol | `tests/menu.gd` menekan 60 tombol | 0 gagal |
 | Setelan grafis | `tests/setelan.gd`: tiap setelan diperiksa pengaruhnya pada keadaan mesin, di OpenGL dan Vulkan | 0 gagal. V-Sync tidak bisa diuji di layar tiruan |
 | Setelan tersimpan | Tahap 2 uji yang sama: aplikasi ditutup lalu dibuka lagi | Nilai Kustom terbaca kembali |
 | Layar tidak pernah hitam saat setelan dinaikkan | `tests/kedip.gd`: membaca kecerahan setiap bingkai selama dan sesudah Terapkan, di OpenGL dan Vulkan | 0 layar hitam. Di 0.2.0 ada 2 dalam 20 detik |
+| Main lewat sentuhan | `tests/pemain.gd`: hanya ketukan jari pada tombol yang tampak. Gaya main baik, lengkap, acak, malas, dan nakal (sentuhan sembarangan, muat simpanan di tengah aksi, tombol kembali) | 24 permainan, 9 mapel, 3 akhir cerita, sampai hari ke-9: tidak ada yang macet, 0 temuan |
+| Tulisan terbaca | Bot yang sama membaca gambar layar: kontras, terpotong, bertumpuk, keluar layar, tombol terlalu kecil. 1600×720, 1280×720, 1280×960, teks 100% sampai 130% | Permainan penuh terakhir di 1600×720 (247 layar): 0 temuan. Ambang kontras 3,0 |
+| Pemain tidak sabar | `tests/cepat.gd`: menu dibuka secepat mungkin sesudah judul muncul | Grafis tidak lagi turun ke mode aman dengan sendirinya |
 | Main penuh | `tests/qa.gd`: bot berjalan, mengajar, dan tidur selama 3 hari sampai akhir cerita | Tiga akhir tercapai, 0 macet, 0 gagal |
 | Kaki menapak | `tests/gerak.gd` pada 4 tokoh | Kaki tumpuan bergeser paling jauh 0,8 cm per langkah. Telapak melayang paling jauh 0,9 cm saat duduk dan bangun |
 | Kebocoran | `tests/bocor.gd`: 8 kali judul, main, judul | Memori 160–162 MB, jumlah objek stabil |

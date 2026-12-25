@@ -237,7 +237,7 @@ func _samping() -> Control:
 	v.add_child(Ui.label(a.gpu, 17, Ui.KERTAS, "Jakarta-SemiBold", true))
 	v.add_child(Ui.mini("%s RAM, %d inti, %s" % ["%.1f GB" % a.ram if a.ram > 0 else "? GB", a.inti, a.api]))
 	v.add_child(Ui.mini("Disarankan: " + Setelan.PRESET[Setelan.saran()], Ui.KERTAS))
-	if Setelan.aman: v.add_child(Ui.label("Mode aman: gim sebelumnya tertutup saat menyiapkan gambar, jadi sekarang memakai Sangat Rendah. Tekan Terapkan untuk mencoba setelanmu lagi.", 15, Ui.merah(), "Jakarta-SemiBold", true))
+	if Setelan.aman: v.add_child(Ui.label("Mode aman: gambar 3D gagal muncul atau gim tertutup saat menyiapkannya, jadi sekarang memakai Sangat Rendah. Tekan Terapkan untuk mencoba setelanmu lagi.", 15, Ui.merah(), "Jakarta-SemiBold", true))
 	v.add_child(Ui.jarak(8))
 	v.add_child(Ui.bagian("Perkiraan beban"))
 	_beban = Ui.bar(0, Ui.KUNYIT, 268, 6)

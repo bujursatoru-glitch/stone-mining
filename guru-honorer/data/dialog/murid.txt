@@ -17,7 +17,7 @@ nabila(senyum): Kalau sabar, saya sudah latihan. Adik saya empat.
 rangga(ragu): Eh... {sapa}. Saya tidak tidur kok tadi. Cuma memejam.
 -> selesai
 # npc.rangga.tunggu
-rangga(ragu): {sapa} jadi ke rumah? Bapak sudah saya bilangi. Beliau menyapu teras dua kali.
+rangga(ragu): {anda} jadi ke rumah? Bapak saya sudah tahu. Beliau menyapu teras dua kali.
 -> selesai
 # npc.rangga.akrab
 rangga(senyum): {sapa}, saya hitung semalam. Kalau jala diangkat berdua, waktunya tinggal separuh. Itu termasuk {mapel} tidak?
@@ -45,7 +45,7 @@ yohanes(senyum): Kata Pak Bayu, servis saya sudah seperti pemain provinsi. Provi
 -> selesai
 
 # npc.putri
-putri(senyum): Ini gambar {sapa} waktu mengajar. Rambutnya saya rapikan sedikit.
+putri(senyum): Ini gambar {anda} waktu mengajar. Rambutnya saya rapikan sedikit.
 > Boleh saya simpan? {rel.putri:+5;murid.putri.minat:+4;stres:-4;flag:gambar_putri} -> .p1
 # npc.putri.p1
 putri(kaget): Boleh! Nanti saya buatkan yang tidak ada bekas penghapusnya.

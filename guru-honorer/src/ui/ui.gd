@@ -58,6 +58,24 @@ static func tema() -> Theme:
 	_t.set_font_size("font_size", "LineEdit", 20)
 	return _t
 
+static var _tk: Theme
+static func tema_kertas() -> Theme:
+	## tombol di atas kertas krem: tinta gelap, bukan teks terang milik panel gelap
+	if _tk: return _tk
+	_tk = Theme.new()
+	var latar := {"normal": .07, "hover": .13, "pressed": .24, "disabled": .03}
+	for k: String in latar:
+		var s := kotak(Color(TINTA, latar[k]), 10, 11, Color(TINTA, .30 if k != "disabled" else .12), 1)
+		s.content_margin_left = 18
+		s.content_margin_right = 18
+		_tk.set_stylebox(k, "Button", s)
+	var f := kotak(Color.TRANSPARENT, 10, 0, TINTA, 2)
+	_tk.set_stylebox("focus", "Button", f)
+	for k: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: _tk.set_color(k, "Button", TINTA)
+	_tk.set_color("font_disabled_color", "Button", Color(TINTA, .55))
+	_tk.set_color("font_color", "Label", TINTA)
+	return _tk
+
 static func _tema_geser() -> void:
 	var rel := kotak(Color(1, 1, 1, .16), 2)
 	rel.content_margin_top = 2
@@ -103,10 +121,10 @@ static func bagian(t: String) -> Label: return label(t, 15, KUNYIT, "Jakarta-Sem
 static func bayangan(l: Label) -> Label:
 	## teks di atas dunia 3D: bayangan lembut supaya terbaca tanpa kotak
 	var besar := l.get_theme_font_size("font_size") > 24
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .42))
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .55))
 	l.add_theme_constant_override("shadow_offset_x", 0)
 	l.add_theme_constant_override("shadow_offset_y", 1)
-	l.add_theme_constant_override("shadow_outline_size", 7 if besar else 4)
+	l.add_theme_constant_override("shadow_outline_size", 9 if besar else 6)
 	return l
 
 # ---------- tombol ----------
@@ -149,6 +167,9 @@ static func opsi(t: String, cb: Callable) -> Button:
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.add_theme_font_override("font", huruf("Jakarta-Regular"))
+	# ketukan yang dimaksudkan untuk kalimat sebelumnya tidak boleh ikut memilih jawaban
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.ready.connect(func(): b.create_tween().tween_property(b, "mouse_filter", Control.MOUSE_FILTER_STOP, 0.0).set_delay(.24), CONNECT_ONE_SHOT)
 	return b
 
 static func tombol_ikon(n: String, cb: Callable, d := 52) -> Button:
@@ -193,6 +214,7 @@ static func kertas(m := 26) -> PanelContainer:
 	s.shadow_color = Color(0, 0, 0, .35)
 	s.shadow_size = 14
 	p.add_theme_stylebox_override("panel", s)
+	p.theme = tema_kertas()
 	return p
 
 static func isi(c: Control, h := true, v := false) -> Control:
@@ -228,12 +250,12 @@ static func bar(nilai: float, warna: Color, w := 120, h := 6) -> Control:
 	b.custom_minimum_size = Vector2(w, h)
 	return b
 
-static func kabut(dari: Vector2, ke: Vector2, kuat: float, warna := Color(.022, .034, .030)) -> TextureRect:
+static func kabut(dari: Vector2, ke: Vector2, kuat: float, warna := Color(.022, .034, .030), tengah_ := .62) -> TextureRect:
 	## gradasi gelap satu arah, pengganti panel di atas gambar 3D (0,0 kiri atas .. 1,1 kanan bawah)
 	var gr := Gradient.new()
 	gr.set_color(0, Color(warna, kuat))
 	gr.set_color(1, Color(warna, 0))
-	gr.add_point(.45, Color(warna, kuat * .62))
+	gr.add_point(.45, Color(warna, kuat * tengah_))
 	var g := GradientTexture2D.new()
 	g.gradient = gr
 	g.fill_from = dari
@@ -269,7 +291,7 @@ static func kotak_sub() -> Control:
 	r.add_child(v)
 	return r
 
-static func tengah(anak: Control, gelap := .55) -> Control:
+static func tengah(anak: Control, gelap := .55, memudar := true) -> Control:
 	## latar gelap + isi di tengah layar (modal)
 	var r := ColorRect.new()
 	r.color = Color(.02, .032, .028, gelap)
@@ -280,7 +302,7 @@ static func tengah(anak: Control, gelap := .55) -> Control:
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	r.add_child(c)
 	c.add_child(anak)
-	muncul(r, Vector2.ZERO, .16)
+	if memudar: muncul(r, Vector2.ZERO, .16)
 	return r
 
 static func fokus(c: Control) -> void:

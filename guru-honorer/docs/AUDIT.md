@@ -1,4 +1,4 @@
-# Audit 0.1.1 dan peningkatan 0.2.0
+# Audit 0.1.1, peningkatan 0.2.0, dan perbaikan sampai 0.2.2
 
 Cadangan sebelum perubahan besar: tag git lokal `cadangan-0.1.1` pada commit 0.1.1 terakhir (`27f4b11`).
 Tidak ada sistem permainan yang dihapus. Simpanan tetap memakai format yang sama.
@@ -49,3 +49,36 @@ Dilaporkan pemain. Direproduksi dengan `tests/kedip.gd`, yang mengikuti alur men
 
 Pencegahan tambahan: resolusi adaptif tidak lagi bolak-balik di sekitar batas FPS, dan MSAA di HP tidak dipakai bersama fitur
 yang bisa membocorkan memori.
+
+## Perbaikan 0.2.2: penyisiran bug lewat sentuhan
+Pemain melaporkan banyak bug, dengan contoh tulisan jurnal yang tidak terbaca. Bot uji lama (`tests/qa.gd`) memanggil fungsi
+gim secara langsung, jadi tidak pernah melihat tombol yang tertutup, tulisan yang hilang, atau layar yang menelan sentuhan.
+Bot baru `tests/pemain.gd` hanya memakai ketukan jari pada tombol yang tampak dan memeriksa setiap layar yang muncul.
+
+| Bug | Akibat bagi pemain | Perbaikan |
+|---|---|---|
+| Telepon dan ringkasan berjalan di balik tirai hitam sesudah pukul 23.18 | Layar hitam dan gim macet | Tirai dibuka lebih dulu, dan sentuhan berlaku begitu layar mulai terang |
+| Pak Syahrani hanya menyambut bila bahan ajar sudah disiapkan | Cerita hari pertama terkunci bila langsung berangkat | Sambutan dan tujuan tetap terbuka |
+| Memuat simpanan saat naik motor menghapus motornya | Motor hilang dan galat terus-menerus | Pemain turun dulu sebelum simpanan dimuat |
+| Jari kedua tidak bisa menekan tombol selagi ibu jari di joystick | Ponsel, jeda, dan peta terasa macet | Ketukan jari kedua diteruskan ke antarmuka, juga bila ibu jari bergeser |
+| Tombol kembali Android menutup gim | Permainan hilang tanpa peringatan | Kembali mundur satu layar; dari judul ada pertanyaan dulu |
+| Teks terang di atas kertas krem | Jurnal dan koreksi latihan tidak terbaca | Tema khusus kertas |
+| Lembar dibangun ulang dengan efek memudar | Jurnal, warung, dan meja berkedip tiap disentuh | Hanya memudar saat pertama muncul; gulungan warung tetap di tempat |
+| Tulisan HUD di depan langit cerah, tombol Lewati, nama penutur | Sulit dibaca (kontras 1,0 sampai 2,9) | Gradasi, bayangan, dan garis tepi lebih kuat |
+| Warga tetap berjalan saat diajak bicara | Lawan bicara keluar dari gambar | Langkah ditunda sampai percakapan selesai |
+| Pemain dan lawan bicara berdiri di titik yang sama | Badan saling menembus | Pemain mundur ke jarak bicara |
+| Kamera di belakang penutur yang duduk, dan di punggung saat menelepon | Wajah tidak terlihat | Kamera dipindah ke sisi depan. Orang di antara kamera dan penutur disembunyikan sebentar |
+| Kotak jawaban menutup wajah | Wajah lawan bicara tertutup | Bingkai diturunkan selama memilih |
+| Ketuk ganda untuk mempercepat teks ikut memilih jawaban | Pilihan salah tanpa sengaja | Jawaban baru aktif seperempat detik sesudah muncul |
+| Telepon keputusan hari ketiga bisa berulang terus | Pilihan "belum tahu" memicu telepon tanpa akhir | Naskah telepon tersendiri dengan dua jawaban |
+| Sapaan yang salah di tengah kalimat ("Honor Bu lima ratus ribu") | Kalimat janggal | "Ibu" dan "Bapak" dipisah dari sapaan "Bu" dan "Pak" |
+| Setelah pulang siang, tidur langsung tersedia pukul 10 | Hari terasa terpotong | Sisa siang dilewati dengan jelas sampai petang |
+| Tokoh pembuka adegan yang melambai tidak punya sikap dasar | Tokoh membeku di pose lama | Sikap berdiri dipasang dulu |
+| Dua gerak kamera berjalan bersamaan di kelas | Gambar melompat-lompat | Hanya satu gerak kamera pada satu waktu |
+| Mode kidal memakai 58% layar untuk joystick | Kamera sulit diputar | Daerahnya kini sama dengan mode biasa |
+| Pemeriksaan gambar 3D menilai layar yang sedang tertutup tirai | Menekan Lanjutkan terlalu cepat menurunkan grafis ke Sangat Rendah | Hanya layar judul yang dinilai |
+| Tidak ada jeda saat mengajar | Tidak bisa berhenti atau membuka Pengaturan | Tombol jeda di bar atas, waktu kelas ikut berhenti |
+| Kabar menutupi judul lembar dan adegan film | Teks bertumpuk | Lebar kabar mengikuti ruang kosong, dan ditunda selama adegan |
+
+Kepala tokoh yang duduk juga dihitung 30 cm terlalu tinggi, sehingga gelembung murid dan arah pandang meleset. Sekarang
+letaknya dibaca dari tulang kepala.

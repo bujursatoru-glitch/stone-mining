@@ -47,6 +47,7 @@ func _balik() -> void:
 	match asal:
 		"judul": judul()
 		"main": tutup.emit()
+		"kelas": jeda_kelas()
 		_: jeda()
 
 func _input(e: InputEvent) -> void:
@@ -55,12 +56,14 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_kembali.call()
 
+func bertumpuk() -> bool: return _kembali.is_valid()          # sedang membuka halaman di atas judul atau jeda
+
 func kembali_android() -> bool:
 	## tombol kembali Android: mundur satu halaman
-	if visible and _kembali.is_valid():
-		_kembali.call()
-		return true
-	return false
+	if not visible: return false
+	if _kembali.is_valid(): _kembali.call()
+	elif asal == "judul": _yakin("Keluar dari permainan?", "", func(): get_tree().quit(), judul, "Keluar")
+	return true
 
 func _penuh() -> Control:
 	var r := Control.new()
@@ -184,6 +187,28 @@ func jeda() -> void:
 			w.add_child(l)
 	Ui.muncul(v, Vector2(-22, 0))
 	_ganti(r, func(): tutup.emit())
+
+func jeda_kelas() -> void:
+	## jeda di tengah pelajaran: waktu kelas berhenti. Menyimpan baru bisa sesudah pelajaran selesai.
+	asal = "kelas"
+	var r := _penuh()
+	var bg := ColorRect.new()
+	bg.color = Color(.022, .034, .030, .62)
+	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	r.add_child(bg)
+	r.add_child(Ui.kabut(Vector2.ZERO, Vector2(.60, 0), .92))
+	var v := Ui.vbox(0)
+	v.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE)
+	v.offset_left = 84
+	v.offset_right = 640
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	r.add_child(v)
+	v.add_child(Ui.label("Pelajaran dijeda", 44, Ui.KERTAS, "Lora-SemiBold"))
+	v.add_child(Ui.label("Permainan tersimpan otomatis sesudah pelajaran selesai.", 16, Ui.REDUP))
+	v.add_child(Ui.jarak(18))
+	v.add_child(Ui.Butir.new("Lanjutkan pelajaran", sembunyi))
+	v.add_child(Ui.Butir.new("Pengaturan", pengaturan))
+	_ganti(r, sembunyi)
 
 # ---------- simpanan ----------
 func slot(menyimpan: bool) -> void:

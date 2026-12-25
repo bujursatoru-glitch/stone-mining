@@ -8,7 +8,7 @@ yohanes(ragu): Jangan bilang saya yang cerita, {sapa}. Dia malu kalau dikasihani
 > Kamu teman yang baik. {rel.yohanes:+3;murid.yohanes.minat:+4} -> selesai
 
 # rangga.bicara
-rangga(ragu): {sapa} mau marah soal terlambat?
+rangga(ragu): {anda} mau marah soal terlambat?
 > Tidak. Saya mau tahu kamu sudah sarapan atau belum. {rel.rangga:+7} -> .sarapan
 > Saya mau dengar dari kamu sendiri. {rel.rangga:+4} -> .dengar
 > Kamu terlambat lagi. Ini sudah keberapa kali? {rel.rangga:-5;stres:+2} -> .marah
@@ -17,7 +17,7 @@ rangga(kaget): ...Belum.
 rangga(sedih): Guru yang dulu tidak pernah tanya itu.
 -> rangga.bicara.cerita
 # rangga.bicara.dengar
-rangga(ragu): Kalau saya cerita, nanti {sapa} datang ke rumah. Nanti Bapak malu.
+rangga(ragu): Kalau saya cerita, nanti {anda} datang ke rumah. Nanti bapak saya malu.
 aku: Kalau saya datang, saya datang untuk mendengar. Bukan untuk melapor.
 -> rangga.bicara.cerita
 # rangga.bicara.marah
@@ -45,7 +45,7 @@ aku(ragu): Bapak benar. Maaf, saya datang bukan untuk mengajari.
 # karim.temu.kenal
 karim(ragu): ...Saya sekolah sampai kelas empat. Saya tahu rasanya disuruh berhenti. Tidak pernah saya suruh dia.
 karim(sedih): Cuma pinggang ini. Kalau pagi, seperti ada paku.
-karim: Ikan harus dipilah sebelum pengepul datang. Kalau {sapa} mau bicara, tangannya sambil bekerja, ya.
+karim: Ikan harus dipilah sebelum pengepul datang. Kalau {anda} mau bicara, tangannya sambil bekerja, ya.
 @ misi:rangga:3; waktu:6
 -> selesai
 

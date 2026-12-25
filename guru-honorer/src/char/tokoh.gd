@@ -103,6 +103,7 @@ func main(a: String, kembali := "", laju := 1.0) -> void:
 	## Mainkan klip menurut nama. Keadaan yang tepat di pohon animasi dipilih di sini.
 	if a in GERAK: jalan(float(_lib.get_animation(a).get_meta("speed")) * hips * laju, a); return
 	if a in LOOPLESS and not sibuk():
+		if anim == "": _ganti("diri", _gaya_diri(), .01)      # tokoh yang baru ditempatkan belum punya sikap dasar
 		gerak.gestur(a)
 		if kembali != "" and not duduk_kah(): main(kembali)
 		return
@@ -313,7 +314,7 @@ func _ragawi(dd: float, dist: float) -> void:
 	if lihat != null and (not lihat is Node3D or is_instance_valid(lihat)):
 		var p: Vector3 = lihat.global_position + Vector3(0, 1.45, 0) if lihat is Node3D else lihat
 		if lihat is Tokoh: p = lihat.kepala()
-		var l := global_transform.affine_inverse() * p - Vector3(0, tinggi * .9 + model.position.y, 0); ty = atan2(l.x, l.z); tp = -atan2(l.y, Vector2(l.x, l.z).length()); ada = absf(ty) < 1.9
+		var l := global_transform.affine_inverse() * p - Vector3(0, kepala().y - global_position.y, 0); ty = atan2(l.x, l.z); tp = -atan2(l.y, Vector2(l.x, l.z).length()); ada = absf(ty) < 1.9
 		if not ada: ty = 0; tp = 0
 	elif berjalan: ty = clampf(_putar * .16, -.5, .5)
 	if bicara > 0:
@@ -324,8 +325,10 @@ func _ragawi(dd: float, dist: float) -> void:
 	if _mata_t <= 0: _mata_t = randf_range(.5, 2.4); _mata = Vector2(randf_range(-.07, .07), randf_range(-.03, .04)) if ada else Vector2(randf_range(-.22, .22), randf_range(-.05, .08))
 	raga.mata = raga.mata.lerp(Vector2(clampf(ty - raga.yaw, -.42, .42), clampf(tp - raga.pitch, -.22, .22)) + _mata, 1.0 - exp(-dd * 26.0))
 
+var _kep := Vector3.INF         # letak tulang kepala pada pose terakhir, dalam ruang rangka
 func _pasca() -> void:
 	## dipanggil Raga setelah pose akhir jadi: letakkan benda dan kertas di antara kedua tangan
+	_kep = skel.get_bone_global_pose(raga._b.head).origin
 	var ada_kertas := _kertas != null and _kertas.visible
 	if benda == null and not ada_kertas: return
 	var g := skel.global_transform; var a := g * skel.get_bone_global_pose(raga._b.haL); var b := g * skel.get_bone_global_pose(raga._b.haR); var maju := global_basis.z.normalized()
@@ -334,7 +337,10 @@ func _pasca() -> void:
 		_kertas.look_at_from_position(m, m + maju * .72 - Vector3.UP * .55, Vector3.UP); _kertas.rotate_object_local(Vector3.RIGHT, PI / 2)
 	if benda != null and is_instance_valid(benda) and _w_bawa > .5: var m := (a.origin + b.origin) * .5 + maju * .07; benda.global_transform = Transform3D(Basis(Vector3.UP, global_rotation.y).scaled(benda.scale), m) * Transform3D(Basis.IDENTITY, geser_benda)
 
-func kepala() -> Vector3: return global_position + Vector3(0, tinggi * .93 + model.position.y, 0)
+func kepala() -> Vector3:
+	## setinggi mata, menurut pose yang benar-benar terlihat (duduk, membungkuk, berdiri)
+	if _kep == Vector3.INF: return global_position + Vector3(0, tinggi * .93 + model.position.y, 0)
+	return skel.global_transform * _kep + Vector3(0, tinggi * .038, 0)
 func hadap(p: Vector3, t := 1.0) -> void:
 	## menoleh ke titik p. Tokoh yang sedang berdiri dekat kamera berputar halus sambil melangkahkan kaki.
 	var v := p - global_position

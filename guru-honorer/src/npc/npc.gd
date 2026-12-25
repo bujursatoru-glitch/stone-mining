@@ -8,6 +8,7 @@ var idx := -1
 var jalur: PackedVector3Array = []
 var tiba := true
 var tahan := 0              # >0 = sedang dipakai dialog/pelajaran/cinematic
+var henti := false          # sedang diajak bicara: langkah ditunda sampai percakapan selesai
 var kecepatan := 1.0
 var tujuan_yaw := 0.0
 var kegiatan := "idle"
@@ -71,7 +72,10 @@ func ke(simpul: String, lalu: Callable = Callable()) -> void:
 	if lalu.is_valid(): lalu.call()
 
 func _process(d: float) -> void:
-	if not tiba:
+	if henti:
+		_v = 0.0
+		diam()
+	elif not tiba:
 		if gerak.keadaan == "duduk": bangun()
 		elif not sibuk(): _melangkah(d)
 	super(d)

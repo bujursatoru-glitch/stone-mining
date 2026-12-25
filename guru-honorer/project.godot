@@ -4,8 +4,9 @@ config_version=5
 [application]
 
 config/name="Aku Seorang Guru Honorer"
-config/version="0.2.1"
+config/version="0.2.2"
 config/description="Drama naratif 3D tentang guru honorer SMP di Sotek, Penajam Paser Utara. Pengembang: Muhammad Samsuri Al Aziz."
+config/quit_on_go_back=false
 config/icon="res://assets/icon/ikon.png"
 run/main_scene="res://src/utama.tscn"
 boot_splash/bg_color=Color(0.055, 0.082, 0.075, 1)

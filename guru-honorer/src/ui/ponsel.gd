@@ -48,6 +48,11 @@ func tutup_layar() -> void:
 	Ui.bersih(self)
 	tutup.emit()
 
+func kembali() -> void:
+	## tombol kembali Android: dari aplikasi ke layar utama, dari layar utama menutup ponsel
+	if tab >= 0: _ke(-1)
+	else: tutup_layar()
+
 func _input(e: InputEvent) -> void:
 	if not visible or not (e.is_action_pressed("jeda") or e.is_action_pressed("hp")): return
 	get_viewport().set_input_as_handled()
@@ -102,7 +107,7 @@ func _gambar() -> void:
 		Ui.muncul(b, Vector2(24, 0), .18)
 	# garis beranda: ketuk untuk kembali ke layar utama atau menutup ponsel
 	var gb := Button.new()
-	gb.custom_minimum_size.y = 34
+	gb.custom_minimum_size.y = 44
 	gb.focus_mode = FOCUS_NONE
 	for k: String in ["normal", "hover", "pressed"]: gb.add_theme_stylebox_override(k, StyleBoxEmpty.new())
 	var gr := Panel.new()

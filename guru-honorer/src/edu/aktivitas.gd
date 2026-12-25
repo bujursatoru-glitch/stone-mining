@@ -19,6 +19,10 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); theme = Ui.tema(); mouse_filter = MOUSE_FILTER_IGNORE; var p := Ui.panel(20, Color(.045, .072, .063, .95), 20); p.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE); p.anchor_left = .40; p.offset_left = 0; p.offset_right = -18; p.offset_top = 74; p.offset_bottom = -16; add_child(p); var v := Ui.vbox(8); p.add_child(v); _w = Ui.vbox(10); Ui.isi(_w, true, true); v.add_child(_w); _info = Ui.label("", 17, Ui.KUNYIT, "Jakarta-SemiBold", true); _info.custom_minimum_size.y = 26; v.add_child(_info); _mulai()
 
 func _mulai() -> void: Ui.bersih(_w); _info.text = ""; call("_a_" + jenis)
+func _dijeda() -> bool:
+	var g := get_tree().current_scene
+	return g != null and g.get("menu") != null and g.menu.visible
+
 func _kepala(j: String, p: String) -> void:
 	var h := Ui.hbox(); _w.add_child(h); h.add_child(Ui.isi(Ui.label(j, 23, Ui.KERTAS, "Lora-SemiBold", true))); if total > 1: h.add_child(Ui.label("%d / %d" % [babak + 1, total], 17, Ui.REDUP, "Jakarta-SemiBold"))
 	_w.add_child(Ui.label(p, 17, Ui.REDUP, "Jakarta-Regular", true))
@@ -29,6 +33,7 @@ func _lanjut(s: float, t: String) -> void:
 	nilai += clampf(s, 0, 1)
 	babak += 1
 	_info.text = t
+	_info.add_theme_color_override("font_color", Ui.hijau() if s > .5 else Ui.KUNYIT)
 	Sfx.main("benar" if s > .5 else "salah", -8)
 	var tutup := Control.new()
 	tutup.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -179,7 +184,7 @@ func _a_musyawarah() -> void:
 func _a_denyut() -> void:
 	total = 2; var bpm := _r.randi_range(11, 13) * 6 if babak == 0 else _r.randi_range(18, 21) * 6; var pr := 60.0 / bpm; var s := {"t": -1.0, "k": 0, "e": [], "f": 0.0}; _kepala("Hitung denyut nadi " + ("saat istirahat" if babak == 0 else "setelah lari di tempat"), "Ketuk tombol mengikuti denyut selama 10 detik, lalu hitung per menit.")
 	_w.add_child(Gambar.new(func(q: Control):
-		if s.t >= 0: s.t += get_process_delta_time()
+		if s.t >= 0 and not _dijeda(): s.t += get_process_delta_time()
 		var ph := fmod(maxf(s.t, 0), pr) / pr; var o := Vector2(q.size.x / 2, 100); var k := exp(-ph * 6.0) if s.t >= 0 else 0.0
 		if s.t >= 0 and int(s.t / pr) != s.get("b", -1): s.b = int(s.t / pr); Sfx.main("denyut", -4)
 		q.draw_circle(o, 52 + k * 20, Color(Ui.merah(), .22 + k * .3), true, -1, true); q.draw_circle(o, 44 + k * 10, Ui.merah(), true, -1, true); _tx(q, o, str(s.k), 34); q.draw_rect(Rect2(20, 188, q.size.x - 40, 6), Color(1, 1, 1, .15)); q.draw_rect(Rect2(20, 188, (q.size.x - 40) * clampf(s.t / 10.0, 0, 1), 6), Ui.KUNYIT)
@@ -187,6 +192,7 @@ func _a_denyut() -> void:
 	var b := Ui.tombol("Mulai dan ketuk", func():
 		if s.t < 0:
 			s.t = 0.0
+			(get_meta("btn") as Button).text = "Ketuk tiap denyut"
 		elif s.t < 10: s.k += 1; var off := fmod(s.t, pr); s.e.append(minf(off, pr - off)), true); b.custom_minimum_size.y = 84; _w.add_child(b); set_meta("btn", b)
 	solusi = func():
 		if s.t < 0: b.pressed.emit()
@@ -212,7 +218,8 @@ func _a_simetri() -> void:
 		b.custom_minimum_size = Vector2(0, 44)
 		for k in ["normal", "hover", "pressed"]:
 			b.add_theme_stylebox_override(k, Ui.kotak(W[i], 10))
-		b.text = ["Merah", "Kuning", "Hijau"][i]; b.toggle_mode = true; b.button_group = grup; b.button_pressed = i == 0; b.add_theme_stylebox_override("pressed", Ui.kotak(W[i], 10, 8, Ui.KERTAS, 4)); b.pressed.connect(func(): s.w = i; Sfx.main("klik", -10)); h.add_child(Ui.isi(b))
+		b.text = ["Merah", "Kuning", "Hijau"][i]; b.toggle_mode = true; b.button_group = grup; b.button_pressed = i == 0; if i == 1: for k: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: b.add_theme_color_override(k, Ui.TINTA)
+		b.add_theme_stylebox_override("pressed", Ui.kotak(W[i], 10, 8, Ui.KERTAS, 4)); b.pressed.connect(func(): s.w = i; Sfx.main("klik", -10)); h.add_child(Ui.isi(b))
 	var hp := Ui.tombol("Hapus", func(): s.w = -1)
 	hp.toggle_mode = true
 	hp.button_group = grup
@@ -286,6 +293,7 @@ func _a_blok() -> void:
 	solusi = func():
 		if s.j:
 			return
+		elif s.p != jw.slice(0, s.p.size()): s.p.pop_back(); up.call()
 		elif s.p.size() < jw.size(): s.p.append(jw[s.p.size()]); up.call()
 		else: run.call()
 var _q := Vector2.ZERO

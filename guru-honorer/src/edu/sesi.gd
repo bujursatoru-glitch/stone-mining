@@ -34,12 +34,26 @@ var paham := {}
 func siapkan(utama: Node) -> void: u = utama; set_anchors_and_offsets_preset(PRESET_FULL_RECT); theme = Ui.tema(); mouse_filter = MOUSE_FILTER_STOP; visible = false
 func _kam(p: Vector3, l: Vector3, f: float, t := .9) -> void:
 	var c: Camera3D = u.pemain.cam; var ke := Transform3D(Basis.looking_at(l - p), p)
-	if t <= 0 or not Setelan.v.gerak_kamera: c.global_transform = ke; c.fov = f; return
-	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_SINE); var a := c.global_transform; tw.tween_method(func(x: float): c.global_transform = a.interpolate_with(ke, x), 0.0, 1.0, t); tw.tween_property(c, "fov", f, t)
+	if t <= 0 or not Setelan.v.gerak_kamera: _tw_baru().kill(); c.global_transform = ke; c.fov = f; return
+	var tw := _tw_baru().set_parallel().set_trans(Tween.TRANS_SINE); var a := c.global_transform; tw.tween_method(func(x: float): c.global_transform = a.interpolate_with(ke, x), 0.0, 1.0, t); tw.tween_property(c, "fov", f, t)
+var _tw: Tween
+func _tw_baru() -> Tween:
+	## hanya satu gerak kamera pada satu waktu; dua gerak sekaligus membuat gambar melompat-lompat
+	if _tw: _tw.kill()
+	_tw = create_tween()
+	return _tw
 func _depan(t := .9) -> void: _kam(Vector3(-3.55, 2.12, -34.5), Vector3(1.7, .72, -35.55), 64, t)
 func _murid(id: String) -> Npc: return u.npc[id]
 func _dekat(id: String, t := .8) -> void: var h := _murid(id).kepala(); _kam(h + Vector3(-1.25, .16, .42), h + Vector3(0, -.10, -.22), 40, t)
 func _tidur(d: float) -> void: await get_tree().create_timer(d * (.04 if bot else 1.0)).timeout
+var _lewat := false
+func _gui_input(e: InputEvent) -> void: if e is InputEventMouseButton and e.pressed: _lewat = true
+func _baca(d: float) -> void:
+	## jeda membaca subtitle; ketukan di layar mempercepatnya
+	var t := 0.0; _lewat = false; d *= .04 if bot else 1.0
+	while t < d and not (_lewat and t > .25):
+		if not u.menu.visible: t += get_process_delta_time()
+		await get_tree().process_frame
 
 func jalankan() -> Dictionary:
 	visible = true; u.sesi_aktif = true; u.jam_beku = true; _rng.seed = hash("%s%d" % [Game.S.nama, Game.S.hari]); m = u.mapel_data(); siap = Game.S.siap if Game.S.siap.get("hari", 0) == Game.S.hari else {}; topik = m.topik[int(siap.get("topik", (int(Game.S.hari) - 1) % m.topik.size()))]; hadir.clear(); catat.clear(); skor.clear(); kenangan.clear(); perhatian = 66.0 + (6 if siap else -6) + Game.S.mengajar * .08; if Game.flag("kerupuk"): perhatian += 8; Game.S.flag.erase("kerupuk"); kenangan.append("Kerupuk pagi itu habis dalam empat menit.")
@@ -56,11 +70,11 @@ func _absen_hari() -> void:
 		_: hadir[Game.MURID[_rng.randi() % 10]] = "I"; if _rng.randf() < .4: hadir[Game.MURID[_rng.randi() % 10]] = "A"
 
 func _bangun() -> void:
-	Ui.bersih(self); add_child(Ui.kabut(Vector2(0, 0), Vector2(0, .17), .88)); _atas = Ui.hbox(18); _atas.set_anchors_and_offsets_preset(PRESET_TOP_WIDE); _atas.offset_left = 28; _atas.offset_right = -28; _atas.offset_top = 14; _atas.offset_bottom = 46; add_child(_atas); _lapis = Control.new(); _lapis.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _lapis.mouse_filter = MOUSE_FILTER_IGNORE; add_child(_lapis); _isi = Control.new(); _isi.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _isi.mouse_filter = MOUSE_FILTER_IGNORE; add_child(_isi)
+	Ui.bersih(self); add_child(Ui.kabut(Vector2(0, 0), Vector2(0, .19), .94, Color(.022, .034, .030), .86)); _atas = Ui.hbox(18); _atas.set_anchors_and_offsets_preset(PRESET_TOP_WIDE); _atas.offset_left = 28; _atas.offset_right = -28; _atas.offset_top = 8; _atas.offset_bottom = 52; add_child(_atas); _lapis = Control.new(); _lapis.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _lapis.mouse_filter = MOUSE_FILTER_IGNORE; add_child(_lapis); _isi = Control.new(); _isi.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _isi.mouse_filter = MOUSE_FILTER_IGNORE; add_child(_isi)
 	_sub = Ui.kotak_sub()
 	add_child(_sub)
 	var v: VBoxContainer = _sub.get_node("isi")
-	_subn = Ui.label("", 17, Ui.KUNYIT, "Jakarta-Bold")
+	_subn = Ui.bayangan(Ui.label("", 17, Ui.KUNYIT, "Jakarta-Bold"))
 	v.add_child(_subn)
 	_subl = Ui.bayangan(Ui.label("", int(22 * Setelan.v.subtitle), Ui.KERTAS, "Jakarta-Regular", true))
 	v.add_child(_subl)
@@ -70,7 +84,7 @@ func _bangun() -> void:
 func _fase(i: int) -> void:
 	Ui.bersih(_atas); Ui.bersih(_isi); _sub.visible = false
 	for k in FASE.size(): var l := Ui.label(FASE[k], 15 if k != i else 18, Ui.KUNYIT if k == i else (Ui.hijau() if k < i else Color(Ui.REDUP, .7)), "Jakarta-Bold" if k == i else "Jakarta-Regular"); l.size_flags_vertical = SIZE_SHRINK_CENTER; _atas.add_child(l)
-	_atas.add_child(Ui.isi(Control.new())); var ik := Ui.Ikon.new("murid", 20, Ui.REDUP); ik.size_flags_vertical = SIZE_SHRINK_CENTER; _atas.add_child(ik); var l2 := Ui.label("Perhatian", 15, Ui.REDUP); l2.size_flags_vertical = SIZE_SHRINK_CENTER; _atas.add_child(l2); _bar = Ui.bar(perhatian, Ui.hijau(), 150, 6); _bar.size_flags_vertical = SIZE_SHRINK_CENTER; _atas.add_child(_bar)
+	_atas.add_child(Ui.isi(Control.new())); var ik := Ui.Ikon.new("murid", 20, Ui.REDUP); ik.size_flags_vertical = SIZE_SHRINK_CENTER; _atas.add_child(ik); var l2 := Ui.label("Perhatian", 15, Ui.REDUP); l2.size_flags_vertical = SIZE_SHRINK_CENTER; _atas.add_child(l2); _bar = Ui.bar(perhatian, Ui.hijau(), 150, 6); _bar.size_flags_vertical = SIZE_SHRINK_CENTER; _atas.add_child(_bar); var bj := Ui.tombol_ikon("jeda", func(): u.menu.jeda_kelas(), 44); _atas.add_child(bj)
 
 func _tempat() -> void:
 	var kr: Dictionary = u.kursi; for id: String in Game.MURID: var n := _murid(id); n.tahan += 1; n.jalur = []; n.tiba = true; var ada: bool = hadir[id] == "H"; n.visible = ada; n.process_mode = Node.PROCESS_MODE_INHERIT; if ada: _duduk(id, "", true)
@@ -85,7 +99,7 @@ func _semua(x: float) -> void: for id in hadir: if hadir[id] == "H": paham[id] +
 
 func _kata(w: String, t: String, tunggu := true) -> void:
 	_sub.visible = true; _subn.text = str(Game.S.nama) if w == "aku" else Game.NPC.get(w, ""); _subn.visible = _subn.text != ""; _subl.text = Game.isi(t); var tk: Tokoh = u.pemain.tokoh if w == "aku" else u.npc.get(w); if tk: tk.ucap(t); if w == "aku" and not tk.anim.begins_with("sit"): tk.main("talk1")
-	if tunggu: await _tidur(clampf(t.length() * .045, 1.2, 4.2)); if w == "aku" and tk.anim == "talk1": tk.main("idle")
+	if tunggu: await _baca(clampf(t.length() * .05, 1.4, 5.0)); if w == "aku" and tk.anim == "talk1": tk.main("idle")
 
 func _pilih(j: String, o: Array, acak := false) -> int:
 	## o: [[teks, keterangan?], ...] -> indeks asli
@@ -129,7 +143,7 @@ func _presensi() -> void:
 	for id: String in Game.MURID:
 		var st: String = hadir[id]; var n := _murid(id); _sub.visible = true; _subn.visible = true; _subn.text = str(Game.S.nama); _subl.text = Game.NPC[id] + "?"; u.pemain.tokoh.ucap("nama"); await _tidur(.45)
 		if st == "H": n.duduk("sit_hand", .45); n.ekspresi("senyum"); n.ucap("hadir"); _subn.text = Game.NPC[id]; _subl.text = Game.isi(["Hadir, {sapa}!", "Ada, {sapa}.", "Hadir!"][absi(hash(id)) % 3])
-		elif st == "I": _subn.text = "Aisyah" if id != "aisyah" else "Nabila"; _subl.text = Game.isi("%s izin, {sapa}. Suratnya di meja." % Game.NPC[id])
+		elif st == "I": _subn.text = Game.NPC[["yohanes", "aisyah", "nabila", "melati"].filter(func(x): return hadir[x] == "H")[0]]; _subl.text = Game.isi("%s izin, {sapa}. Suratnya di meja." % Game.NPC[id])
 		else: _subn.visible = false; _subl.text = "Tidak ada jawaban. Bangkunya kosong."
 		var ks := await _absen_tombol(id); catat[id] = ks; if ks == ("A" if st == "T" else st): benar += 1
 		elif not bot: Sfx.main("salah", -14)
@@ -180,7 +194,7 @@ func _kelola(mt: Array) -> void:
 	_sub.visible = true; _subn.visible = false; _subl.text = "Jelaskan materi sambil membaca suasana kelas. Ketuk gelembung di atas murid."; var pg := Ui.bar(0, Ui.KUNYIT, 420, 8); pg.set_anchors_and_offsets_preset(PRESET_CENTER_TOP); pg.offset_left = -210; pg.offset_right = 210; pg.offset_top = 70; pg.offset_bottom = 78; _isi.add_child(pg); var t := 0.0; var dur := 3.0 if bot else 38.0; var nx := 2.0 if not bot else .3; var ditangani := 0; _gel.clear()
 	while t < dur:
 		var d := get_process_delta_time(); await get_tree().process_frame
-		if _gel.has("menu"): continue   # waktu berhenti saat memilih tanggapan
+		if _gel.has("menu") or u.menu.visible: continue   # waktu berhenti saat memilih tanggapan atau saat dijeda
 		t += d; nx -= d; pg.nilai = t / dur * 100; _ubah_perhatian(-d * .62 * mt[2])
 		if t > 6: _sub.visible = false
 		if nx <= 0 and _gel.size() < 3:
@@ -188,7 +202,7 @@ func _kelola(mt: Array) -> void:
 			if ks: var id: String = ks[_rng.randi() % ks.size()]; var jn: String = _jenis(id); _munculkan(id, jn)
 		for id: String in _gel.keys():
 			if id == "menu": continue
-			var g: Dictionary = _gel[id]; g.t += d; var c: Camera3D = u.pemain.cam; g.b.position = c.unproject_position(_murid(id).kepala() + Vector3(0, .30, 0)) - Vector2(30, 60); g.b.modulate.a = 1.0 if g.t < 6 else .5 + .5 * absf(sin(g.t * 6)); if bot and g.t > .1: _tanggapi(id); continue
+			var g: Dictionary = _gel[id]; g.t += d; var c: Camera3D = u.pemain.cam; g.b.position = (c.unproject_position(_murid(id).kepala() + Vector3(0, .24, 0)) - _lapis.global_position - Vector2(30, 64)).clamp(Vector2(8, 64), _lapis.size - Vector2(70, 130)); g.b.modulate.a = 1.0 if g.t < 6 else .5 + .5 * absf(sin(g.t * 6)); if bot and g.t > .1: _tanggapi(id); continue
 			if g.t > 9: _lepas(id); _ubah_perhatian(-6); _tambah(id, -1.5)
 	for id: String in _gel.keys(): if id != "menu": _lepas(id)
 	_gel.clear(); Ui.bersih(_isi); u.pemain.tokoh.main("idle")
@@ -283,5 +297,5 @@ func _laporan(s: float) -> void:
 	else: await _p
 
 func _bersihkan() -> void:
-	Ui.bersih(self); u.pemain.cam_bebas = false; for id: String in Game.MURID: var n := _murid(id); n.tahan = maxi(0, n.tahan - 1); n.lihat = null; n.ekspresi(""); n.kecepatan = 1.0; n.idx = -1; n.segarkan(Game.S.jam, true)
+	_tw_baru().kill(); Ui.bersih(self); u.pemain.cam_bebas = false; for id: String in Game.MURID: var n := _murid(id); n.tahan = maxi(0, n.tahan - 1); n.lihat = null; n.ekspresi(""); n.kecepatan = 1.0; n.idx = -1; n.segarkan(Game.S.jam, true)
 	u.pemain.taruh(Vector3(-2.6, .42, -35.2), PI / 2)

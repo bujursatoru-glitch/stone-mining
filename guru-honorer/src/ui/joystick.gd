@@ -10,9 +10,10 @@ const R := 74.0
 func _ready() -> void: mouse_filter = Control.MOUSE_FILTER_IGNORE; texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 func _unhandled_input(e: InputEvent) -> void:
 	if not is_visible_in_tree(): lepas(); return
+	if e is InputEventScreenTouch or e is InputEventScreenDrag: e = e.xformed_by(get_global_transform_with_canvas().affine_inverse())
 	if e is InputEventScreenTouch:
-		var kiri: bool = e.position.x < size.x * .42
-		if e.pressed and _jari < 0 and kiri != kidal and e.position.y > size.y * .28: _jari = e.index; _o = e.position; _p = _o; get_viewport().set_input_as_handled(); queue_redraw()
+		var daerah: bool = e.position.x > size.x * .58 if kidal else e.position.x < size.x * .42
+		if e.pressed and _jari < 0 and daerah and e.position.y > size.y * .28: _jari = e.index; _o = e.position; _p = _o; get_viewport().set_input_as_handled(); queue_redraw()
 		elif not e.pressed and e.index == _jari: lepas()
 	elif e is InputEventScreenDrag and e.index == _jari:
 		_p = e.position; var d := _p - _o
