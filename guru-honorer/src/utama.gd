@@ -65,7 +65,7 @@ func _muat() -> void:
 	bar.offset_top = 70
 	bar.offset_bottom = 76
 	_tirai.add_child(bar)
-	_tirai_l.text = "Menyiapkan pagi di Sotek"
+	_tirai_l.text = "Menyiapkan pagi di Desa Sotek"
 	get_viewport().disable_3d = true   # dunia tertutup tirai; jangan digambar selama memuat
 	await get_tree().process_frame
 	dunia = Dunia.new()

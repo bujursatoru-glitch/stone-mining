@@ -129,7 +129,7 @@ lestari(ragu): Tercatat {honor} yang belum terbayar. Saya cek tiap pagi, {sapa}.
 -> .belanja
 # npc.imah.pertama
 imah(senyum): Eh, guru baru kah? Masuk, masuk. Panggil Acil Imah saja.
-imah: Anak saya dulu sekolah di Cahaya Rimba. Sekarang jadi mandor. Masih suka salah tulis, tapi jadi mandor.
+imah: Anak saya dulu sekolah di SMP7. Sekarang jadi mandor. Masih suka salah tulis, tapi jadi mandor.
 imah(senyum): Guru itu harganya beda. Lebih murah sedikit, jangan bilang-bilang.
 @ flag:kenal_imah; rel.imah:+4; misi:hari1:6
 @ flag:buka_warung

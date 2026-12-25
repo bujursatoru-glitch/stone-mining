@@ -4,7 +4,7 @@
 "musik": "prolog",
 "adegan": [
 {
-"judul": "Sotek, Penajam Paser Utara",
+"judul": "Desa Sotek, Penajam Paser Utara",
 "besar": 34,
 "dur": 3.0
 },
@@ -266,7 +266,7 @@
 "fov": 50,
 "dur": 6,
 "teks": [
-"|SMP Cahaya Rimba. Tiga ruang kelas, satu tiang bendera, dan atap yang sudah tiga kali diusulkan untuk diperbaiki."
+"|SMP7. Tiga ruang kelas, satu tiang bendera, dan atap yang sudah tiga kali diusulkan untuk diperbaiki."
 ],
 "keluar": 1.0
 },
@@ -1895,19 +1895,29 @@
 "musik": "akhir",
 "adegan": [
 {
-"judul": "Untuk setiap guru yang tetap datang,\nwalau namanya belum ada di daftar.",
+"judul": "Untuk para guru honorer yang tetap mengajar\nmeskipun menghadapi berbagai keterbatasan.",
 "besar": 30,
 "dur": 5
 },
 {
-"judul": "Pengembang proyek\nMuhammad Samsuri Al Aziz",
+"judul": "Pengembang proyek & gagasan\nMuhammad Samsuri Al Aziz",
 "besar": 32,
 "dur": 4.5
 },
 {
-"judul": "Cerita, tokoh, dan sekolah ini fiksi.\nKeadaan yang melatarinya tidak.",
+"judul": "Pengembangan game\nDikembangkan secara independen.",
 "besar": 28,
-"dur": 5
+"dur": 3.5
+},
+{
+"judul": "Mesin game: Godot Engine 4.6\nTubuh dasar: MakeHuman (CC0)\nRekaman gerak: CMU Graphics Lab Motion Capture Database\nHuruf: Plus Jakarta Sans, Kalam, Lora (SIL OFL)",
+"besar": 24,
+"dur": 6
+},
+{
+"judul": "Game ini merupakan karya fiksi. Nama tempat, karakter, dialog, dan kejadian fiktif\ntidak boleh diklaim sebagai kesaksian nyata tanpa dasar dan izin yang sesuai.",
+"besar": 22,
+"dur": 6.5
 }
 ]
 }

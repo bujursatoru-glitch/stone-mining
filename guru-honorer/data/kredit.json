@@ -1,0 +1,44 @@
+{
+ "bagian": [
+  [
+   "Pengembang proyek & gagasan",
+   [
+    "Muhammad Samsuri Al Aziz"
+   ]
+  ],
+  [
+   "Pengembangan game",
+   [
+    "Dikembangkan secara independen."
+   ]
+  ],
+  [
+   "Mesin game",
+   [
+    "Godot Engine 4.6",
+    "Hak cipta © 2014-sekarang para kontributor Godot Engine, © 2007-2014 Juan Linietsky, Ariel Manzur. Lisensi MIT."
+   ]
+  ],
+  [
+   "Aset dan sumber daya",
+   [
+    "Bentuk dasar tubuh dan wajah: MakeHuman base mesh dan target, CC0 1.0 (makehumancommunity.org).",
+    "Gerak jalan, lari, dan berdiri diolah dari CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), dibuat dengan pendanaan NSF EIA-0196217. Berkas HDF5-nya berasal dari proyek dm_control (Apache License 2.0).",
+    "Huruf: Plus Jakarta Sans, Kalam, dan Lora, SIL Open Font License 1.1.",
+    "Bangunan, kendaraan, tanaman, pakaian, rambut, tekstur, ikon, musik, dan bunyi dibuat khusus untuk game ini."
+   ]
+  ],
+  [
+   "Catatan",
+   [
+    "Game ini merupakan karya fiksi. Nama tempat, karakter, dialog, dan kejadian fiktif tidak boleh diklaim sebagai kesaksian nyata tanpa dasar dan izin yang sesuai."
+   ]
+  ],
+  [
+   "Dedikasi",
+   [
+    "Untuk para guru honorer yang tetap mengajar meskipun menghadapi berbagai keterbatasan."
+   ]
+  ]
+ ]
+}

@@ -56,7 +56,7 @@ func _tugas(b: Control) -> void:
 	if sl: b.add_child(Ui.label("Selesai", 18, Ui.KUNYIT, "Jakarta-Bold")); for k in sl: _kartu(b, Game.misi_def[k].judul, "", "", Ui.REDUP)
 
 func _sekolah(b: Control) -> void:
-	_kartu(b, "SMP Cahaya Rimba", "Sekolah fiktif di Sotek. Tiga ruang kelas, satu laboratorium yang terkunci, dan satu petak plafon yang hilang di VIII-B.")
+	_kartu(b, "SMP7", "Sekolah rekaan di Desa Sotek. Tiga ruang kelas, satu laboratorium yang terkunci, dan satu petak plafon yang hilang di VIII-B.")
 	for x in [["Kemampuan mengajar", "mengajar"], ["Reputasi profesional", "reputasi"]]: var v := _kartu(b, x[0], "", "%d" % int(Game.S[x[1]])); v.add_child(Ui.bar(Game.S[x[1]], Ui.KUNYIT, 100, 7))
 	b.add_child(Ui.label("Jurnal mengajar", 18, Ui.KUNYIT, "Jakarta-Bold")); if Game.S.jurnal.is_empty(): b.add_child(Ui.mini("Belum ada jurnal."))
 	for i in range(Game.S.jurnal.size() - 1, -1, -1): var j: Dictionary = Game.S.jurnal[i]; _kartu(b, j.topik, j.catatan + "\nHadir %d, izin %d, alpa %d. Metode %s." % [j.hadir, j.izin, j.alpa, j.metode], "Hari %d" % j.hari)

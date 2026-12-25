@@ -1,6 +1,6 @@
 // ===== HARI 1 =====
 # syahrani.sambut
-syahrani(senyum,greet): Nah, ini dia. {sapa} {nama}, ya? Saya Syahrani. Selamat datang di Cahaya Rimba.
+syahrani(senyum,greet): Nah, ini dia. {sapa} {nama}, ya? Saya Syahrani. Selamat datang di SMP7.
 aku(senyum): Terima kasih, Pak. Maaf, saya agak gugup.
 syahrani(senyum): Wajar. Hari pertama saya dulu, saya salah masuk kelas. Dua puluh menit baru sadar.
 syahrani: Kelas {sapa} VIII-B, mapel {mapel}. Anaknya sepuluh. Sedikit, tapi ramainya seperti tiga puluh.

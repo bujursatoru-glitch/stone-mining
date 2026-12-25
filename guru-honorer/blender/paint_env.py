@@ -78,7 +78,7 @@ def signs():
     """papan nama, poster kelas, jam, jadwal. Teks fiktif, tanpa lambang resmi"""
     M = 1024; im = Image.new('RGB', (M, M), (236, 232, 220)); d = ImageDraw.Draw(im); B = lambda s: FONT(s); K = lambda s: FONT(s, False)
     def ctr(x, y, t, f, c): w = d.textlength(t, font=f); d.text((x - w / 2, y), t, font=f, fill=c)
-    d.rectangle([0, 0, M, 256], fill=(24, 62, 92)); d.rectangle([14, 14, M - 14, 242], outline=(236, 206, 120), width=5); ctr(512, 30, 'YAYASAN PENDIDIKAN CAHAYA RIMBA', B(34), (236, 206, 120)); ctr(512, 76, 'SMP CAHAYA RIMBA', B(86), (255, 255, 250)); ctr(512, 186, 'Sotek, Kec. Penajam, Kab. Penajam Paser Utara', B(28), (220, 228, 232))
+    d.rectangle([0, 0, M, 256], fill=(24, 62, 92)); d.rectangle([14, 14, M - 14, 242], outline=(236, 206, 120), width=5); ctr(512, 22, 'SMP7', B(140), (255, 255, 250)); ctr(512, 180, 'Desa Sotek, Penajam Paser Utara, Kalimantan Timur', B(32), (236, 206, 120))
     x, y = 0, 260
     d.rectangle([x, y, 340, y + 250], fill=(250, 248, 240)); d.rectangle([x + 6, y + 6, 334, y + 244], outline=(178, 40, 40), width=5); ctr(170, y + 14, 'PANCASILA', B(30), (178, 40, 40))
     for i, t in enumerate(['1. Ketuhanan Yang Maha Esa.', '2. Kemanusiaan yang adil dan beradab.', '3. Persatuan Indonesia.', '4. Kerakyatan yang dipimpin oleh', '    hikmat kebijaksanaan dalam', '    permusyawaratan/perwakilan.', '5. Keadilan sosial bagi seluruh', '    rakyat Indonesia.']): d.text((22, y + 56 + i * 22), t, font=B(15), fill=(40, 40, 44))
@@ -94,7 +94,7 @@ def signs():
     for i, t in enumerate(labs): x0 = 256 + (i % 2) * 260; y0 = y + (i // 2) * 62; d.rectangle([x0, y0, x0 + 256, y0 + 58], fill=(250, 250, 246)); d.rectangle([x0 + 3, y0 + 3, x0 + 253, y0 + 55], outline=(24, 62, 92), width=3); s = 26 if len(t) < 12 else 20; ctr(x0 + 128, y0 + 28 - s * .62, t, B(s), (24, 62, 92))
     x = 776; d.rectangle([x, y, M, y + 124], fill=(200, 28, 34)); d.rectangle([x, y + 124, M, y + 248], fill=(250, 250, 250))
     y = 768; d.rectangle([0, y, 510, y + 126], fill=(176, 52, 40)); ctr(255, y + 10, 'WARUNG ACIL IMAH', B(44), (255, 240, 200)); ctr(255, y + 70, 'nasi kuning - kopi - pulsa - fotokopi', K(29), (255, 255, 250))
-    d.rectangle([514, y, M, y + 126], fill=(28, 92, 70)); ctr(769, y + 12, 'MUSHOLLA AL-IKHLAS', B(38), (250, 246, 226)); ctr(769, y + 68, 'Sotek', B(28), (232, 214, 150))
+    d.rectangle([514, y, M, y + 126], fill=(28, 92, 70)); ctr(769, y + 12, 'MUSHOLLA AL-IKHLAS', B(38), (250, 246, 226)); ctr(769, y + 68, 'Desa Sotek', B(28), (232, 214, 150))
     y = 898; d.rectangle([0, y, 510, M], fill=(246, 240, 214)); ctr(255, y + 12, 'BENSIN ECERAN', B(40), (180, 40, 30)); ctr(255, y + 64, 'Rp12.000 / botol', B(34), (40, 40, 44))
     d.rectangle([514, y, M, M], fill=(228, 236, 238)); ctr(769, y + 10, 'Belajar bukan untuk', K(34), (30, 70, 90)); ctr(769, y + 50, 'jadi yang paling pintar,', K(34), (30, 70, 90)); ctr(769, y + 88, 'tapi supaya tidak mudah menyerah.', K(28), (150, 50, 40))
     im.save(f'{OUT}/signs.png', optimize=True)

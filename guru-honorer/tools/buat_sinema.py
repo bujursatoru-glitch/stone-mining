@@ -6,12 +6,12 @@ def duduk(kecuali=(), anim='sit', khusus={}, mood=''):
 MEJA = dict(id='aku', di=[-148.9, .55, 9.05], yaw=45)
 C = {}
 C['prolog'] = dict(nama='Prolog', musik='prolog', adegan=[
-  dict(judul='Sotek, Penajam Paser Utara', besar=34, dur=3.0),
+  dict(judul='Desa Sotek, Penajam Paser Utara', besar=34, dur=3.0),
   dict(jam=5.55, cuaca=[.25, 0], suasana=dict(sungai=.8, malam=.35), aktor=[dict(id='karim', di=[76.6, .25, -46.2], yaw=90, anim='fix'), dict(id='rangga', di=[76.2, .25, -44.2], yaw=70, anim='fix')], cam=[[69.5, 2.6, -36.5], [71.5, 2.2, -38.5]], lihat=[[82, .4, -49], [80, .6, -47]], fov=48, dur=7.5, teks=['|Di tepi sungai ini, pagi datang lebih dulu daripada sinyal.', '|Sebagian anak sudah bekerja sebelum bel sekolah berbunyi.']),
   dict(jam=5.95, suasana=dict(siang=.6), aktor=[dict(id='nabila', di=[-60, 0, 18.2], yaw=90, anim='walk', ke=[-48, 0, 18.2]), dict(id='aisyah', di=[-60.6, 0, 19.2], yaw=90, anim='walk', ke=[-48.6, 0, 19.2])], cam=[[-44, 1.5, 21.6], [-43, 1.5, 21.4]], lihat=[[-60, 1.1, 17.5], [-52, 1.1, 18.2]], fov=38, dur=7, teks=['|Sebagian lagi berjalan jauh demi satu bangku di kelas.']),
   dict(jam=5.75, suasana=dict(siang=.35), aktor=[dict(MEJA, anim='sit_write', kursi=.45)], cam=[[-150.7, 1.75, 11.0], [-150.3, 1.65, 10.7]], lihat=[[-148.7, 1.25, 9.1], [-148.7, 1.25, 9.1]], fov=44, dur=8, teks=['|Dan di rumah kontrakan ini, seorang guru baru menghitung ulang uangnya.', '|{uang}. Untuk sebulan, mungkin lebih.']),
   dict(jam=5.8, aktor=[dict(MEJA, anim='sit_write', kursi=.45, mood='senyum')], cam=[[-147.75, 1.62, 11.0], [-147.9, 1.58, 10.85]], lihat=[[-148.85, 1.5, 9.15], [-148.85, 1.5, 9.15]], fov=36, dur=7, teks=['aku|Hari pertama. Mapel {mapel}, kelas VIII-B.', 'aku|Mudah-mudahan mereka belum bosan sebelum aku mulai.']),
-  dict(jam=6.3, suasana=dict(siang=.7), cam=[[5, 2.0, 6], [2.5, 2.6, 2]], lihat=[[-4, 2.2, -20], [-5, 2.7, -24]], fov=50, dur=6, teks=['|SMP Cahaya Rimba. Tiga ruang kelas, satu tiang bendera, dan atap yang sudah tiga kali diusulkan untuk diperbaiki.'], keluar=1.0),
+  dict(jam=6.3, suasana=dict(siang=.7), cam=[[5, 2.0, 6], [2.5, 2.6, 2]], lihat=[[-4, 2.2, -20], [-5, 2.7, -24]], fov=50, dur=6, teks=['|SMP7. Tiga ruang kelas, satu tiang bendera, dan atap yang sudah tiga kali diusulkan untuk diperbaiki.'], keluar=1.0),
   dict(judul='Aku Seorang\nGuru Honorer', besar=64, dur=4.2)])
 C['malam1'] = dict(nama='Malam Pertama', musik='malam', adegan=[
   dict(jam=20.3, cuaca=[.3, 0], suasana=dict(malam=.7), cam=[[-158.5, 1.9, 21.5], [-157, 1.8, 20.2]], lihat=[[-150.5, 1.5, 9.5], [-150.5, 1.5, 9.5]], fov=46, dur=6.5, teks=['|Satu lampu di kontrakan ujung jalan masih menyala.']),
@@ -47,7 +47,9 @@ C['akhir_pamit'] = dict(nama='Papan yang Dihapus', musik='akhir', adegan=[
   dict(jam=12.9, suasana=dict(siang=.5), aktor=[dict(id='nabila', di=[1.2, 0, 8.6], yaw=10, anim='wave', mood='sedih'), dict(id='rangga', di=[2.4, 0, 8.2], yaw=0, anim='idle', mood='sedih'), dict(id='yohanes', di=[.1, 0, 8.0], yaw=10, anim='wave', mood='sedih'), dict(id='aku', di=[1.0, 0, 12.5], yaw=0, anim='walk_slow', ke=[-3, 0, 19], laju=.6, mood='sedih')], cam=[[-2.5, 1.6, 21.5], [-1.5, 1.6, 21.8]], lihat=[[1, 1.2, 9], [.6, 1.2, 10]], fov=42, dur=9, teks=['|Pekerjaan barumu bergaji tetap. Obat Ibu tidak pernah terlambat lagi.', '|Dan setiap pagi pukul setengah delapan, kamu masih menoleh ke arah jam.']),
   dict(jam=17.7, suasana=dict(malam=.3), cam=[[-1.2, 1.6, -33.9], [-1.2, 1.5, -34.6]], lihat=[[2.4, .8, -37.4], [2.4, .8, -37.4]], fov=50, dur=8, teks=['|Berhenti bukan berarti tidak cinta. Kadang hanya berarti lelah menanggungnya sendirian.'], keluar=1.6)] + AKHIR)
 C['kredit'] = dict(nama='Kredit', musik='akhir', adegan=[
-  dict(judul='Untuk setiap guru yang tetap datang,\nwalau namanya belum ada di daftar.', besar=30, dur=5),
-  dict(judul='Pengembang proyek\nMuhammad Samsuri Al Aziz', besar=32, dur=4.5),
-  dict(judul='Cerita, tokoh, dan sekolah ini fiksi.\nKeadaan yang melatarinya tidak.', besar=28, dur=5)])
+  dict(judul='Untuk para guru honorer yang tetap mengajar\nmeskipun menghadapi berbagai keterbatasan.', besar=30, dur=5),
+  dict(judul='Pengembang proyek & gagasan\nMuhammad Samsuri Al Aziz', besar=32, dur=4.5),
+  dict(judul='Pengembangan game\nDikembangkan secara independen.', besar=28, dur=3.5),
+  dict(judul='Mesin game: Godot Engine 4.6\nTubuh dasar: MakeHuman (CC0)\nRekaman gerak: CMU Graphics Lab Motion Capture Database\nHuruf: Plus Jakarta Sans, Kalam, Lora (SIL OFL)', besar=24, dur=6),
+  dict(judul='Game ini merupakan karya fiksi. Nama tempat, karakter, dialog, dan kejadian fiktif\ntidak boleh diklaim sebagai kesaksian nyata tanpa dasar dan izin yang sesuai.', besar=22, dur=6.5)])
 json.dump(C, open(D + 'sinema.json', 'w'), ensure_ascii=False, indent=0); print({k: len(v['adegan']) for k, v in C.items()})

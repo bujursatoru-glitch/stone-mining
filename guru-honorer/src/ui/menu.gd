@@ -103,7 +103,9 @@ func galeri() -> void:
 
 func kredit() -> void:
 	var v := Ui.vbox(8)
-	for x in [["Pengembang proyek & gagasan", "Muhammad Samsuri Al Aziz"], ["Pembuatan game, model Blender, naskah, dan audio", "Dibuat dengan Claude Code"], ["Mesin", "Godot Engine 4.6 (lisensi MIT)"], ["Dasar anatomi", "MakeHuman base mesh (CC0). Pakaian, rambut, tekstur, dan animasi dibuat untuk game ini."], ["Huruf", "Plus Jakarta Sans, Kalam, Lora (SIL Open Font License)"], ["Catatan", "Ini karya fiksi. SMP Cahaya Rimba dan semua tokohnya tidak nyata. Kalimat para tokoh adalah dialog rekaan, bukan kutipan narasumber."], ["Untuk", "Para guru honorer, yang datang sebelum bel berbunyi."]]: v.add_child(Ui.label(x[0], 15, Ui.KUNYIT, "Jakarta-SemiBold")); v.add_child(Ui.label(x[1], 19, Ui.KERTAS, "Jakarta-Regular", true)); v.add_child(Ui.jarak(2))
+	for x: Array in Game.baca_json("res://data/kredit.json").bagian:
+		v.add_child(Ui.label(x[0], 15, Ui.KUNYIT, "Jakarta-SemiBold"))
+		for t: String in x[1]: v.add_child(Ui.label(t, 18, Ui.KERTAS, "Jakarta-Medium", true))
 	_bingkai("Kredit", v, 720)
 
 # ---------- pembuat karakter ----------
