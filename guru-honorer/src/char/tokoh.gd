@@ -48,6 +48,7 @@ var _v_lama := 0.0
 var _w_bawa := 0.0
 var _pos_lama := Vector3.INF
 var benda: Node3D              # benda yang sedang dibawa
+var geser_benda := Vector3.ZERO   # titik pegang benda terhadap asalnya
 var _layar: VisibleOnScreenNotifier3D
 
 func siapkan(cid: String, outfit := "", tone := Color.WHITE) -> Tokoh:
@@ -287,7 +288,7 @@ func _pasca() -> void:
 	if ada_kertas:
 		var m := (a.origin + b.origin) * .5 + maju * .085 + Vector3.UP * .035
 		_kertas.look_at_from_position(m, m + maju * .72 - Vector3.UP * .55, Vector3.UP); _kertas.rotate_object_local(Vector3.RIGHT, PI / 2)
-	if benda != null and is_instance_valid(benda) and _w_bawa > .5: var m := (a.origin + b.origin) * .5 + maju * .07; benda.global_transform = Transform3D(Basis(Vector3.UP, global_rotation.y).scaled(benda.scale), m)
+	if benda != null and is_instance_valid(benda) and _w_bawa > .5: var m := (a.origin + b.origin) * .5 + maju * .07; benda.global_transform = Transform3D(Basis(Vector3.UP, global_rotation.y).scaled(benda.scale), m) * Transform3D(Basis.IDENTITY, geser_benda)
 
 func kepala() -> Vector3: return global_position + Vector3(0, tinggi * .93 + model.position.y, 0)
 func hadap(p: Vector3, t := 1.0) -> void:

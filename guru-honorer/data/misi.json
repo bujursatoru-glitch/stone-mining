@@ -1,38 +1,165 @@
 {
-"hari1": {"utama": true, "judul": "Bab 1 · Hari Pertama", "tahap": [
- {"t": "Siapkan bahan ajar di meja kerja", "di": "rumah.meja"},
- {"t": "Berangkat ke sekolah dan temui Pak Syahrani", "di": "npc.syahrani"},
- {"t": "Masuk ke kelas VIII-B", "di": "kelas.mulai"},
- {"t": "Isi jurnal mengajar di meja ruang guru", "di": "guru.meja"},
- {"t": "Tanyakan honor kepada Bu Lestari di Tata Usaha", "di": "npc.lestari"},
- {"t": "Belanja makan malam di warung Acil Imah", "di": "npc.imah"},
- {"t": "Pulang, periksa latihan, dan atur uang di meja kerja", "di": "rumah.meja"},
- {"t": "Istirahat", "di": "rumah.ranjang"}]},
-"hari2": {"utama": true, "judul": "Bab 2 · Keterbatasan", "tahap": [
- {"t": "Hujan sejak subuh. Berangkat dan masuk kelas VIII-B", "di": "kelas.mulai"},
- {"t": "Isi jurnal mengajar di meja ruang guru", "di": "guru.meja"},
- {"t": "Bantu Bu Ratna merapikan berkas", "di": "npc.ratna"},
- {"t": "Temui Bu Lestari soal honor", "di": "npc.lestari"},
- {"t": "Pulang dan atur uang di meja kerja", "di": "rumah.meja"},
- {"t": "Istirahat", "di": "rumah.ranjang"}]},
-"hari3": {"utama": true, "judul": "Bab 3 · Yang Hampir Menyerah", "tahap": [
- {"t": "Masuk ke kelas VIII-B", "di": "kelas.mulai"},
- {"t": "Isi jurnal mengajar di meja ruang guru", "di": "guru.meja"},
- {"t": "Pak Bayu ingin bicara", "di": "npc.bayu"},
- {"t": "Sampaikan keputusanmu kepada Pak Syahrani", "di": "npc.syahrani"},
- {"t": "Pulang dan istirahat", "di": "rumah.ranjang"}]},
-"harian": {"utama": true, "judul": "Hari Sekolah", "tahap": [
- {"t": "Masuk ke kelas VIII-B", "di": "kelas.mulai"},
- {"t": "Isi jurnal mengajar di meja ruang guru", "di": "guru.meja"},
- {"t": "Pulang dan istirahat", "di": "rumah.ranjang"}]},
-"rangga": {"judul": "Bangku yang Sering Kosong", "tahap": [
- {"t": "Cari tahu dari Yohanes mengapa Rangga sering terlambat", "di": "npc.yohanes"},
- {"t": "Bicara dengan Rangga", "di": "npc.rangga"},
- {"t": "Temui Pak Karim di tepi sungai", "di": "npc.karim"},
- {"t": "Bantu Pak Karim memilah ikan di meja dekat dermaga", "di": "ikan.meja"},
- {"t": "Buat kesepakatan dengan Pak Karim", "di": "npc.karim"}]},
-"atap": {"judul": "Satu Petak Plafon", "tahap": [
- {"t": "Bicarakan atap bocor dengan Paman Dullah", "di": "npc.dullah"},
- {"t": "Cari seng bekas di Acil Imah", "di": "npc.imah"},
- {"t": "Serahkan seng kepada Paman Dullah", "di": "npc.dullah"}]}
+ "hari1": {
+  "utama": true,
+  "judul": "Bab 1 · Hari Pertama",
+  "tahap": [
+   {
+    "t": "Siapkan bahan ajar di meja kerja",
+    "di": "rumah.meja"
+   },
+   {
+    "t": "Berangkat ke sekolah dan temui Pak Syahrani",
+    "di": "npc.syahrani"
+   },
+   {
+    "t": "Masuk ke kelas VIII-B",
+    "di": "kelas.mulai"
+   },
+   {
+    "t": "Isi jurnal mengajar di meja ruang guru",
+    "di": "guru.meja"
+   },
+   {
+    "t": "Tanyakan honor kepada Bu Lestari di Tata Usaha",
+    "di": "npc.lestari"
+   },
+   {
+    "t": "Belanja makan malam di warung Acil Imah",
+    "di": "npc.imah"
+   },
+   {
+    "t": "Pulang, periksa latihan, dan atur uang di meja kerja",
+    "di": "rumah.meja"
+   },
+   {
+    "t": "Istirahat",
+    "di": "rumah.ranjang"
+   }
+  ]
+ },
+ "hari2": {
+  "utama": true,
+  "judul": "Bab 2 · Keterbatasan",
+  "tahap": [
+   {
+    "t": "Hujan sejak subuh. Berangkat dan masuk kelas VIII-B",
+    "di": "kelas.mulai"
+   },
+   {
+    "t": "Isi jurnal mengajar di meja ruang guru",
+    "di": "guru.meja"
+   },
+   {
+    "t": "Bantu Bu Ratna merapikan berkas",
+    "di": "npc.ratna"
+   },
+   {
+    "t": "Temui Bu Lestari soal honor",
+    "di": "npc.lestari"
+   },
+   {
+    "t": "Pulang dan atur uang di meja kerja",
+    "di": "rumah.meja"
+   },
+   {
+    "t": "Istirahat",
+    "di": "rumah.ranjang"
+   }
+  ]
+ },
+ "hari3": {
+  "utama": true,
+  "judul": "Bab 3 · Yang Hampir Menyerah",
+  "tahap": [
+   {
+    "t": "Masuk ke kelas VIII-B",
+    "di": "kelas.mulai"
+   },
+   {
+    "t": "Isi jurnal mengajar di meja ruang guru",
+    "di": "guru.meja"
+   },
+   {
+    "t": "Pak Bayu ingin bicara",
+    "di": "npc.bayu"
+   },
+   {
+    "t": "Sampaikan keputusanmu kepada Pak Syahrani",
+    "di": "npc.syahrani"
+   },
+   {
+    "t": "Pulang dan istirahat",
+    "di": "rumah.ranjang"
+   }
+  ]
+ },
+ "harian": {
+  "utama": true,
+  "judul": "Hari Sekolah",
+  "tahap": [
+   {
+    "t": "Masuk ke kelas VIII-B",
+    "di": "kelas.mulai"
+   },
+   {
+    "t": "Isi jurnal mengajar di meja ruang guru",
+    "di": "guru.meja"
+   },
+   {
+    "t": "Pulang dan istirahat",
+    "di": "rumah.ranjang"
+   }
+  ]
+ },
+ "rangga": {
+  "judul": "Bangku yang Sering Kosong",
+  "tahap": [
+   {
+    "t": "Cari tahu dari Yohanes mengapa Rangga sering terlambat",
+    "di": "npc.yohanes"
+   },
+   {
+    "t": "Bicara dengan Rangga",
+    "di": "npc.rangga"
+   },
+   {
+    "t": "Temui Pak Karim di tepi sungai",
+    "di": "npc.karim"
+   },
+   {
+    "t": "Bantu Pak Karim memilah ikan di meja dekat dermaga",
+    "di": "ikan.meja"
+   },
+   {
+    "t": "Buat kesepakatan dengan Pak Karim",
+    "di": "npc.karim"
+   }
+  ]
+ },
+ "atap": {
+  "judul": "Satu Petak Plafon",
+  "tahap": [
+   {
+    "t": "Bicarakan atap bocor dengan Paman Dullah",
+    "di": "npc.dullah"
+   },
+   {
+    "t": "Cari seng bekas di Acil Imah",
+    "di": "npc.imah"
+   },
+   {
+    "t": "Serahkan seng kepada Paman Dullah",
+    "di": "npc.dullah"
+   }
+  ]
+ },
+ "kardus": {
+  "judul": "Buku yang Menunggu Rak",
+  "tahap": [
+   {
+    "t": "Bawa kardus buku dari teras kantor ke dalam Perpustakaan",
+    "di": "perpus.rak"
+   }
+  ]
+ }
 }

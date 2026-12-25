@@ -18,6 +18,10 @@ var tag := {}                # penanda properti -> Transform3D
 var buildings := {}
 var flag_mat: ShaderMaterial
 var lamps: Array[OmniLight3D] = []
+var pintu: Array[Pintu] = []
+var satwa := Satwa.new()
+var hawa := Hawa.new()
+var _tinggi: PackedFloat32Array   # peta tinggi tanah
 
 func build() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json")); add_child(langit)
@@ -28,7 +32,7 @@ func build() -> void:
 		for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false): gedung.append(mi)
 	progress.emit(.45, "Menata perabot"); await _frame(); _props()
 	progress.emit(.6, "Menanam pepohonan"); await _frame(); _veg()
-	progress.emit(.8, "Memasang batas dan jalan"); await _frame(); _collision(); _penghalang(); _graph(); _extras()
+	progress.emit(.8, "Memasang batas dan jalan"); await _frame(); _collision(); _penghalang(); _graph(); _extras(); _pintu(); add_child(satwa); satwa.siapkan(self); add_child(hawa); hawa.siapkan(self)
 
 func _frame() -> void: if is_inside_tree(): await get_tree().process_frame
 static func V(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2])
@@ -75,18 +79,25 @@ func _bayangan_kontak() -> void:
 	for i in xf.size(): mm.set_instance_transform(i, xf[i])
 	kontak = MultiMeshInstance3D.new(); kontak.multimesh = mm; var m := Mutu.bahan("bayang"); m.render_priority = -1; m.set_shader_parameter("kuat", .42); m.set_shader_parameter("kotak", 1.0); kontak.material_override = m; kontak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(kontak)
 
+const RENDAH := ["grassclump", "alang", "pakis", "keladi", "kembang", "bush"]   # tumbuhan tanah: tidak punya versi jauh
+const PUNYA_LO := ["tree_a", "tree_b", "akasia", "meranti", "bambu", "oilpalm"]
 func _veg() -> void:
 	var g := {}
 	for n: String in data.veg:
-		var c := 20.0 if n == "grassclump" else CELL
+		var c := 20.0 if n in RENDAH else CELL
 		for v in data.veg[n]:
 			var k := "%s|%d|%d" % [n, floori(v[0] / c), floori(v[2] / c)]; if not g.has(k): g[k] = []
 			g[k].append(v)
 	for k: String in g:
-		var n := k.get_slice("|", 0); var c := 20.0 if n == "grassclump" else CELL; var o := Vector3((int(k.get_slice("|", 1)) + .5) * c, 0, (int(k.get_slice("|", 2)) + .5) * c); var xf := []
+		var n := k.get_slice("|", 0); var c := 20.0 if n in RENDAH else CELL; var o := Vector3((int(k.get_slice("|", 1)) + .5) * c, 0, (int(k.get_slice("|", 2)) + .5) * c); var xf := []
 		for v in g[k]: xf.append(Transform3D(Basis(Vector3.UP, v[3]).scaled(Vector3.ONE * v[4]), Vector3(v[0], v[1], v[2]) - o))
 		var mi := _mm(n, xf, 1.0, self); mi.position = o; veg.append([mi, n, xf.size()])
-		if n == "oilpalm": var lo := _mm("oilpalm_lo", xf, 1.0, self); lo.position = o; veg.append([lo, "oilpalm_lo", xf.size()])
+		if n in PUNYA_LO: var lo := _mm(n + "_lo", xf, 1.0, self); lo.position = o; veg.append([lo, n + "_lo", xf.size()])
+	var h := {}   # garis hutan di bukit, dibagi per arah supaya yang di belakang kamera tidak digambar
+	for v in data.hutan:
+		var k := int(fposmod(atan2(v[2] - 16.0, v[0] + 32.0), TAU) / TAU * 10.0); if not h.has(k): h[k] = []
+		h[k].append(Transform3D(Basis(Vector3.UP, v[3]) * Basis.from_scale(Vector3(v[4], v[5], 1)), Vector3(v[0], v[1], v[2])))
+	for k in h: veg.append([_mm("garishutan", h[k], 1.0, self), "garishutan", h[k].size()])
 
 func _box(c: Vector3, s: Vector3, yaw: float) -> void:
 	var cs := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = s; cs.shape = b; cs.position = c; cs.rotation_degrees.y = yaw; body.add_child(cs)
@@ -95,9 +106,27 @@ func _collision() -> void:
 	for c in data.col: _box(Vector3(c[0], c[1], c[2]), Vector3(maxf(c[3], .04), maxf(c[4], .04), maxf(c[5], .04)), c[6])
 	for r in data.ramp:
 		var a := V(r.a); var b := V(r.b); var d := b - a; var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(r.w, .1, d.length() + .1); cs.shape = bx; var xf := Transform3D.IDENTITY.looking_at(d); xf.origin = (a + b) / 2 - xf.basis.y * .05; cs.transform = xf; body.add_child(cs)
-	var h: Dictionary = data.h; var f := FileAccess.get_file_as_bytes("res://data/height.bin").to_float32_array(); var hs := HeightMapShape3D.new(); hs.map_width = int(h.nx); hs.map_depth = int(h.nz); var q := PackedFloat32Array(); q.resize(f.size())
+	var h: Dictionary = data.h; var f := FileAccess.get_file_as_bytes("res://data/height.bin").to_float32_array(); var hs := HeightMapShape3D.new(); hs.map_width = int(h.nx); hs.map_depth = int(h.nz); _tinggi = f; var q := PackedFloat32Array(); q.resize(f.size())
 	for i in f.size(): q[i] = f[i] / h.g
 	hs.map_data = q; var cs := CollisionShape3D.new(); cs.shape = hs; cs.scale = Vector3.ONE * float(h.g); cs.position = Vector3(h.x0 + (h.nx - 1) * h.g / 2.0, 0, h.z0 + (h.nz - 1) * h.g / 2.0); body.add_child(cs); add_child(body)
+
+func tinggi_tanah(p: Vector3) -> float:
+	var h: Dictionary = data.h
+	var x := clampf((p.x - h.x0) / h.g, 0, h.nx - 1.001)
+	var z := clampf((p.z - h.z0) / h.g, 0, h.nz - 1.001)
+	var i := int(x)
+	var j := int(z) * int(h.nx)
+	var fx := x - i
+	return lerpf(lerpf(_tinggi[j + i], _tinggi[j + i + 1], fx), lerpf(_tinggi[j + i + int(h.nx)], _tinggi[j + i + int(h.nx) + 1], fx), z - int(z))
+
+func _pintu() -> void:
+	var yaw := {}
+	for b in data.b: yaw[b.id] = float(b.yaw)
+	for m: String in data.marks:
+		if not ".engsel_" in m: continue
+		var p := Pintu.buat("pintu_rumah" if m.ends_with("rumah") else "pintu", mark(m), yaw[m.get_slice(".", 0)], m.replace(".engsel_", "."), .7)
+		add_child(p)
+		pintu.append(p)
 
 func _penghalang() -> void:
 	## Dinding sekolah dan rumah dipakai sebagai penghalang: benda di baliknya tidak dikirim ke GPU sama sekali.
@@ -151,7 +180,7 @@ const KECIL := ["papers", "books", "laptop", "broom", "lamp", "fish", "bucket", 
 func atur_mutu() -> void:
 	## Terapkan Setelan.g pada isi dunia. Dipanggil saat mulai dan setiap kali pemain menekan Terapkan.
 	var by := int(Setelan.q("bayang")); var jp := Setelan.q("pandang"); var padat := Setelan.q("veg"); var ada := GeometryInstance3D.SHADOW_CASTING_SETTING_ON; var tanpa := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	langit.atur_mutu(); cermin.aktif = Setelan.q("pantul") >= 2 and Setelan.q("shader") >= 1
+	langit.atur_mutu(); satwa.atur_mutu(); hawa.atur_mutu(); cermin.aktif = Setelan.q("pantul") >= 2 and Setelan.q("shader") >= 1
 	for m in gedung: m.visibility_range_end = 260.0 * jp; m.visibility_range_end_margin = 6; m.cast_shadow = ada
 	for p in prop:
 		var mi: MultiMeshInstance3D = p[0]; var dalam: bool = p[2] < .9; var kecil: bool = p[1] in KECIL
@@ -161,12 +190,13 @@ func atur_mutu() -> void:
 	for l in lamps: l.distance_fade_begin = 40.0 * jp; l.distance_fade_length = 10; l.visible = true
 	for v in veg:
 		var mi: MultiMeshInstance3D = v[0]; var n: int = v[2]; mi.cast_shadow = tanpa; mi.visibility_range_end_margin = 5; mi.visible = true
-		match v[1]:
-			"grassclump": mi.multimesh.visible_instance_count = int(n * padat); mi.visible = padat > .02; mi.visibility_range_end = 40.0 * jp * lerpf(.6, 1.0, padat)
-			"bush": mi.multimesh.visible_instance_count = ceili(n * lerpf(.35, 1.0, padat)); mi.visibility_range_end = 90.0 * jp; mi.cast_shadow = ada if by >= 3 else tanpa
-			"oilpalm": mi.visibility_range_end = 62.0 * jp; mi.cast_shadow = ada if by >= 2 else tanpa
-			"oilpalm_lo": mi.visibility_range_begin = 62.0 * jp; mi.visibility_range_end = 420.0 * jp
-			"banana", "tree_a": mi.visibility_range_end = 300.0 * jp; mi.cast_shadow = ada if by >= 1 else tanpa
-			_: mi.visibility_range_end = 300.0 * jp; mi.cast_shadow = ada if by >= 2 else tanpa
+		var j: String = v[1]; var dekat := (48.0 if j.begins_with("bambu") else 58.0) * jp
+		if j == "garishutan": continue
+		if j in ["grassclump", "alang", "pakis", "keladi"]:
+			mi.multimesh.visible_instance_count = int(n * padat); mi.visible = padat > .02; mi.visibility_range_end = (40.0 if j == "grassclump" else 62.0) * jp * lerpf(.6, 1.0, padat)
+		elif j in RENDAH: mi.multimesh.visible_instance_count = ceili(n * lerpf(.35, 1.0, padat)); mi.visibility_range_end = 90.0 * jp; mi.cast_shadow = ada if by >= 3 else tanpa
+		elif j.ends_with("_lo"): mi.visibility_range_begin = dekat; mi.visibility_range_end = 420.0 * jp
+		elif j in PUNYA_LO: mi.visibility_range_end = dekat; mi.cast_shadow = ada if by >= (1 if j == "tree_a" else 2) else tanpa
+		else: mi.visibility_range_end = 220.0 * jp; mi.cast_shadow = ada if by >= 2 else tanpa
 	get_tree().call_group("tokoh", "atur_mutu")
 	get_tree().call_group("blob", "set_visible", by == 0 or Setelan.q("ao") >= 2)

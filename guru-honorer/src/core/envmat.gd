@@ -7,10 +7,12 @@ const P := {
 	"plaster": [0.86, 0.0, 0.25, 0.7, 0.0], "dado": [0.7, 0.0, 0.3, 0.6, 0.0], "ulin": [0.82, 0.0, 0.25, 1.1, 0.0], "papan": [0.78, 0.0, 0.28, 0.9, 0.0],
 	"zinc": [0.5, 0.35, 0.4, 1.0, 0.15], "tile": [0.32, 0.0, 0.45, 0.5, 0.35], "concrete": [0.9, 0.0, 0.2, 0.8, 0.0], "lacquer": [0.38, 0.0, 0.45, 0.6, 0.3],
 	"board": [0.85, 0.0, 0.2, 0.4, 0.05], "bark": [0.95, 0.0, 0.15, 1.2, 0.0], "fabric": [0.95, 0.0, 0.15, 0.8, 0.0]}
+## material luar bangunan: [noda hujan dan lumut, menggelap saat basah]
+const CUACA := {"plaster": [.85, 0.0], "dado": [.9, 0.0], "concrete": [.8, 1.0], "zinc": [.55, 1.0], "papan": [.45, .6], "ulin": [.35, .8]}
 static var _c := {}
 static var meta: Dictionary = {}
 
-static func tex(n: String) -> Texture2D: return Tekstur.ambil(DIR + n + ".png", 512 if n == "signs" else (256 if n == "leaves" else 128))
+static func tex(n: String) -> Texture2D: return Tekstur.ambil(DIR + n + ".png", 512 if n == "signs" else (256 if n.begins_with("leaves") else 128))
 
 static func info(n: String) -> Dictionary:
 	if meta.is_empty(): meta = JSON.parse_string(FileAccess.get_file_as_string(DIR + "meta.json"))
@@ -21,7 +23,7 @@ static func get_mat(n: String, gi := "") -> Material:
 	if _c.has(k): return _c[k]
 	var m: ShaderMaterial
 	match n:
-		"leaves": m = Mutu.bahan("daun"); m.set_shader_parameter("tex", tex("leaves"))
+		"leaves", "leaves2": m = Mutu.bahan("daun"); m.set_shader_parameter("tex", tex(n))
 		"glass": m = Mutu.bahan("kaca")
 		_:
 			m = Mutu.bahan("env")
@@ -42,6 +44,10 @@ static func get_mat(n: String, gi := "") -> Material:
 					"lampon": m.set_shader_parameter("base", Color(1, 0.95, 0.85)); _par(m, [0.5, 0.0, 0.3, 0.0, 0.0])
 					_: _par(m, [0.7, 0.0, 0.3, 0.0, 0.0])
 			if gi: m.set_shader_parameter("gi", tex(gi + "_gi")); m.set_shader_parameter("gi_on", 1.0)
+			if CUACA.has(n):
+				m.set_shader_parameter("awan", tex("clouds"))
+				m.set_shader_parameter("lapuk", CUACA[n][0])
+				m.set_shader_parameter("basah", CUACA[n][1])
 	_c[k] = m; return m
 
 static func _par(m: ShaderMaterial, p: Array) -> void:

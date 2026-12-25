@@ -22,7 +22,7 @@ var _awal := Vector3.ZERO      # titik awal ruas jalur (untuk tinggi)
 var _tepi := 0.0              # jalan sedikit ke kanan garis supaya tidak bertabrakan dengan yang berpapasan
 
 func pasang(d: Dunia, cid: String, j: Array) -> Npc:
-	dunia = d; siapkan(cid); jadwal = j; _tepi = .10 + float(absi(hash(cid)) % 10) * .012; label = Game.NPC.get(cid, cid); return self
+	dunia = d; siapkan(cid); add_to_group("warga"); jadwal = j; _tepi = .10 + float(absi(hash(cid)) % 10) * .012; label = Game.NPC.get(cid, cid); return self
 
 func _slot(jam: float) -> int:
 	var k := 0

@@ -186,12 +186,18 @@ def tulis(): return ruang(goresan(7, 1700, 5200, 7, .11, .5), .7, .15)
 def kuas(): return goresan(8, 600, 2600, 1, .16, 0)
 def langkah_ubin(): t = T(.16); return np.sin(2 * np.pi * 145 * t) * env(t, .001, 60) + bp(R(9).normal(size=len(t)), 700, 3800) * env(t, .001, 75) * .7 + np.pad(bp(R(10).normal(size=len(t)), 1200, 4200) * env(t, .002, 90) * .3, (int(.045 * SR), 0))[:len(t)]
 def langkah_tanah(): t = T(.24); r = R(11); g = np.zeros(len(t)); g[r.integers(0, int(.15 * SR), 60)] = r.uniform(.2, 1, 60); return lp(r.normal(size=len(t)), 420) * env(t, .006, 30) + bp(r.normal(size=len(t)), 900, 4200) * env(t, .012, 24) * .35 + fftconvolve(g, bp(r.normal(size=400), 1500, 6000) * np.exp(-np.arange(400) / 60))[:len(t)] * .25
+def pintu_buka():
+    t = T(.9); r = R(21); f = 260 + 90 * np.sin(2 * np.pi * 1.3 * t) + 40 * np.sin(2 * np.pi * 5.1 * t); derit = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (.5 + .5 * np.sin(2 * np.pi * 31 * t)) * np.sin(np.pi * np.clip(t / .8, 0, 1)) ** 1.5
+    x = bp(derit, 500, 2600) * .16 + lp(r.normal(size=len(t)), 500) * np.sin(np.pi * np.clip(t / .8, 0, 1)) * .10; tambah(x, 0, bp(r.normal(size=int(.06 * SR)), 900, 4200) * env(T(.06)[:int(.06 * SR)], .001, 80) * .7); return ruang(x, .9, .15)
+def pintu_tutup(): t = T(.45); r = R(22); return ruang(np.sin(2 * np.pi * 92 * t) * env(t, .002, 20) + lp(r.normal(size=len(t)), 900) * env(t, .001, 34) * .9 + np.pad(bp(r.normal(size=len(t)), 1500, 5200) * env(t, .001, 90) * .5, (int(.05 * SR), 0))[:len(t)], .45, .2)
+def angkat(): t = T(.35); return bp(R(23).normal(size=len(t)), 500, 3400) * np.sin(np.pi * np.clip(t / .3, 0, 1)) ** 2 * .5
+def letak(): t = T(.30); r = R(24); return np.sin(2 * np.pi * 118 * t) * env(t, .002, 34) + lp(r.normal(size=len(t)), 1300) * env(t, .001, 48) * .7
 def mesin(d, f0, f1):
     t = T(d); f = f0 + (f1 - f0) * t / d; ph = np.cumsum(f) / SR; p = ph % 1.; r = R(12); y = np.exp(-p * 9) * np.sin(2 * np.pi * p * 3.1) + .5 * np.exp(-p * 5) * np.sin(2 * np.pi * p * 7.3 + .4); return lp(y, 1500) + bp(r.normal(size=len(t)), 250, 1900) * (np.exp(-p * 6)) * .22 + .12 * np.sin(2 * np.pi * ph * 11)
 def motor(): f = 30; return mesin(int(1.6 * f) / f, f, f)
 def starter():
     x = np.zeros(int(1.7 * SR)); t = T(.62); w = np.sin(2 * np.pi * 95 * t + 3 * np.sin(2 * np.pi * 11 * t)) * (.55 + .45 * np.sin(2 * np.pi * 11 * t)) + bp(R(13).normal(size=len(t)), 500, 2600) * .3 * (.5 + .5 * np.sin(2 * np.pi * 11 * t)); tambah(x, 0, w * .5); m = mesin(1.05, 44, 29); m *= np.minimum(T(1.05)[:len(m)] / .05, 1) * np.exp(-T(1.05)[:len(m)] * 1.2); tambah(x, .58, m * 1.1); return x
-SEMUA = {k: v for k, v in list(globals().items()) if k.startswith(('mus_', 'amb_'))}; SEMUA.update({k: globals()[k] for k in 'bel klik ketik notif pesan benar salah dering ketuk pop denyut tetes tulis kuas langkah_ubin langkah_tanah motor starter'.split()})
+SEMUA = {k: v for k, v in list(globals().items()) if k.startswith(('mus_', 'amb_'))}; SEMUA.update({k: globals()[k] for k in 'bel klik ketik notif pesan benar salah dering ketuk pop denyut tetes tulis kuas langkah_ubin langkah_tanah motor starter pintu_buka pintu_tutup angkat letak'.split()})
 def kerja(n): x = SEMUA[n](); simpan(n, x, 4 if n[:4] == 'mus_' else 3, .80 if n[:4] in ('mus_', 'amb_') else .89); return n, round(len(x) / SR, 1), round(float(np.sqrt((x ** 2).mean()) / np.abs(x).max()), 3)
 if __name__ == '__main__':
     with ProcessPoolExecutor(4) as ex:

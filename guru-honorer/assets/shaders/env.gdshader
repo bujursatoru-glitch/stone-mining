@@ -27,19 +27,25 @@ void fragment() {
 	vec4 t = texture(tex, UV);
 	vec3 a = t.rgb * base.rgb * pow(COLOR.rgb, vec3(1.45));
 	float r = rough; float gl = gloss; float kilap = spec;
+#if BAKE == 1
+	float g = mix(1.0, texture(gi, UV2).r, gi_on);
+#else
+	float g = mix(1.0, 0.62, gi_on);
+#endif
+	float luar = smoothstep(0.40, 0.70, g * amb);   // ruang dalam tidak kena hujan
 #if MUTU >= 2
-	if (lapuk > 0.0) {
+	if (lapuk > 0.0 && luar > 0.01) {
 		// air hujan meninggalkan garis turun, percikan tanah menempel di kaki dinding, lumut di sisi lembap
 		vec2 q = abs(wn.y) > 0.6 ? wp.xz : vec2(dot(wp.xz, vec2(wn.z, -wn.x)), wp.y);
 		float n = texture(awan, q * vec2(0.23, abs(wn.y) > 0.6 ? 0.23 : 0.035)).r; float n2 = texture(awan, q * 0.11 + 0.37).r;
 		float garis = smoothstep(0.52, 0.80, n) * (abs(wn.y) > 0.6 ? 0.55 : 0.75);
 		float kaki = (1.0 - smoothstep(0.0, 0.75, wp.y - 0.25 - n2 * 0.5)) * step(abs(wn.y), 0.6);
-		a *= mix(vec3(1.0), vec3(0.66, 0.63, 0.55), clamp(garis * n2 * 1.5, 0.0, 1.0) * lapuk);
-		a = mix(a, a * vec3(0.74, 0.56, 0.40), kaki * 0.65 * lapuk);
-		a = mix(a, a * vec3(0.50, 0.60, 0.40), smoothstep(0.60, 0.85, n2) * smoothstep(0.35, 0.65, n) * 0.6 * lapuk);
+		a *= mix(vec3(1.0), vec3(0.66, 0.63, 0.55), clamp(garis * n2 * 1.5, 0.0, 1.0) * lapuk * luar);
+		a = mix(a, a * vec3(0.74, 0.56, 0.40), kaki * 0.65 * lapuk * luar);
+		a = mix(a, a * vec3(0.50, 0.60, 0.40), smoothstep(0.60, 0.85, n2) * smoothstep(0.35, 0.65, n) * 0.6 * lapuk * luar);
 	}
 #endif
-	float bs = basah * g_wet * smoothstep(0.35, 0.8, wn.y);
+	float bs = basah * luar * g_wet * smoothstep(0.35, 0.8, wn.y);
 	a *= mix(1.0, 0.66, bs); r = mix(r, 0.16, bs); gl = mix(gl, 0.75, bs);
 	ALBEDO = a;
 #if MUTU >= 1
@@ -53,13 +59,9 @@ void fragment() {
 #else
 	vec3 nw = wn;
 #endif
-#if BAKE == 1
-	float g = mix(1.0, texture(gi, UV2).r, gi_on);
-#else
-	float g = mix(1.0, 0.62, gi_on);
-#endif
+	g = max(g, 0.24 * smoothstep(0.4, 1.0, -nw.y) * gi_on);   // pantulan cahaya dari lantai ke langit-langit
 	float occ = g * amb;
-	EMISSION = a * mix(langit(nw), (g_sky * 0.62 + g_gnd * 0.38), gi_on) * occ;
+	EMISSION = a * mix(langit(nw), (g_sky * 0.62 + g_gnd * 0.38) + g_gnd * max(-nw.y, 0.0) * 0.6, gi_on) * occ;
 #if SURYA == 1
 	EMISSION += a * surya(nw, 0.0) * mix(terbuka(amb), smoothstep(0.30, 0.55, g), gi_on);
 #endif

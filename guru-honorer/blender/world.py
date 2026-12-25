@@ -27,7 +27,7 @@ for i, dx in enumerate((-.75, 1.0, 2.75)):  # bangku menghadap papan (-x)
             if not broken: seats.append(dict(p=L('kelas', dx + .52, f, dz + s), yaw=-90, row=i, col=j, k=k))
 pr('tdesk', -2.75, f + .12, -1.75 - .35, 90, A, 1, 'kelas', 'meja_guru'); pr('chair', -3.45, f + .12, -2.1, 90, A, 1, 'kelas'); pr('books', -2.75, f + .12 + .78, -2.4, 70, A, 1, 'kelas'); pr('papers', -2.7, f + .12 + .78, -1.9, 95, A, 1, 'kelas'); pr('bucket', 3.0, f, -2.81, 0, A, 1, 'kelas', 'ember'); pr('broom', 3.75, f, 3.3, 20, A, 1, 'kelas'); pr('shelf', 1.6, f, -3.55, 0, A, 1, 'kelas')
 # ruang guru + TU
-for i, (x, z, y) in enumerate(((-6.2, -2.2, 0), (-3.9, -2.2, 0), (-1.6, -2.2, 0), (-4.6, .7, 180), (-2.2, .7, 180))): pr('tdesk', x, f, z, y, A, 1, 'kantor', f'meja{i}'); pr('chair', x, f, z + (-.62 if y == 0 else .62), 0 if y == 0 else 180, A, 1, 'kantor'); pr(['books', 'papers', 'laptop', 'papers', 'books'][i], x + .2, f + .78, z, y + 8, A, 1, 'kantor')
+for i, (x, z, y) in enumerate(((-6.2, -2.2, 0), (-3.9, -2.2, 0), (-1.6, -2.2, 0), (-4.6, .7, 180), (-2.2, .7, 180))): pr('tdesk', x, f, z, y, A, 1, 'kantor', f'meja{i}'); pr('chair', x, f, z + (-.62 if y == 0 else .62), 0 if y == 0 else 180, A, 1, 'kantor'); pr(['papers', 'papers', 'laptop', 'papers', 'books'][i], x + .2, f + .78, z, y + 8, A, 1, 'kantor')
 pr('cupboard', -7.6, f, -1.0, 90, A, 1, 'kantor'); pr('shelf', .75, f, -1.2, -90, A, 1, 'kantor'); pr('stool', -3.4, f, 2.9, 0, A, 1, 'kantor'); pr('pot', .6, f, 3.0, 0, A, 1, 'kantor')
 pr('tdesk', 4.6, f, -.6, 0, A, 1, 'kantor', 'meja_tu'); pr('chair', 4.6, f, -1.25, 0, A, 1, 'kantor'); pr('laptop', 4.4, f + .78, -.6, 0, A, 1, 'kantor'); pr('papers', 5.0, f + .78, -.5, 10, A, 1, 'kantor'); pr('cupboard', 2.2, f, -3.1, 0, A, 1, 'kantor'); pr('cupboard', 3.35, f, -3.1, 0, A, 1, 'kantor'); pr('shelf', 7.6, f, -1.6, -90, A, 1, 'kantor'); pr('tdesk', 2.3, f, 1.3, 90, A, 1, 'kantor', 'meja_kepsek'); pr('chair', 1.62, f, 1.3, 90, A, 1, 'kantor'); pr('chair', 3.1, f, 1.3, -90, A, 1, 'kantor')
 for x in (-6.6, -5.2, -3.8, -2.4, -1.0): pr('shelf', x, f, -3.25, 0, A, 1, 'perpus')
@@ -41,6 +41,11 @@ for x, y in ((-2.6, 4), (-1.7, -3), (.9, 6)): pr('motor', x, .06, 0, y, .9, 1, '
 # rumah pemain
 h = .55; pr('bed', 1.95, h, -2.0, 0, A, 1, 'rumah_pemain', 'ranjang'); pr('stove', -1.9, h, -2.8, 0, A, 1, 'rumah_pemain', 'kompor'); pr('table', 1.55, h, 1.15, 0, A, 1, 'rumah_pemain', 'meja_kerja'); pr('chair', 1.55, h, .55, 0, A, 1, 'rumah_pemain'); pr('lamp', 2.0, h + .74, 1.2, 200, A, 1, 'rumah_pemain', 'lampu'); pr('books', 1.05, h + .74, 1.2, 20, A, 1, 'rumah_pemain'); pr('papers', 1.5, h + .74, 1.12, 175, A, 1, 'rumah_pemain'); pr('cupboard', -2.35, h, -.9, 90, A, 1, 'rumah_pemain'); pr('stool', 1.2, h, 4.45, 0, .85, 1, 'rumah_pemain'); pr('pot', 2.3, h, 4.6, 0, .9, 1, 'rumah_pemain'); pr('broom', -2.5, h, 2.6, 80, A, 1, 'rumah_pemain')
 pr('boat', 82.4, -.86, -50, 8); pr('boat', 82.2, -.86, -36, 176); pr('table', 72.5, 0, -40.5, 95, 1, 1, None, 'meja_ikan'); pr('fish', 72.5, .74, -40.5, 95, 1, 1.6); pr('fish', 72.45, .74, -40.9, 80, 1, 1.6); pr('bucket', 73.2, 0, -39.7, 0)
+# benda keseharian
+for i, x in enumerate((1.9, 2.5, 3.1, 3.7)): pr('sepeda', x, .06, .1, 8 - 5 * i, .9, 1, 'parkir')
+pr('mading', -7.5, 0, 4.4, 200); pr('rambu', -26, 0, 20.4, 90); pr('rambu', 26, 0, 13.0 + 7.4, -90)
+for x, z in ((-11.5, 1.5), (12.5, 3.0), (-67.4, 15.0), (-89.6, 13.0)): pr('tongsampah', x, 0, z, r.uniform(0, 90))
+pr('sepeda', -114.2, 0, 13.6, 70); pr('sepeda', -133.6, 0, 27.0, 250); pr('motor', -44.2, 0, 13.4, 30)
 # pagar sekolah
 for x in np.arange(-33.5, 34, 3.0):
     if abs(x) > 4.0: pr('fence', x, 0, 14, 0)
@@ -55,7 +60,7 @@ def addcol(m, x, y, z, yaw, s=1.):
 for o in B:
     addcol(o['n'], *o['p'], o['yaw']); m = META[o['n']]['mark']
     if 'ramp0' in m: RP.append(dict(a=[round(float(v), 3) for v in tw(o, m['ramp0'])], b=[round(float(v), 3) for v in tw(o, m['ramp1'])], w=1.2))
-SKIP = {'papers', 'books', 'laptop', 'broom', 'lamp', 'fish', 'bucket', 'pot'}
+SKIP = {'tongsampah', 'rambu', 'papers', 'books', 'laptop', 'broom', 'lamp', 'fish', 'bucket', 'pot'}
 for p in P:
     if p['n'] in SKIP: continue
     if META[p['n']]['col']: addcol(p['n'], *p['p'], p['yaw'], p['s'])
@@ -138,16 +143,43 @@ def scatter(n, cnt, box, s, d, col, gap):
     while len(pts) < cnt and t < cnt * 40:
         t += 1; x, z = r.uniform(box[0], box[1]), r.uniform(box[2], box[3])
         if free(x, z, d) and all((x - a) ** 2 + (z - c) ** 2 > gap * gap for a, c in pts[-400:]): pts.append((x, z)); k = r.uniform(*s); (n == 'banana' and abs(x) < 34 and -44 < z < 14) or veg(n, x, z, k, None, col)  # tidak ada pisang di halaman sekolah
-scatter('tree_b', 60, (-186, -40, -90, -8), (.8, 1.4), 5, .25, 6); scatter('tree_a', 45, (-186, -4, 42, 125), (.8, 1.5), 5, .22, 6); scatter('tree_b', 40, (-186, -4, 46, 125), (.9, 1.5), 5, .25, 7); scatter('coconut', 16, (-186, 74, 27, 44), (.85, 1.2), 4, .2, 9); scatter('banana', 30, (-184, 74, -6, 42), (.8, 1.2), 2.5, 0, 5); scatter('tree_a', 26, (97, 126, -95, 125), (.9, 1.6), 3, .22, 7); scatter('tree_b', 20, (97, 126, -95, 125), (.9, 1.4), 3, .22, 7); scatter('tree_a', 14, (40, 76, -90, -48), (.9, 1.3), 5, .22, 8)
-scatter('bush', 340, (-186, 126, -92, 110), (.6, 1.5), 1.2, 0, 2.2)
+TEPI = []; W_ = (-188, -40, -92, -8); S_ = (-188, -6, 42, 128); T_ = (97, 126, -95, 128)  # hutan barat laut, selatan, dan seberang sungai
+scatter('meranti', 46, (-190, -64, -99, -58), (.75, 1.25), 5, .34, 7); scatter('meranti', 60, (-190, -4, 72, 131), (.75, 1.25), 5, .34, 7); scatter('meranti', 30, (99, 127, -98, 130), (.7, 1.15), 3, .34, 7); scatter('meranti', 10, (-191, -170, -60, 70), (.8, 1.1), 5, .34, 8)
+for bx, n1, n2, n3 in ((W_, 34, 34, 30), (S_, 44, 40, 34), (T_, 20, 16, 14)): scatter('tree_b', n1, bx, (.8, 1.35), 5, .25, 5.5); scatter('tree_a', n2, bx, (.8, 1.45), 5, .22, 5.5); scatter('akasia', n3, bx, (.75, 1.3), 4, .18, 4.5)
+scatter('tree_a', 14, (40, 76, -90, -48), (.9, 1.3), 5, .22, 8); scatter('coconut', 18, (-186, 74, 27, 44), (.85, 1.2), 4, .2, 9); scatter('banana', 34, (-184, 74, -6, 42), (.8, 1.2), 2.5, 0, 4.5)
+for x, z, s in ((-98, 22.5 + 10, .9), (-38, 32, 1), (-66, -8, 1.1), (-124, -6, 1), (52, 40, 1), (73, 30, .9), (-160, 34, 1.1), (62, -62, 1)): veg('bambu', x, z, s, None, 0) if free(x, z, 2.5) else None
+for x, z in ((-145.2, 13.2), (-122.5, 13), (-112.5, 5), (-126, 27.6), (-111, 28.6), (-77.6, 29.4), (-43, 12), (48.5, 29), (60, -41), (-154.5, 3.5), (-89, 3.5)): veg('pepaya', x, z, r.uniform(.85, 1.15), None, 0) if dist_b(x, z) > .5 else None
+for z in np.arange(-94, 128, 2.6):   # nipah dan alang-alang di kedua tepi sungai
+    for sg in (-1, 1):
+        cx = 88 + (1.6 * np.sin(z * .05) * min(1, max(0, (abs(z - 20) - 14) / 20)) if abs(z - 20) > 14 else 0); x = cx + sg * r.uniform(4.6, 6.4)
+        if abs(z - 20) < 6 or (sg < 0 and -55 < z < -32): continue
+        if r.random() < .55: veg('nipah', x, z + r.normal(0, .5), r.uniform(.6, 1.0), None, 0)
+        if r.random() < .8: veg('alang', cx + sg * r.uniform(6.2, 8.5), z, r.uniform(.8, 1.5), None, 0)
+scatter('bush', 230, (-186, 126, -92, 110), (.6, 1.5), 1.2, 0, 2.2); scatter('pakis', 210, (-186, 126, -92, 110), (.7, 1.5), 1.0, 0, 1.6); scatter('keladi', 90, (-186, 80, -60, 60), (.7, 1.3), .7, 0, 1.8); scatter('alang', 900, (-188, 126, -96, 126), (.6, 1.4), 2.0, 0, 1.1)
+for x_, z_a, z_b in ((-203, -30, 62), (138, -30, 62)):   # hutan menutup kedua ujung jalan
+    for lap in range(3):
+        for z in np.arange(z_a, z_b, 11.): tepi = (x_ - lap * 9 * (1 if x_ < 0 else -1), z + r.uniform(-3, 3)); TEPI.append([round(float(v), 2) for v in (tepi[0], 1.5 if x_ < 0 else -1.5, tepi[1], math.pi / 2 * (1 if x_ < 0 else -1), r.uniform(9, 13), r.uniform(10, 15) + 2 * lap)])
+VG['alang'] = [q for q in VG['alang'] if not (-36 < q[0] < 36 and -46 < q[2] < 15)]
 for x in np.arange(-34, 35, 1.1):
     for z in (13.2, -44.2):
-        if abs(x) > 5 and r.random() < .5: veg('bush', x, z, r.uniform(.45, .7), None, 0)
+        if abs(x) > 5 and r.random() < .6: veg('kembang' if r.random() < .55 else 'bush', x, z, r.uniform(.5, .75), None, 0)
+for x in np.arange(-11.4, 11.6, 1.15): abs(x) > 1.8 and veg('kembang' if int(x * 10) % 3 else 'keladi', x, -28.9 + r.normal(0, .06), r.uniform(.42, .58), None, 0)
+for z in np.arange(-22.6, -9.4, 1.2): veg('kembang', -19.6, z, r.uniform(.42, .56), None, 0) if abs(z + 16) > 1.6 else None
+for o in B:   # tanaman halaman rumah warga
+    if o['n'].startswith('rumah'):
+        q = META[o['n']]; [veg(['kembang', 'keladi', 'pakis'][i % 3], *tw(o, (q['min'][0] + .4 + i * (q['max'][0] - q['min'][0] - .8) / 5, 0, q['max'][2] + r.uniform(.5, 1.0)))[[0, 2]], r.uniform(.5, .8), None, 0) for i in range(6) if abs(q['min'][0] + .4 + i * (q['max'][0] - q['min'][0] - .8) / 5 - q['mark'].get('ramp0', [9])[0]) > 1.3]
+# garis hutan di lereng bukit: kartu lebar menghadap desa
+VH = TEPI
+for k0 in np.arange(-.12, 3.05, .42):
+    n_ = int(34 + 9 * k0)
+    for i in range(n_):
+        t = (i + r.uniform(0, .8)) / n_ * 2 * np.pi; j = t / (2 * np.pi) * m; am = lambda j: max(.25, amp[int(j) % m] * (1 - j % 1) + amp[(int(j) + 1) % m] * (j % 1)); yk = np.interp(k0, [q[0] for q in rows], [q[1] for q in rows]); rad = 205 + 62 * k0
+        x, z = -32 + np.cos(t) * rad * 1.15, 16 + np.sin(t) * rad; VH.append([round(float(v), 2) for v in (x, -2 + yk * am(j) * 1.5 - 2.0, z, math.atan2(-32 - x, 16 - z), r.uniform(20, 30), r.uniform(12, 19) * (1 + .12 * k0))])
 gr = []
 for _ in range(60000):
     x, z = r.uniform(-178, 112), r.uniform(-68, 72); q = at(x, z)
     if q[0] < .1 and q[2] < .1 and dist_b(x, z) > .3 and abs(x - 88) > 8 and r.random() < max(0, 1 - q[1] * 1.7) * (.35 if -35 < x < 35 and -45 < z < 14 else 1): gr.append([round(float(v), 2) for v in (x, hy(x, z) - .02, z, r.uniform(0, 6.28), r.uniform(.5, 1.15))])
-VG['grassclump'] = gr[:26000]
+VG['grassclump'] = gr[:30000]
 # ---------- graf jalan NPC ----------
 N = {}; E = []
 def nd(k, x, z, y=0.): N[k] = [round(float(x), 2), round(float(y), 3), round(float(z), 2)]
@@ -185,6 +217,6 @@ marks = {}
 for o in B:
     for k, v in META[o['n']]['mark'].items(): marks[f"{o['id']}.{k}"] = [round(float(x), 3) for x in tw(o, v)]
 marks['flag'] = [0, 8.0, -26]
-json.dump(dict(b=B, props=P, seats=seats, col=C, ramp=RP, veg=VG, nodes=N, edges=E, zones=zones, areas=areas, marks=marks, h=dict(x0=X0, z0=Z0, g=G, nx=nx + 1, nz=nz + 1)), open(H + '/../data/world.json', 'w'), separators=(',', ':'))
+json.dump(dict(b=B, props=P, seats=seats, col=C, ramp=RP, veg=VG, hutan=VH, nodes=N, edges=E, zones=zones, areas=areas, marks=marks, h=dict(x0=X0, z0=Z0, g=G, nx=nx + 1, nz=nz + 1)), open(H + '/../data/world.json', 'w'), separators=(',', ':'))
 HH.astype('<f4').tofile(H + '/../data/height.bin')
 print(len(B), 'bangunan', len(P), 'properti', len(C), 'tabrakan', {k: len(v) for k, v in VG.items()}, len(N), 'simpul', len(E), 'sisi', 'json', os.path.getsize(H + '/../data/world.json') // 1024, 'KB')

@@ -24,6 +24,8 @@ var _sp := 0.0
 var fokus: Variant = null       # titik interaksi terdekat
 var cam_bebas := false          # kamera dipegang cinematic / pelajaran
 var capai := 0.0
+var membawa := false            # sedang membawa benda: tidak bisa berlari
+var _otomatis := false          # sedang melangkah sendiri menuju benda atau pintu
 var _ofs := Vector3.ZERO        # peredam visual saat naik undakan
 
 func _ready() -> void:
@@ -50,14 +52,14 @@ func arah_input() -> Vector2:
 
 func _physics_process(d: float) -> void:
 	if tokoh == null or not aktif:
-		if tokoh and aktif == false and not cam_bebas and not naik_motor: tokoh.diam()
+		if tokoh and aktif == false and not cam_bebas and not naik_motor and not _otomatis: tokoh.diam()
 		laju = 0 if not aktif else laju; return
 	if naik_motor: _motor(d)
 	else: _jalan(d)
 	var j := global_position; if j.y < -6: taruh(dunia.mark("gate"), PI)
 
 func _jalan(d: float) -> void:
-	var v := arah_input(); var kuat := clampf(v.length(), 0, 1); var h := tokoh.hips; var lari: bool = (Input.is_action_pressed("lari") or lari_layar) and Game.S.energi > 4
+	var v := arah_input(); var kuat := clampf(v.length(), 0, 1); var h := tokoh.hips; var lari: bool = (Input.is_action_pressed("lari") or lari_layar) and Game.S.energi > 4 and not membawa
 	var arah := Vector3(v.x, 0, v.y).rotated(Vector3.UP, yaw) if kuat > .08 else Vector3.ZERO
 	var maks := h * (3.3 if lari else 1.55) * (1.0 if kuat > .75 else maxf(.5, kuat)); var tuju := arah.normalized() * maks if kuat > .08 else Vector3.ZERO
 	var hv := Vector3(velocity.x, 0, velocity.z).lerp(tuju, 1 - exp(-d * (5.5 if kuat > .08 else 8.0))); _vy = 0.0 if is_on_floor() and _vy < 0 else _vy - 14 * d
@@ -75,6 +77,29 @@ func _jalan(d: float) -> void:
 	if capai > 2.0: capai = 0; Game.ubah("energi", -.35)
 	_langkah += sp * d
 	if _langkah > h * (1.05 if sp > h * 2.2 else .74) and is_on_floor(): _langkah = 0; Sfx.langkah(global_position, dunia.zone_at(global_position).size() > 0)
+
+func dekati(ke: Vector3, lihat: Vector3) -> void:
+	## Beberapa langkah kecil menuju titik `ke`, lalu berputar menghadap `lihat`.
+	_otomatis = true
+	var saat := 0.0
+	while saat < 1.8:
+		var d := get_physics_process_delta_time()
+		var v := ke - global_position
+		v.y = 0
+		var sisa := v.length()
+		if sisa < .04: break
+		var sp := minf(1.3, sisa * 5.0 + .2)
+		velocity = v / sisa * sp + Vector3.DOWN * 2.0
+		move_and_slide()
+		tokoh.jalan(sp)
+		if sisa > .2: tokoh.rotation.y = lerp_angle(tokoh.rotation.y, atan2(v.x, v.z), 1 - exp(-d * 9))
+		saat += d
+		await get_tree().physics_frame
+	velocity = Vector3.ZERO
+	tokoh.diam()
+	tokoh.putar_ke(atan2(lihat.x - global_position.x, lihat.z - global_position.z))
+	await get_tree().create_timer(.4).timeout
+	_otomatis = false
 
 func _undakan(hv: Vector3, d: float) -> void:
 	## naik undakan sampai 36 cm: angkat, maju, turunkan. Loncatan kecilnya diredam lewat _ofs agar mata tidak melihatnya.

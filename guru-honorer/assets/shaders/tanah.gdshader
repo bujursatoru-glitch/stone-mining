@@ -53,13 +53,17 @@ void fragment() {
 #else
 	vec2 nn = vec2(0.0);
 #endif
-	float low = smoothstep(0.50, 0.32, m1 + (m2 - 0.5) * 0.35);
+	float low = smoothstep(0.46, 0.28, m1 + (m2 - 0.5) * 0.42);
 	float pud = clamp(g_wet * 1.5 - 0.35, 0.0, 1.0) * low * max(max(wl, wa), wc * 0.6);
-	pud = smoothstep(0.25, 0.6, pud);
+	pud = smoothstep(0.12, 0.85, pud);
 	vec3 nw0 = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	vec3 nw = normalize(nw0 + vec3(nn.x, 0.0, nn.y) * 0.75 * (1.0 - pud));
+	vec2 riak = vec2(0.0);
+#if MUTU >= 2
+	if (pud > 0.02) riak = (vec2(texture(awan, p * 1.9 + TIME * 0.11).r, texture(awan, p.yx * 1.7 - TIME * 0.13).r) - 0.5) * 0.10 * pud;
+#endif
+	vec3 nw = normalize(nw0 + vec3(nn.x, 0.0, nn.y) * 0.75 * (1.0 - pud) + vec3(riak.x, 0.0, riak.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
-	col *= mix(1.0, 0.62, g_wet * (1.0 - pud * 0.3));
+	col *= mix(1.0, 0.62, g_wet) * mix(1.0, 0.55, pud);   // tanah basah menggelap, dasar genangan lebih gelap lagi
 	ALBEDO = col;
 	ROUGHNESS = mix(mix(0.95, 0.5, g_wet * max(wa, wc)), 0.06, pud); SPECULAR = mix(0.22, 0.5, pud);
 	EMISSION = col * langit(nw) * s.a;
@@ -69,6 +73,6 @@ void fragment() {
 #if PANTUL >= 1
 	vec3 rw = normalize((INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz);
 	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
-	EMISSION += pantul(rw) * (pud * (0.08 + 0.62 * fr) + g_wet * max(wa, wc) * 0.22 * fr) * s.a;
+	EMISSION += pantul(rw) * (pud * (0.06 + 0.52 * fr) + g_wet * max(wa, wc) * 0.14 * fr) * s.a;
 #endif
 }

@@ -20,6 +20,7 @@ var meja: Meja
 var ponsel: Ponsel
 var sinema: Sinema
 var menu: Menu
+var bawaan := Bawaan.new()
 var mode := "muat"                   # muat, judul, cipta, main
 var sibuk := 0                       # >0 = layar/adegan sedang memegang kendali
 var jam_beku := false
@@ -82,6 +83,8 @@ func _muat() -> void:
 	(motor as MeshInstance3D).mesh = EnvMat.mesh_of("motor")
 	dunia.add_child(motor)
 	pemain.pasang_motor(motor)
+	add_child(bawaan)
+	bawaan.siapkan(self)
 	var d := Game.baca_json("res://data/npc.json")
 	kursi = d.kursi
 	var i := 0
@@ -96,9 +99,10 @@ func _muat() -> void:
 	_bangun_ui()
 	_kualitas()
 	Setelan.grafis_berubah.connect(_kualitas)
+	var t1 := Time.get_ticks_msec()
 	await _siapkan_gambar(bar)
 	bar.queue_free()
-	print("[muat] %d ms, %d NPC, renderer %s" % [Time.get_ticks_msec() - t0, npc.size(), RenderingServer.get_current_rendering_method()])
+	print("[muat] %d ms (gambar pertama %d ms), %d NPC, renderer %s" % [Time.get_ticks_msec() - t0, Time.get_ticks_msec() - t1, npc.size(), RenderingServer.get_current_rendering_method()])
 
 func _siapkan_gambar(bar: Control) -> void:
 	## Tampilkan dunia sedikit demi sedikit di balik tirai. Shader dikompilasi bertahap,
@@ -114,7 +118,7 @@ func _siapkan_gambar(bar: Control) -> void:
 	for g: GeometryInstance3D in benda:
 		g.visible = false
 	get_viewport().disable_3d = false
-	var isi := maxi(1, ceili(benda.size() / 48.0))
+	var isi := maxi(1, ceili(benda.size() / (4.0 if Engine.has_meta("uji") else 48.0)))
 	for i in range(0, benda.size(), isi):
 		for g: GeometryInstance3D in benda.slice(i, i + isi):
 			g.visible = true
@@ -329,6 +333,8 @@ func _masuk_dunia() -> void:
 	pemain.bentuk()
 	pemain.cam_bebas = false
 	_taruh_motor()
+	bawaan.muat()
+	for p in dunia.pintu: p.langsung(Game.S.get("pintu", {}).get(p.nama, true))
 	_terapkan_cuaca(true)
 	pemain.taruh(_kamar(), PI)
 	_jam_lalu = Game.S.jam
@@ -457,6 +463,7 @@ func posisi_tujuan() -> Variant:
 		"rumah.ranjang": return dunia.tag.ranjang.origin
 		"kelas.mulai": return dunia.node_pos("k_in")
 		"guru.meja": return dunia.tag.meja0.origin
+		"perpus.rak": return dunia.mark("perpus.room_PERPUS")
 		"ikan.meja": return dunia.tag.meja_ikan.origin
 	return null
 
@@ -506,6 +513,7 @@ func _pengaman() -> void:
 
 func _pulang_paksa() -> void:
 	pegang()
+	bawaan.lepas_paksa()
 	if pemain.naik_motor:
 		pemain.turun()
 	await _tutup_tirai("Sudah larut. Kamu pulang dengan mata setengah terpejam.", .6)
@@ -530,6 +538,12 @@ func _titik() -> Array:
 	if pemain.naik_motor:
 		return o
 	var pp := pemain.global_position
+	o = bawaan.titik(pp)
+	if bawaan.dibawa != "":
+		return o
+	for p in dunia.pintu:
+		if p.tengah().distance_squared_to(pp) < 3:
+			o.append({"pos": p.tengah(), "r": 1.25, "label": "Tutup pintu" if p.terbuka else "Buka pintu", "fn": p.pakai.bind(pemain), "urut": .6})
 	var j: float = Game.S.jam
 	var h := int(Game.S.hari)
 	for id: String in npc:

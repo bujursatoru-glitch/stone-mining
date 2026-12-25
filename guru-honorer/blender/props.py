@@ -168,5 +168,45 @@ def grassclump(seed=7):
     r = np.random.default_rng(seed); k = K()
     for i in range(3): a = i * 60 + r.normal(0, 8); k.push((r.normal(0, .06), 0, r.normal(0, .06)), a); k.poly('leaves', [(-.34, -.03, 0), (.34, -.03, 0), (.34, .42, .03), (-.34, .42, .03)], [[.5, 1], [1, 1], [1, .53], [.5, .53]], smooth=[(0, 1, 0)] * 4); k.pop()
     return k
-ALL = dict(desk=desk, chair=chair, chair_broken=lambda: chair(True), tdesk=tdesk, cupboard=cupboard, shelf=shelf, papers=papers, books=books, laptop=laptop, bucket=bucket, broom=broom, bed=bed, stove=stove, lamp=lamp, stool=stool, table=table, motor=motor, boat=boat, fish=fish, flagpole=flagpole, pole=pole, fence=fence, pot=pot,
-           oilpalm=oilpalm, oilpalm_lo=lambda: oilpalm(1, 14, 3), coconut=coconut, banana=banana, tree_a=tree, tree_b=lambda: tree(11, 7.5, 3.1, 120), bush=bush, grassclump=grassclump)
+def pintu(w=.9, h=2.1, tint=(.62, .78, .80)):
+    """daun pintu lepas; engsel di titik nol, membuka ke arah +z"""
+    k = K(); k.tint = tint; k.box('papan', (0, .01, -.02), (w, h, .02), uvrot=True); k.tint = tuple(np.array(tint) * .86)
+    for a, b in ((.12, .95), (1.08, h - .14)):
+        for s in (-1, 1): k.box('papan', (.12, a, s * .02), (w - .12, b, s * .028), uvrot=True)
+    k.tint = (1, 1, 1)
+    for s in (-1, 1): k.box('metal', (w - .12, .96, s * .02), (w - .05, 1.10, s * .026)); k.cyl('chrome', (w - .085, 1.04, s * .02), (w - .085, 1.04, s * .07), .011, .011, 6); k.tube('chrome', [(w - .085, 1.04, s * .07), (w - .13, 1.04, s * .075), (w - .20, 1.035, s * .07)], .010, 6)
+    return k
+def mading():
+    from buildings import mading as m
+    k = K(); [k.box('ulin', (x - .04, 0, -.03), (x + .04, 1.95, .03), uvrot=True) for x in (-.8, .8)]; m(k, 0, .03, .75, 1.7); k.box('zinc', (-1.05, 1.95, -.22), (1.05, 1.98, .42)); k.collide((-.85, 0, -.05), (.85, 1.8, .1)); return k
+def sepeda():
+    """sepeda murid yang diparkir"""
+    k = K(); c = (.16, .30, .48)
+    for z in (-.52, .52):
+        t = np.linspace(0, 2 * np.pi, 19)[:-1]; k.tint = (1, 1, 1); k.tube('rubber', [(0, .33 + np.sin(a) * .31, z + np.cos(a) * .31) for a in t], .019, 5, closed=True); k.tint = (.8, .8, .82); k.tube('chrome', [(0, .33 + np.sin(a) * .285, z + np.cos(a) * .285) for a in t], .008, 4, closed=True); [k.cyl('metal', (0, .33, z), (0, .33 + np.sin(a) * .285, z + np.cos(a) * .285), .003, .003, 3, cap=False) for a in t[::2]]; k.cyl('metal', (-.05, .33, z), (.05, .33, z), .022, .022, 6)
+    k.tint = c; T = lambda a, b, q=.016: k.cyl('gloss', a, b, q, q, 6)
+    T((0, .30, -.02), (0, .78, -.16)); T((0, .30, -.02), (0, .72, .34)); T((0, .74, -.14), (0, .76, .34)); T((0, .33, -.52), (0, .30, -.02), .011); T((0, .33, -.52), (0, .72, -.15), .010); T((0, .80, .33), (0, .33, .52)); k.tint = (.8, .8, .82); k.cyl('chrome', (0, .76, .33), (0, .98, .29), .012, .012, 6); k.tube('chrome', [(-.27, .99, .16), (-.22, 1.0, .27), (0, .99, .29), (.22, 1.0, .27), (.27, .99, .16)], .011, 6); k.tint = (1, 1, 1); k.box('seat', (-.07, .84, -.28), (.07, .89, -.04)); k.cyl('chrome', (0, .76, -.155), (0, .85, -.17), .012, .012, 6); [k.box('rubber', (s * .06 - .04, .15 if s > 0 else .43, -.06), (s * .06 + .04, .17 if s > 0 else .45, .03)) for s in (-1, 1)]; k.tint = (.5, .5, .5); k.cyl('metal', (.05, .30, -.05), (.18, .02, -.12), .008, .008, 4); k.collide((-.2, 0, -.8), (.2, 1, .8)); return k
+def ayam(warna=(.62, .34, .16), jantan=False):
+    """ayam kampung"""
+    k = K(); B = lambda c, rx, ry, rz, n=8: [[(c[0] + np.cos(t) * np.sin(p) * rx, c[1] + np.sin(t) * np.sin(p) * ry, c[2] + np.cos(p) * rz) for t in np.linspace(0, 2 * np.pi, n, endpoint=False)] for p in np.linspace(.12, np.pi - .12, 6)]
+    k.tint = warna; k.loft('paint', B((0, .21, 0), .075, .085, .13)); k.loft('paint', B((0, .31, .10), .036, .075, .036)); k.loft('paint', B((0, .375, .125), .030, .030, .036)); k.tint = tuple(np.array(warna) * .55)
+    for i in range(6 if jantan else 4): k.push((0, .24, -.10), 0, -38 - 13 * i); k.poly('paint', [(-.02, 0, 0), (.02, 0, 0), (.012, .20 if jantan else .12, -.01 * i), (-.012, .20 if jantan else .12, -.01 * i)]); k.poly('paint', [(-.02, 0, 0), (.02, 0, 0), (.012, .20 if jantan else .12, -.01 * i), (-.012, .20 if jantan else .12, -.01 * i)][::-1]); k.pop()
+    k.tint = (.78, .12, .08); h = .05 if jantan else .022; [k.poly('paint', [(0, .395, .10), (0, .395, .155), (0, .395 + h, .125)][::s]) for s in (1, -1)]; k.tint = (.86, .62, .18); k.cyl('paint', (0, .372, .155), (0, .366, .19), .010, .001, 5)
+    for s in (-1, 1): k.cyl('paint', (s * .035, .0, .01), (s * .035, .14, 0), .006, .006, 4, cap=False); k.box('paint', (s * .035 - .022, 0, -.01), (s * .035 + .022, .006, .05))
+    k.tint = (1, 1, 1); return k
+def kardus():
+    """kardus berisi buku, tutupnya terbuka sedikit"""
+    k = K(); c = (.62, .46, .30); w, h, d = .21, .27, .15; k.tint = c
+    for a, b in (((-w, 0, -d), (w, h, -d + .006)), ((-w, 0, d - .006), (w, h, d)), ((-w, 0, -d), (-w + .006, h, d)), ((w - .006, 0, -d), (w, h, d)), ((-w, 0, -d), (w, .006, d))): k.box('paint', a, b)
+    for z, rx in ((-d, 24), (d, -31)): k.push((0, h, z), 0, rx); k.box('paint', (-w, 0, -.003), (w, .13, .003)); k.pop()
+    q = np.random.default_rng(5); x = -w + .02
+    while x < w - .045: t = q.uniform(.018, .034); k.tint = [(.24, .36, .56), (.64, .22, .18), (.88, .84, .70), (.22, .46, .34)][q.integers(4)]; k.box('paint', (x, .008, -d + .015), (x + t, h - q.uniform(.02, .06), d - .02)); x += t + .002
+    k.tint = (.80, .74, .60); k.box('paint', (-w - .001, h * .45, -.03), (-w, h * .60, .03)); k.box('paint', (-.09, .10, d), (.09, .19, d + .0015)); k.tint = (1, 1, 1); return k
+def tongsampah(): k = K(); k.tint = (.16, .16, .17); k.cyl('rubber', (0, 0, 0), (0, .55, 0), .24, .27, 12, cap=False); k.cyl('rubber', (0, .42, 0), (0, .43, 0), .25, .25, 12); k.tint = (1, 1, 1); return k
+def rambu():
+    k = K(); k.tint = (.75, .75, .76); k.cyl('metal', (0, 0, 0), (0, 2.3, 0), .03, .03, 7); k.tint = (.93, .70, .10); k.push((0, 2.05, .035), 0, 0, 45); k.box('paint', (-.24, -.24, 0), (.24, .24, .01)); k.pop(); k.tint = (.05, .05, .05)
+    for x, h in ((-.09, .20), (.07, .24)): k.box('paint', (x - .025, 1.93, .046), (x + .025, 1.93 + h * .7, .05)); k.cyl('paint', (x, 1.96 + h * .7, .046), (x, 1.96 + h * .7, .05), .03, .03, 8)
+    k.tint = (1, 1, 1); return k
+def ember_jemur(): return bucket()
+ALL = dict(kardus=kardus, pintu=pintu, pintu_rumah=lambda: pintu(.85, 2.0, (.52, .66, .70)), mading=mading, sepeda=sepeda, ayam=ayam, ayam_jago=lambda: ayam((.34, .13, .07), True), rambu=rambu, tongsampah=tongsampah, desk=desk, chair=chair, chair_broken=lambda: chair(True), tdesk=tdesk, cupboard=cupboard, shelf=shelf, papers=papers, books=books, laptop=laptop, bucket=bucket, broom=broom, bed=bed, stove=stove, lamp=lamp, stool=stool, table=table, motor=motor, boat=boat, fish=fish, flagpole=flagpole, pole=pole, fence=fence, pot=pot,
+           oilpalm=oilpalm, oilpalm_lo=lambda: oilpalm(1, 14, 3), coconut=coconut, banana=banana)

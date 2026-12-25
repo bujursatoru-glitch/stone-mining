@@ -1,12 +1,12 @@
 extends SceneTree
 # tur kamera: args out_prefix q=2 shots=nama:jam:cuaca:cam:look:fov;...
-var a := {}; var out := "s"; var w: Dunia; var shots: PackedStringArray; var i := -1; var f := 0; var cam := Camera3D.new(); var ok := false
+var a := {}; var out := "s"; var w; var shots: PackedStringArray; var i := -1; var f := 0; var cam := Camera3D.new(); var ok := false
 func v(s: String) -> Vector3: var p := s.split_floats(","); return Vector3(p[0], p[1], p[2])
 func _initialize():
 	for x in OS.get_cmdline_user_args():
 		if "=" in x: a[x.get_slice("=", 0)] = x.substr(x.find("=") + 1)
 		else: out = x
-	w = Dunia.new(); root.add_child(w); cam.far = 900; cam.near = .08; root.add_child(cam); cam.make_current(); shots = a.shots.split(";", false); var t := Time.get_ticks_msec(); await w.build(); root.get_node("Setelan").atur_grafis(root.get_node("Setelan").isi_preset(int(a.get("q", "3")))); w.atur_mutu(); print("rakit ", Time.get_ticks_msec() - t, " ms"); ok = true; _next()
+	await process_frame; w = load("res://src/world/dunia.gd").new(); root.add_child(w); cam.far = 900; cam.near = .08; root.add_child(cam); cam.make_current(); shots = a.shots.split(";", false); var t := Time.get_ticks_msec(); await w.build(); root.get_node("Setelan").atur_grafis(root.get_node("Setelan").isi_preset(int(a.get("q", "3")))); w.atur_mutu(); print("rakit ", Time.get_ticks_msec() - t, " ms"); ok = true; _next()
 func _next():
 	i += 1; f = 0
 	if i >= shots.size(): quit(); return

@@ -8,6 +8,7 @@ func _initialize():
 func t(d: float): await create_timer(d).timeout
 func foto(n: String): await process_frame; await process_frame; await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png(arg.out + "/" + n + ".png"); print("foto ", n)
 func _jalan():
+	Engine.set_meta("uji", true)
 	await process_frame
 	var G = root.get_node("Game"); var St = root.get_node("Setelan"); G.dir = "user://uji"; DirAccess.make_dir_recursive_absolute(G.dir); if arg.has("sentuh"): St.v.sentuh = 1
 	if arg.has("q"): St.atur_grafis(St.isi_preset(int(arg.q)))
@@ -31,6 +32,13 @@ func _jalan():
 			"hp": u.buka_ponsel(int(p[1]))
 			"motor": u.pemain.motor.global_position = u.pemain.global_position; u.pemain.motor.rotation.y = deg_to_rad(float(p[1])); u.pemain.naik(); u.pemain.yaw = deg_to_rad(float(p[1])); u.pemain.laju = 6.0
 			"aksi": u._interaksi()
+			"coba":
+				var ada := false
+				for x in u._titik():
+					if p[1] in x.label and not ada: ada = true; print("-> ", x.label); u.pegang(); _coba(x)
+				if not ada: print("TIDAK ADA: ", p[1], " dari ", u._titik().map(func(x): return x.label))
+			"yaw": u.pemain.yaw = deg_to_rad(float(p[1])); u.pemain.pitch = float(p[2]) if p.size() > 2 else -.12
+			"maju_": u.pemain.stik = Vector2(0, -float(p[1]))
 			"misi": G.misi_ke(p[1], int(p[2]))
 			"bicara": u.pegang(); u.bicara(p[1])
 			"maju": u.percakapan._maju()
@@ -58,3 +66,4 @@ func _jalan():
 					k += 1
 				d.adegan = simpan
 	quit()
+func _coba(x): await x.fn.call(); u.lepas(); print("   selesai, pos ", u.pemain.global_position)

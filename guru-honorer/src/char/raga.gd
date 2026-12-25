@@ -297,6 +297,7 @@ func _tangan() -> void:
 	var gi := s.global_transform.affine_inverse()
 	for sd: String in pegang:
 		var p: Array = pegang[sd]
+		if p.size() > 2: p[0].basis = (s.global_transform * s.get_bone_global_pose(_b["ha" + sd])).basis   # letak saja, putaran pergelangan dari klip
 		if p[1] > .001: _ruas(_b["ua" + sd], _b["fa" + sd], _b["ha" + sd], gi * (p[0] as Transform3D), Vector3.ZERO, p[1])
 
 func _process_modification_with_delta(d: float) -> void:
