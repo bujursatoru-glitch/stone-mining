@@ -3,7 +3,7 @@ extends SceneTree
 func _init():
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/char/anims.json")); var lib := AnimationLibrary.new(); var fps: float = d.fps
 	for n in d.clips:
-		var c: Dictionary = d.clips[n]; var a := Animation.new(); a.length = c.len; a.loop_mode = Animation.LOOP_LINEAR if c.loop else Animation.LOOP_NONE; a.set_meta("speed", c.speed)
+		var c: Dictionary = d.clips[n]; var a := Animation.new(); fps = c.get("fps", d.fps); a.length = c.len; a.loop_mode = Animation.LOOP_LINEAR if c.loop else Animation.LOOP_NONE; a.set_meta("speed", c.speed); a.set_meta("dur", c.get("dur", c.len))
 		var h: Array = c.hips; var cnt := h.size() / 3; var t := a.add_track(Animation.TYPE_POSITION_3D); a.track_set_path(t, "Skeleton3D:hips")
 		for i in cnt: a.position_track_insert_key(t, i / fps, Vector3(h[i * 3], h[i * 3 + 1], h[i * 3 + 2]))
 		for b in c.rot:

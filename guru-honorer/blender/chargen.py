@@ -14,6 +14,25 @@ MT = dict(blink=[(U + 'eye-left-closure', 1.), (U + 'eye-right-closure', 1.)], s
           sad=[(U + 'mouth-depression', .7), (U + 'eyebrows-left-inner-up', .9), (U + 'eyebrows-right-inner-up', .9), (U + 'eye-left-slit', .15), (U + 'eye-right-slit', .15)], open=[(U + 'mouth-open', .55)],
           up=[(U + 'eyebrows-left-up', .8), (U + 'eyebrows-right-up', .8), (U + 'eye-left-opened-up', .4), (U + 'eye-right-opened-up', .4)], angry=[(U + 'eyebrows-left-down', .9), (U + 'eyebrows-right-down', .9), (U + 'mouth-compression', .5)], oo=[(U + 'mouth-pursing', .5), (U + 'mouth-open', .22)])
 
+def jemari(v, mor):
+    """rapatkan jari: MakeHuman berpose jari mekar, sedangkan tangan santai jarinya hampir sejajar"""
+    s, w = mh.skeleton(); J = lambda b: v[s['joints'][s['bones'][b]['head']]].mean(0)
+    for sd in 'LR':
+        d3 = J(f'finger3-3.{sd}') - J(f'finger3-1.{sd}'); lat = J(f'finger2-1.{sd}') - J(f'finger5-1.{sd}'); n = np.cross(d3, lat); n /= np.linalg.norm(n); q = {}
+        for k in (2, 4, 5):
+            p = J(f'finger{k}-1.{sd}'); d = J(f'finger{k}-3.{sd}') - p; d = d - n * (d @ n); e = d3 - n * (d3 @ n); a = np.arctan2(np.cross(d, e) @ n, d @ e) * (.55 if k == 2 else .72); K = np.array([[0, -n[2], n[1]], [n[2], 0, -n[0]], [-n[1], n[0], 0]]); q[k] = (p, np.eye(3) + np.sin(a) * K + (1 - np.cos(a)) * K @ K)
+        for k, (p, R) in q.items():
+            W = np.zeros(len(v))
+            for b, l in w.items():
+                if b.startswith(f'finger{k}-') and b.endswith('.' + sd): L = np.array(l); W[L[:, 0].astype(int)] += L[:, 1]
+            # sendi (kubus bantu) ikut penuh agar kerangka jari tepat
+            for b in s['bones']:
+                if b.startswith(f'finger{k}-') and b.endswith('.' + sd):
+                    for e_ in ('head', 'tail'):
+                        if not (b == f'finger{k}-1.{sd}' and e_ == 'head'): W[s['joints'][s['bones'][b][e_]]] = 1
+            W = np.clip(W, 0, 1)[:, None]; v += W * ((v - p) @ (R.T - np.eye(3)))
+    return v, mor
+
 def build_body(c):
     a = dict(young=c['young'], old=c.get('old', 0), muscle=c.get('muscle', .45), weight=c['weight'], height=c['height'], race=c.get('race', cast.NUS)); v = mh.macro(c['gender'], **a)
     if c.get('kid') and c['gender'] == 'female':  # tubuh anak dibuat netral, hanya wajahnya yang perempuan
@@ -25,7 +44,7 @@ def build_body(c):
         x = np.zeros_like(v)
         for t, w in L: mh.apply(x, t, w)
         mor[k] = x * .1
-    v = v * .1; v[:, 1] += .013 - lift * .1; return v, mor
+    v = v * .1; v[:, 1] += .013 - lift * .1; return jemari(v, mor)
 
 def decimate(pos, tri, uvc, ratio):
     """tri + uv per sudut -> mesh lebih ringan (titik per pasangan posisi/uv)"""
@@ -56,9 +75,9 @@ def body_part(b, c, mor, vis):
 def helper(b, mor, names, uv, decim=None):
     q = G.quads(names); v, q, used = G.compact(b.v, q); t = G.q2t(q); n = G.normals(v, t); return dict(pos=v, tri=t, uv=uv(v, used), W=b.W[used], nrm=n, morphs=[(mor[k][used], G.normals(v + mor[k][used], t) - n) for k in MORPH])
 
-def ao(parts, rays=28, dist=.35):
+def ao(parts, rays=28, dist=.35, tulis=None):
     r = np.random.default_rng(3); P = [p['pos'] for p in parts if not p.get('noao')]; o = np.cumsum([0] + [len(p) for p in P]); T = np.concatenate([p['tri'] + k for p, k in zip([p for p in parts if not p.get('noao')], o)]); bv = BVHTree.FromPolygons(np.concatenate(P).tolist(), T.tolist()); D = r.normal(size=(rays, 3)); D /= np.linalg.norm(D, axis=1, keepdims=True)
-    for p in parts:
+    for p in tulis or parts:
         a = np.zeros(len(p['pos']))
         for i, (x, n) in enumerate(zip(p['pos'], p['nrm'])):
             s = 0; q = Vector(x + n * .004)
@@ -69,6 +88,12 @@ def ao(parts, rays=28, dist=.35):
             a[i] = s / rays
         a = np.maximum(a, p.get('aomin', 0)); k = (.30 + .70 * np.clip(a, 0, 1) ** 1.1)[:, None]; p['col'] = np.repeat(k, 3, 1) * p.get('col', 1.)
 
+def main_kain(parts): return [p for n in ('Body', 'Top', 'Bottom') for p, _ in parts.get(n, []) if p.get('nrm') is not None]
+def ikat_pinggang(b, bag, y):
+    """kain di sekitar sabuk ikut panggul, supaya baju dan celana tidak menembus sabuk saat badan memuntir"""
+    for p, a, c in ((bag[0], y + .075, y + .022), (bag[1], y - .10, y - .035)):
+        k = G.ss(a, c, p['pos'][:, 1])[:, None]; W = p['W'] * (1 - k); W[:, IX['hips']] += k[:, 0]; p['W'] = W
+
 def make(name):
     t0 = time.time(); c = cast.CAST[name]; v, mor = build_body(c); b = G.Body(v); W = b.W; pl = c.get('player'); nodes = {}
     base = mh.base()[0]; side = np.where(v[:, 0] > 0, 'L', 'R'); at = np.where(v[:, 0] > 0, b.arm_t(v, 'L'), b.arm_t(v, 'R')); aw = b.armw(W) + sum(W[:, IX[n]] for n in IX if n[:5] in ('thumb', 'index', 'finge')); sl = c['top']['sleeve']
@@ -77,7 +102,8 @@ def make(name):
     if 'collar' in c['extra'] and not colr: cl.append(G.collar(b, sh, .95 if c.get('kid') else 1.))
     if 'tie' in c['extra']: cl.append(G.tie(b, sh, .27))
     bot = [G.pants(b, loose=1.0 if c.get('kid') else 1.05) if c['bottom'] == 'pants' else G.skirt(b, mulai=None if c['top'].get('tuck', True) else b.j['hips'][1] + .035 - c['top'].get('length', 0) + .05)]
-    if 'belt' in c['extra']: bot.append(G.belt(b, off=.013 if c['bottom'] == 'pants' else .019))
+    if 'belt' in c['extra']: bot.append(G.belt(b, off=.013 if c['bottom'] == 'pants' else .019, kain=[sh['pos'], bot[0]['pos']]))
+    if 'belt' in c['extra']: ikat_pinggang(b, (sh, bot[0]), b.j['hips'][1] + .038)
     bot.append(G.shoes(b)); head_on = []; hj = None
     if c.get('hijab'): hj = G.hijab(b, **c['hijab']); hj['nrm'] = G.normals(hj['pos'], hj['tri'])
     if hj: P, uv, tri, vid, co, tr0 = decimate(hj['pos'], hj['tri'], hj['uv'][hj['tri']], .62 if pl else .40); hw = transfer(co, hj['pos'], hj['tri'], [hj['W']])[0]; oval = hj['oval']; face_ok = hj['face']; hj = dict(pos=P, uv=uv, tri=tri, W=hw[vid], nrm=G.normals(co, tr0)[vid])
@@ -107,7 +133,9 @@ def make(name):
         if c.get('hair'): parts['Hair'] = [(H.build(b, c['hair'], hash(name) % 97 if False else sum(map(ord, name))), 'hair')]
     main = [p for n, l in parts.items() for p, _ in l if not n.startswith('Hair_') and n not in ('Hijab', 'Peci') or n == 'Hair_' + (c['hair'][0] if pl else '')]
     for p in main: p['nrm'] = p.get('nrm') if p.get('nrm') is not None else G.normals(p['pos'], p['tri'])
-    ao(main); rest = [p for n, l in parts.items() for p, _ in l if 'nrm' in p and not any(p is q for q in main)]; ao(rest) if rest else None
+    ao(main); rest = [p for n, l in parts.items() for p, _ in l if 'nrm' in p and not any(p is q for q in main)]; hjl = [p for p, _ in parts.get('Hijab', [])]; rest = [p for p in rest if not any(p is q for q in hjl)]
+    if hjl: ao(main_kain(parts) + hjl, tulis=hjl)   # kerudung tidak digelapkan oleh rambut yang tersembunyi di baliknya
+    ao(rest) if rest else None
     g = GLB(); root = g.node(name); bn, sk = g.skeleton(rig.BONES, b.J, root); mats = dict(skin=g.material('skin', rough=.62), eye=g.material('eye', rough=.12), lash=g.material('lash', (.03, .025, .025, 1), .9, double=True), hair=g.material('hair', rough=.5, double=True, alpha='MASK'), cloth=g.material('cloth', rough=.9))
     tot = 0; info = {}
     for n, l in parts.items():

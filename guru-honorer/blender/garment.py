@@ -62,7 +62,7 @@ class Body:
         a, b, c = s.j[f'upperarm.{side}'], s.j[f'forearm.{side}'], s.j[f'hand.{side}']
         u = ((p - a) @ (b - a)) / ((b - a) @ (b - a)); w = ((p - b) @ (c - b)) / ((c - b) @ (c - b))
         return np.where(w > 0, 1 + w, np.minimum(u, 1))
-    def armw(s, W): return sum(W[:, IX[f'{n}.{d}']] for n in ('upperarm', 'forearm', 'hand') for d in 'LR')
+    def armw(s, W): return sum(W[:, IX[f'{n}.{d}']] for n in ('upperarm', 'lengan', 'forearm', 'pergelangan', 'hand') for d in 'LR')
 
 def skin_from(body, pos, k=6, mask=None):
     ref = np.arange(15328, 18002) if mask is None else mask
@@ -278,8 +278,14 @@ def tie(b, sh, length=.30):
     for i in range(n): P.append([[-w[i], ys[i], zc[i] + th[i] - .004], [-w[i] * .6, ys[i], zc[i] + th[i]], [w[i] * .6, ys[i], zc[i] + th[i]], [w[i], ys[i], zc[i] + th[i] - .004]])
     return gridpart(b, np.array(P), 'tie', double=True)
 
-def belt(b, y=None, h=.030, off=.013):
+def belt(b, y=None, h=.030, off=.013, kain=()):
     y = y or b.j['hips'][1] + .038; cz = b.j['hips'][2]; th = np.linspace(0, 2 * np.pi, 36, endpoint=False); r = support(b, y, th, cz); r = (np.roll(r, 1) + r + np.roll(r, -1)) / 3 + off
+    for p in kain:   # sabuk selalu di luar kain yang dilingkarinya
+        q = p[np.abs(p[:, 1] - y) < h * .5 + .012]; a = np.arctan2(q[:, 0], q[:, 2] - cz); R = np.hypot(q[:, 0], q[:, 2] - cz)
+        for i, t in enumerate(th):
+            m = np.abs((a - t + np.pi) % (2 * np.pi) - np.pi) < .16
+            if m.any(): r[i] = max(r[i], R[m].max() + .0035)
+    r = np.maximum(r, (np.roll(r, 1) + r + np.roll(r, -1)) / 3)
     rows = [(y + h / 2, -.004), (y + h / 2, 0), (y - h / 2, 0), (y - h / 2, -.004)]; P = np.array([np.stack([(r + o) * np.sin(th), np.full(36, yy), cz + (r + o) * np.cos(th)], 1) for yy, o in rows]); W = np.zeros((36 * 4, len(IX))); W[:, IX['hips']] = 1
     A = gridpart(b, P, 'belt', closed=True, W=W); z = cz + r[0]; B = box(np.array([0, y, z + .002]), np.array([.017, .013, .003]), 'buckle', 'hips'); return merge([A, B])
 
@@ -315,7 +321,7 @@ def head_frame(b):
     h = b.v[:13380][b.W[:13380, IX['head']] > .8]; e = (b.j['eye.L'] + b.j['eye.R']) / 2; top = h[:, 1].max(); ci, cd = mh.target('chin/chin-height-incr'); m = np.linalg.norm(cd, axis=1); q = b.v[ci[m > .75 * m.max()]]; ch = q[q[:, 2] > np.percentile(q[:, 2], 60)][:, 1].min()
     return dict(eye=e, top=top, chin=ch, c=np.array([0, (top + ch) / 2 + .01, (h[:, 2].max() + h[:, 2].min()) / 2 - .008]), hw=h[:, 0].max(), front=h[:, 2].max(), back=h[:, 2].min(), H=top - ch)
 
-def hijab(b, length=.20, rim=None, spread=.195):
+def hijab(b, length=.20, rim=None, spread=.180):
     """kerudung: cincin mendatar dari ubun-ubun sampai dada, lubang wajah oval, lipatan jatuh di bawah dagu"""
     f = head_frame(b); c = f['c']; H = f['H']; body = b.v[:13380]; m = (b.W[:13380, IX['head']] + b.W[:13380, IX['neck']] > .3); up = b.v[b.tights]
     cols = 72; th = np.linspace(-np.pi, np.pi, cols, endpoint=False); yb = b.j['neck'][1] - length + .02; ys = np.r_[f['top'] + .012, np.linspace(f['top'] + .006, f['top'] - .03, 6)[1:], np.linspace(f['top'] - .04, f['chin'] - .005, 20), np.linspace(f['chin'] - .015, yb, 18)]
@@ -335,7 +341,8 @@ def hijab(b, length=.20, rim=None, spread=.195):
     for _ in range(4): R[1:-1] = .5 * R[1:-1] + .25 * (R[:-2] + R[2:])
     lo = ss(f['chin'] + .01, yb, ys)[:, None]; fold = (np.sin(th * 7 + 1.3 * np.sin(th * 2)) * .5 + np.sin(th * 11 + 2) * .3 + np.sin(th * 4 + ys[:, None] * 40) * .35); R = R + lo * (.012 + .010 * fold)
     front = np.cos(th) > 0; drop = .055 * np.clip(np.cos(th), 0, 1) ** 2 + .025 * np.clip(-np.cos(th), 0, 1) ** 2  # ujung depan lebih panjang
-    Y = ys[:, None] - lo ** 2 * drop
+    sisi = np.abs(np.sin(th)) ** 3; depan = np.clip(np.cos(th), 0, 1) ** 3
+    Y = ys[:, None] - lo ** 2 * (drop + .035 * depan - .075 * sisi)   # tepi pendek di bahu supaya lengan bebas, menyerong ke dada
     P = np.stack([R * np.sin(th), Y, cz[:, None] + R * np.cos(th)], -1); P[0] = [0, ys[0], cz[0]]
     v, t = grid(P, True); t = t[:, ::1]
     # lubang wajah
@@ -355,7 +362,7 @@ def hijab(b, length=.20, rim=None, spread=.195):
     # gulungan tepi (ketebalan kain)
     bl = [l for l in boundary(qd) if set(l) & set(inv.tolist())]; bl = max(bl, key=len); a = np.array(bl); ce = v[a].mean(0); inn = v[a] + (ce - v[a]) * .045; inn[:, 2] = v[a][:, 2] - .010; o = len(v); v = np.r_[v, inn]; n = len(a); ai = np.arange(n); nx = (ai + 1) % n
     t = np.r_[t, np.c_[a[ai], o + nx, a[nx]], np.c_[a[ai], o + ai, o + nx]]
-    W = np.zeros((len(v), len(IX))); hy = ss(b.j['neck'][1] + .01, f['chin'] + .015, v[:, 1]); W[:, IX['head']] = hy; ch = skin_from(b, v); ch[:, [IX[f'{n}.{d}'] for n in ('upperarm', 'forearm') for d in 'LR']] *= .35
+    W = np.zeros((len(v), len(IX))); hy = ss(b.j['neck'][1] + .01, f['chin'] + .015, v[:, 1]); W[:, IX['head']] = hy; ch = skin_from(b, v); ch[:, [IX[f'{n}.{d}'] for n in ('upperarm', 'lengan', 'forearm', 'pergelangan') for d in 'LR']] *= .35
     ch[:, IX['neck']] *= .6; ch /= ch.sum(1, keepdims=True); W += (1 - hy)[:, None] * ch
     uv = np.c_[.04 + .92 * np.abs(np.arctan2(v[:, 0], v[:, 2] - c[2])) / np.pi, np.clip((f['top'] - v[:, 1]) / .5, .03, .97)]  # cermin: tanpa jahitan di belakang
     return dict(pos=v, tri=t, uv=swatch('veil', uv), W=W, face=lambda p: q(p) < 1.35, oval=q)

@@ -1,4 +1,4 @@
-"""Kerangka 40 tulang milik game ini. Rotasi rest semua tulang = identitas, jadi satu pustaka animasi berlaku
+"""Kerangka 44 tulang milik game ini. Rotasi rest semua tulang = identitas, jadi satu pustaka animasi berlaku
 untuk semua tubuh (guru, murid, warga) tanpa retarget."""
 import re
 import numpy as np
@@ -16,6 +16,8 @@ for s in SIDE:
               (f'fingers1.{s}', f'hand.{s}', f'finger4-1.{s}'), (f'fingers2.{s}', f'fingers1.{s}', f'finger4-2.{s}'),
               (f'thigh.{s}', 'hips', f'upperleg01.{s}'), (f'shin.{s}', f'thigh.{s}', f'lowerleg01.{s}'),
               (f'foot.{s}', f'shin.{s}', f'foot.{s}'), (f'toe.{s}', f'foot.{s}', f'toe1-1.{s}')]
+# tulang puntir: pangkal lengan atas tidak ikut berpuntir, ujung lengan bawah ikut sebagian (lengan baju tidak terpelintir)
+for s in SIDE: BONES += [(f'lengan.{s}', f'upperarm.{s}', f'upperarm01.{s}'), (f'pergelangan.{s}', f'forearm.{s}', f'lowerarm02.{s}')]
 NAMES = [b[0] for b in BONES]
 IDX = {n: i for i, n in enumerate(NAMES)}
 PARENT = [IDX[b[1]] if b[1] else -1 for b in BONES]
@@ -28,6 +30,8 @@ def _map(b):
     if n in ('neck01', 'neck02'): return 'neck'
     if n == 'eye': return 'eye' + s
     if n in ('clavicle', 'shoulder01'): return 'shoulder' + s
+    if n == 'upperarm01': return 'lengan' + s
+    if n == 'lowerarm02': return 'pergelangan' + s
     if n.startswith('upperarm'): return 'upperarm' + s
     if n.startswith('lowerarm'): return 'forearm' + s
     if n == 'wrist' or n.startswith('metacarpal'): return 'hand' + s
