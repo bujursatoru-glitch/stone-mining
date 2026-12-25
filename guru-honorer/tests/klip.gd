@@ -18,7 +18,10 @@ func _go():
 	root.msaa_3d = Viewport.MSAA_4X; c.look_at_from_position(Vector3(0, 1.1, n * jx / 10.0 / tan(deg_to_rad(5)) * 1.02), Vector3(0, .86, 0))
 	if arg.has("cy"): var z := float(arg.get("z", "3")); c.fov = float(arg.get("fov", "30")); var cx := float(arg.get("cx", "0")); c.look_at_from_position(Vector3(cx, float(arg.cy) + .05, z), Vector3(cx, float(arg.cy), 0))
 	for k in ks:
-		for i in n: var t = tk[i]; t.main(k); t.ap.play(k, 0); t.ap.seek((mulai + (akhir - mulai) * i / float(n)) * t.ap.current_animation_length, true)
+		for i in n:
+			var t = tk[i]; t.gerak.active = false; t.raga.active = false
+			if not t.has_meta("ap"): var ap := AnimationPlayer.new(); t.skel.get_parent().add_child(ap); ap.add_animation_library("", t._lib); ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL; t.set_meta("ap", ap)
+			var ap: AnimationPlayer = t.get_meta("ap"); t._surat(k in ["read", "sit_read"]); ap.play(k, 0); ap.seek((mulai + (akhir - mulai) * i / float(n)) * ap.current_animation_length, true)
 		for i in 6: await process_frame
 		await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png(str(arg.out).replace("%", k))
 	quit()

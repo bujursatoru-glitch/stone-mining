@@ -60,6 +60,8 @@ func grafis() -> int:
 	var ram: float = float(OS.get_memory_info().get("physical", 0)) / 1073741824.0
 	return 0 if OS.get_processor_count() < 6 or (ram > 0 and ram < 3.6) else 1
 
+func jarak_ik() -> float: return [3.5, 7.0, 11.0, 16.0][grafis()]   # sejauh ini telapak kaki tokoh lain dihitung menapak
+
 func terapkan() -> void:
 	Engine.max_fps = 30 if v.hemat else int(v.fps)
 	var vp := get_viewport(); var q := grafis(); vp.scaling_3d_scale = v.skala * [0.72, 0.85, 1.0, 1.0][q]; vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_4X][q]

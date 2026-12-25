@@ -139,9 +139,9 @@ def buka_lengan(k):
     for l, sg in (('l', 1), ('r', -1)):
         d = n_(k.g(l + 'radius') - k.g(l + 'humerus')); d = (np.swapaxes(k.R['thorax'], -1, -2) @ d[..., None])[..., 0]; m = d[:, 1] < -.93; o.append(9. - float(np.degrees(np.median(np.arctan2(sg * d[m, 0], -d[m, 1])))) if m.sum() > 5 else 0.)
     return tuple(o)
-def rapat(G, d):
-    """rapatkan kuda-kuda: kaki diputar d derajat ke tengah pada sendi pinggul"""
-    o = dict(G)
+def rapat(G, d, tegak=0.):
+    """rapatkan kuda-kuda: kaki diputar d derajat ke tengah pada sendi pinggul; tegak = derajat panggul dimundurkan ke atas mata kaki"""
+    o = dict(G); t = np.radians(-tegak); T = np.array([[1, 0, 0], [0, np.cos(t), -np.sin(t)], [0, np.sin(t), np.cos(t)]])
     for sd, sg in (('L', 1), ('R', -1)):
-        for b in ('thigh.', 'shin.'): o[b + sd] = _rz(np.radians(-sg * d)) @ G[b + sd]
+        for b in ('thigh.', 'shin.'): o[b + sd] = T @ _rz(np.radians(-sg * d)) @ G[b + sd]
     return o

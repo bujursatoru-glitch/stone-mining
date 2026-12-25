@@ -186,7 +186,7 @@ langkah('walk_slow', 'pelan_a', dict(hips=3, spine=6, chest=5, neck=13, head=8),
 langkah('run', 'lari_c', dict(hips=8, spine=9, chest=6, neck=9, head=1), lengan=1, tangan=(55, 60, 30), lompat=True)
 
 KD = gerak.Klip('diam_a', j); KD.hadap(); LD = gerak.buka_lengan(KD); DIAM = gerak.potong(KD, .3, 14.2, 1.2, LD, dict(hips=0, spine=1, chest=-1, neck=8, head=2))
-DIAM = gerak.rapat(DIAM, 3.5); DIAM_L = gerak.lokal({k: v for k, v in DIAM.items() if k != '_h'})[0]; DIAM_L['_h'] = DIAM['_h'].copy(); DIAM_L['_h'][:, 1] = [-low({b: gerak.lokal({k: v[i:i+1] for k, v in DIAM.items() if k != '_h'})[1][b][0] for b in rig.NAMES}) for i in range(len(DIAM['_h']))]
+DIAM = gerak.rapat(DIAM, 3.5, 5.); DIAM_L = gerak.lokal({k: v for k, v in DIAM.items() if k != '_h'})[0]; DIAM_L['_h'] = DIAM['_h'].copy(); DIAM_L['_h'][:, 1] = [-low({b: gerak.lokal({k: v[i:i+1] for k, v in DIAM.items() if k != '_h'})[1][b][0] for b in rig.NAMES}) for i in range(len(DIAM['_h']))]
 def diam(name, sumber, a, b, sikap=None, kaki=True, tangan=(18, 24, 12)):
     """potongan berdiri; kaki=False memakai tumpuan kaki dari klip diam utama"""
     k = gerak.Klip(sumber, j); k.hadap(); G = gerak.potong(k, a, b, .9, gerak.buka_lengan(k), sikap or dict(hips=0, spine=1, chest=-1, neck=8, head=2))
@@ -194,6 +194,7 @@ def diam(name, sumber, a, b, sikap=None, kaki=True, tangan=(18, 24, 12)):
         n = len(G['hips']); t = np.arange(n); 
         for q in ('hips', 'thigh.L', 'shin.L', 'foot.L', 'toe.L', 'thigh.R', 'shin.R', 'foot.R', 'toe.R', '_h'):
             v = DIAM[q][:n].copy(); m = min(24, n // 4); u = np.linspace(0, 1, m); u = u * u * (3 - 2 * u); e = DIAM[q][n:n + m] if len(DIAM[q]) >= n + m else v[-m:]; v[-m:] = gerak.campur(v[-m:], np.broadcast_to(v[0], v[-m:].shape), u[:, None]) if v.ndim == 3 else v[-m:] * (1 - u[:, None]) + v[0] * u[:, None]; G[q] = v
+    else: h = G.pop('_h'); G = gerak.rapat(G, 4.5, 5.5); G['_h'] = h
     bake_G(name, G, (len(G['hips']) - 1) * k.dt, tangan=tangan)
 bake_G('idle', DIAM, (len(DIAM['hips']) - 1) * KD.dt)
 diam('idle2', 'diam_d', .2, 6.6)

@@ -20,6 +20,7 @@ var belok := 0.0
 var _vy := 0.0
 var _goyang := 0.0
 var _langkah := 0.0
+var _sp := 0.0
 var fokus: Variant = null       # titik interaksi terdekat
 var cam_bebas := false          # kamera dipegang cinematic / pelajaran
 var capai := 0.0
@@ -27,7 +28,7 @@ var _ofs := Vector3.ZERO        # peredam visual saat naik undakan
 
 func _ready() -> void:
 	var cs := CollisionShape3D.new(); var c := CapsuleShape3D.new(); c.radius = .26; c.height = 1.6; cs.shape = c; cs.position.y = .82; cs.name = "Badan"; add_child(cs)
-	floor_max_angle = deg_to_rad(50); floor_snap_length = .35; safe_margin = .02
+	add_to_group("pemain"); floor_max_angle = deg_to_rad(50); floor_snap_length = .35; safe_margin = .02
 	cam.near = .08; cam.far = 900; cam.top_level = true; add_child(cam); cam.make_current()
 
 func _rata() -> bool: return _ofs.length_squared() < .000001
@@ -39,7 +40,7 @@ func bentuk() -> void:
 func pasang_motor(m: Node3D) -> void: motor = m
 
 func taruh(p: Vector3, y: float) -> void:
-	global_position = p; velocity = Vector3.ZERO; _vy = 0; _ofs = Vector3.ZERO; tokoh.position = Vector3.ZERO; tokoh.rotation.y = y; yaw = y + PI; pitch = -.12; _jarak = jarak; if not cam_bebas: _kamera(1.0)
+	global_position = p; velocity = Vector3.ZERO; _vy = 0; _ofs = Vector3.ZERO; tokoh.position = Vector3.ZERO; tokoh.rotation.y = y; tokoh.mendadak(); yaw = y + PI; pitch = -.12; _jarak = jarak; if not cam_bebas: _kamera(1.0)
 
 func input_kamera(d: Vector2) -> void:
 	var s: float = Setelan.v.sens * .0042; yaw -= d.x * s; pitch = clampf(pitch - d.y * s * (-1 if Setelan.v.balik_y else 1), -1.1, .62)
@@ -49,7 +50,7 @@ func arah_input() -> Vector2:
 
 func _physics_process(d: float) -> void:
 	if tokoh == null or not aktif:
-		if tokoh and aktif == false and not cam_bebas and not naik_motor and tokoh.anim in ["walk", "walk_f", "run", "walk_slow"]: tokoh.main("idle")
+		if tokoh and aktif == false and not cam_bebas and not naik_motor: tokoh.diam()
 		laju = 0 if not aktif else laju; return
 	if naik_motor: _motor(d)
 	else: _jalan(d)
@@ -58,20 +59,22 @@ func _physics_process(d: float) -> void:
 func _jalan(d: float) -> void:
 	var v := arah_input(); var kuat := clampf(v.length(), 0, 1); var h := tokoh.hips; var lari: bool = (Input.is_action_pressed("lari") or lari_layar) and Game.S.energi > 4
 	var arah := Vector3(v.x, 0, v.y).rotated(Vector3.UP, yaw) if kuat > .08 else Vector3.ZERO
-	var maks := h * (3.6 if lari else 1.75) * (1.0 if kuat > .75 else maxf(.45, kuat)); var tuju := arah.normalized() * maks if kuat > .08 else Vector3.ZERO
-	var hv := Vector3(velocity.x, 0, velocity.z).lerp(tuju, 1 - exp(-d * 10)); _vy = 0.0 if is_on_floor() and _vy < 0 else _vy - 14 * d
+	var maks := h * (3.3 if lari else 1.55) * (1.0 if kuat > .75 else maxf(.5, kuat)); var tuju := arah.normalized() * maks if kuat > .08 else Vector3.ZERO
+	var hv := Vector3(velocity.x, 0, velocity.z).lerp(tuju, 1 - exp(-d * (5.5 if kuat > .08 else 8.0))); _vy = 0.0 if is_on_floor() and _vy < 0 else _vy - 14 * d
 	if Input.is_action_just_pressed("lompat") and is_on_floor(): _vy = 4.2
 	velocity = Vector3(hv.x, _vy, hv.z)
 	if is_on_floor() and hv.length() > .2: _undakan(hv, d)
 	move_and_slide()
-	var sp := hv.length()
-	if kuat > .08: tokoh.rotation.y = lerp_angle(tokoh.rotation.y, atan2(arah.x, arah.z), 1 - exp(-d * 11))
-	if sp > h * 2.3: tokoh.main("run", "", sp / (h * 2.75)); capai += d
-	elif sp > .25: tokoh.main("walk_f" if Game.S.gender == "p" else "walk", "", clampf(sp / (h * 1.24), .6, 1.5))
-	else: tokoh.main("idle")
+	# laju nyata (sesudah tabrakan) yang menggerakkan kaki, jadi tidak ada langkah di tempat saat menabrak dinding
+	var nyata := get_real_velocity(); var sp := minf(hv.length(), Vector2(nyata.x, nyata.z).length() + .05); _sp = lerpf(_sp, sp, 1 - exp(-d * 14)); sp = _sp
+	if kuat > .08:
+		var beda := wrapf(atan2(arah.x, arah.z) - tokoh.rotation.y, -PI, PI); tokoh.rotation.y += clampf(beda * (1 - exp(-d * 10)), -8.5 * d, 8.5 * d)
+	if sp > .24: tokoh.jalan(sp)
+	else: tokoh.diam()
+	if sp > h * 2.2: capai += d
 	if capai > 2.0: capai = 0; Game.ubah("energi", -.35)
 	_langkah += sp * d
-	if _langkah > h * (1.25 if sp > h * 2.3 else .82) and is_on_floor(): _langkah = 0; Sfx.langkah(global_position, dunia.zone_at(global_position).size() > 0)
+	if _langkah > h * (1.05 if sp > h * 2.2 else .74) and is_on_floor(): _langkah = 0; Sfx.langkah(global_position, dunia.zone_at(global_position).size() > 0)
 
 func _undakan(hv: Vector3, d: float) -> void:
 	## naik undakan sampai 36 cm: angkat, maju, turunkan. Loncatan kecilnya diredam lewat _ofs agar mata tidak melihatnya.

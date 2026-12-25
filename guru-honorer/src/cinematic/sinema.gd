@@ -41,7 +41,7 @@ func putar(id: String) -> void:
 		await _adegan(sh, cam, la)
 	_sub.text = ""; _who.text = ""; _hitam.color.a = 1; _judul.modulate.a = 0; await get_tree().process_frame
 	for n: Npc in u.npc.values(): n.tahan = 0; n.lihat = null; n.ekspresi(""); n.scale = Vector3.ONE; n.kecepatan = 1.0; n.idx = -1; n.tiba = true; n.process_mode = Node.PROCESS_MODE_INHERIT; n.segarkan(Game.S.jam, true)
-	pt.global_transform = pxf; pt.model.position = Vector3.ZERO; pt.visible = pv; pt.lihat = null; pt.ekspresi(""); pt.main("idle"); la.hour = Game.S.jam; la.set_weather(simpan[1], simpan[2], true); u.pemain.cam_bebas = bebas; u.pemain.aktif = akt; u.hud.visible = hv; visible = false; jalan = false; u.jam_beku = false; usai.emit()
+	pt.global_transform = pxf; pt.model.position = Vector3.ZERO; pt.mendadak(); pt.visible = pv; pt.lihat = null; pt.ekspresi(""); pt.main("idle"); la.hour = Game.S.jam; la.set_weather(simpan[1], simpan[2], true); u.pemain.cam_bebas = bebas; u.pemain.aktif = akt; u.hud.visible = hv; visible = false; jalan = false; u.jam_beku = false; usai.emit()
 
 func _adegan(sh: Dictionary, cam: Camera3D, la: Langit) -> void:
 	if sh.has("judul"):
@@ -52,8 +52,8 @@ func _adegan(sh: Dictionary, cam: Camera3D, la: Langit) -> void:
 		for n: Npc in u.npc.values(): n.visible = false; n.tiba = true
 		u.pemain.tokoh.visible = false
 		for a: Dictionary in sh.aktor:
-			var t: Tokoh = u.pemain.tokoh if a.id == "aku" else u.npc[a.id]; t.set_meta("jl", -1); t.process_mode = Node.PROCESS_MODE_INHERIT; t.visible = true; t.global_position = _tempat(a.di); t.global_rotation = Vector3(0, deg_to_rad(a.get("yaw", 0)), 0); t.model.position = Vector3.ZERO; t.anim = ""; t.lihat = null; t.ekspresi(a.get("mood", ""))
-			if a.has("kursi"): t.duduk(a.anim, a.kursi)
+			var t: Tokoh = u.pemain.tokoh if a.id == "aku" else u.npc[a.id]; t.set_meta("jl", -1); t.process_mode = Node.PROCESS_MODE_INHERIT; t.visible = true; t.global_position = _tempat(a.di); t.global_rotation = Vector3(0, deg_to_rad(a.get("yaw", 0)), 0); t.model.position = Vector3.ZERO; t.mendadak(); t.anim = ""; t.lihat = null; t.ekspresi(a.get("mood", ""))
+			if a.has("kursi"): t.duduk(a.anim, a.kursi, true)
 			else: t.main(a.get("anim", "idle"))
 			if a.has("ke"): _jalan(t, _tempat(a.ke), float(a.get("laju", 1.0)))
 			if a.has("lihat"): t.lihat = u.pemain.tokoh if a.lihat is String and a.lihat == "aku" else (u.npc[a.lihat] if a.lihat is String and u.npc.has(a.lihat) else _tempat(a.lihat))
@@ -74,10 +74,11 @@ func _baris(s: String) -> void:
 	if tk and tk.visible: tk.ucap(t)
 
 func _jalan(t: Tokoh, ke: Vector3, laju: float) -> void:
-	t.main("run" if laju > 1.8 else ("walk_slow" if laju < .7 else "walk"), "", 1.0 if laju > 1.8 else maxf(laju, .8)); var v := t.hips * 1.24 * laju; var asal := t.global_position; t.hadap(ke); var L := asal.distance_to(ke); var s := 0.0; var tanda := Engine.get_process_frames()
-	t.set_meta("jl", tanda)
-	while jalan and s < L and t.get_meta("jl") == tanda: s += v * get_process_delta_time() * (25.0 if bot else 1.0); t.global_position = asal.lerp(ke, minf(s / L, 1)); await get_tree().process_frame
-	if jalan and t.get_meta("jl") == tanda: t.main("idle")
+	var v := t.hips * 1.2 * laju; var asal := t.global_position; t.hadap(ke, .999); var L := asal.distance_to(ke); var s := 0.0; var tanda := Engine.get_process_frames(); var x := v * .6
+	t.set_meta("jl", tanda); t.jalan(x)
+	while jalan and s < L and t.get_meta("jl") == tanda:
+		var d := get_process_delta_time() * (25.0 if bot else 1.0); x = move_toward(x, minf(v, maxf(.4, (L - s) * 2.2)), d * 2.5); s += x * d; t.jalan(x); t.global_position = asal.lerp(ke, minf(s / L, 1)); await get_tree().process_frame
+	if jalan and t.get_meta("jl") == tanda: t.diam()
 
 func _tunggu(d: float) -> void:
 	var t := 0.0
