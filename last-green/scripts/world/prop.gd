@@ -5,6 +5,8 @@ extends StaticBody2D
 
 ## Benda setinggi ini menghalangi pandangan robot.
 const SIGHT_HEIGHT := 40.0
+## Tanaman yang bergoyang tertiup angin (kecuali pada grafik Rendah).
+const GREENS := ["beringin", "pohon1", "pohon2", "pohon3", "pisang", "semak1", "semak2", "semak3", "rumput1", "rumput2", "bunga1", "bunga2"]
 
 @export var id: String = "":
 	set(v):
@@ -21,10 +23,21 @@ const SIGHT_HEIGHT := 40.0
 
 var sprite: Sprite2D
 var _shapes: Array[CollisionShape2D] = []
+static var _sway: ShaderMaterial
 
 
 func _ready() -> void:
 	_rebuild()
+	if id in GREENS and not Engine.is_editor_hint():
+		_apply_sway()
+		Events.settings_changed.connect(_apply_sway)
+
+
+func _apply_sway() -> void:
+	if _sway == null:
+		_sway = ShaderMaterial.new()
+		_sway.shader = load("res://shaders/sway.gdshader")
+	sprite.material = _sway if Settings.effects() > Settings.Graphics.LOW else null
 
 
 func _rebuild() -> void:

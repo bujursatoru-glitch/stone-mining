@@ -271,7 +271,8 @@ misi.utama.bicara_raka,Bicara dengan Raka,Talk to Raka
 misi.utama.bahan_generator,Kumpulkan bahan untuk generator,Gather parts for the generator
 misi.utama.perbaiki_generator,Perbaiki generator di laundry,Repair the generator in the laundry
 misi.utama.rakit_senjata,Rakit Tongkat Kejut di meja kerja,Build a Shock Staff at the workbench
-misi.utama.gerbang,"Ambil kartu di pos ronda, lalu buka gerbang taman","Get the card at the guard post, then open the park gate"
+misi.utama.kartu,Tanya Raka soal inti daya dan ambil kartu akses di pos ronda,Ask Raka about the power core and get the access card at the guard post
+misi.utama.gerbang,Buka gerbang taman dengan kartu akses,Open the park gate with the access card
 misi.utama.kalahkan_b07,"Kalahkan B-07, Penjaga Gerbang","Defeat B-07, the Gatekeeper"
 misi.utama.pasang_inti,Pasang inti daya di generator,Install the power core in the generator
 misi.s_foto,Wajah-Wajah Lama,Old Faces

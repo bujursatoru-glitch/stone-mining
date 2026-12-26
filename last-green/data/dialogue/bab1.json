@@ -454,6 +454,11 @@
    "t": "d.raka_kartu.7",
    "who": "raka",
    "e": "worried"
+  },
+  {
+   "set": {
+    "dengar_b07": true
+   }
   }
  ],
  "raka_gerbang": [

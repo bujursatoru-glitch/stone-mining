@@ -8,6 +8,15 @@ var capacity := 16
 var slots: Array[Dictionary] = []
 
 
+## Slot terpakai. Barang cerita tidak dihitung, supaya tas penuh tidak pernah menghambat misi.
+func used() -> int:
+	var n := 0
+	for s in slots:
+		if DB.item(s.id).category != ItemData.Category.STORY:
+			n += 1
+	return n
+
+
 ## Menambah barang; mengembalikan sisa yang tidak muat.
 func add(id: StringName, amount: int) -> int:
 	var data := DB.item(id)
@@ -19,7 +28,7 @@ func add(id: StringName, amount: int) -> int:
 			var put := mini(left, data.stack_limit - int(s.n))
 			s.n += put
 			left -= put
-	while left > 0 and slots.size() < capacity:
+	while left > 0 and (used() < capacity or data.category == ItemData.Category.STORY):
 		var put := mini(left, data.stack_limit)
 		slots.append({"id": id, "n": put})
 		left -= put
@@ -32,7 +41,9 @@ func room_for(id: StringName) -> int:
 	var data := DB.item(id)
 	if data == null:
 		return 0
-	var room := (capacity - slots.size()) * data.stack_limit
+	if data.category == ItemData.Category.STORY:
+		return 99
+	var room := (capacity - used()) * data.stack_limit
 	for s in slots:
 		if s.id == id:
 			room += data.stack_limit - int(s.n)
@@ -89,6 +100,6 @@ func to_data() -> Array:
 func from_data(rows: Array) -> void:
 	slots.clear()
 	for row: Variant in rows:
-		if row is Array and row.size() == 2 and DB.item(StringName(str(row[0]))) != null and slots.size() < capacity:
+		if row is Array and row.size() == 2 and DB.item(StringName(str(row[0]))) != null and slots.size() < capacity + 8:
 			slots.append({"id": StringName(str(row[0])), "n": clampi(int(row[1]), 1, DB.item(StringName(str(row[0]))).stack_limit)})
 	changed.emit()

@@ -124,6 +124,7 @@ raka/determined: Gerbangnya butuh kartu akses warga. Punyaku tertinggal di laci 
 player/determined: Kelemahannya? || Any weakness?
 raka/neutral: Dia bodoh. Kalau menerjang dan menabrak tembok, penutup intinya terbuka. Saat itulah kamu menyerang. || It's dumb. When it charges and hits a wall, its core cover pops open. That's when you strike.
 [jujur] raka/worried: Hati-hati. Aku tidak mau menghitung orang hilang lagi. || Be careful. I don't want to count another missing person.
+@set dengar_b07
 
 == raka_gerbang
 raka/neutral: Masih mau menghadapi B-07? Bawa perban, dan jangan berdiri di depannya. || Still going after B-07? Bring bandages, and don't stand in front of it.

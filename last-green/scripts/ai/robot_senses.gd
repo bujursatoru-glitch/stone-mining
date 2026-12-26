@@ -94,6 +94,10 @@ func _draw() -> void:
 	colors.append(Color(c, 0.34))
 	for i in _cone.size() - 1:
 		colors.append(Color(c, 0.05))
-	draw_polygon(_cone, colors)
+	# Kipas segitiga langsung, tanpa triangulasi: kerucut yang terjepit tembok bisa saling memotong.
+	var idx := PackedInt32Array()
+	for i in range(1, _cone.size() - 1):
+		idx.append_array([0, i, i + 1])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, _cone, colors)
 	draw_line(_cone[0], _cone[1], Color(c, 0.28))
 	draw_line(_cone[0], _cone[_cone.size() - 1], Color(c, 0.28))

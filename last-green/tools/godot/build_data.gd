@@ -5,7 +5,7 @@ extends RefCounted
 const C := ItemData.Category
 const ITEMS := {
 	"besi": [C.MATERIAL, 20, {}], "kabel": [C.MATERIAL, 20, {}], "kain": [C.MATERIAL, 20, {}], "plastik": [C.MATERIAL, 20, {}], "kayu": [C.MATERIAL, 20, {}],
-	"baterai": [C.MATERIAL, 12, {}], "daun_obat": [C.MATERIAL, 12, {}], "sekring": [C.MATERIAL, 5, {}],
+	"baterai": [C.MATERIAL, 12, {}], "daun_obat": [C.MATERIAL, 12, {}], "sekring": [C.STORY, 5, {}],
 	"sarden": [C.FOOD, 8, {"hunger": 32.0}], "biskuit": [C.FOOD, 8, {"hunger": 18.0}],
 	"air_bersih": [C.FOOD, 8, {"thirst": 38.0}], "air_kotor": [C.FOOD, 8, {"thirst": 24.0, "health": -4.0, "effect": &"mual", "effect_time": 25.0}],
 	"sup_hangat": [C.FOOD, 5, {"hunger": 48.0, "thirst": 18.0, "health": 12.0, "effect": &"hangat", "effect_time": 150.0}],

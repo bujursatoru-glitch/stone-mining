@@ -15,6 +15,7 @@ func test_tas() -> void:
 	t.eq(Game.bag.count(&"besi"), 4, "jumlah tetap setelah gagal")
 	var left := Game.bag.add(&"besi", 9999)
 	t.ok(left > 0 and Game.bag.slots.size() == Game.bag.capacity, "tas penuh menyisakan barang")
+	t.eq(Game.give(&"kartu_akses", 1), 0, "barang cerita selalu muat")
 	t.eq(Game.give(&"tas_besar", 1), 0, "tas besar tidak butuh slot")
 	t.eq(Game.bag.capacity, 24, "kapasitas naik")
 

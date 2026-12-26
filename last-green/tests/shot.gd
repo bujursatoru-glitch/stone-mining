@@ -18,8 +18,8 @@ func _run(args: PackedStringArray) -> void:
 		var p := args[i].split(":")
 		if p[0].begins_with("scene="):
 			change_scene_to_file("res://scenes/%s.tscn" % p[0].substr(6))
-			await create_timer(float(p[1]) if p.size() > 1 else 1.5).timeout
-			await _save(args[0], "%02d_%s" % [i, p[0].substr(6).get_file()])
+			await _wait(float(p[1]) if p.size() > 1 else 1.5)
+			await _save(args[0], "%02d_%s" % [i + int(OS.get_environment("OFFSET")), p[0].substr(6).get_file()])
 			continue
 		game.new_game("Sena", 1)
 		game.world_seed = 5
@@ -39,10 +39,10 @@ func _run(args: PackedStringArray) -> void:
 				else:
 					game.flags[f] = true
 		change_scene_to_file("res://scenes/world/game.tscn")
-		await create_timer(1.0).timeout
+		await _wait(1.0)
 		if p.size() > rest + 1:
 			await _act(p[rest + 1], router)
-		await _save(args[0], "%02d_%s" % [i, p[0]])
+		await _save(args[0], "%02d_%s" % [i + int(OS.get_environment("OFFSET")), p[0]])
 	quit()
 
 
@@ -56,7 +56,16 @@ func _act(what: String, router: Node) -> void:
 		"open": ui.open(StringName(c[1]))
 		"press": router.world.player.press(c[1])
 	ui._sync()
-	await create_timer(float(c[2]) if c.size() > 2 else 1.0, true).timeout
+	await _wait(float(c[2]) if c.size() > 2 else 1.0)
+
+
+## Menunggu tanpa menggambar (lebih cepat di mesin tanpa GPU). Perlu --fixed-fps 60; hapus bila game memakai partikel GPU.
+func _wait(sec: float) -> void:
+	RenderingServer.render_loop_enabled = false
+	await create_timer(sec, true).timeout
+	RenderingServer.render_loop_enabled = true
+	for i in 5:
+		await process_frame
 
 
 func _save(dir: String, name_: String) -> void:

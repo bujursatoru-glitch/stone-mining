@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw, ImageFont
 from render import *
 import chars, robots, os
 
-FONT = os.path.join(HERE, "..", "..", "assets", "ui", "fonts", "Jersey10-Regular.ttf")
+FONT = os.path.join(HERE, "Jersey10-Regular.ttf")
 mat("wallA", ["#4b4550", "#6f6670", "#968a86", "#bcae9b", "#dccfb4"], pattern="plaster", moss=.30, noise=.05)
 mat("wallB", ["#33475a", "#4b6675", "#6b8a90", "#93aca6", "#bccbb8"], pattern="plaster", moss=.32, noise=.05)
 mat("wallC", ["#5a3b42", "#86585a", "#b07d70", "#cfa386", "#e6c6a0"], pattern="plaster", moss=.28, noise=.05)

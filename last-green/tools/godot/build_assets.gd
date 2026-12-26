@@ -145,12 +145,9 @@ func _sb(style: String, margin: int, pad_x: int, pad_y: int) -> StyleBoxTexture:
 func _theme() -> void:
 	var t := Theme.new()
 	var cream := Color("f3ead2")
-	var font: FontFile = load("res://assets/ui/fonts/PixelifySans.ttf")
-	var fv := FontVariation.new()
-	fv.base_font = font
-	fv.opentype_features = {"liga": 0, "clig": 0, "dlig": 0, "calt": 0}
-	t.default_font = fv
-	t.default_font_size = 12
+	var font: FontFile = load("res://assets/ui/fonts/Jersey15-Regular.ttf")
+	t.default_font = font
+	t.default_font_size = 15
 	for kind: String in ["Button", "TombolUtama"]:
 		if kind == "TombolUtama":
 			t.set_type_variation(kind, "Button")

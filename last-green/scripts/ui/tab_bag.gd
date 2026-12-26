@@ -49,7 +49,7 @@ func _fill() -> void:
 	for i in _cat_row.get_child_count():
 		(_cat_row.get_child(i) as Button).set_pressed_no_signal(i == _cat)
 	UiKit.clear(_grid)
-	_head.text = tr("ui.isi_tas") % [Game.bag.slots.size(), Game.bag.capacity]
+	_head.text = tr("ui.isi_tas") % [Game.bag.used(), Game.bag.capacity]
 	var shown := 0
 	var found := false
 	for s in Game.bag.slots:

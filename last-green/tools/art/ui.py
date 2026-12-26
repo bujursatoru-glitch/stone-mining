@@ -6,7 +6,7 @@ from vfx import cv, grid, glyph, BAY
 import numpy as np
 
 K = "#12141d"; BG = "#1b2630"; BG2 = "#22323c"; ED = "#3f5a5e"; HI = "#6f9a92"; GR = "#5aa84a"; GH = "#a8dc6a"; GD = "#2f6b3a"; CREAM = "#f3ead2"; AMB = "#f0a93a"; RED = "#d23a45"
-FONT = os.path.join(os.path.dirname(__file__), "../../assets/ui/fonts/Jersey10-Regular.ttf")
+FONT = os.path.join(os.path.dirname(__file__), "Jersey10-Regular.ttf")
 C = lambda h, a=255: (*hexc(h).astype(int), a)
 
 

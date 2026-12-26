@@ -4,6 +4,9 @@ extends Control
 
 const BAR_W := 92.0
 
+const GOAL := preload("res://assets/ui/panel/penanda.png")
+const GOAL_ARROW := preload("res://assets/ui/panel/penanda_arah.png")
+
 var _health: TextureProgressBar
 var _stamina: TextureProgressBar
 var _needs: Dictionary = {}
@@ -19,6 +22,8 @@ var _boss_name: Label
 var _flash: ColorRect
 var _vignette := 0.0
 var _goal := Vector2.INF
+var _status_box: Control
+var _back := StyleBoxFlat.new()
 var _goal_t := 0.0
 var _recent: Dictionary = {}
 
@@ -26,6 +31,9 @@ var _recent: Dictionary = {}
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
+	_back.bg_color = Color(UiKit.INK, 0.5)
+	_back.set_corner_radius_all(4)
+	_back.anti_aliasing = false
 	_flash = ColorRect.new()
 	_flash.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_flash.mouse_filter = MOUSE_FILTER_IGNORE
@@ -74,6 +82,7 @@ func _build_status() -> void:
 	v.position = Vector2(m.x + 2, m.y + 1)
 	v.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(v)
+	_status_box = v
 	for row: Array in [["i_hati", "merah", 0], ["i_petir", "hijau", 1]]:
 		var h := UiKit.hbox(3)
 		h.add_child(UiKit.icon(DB.ui_icon(row[0]), 16))
@@ -184,6 +193,10 @@ func _place_prompt() -> void:
 func _draw() -> void:
 	if Router.world == null or Router.world.player == null:
 		return
+	# Alas gelap tipis supaya status dan misi tetap terbaca di atas latar yang ramai.
+	for c: Control in [_status_box, _quest_box]:
+		if c.visible and c.get_child_count() > 0:
+			draw_style_box(_back, c.get_rect().grow_individual(4, 2, 4, 3))
 	if Game.health < 30.0:
 		var a := (1.0 - Game.health / 30.0) * (0.28 + 0.10 * sin(Time.get_ticks_msec() * 0.005))
 		for i in 4:
@@ -194,7 +207,7 @@ func _draw() -> void:
 	var frame := Rect2(Vector2(26, 60), size - Vector2(52, 120))
 	var bob := Vector2(0, roundf(sin(Time.get_ticks_msec() * 0.005) * 2.0))
 	if frame.has_point(s):
-		var tex: Texture2D = load(UiKit.PANEL % "penanda")
+		var tex := GOAL
 		if Router.world.player.global_position.distance_to(_goal) > 36.0:
 			draw_texture(tex, (s - tex.get_size() / 2.0).round() + bob)
 	else:
@@ -203,7 +216,7 @@ func _draw() -> void:
 		var k := minf(frame.size.x / 2.0 / maxf(absf(dir.x), 0.001), frame.size.y / 2.0 / maxf(absf(dir.y), 0.001))
 		var at := c + dir * k
 		draw_set_transform(at, dir.angle())
-		draw_texture(load(UiKit.PANEL % "penanda_arah"), Vector2(-8, -8))
+		draw_texture(GOAL_ARROW, Vector2(-8, -8))
 		draw_set_transform(Vector2.ZERO)
 		var m := int(Router.world.player.global_position.distance_to(_goal) / 32.0)
 		draw_string_outline(get_theme_default_font(), at + Vector2(-8, 18), "%dm" % m, HORIZONTAL_ALIGNMENT_LEFT, -1, UiKit.fs(9), 4, UiKit.INK)

@@ -11,8 +11,9 @@ const INK := Color("12141d")
 const PANEL := "res://assets/ui/panel/%s.png"
 
 
+## Ukuran nominal -> ukuran huruf Jersey 15 (kisi hurufnya pas di kelipatan 15).
 static func fs(size: int) -> int:
-	return roundi(size * float(Settings.value("text_scale")))
+	return roundi(size * 1.25 * float(Settings.value("text_scale")))
 
 
 static func label(text: String, size := 12, color := CREAM, wrap := false) -> Label:

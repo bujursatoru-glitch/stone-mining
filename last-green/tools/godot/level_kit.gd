@@ -3,8 +3,6 @@ extends RefCounted
 
 const T := 32.0
 const DIRS := ["s", "se", "e", "ne", "n", "nw", "w", "sw"]
-const GREEN_IDS := ["beringin", "pohon1", "pohon2", "pohon3", "pisang", "semak1", "semak2", "semak3", "rumput1", "rumput2", "bunga1", "bunga2"]
-
 var root: Level
 var id := ""
 var w := 0

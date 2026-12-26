@@ -7,4 +7,5 @@
 script = ExtResource("2_57hj6")
 id = &"sekring"
 icon = ExtResource("1_fhqbq")
+category = 7
 stack_limit = 5

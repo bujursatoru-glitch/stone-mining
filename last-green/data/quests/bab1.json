@@ -13,6 +13,7 @@
       {"id": "bahan_generator", "collect": [{"items": ["kabel"], "n": 3}, {"items": ["besi"], "n": 4}, {"items": ["sekring"], "n": 1}], "at": ["bengkel", "sekring"]},
       {"id": "perbaiki_generator", "flag": "generator_nyala", "at": ["laundry", "generator"], "on_done": {"save": true}},
       {"id": "rakit_senjata", "flag": "rakit_tongkat_kejut", "at": ["laundry", "meja"]},
+      {"id": "kartu", "collect": [{"items": ["kartu_akses"], "n": 1}], "at": ["distrik", "pos_ronda"]},
       {"id": "gerbang", "flag": "gerbang_terbuka", "at": ["distrik", "gerbang"], "on_done": {"save": true}},
       {"id": "kalahkan_b07", "flag": "b07_kalah", "at": ["distrik", "arena"]},
       {"id": "pasang_inti", "flag": "inti_terpasang", "at": ["laundry", "generator"], "on_done": {"save": true}}

@@ -344,5 +344,7 @@ func from_data(d: Dictionary) -> void:
 	var pos: Array = d.get("pos", [])
 	position = Vector2(pos[0], pos[1]) if pos.size() == 2 else Vector2.INF
 	facing = int(d.get("facing", 0))
-	stats.merge(d.get("count", {}), true)
+	var count: Dictionary = d.get("count", {})
+	for k: String in stats:  # JSON mengembalikan semua angka sebagai pecahan
+		stats[k] = int(count.get(k, 0))
 	running = true

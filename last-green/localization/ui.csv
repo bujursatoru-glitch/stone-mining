@@ -40,12 +40,12 @@ ui.kredit_isi,"LAST GREEN, irisan pertama yang bisa dimainkan.
 
 Cerita, gambar, musik, dan suara dibuat khusus untuk game ini dan dihasilkan dari kode di folder tools/.
 
-Huruf: Pixelify Sans dan Jersey 10 (SIL Open Font License 1.1).
+Huruf: Jersey 15 dan Jersey 10 (SIL Open Font License 1.1).
 Mesin: Godot Engine (lisensi MIT).","LAST GREEN, first playable slice.
 
 Story, art, music and sound were made for this game and are generated from the code in tools/.
 
-Fonts: Pixelify Sans and Jersey 10 (SIL Open Font License 1.1).
+Fonts: Jersey 15 and Jersey 10 (SIL Open Font License 1.1).
 Engine: Godot Engine (MIT license)."
 ui.nama_tokoh,Nama tokoh,Your name
 ui.kesulitan,Tingkat kesulitan,Difficulty

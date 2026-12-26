@@ -172,12 +172,12 @@ func laundry() -> void:
 	k.prop("buku", 5.6 * T, y0 + 18)
 	k.prop("sofa", 8.6 * T, y0 + 26)
 	k.prop("jam", 8.6 * T, y0 - 24)
-	k.note("peta_raka", "meja_peta", 5.6 * T, 8.0 * T)
+	k.note("peta_raka", "meja_peta", 5.6 * T, 8.0 * T, "tahu_taman")
 	k.loot("peti", 1.8 * T, 7.4 * T, "", {"perban": 1, "air_bersih": 1, "sarden": 1}, false, "laundry:peti")
 	k.prop("pot", 10.4 * T, y0 + 12)
 	k.npc("raka", 7.2 * T, 9.2 * T, "sw", "guard", "", [
-		"inti_terpasang&!bab1_tamat|tamat", "bab1_tamat|raka_akhir", "step:s_obat/serahkan|raka_obat_beri", "past:utama/gerbang&!b07_kalah|raka_gerbang", "step:utama/gerbang|raka_kartu",
-		"step:utama/rakit_senjata|raka_rakit", "step:utama/perbaiki_generator|raka_pasang", "kenal_raka&!quest:s_obat&!done:s_obat|raka_luka", "kenal_raka|raka_tunggu", "|raka_kenal"])
+		"inti_terpasang&!bab1_tamat|tamat", "bab1_tamat|raka_akhir", "step:s_obat/serahkan|raka_obat_beri", "past:utama/rakit_senjata&!b07_kalah&!dengar_b07|raka_kartu",
+		"kenal_raka&!quest:s_obat&!done:s_obat|raka_luka", "past:utama/rakit_senjata&!b07_kalah|raka_gerbang", "step:utama/rakit_senjata|raka_rakit", "step:utama/perbaiki_generator|raka_pasang", "kenal_raka|raka_tunggu", "|raka_kenal"])
 	k.mark("raka", 7.2 * T, 9.7 * T)
 	# Bengkel kecil
 	k.prop("radio", 12.8 * T, y0 + 18)
@@ -464,6 +464,7 @@ func _buildings() -> void:
 	k.prop("gapura", 35.5 * T, 41.4 * T)
 	k.prop("pos_ronda", 39.6 * T, 43.6 * T)
 	k.loot("laci", 39.4 * T, 44.4 * T, "laci", {"kartu_akses": 1}, false, "distrik:pos_ronda")
+	k.mark("pos_ronda", 39.4 * T, 45.4 * T)
 	k.zone(39.5 * T, 44.6 * T, 130, 70, {"place": "tempat.pos_ronda"})
 
 

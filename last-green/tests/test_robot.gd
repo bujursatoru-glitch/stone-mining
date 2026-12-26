@@ -153,7 +153,7 @@ func test_bos() -> void:
 	Game.give(&"emp", 3)
 	for f: String in ["di_luar", "lihat_gerbang", "gerbang_terbuka", "b07_bertemu"]:
 		Game.flags[f] = true
-	Game.quests.active[&"utama"] = 12
+	Game.quests.active[&"utama"] = 13
 	var w: GameWorld = await t.enter("distrik", "gerbang")
 	w.player.global_position = Vector2(63, 46.6) * 32.0
 	var up: bool = await t.until(func() -> bool: return w.boss != null and (w.boss as Brute).awake, 5.0)
@@ -228,4 +228,9 @@ func test_kalah_dan_coba_lagi() -> void:
 	await t.physics_frame
 	t.eq(Game.bag.count(&"besi"), 5, "kembali ke simpanan terakhir")
 	t.ok(Game.health == 100.0 and Router.world.player.state_name() == "idle", "pemain pulih")
+	# Kalah lagi setelah memuat simpanan: layar kalah harus tetap lengkap dengan tombolnya.
+	Router.world.player.take_hit({"damage": 500.0, "knockback": 50.0, "from": Vector2.ZERO})
+	await t.wait(2.6)
+	var over := Router.world.ui.overlay as GameOver
+	t.ok(over != null and over.find_children("*", "Button", true, false).size() == 2, "layar kalah kedua lengkap")
 	SaveGame.erase(0)

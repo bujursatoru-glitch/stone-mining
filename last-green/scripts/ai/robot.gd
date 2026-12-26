@@ -230,6 +230,8 @@ func _physics_process(delta: float) -> void:
 	if not dead:
 		senses.tick(delta)
 	state.tick(delta)
+	if process_mode == PROCESS_MODE_DISABLED:  # baru saja dikembalikan ke kolam
+		return
 	velocity += knock
 	knock = Vector2.ZERO
 	move_and_slide()
