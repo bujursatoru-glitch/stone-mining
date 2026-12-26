@@ -234,3 +234,29 @@ func test_kalah_dan_coba_lagi() -> void:
 	var over := Router.world.ui.overlay as GameOver
 	t.ok(over != null and over.find_children("*", "Button", true, false).size() == 2, "layar kalah kedua lengkap")
 	SaveGame.erase(0)
+
+
+## Kalah dari bos: simpanan ada di luar arena dan pemain mulai lagi dengan badan bugar.
+func test_kalah_dari_bos() -> void:
+	Game.new_game("Uji", 1)
+	Game.give(&"tongkat_kejut")
+	for f: String in ["di_luar", "lihat_gerbang", "gerbang_terbuka", "b07_bertemu"]:
+		Game.flags[f] = true
+	Game.quests.active[&"utama"] = 13
+	var w: GameWorld = await t.enter("distrik", "gerbang")
+	Game.health = 21.0
+	w.player.global_position = Vector2(63, 46.6) * 32.0
+	await t.until(func() -> bool: return w.boss != null and (w.boss as Brute).awake, 5.0)
+	var arena := (w.boss as Brute).arena
+	w.player.take_hit({"damage": 500.0, "knockback": 0.0, "from": Vector2.ZERO})
+	t.eq(w.player.state_name(), "dead", "pemain jatuh")
+	t.eq(SaveGame.latest(), SaveGame.AUTO, "ada simpanan sebelum bos")
+	await Router.load_slot(SaveGame.latest(), true)
+	await t.wait(0.5)
+	w = Router.world
+	t.ok(not arena.has_point(w.player.global_position), "muncul di luar arena (%s)" % w.player.global_position)
+	t.ok(w.boss == null and w.player.control, "pertarungan belum mulai, pemain bebas bergerak")
+	t.eq(Game.health, Game.HP_MAX, "kesehatan pulih penuh")
+	w.player.global_position = Vector2(63, 46.6) * 32.0
+	t.ok(await t.until(func() -> bool: return w.boss != null and (w.boss as Brute).awake, 5.0), "masuk lagi memulai bos")
+	SaveGame.erase(0)

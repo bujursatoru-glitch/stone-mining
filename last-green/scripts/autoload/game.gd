@@ -294,6 +294,15 @@ func rest() -> void:
 	Events.stats_changed.emit()
 
 
+## Dipakai saat mencoba lagi setelah kalah: badan pulih, kebutuhan pokok tidak di titik kritis. Isi tas tetap.
+func recover() -> void:
+	health = HP_MAX
+	hunger = maxf(hunger, 40.0)
+	thirst = maxf(thirst, 40.0)
+	stamina = stamina_cap()
+	Events.stats_changed.emit()
+
+
 # ---------------------------------------------------------------- simpan / muat
 func to_data() -> Dictionary:
 	var fog_out := {}

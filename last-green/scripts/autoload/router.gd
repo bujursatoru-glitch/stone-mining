@@ -77,12 +77,15 @@ func enter_game() -> void:
 	fade_in(0.6)
 
 
-func load_slot(slot: int) -> bool:
+## `retry`: mencoba lagi setelah kalah; pemain mulai dengan badan bugar supaya tidak terjebak di simpanan yang lemah.
+func load_slot(slot: int, retry := false) -> bool:
 	if busy or SaveGame.peek(slot).is_empty():
 		return false
 	busy = true
 	await fade_out()
 	SaveGame.restore(slot)
+	if retry:
+		Game.recover()
 	await _swap(GAME)
 	busy = false
 	fade_in(0.5)
@@ -107,7 +110,7 @@ func go_level(id: String, at: String) -> void:
 
 func capture_player() -> void:
 	if world and world.player and is_instance_valid(world.player):
-		Game.position = world.player.global_position
+		Game.position = world.safe_spot if world.safe_spot.is_finite() else world.player.global_position
 		Game.facing = world.player.facing
 
 

@@ -89,7 +89,7 @@ sebelum menjalankan skrip. Nama paket `com.lastgreen.game` di `export_presets.cf
 nama paket tidak bisa diganti setelah terbit di Play Store. Play Store juga meminta AAB, bukan APK.
 
 ## Batasan yang diketahui
-- Belum diuji di ponsel fisik, jadi laju gambar, panas, dan baterai belum terukur.
+- Belum diuji di ponsel fisik maupun emulator Android. Paket hasil ekspor lulus uji di Linux, tetapi laju gambar, panas, dan baterai di ponsel belum terukur.
 - Keseimbangan pertarungan dan panjang bermain baru diuji oleh bot, belum oleh pemain.
 - Belum ada (tahap berikutnya di PRD): pohon keahlian, cuaca, peti penyimpanan, teman seperjalanan, distrik lain, bab lanjutan.
 

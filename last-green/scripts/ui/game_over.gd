@@ -24,7 +24,7 @@ func _ready() -> void:
 	v.add_child(tip)
 	var b := UiKit.button(tr("ui.coba_lagi"), func() -> void:
 		if SaveGame.latest() >= 0:
-			Router.load_slot(SaveGame.latest())
+			Router.load_slot(SaveGame.latest(), true)
 		else:
 			Router.to_title(), true, DB.ui_icon(&"i_main"))
 	v.add_child(b)

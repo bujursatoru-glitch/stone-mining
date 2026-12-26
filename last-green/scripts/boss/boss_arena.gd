@@ -40,6 +40,8 @@ func _begin() -> void:
 	var w := Router.world
 	var first := not Game.flag("b07_bertemu")
 	w.boss = boss
+	# Simpanan ditaruh di luar gerbang, jadi pemain yang kalah bebas menyiapkan bekal dulu.
+	w.safe_spot = w.level.marker("gerbang")
 	SaveGame.request_autosave()
 	_gate = Prop.new()
 	_gate.position = global_position + gate_at
@@ -76,6 +78,7 @@ func _on_end(victory: bool) -> void:
 			r.change("disabled", {"destroyed": true})
 	await get_tree().create_timer(0.8, false).timeout
 	w.boss = null
+	w.safe_spot = Vector2.INF
 	Sound.play("misi_selesai")
 	Sound.music("musik_eksplorasi")
 	if _gate:

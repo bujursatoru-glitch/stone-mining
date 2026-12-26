@@ -11,6 +11,7 @@ var robots: RobotManager
 var fog := FogMap.new()
 var camera: GameCamera
 var boss: Node2D
+var safe_spot := Vector2.INF  ## bila terisi, simpanan memakai titik ini, bukan posisi pemain
 var _shots: Array[Projectile] = []
 var _tick := 0.0
 var _drop_n := 0
