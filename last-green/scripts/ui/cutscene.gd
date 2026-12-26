@@ -13,6 +13,7 @@ var _bg: TextureRect
 var _old: TextureRect
 var _sprout: TextureRect
 var _text: Label
+var _arrow: TextureRect
 var _chars := 0.0
 var _t := 0.0
 var _leaving := false
@@ -53,6 +54,9 @@ func _ready() -> void:
 	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_text)
+	_arrow = UiKit.icon(load(UiKit.PANEL % "lanjut"), 9)
+	_arrow.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_arrow)
 	var s := UiKit.button(tr("ui.lewati"), _finish)
 	s.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 	s.grow_horizontal = GROW_DIRECTION_BEGIN
@@ -105,6 +109,8 @@ func _process(delta: float) -> void:
 	if _text.visible_characters < _text.text.length():
 		_chars += delta * 38.0 * float(Settings.value("text_speed"))
 		_text.visible_characters = mini(int(_chars), _text.text.length())
+	_arrow.visible = _text.visible_characters >= _text.text.length()
+	_arrow.position = Vector2(size.x - 52.0, size.y - 24.0 + roundf(sin(_t * 6.0) * 1.5))
 
 
 func _tap() -> void:

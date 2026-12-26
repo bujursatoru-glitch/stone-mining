@@ -52,13 +52,17 @@ func _ready() -> void:
 	ver.offset_right = -8
 	ver.offset_bottom = -4
 	add_child(ver)
+	# Wadah penuh layar menjaga panel tetap menempel di kanan, berapa pun ukuran isinya.
+	var hold := MarginContainer.new()
+	hold.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	hold.mouse_filter = MOUSE_FILTER_IGNORE
+	hold.add_theme_constant_override("margin_right", 18)
+	add_child(hold)
 	_panel = UiKit.box("dialog")
-	_panel.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT)
-	_panel.grow_horizontal = GROW_DIRECTION_BEGIN
-	_panel.grow_vertical = GROW_DIRECTION_BOTH
-	_panel.offset_right = -18
+	_panel.size_flags_horizontal = SIZE_SHRINK_END
+	_panel.size_flags_vertical = SIZE_SHRINK_CENTER
 	_panel.visible = false
-	add_child(_panel)
+	hold.add_child(_panel)
 	_main()
 	Events.settings_changed.connect(func() -> void:
 		(get_node("Sub") as Label).text = tr("ui.anak_judul")
@@ -85,7 +89,6 @@ func _open(title: String, width: float) -> VBoxContainer:
 	UiKit.clear(_panel)
 	_panel.visible = true
 	_panel.custom_minimum_size = Vector2(width, 0)
-	_panel.reset_size()
 	var v := UiKit.vbox(7)
 	_panel.add_child(v)
 	var h := UiKit.hbox(6)
@@ -131,6 +134,8 @@ func _new_game() -> void:
 		h.add_child(b)
 	v.add_child(h)
 	v.add_child(info)
+	if not SaveGame.peek(SaveGame.AUTO).is_empty():
+		v.add_child(UiKit.label(tr("ui.ganti_otomatis"), 11, UiKit.AMBER, true))
 	v.add_child(UiKit.button(tr("ui.mulai"), func() -> void: Router.start_new(e.text, pick.v), true, DB.ui_icon(&"i_main")))
 
 

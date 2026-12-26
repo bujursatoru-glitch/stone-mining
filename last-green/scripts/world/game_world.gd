@@ -24,6 +24,7 @@ func _ready() -> void:
 	robots = RobotManager.new()
 	add_child(robots)
 	viewport.add_child(Fx.new())
+	viewport.add_child(Drift.new())
 	camera = GameCamera.new()
 	viewport.add_child(camera)
 	camera.make_current()
