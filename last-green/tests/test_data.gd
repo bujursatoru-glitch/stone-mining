@@ -96,7 +96,7 @@ func test_kunci_teks_di_kode() -> void:
 
 func _files(dir: String) -> Array:
 	var out := []
-	for f in DirAccess.get_files_at(dir):
+	for f in ResourceLoader.list_directory(dir):
 		if f.ends_with(".gd"):
 			out.append(dir.path_join(f))
 	for d in DirAccess.get_directories_at(dir):
@@ -123,7 +123,7 @@ func test_bunyi_dan_animasi() -> void:
 func test_semua_area() -> void:
 	var keys := _csv()
 	var markers := {}
-	for f in DirAccess.get_files_at("res://scenes/world/levels"):
+	for f in ResourceLoader.list_directory("res://scenes/world/levels"):
 		var l: Level = (load("res://scenes/world/levels/" + f) as PackedScene).instantiate()
 		markers[l.level_id] = l.get_node("Markers").get_children().map(func(m: Node) -> String: return m.name)
 		t.ok(keys.has(l.title_key), "nama area " + l.level_id)

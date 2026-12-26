@@ -18,7 +18,7 @@ func _run() -> void:
 	var only := OS.get_environment("UJI")  # potongan nama uji, untuk menjalankan satu uji saja
 	root.get_node("Settings").set("persist", false)
 	root.get_node("SaveGame").set("folder", "user://uji_%d" % OS.get_process_id())
-	for f in DirAccess.get_files_at("res://tests"):
+	for f in ResourceLoader.list_directory("res://tests"):
 		if not f.begins_with("test_") or f.get_extension() != "gd":
 			continue
 		var id := f.get_basename().trim_prefix("test_")
@@ -36,7 +36,7 @@ func _run() -> void:
 				await s.call(m.name)
 				print("%s %s (%.1f dtk)" % ["OK   " if fails == before else "GAGAL", _now, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("%d pemeriksaan, %d gagal" % [checks, fails])
-	quit(1 if fails else 0)
+	quit(1 if fails or checks == 0 else 0)
 
 
 func ok(cond: bool, msg: String) -> bool:

@@ -23,7 +23,7 @@ func _ready() -> void:
 func _ready_hint() -> String:
 	var w := Router.world
 	var p := w.player
-	if p == null or not p.control:
+	if p == null or not p.control or w.boss:
 		return ""
 	var danger := w.robots.threat()
 	if not _seen("gerak"):

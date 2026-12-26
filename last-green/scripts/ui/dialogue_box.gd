@@ -75,11 +75,11 @@ func _ready() -> void:
 	_next.offset_bottom = -17
 	add_child(_next)
 	_choices = UiKit.vbox(5)
-	_choices.set_anchors_and_offsets_preset(PRESET_CENTER)
+	_choices.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM)  # di atas kotak teks, tidak menutupi wajah
 	_choices.grow_horizontal = GROW_DIRECTION_BOTH
-	_choices.grow_vertical = GROW_DIRECTION_BOTH
-	_choices.offset_top = -46
-	_choices.offset_bottom = -46
+	_choices.grow_vertical = GROW_DIRECTION_BEGIN
+	_choices.offset_top = -100
+	_choices.offset_bottom = -100
 	add_child(_choices)
 	_skip = UiKit.button(tr("ui.lewati"), skip)
 	_skip.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)

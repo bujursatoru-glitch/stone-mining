@@ -5,7 +5,7 @@ var t: Variant
 
 
 func test_jangkauan() -> void:
-	for f in DirAccess.get_files_at("res://scenes/world/levels"):
+	for f in ResourceLoader.list_directory("res://scenes/world/levels"):
 		var lid := f.get_basename()
 		Game.new_game("Uji", 1)
 		# Buka semua penghalang cerita supaya seluruh area diperiksa.

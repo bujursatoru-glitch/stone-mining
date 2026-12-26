@@ -216,7 +216,7 @@ func take_hit(info: Dictionary) -> bool:
 	Sound.play("pemain_kena")
 	Settings.vibrate(60)
 	Events.shake.emit(0.42 if info.get("heavy", false) else 0.28)
-	Events.flash.emit(Color(0.85, 0.16, 0.2, 0.32))
+	Events.flash.emit(Color(0.85, 0.16, 0.2, 0.2))
 	Fx.spawn("hit", global_position + Vector2(0, -18))
 	if Game.health <= 0.0:
 		change("dead", info)

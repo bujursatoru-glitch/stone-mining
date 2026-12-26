@@ -130,7 +130,7 @@ func _build_misc() -> void:
 	_place = UiKit.outlined(UiKit.label("", 22, UiKit.CREAM), 6)
 	_place.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
 	_place.grow_horizontal = GROW_DIRECTION_BOTH
-	_place.offset_top = 54
+	_place.offset_top = 92
 	_place.modulate.a = 0.0
 	add_child(_place)
 	_boss_box = UiKit.vbox(1)
@@ -167,7 +167,7 @@ func _process(delta: float) -> void:
 	_goal_t -= delta
 	if _goal_t <= 0.0 and Router.world:
 		_goal_t = 0.25
-		_goal = Router.world.goal_point() if Settings.value("quest_marker") else Vector2.INF
+		_goal = Router.world.goal_point() if Settings.value("quest_marker") and Router.world.boss == null else Vector2.INF
 	_place_prompt()
 	queue_redraw()
 

@@ -34,7 +34,10 @@ func _run(args: PackedStringArray) -> void:
 		game.give(&"tongkat_mekanik", 1, true)
 		if p.size() > rest and p[rest] != "":
 			for f in p[rest].split(","):
-				if f.begins_with("item="):
+				if f.begins_with("cfg."):
+					var kv := f.substr(4).split("=")
+					root.get_node("Settings").put(kv[0], kv[1] if kv[0] == "language" else float(kv[1]), false)
+				elif f.begins_with("item="):
 					game.give(StringName(f.substr(5)), 3, true)
 				else:
 					game.flags[f] = true

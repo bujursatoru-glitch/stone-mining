@@ -397,7 +397,7 @@ func _ground() -> void:
 			k.root.surface[y * W + x] = 1 if ch in ["g", "d"] else 0
 			k.root.map_colors[y * W + x] = {"a": 0, "s": 1, "g": 2, "d": 6}[ch]
 			var r := g.randf()
-			k.tile(base, x, y, "asphalt%d" % (g.randi() % 8) if r < 0.93 or ch != "a" else k.pick(["asphalt_crack0", "asphalt_crack1", "asphalt_crack2", "asphalt_crack3", "asphalt_patch"]))
+			k.tile(base, x, y, "asphalt%d" % (g.randi() % 8) if r < 0.93 or ch != "a" else k.pick(["asphalt_crack0", "asphalt_crack1", "asphalt_crack2", "asphalt_crack3", "asphalt_crack3"]))
 			if ch == "a" and g.randf() < 0.10:
 				k.tile(detail, x, y, k.pick(["leaves0", "leaves1", "leaves2", "leaves3", "tuft0", "crack1"]))
 			elif ch == "s" and g.randf() < 0.13:

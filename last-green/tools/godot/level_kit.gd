@@ -44,6 +44,7 @@ func finish_tiles() -> void:
 	solid = layer("Solid")
 	solid.visible = false
 	decals = _group("Dekal")
+	decals.z_index = -15
 	objects = _group("Objects")
 	objects.y_sort_enabled = true
 	glows = _group("Cahaya2D")
@@ -70,6 +71,7 @@ func layer(n: String, half := false) -> TileMapLayer:
 	var l := TileMapLayer.new()
 	l.name = n
 	l.tile_set = _tileset
+	l.z_index = -20  # tanda serangan, kerucut pandang, dan debu (-10..-7) harus tampil di atas lantai
 	if half:
 		l.position = Vector2(-T / 2.0, -T / 2.0)
 	_add(root, l)
