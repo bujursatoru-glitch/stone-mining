@@ -121,6 +121,10 @@ function stepper({ section, items, onStep, onMove }) {
 }
 
 function sections() {
+  // onToggle tidak dipanggil saat ScrollTrigger menghitung ulang posisi, jadi statusnya disamakan lagi sesudahnya
+  const watched = [], watch = (vars, fn) => { const st = ScrollTrigger.create({ ...vars, onToggle: (s) => fn(s.isActive) }); watched.push(() => fn(st.isActive)); };
+  ScrollTrigger.addEventListener('refresh', () => watched.forEach((f) => f()));
+
   // adegan aktif mengikuti bagian yang melewati tengah layar
   const forms = {}; const marks = $$('[data-scene]');
   const skillItems = $$('.skills__list li'), stepItems = $$('.process__steps li'), poster = (id, name) => { $(id).innerHTML = svg(ICONS[name]); };
@@ -142,7 +146,7 @@ function sections() {
     onMove: (p) => { const v = Math.max(0.02, p); $('.process__rail').style.setProperty('--p', v); progress('process', v); },
   });
 
-  marks.forEach((el) => ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 55%', onToggle: (s) => { if (s.isActive) enter(el.dataset.scene); } }));
+  marks.forEach((el) => watch({ trigger: el, start: 'top 55%', end: 'bottom 55%' }, (on) => { if (on && where !== el.dataset.scene) enter(el.dataset.scene); }));
   where ??= 'hero';
 
   // galeri: scroll turun menjadi perjalanan ke samping
@@ -167,9 +171,9 @@ function sections() {
   });
 
   // warna navigasi menyesuaikan slab terang
-  ScrollTrigger.create({ trigger: '.process', start: 'top 36px', end: 'bottom 36px', onToggle: (s) => root.classList.toggle('tone-light', s.isActive) });
+  watch({ trigger: '.process', start: 'top 36px', end: 'bottom 36px' }, (on) => root.classList.toggle('tone-light', on));
   const links = $$('.top__nav a');
-  ['about', 'skills', 'works', 'process', 'contact'].forEach((id) => ScrollTrigger.create({ trigger: '#' + id, start: 'top 50%', end: 'bottom 50%', onToggle: (s) => links.forEach((a) => { if (a.hash === '#' + id) s.isActive ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }) }));
+  ['about', 'skills', 'works', 'process', 'contact'].forEach((id) => watch({ trigger: '#' + id, start: 'top 50%', end: 'bottom 50%' }, (on) => links.forEach((a) => { if (a.hash === '#' + id) on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); })));
 
   const fitFoot = () => $$('[data-fit]').forEach((el) => fitWidth(el.firstElementChild, el.clientWidth, { max: Math.min(innerHeight * 0.34, 260) }));
   fitFoot(); fitWord();
