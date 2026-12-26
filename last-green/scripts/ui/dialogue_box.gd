@@ -30,19 +30,20 @@ var _next: TextureRect
 var _choices: VBoxContainer
 var _skip: Button
 var _tween: Tween
+var _after := &""
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
 	visible = false
 	_dim = ColorRect.new()
 	_dim.color = Color(0.05, 0.06, 0.1, 0.5)
-	_dim.set_anchors_preset(PRESET_FULL_RECT)
+	_dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_dim.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_dim)
 	_bg = TextureRect.new()
-	_bg.set_anchors_preset(PRESET_FULL_RECT)
+	_bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bg.mouse_filter = MOUSE_FILTER_IGNORE
@@ -117,6 +118,7 @@ func start(id: String) -> void:
 	_id = id
 	_rows = DB.dialogues[id]
 	_i = -1
+	_after = &""
 	_who = ""
 	_choosing = false
 	_bg.texture = null
@@ -181,6 +183,8 @@ func _effects(row: Dictionary) -> void:
 		Game.quests.start(StringName(q))
 	if row.has("sfx"):
 		Sound.play(row.sfx)
+	if row.has("open"):
+		_after = StringName(row.open)
 	if row.has("shake"):
 		Events.shake.emit(float(row.shake))
 
@@ -267,6 +271,10 @@ func _end() -> void:
 	Sound.duck(false)
 	finished.emit(_id)
 	Events.dialogue_finished.emit(StringName(_id))
+	if _after != &"":
+		var screen := _after
+		_after = &""
+		Events.open_screen.emit(screen, null)
 
 
 func _process(delta: float) -> void:

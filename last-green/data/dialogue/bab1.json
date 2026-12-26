@@ -1,0 +1,842 @@
+{
+ "di_luar": [
+  {
+   "t": "d.di_luar.1",
+   "who": "player",
+   "e": "worried"
+  },
+  {
+   "t": "d.di_luar.2",
+   "who": "player",
+   "e": "determined"
+  },
+  {
+   "t": "d.di_luar.3",
+   "who": "player",
+   "e": "neutral"
+  }
+ ],
+ "minimarket_masuk": [
+  {
+   "t": "d.minimarket_masuk.1",
+   "who": "player",
+   "e": "surprised"
+  },
+  {
+   "t": "d.minimarket_masuk.2"
+  },
+  {
+   "t": "d.minimarket_masuk.3",
+   "who": "player",
+   "e": "worried"
+  }
+ ],
+ "mira_pintu": [
+  {
+   "t": "d.mira_pintu.1",
+   "who": "mira",
+   "e": "worried"
+  },
+  {
+   "choices": [
+    {
+     "t": "d.mira_pintu.2",
+     "goto": "a",
+     "set": {
+      "ramah_mira": true
+     }
+    },
+    {
+     "t": "d.mira_pintu.3",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "label": "a"
+  },
+  {
+   "t": "d.mira_pintu.4",
+   "who": "mira",
+   "e": "happy"
+  },
+  {
+   "goto": "lanjut"
+  },
+  {
+   "label": "b"
+  },
+  {
+   "t": "d.mira_pintu.5",
+   "who": "mira",
+   "e": "angry"
+  },
+  {
+   "label": "lanjut"
+  },
+  {
+   "t": "d.mira_pintu.6",
+   "who": "mira",
+   "e": "neutral"
+  },
+  {
+   "t": "d.mira_pintu.7",
+   "who": "mira",
+   "e": "worried"
+  }
+ ],
+ "mira_terjebak": [
+  {
+   "t": "d.mira_terjebak.1",
+   "who": "mira",
+   "e": "worried"
+  }
+ ],
+ "mira_bebas": [
+  {
+   "t": "d.mira_bebas.1",
+   "who": "mira",
+   "e": "happy"
+  },
+  {
+   "t": "d.mira_bebas.2",
+   "who": "player",
+   "e": "happy"
+  },
+  {
+   "t": "d.mira_bebas.3",
+   "who": "mira",
+   "e": "neutral"
+  },
+  {
+   "if": "ramah_mira",
+   "t": "d.mira_bebas.4",
+   "who": "mira",
+   "e": "happy"
+  },
+  {
+   "t": "d.mira_bebas.5",
+   "who": "player",
+   "e": "worried"
+  },
+  {
+   "t": "d.mira_bebas.6",
+   "who": "mira",
+   "e": "worried"
+  },
+  {
+   "t": "d.mira_bebas.7",
+   "who": "mira",
+   "e": "sad"
+  },
+  {
+   "choices": [
+    {
+     "t": "d.mira_bebas.8",
+     "goto": "a",
+     "set": {
+      "jalan_bareng": true
+     }
+    },
+    {
+     "t": "d.mira_bebas.9",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "label": "a"
+  },
+  {
+   "t": "d.mira_bebas.10",
+   "who": "mira",
+   "e": "determined"
+  },
+  {
+   "goto": "lanjut"
+  },
+  {
+   "label": "b"
+  },
+  {
+   "t": "d.mira_bebas.11",
+   "who": "mira",
+   "e": "determined"
+  },
+  {
+   "label": "lanjut"
+  },
+  {
+   "t": "d.mira_bebas.12",
+   "who": "player",
+   "e": "determined"
+  },
+  {
+   "set": {
+    "mira_bebas": true
+   }
+  }
+ ],
+ "metro": [
+  {
+   "t": "d.metro.1",
+   "who": "player",
+   "e": "sad"
+  },
+  {
+   "t": "d.metro.2",
+   "who": "player",
+   "e": "worried"
+  }
+ ],
+ "gerbang_lihat": [
+  {
+   "t": "d.gerbang_lihat.1",
+   "who": "player",
+   "e": "surprised"
+  },
+  {
+   "t": "d.gerbang_lihat.2"
+  },
+  {
+   "t": "d.gerbang_lihat.3",
+   "who": "player",
+   "e": "worried"
+  }
+ ],
+ "gerbang_kunci": [
+  {
+   "t": "d.gerbang_kunci.1",
+   "who": "player",
+   "e": "worried"
+  }
+ ],
+ "gerbang_buka": [
+  {
+   "t": "d.gerbang_buka.1",
+   "who": "helix",
+   "e": "neutral"
+  },
+  {
+   "t": "d.gerbang_buka.2",
+   "who": "player",
+   "e": "worried"
+  },
+  {
+   "t": "d.gerbang_buka.3",
+   "who": "helix",
+   "e": "neutral"
+  }
+ ],
+ "bos_mulai": [
+  {
+   "t": "d.bos_mulai.1",
+   "who": "helix",
+   "e": "angry"
+  },
+  {
+   "t": "d.bos_mulai.2",
+   "who": "player",
+   "e": "determined"
+  },
+  {
+   "t": "d.bos_mulai.3"
+  }
+ ],
+ "raka_kenal": [
+  {
+   "t": "d.raka_kenal.1",
+   "who": "raka",
+   "e": "angry"
+  },
+  {
+   "t": "d.raka_kenal.2",
+   "who": "mira",
+   "e": "angry"
+  },
+  {
+   "t": "d.raka_kenal.3",
+   "who": "raka",
+   "e": "surprised"
+  },
+  {
+   "t": "d.raka_kenal.4",
+   "who": "mira",
+   "e": "happy"
+  },
+  {
+   "t": "d.raka_kenal.5",
+   "who": "raka",
+   "e": "neutral"
+  },
+  {
+   "choices": [
+    {
+     "t": "d.raka_kenal.6",
+     "goto": "a",
+     "set": {
+      "jujur": true
+     }
+    },
+    {
+     "t": "d.raka_kenal.7",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "label": "a"
+  },
+  {
+   "t": "d.raka_kenal.8",
+   "who": "raka",
+   "e": "neutral"
+  },
+  {
+   "goto": "lanjut"
+  },
+  {
+   "label": "b"
+  },
+  {
+   "t": "d.raka_kenal.9",
+   "who": "raka",
+   "e": "happy"
+  },
+  {
+   "label": "lanjut"
+  },
+  {
+   "t": "d.raka_kenal.10",
+   "who": "raka",
+   "e": "worried"
+  },
+  {
+   "t": "d.raka_kenal.11",
+   "who": "mira",
+   "e": "determined"
+  },
+  {
+   "t": "d.raka_kenal.12",
+   "who": "raka",
+   "e": "neutral"
+  },
+  {
+   "t": "d.raka_kenal.13",
+   "who": "raka",
+   "e": "neutral"
+  },
+  {
+   "set": {
+    "kenal_raka": true
+   }
+  }
+ ],
+ "raka_luka": [
+  {
+   "t": "d.raka_luka.1",
+   "who": "raka",
+   "e": "neutral"
+  },
+  {
+   "t": "d.raka_luka.2",
+   "who": "mira",
+   "e": "worried"
+  },
+  {
+   "choices": [
+    {
+     "t": "d.raka_luka.3",
+     "goto": "a",
+     "set": {
+      "peduli_raka": true
+     }
+    },
+    {
+     "t": "d.raka_luka.4",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "label": "a"
+  },
+  {
+   "t": "d.raka_luka.5",
+   "who": "raka",
+   "e": "surprised"
+  },
+  {
+   "goto": "lanjut"
+  },
+  {
+   "label": "b"
+  },
+  {
+   "t": "d.raka_luka.6",
+   "who": "raka",
+   "e": "neutral"
+  },
+  {
+   "label": "lanjut"
+  },
+  {
+   "quest": [
+    "s_obat"
+   ]
+  }
+ ],
+ "raka_tunggu": [
+  {
+   "t": "d.raka_tunggu.1",
+   "who": "raka",
+   "e": "neutral"
+  },
+  {
+   "if": "generator_nyala",
+   "t": "d.raka_tunggu.2",
+   "who": "raka",
+   "e": "happy"
+  }
+ ],
+ "raka_pasang": [
+  {
+   "t": "d.raka_pasang.1",
+   "who": "raka",
+   "e": "happy"
+  }
+ ],
+ "raka_rakit": [
+  {
+   "t": "d.raka_rakit.1",
+   "who": "raka",
+   "e": "determined"
+  },
+  {
+   "t": "d.raka_rakit.2",
+   "who": "raka",
+   "e": "neutral"
+  }
+ ],
+ "raka_kartu": [
+  {
+   "t": "d.raka_kartu.1",
+   "who": "raka",
+   "e": "neutral"
+  },
+  {
+   "t": "d.raka_kartu.2",
+   "who": "raka",
+   "e": "worried"
+  },
+  {
+   "t": "d.raka_kartu.3",
+   "who": "mira",
+   "e": "worried"
+  },
+  {
+   "t": "d.raka_kartu.4",
+   "who": "raka",
+   "e": "determined"
+  },
+  {
+   "t": "d.raka_kartu.5",
+   "who": "player",
+   "e": "determined"
+  },
+  {
+   "t": "d.raka_kartu.6",
+   "who": "raka",
+   "e": "neutral"
+  },
+  {
+   "if": "jujur",
+   "t": "d.raka_kartu.7",
+   "who": "raka",
+   "e": "worried"
+  }
+ ],
+ "raka_gerbang": [
+  {
+   "t": "d.raka_gerbang.1",
+   "who": "raka",
+   "e": "neutral"
+  }
+ ],
+ "raka_obat_beri": [
+  {
+   "take": {
+    "obat": 1
+   }
+  },
+  {
+   "take": {
+    "perban": 1
+   }
+  },
+  {
+   "t": "d.raka_obat_beri.1",
+   "who": "raka",
+   "e": "surprised"
+  },
+  {
+   "t": "d.raka_obat_beri.2",
+   "who": "mira",
+   "e": "determined"
+  },
+  {
+   "t": "d.raka_obat_beri.3",
+   "who": "raka",
+   "e": "sad"
+  },
+  {
+   "if": "peduli_raka",
+   "t": "d.raka_obat_beri.4",
+   "who": "raka",
+   "e": "happy"
+  },
+  {
+   "t": "d.raka_obat_beri.5",
+   "who": "raka",
+   "e": "happy"
+  },
+  {
+   "set": {
+    "obat_diserahkan": true
+   }
+  }
+ ],
+ "raka_akhir": [
+  {
+   "t": "d.raka_akhir.1",
+   "who": "raka",
+   "e": "neutral"
+  },
+  {
+   "if": "obat_diserahkan",
+   "t": "d.raka_akhir.2",
+   "who": "raka",
+   "e": "happy"
+  }
+ ],
+ "generator_nyala": [
+  {
+   "t": "d.generator_nyala.1"
+  },
+  {
+   "t": "d.generator_nyala.2",
+   "who": "mira",
+   "e": "happy"
+  },
+  {
+   "t": "d.generator_nyala.3",
+   "who": "raka",
+   "e": "surprised"
+  },
+  {
+   "t": "d.generator_nyala.4",
+   "who": "mira",
+   "e": "happy"
+  }
+ ],
+ "mira_sampai": [
+  {
+   "t": "d.mira_sampai.1",
+   "who": "mira",
+   "e": "happy"
+  }
+ ],
+ "mira_tunggu": [
+  {
+   "t": "d.mira_tunggu.1",
+   "who": "mira",
+   "e": "neutral"
+  }
+ ],
+ "mira_foto": [
+  {
+   "t": "d.mira_foto.1",
+   "who": "mira",
+   "e": "sad"
+  },
+  {
+   "t": "d.mira_foto.2",
+   "who": "player",
+   "e": "surprised"
+  },
+  {
+   "t": "d.mira_foto.3",
+   "who": "mira",
+   "e": "neutral"
+  },
+  {
+   "choices": [
+    {
+     "t": "d.mira_foto.4",
+     "goto": "a",
+     "set": {
+      "janji_foto": true
+     }
+    },
+    {
+     "t": "d.mira_foto.5",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "label": "a"
+  },
+  {
+   "t": "d.mira_foto.6",
+   "who": "mira",
+   "e": "happy"
+  },
+  {
+   "goto": "lanjut"
+  },
+  {
+   "label": "b"
+  },
+  {
+   "t": "d.mira_foto.7",
+   "who": "mira",
+   "e": "sad"
+  },
+  {
+   "label": "lanjut"
+  },
+  {
+   "t": "d.mira_foto.8",
+   "who": "mira",
+   "e": "neutral"
+  },
+  {
+   "quest": [
+    "s_foto"
+   ]
+  }
+ ],
+ "mira_foto_beri": [
+  {
+   "take": {
+    "foto": 3
+   }
+  },
+  {
+   "t": "d.mira_foto_beri.1",
+   "who": "mira",
+   "e": "surprised"
+  },
+  {
+   "t": "d.mira_foto_beri.2"
+  },
+  {
+   "t": "d.mira_foto_beri.3",
+   "who": "mira",
+   "e": "happy"
+  },
+  {
+   "if": "janji_foto",
+   "t": "d.mira_foto_beri.4",
+   "who": "mira",
+   "e": "happy"
+  },
+  {
+   "t": "d.mira_foto_beri.5",
+   "who": "mira",
+   "e": "neutral"
+  },
+  {
+   "set": {
+    "foto_diserahkan": true
+   }
+  }
+ ],
+ "mira_santai": [
+  {
+   "t": "d.mira_santai.1",
+   "who": "mira",
+   "e": "happy"
+  }
+ ],
+ "mira_akhir": [
+  {
+   "t": "d.mira_akhir.1",
+   "who": "mira",
+   "e": "determined"
+  }
+ ],
+ "benih": [
+  {
+   "t": "d.benih.1",
+   "who": "player",
+   "e": "surprised"
+  },
+  {
+   "t": "d.benih.2",
+   "who": "player",
+   "e": "sad"
+  },
+  {
+   "t": "d.benih.3",
+   "who": "player",
+   "e": "happy"
+  },
+  {
+   "set": {
+    "tahu_taman": true
+   }
+  }
+ ],
+ "benih_ditanam": [
+  {
+   "t": "d.benih_ditanam.1",
+   "who": "mira",
+   "e": "surprised"
+  },
+  {
+   "t": "d.benih_ditanam.2",
+   "who": "raka",
+   "e": "happy"
+  },
+  {
+   "t": "d.benih_ditanam.3",
+   "who": "mira",
+   "e": "happy"
+  }
+ ],
+ "tamat": [
+  {
+   "sfx": "daya_nyala"
+  },
+  {
+   "t": "d.tamat.1"
+  },
+  {
+   "t": "d.tamat.2",
+   "who": "mira",
+   "e": "surprised"
+  },
+  {
+   "bg": "cg_metro"
+  },
+  {
+   "t": "d.tamat.3"
+  },
+  {
+   "t": "d.tamat.4",
+   "who": "player",
+   "e": "surprised"
+  },
+  {
+   "t": "d.tamat.5",
+   "who": "raka",
+   "e": "worried"
+  },
+  {
+   "t": "d.tamat.6",
+   "who": "helix",
+   "e": "neutral"
+  },
+  {
+   "t": "d.tamat.7",
+   "who": "mira",
+   "e": "worried"
+  },
+  {
+   "t": "d.tamat.8",
+   "who": "helix",
+   "e": "neutral"
+  },
+  {
+   "choices": [
+    {
+     "t": "d.tamat.9",
+     "goto": "a",
+     "set": {
+      "tanya_ibu": true
+     }
+    },
+    {
+     "t": "d.tamat.10",
+     "goto": "b",
+     "set": {
+      "tanya_kota": true
+     }
+    },
+    {
+     "t": "d.tamat.11",
+     "goto": "c",
+     "set": {
+      "diam_saja": true
+     }
+    }
+   ]
+  },
+  {
+   "label": "a"
+  },
+  {
+   "t": "d.tamat.12",
+   "who": "helix",
+   "e": "neutral"
+  },
+  {
+   "goto": "lanjut"
+  },
+  {
+   "label": "b"
+  },
+  {
+   "t": "d.tamat.13",
+   "who": "helix",
+   "e": "neutral"
+  },
+  {
+   "goto": "lanjut"
+  },
+  {
+   "label": "c"
+  },
+  {
+   "t": "d.tamat.14",
+   "who": "helix",
+   "e": "neutral"
+  },
+  {
+   "label": "lanjut"
+  },
+  {
+   "t": "d.tamat.15",
+   "who": "helix",
+   "e": "angry"
+  },
+  {
+   "t": "d.tamat.16"
+  },
+  {
+   "t": "d.tamat.17",
+   "who": "mira",
+   "e": "worried"
+  },
+  {
+   "t": "d.tamat.18",
+   "who": "raka",
+   "e": "determined"
+  },
+  {
+   "t": "d.tamat.19",
+   "who": "player",
+   "e": "determined"
+  },
+  {
+   "set": {
+    "bab1_tamat": true
+   }
+  },
+  {
+   "open": "chapter_end"
+  }
+ ]
+}

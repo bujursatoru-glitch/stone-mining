@@ -65,6 +65,8 @@ func _begin() -> void:
 
 
 func _on_end(victory: bool) -> void:
+	if not is_inside_tree():
+		return
 	if not victory:
 		return
 	var w := Router.world

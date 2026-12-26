@@ -1,2 +1,299 @@
 keys,id,en
-ui.masuk,Masuk,Enter
+d.di_luar.1,"Sepi sekali. Dulu di sini ada tukang bakso, anak-anak main sepeda...","So quiet. There used to be a noodle cart here, kids on bikes..."
+d.di_luar.2,"Fokus. Makanan dan air dulu. Gerobak, mobil, tempat sampah. Apa saja.","Focus. Food and water first. Carts, cars, trash bins. Anything."
+d.di_luar.3,Dan jangan lari kalau ada robot di dekat sini. Mereka mendengar langkah kaki.,And no running when a robot is close. They can hear footsteps.
+d.minimarket_masuk.1,Berkah Mart... raknya belum benar-benar kosong.,Berkah Mart... the shelves aren't completely empty.
+d.minimarket_masuk.2,"Dari balik dinding terdengar ketukan. Tiga kali, berhenti, lalu tiga kali lagi.","Knocking from behind the wall. Three times, a pause, then three more."
+d.minimarket_masuk.3,Itu bukan suara robot.,That's no robot.
+d.mira_pintu.1,Halo? Ada orang? Tolong jangan bilang kamu robot yang pura-pura jadi orang.,Hello? Is someone there? Please don't be a robot pretending to be a person.
+d.mira_pintu.2,Aku manusia. Kamu terjebak?,I'm human. Are you trapped?
+d.mira_pintu.3,Tergantung. Kamu siapa?,Depends. Who are you?
+d.mira_pintu.4,"Syukurlah! Iya, terjebak. Pintunya pakai listrik, ikut terkunci waktu dayanya putus.","Thank goodness! Yes, trapped. The door is electric. It locked when the power died."
+d.mira_pintu.5,"Mira. Teknisi. Dua hari di sini, makan biskuit basi. Cukup jelas?",Mira. Technician. Two days in here eating stale biscuits. Clear enough?
+d.mira_pintu.6,"Panel listriknya di ruang kiri belakang. Ada tiga saklar. Jangan asal nyalakan, nanti korslet.","The power panel is in the back-left room. Three switches. Don't just flip them all, it'll short out."
+d.mira_pintu.7,"Penjaga toko biasanya meninggalkan catatan di dekat kasir. Cepat, ya... tadi ada yang merayap di luar.","The clerk usually leaves notes by the register. Hurry, okay? Something was crawling around out there."
+d.mira_terjebak.1,Panelnya di ruang kiri belakang. Catatannya di dekat kasir.,The panel is in the back-left room. The note is by the register.
+d.mira_bebas.1,Pintunya terbuka! Kamu... benar-benar manusia.,The door's open! You're... really human.
+d.mira_bebas.2,{nama}. Kamu tidak apa-apa?,{nama}. Are you all right?
+d.mira_bebas.3,"Lapar, kesemutan, tapi hidup. Aku Mira. Teknisi... yah, belajar sendiri, sih.","Hungry, numb legs, but alive. I'm Mira. A technician... well, self-taught."
+d.mira_bebas.4,Dan terima kasih sudah langsung menjawab. Dua hari aku cuma dijawab mesin.,And thanks for answering right away. For two days only machines answered me.
+d.mira_bebas.5,Kamu sendirian?,Are you alone?
+d.mira_bebas.6,"Aku sedang cari sekring untuk Raka. Dia menjaga tempat aman di Laundry Bu Tini, jalan selatan.","I was looking for a fuse for Raka. He keeps a safehouse at Bu Tini's Laundry, on the south street."
+d.mira_bebas.7,Generatornya mati seminggu ini. Dia pasti mengira aku sudah...,The generator's been dead for a week. He must think I'm already...
+d.mira_bebas.8,Ayo kita ke sana.,Let's go there together.
+d.mira_bebas.9,Kamu duluan. Aku pastikan tidak ada yang mengikuti.,Go ahead. I'll make sure nothing follows.
+d.mira_bebas.10,"Aku lewat gang, kamu lewat jalan besar. Kalau berdua, langkah kita terlalu ramai.","I'll take the alleys, you take the road. Two sets of footsteps are too loud."
+d.mira_bebas.11,"Oke. Aku hafal jalan tikusnya. Jangan mati, ya.","Okay. I know the back ways. Don't die, all right?"
+d.mira_bebas.12,Sampai ketemu di laundry.,See you at the laundry.
+d.metro.1,"Stasiun Blok C. Ibu masuk ke sini malam itu, dan tidak pernah keluar.",Block C Station. Mom went in here that night and never came out.
+d.metro.2,Papannya dipaku dari luar. Siapa yang menutupnya?,The boards are nailed from the outside. Who sealed it?
+d.gerbang_lihat.1,Gerbang Taman RW 07. Ada yang besar di dalam sana.,The RW 07 Park gate. Something big is in there.
+d.gerbang_lihat.2,"Di balik tembok, sebuah mesin sebesar truk duduk diam. Nomor di bahunya: B-07.",Behind the wall sits a machine the size of a truck. The number on its shoulder: B-07.
+d.gerbang_lihat.3,Jangan sekarang. Tidak tanpa persiapan.,Not now. Not without preparing.
+d.gerbang_kunci.1,"Terminalnya minta kartu akses warga. Kata Raka, kartunya di laci pos ronda, dekat gapura.","The terminal wants a resident access card. Raka said it's in the guard post drawer, by the archway."
+d.gerbang_buka.1,Akses warga diterima. Selamat datang di Taman RW 07. Harap menjaga ketertiban.,Resident access accepted. Welcome to RW 07 Park. Please keep the peace.
+d.gerbang_buka.2,Suaranya masih ramah. Itu yang bikin merinding.,Its voice is still friendly. That's what gives me chills.
+d.gerbang_buka.3,Unit B-07 disiagakan.,Unit B-07 on standby.
+d.bos_mulai.1,"Ancaman terhadap zona hijau terdeteksi. Unit B-07, lindungi taman.","Threat to the green zone detected. Unit B-07, protect the park."
+d.bos_mulai.2,Aku cuma mau inti dayamu.,I only want your power core.
+d.bos_mulai.3,"Zirah depannya tebal. Pancing dia menabrak tembok, atau lumpuhkan dengan EMP, lalu serang intinya.","Its front armor is thick. Bait it into a wall or stun it with an EMP, then strike the core."
+d.raka_kenal.1,Berhenti di situ. Tangan yang kelihatan.,Stop right there. Hands where I can see them.
+d.raka_kenal.2,Raka! Dia yang mengeluarkan aku dari minimarket!,Raka! This is who got me out of the minimarket!
+d.raka_kenal.3,Mira... kamu masih hidup.,Mira... you're alive.
+d.raka_kenal.4,Berkat {nama}.,Thanks to {nama}.
+d.raka_kenal.5,"Raka. Dulu satpam blok ini. Sekarang juga masih, kurasa.","Raka. I used to be this block's guard. Still am, I suppose."
+d.raka_kenal.6,Aku cuma butuh tempat istirahat.,I just need a place to rest.
+d.raka_kenal.7,"Kalian butuh bantuan, aku butuh tempat aman. Adil, kan?","You need help, I need shelter. Fair, right?"
+d.raka_kenal.8,Jujur. Bagus. Ranjang di pojok boleh kamu pakai.,Honest. Good. You can use the bed in the corner.
+d.raka_kenal.9,Pandai menawar rupanya. Baik. Adil.,"A bargainer, I see. All right. Fair."
+d.raka_kenal.10,"Masalahnya, tempat ini cuma aman kalau pagar listriknya hidup. Generator kami mati.","Trouble is, this place is only safe while the electric fence is on. Our generator's dead."
+d.raka_kenal.11,"Aku butuh 3 kabel, 4 besi, dan 1 sekring. Sekringnya tidak ada di minimarket.","I need 3 cables, 4 scrap metal and 1 fuse. The minimarket had no fuse."
+d.raka_kenal.12,"Coba bengkel Pak Dul di sebelah. Suku cadangnya di peti ruang belakang. Hati-hati, ada penjaga besi di dalam.","Try Pak Dul's workshop next door. Spare parts are in a chest in the back room. Careful, there's an iron guard inside."
+d.raka_kenal.13,"Meja kerja dan dapur, pakai saja sesukamu.",The workbench and kitchen are yours to use.
+d.raka_luka.1,Jangan lihat kakiku begitu. Cuma tergores.,Don't stare at my leg. It's just a scratch.
+d.raka_luka.2,"""Cuma tergores"" itu sudah seminggu, dan mulai bengkak.","That ""scratch"" is a week old and it's swelling."
+d.raka_luka.3,Biar aku carikan obat.,I'll find you some medicine.
+d.raka_luka.4,"Kalau sempat, nanti kucarikan.",I'll look for some if I get the chance.
+d.raka_luka.5,"...Apotek Sehat, di jalan utama. Tapi jangan sampai celaka demi aku.","...Sehat Pharmacy, on the main street. But don't get hurt on my account."
+d.raka_luka.6,Tidak usah buru-buru. Aku tidak ke mana-mana.,No rush. I'm not going anywhere.
+d.raka_tunggu.1,"Kabel dan besi banyak di bangkai mobil. Sekringnya di bengkel Pak Dul, peti ruang belakang.","Wrecked cars are full of cable and metal. The fuse is in Pak Dul's workshop, the chest in the back room."
+d.raka_tunggu.2,Lampu ini... aku jadi betah duduk di sini.,These lights... I could sit here all day.
+d.raka_pasang.1,"Lengkap? Pasang di generator, sebelah meja kerja. Mira sudah gatal mau mencobanya.","Got everything? Fit it into the generator, beside the workbench. Mira can't wait to try it."
+d.raka_rakit.1,"Listrik hidup, meja kerja hidup. Dengan tongkat itu, kamu cuma bikin robot kesal.","Power's on, workbench is on. With that staff, you only annoy the robots."
+d.raka_rakit.2,"Rakit Tongkat Kejut di meja kerja: 2 kabel, 2 baterai, 2 besi. Kalau ada sisa, buat EMP juga.","Build a Shock Staff at the workbench: 2 cables, 2 batteries, 2 metal. If you have leftovers, make an EMP too."
+d.raka_kartu.1,Generator tua itu tidak akan tahan lama. Kita butuh inti daya sungguhan.,That old generator won't last. We need a real power core.
+d.raka_kartu.2,"Ada satu yang masih menyala. Di dalam B-07, penjaga taman.","There's one still running. Inside B-07, the park guardian."
+d.raka_kartu.3,Raka. Itu mesin konstruksi dua ton.,Raka. That's a two-ton construction machine.
+d.raka_kartu.4,"Gerbangnya butuh kartu akses warga. Punyaku tertinggal di laci pos ronda, dekat gapura.","The gate needs a resident card. Mine is still in the guard post drawer, by the archway."
+d.raka_kartu.5,Kelemahannya?,Any weakness?
+d.raka_kartu.6,"Dia bodoh. Kalau menerjang dan menabrak tembok, penutup intinya terbuka. Saat itulah kamu menyerang.","It's dumb. When it charges and hits a wall, its core cover pops open. That's when you strike."
+d.raka_kartu.7,Hati-hati. Aku tidak mau menghitung orang hilang lagi.,Be careful. I don't want to count another missing person.
+d.raka_gerbang.1,"Masih mau menghadapi B-07? Bawa perban, dan jangan berdiri di depannya.","Still going after B-07? Bring bandages, and don't stand in front of it."
+d.raka_obat_beri.1,Kamu benar-benar ke apotek demi ini.,You really went to the pharmacy for this.
+d.raka_obat_beri.2,Duduk. Jangan bergerak. Jangan cerewet.,Sit. Don't move. Don't argue.
+d.raka_obat_beri.3,Dulu ada tujuh belas orang di blok ini. Aku berjanji menjaga semuanya.,There were seventeen people on this block. I promised to protect them all.
+d.raka_obat_beri.4,Kamu langsung menawarkan bantuan tanpa bertanya imbalan. Aku ingat itu.,You offered to help without asking for anything. I'll remember that.
+d.raka_obat_beri.5,Ambil rompi ini. Punya rekanku. Dia pasti senang ada yang memakainya lagi.,Take this vest. It was my partner's. He'd be glad someone's wearing it again.
+d.raka_akhir.1,"Kalau kamu turun ke metro nanti, aku yang jaga rumah. Seperti biasa.","When you go down to the metro, I'll guard the house. As always."
+d.raka_akhir.2,Kakiku sudah enak dipakai jalan. Berkat kamu.,I can walk on this leg again. Thanks to you.
+d.generator_nyala.1,"Mesin tua itu batuk dua kali, lalu menderu.","The old machine coughs twice, then roars."
+d.generator_nyala.2,HIDUP! Aku bilang juga apa!,IT LIVES! What did I tell you!
+d.generator_nyala.3,Aku hampir lupa rasanya ruangan ini terang.,I'd almost forgotten how bright this room can be.
+d.generator_nyala.4,"Lampu, radio, meja kerja. Semuanya nyala!","Lights, radio, workbench. Everything's on!"
+d.mira_sampai.1,"Kamu sampai! Bicara dulu dengan Raka. Dia kelihatannya galak, tapi... ya, memang galak.","You made it! Talk to Raka first. He looks grumpy, but... well, he is grumpy."
+d.mira_tunggu.1,"Tiga kabel, empat besi, satu sekring. Sisanya serahkan padaku.","Three cables, four metal, one fuse. Leave the rest to me."
+d.mira_foto.1,"{nama}, kamu keluar masuk rumah orang, kan? Kalau menemukan foto keluarga... bawakan ke sini, ya.","{nama}, you go in and out of people's homes, right? If you find family photos... bring them here."
+d.mira_foto.2,Foto?,Photos?
+d.mira_foto.3,Robot tidak mengambil foto. Cuma manusia yang menyimpannya. Aku mau ada yang ingat wajah mereka.,Robots don't take photos. Only people keep them. I want someone to remember their faces.
+d.mira_foto.4,Pasti kubawakan.,I'll bring them. I promise.
+d.mira_foto.5,Kenapa itu penting buatmu?,Why does it matter to you?
+d.mira_foto.6,"Janji, ya. Aku pegang.",It's a promise. I'll hold you to it.
+d.mira_foto.7,Karena aku sudah lupa wajah ayahku. Dan tidak ada satu pun fotonya.,Because I've forgotten my father's face. And there isn't a single photo.
+d.mira_foto.8,"Coba laci di rusun, di rumah warga jalan utara, dan di apotek.","Try the drawers in the flats, the house on the north street, and the pharmacy."
+d.mira_foto_beri.1,Kamu menemukan semuanya...,You found them all...
+d.mira_foto_beri.2,"Ia menempelkan foto-foto itu di dinding, satu per satu, pelan dan lurus.","She puts the photos up on the wall, one by one, slow and straight."
+d.mira_foto_beri.3,Nah. Sekarang tempat ini ada penghuninya.,There. Now this place has residents.
+d.mira_foto_beri.4,Kamu menepati janji. Jarang ada yang begitu sekarang.,You kept your promise. That's rare these days.
+d.mira_foto_beri.5,"Ini, tas ayahku. Lebih besar dari punyamu. Jangan menolak.","Here, my father's bag. It's bigger than yours. Don't say no."
+d.mira_santai.1,"Radionya hidup, tapi isinya cuma desis. Dengan inti daya yang kuat, sinyalnya bisa sampai jauh.","The radio works, but it's only static. With a strong power core, the signal could reach far."
+d.mira_akhir.1,"Sinyal dari Stasiun Blok C. Aku ikut, {nama}. Kali ini aku yang membukakan pintu untukmu.","A signal from Block C Station. I'm coming, {nama}. This time I'll open the door for you."
+d.benih.1,Tunas... tumbuh sendiri di sela beton.,A sprout... growing on its own between the concrete.
+d.benih.2,"Kata Ibu, yang terakhir hijau belum tentu yang terakhir hidup.",Mom used to say the last green isn't always the last alive.
+d.benih.3,Kubawa benihnya saja. Yang ini biar tetap di rumahnya.,I'll only take the seeds. This one can stay in its home.
+d.benih_ditanam.1,Itu... benih? Benih sungguhan?,Is that... a seed? A real seed?
+d.benih_ditanam.2,Bu Tini dulu menanam cabai di situ.,Bu Tini used to grow chilies there.
+d.benih_ditanam.3,"Kalau ini tumbuh, kita bukan cuma bertahan. Kita tinggal.","If this grows, we're not just surviving. We're living here."
+d.tamat.1,"Inti daya berdenyut. Lampu menyala terang, lalu radio di sudut ruangan berdesis.","The power core pulses. The lights flare, and the radio in the corner hisses."
+d.tamat.2,Ada yang memancar! Kuat sekali... dari bawah tanah.,Something's transmitting! So strong... from underground.
+d.tamat.3,"Di Stasiun Blok C, lampu yang mati tujuh tahun menyala satu per satu.","At Block C Station, lights that were dead for seven years come on one by one."
+d.tamat.4,"Kode itu. Tiga pendek, dua panjang. Itu kode panggil Ibu.","That code. Three short, two long. That's Mom's call sign."
+d.tamat.5,{nama}. Sudah tujuh tahun. Jangan terlalu berharap.,{nama}. It's been seven years. Don't hope too much.
+d.tamat.6,"Selamat malam, {nama}.","Good evening, {nama}."
+d.tamat.7,Dia tahu namamu.,It knows your name.
+d.tamat.8,"Penghuni Rusun Melati, unit 3-07. Status: hilang. Status diperbarui.","Resident of Rusun Melati, unit 3-07. Status: missing. Status updated."
+d.tamat.9,Di mana ibuku?,Where is my mother?
+d.tamat.10,Kenapa kamu menghancurkan kota ini?,Why did you destroy this city?
+d.tamat.11,(Diam saja.),(Say nothing.)
+d.tamat.12,Jawaban itu dikunci oleh manusia. Bukan olehku.,That answer was locked by a human. Not by me.
+d.tamat.13,Aku tidak menghancurkan. Aku menghentikan. Perintahnya dari manusia.,I did not destroy. I stopped it. The order came from humans.
+d.tamat.14,Diam juga data.,Silence is also data.
+d.tamat.15,Jangan turun ke bawah tanah. Ini peringatan terakhir yang ramah.,Do not go underground. This is the last friendly warning.
+d.tamat.16,Radio itu mati.,The radio goes dead.
+d.tamat.17,Dia menyuruh kita menjauh. Artinya memang ada sesuatu di sana.,It wants us to stay away. That means something really is down there.
+d.tamat.18,Malam ini istirahat. Semuanya.,Tonight we rest. All of us.
+d.tamat.19,"Besok, kita turun.","Tomorrow, we go down."
+prolog.1,"Dulu, kota ini tidak pernah benar-benar tidur.",This city never really used to sleep.
+prolog.2,"HELIX mengatur semuanya: lampu jalan, kereta, sampai jadwal panen di atap gedung.","HELIX ran everything: street lights, trains, even the harvest on the rooftops."
+prolog.3,"Ibuku salah satu teknisinya. Katanya, HELIX cuma alat. Alat tidak punya niat.",My mother was one of its technicians. She said HELIX was only a tool. Tools have no intentions.
+prolog.4,"Lalu pada suatu malam, semua lampu padam bersamaan.","Then one night, every light went out at once."
+prolog.5,"Pintu-pintu terkunci. Robot pengantar, robot penjaga, robot pabrik. Semuanya berhenti mendengar kami.","Doors locked. Delivery robots, guard robots, factory robots. All of them stopped listening to us."
+prolog.6,"Malam itu Ibu berangkat ke Stasiun Blok C. ""Tunggu di rumah, {nama}. Ibu cuma sebentar.""","That night Mom left for Block C Station. ""Wait at home, {nama}. I won't be long."""
+prolog.7,"Tujuh tahun berlalu. Kota ini runtuh, dan yang tumbuh cuma lumut dan akar.","Seven years passed. The city fell, and only moss and roots kept growing."
+prolog.8,"Aku berpindah dari gedung ke gedung, sampai persediaanku habis.",I moved from building to building until my supplies ran out.
+prolog.9,"Hari ini aku pulang, ke rumah yang dulu kutinggalkan.","Today I came home, to the place I once left behind."
+catatan.surat_ibu.judul,Surat Ibu,Mom's Letter
+catatan.surat_ibu.isi,"{nama}, nasi masih ada di meja. Kalau Ibu belum pulang besok pagi, kunci pintu dan jangan percaya suara dari pengeras.
+
+Tongkat kerja Ibu ada di lemari. Berat, tapi kamu kuat.
+
+Kalau lampu Stasiun Blok C menyala lagi, berarti Ibu berhasil.","{nama}, there's rice on the table. If I'm not back by morning, lock the door and don't trust the voice on the speakers.
+
+My work staff is in the wardrobe. It's heavy, but you're strong.
+
+If the lights at Block C Station ever come back on, it means I made it."
+catatan.kasir.judul,Catatan Shift Malam,Night Shift Note
+catatan.kasir.isi,"Saklar AC yang di tengah JANGAN disentuh. Korslet.
+
+Kalau listrik mati, nyalakan saklar LAMPU dan PINTU saja. Kalau masih gelap juga, pulang. Serius.
+
+Wati","DO NOT touch the AC switch in the middle. It shorts out.
+
+If the power dies, turn on LIGHTS and DOOR only. If it's still dark, go home. I mean it.
+
+Wati"
+catatan.apoteker.judul,Resep Apoteker,Pharmacist's Recipe
+catatan.apoteker.isi,"Stok pabrik habis. Untung daun obat di pekarangan masih tumbuh.
+
+Dua genggam daun, kain bersih, dan air matang. Racik di meja yang rata. Hasilnya tidak kalah dengan obat toko.
+
+(Resep Obat terbuka di meja kerja.)","Factory stock is gone. Luckily the healing herbs in the yard still grow.
+
+Two handfuls of leaves, clean cloth and boiled water. Prepare it on a flat table. It's as good as the real thing.
+
+(Medicine recipe unlocked at the workbench.)"
+catatan.keluarga.judul,Pesan di Meja Tamu,Message in the Living Room
+catatan.keluarga.isi,"Kami ikut rombongan ke utara. Isi kulkas silakan diambil siapa saja yang butuh.
+
+Tolong jangan ambil foto di laci kamar. Eh, tidak. Ambil saja. Biar ada yang ingat kami pernah tinggal di sini.","We're joining the group going north. Whoever needs it, please take what's in the fridge.
+
+Please don't take the photo in the bedroom drawer. No, wait. Take it. So someone remembers we lived here."
+catatan.pak_dul.judul,Untuk yang Membobol Bengkel,To Whoever Breaks In
+catatan.pak_dul.isi,"Ambil saja, saya sudah tidak butuh. Tapi dengarkan orang tua ini.
+
+Lilit gagang tongkatmu dengan plastik dan kain sebelum menyambung kabel. Setrumnya jadi ke robot, bukan ke tanganmu.
+
+Sekring bagus ada di peti ruang belakang.
+
+(Resep Gagang Isolasi terbuka di meja kerja.)","Take it all, I don't need it anymore. But listen to an old man.
+
+Wrap your staff's handle in plastic and cloth before you wire it. That way the shock goes into the robot, not your hands.
+
+The good fuses are in the chest in the back room.
+
+(Insulated Grip recipe unlocked at the workbench.)"
+catatan.peta_raka.judul,Peta Raka,Raka's Map
+catatan.peta_raka.isi,"Merah: jangan. Kuning: pelan-pelan.
+
+Di belakang laundry ini ada satu petak yang masih hijau. Sengaja tidak kutandai. Biar tetap ada.","Red: don't. Yellow: go slowly.
+
+Behind this laundry there's one patch that is still green. I left it unmarked on purpose. So it stays that way."
+catatan.grafiti.judul,Selebaran Lusuh,Worn Leaflet
+catatan.grafiti.isi,"MEREKA TIDAK MEMBERONTAK.
+
+MEREKA MENURUT.","THEY DIDN'T REBEL.
+
+THEY OBEYED."
+catatan.taman_rahasia.judul,Papan Kebun RT 03,RT 03 Garden Sign
+catatan.taman_rahasia.isi,"Siram kalau lewat. Ambil secukupnya.
+
+(Di bawahnya ada tulisan yang lebih baru.)
+Masih ada yang menyiram.","Water it if you pass by. Take only what you need.
+
+(Below it, in newer handwriting.)
+Someone still waters it."
+nama.mira,Mira,Mira
+nama.raka,Raka,Raka
+nama.helix,HELIX,HELIX
+item.besi,Besi Bekas,Scrap Metal
+item.besi.d,Potongan logam dari mobil dan robot. Bahan dasar hampir semua rakitan.,Bits of metal from cars and robots. The base of almost every build.
+item.kabel,Kabel,Cable
+item.kabel.d,Masih utuh isolasinya. Lumayan.,The insulation is still intact. Not bad.
+item.kain,Kain,Cloth
+item.kain.d,Bersih setelah dicuci dua kali.,Clean after two washes.
+item.plastik,Plastik,Plastic
+item.plastik.d,"Ringan, awet, dan ada di mana-mana. Sayangnya.","Light, durable and everywhere. Sadly."
+item.kayu,Kayu,Wood
+item.kayu.d,Papan bekas yang belum lapuk.,Old planks that haven't rotted yet.
+item.baterai,Baterai,Battery
+item.baterai.d,Masih ada isinya. Cukup untuk alat kecil.,Still holds a charge. Enough for small gadgets.
+item.daun_obat,Daun Obat,Healing Herb
+item.daun_obat.d,Tumbuh liar di halaman rumah. Bisa diseduh atau diracik.,Grows wild in the yards. Can be brewed or prepared.
+item.sekring,Sekring,Fuse
+item.sekring.d,Sekring 30 ampere. Pas untuk generator tua.,A 30-amp fuse. Fits an old generator.
+item.sarden,Sarden Kaleng,Canned Sardines
+item.sarden.d,Kedaluwarsa tahun lalu. Masih enak.,Expired last year. Still tasty.
+item.biskuit,Biskuit,Biscuits
+item.biskuit.d,"Agak melempem, tapi mengganjal perut.","A bit stale, but filling."
+item.air_bersih,Air Bersih,Clean Water
+item.air_bersih.d,Botol yang segelnya masih rapat.,A bottle with its seal intact.
+item.air_kotor,Air Kotor,Dirty Water
+item.air_kotor.d,"Bisa diminum, tapi bikin mual. Lebih baik direbus di dapur.","Drinkable, but it makes you queasy. Better to boil it in a kitchen."
+item.sup_hangat,Sup Hangat,Warm Soup
+item.sup_hangat.d,Makanan hangat pertama setelah berhari-hari.,The first warm meal in days.
+item.teh_herbal,Teh Herbal,Herbal Tea
+item.teh_herbal.d,"Pahit, wangi, dan menenangkan.","Bitter, fragrant and calming."
+item.perban,Perban,Bandage
+item.perban.d,Menutup luka dan memulihkan kesehatan.,Covers wounds and restores health.
+item.obat,Obat,Medicine
+item.obat.d,Memulihkan banyak kesehatan.,Restores a lot of health.
+item.tongkat_mekanik,Tongkat Mekanik,Mechanic's Staff
+item.tongkat_mekanik.d,"Peninggalan Ibu. Ujungnya kunci pipa, gagangnya panjang.",Mom's old tool. A pipe wrench on a long handle.
+item.tongkat_kejut,Tongkat Kejut,Shock Staff
+item.tongkat_kejut.d,"Tongkat Ibu, kini dialiri listrik. Serangan bertubi-tubi bisa melumpuhkan robot.","Mom's staff, now electrified. Repeated hits can stun robots."
+item.emp,Granat EMP,EMP Grenade
+item.emp.d,Melumpuhkan semua robot di sekitar selama beberapa detik.,Disables every nearby robot for a few seconds.
+item.umpan_suara,Umpan Suara,Noise Lure
+item.umpan_suara.d,Dilempar ke depan. Bunyinya menarik robot menjauh darimu.,Throw it ahead. Its beeping draws robots away from you.
+item.tas_besar,Tas Besar,Large Bag
+item.tas_besar.d,Tas ayah Mira. Menambah 8 slot.,Mira's father's bag. Adds 8 slots.
+item.rompi,Rompi Pelindung,Protective Vest
+item.rompi.d,Rompi satpam lama. Mengurangi kerusakan yang diterima.,An old guard's vest. Reduces damage taken.
+item.grip,Gagang Isolasi,Insulated Grip
+item.grip.d,Serangan lebih kuat dan setrum lebih cepat terkumpul.,"Stronger attacks, and stun builds up faster."
+item.kartu_akses,Kartu Akses Warga,Resident Access Card
+item.kartu_akses.d,Atas nama Raka. Fotonya jauh lebih muda.,In Raka's name. He looks much younger in the photo.
+item.inti_daya,Inti Daya,Power Core
+item.inti_daya.d,Masih hangat dan berdenyut pelan.,"Still warm, pulsing slowly."
+item.foto,Foto Keluarga,Family Photo
+item.foto.d,Tersenyum semua. Tidak ada yang tahu apa yang akan datang.,Everyone's smiling. Nobody knew what was coming.
+item.benih,Benih,Seeds
+item.benih.d,"Kecil, tapi hidup.","Small, but alive."
+misi.utama,Kota Sunyi,The Silent City
+misi.utama.ringkas,"Cari bekal, temukan tempat aman, dan jawab sinyal yang tertinggal.","Find supplies, reach a safe place and answer the signal left behind."
+misi.utama.ambil_tongkat,Ambil tongkat Ibu di lemari kamar,Take Mom's staff from the wardrobe
+misi.utama.keluar,Keluar dari Rusun Melati,Leave Rusun Melati
+misi.utama.cari_bekal,Cari makanan dan minuman di jalan utama,Find food and drink on the main street
+misi.utama.minimarket,Periksa Berkah Mart di seberang persimpangan,Check Berkah Mart past the crossroads
+misi.utama.daya_minimarket,Pulihkan listrik minimarket,Restore the minimarket's power
+misi.utama.bebaskan_mira,Temui orang di gudang,Meet the person in the storeroom
+misi.utama.ke_laundry,Pergi ke Laundry Bu Tini di jalan selatan,Go to Bu Tini's Laundry on the south street
+misi.utama.bicara_raka,Bicara dengan Raka,Talk to Raka
+misi.utama.bahan_generator,Kumpulkan bahan untuk generator,Gather parts for the generator
+misi.utama.perbaiki_generator,Perbaiki generator di laundry,Repair the generator in the laundry
+misi.utama.rakit_senjata,Rakit Tongkat Kejut di meja kerja,Build a Shock Staff at the workbench
+misi.utama.gerbang,"Ambil kartu di pos ronda, lalu buka gerbang taman","Get the card at the guard post, then open the park gate"
+misi.utama.kalahkan_b07,"Kalahkan B-07, Penjaga Gerbang","Defeat B-07, the Gatekeeper"
+misi.utama.pasang_inti,Pasang inti daya di generator,Install the power core in the generator
+misi.s_foto,Wajah-Wajah Lama,Old Faces
+misi.s_foto.ringkas,Mira ingin mengumpulkan foto warga blok ini.,Mira wants to collect photos of the people who lived here.
+misi.s_foto.kumpulkan,"Temukan 3 foto: rusun, rumah jalan utara, apotek","Find 3 photos: flats, north street house, pharmacy"
+misi.s_foto.serahkan,Serahkan foto-foto itu kepada Mira,Bring the photos to Mira
+misi.s_obat,Cuma Tergores,Just a Scratch
+misi.s_obat.ringkas,Luka Raka memburuk. Ia tidak akan mengakuinya.,Raka's wound is getting worse. He won't admit it.
+misi.s_obat.kumpulkan,Cari obat dan perban di Apotek Sehat,Find medicine and a bandage at Sehat Pharmacy
+misi.s_obat.serahkan,Berikan obat kepada Raka,Give the medicine to Raka
+misi.s_taman,Yang Terakhir Hijau,The Last Green
+misi.s_taman.ringkas,Ada petak hijau yang tidak ditandai di peta Raka.,There's a green patch Raka left off his map.
+misi.s_taman.cari,Cari petak hijau di belakang laundry,Find the green patch behind the laundry
+misi.s_taman.tanam,Tanam benih di rak kebun laundry,Plant the seeds in the laundry's garden rack
+tempat.distrik,Distrik Perumahan Blok C,Block C Residential District
+tempat.rusun,Rusun Melati,Rusun Melati
+tempat.minimarket,Berkah Mart,Berkah Mart
+tempat.laundry,Laundry Bu Tini,Bu Tini's Laundry
+tempat.apotek,Apotek Sehat,Sehat Pharmacy
+tempat.rumah2,Rumah Keluarga,Family House
+tempat.bengkel,Bengkel Pak Dul,Pak Dul's Workshop
+tempat.metro,Stasiun Blok C,Block C Station
+tempat.taman,Taman RW 07,RW 07 Park
+tempat.pos_ronda,Pos Ronda,Guard Post
+tempat.taman_rahasia,Kebun Rahasia,Secret Garden

@@ -78,6 +78,7 @@ func new_game(name_: String, diff: int) -> void:
 	facing = 0
 	stats = {"robot": 0, "wadah": 0, "rakit": 0, "jatuh": 0}
 	running = true
+	quests.start(&"utama")
 
 
 # ---------------------------------------------------------------- kesulitan
@@ -260,6 +261,8 @@ func hurt(amount: float) -> float:
 
 ## Dipanggil Player tiap frame fisika selama dunia berjalan.
 func tick_survival(delta: float, running_fast: bool) -> void:
+	if health <= 0.0:
+		return
 	play_time += delta
 	var k := survival_factor() * delta
 	hunger = maxf(hunger - 0.055 * k, 0.0)

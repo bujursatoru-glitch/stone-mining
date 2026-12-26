@@ -4,7 +4,7 @@ extends CharacterBody2D
 
 const FRAMES := preload("res://assets/enemies/brute.tres")
 const DIRS := ["s", "se", "e", "ne", "n", "nw", "w", "sw"]
-const BASE_HP := 430.0
+const BASE_HP := 620.0
 
 var health := BASE_HP
 var max_health := BASE_HP

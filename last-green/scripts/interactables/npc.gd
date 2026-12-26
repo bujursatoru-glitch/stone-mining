@@ -78,6 +78,8 @@ func current_talk() -> String:
 
 
 func refresh() -> void:
+	if not is_inside_tree():
+		return
 	super()
 	if _mark:
 		var t := current_talk()

@@ -6,15 +6,16 @@ const DIR := "user://simpan"
 const AUTO := 0
 const SLOTS := 3  ## slot manual 1..3; slot 0 = otomatis
 
+var folder := DIR  ## diganti oleh uji otomatis supaya simpanan pemain tidak tersentuh
 var _pending := false
 
 
 func _ready() -> void:
-	DirAccess.make_dir_recursive_absolute(DIR)
+	DirAccess.make_dir_recursive_absolute(folder)
 
 
 func path(slot: int) -> String:
-	return "%s/slot_%d.json" % [DIR, slot]
+	return "%s/slot_%d.json" % [folder, slot]
 
 
 ## Autosave ditunda ke akhir frame, jadi beberapa pemicu di frame yang sama hanya menulis sekali.
@@ -30,6 +31,7 @@ func request_autosave() -> void:
 
 func save(slot: int) -> bool:
 	Router.capture_player()
+	DirAccess.make_dir_recursive_absolute(folder)
 	var body := JSON.stringify(Game.to_data())
 	var wrap := {"game": "LAST GREEN", "version": VERSION, "saved_at": Time.get_unix_time_from_system(), "checksum": body.sha256_text(), "data": body}
 	var target := path(slot)

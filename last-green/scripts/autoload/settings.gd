@@ -10,7 +10,7 @@ const DEFAULTS := {
 ## Tombol bawaan. Bisa diganti lewat menu Kontrol.
 const ACTIONS := {
 	"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT], "move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN],
-	"walk": [KEY_CTRL], "attack": [KEY_J], "heavy": [KEY_K], "dodge": [KEY_SPACE], "interact": [KEY_E], "gadget": [KEY_Q],
+	"walk": [KEY_SHIFT, KEY_CTRL], "attack": [KEY_J], "heavy": [KEY_K], "dodge": [KEY_SPACE], "interact": [KEY_E], "gadget": [KEY_Q],
 	"quick_1": [KEY_1], "quick_2": [KEY_2], "quick_3": [KEY_3], "bag": [KEY_TAB, KEY_I], "map": [KEY_M], "pause": [KEY_ESCAPE, KEY_P],
 }
 const PADS := {
@@ -22,6 +22,7 @@ const REMAPPABLE: Array[String] = ["attack", "heavy", "dodge", "interact", "gadg
 enum Graphics { LOW, BALANCED, HIGH }
 
 var data: Dictionary = DEFAULTS.duplicate(true)
+var persist := true  ## uji otomatis mematikan ini supaya pengaturan pemain tidak tertimpa
 
 
 func _enter_tree() -> void:
@@ -119,6 +120,8 @@ func _register_actions() -> void:
 
 
 func save() -> void:
+	if not persist:
+		return
 	var cfg := ConfigFile.new()
 	for k: String in data:
 		cfg.set_value("setelan", k, data[k])

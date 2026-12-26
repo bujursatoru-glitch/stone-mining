@@ -1,0 +1,68 @@
+extends SceneTree
+## Alat potret layar untuk pemeriksaan visual:
+##   xvfb-run -a godot --path . --resolution 1280x720 -s tests/shot.gd -- <folder> <area:x:y[:bendera,bendera][:aksi]> ...
+## x,y dalam petak (32 px); gunakan nama penanda dengan format area:@penanda
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	_run.call_deferred(args)
+
+
+func _run(args: PackedStringArray) -> void:
+	await process_frame
+	var game := root.get_node("Game")
+	var router := root.get_node("Router")
+	root.get_node("Settings").put("show_touch", 1, false)
+	for i in range(1, args.size()):
+		var p := args[i].split(":")
+		if p[0].begins_with("scene="):
+			change_scene_to_file("res://scenes/%s.tscn" % p[0].substr(6))
+			await create_timer(float(p[1]) if p.size() > 1 else 1.5).timeout
+			await _save(args[0], "%02d_%s" % [i, p[0].substr(6).get_file()])
+			continue
+		game.new_game("Sena", 1)
+		game.world_seed = 5
+		var place := p[1]
+		var rest := 2
+		if place.begins_with("@"):
+			game.marker = place.substr(1)
+		else:
+			game.position = Vector2(float(p[1]), float(p[2])) * 32.0
+			rest = 3
+		game.level_id = p[0]
+		game.give(&"tongkat_mekanik", 1, true)
+		if p.size() > rest and p[rest] != "":
+			for f in p[rest].split(","):
+				if f.begins_with("item="):
+					game.give(StringName(f.substr(5)), 3, true)
+				else:
+					game.flags[f] = true
+		change_scene_to_file("res://scenes/world/game.tscn")
+		await create_timer(1.0).timeout
+		if p.size() > rest + 1:
+			await _act(p[rest + 1], router)
+		await _save(args[0], "%02d_%s" % [i, p[0]])
+	quit()
+
+
+func _act(what: String, router: Node) -> void:
+	var ui: Node = router.world.ui
+	var c := what.split("=")
+	match c[0]:
+		"menu": ui.menu.open(c[1])
+		"talk": ui.start_dialogue(c[1])
+		"note": ui.open(&"note", c[1])
+		"open": ui.open(StringName(c[1]))
+		"press": router.world.player.press(c[1])
+	ui._sync()
+	await create_timer(float(c[2]) if c.size() > 2 else 1.0, true).timeout
+
+
+func _save(dir: String, name_: String) -> void:
+	if OS.has_environment("DEBUG_SHOT"):
+		var w: Node = root.get_node("Router").world
+		if w:
+			print(name_, " cam ", w.camera.global_position, w.camera.get_screen_center_position(), " player ", w.player.global_position, " vp ", w.viewport.size, " mod ", w.level.get_node("Cahaya").color, " paused ", paused)
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s/%s.png" % [dir, name_])

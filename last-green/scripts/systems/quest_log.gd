@@ -74,6 +74,10 @@ func check() -> void:
 	if _checking:
 		return
 	_checking = true
+	for id: String in DB.quests:
+		var auto: String = DB.quests[id].get("auto", "")
+		if auto != "" and Game.test(auto):
+			start(StringName(id))
 	var moved := true
 	while moved:
 		moved = false

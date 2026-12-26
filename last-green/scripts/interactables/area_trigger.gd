@@ -27,11 +27,15 @@ func _ready() -> void:
 
 
 func _retry() -> void:
+	if not is_inside_tree():
+		return
 	if not get_overlapping_bodies().is_empty():
 		_try.call_deferred()
 
 
 func _try() -> void:
+	if not is_inside_tree():
+		return
 	if condition != "" and not Game.test(condition):
 		return
 	if place != "":

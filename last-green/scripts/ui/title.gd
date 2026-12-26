@@ -12,7 +12,7 @@ var _leaf_tex: Array[Texture2D] = []
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	Sound.music("musik_judul")
 	Sound.ambience("suasana_kota")
 	for i in 5:
@@ -29,7 +29,7 @@ func _ready() -> void:
 		_leaves.append([randf() * 900.0, randf() * 360.0, randf_range(14, 34), randf() * 9.0])
 	var over := LeafLayer.new()
 	over.owner_ref = self
-	over.set_anchors_preset(PRESET_FULL_RECT)
+	over.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	over.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(over)
 	var logo := TextureRect.new()

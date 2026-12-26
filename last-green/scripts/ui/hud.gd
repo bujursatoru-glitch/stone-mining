@@ -24,10 +24,10 @@ var _recent: Dictionary = {}
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_flash = ColorRect.new()
-	_flash.set_anchors_preset(PRESET_FULL_RECT)
+	_flash.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_flash.mouse_filter = MOUSE_FILTER_IGNORE
 	_flash.color = Color(0, 0, 0, 0)
 	add_child(_flash)
@@ -136,6 +136,11 @@ func _build_misc() -> void:
 	_boss_bar = _bar("merah", 230.0, 12.0)
 	_boss_box.add_child(_boss_bar)
 	add_child(_boss_box)
+	var hint := HintBox.new()
+	hint.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
+	hint.grow_horizontal = GROW_DIRECTION_BOTH
+	hint.offset_top = 40
+	add_child(hint)
 
 
 # ---------------------------------------------------------------- isi
@@ -206,6 +211,8 @@ func _draw() -> void:
 
 
 func refresh_quest() -> void:
+	if not is_inside_tree():
+		return
 	UiKit.clear(_quest_box)
 	var id := Game.quests.tracked
 	if id == &"" or not Game.quests.active.has(id):
@@ -228,6 +235,8 @@ func refresh_quest() -> void:
 
 
 func _toast(text: String, icon: StringName) -> void:
+	if not is_inside_tree():
+		return
 	if text == "" or Time.get_ticks_msec() - int(_recent.get(text, -5000)) < 1600:
 		return
 	_recent[text] = Time.get_ticks_msec()
@@ -235,6 +244,8 @@ func _toast(text: String, icon: StringName) -> void:
 
 
 func _item_toast(id: StringName, amount: int) -> void:
+	if not is_inside_tree():
+		return
 	_push_toast("%s +%d" % [DB.item(id).display_name(), amount], DB.item(id).icon, UiKit.GREEN)
 
 
@@ -261,12 +272,16 @@ func _push_toast(text: String, tex: Texture2D, color := UiKit.CREAM) -> void:
 
 
 func _quest_banner(kind: String, id: StringName, sfx: String) -> void:
+	if not is_inside_tree():
+		return
 	Sound.play(sfx, -2.0)
 	_push_toast("%s: %s" % [tr(kind), tr("misi.%s" % id)], DB.ui_icon(&"i_misi"), UiKit.AMBER)
 	refresh_quest()
 
 
 func show_place(key: String) -> void:
+	if not is_inside_tree():
+		return
 	if key == "":
 		return
 	_place.text = tr(key)
@@ -277,6 +292,8 @@ func show_place(key: String) -> void:
 
 
 func _boss_changed(ratio: float, phase: int) -> void:
+	if not is_inside_tree():
+		return
 	create_tween().tween_property(_boss_bar, "value", ratio * 100.0, 0.18)
 	_boss_name.modulate = Color(1, 0.7, 0.62) if phase == 2 else Color.WHITE
 

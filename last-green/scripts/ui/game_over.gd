@@ -4,10 +4,10 @@ extends Control
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var dim := ColorRect.new()
 	dim.color = Color(0.09, 0.03, 0.06, 0.0)
-	dim.set_anchors_preset(PRESET_FULL_RECT)
+	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(dim)
 	create_tween().tween_property(dim, "color:a", 0.86, 0.8)
 	var v := UiKit.vbox(8)

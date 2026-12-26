@@ -70,6 +70,8 @@ func start_dialogue(id: String) -> void:
 
 
 func open(screen: StringName, arg: Variant = null) -> void:
+	if not is_inside_tree():
+		return
 	match screen:
 		&"craft":
 			menu.open("craft", arg)
@@ -97,6 +99,8 @@ func _show(c: Control) -> void:
 
 
 func _on_died() -> void:
+	if not is_inside_tree():
+		return
 	await get_tree().create_timer(1.9, true).timeout
 	if Router.world and Game.health <= 0.0:
 		_show(GameOver.new())
@@ -105,6 +109,8 @@ func _on_died() -> void:
 
 ## Dunia dijeda selama ada layar terbuka; kontrol pemain mati selama dialog.
 func _sync() -> void:
+	if not is_inside_tree():
+		return
 	var blocked := is_blocked()
 	touch.enabled = not blocked
 	hud.visible = not dialogue.active and not menu.visible

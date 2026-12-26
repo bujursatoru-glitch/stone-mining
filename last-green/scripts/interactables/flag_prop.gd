@@ -23,6 +23,8 @@ func _ready() -> void:
 
 
 func _apply(first := false) -> void:
+	if not is_inside_tree():
+		return
 	var on := Game.test(condition)
 	if on == _was and not first:
 		return

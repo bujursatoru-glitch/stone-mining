@@ -82,6 +82,8 @@ func surface_at(p: Vector2) -> String:
 
 
 func refresh_light(smooth := false) -> void:
+	if not is_inside_tree():
+		return
 	var color := tint
 	var n := 0.35 if indoor else 0.0
 	if indoor:

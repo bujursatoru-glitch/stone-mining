@@ -19,7 +19,7 @@ var _leaving := false
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	Sound.music("musik_cerita")
 	Sound.ambience("suasana_kota")
 	_old = _layer()

@@ -1,2 +1,194 @@
 keys,id,en
 ui.masuk,Masuk,Enter
+ui.periksa,Periksa,Inspect
+ui.geledah,Geledah,Search
+ui.petik,Petik,Pick
+ui.ambil,Ambil,Take
+ui.baca,Baca,Read
+ui.bicara,Bicara,Talk
+ui.istirahat,Istirahat,Rest
+ui.terkunci,Terkunci,Locked
+ui.butuh,Butuh: %s,Needs: %s
+ui.tekan_saklar,Tekan saklar,Flip switch
+ui.daya_pulih,Listrik pulih,Power restored
+ui.pakai_meja,Meja kerja,Workbench
+ui.pakai_dapur,Dapur,Kitchen
+ui.perbaiki_generator,Perbaiki generator,Repair generator
+ui.pasang_inti,Pasang inti daya,Install power core
+ui.tanam_benih,Tanam benih,Plant seeds
+ui.ambil_benih,Ambil benih,Take seeds
+ui.buka_gerbang,Terminal gerbang,Gate terminal
+saklar.lampu,Saklar LAMPU,LIGHTS switch
+saklar.ac,Saklar AC,AC switch
+saklar.pintu,Saklar PINTU,DOOR switch
+ui.tas_penuh,Tas penuh,Bag is full
+ui.stamina_habis,Stamina habis,Out of stamina
+ui.belum_perlu,Belum perlu dipakai sekarang,No need for that right now
+ui.tanpa_alat,Belum punya alat,No gadget yet
+ui.tanpa_senjata,Belum punya senjata,No weapon yet
+ui.serangan_senyap,Serangan senyap!,Sneak attack!
+ui.inti_terbuka,Intinya terbuka. Serang!,Its core is open. Strike!
+ui.simpan_cadangan,"Simpanan rusak, cadangan dipulihkan","Save was damaged, backup restored"
+ui.anak_judul,Bab 1: Kota Sunyi,Chapter 1: The Silent City
+ui.lanjutkan,Lanjutkan,Continue
+ui.main_baru,Main Baru,New Game
+ui.muat,Muat,Load
+ui.setelan,Pengaturan,Settings
+ui.kredit,Kredit,Credits
+ui.keluar,Keluar,Quit
+ui.kredit_isi,"LAST GREEN, irisan pertama yang bisa dimainkan.
+
+Cerita, gambar, musik, dan suara dibuat khusus untuk game ini dan dihasilkan dari kode di folder tools/.
+
+Huruf: Pixelify Sans dan Jersey 10 (SIL Open Font License 1.1).
+Mesin: Godot Engine (lisensi MIT).","LAST GREEN, first playable slice.
+
+Story, art, music and sound were made for this game and are generated from the code in tools/.
+
+Fonts: Pixelify Sans and Jersey 10 (SIL Open Font License 1.1).
+Engine: Godot Engine (MIT license)."
+ui.nama_tokoh,Nama tokoh,Your name
+ui.kesulitan,Tingkat kesulitan,Difficulty
+ui.sulit_0,Cerita,Story
+ui.sulit_1,Normal,Normal
+ui.sulit_2,Penyintas,Survivor
+ui.sulit_info_0,Robot lebih lemah dan kebutuhan turun pelan. Cocok untuk menikmati cerita.,Weaker robots and slower needs. Best for enjoying the story.
+ui.sulit_info_1,"Seimbang antara bertahan hidup, bertarung, dan cerita.","A balance of survival, combat and story."
+ui.sulit_info_2,"Robot lebih waspada, serangan lebih sakit, barang lebih langka.","Sharper robots, harder hits, scarcer loot."
+ui.mulai,Mulai,Start
+ui.otomatis,Otomatis,Automatic
+ui.slot,Slot %d,Slot %d
+ui.kosong,Kosong,Empty
+ui.hari,Hari,Day
+ui.tab_tas,Tas,Bag
+ui.tab_rakit,Rakit,Craft
+ui.tab_misi,Misi,Quests
+ui.tab_peta,Peta,Map
+ui.tab_sistem,Sistem,System
+ui.kat_semua,Semua,All
+ui.kat_makan,Makan,Food
+ui.kat_bahan,Bahan,Parts
+ui.kat_alat,Alat,Gear
+ui.kat_cerita,Cerita,Story
+ui.isi_tas,%d dari %d slot terisi,%d of %d slots used
+ui.pilih_barang,Pilih barang untuk melihat rinciannya.,Select an item to see its details.
+ui.punya,Dimiliki: %d,Owned: %d
+ui.efek_hp,Kesehatan,Health
+ui.efek_lapar,Kenyang,Food
+ui.efek_haus,Minum,Water
+ui.efek_stamina,Stamina,Stamina
+ui.efek_hangat,Hangat,Warm
+ui.efek_mual,Mual,Queasy
+ui.serangan,Serangan,Attack
+ui.setrum,Setrum,Stun
+ui.pakai,Pakai,Use
+ui.pasang,Pasang,Equip
+ui.terpasang,Terpasang,Equipped
+ui.slot_cepat,Slot cepat,Quick slot
+ui.buang,Taruh satu di tanah,Drop one
+ui.senjata,Senjata,Weapon
+ui.pelindung,Pelindung,Armor
+ui.gagang,Gagang,Grip
+ui.alat,Alat,Gadget
+ui.rakit_lapangan,Rakit di lapangan,Field crafting
+ui.meja_kerja,Meja kerja,Workbench
+ui.dapur,Dapur,Kitchen
+ui.bahan,Bahan,Materials
+ui.butuh_meja,Hanya bisa dirakit di meja kerja safehouse.,Can only be built at the safehouse workbench.
+ui.butuh_dapur,Hanya bisa dimasak di dapur safehouse.,Can only be cooked in the safehouse kitchen.
+ui.masak,Masak,Cook
+ui.rakit,Rakit,Craft
+ui.misi_aktif,Sedang berjalan,Active
+ui.misi_beres,Selesai,Completed
+ui.misi_baru,Misi baru,New quest
+ui.misi_tamat,Misi selesai,Quest complete
+ui.catatan,Catatan,Notes
+ui.lacak,Tandai di peta,Track
+ui.dilacak,Sedang ditandai,Tracking
+ui.makanan,Makanan,Food
+ui.minuman,Minuman,Drink
+ui.terjelajah,%d%% terjelajah,%d%% explored
+ui.tempat,Tempat ditemukan,Places found
+ui.muat_terakhir,Muat simpanan terakhir,Load last save
+ui.ke_judul,Ke layar judul,To title screen
+ui.info_simpan,Permainan tersimpan otomatis saat pindah area dan saat misi maju. Simpan manual di ranjang safehouse.,The game autosaves when you change area and when quests advance. Save manually at the safehouse bed.
+ui.set_umum,Umum,General
+ui.set_audio,Suara,Audio
+ui.set_kontrol,Kontrol,Controls
+ui.set_akses,Kenyamanan,Comfort
+ui.bahasa,Bahasa,Language
+ui.grafik,Grafik,Graphics
+ui.rendah,Rendah,Low
+ui.sedang,Seimbang,Balanced
+ui.tinggi,Tinggi,High
+ui.fps,Batas FPS,FPS limit
+ui.penanda,Penanda tujuan misi,Quest marker
+ui.kecepatan_teks,Kecepatan teks,Text speed
+ui.atur_ulang,Kembalikan semua ke awal,Reset everything
+ui.vol_utama,Volume utama,Master volume
+ui.vol_musik,Musik,Music
+ui.vol_sfx,Efek suara,Sound effects
+ui.vol_suara,Suara tokoh,Character voices
+ui.tombol_sentuh,Tombol sentuh,Touch buttons
+ui.tampil,Tampil,Show
+ui.sembunyi,Sembunyi,Hide
+ui.sens_stik,Kepekaan joystick,Joystick sensitivity
+ui.stik_bebas,Joystick mengikuti jari,Joystick follows finger
+ui.pudar_tombol,Kejelasan tombol,Button opacity
+ui.getar,Getaran,Vibration
+ui.atur_letak,Pindahkan tombol,Move buttons
+ui.papan_ketik,Papan ketik,Keyboard
+ui.ukuran_teks,Ukuran teks,Text size
+ui.ukuran_ui,Ukuran tombol,Button size
+ui.guncangan,Guncangan kamera,Camera shake
+ui.kilat,Kilatan layar,Screen flash
+ui.seret_tombol,Seret tombol ke tempat yang nyaman,Drag the buttons to where they feel right
+ui.semula,Letak semula,Reset layout
+ui.selesai,Selesai,Done
+ui.tutup,Tutup,Close
+ui.kembali,Kembali,Back
+ui.lewati,Lewati,Skip
+ui.safehouse,Tempat Aman,Safehouse
+ui.istirahat_info,"Kesehatan dan tenaga pulih penuh. Hari berganti, dan robot patroli kembali ke posnya.",Restores health and energy. A day passes and patrol robots return to their posts.
+ui.simpan,Simpan permainan,Save game
+ui.pilih_slot,Simpan ke slot mana?,Save to which slot?
+ui.tersimpan,Permainan tersimpan,Game saved
+ui.gagal_simpan,Gagal menyimpan,Could not save
+ui.segar,Tubuh terasa segar,You feel refreshed
+ui.kalah,Kamu terjatuh,You fell
+ui.coba_lagi,Coba lagi,Try again
+ui.saran_1,Lingkaran atau garis merah di lantai menandai serangan. Menghindar tepat sebelum serangan itu datang.,Red circles and lines on the floor mark attacks. Dodge right before they land.
+ui.saran_2,Berjalan pelan tidak terdengar robot. Serangan dari belakang memberi kerusakan dua kali lipat.,Robots can't hear slow walking. Attacks from behind deal double damage.
+ui.saran_3,"Dua lembar kain bisa menjadi satu perban, di mana saja.","Two pieces of cloth make a bandage, anywhere."
+ui.saran_4,Granat EMP melumpuhkan semua robot di sekitar. Rakit di meja kerja.,EMP grenades disable all nearby robots. Build them at the workbench.
+ui.b07,B-07  PENJAGA GERBANG,B-07  THE GATEKEEPER
+ui.bab1_tamat,Bab 1 Selesai,Chapter 1 Complete
+ui.bab1_sub,Kota Sunyi,The Silent City
+ui.waktu,Waktu bermain,Play time
+ui.robot_hancur,Robot dikalahkan,Robots defeated
+ui.wadah_digeledah,Tempat digeledah,Places searched
+ui.barang_dirakit,Barang dirakit,Items crafted
+ui.misi_sampingan,Misi sampingan,Side quests
+ui.bersambung,Bersambung ke Bab 2: Sinyal di Bawah Tanah,To be continued in Chapter 2: Signal Underground
+ui.terus_jelajah,Terus menjelajah,Keep exploring
+aksi.attack,Serang,Attack
+aksi.heavy,Serangan kuat,Heavy attack
+aksi.dodge,Menghindar,Dodge
+aksi.interact,Interaksi,Interact
+aksi.gadget,Alat,Gadget
+aksi.quick_1,Slot cepat 1,Quick slot 1
+aksi.quick_2,Slot cepat 2,Quick slot 2
+aksi.quick_3,Slot cepat 3,Quick slot 3
+aksi.bag,Buka tas,Open bag
+aksi.map,Buka peta,Open map
+petunjuk.gerak,Geser joystick di kiri untuk berjalan. Dorong penuh untuk berlari.,Move the left stick to walk. Push it all the way to run.
+petunjuk.gerak_pc,"WASD untuk bergerak, tahan Shift untuk berjalan pelan.","WASD to move, hold Shift to walk slowly."
+petunjuk.aksi,"Dekati benda yang bersinar, lalu tekan tombol tangan.",Walk up to something that glints and press the hand button.
+petunjuk.aksi_pc,"Dekati benda yang bersinar, lalu tekan %s.",Walk up to something that glints and press %s.
+petunjuk.serang,"Tombol merah untuk menyerang, tiga kali berturut-turut untuk kombo. Tombol kuning lebih kuat tapi lambat.","The red button attacks, three in a row for a combo. The yellow one is stronger but slow."
+petunjuk.serang_pc,"%s menyerang, tiga kali untuk kombo. %s lebih kuat tapi lambat.","%s attacks, three in a row for a combo. %s is stronger but slow."
+petunjuk.hindar,Tanda merah di lantai berarti serangan. Tekan tombol biru untuk berguling.,Red marks on the floor mean an attack. Press the blue button to roll.
+petunjuk.hindar_pc,Tanda merah di lantai berarti serangan. Tekan %s untuk berguling.,Red marks on the floor mean an attack. Press %s to roll.
+petunjuk.rakit,"Dua kain bisa dirakit menjadi perban. Buka tas, lalu tab Rakit.","Two cloths make a bandage. Open the bag, then the Craft tab."
+petunjuk.lapar,Kenyang dan segar membuat stamina penuh. Pakai makanan lewat slot cepat di bawah.,Staying fed keeps your stamina full. Use food from the quick slots below.
+petunjuk.senyap,"Robot belum melihatmu. Jalan pelan dari belakang, serangan pertama jadi dua kali lipat.",It hasn't seen you. Walk slowly from behind and your first hit deals double.

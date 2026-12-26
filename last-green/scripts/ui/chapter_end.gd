@@ -4,16 +4,16 @@ extends Control
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var bg := TextureRect.new()
 	bg.texture = load("res://assets/ui/latar/cg_metro.png")
-	bg.set_anchors_preset(PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	add_child(bg)
 	var dim := ColorRect.new()
 	dim.color = Color(0.04, 0.05, 0.09, 0.55)
-	dim.set_anchors_preset(PRESET_FULL_RECT)
+	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(dim)
 	var v := UiKit.vbox(7)
 	v.set_anchors_and_offsets_preset(PRESET_CENTER)

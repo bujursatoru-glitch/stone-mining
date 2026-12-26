@@ -37,6 +37,7 @@
   },
   "s_taman": {
     "type": "side",
+    "auto": "tahu_taman",
     "steps": [
       {"id": "cari", "collect": [{"items": ["benih"], "n": 1}], "at": ["distrik", "tunas"]},
       {"id": "tanam", "flag": "benih_ditanam", "at": ["laundry", "kebun"]}

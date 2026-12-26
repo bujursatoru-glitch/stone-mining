@@ -35,6 +35,8 @@ func _ready() -> void:
 
 
 func _refresh() -> void:
+	if not is_inside_tree():
+		return
 	_on = condition == "" or Game.test(condition)
 	visible = _on
 	set_process(_on and flicker > 0.0)

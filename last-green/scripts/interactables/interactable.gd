@@ -80,6 +80,8 @@ func is_done() -> bool:
 
 ## Dipanggil setiap kali penanda cerita berubah.
 func refresh() -> void:
+	if not is_inside_tree():
+		return
 	if hide_when_false:
 		visible = condition == "" or Game.test(condition)
 		if prop:
