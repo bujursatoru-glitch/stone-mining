@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/sup_hangat.tres" id="1_1y027"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_wsnow"]
+
+[resource]
+script = ExtResource("2_wsnow")
+id = &"sup_hangat"
+icon = ExtResource("1_1y027")
+category = 1
+stack_limit = 5
+recipe = &"sup_hangat"
+health = 12.0
+hunger = 48.0
+thirst = 18.0
+effect = &"hangat"
+effect_time = 150.0

@@ -168,4 +168,4 @@ def app_icon():
     s = 108; x, y = grid(s, s); bgc = np.array([hexc(q) for q in ("#1c2340", "#454470", "#ab637c", "#f4b07a", "#fbd79a")]); d = np.hypot(x - 54, y - 60); t = y / s * 4.2 + BAY[y.astype(int) % 4, x.astype(int) % 4] * .6 - .2; b = cv(s, s); b[..., 3] = 255; b[..., :3] = bgc[np.clip(t.astype(int), 0, 4)]; b[d < 31] = C("#ffe6b0"); b[(d < 31) & (x < 60) & (d > 27)] = C("#fff6d8")
     g = np.random.default_rng(4); q = 0
     while q < s: w = int(g.integers(7, 15)); h = int(g.integers(18, 46)); b[s - h:, q:q + w] = C("#2b2b4c"); q += w + int(g.integers(0, 4))
-    j = tunas_cg(); n = 144; f = cv(n, n); c = j[44:, 220 - n // 2:220 + n // 2][:n]; f[n - c.shape[0]:, :] = c; f[:-10] = f[10:].copy(); f[-10:] = f[-11:-10]; c = j[60:165, 220 - 54:220 + 54]; q = cv(s, s); q[s - c.shape[0]:] = c; return b, f, q
+    j = tunas_cg(); n = 216; f = cv(n, n); k = j[12:, 220 - n // 2:220 + n // 2]; f[:k.shape[0]] = k; b0 = np.where(f[:, 4, 3] > 0)[0].max(); f[b0 - 1:] = f[b0 - 3:b0 - 2]; c = j[60:165, 220 - 54:220 + 54]; q = cv(s, s); q[s - c.shape[0]:] = c; return b, f, q

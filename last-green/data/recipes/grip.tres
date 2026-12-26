@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_c0slw"]
+
+[resource]
+script = ExtResource("1_c0slw")
+id = &"grip"
+result = &"grip"
+ingredients = Dictionary[StringName, int]({
+&"kabel": 1,
+&"kain": 2,
+&"plastik": 2
+})
+station = 1
+unlock_flag = &"resep_grip"

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_2afda"]
+
+[resource]
+script = ExtResource("1_2afda")
+id = &"air_bersih"
+result = &"air_bersih"
+ingredients = Dictionary[StringName, int]({
+&"air_kotor": 2
+})
+station = 2

@@ -1,0 +1,98 @@
+class_name RobotManager
+extends Node
+## Memunculkan robot di sekitar pemain dan mengembalikannya ke kolam saat jauh, sehingga hanya sedikit yang aktif.
+
+const SCENE := "res://scenes/enemies/%s.tscn"
+const NEAR := 560.0
+const FAR := 760.0
+
+var active: Dictionary = {}  ## uid -> Robot
+var _spawns: Array[RobotSpawn] = []
+var _pool: Dictionary = {}
+var _parent: Node2D
+var _tick := 0.0
+
+
+func bind(level: Level) -> void:
+	active.clear()
+	_pool.clear()
+	_spawns.clear()
+	_parent = level.objects
+	for s in level.find_children("*", "RobotSpawn", true, false):
+		_spawns.append(s)
+	_tick = 0.0
+	update()
+
+
+func _physics_process(delta: float) -> void:
+	_tick -= delta
+	if _tick <= 0.0:
+		_tick = 0.35
+		update()
+
+
+func _uid(s: RobotSpawn) -> String:
+	return "robot:%s:%s" % [Game.level_id, s.name]
+
+
+func update() -> void:
+	if Router.world == null or Router.world.player == null or not is_instance_valid(_parent):
+		return
+	var at := Router.world.player.global_position
+	for s in _spawns:
+		var id := _uid(s)
+		var d := s.global_position.distance_to(at)
+		if active.has(id):
+			var r: Robot = active[id]
+			if d > FAR and not r.hunting() and not r.near_player(FAR * 0.75):
+				release(r, false)
+		elif d < NEAR and not Game.world.has(id) and (s.condition == "" or Game.test(s.condition)):
+			var r := _take(s.kind)
+			active[id] = r
+			r.deploy(s.global_position, s.route, id)
+
+
+func _take(kind: String) -> Robot:
+	var free: Array = _pool.get_or_add(kind, [])
+	if not free.is_empty():
+		return free.pop_back()
+	var r: Robot = (load(SCENE % kind) as PackedScene).instantiate()
+	_parent.add_child(r)
+	return r
+
+
+## Dipanggil juga untuk memanggil bala bantuan bos.
+func summon(kind: String, at: Vector2, id: String) -> Robot:
+	var r := _take(kind)
+	active[id] = r
+	r.deploy(at, PackedVector2Array(), id)
+	r.senses.awareness = 1.0
+	r.senses.last_seen = r.prey().global_position
+	r.change("alert")
+	return r
+
+
+func release(r: Robot, killed := true) -> void:
+	active.erase(r.uid)
+	if killed:
+		mark_dead(r)
+	r.retire()
+	_pool.get_or_add(String(r.data.id), []).append(r)
+
+
+## Robot yang hancur langsung dicatat, walau bangkainya masih terlihat.
+func mark_dead(r: Robot) -> void:
+	if r.uid.begins_with("bala:"):
+		return
+	var permanent := false
+	for s in _spawns:
+		if _uid(s) == r.uid:
+			permanent = s.permanent
+	Game.world[r.uid] = {"tamat": true} if permanent else {"mati": Game.day}
+
+
+func threat() -> float:
+	var t := 0.0
+	for id: String in active:
+		t = maxf(t, (active[id] as Robot).threat())
+	return t

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/tongkat_kejut.tres" id="1_7vaav"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_iskpa"]
+
+[resource]
+script = ExtResource("2_iskpa")
+id = &"tongkat_kejut"
+icon = ExtResource("1_7vaav")
+category = 4
+stack_limit = 1
+recipe = &"tongkat_kejut"
+damage = 14.0
+stun = 0.3

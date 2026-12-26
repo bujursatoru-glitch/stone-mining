@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/game_world.gd" id="g"]
+[ext_resource type="Script" path="res://scripts/ui/game_ui.gd" id="u"]
+
+
+[node name="Game" type="Node"]
+script = ExtResource("g")
+
+[node name="Layar" type="SubViewportContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 1
+mouse_filter = 2
+stretch = true
+
+[node name="World" type="SubViewport" parent="Layar"]
+unique_name_in_owner = true
+disable_3d = true
+handle_input_locally = false
+snap_2d_transforms_to_pixel = true
+canvas_item_default_texture_filter = 0
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="UI" type="CanvasLayer" parent="."]
+script = ExtResource("u")
+unique_name_in_owner = true
+layer = 10

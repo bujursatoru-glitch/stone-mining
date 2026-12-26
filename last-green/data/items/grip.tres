@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/grip.tres" id="1_2w24o"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_adwva"]
+
+[resource]
+script = ExtResource("2_adwva")
+id = &"grip"
+icon = ExtResource("1_2w24o")
+category = 6
+stack_limit = 1
+recipe = &"grip"
+stun = 0.12

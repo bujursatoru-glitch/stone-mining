@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b0uh7k7686myh"
+
+[deps]
+
+files=["res://localization/cerita.id.translation", "res://localization/cerita.en.translation"]
+
+source_file="res://localization/cerita.csv"
+dest_files=["res://localization/cerita.id.translation", "res://localization/cerita.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

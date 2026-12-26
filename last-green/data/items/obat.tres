@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/obat.tres" id="1_k43k1"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_nffuc"]
+
+[resource]
+script = ExtResource("2_nffuc")
+id = &"obat"
+icon = ExtResource("1_k43k1")
+category = 2
+stack_limit = 4
+recipe = &"obat"
+health = 60.0

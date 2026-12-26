@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RobotData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/enemies/crawler.tres" id="1_hp181"]
+[ext_resource type="Script" path="res://scripts/data/robot_data.gd" id="2_idfhf"]
+
+[resource]
+script = ExtResource("2_idfhf")
+id = &"crawler"
+frames = ExtResource("1_hp181")
+health = 30.0
+patrol_speed = 32.0
+chase_speed = 92.0
+body_radius = 8.0
+sight_range = 135.0
+sight_angle = 105.0
+notice_time = 0.55
+attack_range = 54.0
+windup = 0.52
+active = 0.26
+recover = 0.85
+loot = Dictionary[StringName, int]({
+&"besi": 1
+})
+extra_loot = Dictionary[StringName, float]({
+&"baterai": 0.25,
+&"kabel": 0.4
+})

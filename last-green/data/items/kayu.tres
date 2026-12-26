@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/kayu.tres" id="1_jjjdk"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_hvwbe"]
+
+[resource]
+script = ExtResource("2_hvwbe")
+id = &"kayu"
+icon = ExtResource("1_jjjdk")
+stack_limit = 20

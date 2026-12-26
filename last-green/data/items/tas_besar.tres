@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/tas_besar.tres" id="1_tnkbg"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_6l17b"]
+
+[resource]
+script = ExtResource("2_6l17b")
+id = &"tas_besar"
+icon = ExtResource("1_tnkbg")
+category = 6
+stack_limit = 1
+bag_slots = 8

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/emp.tres" id="1_su76v"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_ixdyf"]
+
+[resource]
+script = ExtResource("2_ixdyf")
+id = &"emp"
+icon = ExtResource("1_su76v")
+category = 5
+stack_limit = 5
+recipe = &"emp"
+radius = 96.0
+duration = 4.0

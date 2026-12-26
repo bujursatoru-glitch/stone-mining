@@ -1,0 +1,46 @@
+{
+  "utama": {
+    "type": "main",
+    "steps": [
+      {"id": "ambil_tongkat", "collect": [{"items": ["tongkat_mekanik", "tongkat_kejut"], "n": 1, "name": "item.tongkat_mekanik"}], "at": ["rusun", "lemari"]},
+      {"id": "keluar", "flag": "di_luar", "at": ["rusun", "keluar"], "on_done": {"save": true}},
+      {"id": "cari_bekal", "collect": [{"items": ["sarden", "biskuit", "sup_hangat"], "n": 2, "name": "ui.makanan"}, {"items": ["air_bersih", "air_kotor", "teh_herbal"], "n": 1, "name": "ui.minuman"}], "at": ["distrik", "bekal"]},
+      {"id": "minimarket", "flag": "masuk_minimarket", "at": ["minimarket", "masuk"], "on_done": {"save": true}},
+      {"id": "daya_minimarket", "flag": "daya_minimarket", "at": ["minimarket", "panel"]},
+      {"id": "bebaskan_mira", "flag": "mira_bebas", "at": ["minimarket", "gudang"], "on_done": {"save": true}},
+      {"id": "ke_laundry", "flag": "di_laundry", "at": ["laundry", "masuk"]},
+      {"id": "bicara_raka", "flag": "kenal_raka", "at": ["laundry", "raka"], "on_done": {"save": true}},
+      {"id": "bahan_generator", "collect": [{"items": ["kabel"], "n": 3}, {"items": ["besi"], "n": 4}, {"items": ["sekring"], "n": 1}], "at": ["bengkel", "sekring"]},
+      {"id": "perbaiki_generator", "flag": "generator_nyala", "at": ["laundry", "generator"], "on_done": {"save": true}},
+      {"id": "rakit_senjata", "flag": "rakit_tongkat_kejut", "at": ["laundry", "meja"]},
+      {"id": "gerbang", "flag": "gerbang_terbuka", "at": ["distrik", "gerbang"], "on_done": {"save": true}},
+      {"id": "kalahkan_b07", "flag": "b07_kalah", "at": ["distrik", "arena"]},
+      {"id": "pasang_inti", "flag": "inti_terpasang", "at": ["laundry", "generator"], "on_done": {"save": true}}
+    ],
+    "reward": {"obat": 1, "emp": 2}
+  },
+  "s_foto": {
+    "type": "side",
+    "steps": [
+      {"id": "kumpulkan", "collect": [{"items": ["foto"], "n": 3}]},
+      {"id": "serahkan", "flag": "foto_diserahkan", "at": ["laundry", "mira"]}
+    ],
+    "reward": {"tas_besar": 1}
+  },
+  "s_obat": {
+    "type": "side",
+    "steps": [
+      {"id": "kumpulkan", "collect": [{"items": ["obat"], "n": 1}, {"items": ["perban"], "n": 1}], "at": ["apotek", "masuk"]},
+      {"id": "serahkan", "flag": "obat_diserahkan", "at": ["laundry", "raka"]}
+    ],
+    "reward": {"rompi": 1}
+  },
+  "s_taman": {
+    "type": "side",
+    "steps": [
+      {"id": "cari", "collect": [{"items": ["benih"], "n": 1}], "at": ["distrik", "tunas"]},
+      {"id": "tanam", "flag": "benih_ditanam", "at": ["laundry", "kebun"]}
+    ],
+    "reward": {"grip": 1, "teh_herbal": 2}
+  }
+}

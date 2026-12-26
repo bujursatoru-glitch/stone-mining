@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/boss/brute.gd" id="r"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/brute.tres" id="f"]
+[ext_resource type="Shader" path="res://shaders/robot.gdshader" id="s"]
+[ext_resource type="Script" path="res://scripts/boss/patterns/stalk.gd" id="stalk"]
+[ext_resource type="Script" path="res://scripts/boss/patterns/slam.gd" id="slam"]
+[ext_resource type="Script" path="res://scripts/boss/patterns/sweep.gd" id="sweep"]
+[ext_resource type="Script" path="res://scripts/boss/patterns/charge.gd" id="charge"]
+[ext_resource type="Script" path="res://scripts/boss/patterns/stun.gd" id="stun"]
+[ext_resource type="Script" path="res://scripts/boss/patterns/surge.gd" id="surge"]
+
+[sub_resource type="ShaderMaterial" id="m"]
+shader = ExtResource("s")
+
+[sub_resource type="CircleShape2D" id="b"]
+radius = 24.0
+
+
+[node name="Brute" type="CharacterBody2D"]
+script = ExtResource("r")
+collision_layer = 4
+collision_mask = 1
+motion_mode = 1
+
+[node name="Shadow" type="Sprite2D" parent="."]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+material = SubResource("m")
+sprite_frames = ExtResource("f")
+animation = &"idle_s"
+centered = false
+offset = Vector2(-72, -100)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -12)
+shape = SubResource("b")
+
+[node name="Patterns" type="Node" parent="."]
+
+[node name="Stalk" type="Node" parent="Patterns"]
+script = ExtResource("stalk")
+
+[node name="Slam" type="Node" parent="Patterns"]
+script = ExtResource("slam")
+
+[node name="Sweep" type="Node" parent="Patterns"]
+script = ExtResource("sweep")
+
+[node name="Charge" type="Node" parent="Patterns"]
+script = ExtResource("charge")
+
+[node name="Stun" type="Node" parent="Patterns"]
+script = ExtResource("stun")
+
+[node name="Surge" type="Node" parent="Patterns"]
+script = ExtResource("surge")

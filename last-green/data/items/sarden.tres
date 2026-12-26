@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/sarden.tres" id="1_b7jww"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_75ewl"]
+
+[resource]
+script = ExtResource("2_75ewl")
+id = &"sarden"
+icon = ExtResource("1_b7jww")
+category = 1
+stack_limit = 8
+hunger = 32.0

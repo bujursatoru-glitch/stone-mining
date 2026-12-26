@@ -122,7 +122,7 @@ def ui():
     atlas, pos = pack({**I, **T_}, 512); png(atlas, "ui", "ikon_ui.png"); dump(pos, HERE, "out", "ikon_ui.json")
     png(U.logo(), "ui", "logo.png"); b, f, q = U.app_icon()
     up = lambda a, k: np.repeat(np.repeat(a, k, 0), k, 1); png(up(b, 4), "ui", "ikon_app_belakang.png")
-    png(up(f, 3), "ui", "ikon_app_depan.png")
+    png(up(f, 2), "ui", "ikon_app_depan.png")
     c = np.asarray(Image.alpha_composite(Image.fromarray(b, "RGBA"), Image.fromarray(q, "RGBA")))[6:102, 6:102]; png(up(c, 2), "ui", "ikon_app.png")
 
 

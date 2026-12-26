@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="RobotData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/enemies/sentinel.tres" id="1_plh6u"]
+[ext_resource type="Script" path="res://scripts/data/robot_data.gd" id="2_nnpsw"]
+
+[resource]
+script = ExtResource("2_nnpsw")
+id = &"sentinel"
+frames = ExtResource("1_plh6u")
+health = 66.0
+damage = 12.0
+patrol_speed = 27.0
+chase_speed = 56.0
+body_radius = 10.0
+sight_range = 185.0
+sight_angle = 85.0
+notice_time = 0.65
+lose_time = 5.0
+attack_range = 178.0
+windup = 0.9
+active = 0.36
+recover = 1.15
+knockback_resist = 0.5
+stun_resist = 0.25
+loot = Dictionary[StringName, int]({
+&"baterai": 1,
+&"besi": 2
+})
+extra_loot = Dictionary[StringName, float]({
+&"kabel": 0.7,
+&"sekring": 0.3
+})

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/air_kotor.tres" id="1_ipr1j"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_i108g"]
+
+[resource]
+script = ExtResource("2_i108g")
+id = &"air_kotor"
+icon = ExtResource("1_ipr1j")
+category = 1
+stack_limit = 8
+health = -4.0
+thirst = 24.0
+effect = &"mual"
+effect_time = 25.0

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/air_bersih.tres" id="1_oj2e6"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_t8iwn"]
+
+[resource]
+script = ExtResource("2_t8iwn")
+id = &"air_bersih"
+icon = ExtResource("1_oj2e6")
+category = 1
+stack_limit = 8
+recipe = &"air_bersih"
+thirst = 38.0

@@ -1,0 +1,84 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly.
+
+config_version=5
+
+[application]
+
+config/name="LAST GREEN"
+config/description="Kota yang Ditelan Mesin - survival RPG pixel-art, satu pemain, luring."
+config/version="0.1.0"
+run/main_scene="res://scenes/boot/boot.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://assets/ui/ikon_app.png"
+config/quit_on_go_back=false
+boot_splash/bg_color=Color(0.071, 0.078, 0.114, 1)
+boot_splash/show_image=false
+
+[audio]
+
+buses/default_bus_layout="res://assets/audio/bus.tres"
+
+[autoload]
+
+Events="*res://scripts/autoload/events.gd"
+Settings="*res://scripts/autoload/settings.gd"
+DB="*res://scripts/autoload/db.gd"
+Game="*res://scripts/autoload/game.gd"
+SaveGame="*res://scripts/autoload/save_game.gd"
+Sound="*res://scripts/autoload/sound.gd"
+Router="*res://scripts/autoload/router.gd"
+
+[debug]
+
+gdscript/warnings/integer_division=0
+gdscript/warnings/unused_parameter=0
+
+[display]
+
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[gui]
+
+theme/custom="res://assets/ui/tema.tres"
+theme/custom_font="res://assets/ui/fonts/PixelifySans.ttf"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=true
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://localization/ui.id.translation", "res://localization/ui.en.translation", "res://localization/cerita.id.translation", "res://localization/cerita.en.translation")
+locale/fallback="id"
+
+[layer_names]
+
+2d_physics/layer_1="dunia"
+2d_physics/layer_2="pemain"
+2d_physics/layer_3="robot"
+2d_physics/layer_4="hurtbox_pemain"
+2d_physics/layer_5="hurtbox_robot"
+2d_physics/layer_6="interaksi"
+2d_physics/layer_7="penghalang_pandang"
+
+[physics]
+
+common/physics_ticks_per_second=60
+2d/default_gravity=0.0
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=false
+environment/defaults/default_clear_color=Color(0.071, 0.078, 0.114, 1)
+2d/snap/snap_2d_transforms_to_pixel=true

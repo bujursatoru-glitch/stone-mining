@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/robot.gd" id="r"]
+[ext_resource type="Resource" path="res://data/characters/sentinel.tres" id="d"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/sentinel.tres" id="f"]
+[ext_resource type="Shader" path="res://shaders/robot.gdshader" id="s"]
+[ext_resource type="Script" path="res://scripts/ai/states/patrol.gd" id="patrol"]
+[ext_resource type="Script" path="res://scripts/ai/states/investigate.gd" id="investigate"]
+[ext_resource type="Script" path="res://scripts/ai/states/alert.gd" id="alert"]
+[ext_resource type="Script" path="res://scripts/ai/states/chase.gd" id="chase"]
+[ext_resource type="Script" path="res://scripts/ai/states/attack.gd" id="attack"]
+[ext_resource type="Script" path="res://scripts/ai/states/recover.gd" id="recover"]
+[ext_resource type="Script" path="res://scripts/ai/states/return.gd" id="return"]
+[ext_resource type="Script" path="res://scripts/ai/states/disabled.gd" id="disabled"]
+
+[sub_resource type="ShaderMaterial" id="m"]
+shader = ExtResource("s")
+
+[sub_resource type="CircleShape2D" id="b"]
+resource_local_to_scene = true
+radius = 9.0
+
+
+[node name="Sentinel" type="CharacterBody2D"]
+script = ExtResource("r")
+collision_layer = 4
+collision_mask = 1
+motion_mode = 1
+data = ExtResource("d")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+material = SubResource("m")
+sprite_frames = ExtResource("f")
+animation = &"idle_s"
+centered = false
+offset = Vector2(-40, -60)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("b")
+
+[node name="Emote" type="Sprite2D" parent="."]
+visible = false
+
+[node name="States" type="Node" parent="."]
+
+[node name="Patrol" type="Node" parent="States"]
+script = ExtResource("patrol")
+
+[node name="Investigate" type="Node" parent="States"]
+script = ExtResource("investigate")
+
+[node name="Alert" type="Node" parent="States"]
+script = ExtResource("alert")
+
+[node name="Chase" type="Node" parent="States"]
+script = ExtResource("chase")
+
+[node name="Attack" type="Node" parent="States"]
+script = ExtResource("attack")
+
+[node name="Recover" type="Node" parent="States"]
+script = ExtResource("recover")
+
+[node name="Return" type="Node" parent="States"]
+script = ExtResource("return")
+
+[node name="Disabled" type="Node" parent="States"]
+script = ExtResource("disabled")

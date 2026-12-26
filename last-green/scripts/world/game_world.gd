@@ -1,0 +1,171 @@
+class_name GameWorld
+extends Node
+## Wadah dunia yang sedang dimainkan: memuat area, menaruh pemain, mengatur robot, peluru, dan tingkat ancaman.
+
+const LEVEL := "res://scenes/world/levels/%s.tscn"
+const PLAYER := preload("res://scenes/player/player.tscn")
+
+var level: Level
+var player: Player
+var robots: RobotManager
+var fog := FogMap.new()
+var camera: GameCamera
+var boss: Node2D
+var _shots: Array[Projectile] = []
+var _tick := 0.0
+var _drop_n := 0
+
+@onready var viewport: SubViewport = %World
+@onready var ui: GameUI = %UI
+
+
+func _ready() -> void:
+	Router.world = self
+	robots = RobotManager.new()
+	add_child(robots)
+	viewport.add_child(Fx.new())
+	camera = GameCamera.new()
+	viewport.add_child(camera)
+	camera.make_current()
+	get_viewport().size_changed.connect(_fit)
+	Events.robot_destroyed.connect(func(_k: StringName, _a: Vector2) -> void:
+		for id: String in robots.active:
+			var r: Robot = robots.active[id]
+			if r.dead:
+				robots.mark_dead(r))
+	load_level(Game.level_id, Game.marker)
+	Game.running = true
+
+
+func _fit() -> void:
+	if level:
+		await get_tree().process_frame
+		camera.set_bounds(level.bounds(), Vector2(viewport.size))
+
+
+func load_level(id: String, marker: String) -> void:
+	if player:
+		player.get_parent().remove_child(player)
+	if level:
+		level.queue_free()
+		viewport.remove_child(level)
+	_shots.clear()
+	boss = null
+	Game.level_id = id
+	Game.marker = marker
+	level = (load(LEVEL % id) as PackedScene).instantiate()
+	if player == null:
+		player = PLAYER.instantiate()
+	var at := Game.position
+	viewport.add_child(level)
+	viewport.move_child(level, 0)
+	if not at.is_finite():
+		at = level.marker(marker)
+		Game.facing = int(level.markers.get_node(marker).get_meta("arah", 0)) if level.has_marker(marker) else 0
+	player.position = at
+	player.facing = Game.facing
+	player.velocity = Vector2.ZERO
+	level.objects.add_child(player)
+	if player.state:
+		player.change("idle")
+	player.target = null
+	camera.target = player
+	camera.focus_weight = 0.0
+	camera.set_bounds(level.bounds(), Vector2(viewport.size))
+	camera.snap()
+	camera.reset_smoothing()
+	robots.bind(level)
+	fog.bind(level)
+	fog.reveal(at)
+	_restore_drops()
+	Sound.music(level.music)
+	Sound.ambience(level.ambience)
+	Events.threat_changed.emit(0.0)
+	Events.interact_target_changed.emit(null)
+	Events.level_ready.emit(level)
+
+
+func _physics_process(delta: float) -> void:
+	_tick -= delta
+	if _tick > 0.0 or player == null:
+		return
+	_tick = 0.2
+	fog.reveal(player.global_position)
+	Events.threat_changed.emit(1.0 if boss else robots.threat())
+
+
+func in_danger() -> bool:
+	return boss != null or robots.threat() >= 1.0
+
+
+func talk(id: String) -> void:
+	ui.start_dialogue(id)
+
+
+# ---------------------------------------------------------------- barang jatuh
+func drop_item(id: StringName, amount: int, at: Vector2) -> void:
+	_drop_n += 1
+	var uid := "jatuh:%s:%d:%d" % [Game.level_id, Time.get_ticks_msec(), _drop_n]
+	var goal := at + Vector2.from_angle(randf() * TAU) * randf_range(10, 24)
+	if not level.grid.is_free(goal):
+		goal = at
+	Game.world[uid] = {"id": String(id), "n": amount, "x": goal.x, "y": goal.y}
+	_place_drop(uid, at, goal)
+
+
+func _restore_drops() -> void:
+	for uid: String in Game.world:
+		if uid.begins_with("jatuh:%s:" % Game.level_id):
+			var d: Dictionary = Game.world[uid]
+			_place_drop(uid, Vector2(d.x, d.y), Vector2(d.x, d.y))
+
+
+func _place_drop(uid: String, from: Vector2, to: Vector2) -> void:
+	var d: Dictionary = Game.world[uid]
+	var p := Pickup.new()
+	p.item = StringName(str(d.id))
+	p.amount = int(d.n)
+	p.uid = uid
+	p.position = from
+	level.objects.add_child(p)
+	if from != to:
+		p.create_tween().tween_property(p, "position", to, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# ---------------------------------------------------------------- peluru & umpan
+func shoot(from: Vector2, dir: Vector2, speed: float, damage: float, source: Node) -> void:
+	for s in _shots:
+		if not s.live:
+			s.fire(from, dir, speed, damage, source)
+			return
+	var n := Projectile.new()
+	level.objects.add_child(n)
+	_shots.append(n)
+	n.fire(from, dir, speed, damage, source)
+
+
+func spawn_decoy(from: Vector2, dir: Vector2, d: ItemData) -> void:
+	var n := Decoy.new()
+	level.objects.add_child(n)
+	n.setup(from, dir, d)
+
+
+# ---------------------------------------------------------------- penunjuk tujuan
+## Titik tujuan misi di area ini: penanda langsung, atau pintu yang mengarah ke areanya.
+func goal_point() -> Vector2:
+	var s := Game.quests.step(Game.quests.tracked)
+	if s.is_empty() or not s.has("at") or level == null:
+		return Vector2.INF
+	return point_for(str(s.at[0]), str(s.at[1]))
+
+
+func point_for(where: String, mark: String) -> Vector2:
+	if where == level.level_id:
+		return level.marker(mark) if level.has_marker(mark) else Vector2.INF
+	var fallback := Vector2.INF
+	for d: Doorway in level.find_children("*", "Doorway", true, false):
+		if d.to_level == where:
+			return d.global_position
+		if d.to_level == "distrik":
+			fallback = d.global_position
+	return fallback

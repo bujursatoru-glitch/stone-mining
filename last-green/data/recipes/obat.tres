@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_q58hf"]
+
+[resource]
+script = ExtResource("1_q58hf")
+id = &"obat"
+result = &"obat"
+ingredients = Dictionary[StringName, int]({
+&"air_bersih": 1,
+&"daun_obat": 2,
+&"kain": 1
+})
+station = 1
+unlock_flag = &"resep_obat"

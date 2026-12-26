@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/tongkat_mekanik.tres" id="1_maii8"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_cbnsf"]
+
+[resource]
+script = ExtResource("2_cbnsf")
+id = &"tongkat_mekanik"
+icon = ExtResource("1_maii8")
+category = 4
+stack_limit = 1
+damage = 10.0
+stun = 0.08
