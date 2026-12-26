@@ -41,3 +41,6 @@ node tools/sheets.mjs qa/s.png --group=chars --zoom=3   # contact sheet sprite
 
 ## Keterbatasan / Limitations
 Lihat laporan rilis / See the release report (`docs/REPORT.md`).
+
+## Game lain di repo ini / Other games in this repo
+- [`last-green/`](last-green/README.md) **LAST GREEN**: RPG bertahan hidup 2D untuk Android, dibuat dengan Godot 4.7 / 2D survival RPG for Android, made with Godot 4.7.
