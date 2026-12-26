@@ -1,0 +1,171 @@
+"""Seni antarmuka LAST GREEN: panel 9-patch, tombol, bar, ikon 16x16, tombol sentuh, ikon HELIX, logo, ikon aplikasi."""
+import os
+from PIL import Image, ImageDraw, ImageFont
+from render import hexc, fbm, render, Mesh, T, R, S, ball, tube, lathe, cyl, box
+from vfx import cv, grid, glyph, BAY
+import numpy as np
+
+K = "#12141d"; BG = "#1b2630"; BG2 = "#22323c"; ED = "#3f5a5e"; HI = "#6f9a92"; GR = "#5aa84a"; GH = "#a8dc6a"; GD = "#2f6b3a"; CREAM = "#f3ead2"; AMB = "#f0a93a"; RED = "#d23a45"
+FONT = os.path.join(os.path.dirname(__file__), "../../assets/ui/fonts/Jersey10-Regular.ttf")
+C = lambda h, a=255: (*hexc(h).astype(int), a)
+
+
+def rr(w, h, r):
+    """Jarak ke dalam persegi bersudut potong (piksel)."""
+    x, y = grid(w, h); dx = np.minimum(x, w - x); dy = np.minimum(y, h - y); return np.minimum(np.minimum(dx, dy), (dx + dy - r) * .75)
+
+
+def frame9(w, h, r, layers, a=255):
+    o = cv(w, h); d = rr(w, h, r)
+    for t, c in layers: m = d > t; o[m] = C(c, a if c in (BG, BG2) else 255)
+    return o
+
+
+def sprout(o, x, y, f=1):
+    for j, r in enumerate(["..hh...", ".hggh..", ".hggd.h", "..gd.hg", "...dggd", "...dd..", "...d..."]):
+        for i, c in enumerate(r):
+            if c != ".": X = x + (i if f > 0 else 6 - i); o[y + j, X] = C({"h": GH, "g": GR, "d": GD}[c])
+
+
+def panels():
+    P = {}
+    p = frame9(48, 48, 5, [(0, K), (1, ED), (2, HI), (3, ED), (4, K), (5, BG)], 244)
+    for sx, sy in ((3, 3), (41, 3), (3, 41), (41, 41)): p[sy + 1:sy + 3, sx + 1:sx + 3] = C(AMB)
+    P["panel"] = p
+    p = frame9(48, 48, 5, [(0, K), (1, ED), (2, K), (3, BG)], 236); P["panel_tipis"] = p
+    p = frame9(48, 48, 5, [(0, K), (1, "#2c4048"), (2, BG2)], 255); P["kartu"] = p
+    p = frame9(48, 48, 5, [(0, K), (1, GH), (2, GR), (3, "#26413a")], 255); P["kartu_pilih"] = p
+    p = frame9(64, 48, 7, [(0, K), (1, HI), (2, ED), (3, K), (4, "#17222c")], 248); sprout(p, 3, 1); sprout(p, 54, 1, -1); P["dialog"] = p
+    p = frame9(48, 24, 9, [(0, K), (1, GH), (2, GD)]); p[12:22, 3:45][p[12:22, 3:45, 1] == int(hexc(GD)[1])] = C("#275a34"); P["nama"] = p
+    for n, e, t, b in (("normal", HI, "#2f4a50", "#263c44"), ("hover", CREAM, "#3b5f62", "#2f4c52"), ("tekan", GH, "#234a3a", "#2a5a40"), ("mati", "#36474c", "#222d35", "#1f2930"), ("utama", GH, "#4c9a4a", "#397a3e"), ("utama_tekan", CREAM, "#2f6b3a", "#397a3e")):
+        o = frame9(32, 24, 5, [(0, K), (1, e), (2, t)]); d = rr(32, 24, 5); m = (d > 2) & (grid(32, 24)[1] > 13); o[m] = C(b); m = (d > 1) & (d <= 2.2) & (grid(32, 24)[1] > 20); o[m] = C(ED if n not in ("utama", "tekan") else GD); P["tombol_" + n] = o
+    P["fokus"] = frame9(32, 24, 5, [(0, AMB), (1, K)]); d = rr(32, 24, 5); P["fokus"][d > 2] = 0
+    for n, e, t in (("slot", "#3a5056", "#17212a"), ("slot_pilih", GH, "#24402f"), ("slot_kosong", "#2a3940", "#151d25")): o = frame9(32, 32, 4, [(0, K), (1, e), (2, t)]); d = rr(32, 32, 4); m = (d > 2) & (d < 3.2) & (grid(32, 32)[1] < 16); o[m] = C("#0e151c"); P[n] = o
+    # bar
+    P["bar"] = frame9(24, 10, 3, [(0, K), (1, "#0d1218")]); o = P["bar"]; o[1, 3:21] = C("#2a3940")
+    for n, a, b, c in (("merah", "#ff8a7a", "#e2433f", "#9c2438"), ("hijau", "#d6f58a", "#7cc24a", "#3f8a42"), ("jingga", "#ffd98a", "#f0a93a", "#b8652a"), ("biru", "#a8ecf5", "#4fb4d8", "#2f6fa8"), ("putih", "#ffffff", "#f3ead2", "#c8bfae")): o = cv(8, 6); o[0:1] = C(a); o[1:4] = C(b); o[4:] = C(c); P["isi_" + n] = o
+    P["geser"] = frame9(24, 8, 3, [(0, K), (1, "#0d1218")]); P["geser_isi"] = frame9(24, 8, 3, [(0, K), (1, GR)]); P["geser_knob"] = frame9(12, 16, 3, [(0, K), (1, CREAM), (2, "#c8bfae")]); P["geser_knob"][3:13, 5:7] = C(ED)
+    P["cek_off"] = frame9(16, 16, 3, [(0, K), (1, ED), (2, "#17212a")]); o = frame9(16, 16, 3, [(0, K), (1, GH), (2, GD)])
+    for x, y in ((4, 8), (5, 9), (6, 10), (7, 9), (8, 8), (9, 7), (10, 6), (11, 5)): o[y:y + 2, x] = C(CREAM)
+    P["cek_on"] = o; o = cv(9, 9); [o.__setitem__((slice(k, 9 - k), k + 2), C(CREAM)) for k in range(5)]; P["panah"] = o; o2 = cv(9, 9); [o2.__setitem__((k + 2, slice(k, 9 - k)), C(CREAM)) for k in range(5)]; P["lanjut"] = o2
+    # penanda tujuan di dunia & layar
+    o = cv(15, 17); x, y = grid(15, 17); d = np.abs(x - 7.5) + np.abs(y - 7.5) * .9; o[d < 7.4] = C(K); o[d < 6] = C(AMB); o[(d < 6) & (y > 8)] = C("#c8752a"); o[d < 2.6] = C("#fff6d8"); P["penanda"] = o
+    o = cv(16, 16); x, y = grid(16, 16); m = (np.abs(y - 8) < (15 - x) * .62) & (x > 3); o[m] = C(K); m = (np.abs(y - 8) < (12.4 - x) * .62) & (x > 5); o[m] = C(AMB); P["penanda_arah"] = o
+    o = cv(20, 20); x, y = grid(20, 20); d = np.maximum(np.abs(x - 10), np.abs(y - 10)); o[(d > 7) & (d < 9.6) & (np.minimum(np.abs(x - 10), np.abs(y - 10)) > 3.4)] = C(CREAM); P["bidik"] = o
+    return P
+
+
+I16 = dict(
+hati=["................","..kkkk....kkkk..",".kRrrrk..kRrrrk.","kRwwrrrkkRrrrrdk","kRwrrrrrrrrrrrdk","kRrrrrrrrrrrrrdk","kRrrrrrrrrrrrddk",".krrrrrrrrrrrdk.","..krrrrrrrrrdk..","...krrrrrrrdk...","....krrrrrdk....",".....krrrdk.....","......krdk......",".......kk.......","................","................"],
+petir=["......kkkkkk....",".....kYYyyk.....",".....kYyyk......","....kYYyk.......","....kYyyk.......","...kYYyykkk.....","...kYyyyyyk.....","...kkkkyyk......",".....kyyok......","....kyyok.......","....kyok........","...kyok.........","...kok..........","...kk...........","................","................"],
+makan=["................","...kkkkkkkkkk...","..kmmmmmmmmmmk..","..kMmmmmmmmmdk..","..kkkkkkkkkkkk..","..kRrrrrrrrrdk..","..kRrrwwwwrrdk..","..kRrwwyywwrdk..","..kRrwyyyywrdk..","..kRrwwyywwrdk..","..kRrrwwwwrrdk..","..kRrrrrrrrrdk..","..kkkkkkkkkkkk..","..kmmmmmmmmmdk..","...kkkkkkkkkk...","................"],
+air=[".......kk.......","......kBbk......","......kBbk......",".....kBbbbk.....",".....kBbbbk.....","....kBbbbbbk....","...kBbbbbbbbk...","...kBwbbbbbnk...","..kBwbbbbbbbnk..","..kBwbbbbbbbnk..","..kBbbbbbbbbnk..","..kbbbbbbbbnnk..","...kbbbbbbnnk...","....kbbbnnnk....",".....kkkkkk.....","................"],
+lelah=["................",".....kkkkkk.....","...kkppppppkk...","..kpPPppppppqk..","..kpPpppppppqk..",".kppppppppppqqk.",".kpkkkppkkkpqqk.",".kppppppppppqqk.",".kpppppppppqqqk.",".kppppkkkppqqqk.","..kpppkkkpqqqk..","..kppppppqqqqk..","...kkqqqqqqkk...",".....kkkkkk.....","................","................"],
+tas=["......kkkk......",".....kLllLk.....",".....kl..lk.....","....kkkkkkkk....","...kLLllllldk...","..kLlllllllldk..","..kLlllllllldk..","..kkkkkkkkkkkk..","..kLlllyyllldk..","..kLlllyyllldk..","..kLlllllllldk..","..kLlkkkkkkldk..","..kLlkLlllkldk..","..kLlkllldkldk..","...kkkkkkkkkk...","................"],
+peta=["................",".kkkk..kkkk..kk.",".kCcckkCcckkCck.",".kCcccccccccgck.",".kCrccccccgggck.",".kcrrccccggggck.",".kccrccbbgggcdk.",".kccrrbbbbccrdk.",".kcccrrbbccrrdk.",".kccccrrrcrrcdk.",".kcgcccccrrccdk.",".kgggccccccccdk.",".kkkcckkcckkcck.","....kk..kk..kkk.","................","................"],
+gir=["................","......kkkk......","..kk.kMmmk.kk...",".kMmkkMmmkkmmk..",".kmmmmmmmmmmdk..","..kmmmkkkkmmk...",".kkmmk....kmmkk.","kMmmk......kmmdk","kmmmk......kmmdk",".kkmmk....kmmkk.","..kmmmkkkkmmk...",".kmmmmmmmmmmdk..",".kmmkkmmdkkmdk..","..kk.kmmdk.kk...","......kkkk......","................"],
+misi=["................","...kkkkkkkkkk...","..kCccccccccdk..","..kCccccccccdk..","..kCckkkkkccdk..","..kCccccccccdk..","..kCckkkkkkcdk..","..kCccccccccdk..","..kCckkkkccgdk..","..kCccccccggdk..","..kCccgccggcdk..","..kCccggggccdk..","..kCcccggcccdk..","...kkkkkkkkkk...","................","................"],
+simpan=["................",".kkkkkkkkkkkk...",".kGgkwwwwkkgGk..",".kGgkwwwwkkgggk.",".kGgkwwwwkkgggk.",".kGgkkkkkkkgggk.",".kGgggggggggggk.",".kGgkkkkkkkkggk.",".kGgkccccccdkgk.",".kGgkckkkkcdkgk.",".kGgkccccccdkgk.",".kGgkckkkkcdkgk.",".kggkccccccdkgk.",".kkkkkkkkkkkkkk.","................","................"],
+rakit=["................","...kkk....kkk...","..kMmk...kMmmk..","..kmmkk..kmk....",".kkmmmmkkmmk....",".kmmkmmmmmmk....","..kk.kmmmmk.....","......kllmk.....",".....kllkmmk....","....kllkkmmmkk..","...kllk..kmmmmk.","..kllk....kmkmk.",".kllk.....kmmk..",".kdk.......kk...","..k.............","................"],
+kunci=["................",".....kkkkkk.....","....kMmmmmdk....","...kMmkkkkmdk...","...kmmk..kmdk...","...kmmk..kmdk...","..kkkkkkkkkkkk..","..kYyyyyyyyyok..","..kYyyykkyyyok..","..kYyyykkyyyok..","..kYyyykkyyyok..","..kyyyyyyyyyok..","..kooooooooook..","...kkkkkkkkkk...","................","................"],
+kembali=["................","................","......kk........",".....kCk........","....kCck........","...kCcckkkkkkk..","..kCccccccccck..",".kCcccccccccck..",".kccccccccccdk..","..kcccccccccdk..","...kccckkkkkkk..","....kcck........",".....kdk........","......kk........","................","................"],
+rumah=["................",".......kk.......","......kRrk......",".....kRrrdk.....","....kRrrrrdk....","...kRrrrrrrdk...","..kRrrrrrrrrdk..",".kkkkkkkkkkkkkk.","...kCcccccccck..","...kCckkcyyyck..","...kCclkcyyyck..","...kCclkcccccdk.","...kCclkcccccdk.","...kkkkkkkkkkk..","................","................"],
+jeda=["................","................","...kkkk..kkkk...","..kCccdkkCccdk..","..kCccdkkCccdk..","..kCccdkkCccdk..","..kCccdkkCccdk..","..kCccdkkCccdk..","..kCccdkkCccdk..","..kCccdkkCccdk..","..kCccdkkCccdk..","..kCccdkkCccdk..","...kkkk..kkkk...","................","................","................"],
+main=["................","....kk..........","....kGkk........","....kGggkk......","....kGggggkk....","....kGggggggkk..","....kGggggggggk.","....kGggggggggk.","....kgggggggfk..","....kgggggfkk...","....kgggfkk.....","....kgfkk.......","....kkk.........","................","................","................"],
+silang=["................","................","..kkk......kkk..",".kRrrk....kRrrk.",".krrrrk..kRrrdk.","..krrrrkkRrrdk..","...krrrrrrrdk...","....krrrrrdk....","....kRrrrrrk....","...kRrrrrrrrk...","..kRrrdkkrrrrk..",".kRrrdk..krrrdk.",".krrdk....krddk.","..kkk......kkk..","................","................"],
+buku=["................",".kkkkkkkkkkkkkk.",".kCccccckCccccdk",".kCkkkkckckkkcdk",".kCccccckcccccdk",".kCkkkkckckkkcdk",".kCccccckcccccdk",".kCkkkcckckkccdk",".kCccccckcccccdk",".kCkkkkckckkkcdk",".kCccccckcccccdk",".kccccccdccccddk",".kkkkkkkkkkkkkk.","................","................","................"],
+)
+PAL = {"k": K, "R": "#ff9a8a", "r": "#e2433f", "d": "#8f8478", "w": "#fffdf0", "Y": "#fff0a8", "y": "#f6c445", "o": "#c8752a", "M": "#e6eef0", "m": "#a9b8c0", "B": "#b8f0fa", "b": "#4fb4d8", "n": "#2f6fa8", "p": "#b9a4d8", "P": "#ded0f0", "q": "#7f6aa8", "L": "#d89a5a", "l": "#a8683a", "C": "#fffbe8", "c": "#e6dcc0", "g": GR, "G": GH, "f": GD}
+
+
+def icons16():
+    o = {}
+    for n, rows in I16.items():
+        p = dict(PAL)
+        if n in ("hati", "rumah", "silang", "makan"): p["d"] = "#9c2438" if n != "makan" else "#9c2438"
+        if n in ("tas", "rakit"): p["d"] = "#6e3f28"
+        if n == "gir": p["d"] = "#6a7a88"
+        o["i_" + n] = glyph([r.ljust(16, ".")[:16] for r in rows], p)
+    return o
+
+
+def upscale(a, k): return np.repeat(np.repeat(a, k, 0), k, 1)
+
+
+def touch(icons):
+    """Tombol sentuh bulat (56 px) dan joystick."""
+    o = {}
+    def disc(s, edge, fill, a=170, press=False):
+        c = cv(s, s); x, y = grid(s, s); d = np.hypot(x - s / 2, y - s / 2); r = s / 2; c[d < r - .3] = C(K, 210); c[d < r - 1.5] = C(edge, 235); c[d < r - 3.4] = C(fill, 235 if press else a); m = (d < r - 3.4) & (d > r - 5.6) & (y < s * .42); c[m] = C(edge, 120); return c
+    def put(c, g, dx=0, dy=0): h, w = g.shape[:2]; X = (c.shape[1] - w) // 2 + dx; Y = (c.shape[0] - h) // 2 + dy; m = g[..., 3] > 0; c[Y:Y + h, X:X + w][m] = g[m]; return c
+    def big(rows, pal=PAL): return glyph(rows, pal)
+    G = {}
+    # ikon aksi 24x24 dari bentuk
+    def shape(f, col, hi): s = 28; x, y = grid(s, s); m = f(x - s / 2, y - s / 2); g = cv(s, s); e = m.copy(); e[1:] |= m[:-1]; e[:-1] |= m[1:]; e[:, 1:] |= m[:, :-1]; e[:, :-1] |= m[:, 1:]; g[e] = C(K); g[m] = C(col); t = m.copy(); t[1:] &= ~m[:-1]; g[t] = C(hi); return g
+    rot = lambda x, y, a: (x * np.cos(a) + y * np.sin(a), -x * np.sin(a) + y * np.cos(a))
+    def f_serang(x, y): u, v = rot(x + 2, y - 2, -.78); d1 = np.hypot(x + 8, y - 8); d2 = np.hypot(x + 5, y - 5); an = np.degrees(np.arctan2(-(y - 8), x + 8)); return ((np.abs(v) < 1.5) & (np.abs(u) < 9)) | ((np.abs(v) < 3.2) & (np.abs(u - 7) < 2.4)) | ((d1 < 21.5) & (d2 > 14.6) & (an > -14) & (an < 104))
+    def f_kuat(x, y): u, v = rot(x, y, -.78); a = np.arctan2(y - 7, x + 5); d = np.hypot(x + 5, (y - 7) * 1.0); return ((np.abs(v) < 1.6) & (u > -6) & (u < 13)) | ((np.abs(v) < 4) & (np.abs(u + 6) < 3)) | ((np.cos(a * 8) > .4) & (d < 9.6) & (d > 6.2) & (y > 2))
+    def f_hindar(x, y): return ((np.hypot(x - 3, y + 7) < 3.3)) | ((np.abs((x - 1) + (y - 0) * .35) < 3.0) & (np.abs(y) < 5)) | ((np.abs(y - 5 - (x - 1) * .5) < 1.7) & (np.abs(x - 3) < 5)) | ((np.abs(y - 8 + (x + 3) * .8) < 1.7) & (np.abs(x + 3.4) < 3.6)) | ((np.abs(y + 6) < 1) & (np.abs(x + 9) < 3.4)) | ((np.abs(y + 1) < 1) & (np.abs(x + 10) < 3)) | ((np.abs(y - 4) < 1) & (np.abs(x + 11) < 2.4))
+    def f_aksi(x, y): return ((np.abs(x - .5) < 6.6) & (np.abs(y - 5.5) < 4.6)) | sum(((np.abs(x - q) < 1.1) & (y > t) & (y < 4)) for q, t in ((-5, -5), (-1, -9), (3, -9), (7, -6))).astype(bool) | ((np.abs(y - 5 + (x + 8) * -.9) < 1.6) & (np.abs(x + 8) < 3))
+    def f_alat(x, y): d = np.hypot(x, y); return ((d < 11.5) & (d > 9)) | (((np.abs(x - y * -.45 + 0) < 2.1) & (y < 0) & (y > -7)) | ((np.abs(x + y * .45) < 2.1) & (y >= 0) & (y < 7)) | ((np.abs(y) < 1.5) & (np.abs(x) < 4.4)))
+    G = {"serang": (shape(f_serang, "#e6eef0", "#ffffff"), "#ff9a8a", "#6e2834"), "kuat": (shape(f_kuat, "#ffd98a", "#fff6d8"), "#f6c445", "#6a4420"), "hindar": (shape(f_hindar, "#d6f0fa", "#ffffff"), "#8fd8ea", "#244a62"), "aksi": (shape(f_aksi, "#f0ffc8", "#ffffff"), GH, "#2c5a36"), "alat": (shape(f_alat, "#a8f5e8", "#ffffff"), "#5fe0dc", "#1f4f58")}
+    for n, (g, e, f) in G.items():
+        s = 60 if n == "serang" else 48
+        o["b_" + n] = put(disc(s, e, f), g); o["b_" + n + "_tekan"] = put(disc(s, "#ffffff", e, press=True), g)
+    o["b_kosong"] = disc(48, HI, BG); o["b_kecil"] = disc(36, HI, BG, 190); o["b_kecil_tekan"] = disc(36, CREAM, ED, press=True)
+    s = 104; c = cv(s, s); x, y = grid(s, s); d = np.hypot(x - s / 2, y - s / 2); c[d < 51] = C(K, 120); c[(d < 50) & (d > 47.6)] = C(HI, 200); c[d < 47.6] = C(BG, 92)
+    for a in range(4): u, v = rot(x - s / 2, y - s / 2, a * np.pi / 2); c[(u > 36) & (u < 43) & (np.abs(v) < (43 - u) * .9)] = C(CREAM, 170)
+    o["stik"] = c; c = disc(46, GH, "#2c5a36", 225); d = np.hypot(*(q - 23 for q in grid(46, 46))); c[(d < 11) & (d > 9)] = C(GH, 150); o["stik_knob"] = c
+    return o
+
+
+def helix_portrait(mood=0):
+    """HELIX: ikon geometris dingin sebagai potret VN (152x176)."""
+    W, H = 152, 176; o = cv(W, H); x, y = grid(W, H); cx, cy = W / 2, 84; X, Y = x - cx, y - cy; hexd = np.maximum(np.abs(X), np.abs(X) * .5 + np.abs(Y) * .866); a = np.arctan2(Y, X); red = mood == 1
+    c = ["#0e2a38", "#1c7f8f", "#36c5c9", "#86f5e4", "#f2fffb"] if not red else ["#2a0e1c", "#8a1f3a", "#e2433f", "#ff9a8a", "#fff3e0"]
+    o[hexd < 64] = C(c[0], 120)
+    for r0, r1, k, g in ((61, 64, 2, 0), (52, 54, 1, .16), (40, 47, 1, .30), (42, 45, 2, .30), (26, 30, 3, 0), (0, 16, 2, 0), (0, 12, 0, 0), (0, 7, 4, 0)):
+        m = (hexd < r1) & (hexd >= r0); m &= (np.cos(a * 3 + (0 if r0 != 52 else 1.57)) > -1 + g * 4) if g else True; o[m] = C(c[k])
+    for ph in (0, np.pi):
+        z = np.sin(Y * .075 + ph) * 16; m = (np.abs(X - z) < 2.4) & (np.abs(Y) > 66) & (np.abs(Y) < 88); o[m] = C(c[3 if ph else 2])
+    for k in range(6): u = np.radians(k * 60 + 30); m = np.hypot(X - np.cos(u) * 70, Y - np.sin(u) * 70) < 3; o[m] = C(c[3])
+    m = (o[..., 3] > 0) & (y.astype(int) % 4 == 0); o[m, :3] = o[m, :3] * .72; return o
+
+
+def text_img(t, size, col, spacing=0):
+    f = ImageFont.truetype(FONT, size); w = int(sum(f.getlength(c) + spacing for c in t)) + 4; i = Image.new("L", (w, size + 6)); d = ImageDraw.Draw(i); d.fontmode = "1"; x = 1
+    for c in t: d.text((x, 0), c, 255, f); x += f.getlength(c) + spacing
+    a = np.asarray(i) > 127; ys, xs = np.where(a); return a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+
+def dil(m, k=1):
+    for _ in range(k): e = m.copy(); e[1:] |= m[:-1]; e[:-1] |= m[1:]; e[:, 1:] |= m[:, :-1]; e[:, :-1] |= m[:, 1:]; m = e
+    return m
+
+
+def logo():
+    """Logo judul: LAST pucat retak, GREEN hidup berdaun."""
+    a = text_img("LAST", 20, 0, 1); b = text_img("GREEN", 20, 0, 1); a = upscale(a, 4); b = upscale(b, 4); g = 18; W = a.shape[1] + b.shape[1] + g + 24; H = a.shape[0] + 44; o = cv(W, H); ma = np.zeros((H, W), bool); mb = ma.copy(); y0 = 22
+    ma[y0:y0 + a.shape[0], 10:10 + a.shape[1]] = a; mb[y0:y0 + b.shape[0], 10 + a.shape[1] + g:10 + a.shape[1] + g + b.shape[1]] = b; x, y = grid(W, H); n = fbm(x * .09, y * .09, 0 * x, 4, 3); cr = (np.abs(fbm(x * .05, y * .05, 0 * x + 9, 6, 4) - .5) < .012); ma &= ~cr
+    allm = ma | mb; sh = np.zeros_like(allm); sh[5:, 0:] = allm[:-5]; e = dil(allm | sh, 3); o[e] = C(K); o[dil(sh, 1)] = C("#1c3a34"); o[sh & (x > a.shape[1] + 20)] = C(GD); t = (y - y0) / a.shape[0] + (BAY[y.astype(int) % 4, x.astype(int) % 4] - .5) * .22
+    for m, r in ((ma, ["#fffdf0", "#efe6cc", "#cfc6b0", "#9fa39a"]), (mb, ["#eaffae", "#b6e86a", "#6fc04e", "#3f8a42"])): k = np.clip((t * 4), 0, 3).astype(int); c = np.array([hexc(q) for q in r]); o[m, :3] = c[k[m]]
+    moss = ma & (n > .60) & (t > .45); o[moss] = C(GR); o[moss & (n > .66)] = C(GH)
+    g2 = np.random.default_rng(7)
+    ys, xs = np.where(mb & ~np.roll(mb, 1, 0)); 
+    for i in g2.choice(len(xs), 26, replace=False): draw_leaf(o, xs[i], ys[i], g2.uniform(-2.6, -.5), g2.uniform(6, 12))
+    ys, xs = np.where(ma & ~np.roll(ma, 1, 0))
+    for i in g2.choice(len(xs), 6, replace=False): draw_leaf(o, xs[i], ys[i], g2.uniform(-2.6, -.5), g2.uniform(5, 8))
+    return o
+
+
+def draw_leaf(o, x, y, a, L):
+    H, W = o.shape[:2]; yy, xx = np.mgrid[0:H, 0:W]; u = ((xx - x) * np.cos(a) + (yy - y) * np.sin(a)) / L; v = (-(xx - x) * np.sin(a) + (yy - y) * np.cos(a)); w = np.sin(np.clip(u, 0, 1) * np.pi) ** .8 * L * .30; m = (u > 0) & (u < 1) & (np.abs(v) < w); o[dil(m) & ~m] = C(K); o[m & (v < 0)] = C(GH); o[m & (v >= 0)] = C(GR); o[m & (np.abs(v) < .5)] = C(GD)
+
+
+def app_icon():
+    """Ikon aplikasi: tunas di stoples di depan matahari sore. Mengembalikan (utuh 108, depan, belakang)."""
+    from backdrops import tunas_cg
+    s = 108; x, y = grid(s, s); bgc = np.array([hexc(q) for q in ("#1c2340", "#454470", "#ab637c", "#f4b07a", "#fbd79a")]); d = np.hypot(x - 54, y - 60); t = y / s * 4.2 + BAY[y.astype(int) % 4, x.astype(int) % 4] * .6 - .2; b = cv(s, s); b[..., 3] = 255; b[..., :3] = bgc[np.clip(t.astype(int), 0, 4)]; b[d < 31] = C("#ffe6b0"); b[(d < 31) & (x < 60) & (d > 27)] = C("#fff6d8")
+    g = np.random.default_rng(4); q = 0
+    while q < s: w = int(g.integers(7, 15)); h = int(g.integers(18, 46)); b[s - h:, q:q + w] = C("#2b2b4c"); q += w + int(g.integers(0, 4))
+    j = tunas_cg(); n = 144; f = cv(n, n); c = j[44:, 220 - n // 2:220 + n // 2][:n]; f[n - c.shape[0]:, :] = c; f[:-10] = f[10:].copy(); f[-10:] = f[-11:-10]; c = j[60:165, 220 - 54:220 + 54]; q = cv(s, s); q[s - c.shape[0]:] = c; return b, f, q

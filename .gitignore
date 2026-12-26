@@ -1,3 +1,10 @@
 node_modules/
 qa/
 .DS_Store
+# LAST GREEN (Godot)
+last-green/.godot/
+last-green/export/out/
+last-green/export/*.apk
+last-green/export/*.idsig
+last-green/export_credentials.cfg
+__pycache__/
