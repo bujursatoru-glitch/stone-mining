@@ -183,7 +183,7 @@ func test_bos() -> void:
 				w.player.press("attack")
 		else:
 			var side := to.normalized().rotated(PI / 2.0)
-			var next := w.player.global_position + (side * 1.6 - to.normalized() * (1.4 if to.length() < 150.0 else -0.6))
+			var next := w.player.global_position + (side * 1.6 - to.normalized() * (1.4 if to.length() < 105.0 else -0.6))
 			if b.arena.grow(-26.0).has_point(next):
 				w.player.global_position = next
 			else:

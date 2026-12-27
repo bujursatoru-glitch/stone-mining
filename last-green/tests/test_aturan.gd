@@ -38,7 +38,9 @@ func test_barang_wajib_tidak_buntu() -> void:
 	c.uid = "uji:rak"
 	c.table = "bengkel"
 	c.guaranteed = {"suar": 1}
-	c.interact(Router.world.player if Router.world else null)
+	var p := Player.new()
+	c.interact(p)
+	p.free()
 	t.eq(Game.bag.count(&"suar"), 1, "barang wajib dari wadah tetap masuk saat tas penuh")
 	c.free()
 	for row: Array in Game.LIFELINES:

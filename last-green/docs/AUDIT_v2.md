@@ -42,6 +42,8 @@ Menjalankan ulang: `godot --headless --fixed-fps 60 --path . -s tests/run.gd -- 
 | B-07 | Bos terakhir bertele-tele di Nightmare dan Extinction | Pola tambahan membuat celahnya makin jarang | Pola tambahan disertai celah tambahan, dan tebakan bayangan yang benar memberi waktu lebih lama |
 | B-08 | Layar tamat terpotong di layar pendek | Semua isi ditumpuk satu kolom | Dua kolom, diperiksa di 1280x720 |
 | B-09 | Uji yang berhenti di tengah dilaporkan lulus | Galat skrip menghentikan fungsi uji tanpa menggagalkannya | `tests/run.gd` mencatat galat skrip dan menghitungnya gagal; seluruh berkas uji lalu dijalankan ulang |
+| B-10 | Uji pola B-07 kadang gagal (3 dari 6) | Pemain uji menjaga jarak 150 piksel, sedangkan B-07 hanya mengayun di bawah 130 | Pemain uji didekatkan; lulus 12 dari 12 |
+| B-11 | Alat uji menaruh pemain di koordinat area sebelumnya | `tests/run.gd` dan `tests/shot.gd` berganti dunia tanpa melepas dunia lama, jadi simpanan otomatisnya menimpa posisi. Jalur asli (`Router`) tidak terkena | Kedua alat meniru `Router`; jalur asli dijaga `regresi.test_muat_simpanan_posisi_tidak_tertimpa` |
 
 ## Belum terpecahkan
 **C-01, crash di utas audio mesin.** Satu kali, dalam satu dari puluhan permainan otomatis yang dipercepat sekitar 10 kali lipat atau lebih, proses berhenti dengan sinyal 11.
@@ -50,3 +52,35 @@ Jejak tumpukannya menunjuk ke `AudioServer` milik Godot (pencampur suara membaca
 - Sebabnya **belum terbukti**. Dugaan: data volume pemutar diganti utas utama saat sedang dibaca utas audio.
 - Yang dilakukan: `Sound.loud()` hanya mengubah volume bila nilainya benar-benar berubah, jadi pergantian datanya jauh berkurang dibanding setiap bingkai.
 - Simpanan otomatis dan cadangannya membatasi kerugian pemain bila ini terjadi.
+
+## Hasil uji akhir versi 2.0.0
+Semua dijalankan di Linux tanpa GPU. **Tidak ada yang dijalankan di Android.**
+
+| Uji | Di proyek | Pada isi yang dikeluarkan dari APK |
+|---|---|---|
+| `data` | 14.716 pemeriksaan, 0 gagal | 1.859, 0 gagal (pemeriksaan CSV dan kode sumber tidak berlaku di sini) |
+| `aturan` | 109, 0 gagal | 109, 0 gagal |
+| `area` | 790, 0 gagal | 790, 0 gagal |
+| `regresi` | 262, 0 gagal | 262, 0 gagal |
+| `layar` | 54, 0 gagal | 54, 0 gagal |
+| `musuh` | 759, 0 gagal (3 kali) | 759, 0 gagal |
+| `bos` | 52 sampai 55, 0 gagal (3 kali) | 54, 0 gagal |
+| `robot` | 54, 0 gagal (3 kali, setelah B-10) | 54, 0 gagal (setelah B-10) |
+| Misi sampingan dan malam pertahanan | 39, 0 gagal | tidak dijalankan |
+| `tahan` | 3 kali 25 menit waktu permainan: node tetap 299, memori mendatar di 84 MB | tidak dijalankan |
+
+**Cerita penuh oleh bot, dari Bab 1 sampai tamat.** Putaran terakhir, setelah semua perbaikan: 5 dari 5 tamat.
+
+| Kesulitan | Benih | Kalah | Waktu permainan |
+|---|---|---|---|
+| Extinction | 5 | 6 kali | 26 menit |
+| Extinction | 8 | 6 kali | 25 menit |
+| Extinction | 12 | 12 kali | 28 menit |
+| Nightmare | 14 | 3 kali | 28 menit |
+| Survivor (isi APK) | 21 | 4 kali | 23 menit |
+
+Story terakhir kali tamat satu putaran sebelumnya (benih 10, 0 kali kalah, 21 menit). Bot tahu letak semua tujuan, jadi waktu pemain asli akan jauh lebih lama.
+
+**Kinerja di mesin uji** (preset Rendah, 6 sampai 11 musuh aktif): muat area 30 sampai 210 ms, logika 0,4 sampai 0,7 ms per bingkai,
+26 sampai 42 panggilan gambar, tekstur 33 sampai 48 MB, memori 69 sampai 92 MB. Di preset Tinggi panggilan gambar paling banyak 85.
+Laju gambar di ponsel **belum terukur**.

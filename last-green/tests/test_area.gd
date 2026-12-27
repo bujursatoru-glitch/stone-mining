@@ -175,3 +175,43 @@ func _spread(w: GameWorld, from: Vector2, to: Vector2, box: Rect2) -> Vector2:
 			if space.intersect_shape(q, 1).is_empty():
 				queue.append(k)
 	return Vector2.INF
+
+
+## Setiap penanda yang dirujuk pintu, titik ulang bos, misi, dan naskah harus ada dan bisa dipijak.
+## Bila tidak ada, pemain akan muncul di tengah peta yang mungkin ruang kosong.
+func test_semua_rujukan_penanda() -> void:
+	var refs := {}  # area -> {penanda: asal}
+	var note := func(area: String, mark: String, from: String) -> void:
+		if not refs.has(area):
+			refs[area] = {}
+		refs[area][mark] = from
+	note.call("rusun", "mulai", "permainan baru")
+	for f in ResourceLoader.list_directory("res://scenes/world/levels"):
+		var lid := f.get_basename()
+		var level := (load("res://scenes/world/levels/" + lid + ".tscn") as PackedScene).instantiate()
+		for d in level.find_children("*", "Doorway", true, false):
+			note.call(d.to_level, d.to_marker, "pintu %s/%s" % [lid, d.name])
+		for a in level.find_children("*", "BossArena", true, false):
+			note.call(lid, a.retry_mark, "titik ulang bos")
+		level.free()
+	for q: StringName in DB.quests:
+		for s: Dictionary in DB.quests[q].steps:
+			if s.has("at"):
+				if not refs.get(s.at[0], {}).has(s.at[1]):
+					note.call(s.at[0], s.at[1], "misi %s" % q)
+	for id: String in DB.dialogues:
+		for row: Dictionary in DB.dialogues[id]:
+			if row.has("go"):
+				note.call(row.go[0], row.go[1], "dialog %s" % id)
+	var total := 0
+	for area: String in refs:
+		Game.new_game("Uji", 1)
+		var w: GameWorld = await t.enter(area, refs[area].keys()[0])
+		for mark: String in refs[area]:
+			total += 1
+			if t.ok(w.level.has_marker(mark), "%s: penanda '%s' ada (dipakai %s)" % [area, mark, refs[area][mark]]):
+				if String(refs[area][mark]).begins_with("misi"):
+					continue  # hanya penunjuk arah; pemain tidak pernah muncul di sini (keterjangkauannya diuji test_jangkauan)
+				var p := w.level.marker(mark)
+				t.ok(w.level.grid._grid.get_point_position(w.level.grid.nearest_free(p)).distance_to(p) < 24.0, "%s: '%s' di tempat yang bisa dipijak" % [area, mark])
+	t.ok(total >= 40, "cukup banyak rujukan diperiksa (%d)" % total)

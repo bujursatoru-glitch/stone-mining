@@ -44,6 +44,7 @@ func _run(args: PackedStringArray) -> void:
 					pass
 				else:
 					game.flags[f] = true
+		router.world = null  # sama seperti Router._swap
 		change_scene_to_file("res://scenes/world/game.tscn")
 		await _wait(1.0)
 		if p.size() > rest + 1:

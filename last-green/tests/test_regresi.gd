@@ -266,3 +266,25 @@ func test_a16_pemicu_dari_area_lama() -> void:
 		await Router.go_level("metro", "taman")
 		await t.wait(0.4)
 		t.ok(not Game.flag(String(z[1])), "zona %s tidak terpicu dari jauh" % z[1])
+
+
+## Memuat simpanan dari area lain sambil simpanan otomatis diminta: posisi dari simpanan tidak boleh tertimpa.
+func test_muat_simpanan_posisi_tidak_tertimpa() -> void:
+	Game.new_game("Uji", 1)
+	Game.flags["di_luar"] = true
+	var w: GameWorld = await t.enter("laundry", "masuk")
+	await t.wait(0.3)
+	var spot := w.player.global_position
+	t.ok(SaveGame.save(2), "tersimpan di laundry")
+	w = await t.enter("distrik", "gerbang")
+	await t.wait(0.3)
+	t.ok(w.player.global_position.distance_to(spot) > 300.0, "kini berada jauh di distrik")
+	Router.load_slot(2)
+	for i in 90:
+		SaveGame.request_autosave()
+		await t.physics_frame
+	t.ok(await t.until(func() -> bool: return not Router.busy and Router.world != null, 5.0), "selesai memuat")
+	t.eq(Game.level_id, "laundry", "area dari simpanan")
+	t.ok(Router.world.player.global_position.distance_to(spot) < 6.0, "posisi dari simpanan (%s, seharusnya %s)" % [Router.world.player.global_position, spot])
+	SaveGame.erase(2)
+

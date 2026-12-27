@@ -87,6 +87,7 @@ func enter(level: String, marker := "masuk") -> Node:
 	game.marker = marker
 	game.position = Vector2.INF
 	paused = false
+	root.get_node("Router").world = null  # sama seperti Router._swap: simpanan otomatis dunia lama tidak boleh menimpa posisi
 	change_scene_to_file("res://scenes/world/game.tscn")
 	await scene_changed
 	await process_frame
