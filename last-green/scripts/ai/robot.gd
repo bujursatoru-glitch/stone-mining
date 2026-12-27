@@ -12,6 +12,7 @@ const DIRS := ["s", "se", "e", "ne", "n", "nw", "w", "sw"]
 @export var data: RobotData
 
 var uid := ""
+var _told := false  ## petunjuk kebal sudah ditampilkan
 var health := 1.0
 var stun := 0.0
 var facing := 0
@@ -394,6 +395,9 @@ func _deflect(info: Dictionary, factor: float) -> void:
 	_bar = 3.0
 	Fx.spawn("hit", global_position + (info.from - global_position).normalized() * (data.body_radius + 4.0) + Vector2(0, -14))
 	Sound.play("tangkis")
+	if ("relays" in attack_kit or "nests" in attack_kit) and not _told:
+		_told = true
+		Events.toast.emit(tr("ui.kebal_pelindung"), &"i_perisai")
 	attack_kit.on_hit(info)
 	if state_name() in ["patrol", "investigate", "return"]:
 		senses.awareness = 1.0

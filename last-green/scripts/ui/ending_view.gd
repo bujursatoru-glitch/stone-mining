@@ -9,6 +9,7 @@ var _lines: Array[String] = []
 var _i := -1
 var _hold := 0.0
 var _done := false
+var _first := false  ## pertama kali tamat: tingkat Kepunahan baru terbuka
 
 
 ## Kalimat epilog menurut apa yang benar-benar dilakukan pemain.
@@ -30,6 +31,9 @@ static func lines() -> Array[String]:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	Sound.music("musik_akhir")
+	_first = not Settings.value("finished")
+	if _first:
+		Settings.put("finished", true)
 	_bg = TextureRect.new()
 	_bg.texture = load("res://assets/ui/latar/cg_akhir.png")
 	_bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -89,28 +93,37 @@ func _summary() -> void:
 	_done = true
 	_text.visible = false
 	create_tween().tween_property(_bg, "modulate", Color(0.42, 0.42, 0.5), 1.5)
-	var v := UiKit.vbox(6)
+	var v := UiKit.hbox(22)
 	v.set_anchors_and_offsets_preset(PRESET_CENTER)
 	v.grow_horizontal = GROW_DIRECTION_BOTH
 	v.grow_vertical = GROW_DIRECTION_BOTH
 	add_child(v)
+	var left := UiKit.vbox(6)
+	left.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(left)
+	var right := UiKit.vbox(8)
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	right.custom_minimum_size = Vector2(270, 0)
+	v.add_child(right)
 	var logo := UiKit.icon(load("res://assets/ui/logo.png"), 60)
 	logo.custom_minimum_size = Vector2(260, 64)
-	v.add_child(logo)
+	left.add_child(logo)
 	for row: Array in [["akhir.terima_kasih", 12, UiKit.CREAM], ["ui.kredit_isi", 10, UiKit.DIM]]:
 		var l := UiKit.outlined(UiKit.label(tr(row[0]), row[1], row[2], true))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.custom_minimum_size = Vector2(420, 0)
-		v.add_child(l)
-	v.add_child(ChapterEnd.table())
-	if not Settings.value("finished"):
-		Settings.put("finished", true)
+		l.custom_minimum_size = Vector2(280, 0)
+		left.add_child(l)
+	right.add_child(ChapterEnd.table())
+	Game.set_flag(&"akhir_dilihat")
+	SaveGame.request_autosave()
+	if _first:
 		var n := UiKit.outlined(UiKit.label(tr("akhir.terbuka"), 12, UiKit.AMBER))
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(n)
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		right.add_child(n)
 	var h := UiKit.hbox(8)
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_child(h)
+	right.add_child(h)
 	var b := UiKit.button(tr("ui.terus_jelajah"), func() -> void:
 		Sound.music(Router.world.level.music, Router.world.level.combat_music)
 		queue_free(), true)
@@ -120,4 +133,4 @@ func _summary() -> void:
 		Router.to_title()))
 	v.modulate.a = 0.0
 	create_tween().tween_property(v, "modulate:a", 1.0, 1.2)
-	b.grab_focus.call_deferred()
+	UiKit.focus(b)

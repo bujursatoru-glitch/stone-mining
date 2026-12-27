@@ -139,9 +139,6 @@
  ],
  "raka_pintu": [
   {
-   "bg": "cg_raka"
-  },
-  {
    "t": "d.raka_pintu.1"
   },
   {
@@ -194,28 +191,40 @@
    "label": "lanjut"
   },
   {
+   "t": "d.raka_pintu.9"
+  },
+  {
+   "bg": "cg_raka"
+  },
+  {
+   "sfx": "bos_raung"
+  },
+  {
+   "t": "d.raka_pintu.10"
+  },
+  {
    "if": "kursi_dibuat",
-   "t": "d.raka_pintu.9",
+   "t": "d.raka_pintu.11",
    "who": "raka",
    "e": "neutral"
   },
   {
    "if": "jujur_raka",
-   "t": "d.raka_pintu.10",
+   "t": "d.raka_pintu.12",
    "who": "raka",
    "e": "neutral"
   },
   {
    "if": "!jujur_raka",
-   "t": "d.raka_pintu.11",
+   "t": "d.raka_pintu.13",
    "who": "raka",
    "e": "sad"
   },
   {
-   "t": "d.raka_pintu.12"
+   "t": "d.raka_pintu.14"
   },
   {
-   "t": "d.raka_pintu.13",
+   "t": "d.raka_pintu.15",
    "who": "player",
    "e": "sad"
   },
@@ -406,6 +415,9 @@
   },
   {
    "bg": ""
+  },
+  {
+   "heal": 75
   },
   {
    "set": {

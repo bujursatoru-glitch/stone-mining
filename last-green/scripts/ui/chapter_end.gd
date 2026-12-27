@@ -5,7 +5,7 @@ extends Control
 const CARDS := {
 	"bab1": ["cg_metro", "ui.bab1_tamat", "ui.bab1_sub", "ui.bersambung"],
 	"bab2": ["cg_ibu", "ui.bab2_tamat", "ui.bab2_sub", "ui.bersambung_3"],
-	"bab3": ["cg_taman", "ui.bab3_tamat", "ui.bab3_sub", "ui.bersambung_4"],
+	"bab3": ["cg_hijau", "ui.bab3_tamat", "ui.bab3_sub", "ui.bersambung_4"],
 	"bab4": ["cg_malam", "ui.bab4_tamat", "ui.bab4_sub", "ui.bersambung_5"],
 }
 
@@ -47,7 +47,7 @@ func _ready() -> void:
 	v.add_child(UiKit.button(tr("ui.ke_judul"), func() -> void:
 		SaveGame.save(SaveGame.AUTO)
 		Router.to_title()))
-	b.grab_focus.call_deferred()
+	UiKit.focus(b)
 
 
 ## Tabel ringkasan perjalanan; dipakai juga oleh layar tamat.

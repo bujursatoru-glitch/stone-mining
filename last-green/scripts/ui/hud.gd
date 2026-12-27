@@ -241,6 +241,9 @@ func _draw() -> void:
 		var dir := (s - c).normalized()
 		var k := minf(frame.size.x / 2.0 / maxf(absf(dir.x), 0.001), frame.size.y / 2.0 / maxf(absf(dir.y), 0.001))
 		var at := c + dir * k
+		for box: Control in [_quest_box, _status_box]:  # jangan menutupi teks misi dan status
+			if box.visible and box.get_rect().grow(12.0).has_point(at):
+				at.y = box.get_rect().end.y + 16.0
 		draw_set_transform(at, dir.angle())
 		draw_texture(GOAL_ARROW, Vector2(-8, -8))
 		draw_set_transform(Vector2.ZERO)

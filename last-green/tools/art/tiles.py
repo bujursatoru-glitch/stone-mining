@@ -174,6 +174,11 @@ def mossf(v):
     s, rng = concf(v); m = pnoise(10, 190 + v) * .7 + WIN * .3 > .56; s[m, :3] = quant(pnoise(5, 23, oct=2) * .55 + .12, A_GRASS)[m, :3]; tufts(s, rng, 2 + v % 2); return s, rng
 
 
+def mossd(v):
+    """Lumut tebal yang menyambung mulus dengan ubin tetangganya."""
+    s, rng = concf(v); m = pnoise(8, 190) * .8 + pnoise(16, 77) * .2 > .36; s[m, :3] = quant(pnoise(5, 23, oct=2) * .6 + .06, A_GRASS)[m, :3]; tufts(s, rng, 3 + v); return s, rng
+
+
 def ballast(v):
     """Batu bantalan rel."""
     rng = np.random.default_rng(950 + v); s = quant(_hash_(xx // 2 + v * 9, yy // 2, 77) * .55 + pnoise(8, 73) * .4, ["#1e1e2c", "#2b2b3a", "#3b3a48", "#514e58", "#6b6668"]); return s, rng
@@ -243,6 +248,7 @@ def build():
         for v in range(3): put(9 if n < 3 else 14, f"{nm}_u{v}", o[v][:N]); put(10 if n < 3 else 15, f"{nm}_l{v}", o[v][N:])
     put(11, "solid", np.concatenate([np.zeros((N, N, 3)) + (255, 60, 120), np.zeros((N, N, 1)) + 110], -1).astype(np.float32)); put(11, "solid_t", np.where((yy < 16)[..., None], rows[11][0], 0)); put(11, "solid_b", np.where((yy >= 16)[..., None], rows[11][0], 0)); put(11, "solid_l", np.where((xx < 16)[..., None], rows[11][0], 0)); put(11, "solid_r", np.where((xx >= 16)[..., None], rows[11][0], 0))
     for v in range(4): put(12, f"lab{v}", labf(v)[0]); put(12, f"moss{v}", mossf(v)[0]); put(12, f"ballast{v}", ballast(v)[0]); put(12, f"water{v}", water(v))
+    for v in range(4): put(13, f"moss{v + 4}", mossd(v)[0])
     s, g = ballast(0); s[(yy % 16 > 3) & (yy % 16 < 11), :3] = quant(pnoise(6, 5) * .5 + .2, A_WOOD[:4])[(yy % 16 > 3) & (yy % 16 < 11), :3]; put(13, "tie_h", np.transpose(s, (1, 0, 2)))
     o = np.zeros((N, N, 4), np.float32); [o.__setitem__((slice(y0, y0 + 4), slice(None)), (*hexc(c), 255)) for y0, c in ((13, "#565b6d"),)]; o[13, :, :3] = hexc("#b5b7ae"); o[14, :, :3] = hexc("#8b9197"); o[16, :, :3] = hexc("#2b2e42"); put(13, "rail_h", o)
     o = np.zeros((N, N, 4), np.float32); o[4:28, :] = (*hexc("#d8b04a"), 255); o[4:28][((xx + yy) % 16 < 8)[4:28], :3] = hexc("#3a3a48"); o[4:6, :, :3] = hexc("#f0d078"); o[26:28, :, :3] = hexc("#7a5a2a"); k = pnoise(6, 99) > .62; o[k & (o[..., 3] > 0), :3] *= .72; put(13, "edge_h", o)

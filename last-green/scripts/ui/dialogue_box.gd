@@ -110,7 +110,8 @@ func _portrait(right: bool) -> TextureRect:
 	return t
 
 
-func start(id: String) -> void:
+## from: baris tempat meneruskan dialog yang terputus karena aplikasi ditutup; -1 = dari awal.
+func start(id: String, from := -1) -> void:
 	if active or not DB.dialogues.has(id):
 		if not DB.dialogues.has(id):
 			push_warning("Dialog tidak ada: " + id)
@@ -137,6 +138,11 @@ func start(id: String) -> void:
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.16)
 	Sound.duck(true)
 	Events.dialogue_started.emit()
+	if from > 0:
+		_i = mini(from, _rows.size()) - 1
+		for k in _i + 1:
+			if _rows[k].has("bg"):
+				_bg.texture = load("res://assets/ui/latar/%s.png" % _rows[k].bg) if _rows[k].bg != "" else null
 	_advance()
 
 
@@ -164,6 +170,8 @@ func _advance() -> void:
 		_effects(row)
 		if row.has("bg"):
 			_bg.texture = load("res://assets/ui/latar/%s.png" % row.bg) if row.bg != "" else null
+		if row.has("t") or row.has("choices"):
+			Game.talk = [_id, _i]
 		if row.has("t"):
 			_say(row)
 			return
@@ -183,6 +191,8 @@ func _effects(row: Dictionary) -> void:
 		Game.bag.remove(StringName(it), int(row.take[it]))
 	for q: String in row.get("quest", []):
 		Game.quests.start(StringName(q))
+	if row.has("heal"):  # jeda cerita: luka pertarungan tidak dibawa ke adegan berikutnya
+		Game.health = maxf(Game.health, float(row.heal))
 	if row.has("sfx"):
 		Sound.play(row.sfx)
 	if row.has("open"):
@@ -248,7 +258,7 @@ func _ask(list: Array) -> void:
 		if first == null:
 			first = b
 	if first and not Settings.touch_visible():
-		first.grab_focus.call_deferred()
+		UiKit.focus(first)
 
 
 func _choose(c: Dictionary) -> void:
@@ -271,6 +281,7 @@ func skip() -> void:
 func _end() -> void:
 	active = false
 	visible = false
+	Game.talk = []
 	_seen()[_id] = true
 	Sound.duck(false)
 	finished.emit(_id)

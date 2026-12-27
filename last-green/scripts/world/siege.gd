@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 			alive += 1
 			if r.global_position.distance_to(global_position) < 86.0:
 				near += 1
-	hp = maxf(hp - near * 2.6 * delta, 0.0)
+	hp = maxf(hp - near * 3.6 * delta, 0.0)
 	_nag -= delta
 	if near > 0 and _nag <= 0.0:
 		_nag = 1.1

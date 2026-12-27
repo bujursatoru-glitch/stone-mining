@@ -1,7 +1,7 @@
 {
  "taman_masuk": [
   {
-   "bg": "cg_taman"
+   "bg": "cg_hijau"
   },
   {
    "t": "d.taman_masuk.1"
@@ -511,38 +511,41 @@
  ],
  "raka_malam": [
   {
-   "bg": "cg_malam"
+   "bg": "cg_taman"
   },
   {
    "t": "d.raka_malam.1"
   },
   {
    "t": "d.raka_malam.2",
-   "who": "mira",
+   "who": "raka",
    "e": "happy"
   },
   {
    "t": "d.raka_malam.3",
-   "who": "raka",
-   "e": "neutral"
-  },
-  {
-   "t": "d.raka_malam.4",
    "who": "mira",
    "e": "happy"
   },
   {
-   "t": "d.raka_malam.5"
+   "bg": "cg_malam"
+  },
+  {
+   "t": "d.raka_malam.4"
+  },
+  {
+   "t": "d.raka_malam.5",
+   "who": "mira",
+   "e": "happy"
   },
   {
    "t": "d.raka_malam.6",
    "who": "raka",
-   "e": "sad"
+   "e": "neutral"
   },
   {
    "t": "d.raka_malam.7",
-   "who": "raka",
-   "e": "sad"
+   "who": "mira",
+   "e": "happy"
   },
   {
    "t": "d.raka_malam.8"
@@ -553,16 +556,29 @@
    "e": "sad"
   },
   {
+   "t": "d.raka_malam.10",
+   "who": "raka",
+   "e": "sad"
+  },
+  {
+   "t": "d.raka_malam.11"
+  },
+  {
+   "t": "d.raka_malam.12",
+   "who": "raka",
+   "e": "sad"
+  },
+  {
    "choices": [
     {
-     "t": "d.raka_malam.10",
+     "t": "d.raka_malam.13",
      "goto": "a",
      "set": {
       "jujur_raka": true
      }
     },
     {
-     "t": "d.raka_malam.11",
+     "t": "d.raka_malam.14",
      "goto": "b"
     }
    ]
@@ -571,20 +587,20 @@
    "label": "a"
   },
   {
-   "t": "d.raka_malam.12",
+   "t": "d.raka_malam.15",
    "who": "raka",
    "e": "worried"
   },
   {
-   "t": "d.raka_malam.13",
+   "t": "d.raka_malam.16",
    "who": "player",
    "e": "neutral"
   },
   {
-   "t": "d.raka_malam.14"
+   "t": "d.raka_malam.17"
   },
   {
-   "t": "d.raka_malam.15",
+   "t": "d.raka_malam.18",
    "who": "mira",
    "e": "sad"
   },
@@ -595,12 +611,12 @@
    "label": "b"
   },
   {
-   "t": "d.raka_malam.16",
+   "t": "d.raka_malam.19",
    "who": "raka",
    "e": "neutral"
   },
   {
-   "t": "d.raka_malam.17"
+   "t": "d.raka_malam.20"
   },
   {
    "label": "lanjut"
@@ -609,7 +625,7 @@
    "bg": ""
   },
   {
-   "t": "d.raka_malam.18",
+   "t": "d.raka_malam.21",
    "who": "raka",
    "e": "determined"
   },

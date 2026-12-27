@@ -248,9 +248,9 @@ func laundry() -> void:
 	lab.condition = "rumah_riset"
 	lab.hide_when_false = true
 	k.thing(lab, "meja_riset", 2.4 * T, 11.0 * T, "laundry:riset")
-	k.flag_prop("rak_obat", 6.4 * T, y1 + 18, "rumah_medis", "", true)
+	k.flag_prop("rak_obat", 1.9 * T, 9.5 * T, "rumah_medis", "", true)
 	k.flag_prop("papan_misi", 8.6 * T, y1 + 14, "rumah_papan", "", true)
-	k.flag_prop("barikade", 14.0 * T, 13.6 * T, "rumah_barikade", "", true)
+	k.flag_prop("barikade", 13.2 * T, 13.9 * T, "rumah_barikade", "", true)
 	k.flag_prop("kursi_raka", 7.6 * T, 7.4 * T, "kursi_dibuat&!raka_gugur", "", true)
 	k.flag_prop("kursi_raka", 7.6 * T, 7.4 * T, "raka_gugur", "", true)
 	k.flag_prop("lentera", 6.6 * T, 7.0 * T, "raka_gugur", "", true)

@@ -36,12 +36,12 @@ ui.muat,Muat,Load
 ui.setelan,Pengaturan,Settings
 ui.kredit,Kredit,Credits
 ui.keluar,Keluar,Quit
-ui.kredit_isi,"LAST GREEN, irisan pertama yang bisa dimainkan.
+ui.kredit_isi,"LAST GREEN, kisah lima bab tentang kota yang ditelan hijau.
 
 Cerita, gambar, musik, dan suara dibuat khusus untuk game ini dan dihasilkan dari kode di folder tools/.
 
 Huruf: Jersey 15 dan Jersey 10 (SIL Open Font License 1.1).
-Mesin: Godot Engine (lisensi MIT).","LAST GREEN, first playable slice.
+Mesin: Godot Engine (lisensi MIT).","LAST GREEN, a five-chapter story of a city swallowed by green.
 
 Story, art, music and sound were made for this game and are generated from the code in tools/.
 
@@ -364,3 +364,4 @@ ui.bab4_sub,Kebun di Atas Beton,A Garden on Concrete
 ui.bersambung_3,"Berikutnya, Bab 3: Gedung Tanpa Penghuni","Next, Chapter 3: The Empty Building"
 ui.bersambung_4,"Berikutnya, Bab 4: Kebun di Atas Beton","Next, Chapter 4: A Garden on Concrete"
 ui.bersambung_5,"Berikutnya, Bab 5: Jantung HELIX","Next, Chapter 5: The Heart of HELIX"
+ui.kebal_pelindung,Kebal! Hancurkan dulu benda yang melindunginya.,Immune! Destroy what protects it first.

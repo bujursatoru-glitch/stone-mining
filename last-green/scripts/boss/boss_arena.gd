@@ -55,6 +55,7 @@ func _begin() -> void:
 	w.boss = boss
 	# Simpanan ditaruh di luar gerbang, jadi pemain yang kalah bebas menyiapkan bekal dulu.
 	w.safe_spot = w.level.marker(retry_mark)
+	Game.set_flag(met_flag)  # sebelum menyimpan, supaya perkenalannya tidak terulang setelah kalah
 	SaveGame.request_autosave()
 	if gate_prop != "":
 		_gate = Prop.new()
@@ -74,7 +75,6 @@ func _begin() -> void:
 		if intro != "":
 			w.talk(intro)
 			await Events.dialogue_finished
-		Game.set_flag(met_flag)
 	Sound.music(music)
 	create_tween().tween_property(w.camera, "focus_weight", 0.0, 0.4)
 	w.player.control = true
@@ -92,6 +92,8 @@ func _on_end(victory: bool) -> void:
 	await get_tree().create_timer(0.8, false).timeout
 	if not is_inside_tree():
 		return
+	for c in get_tree().get_nodes_in_group("awan_spora"):  # sisa pecahan pengikutnya
+		c.queue_free()
 	w.boss = null
 	w.safe_spot = Vector2.INF
 	Sound.play("misi_selesai")

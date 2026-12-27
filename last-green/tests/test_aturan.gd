@@ -17,7 +17,16 @@ func test_tas() -> void:
 	t.ok(left > 0 and Game.bag.slots.size() == Game.bag.capacity, "tas penuh menyisakan barang")
 	t.eq(Game.give(&"kartu_akses", 1), 0, "barang cerita selalu muat")
 	t.eq(Game.give(&"tas_besar", 1), 0, "tas besar tidak butuh slot")
-	t.eq(Game.bag.capacity, 24, "kapasitas naik")
+	t.eq(Game.bag.capacity, 32, "kapasitas naik")
+	var d := Game.to_data()
+	Game.from_data(d)
+	t.eq(Game.bag.capacity, 32, "kapasitas bertahan setelah simpan dan muat")
+	d.erase("base")
+	d.capacity = 24
+	Game.from_data(d)
+	t.eq(Game.bag.capacity, 32, "tas besar dari simpanan v0.1.0 tetap memberi 8 slot")
+	Game.new_game("Uji", 3)
+	t.eq(Game.bag.capacity, 16, "tas Extinction lebih kecil")
 
 
 func test_rakit() -> void:

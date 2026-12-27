@@ -280,7 +280,7 @@ func taman() -> void:
 	k.prop("metro", 41.0 * T, 57.0 * T)
 	k.door("metro", "taman", 41.0 * T, 57.0 * T + 10).prompt = "ui.masuk"
 	k.mark("metro", 41.0 * T, 57.0 * T + 34)
-	k.zone(41.0 * T, 54.4 * T, 420, 90, {"flag": &"di_taman", "dialogue": "taman_masuk", "place": "tempat.taman_kota"})
+	k.zone(41.0 * T, 57.6 * T, 460, 190, {"flag": &"di_taman", "dialogue": "taman_masuk", "place": "tempat.taman_kota"})
 	# Alun-alun
 	_put([["air_mancur", 41.0, 37.2], ["patung", 35.0, 33.0], ["patung", 47.0, 33.0, true], ["bangku", 34.0, 39.6], ["bangku", 48.0, 39.6], ["gerbang_taman", 41.0, 47.4], ["kereta_makanan", 32.0, 41.6], ["bangku", 37.0, 30.8], ["bangku", 45.0, 30.8]])
 	for x: float in [31.4, 50.8]:
@@ -739,7 +739,7 @@ func inti() -> void:
 	# Ruang antara
 	k.mark("ruang", 21.0 * T, 28.0 * T, "n")
 	k.zone(21.0 * T, 28.4 * T, 220, 70, {"flag": &"dengar_radio", "dialogue": "inti_radio"})
-	k.loot("rak_obat", 14.6 * T, 26.0 * T, "medis", {"obat": 1, "perban": 1}, false, "inti:obat")
+	k.loot("rak_obat", 14.6 * T, 26.0 * T, "medis", {"obat": 2, "perban": 2}, false, "inti:obat")
 	k.loot("peti", 27.4 * T, 26.2 * T, "bengkel", {"emp": 1}, false, "inti:peti")
 	k.note("inti_log", "meja_lab", 25.0 * T, 29.4 * T)
 	_put([["kapsul", 13.8, 29.8], ["server_mati", 17.4, 25.9], ["server", 24.6, 25.9]])

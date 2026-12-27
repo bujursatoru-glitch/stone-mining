@@ -343,13 +343,21 @@ func interior(map: Array, wall: String, main_floor: String) -> void:
 	var tops := layer("Atap", true)
 	var kinds := {".": main_floor, "k": "ceramic", "K": "ceramic_d", "c": "concrete", "w": "wood", "l": "lab", "m": "moss", "b": "ballast", "~": "ballast"}
 	var wet := layer("Air")
+	var damp := FastNoiseLite.new()  # lumut bergerombol: lebat, tipis, lalu semen kosong
+	damp.seed = w * 131 + h
+	damp.frequency = 0.11
 	for y in range(-1, h + 1):
 		for x in range(-1, w + 1):
 			var ch: String = at.call(x, y)
 			if ch == "#":
 				tile(base, x, y, "void0")
 			else:
-				tile(base, x, y, "%s%d" % [kinds[ch], rng.randi() % 4 if kinds[ch] != "wood" else x % 4])
+				var v := rng.randi() % 4
+				if kinds[ch] == "moss":
+					var n := damp.get_noise_2d(x, y)
+					tile(base, x, y, "moss%d" % (v + 4) if n > 0.02 else ("moss%d" % v if n > -0.16 else "concrete%d" % v))
+				else:
+					tile(base, x, y, "%s%d" % [kinds[ch], v if kinds[ch] != "wood" else x % 4])
 				if ch == "~":
 					tile(wet, x, y, "water%d" % (rng.randi() % 4))
 				if y * w + x < w * h:

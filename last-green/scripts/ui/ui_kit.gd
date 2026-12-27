@@ -49,6 +49,15 @@ static func button(text: String, action: Callable, primary := false, icon: Textu
 	return b
 
 
+## Fokus untuk papan ketik dan gamepad, ditunda satu bingkai. Panel bisa saja sudah ditutup saat giliran itu tiba.
+static func focus(c: Control) -> void:
+	var id := c.get_instance_id()
+	(func() -> void:
+		var n := instance_from_id(id) as Control
+		if n and n.is_inside_tree() and not n.is_queued_for_deletion():
+			n.grab_focus()).call_deferred()
+
+
 static func box(style := "panel") -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", stylebox(style))

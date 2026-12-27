@@ -43,6 +43,7 @@ func _ready() -> void:
 		if f == &"mira_ikut" or f == &"raka_ikut":
 			_bring_friend.call_deferred())
 	load_level(Game.level_id, Game.marker)
+	_resume.call_deferred()
 	Game.running = true
 
 
@@ -124,6 +125,16 @@ func _bring_friend() -> void:
 
 func in_danger() -> bool:
 	return boss != null or robots.threat() >= 1.0
+
+
+## Meneruskan dialog atau layar tamat yang terputus karena aplikasi ditutup.
+func _resume() -> void:
+	if Game.talk.size() == 2:
+		var row := Game.talk
+		Game.talk = []
+		ui.start_dialogue(row[0], row[1])
+	elif Game.flag("tamat") and not Game.flag("akhir_dilihat"):
+		ui.open(&"ending")
 
 
 func talk(id: String) -> void:

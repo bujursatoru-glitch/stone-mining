@@ -29,4 +29,4 @@ func _ready() -> void:
 			Router.to_title(), true, DB.ui_icon(&"i_main"))
 	v.add_child(b)
 	v.add_child(UiKit.button(tr("ui.ke_judul"), Router.to_title, false, DB.ui_icon(&"i_rumah")))
-	b.grab_focus.call_deferred()
+	UiKit.focus(b)

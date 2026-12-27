@@ -31,7 +31,7 @@ func _ready() -> void:
 	b.size_flags_horizontal = SIZE_SHRINK_END
 	b.custom_minimum_size.x = 100
 	v.add_child(b)
-	b.grab_focus.call_deferred()
+	UiKit.focus(b)
 
 
 func _unhandled_input(event: InputEvent) -> void:

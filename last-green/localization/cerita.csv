@@ -271,24 +271,27 @@ d.raka_kursi_beri.2,Kamu tidak apa-apa?,Are you all right?
 d.raka_kursi_beri.3,"Terakhir kali aku memegang palu, aku menutup sesuatu. Rasanya enak, membuat sesuatu untuk diduduki orang.","Last time I held a hammer, I was closing something. It feels good to make something for people to sit on."
 d.raka_kursi_beri.4,Miring.,It's crooked.
 d.raka_kursi_beri.5,Berkarakter.,It has character.
-d.raka_malam.1,Malam itu listrik stabil. Mira memasak sup terlalu asin. Tidak ada yang protes.,That night the power holds steady. Mira makes the soup too salty. Nobody complains.
-d.raka_malam.2,"Kalau semua ini selesai, aku mau buka bengkel. ""Mira dan Rekan"".","When all this is over, I'm opening a workshop. ""Mira and Partners""."
-d.raka_malam.3,Rekannya siapa?,Who are the partners?
-d.raka_malam.4,Kalian. Digaji sup.,You two. Paid in soup.
-d.raka_malam.5,"Mira tertidur di sofa lebih dulu. Raka menyelimutinya, lalu duduk di sebelahmu, lama.","Mira falls asleep on the sofa first. Raka covers her with a blanket, then sits beside you for a long time."
-d.raka_malam.6,"Aku yang memaku pintu itu, {nama}.","I nailed that door, {nama}."
-d.raka_malam.7,"Damar, ayah Mira, yang menyuruh. Dari dalam. ""Tutup, Ka. Jangan sampai anakku ikut."" Lalu aku mendengar yang lain memanggil. Dan aku lanjut memukul.","Damar, Mira's father, told me to. From inside. ""Close it, Ka. Don't let it reach my daughter."" Then I heard the others calling. And I kept hammering."
-d.raka_malam.8,Dari dompetnya ia mengeluarkan foto kecil. Seorang laki-laki tertawa sambil memegang kunci pipa.,"From his wallet he takes a small photo. A man laughing, holding a pipe wrench."
-d.raka_malam.9,Aku mengambilnya dari dinding itu. Tujuh tahun aku tidak berani memberikannya.,I took it from that wall. For seven years I haven't had the courage to give it to her.
-d.raka_malam.10,Beri tahu dia. Malam ini.,Tell her. Tonight.
-d.raka_malam.11,Tunggu sampai kita pulang dari HELIX.,Wait until we're back from HELIX.
-d.raka_malam.12,Dia akan membenciku.,She'll hate me.
-d.raka_malam.13,Mungkin. Tapi dia akan tahu wajah ayahnya.,Maybe. But she'll know her father's face.
-d.raka_malam.14,"Raka membangunkan Mira. Kamu keluar, memberi mereka waktu. Ketika kamu kembali, Mira memegang foto itu dengan dua tangan, dan kepalanya bersandar di bahu Raka.","Raka wakes Mira. You step outside to give them time. When you come back, Mira is holding the photo with both hands, her head resting on Raka's shoulder."
-d.raka_malam.15,Dia tertawanya mirip aku.,He laughs like me.
-d.raka_malam.16,"Setelah pulang, kalau begitu. Aku janji.","After we're back, then. I promise."
-d.raka_malam.17,"Ia menyimpan foto itu lagi, rapi, seperti menyimpan sesuatu yang bisa pecah.","He puts the photo away again, neatly, like something that might break."
-d.raka_malam.18,Besok aku ikut. Kakiku sudah kuat. Dan aku tidak mau menunggu di sisi luar pintu lagi.,I'm coming tomorrow. My leg is strong enough. And I won't wait on the outside of a door again.
+d.raka_malam.1,"Sore itu, untuk pertama kalinya, kalian bertiga berjalan ke taman kota tanpa berlari.","That afternoon, for the first time, the three of you walk to the city park without running."
+d.raka_malam.2,Lihat. Tidak ada yang mengejar.,Look. Nobody's chasing us.
+d.raka_malam.3,Jangan diucapkan keras-keras!,Don't say it out loud!
+d.raka_malam.4,Malam itu listrik stabil. Mira memasak sup terlalu asin. Tidak ada yang protes.,That night the power holds steady. Mira makes the soup too salty. Nobody complains.
+d.raka_malam.5,"Kalau semua ini selesai, aku mau buka bengkel. ""Mira dan Rekan"".","When all this is over, I'm opening a workshop. ""Mira and Partners""."
+d.raka_malam.6,Rekannya siapa?,Who are the partners?
+d.raka_malam.7,Kalian. Digaji sup.,You two. Paid in soup.
+d.raka_malam.8,"Mira tertidur di sofa lebih dulu. Raka menyelimutinya, lalu duduk di sebelahmu, lama.","Mira falls asleep on the sofa first. Raka covers her with a blanket, then sits beside you for a long time."
+d.raka_malam.9,"Aku yang memaku pintu itu, {nama}.","I nailed that door, {nama}."
+d.raka_malam.10,"Damar, ayah Mira, yang menyuruh. Dari dalam. ""Tutup, Ka. Jangan sampai anakku ikut."" Lalu aku mendengar yang lain memanggil. Dan aku lanjut memukul.","Damar, Mira's father, told me to. From inside. ""Close it, Ka. Don't let it reach my daughter."" Then I heard the others calling. And I kept hammering."
+d.raka_malam.11,Dari dompetnya ia mengeluarkan foto kecil. Seorang laki-laki tertawa sambil memegang kunci pipa.,"From his wallet he takes a small photo. A man laughing, holding a pipe wrench."
+d.raka_malam.12,Aku mengambilnya dari dinding itu. Tujuh tahun aku tidak berani memberikannya.,I took it from that wall. For seven years I haven't had the courage to give it to her.
+d.raka_malam.13,Beri tahu dia. Malam ini.,Tell her. Tonight.
+d.raka_malam.14,Tunggu sampai kita pulang dari HELIX.,Wait until we're back from HELIX.
+d.raka_malam.15,Dia akan membenciku.,She'll hate me.
+d.raka_malam.16,Mungkin. Tapi dia akan tahu wajah ayahnya.,Maybe. But she'll know her father's face.
+d.raka_malam.17,"Raka membangunkan Mira. Kamu keluar, memberi mereka waktu. Ketika kamu kembali, Mira memegang foto itu dengan dua tangan, dan kepalanya bersandar di bahu Raka.","Raka wakes Mira. You step outside to give them time. When you come back, Mira is holding the photo with both hands, her head resting on Raka's shoulder."
+d.raka_malam.18,Dia tertawanya mirip aku.,He laughs like me.
+d.raka_malam.19,"Setelah pulang, kalau begitu. Aku janji.","After we're back, then. I promise."
+d.raka_malam.20,"Ia menyimpan foto itu lagi, rapi, seperti menyimpan sesuatu yang bisa pecah.","He puts the photo away again, neatly, like something that might break."
+d.raka_malam.21,Besok aku ikut. Kakiku sudah kuat. Dan aku tidak mau menunggu di sisi luar pintu lagi.,I'm coming tomorrow. My leg is strong enough. And I won't wait on the outside of a door again.
 d.mira_bab5.1,"Aku jaga radio. Salurannya kubuka terus. Kalau butuh apa-apa, panggil.","I'll man the radio. The channel stays open. If you need anything, call."
 d.mira_bab5.2,Dan bawa Raka pulang. Aku masih punya banyak pertanyaan soal ayahku.,And bring Raka home. I still have so many questions about my father.
 d.mira_bab5.3,Raka bilang ada yang mau dia ceritakan sepulang nanti. Dia tidak pernah bilang begitu.,Raka says there's something he wants to tell me when you're back. He never says things like that.
@@ -319,11 +322,13 @@ d.raka_pintu.5,Jangan lakukan ini.,Don't do this.
 d.raka_pintu.6,Raka... ikut aku. Kumohon.,Raka... come with me. Please.
 d.raka_pintu.7,"Tujuh tahun lalu aku di sisi luar pintu, dan orang-orangku di dalam. Hari ini terbalik. Rasanya... lebih ringan.",Seven years ago I was outside the door and my people were inside. Today it's the other way round. It feels... lighter.
 d.raka_pintu.8,Aku sudah ikut. Jauh sekali. Terima kasih sudah mengajak.,I already came with you. All this way. Thank you for asking me.
-d.raka_pintu.9,"Kursi itu. Jangan dibuang, ya. Miring, tapi kuat.","That chair. Don't throw it out, all right? It's crooked, but it's strong."
-d.raka_pintu.10,"Bilang pada Mira, ayahnya juga menutup pintu untuk orang lain. Itu keturunan orang baik.",Tell Mira her father closed a door for others too. She comes from good people.
-d.raka_pintu.11,Foto di dompetku. Berikan pada Mira. Bilang... bilang aku minta maaf terlambat.,The photo in my wallet. Give it to Mira. Tell her... tell her I'm sorry it's late.
-d.raka_pintu.12,"Ia mendorongmu masuk. Pintu menutup. Dari baliknya terdengar bunyi palu, sekali, dua kali, lalu tongkat satpam beradu dengan besi.","He pushes you through. The door closes. From behind it comes the sound of a hammer, once, twice, then a guard's baton striking metal."
-d.raka_pintu.13,RAKA!,RAKA!
+d.raka_pintu.9,Ia mendorongmu melewati ambang pintu. Daun baja mulai bergeser menutup.,He pushes you over the threshold. The steel doors begin to slide shut.
+d.raka_pintu.10,Lalu ia berbalik menghadap lorong. Di tangannya ada tongkat satpam yang tidak pernah ia tunjukkan padamu.,Then he turns to face the corridor. In his hand is the guard's baton he never showed you.
+d.raka_pintu.11,"Kursi itu. Jangan dibuang, ya. Miring, tapi kuat.","That chair. Don't throw it out, all right? It's crooked, but it's strong."
+d.raka_pintu.12,"Bilang pada Mira, ayahnya juga menutup pintu untuk orang lain. Itu keturunan orang baik.",Tell Mira her father closed a door for others too. She comes from good people.
+d.raka_pintu.13,Foto di dompetku. Berikan pada Mira. Bilang... bilang aku minta maaf terlambat.,The photo in my wallet. Give it to Mira. Tell her... tell her I'm sorry it's late.
+d.raka_pintu.14,Pintu menutup. Dari baliknya terdengar besi beradu dengan besi. Sekali. Dua kali. Lalu banyak sekali.,The door closes. From behind it comes the sound of metal on metal. Once. Twice. Then a great many times.
+d.raka_pintu.15,RAKA!,RAKA!
 d.inti_radio.1,...cek. Cek. Radio ini masih hidup rupanya.,...check. Check. So this radio still works.
 d.inti_radio.2,"Raka! Bertahanlah, aku cari jalan memutar...","Raka! Hold on, I'll find another way round..."
 d.inti_radio.3,Tidak usah. Pemandangannya bagus dari sini. Ada jendela. Aku bisa lihat taman.,No need. The view's nice from here. There's a window. I can see the park.

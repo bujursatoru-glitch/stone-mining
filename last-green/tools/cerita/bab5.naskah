@@ -39,7 +39,6 @@ raka/surprised: Mereka memberinya lingkaran cahaya. Seperti patung di gereja tua
 raka/determined: Empat tiang itu sumber dayanya! Pancing dia menabraknya! || Those four pylons feed it! Bait it into them!
 
 == raka_pintu
-@bg cg_raka
 -: Pintu inti terbuka. Di belakang kalian, lift barang turun satu per satu. Penuh mesin. || The core door opens. Behind you, freight lifts come down one after another. Full of machines.
 raka/worried: Pintu ini tidak bisa dikunci dari dalam. Panelnya cuma ada di sisi sini. || This door can't be locked from inside. The panel is only on this side.
 player/worried: Kita tahan bersama. Lalu masuk bersama. || We hold it together. Then we go in together.
@@ -52,10 +51,14 @@ raka/happy: Tujuh tahun lalu aku di sisi luar pintu, dan orang-orangku di dalam.
 @label b
 raka/happy: Aku sudah ikut. Jauh sekali. Terima kasih sudah mengajak. || I already came with you. All this way. Thank you for asking me.
 @label lanjut
+-: Ia mendorongmu melewati ambang pintu. Daun baja mulai bergeser menutup. || He pushes you over the threshold. The steel doors begin to slide shut.
+@bg cg_raka
+@sfx bos_raung
+-: Lalu ia berbalik menghadap lorong. Di tangannya ada tongkat satpam yang tidak pernah ia tunjukkan padamu. || Then he turns to face the corridor. In his hand is the guard's baton he never showed you.
 [kursi_dibuat] raka/neutral: Kursi itu. Jangan dibuang, ya. Miring, tapi kuat. || That chair. Don't throw it out, all right? It's crooked, but it's strong.
 [jujur_raka] raka/neutral: Bilang pada Mira, ayahnya juga menutup pintu untuk orang lain. Itu keturunan orang baik. || Tell Mira her father closed a door for others too. She comes from good people.
 [!jujur_raka] raka/sad: Foto di dompetku. Berikan pada Mira. Bilang... bilang aku minta maaf terlambat. || The photo in my wallet. Give it to Mira. Tell her... tell her I'm sorry it's late.
--: Ia mendorongmu masuk. Pintu menutup. Dari baliknya terdengar bunyi palu, sekali, dua kali, lalu tongkat satpam beradu dengan besi. || He pushes you through. The door closes. From behind it comes the sound of a hammer, once, twice, then a guard's baton striking metal.
+-: Pintu menutup. Dari baliknya terdengar besi beradu dengan besi. Sekali. Dua kali. Lalu banyak sekali. || The door closes. From behind it comes the sound of metal on metal. Once. Twice. Then a great many times.
 player/sad: RAKA! || RAKA!
 @bg
 @clear raka_ikut
@@ -104,6 +107,7 @@ ibu/happy: Kalau begitu bawakan cerita. Yang kecil-kecil saja. Yang besar sudah 
 -: Fajar. Untuk pertama kalinya dalam tujuh tahun, tidak ada drone di langit. || Dawn. For the first time in seven years, there are no drones in the sky.
 player/sad: Raka harusnya melihat ini. || Raka should have seen this.
 @bg
+@heal 75
 @set keputusan
 @go distrik metro
 

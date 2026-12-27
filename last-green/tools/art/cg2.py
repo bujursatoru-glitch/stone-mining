@@ -94,15 +94,32 @@ def cg_malam():
 
 
 def cg_raka():
-    """Raka menahan pintu baja dari sisi lain; cahaya merah di belakangnya."""
-    o = flat("#1a0a16"); light(o, 400, 190, 470, "#ff4a42", 1.0, .9); g = np.random.default_rng(5)
-    for s in (-1, 1): [rect(o, 400 + s * (150 + k * 44) - 20, 0, 400 + s * (150 + k * 44) + 20, H, mix_(k)) for k in range(7)]
-    rect(o, 0, 0, W, 34, "#1c1a2a"); rect(o, 0, 26, W, 34, "#4a3a48"); rect(o, 0, 300, W, H, "#1c1220"); [rect(o, 0, 300 + k * 14, W, 301 + k * 14, "#33202c") for k in range(5)]
-    for k in range(9): x = 250 + k * 38; q = int(g.integers(20, 70)); rect(o, x, 34, x + 4, 34 + q, "#2a1a26")
-    for x, y, r_ in ((330, 210, 60), (470, 180, 74), (400, 150, 50)): d = np.maximum(abs(xx - x), abs(yy - y) * 1.3); m = (d < r_ * .5) & (d > r_ * .5 - 4); o[m, :3] = o[m, :3] * .5
-    br = pose(shL=150, shR=150, elL=22, elR=22, rolL=34, rolR=34, lean=10, hx=2, hipL=26, hipR=-22, kneeL=26, kneeR=12, splL=12, splR=12, hz=12); put_(o, fig("raka", 0, 5.6, br, "#2a0c18", .40, "#ff9a7a"), 400, 338)
-    for _ in range(80): x, y = int(g.integers(0, W - 3)), int(g.integers(20, 330)); o[y:y + 2, x:x + 2, :3] = hexc(g.choice(["#ffb06a", "#ff6a55", "#ffe0a8"]))
+    """Raka membelakangi kita di ambang pintu yang menutup; di depannya kabut merah dan puluhan mata mesin."""
+    o = flat("#14060f"); light(o, 400, 150, 430, "#ff3b38", 1.0, .85); light(o, 400, 210, 210, "#ff9a5a", .55, .8); g = np.random.default_rng(8)
+    def glow(x, y, r, col, k): d = np.clip(1 - np.hypot(xx - x, yy - y) / r, 0, 1) ** 1.8 * k; o[..., :3] = np.clip(o[..., :3] + d[..., None] * hexc(col), 0, 255)
+    # Barisan mesin: bayangan bertumpuk, yang jauh lebih pudar, tiap kepala punya sepasang mata.
+    for row, (y, r, c, eye) in enumerate(((168, 15, "#7a1f28", "#ffb08a"), (196, 21, "#4f1420", "#ff7a5a"), (232, 30, "#2a0c18", "#ff4a42"))):
+        n = 13 - row * 3
+        for k in range(n):
+            x = 400 + (k - (n - 1) / 2) * (r * 2.1) + g.uniform(-6, 6); yk = y + g.uniform(-9, 9); q = r * g.uniform(.85, 1.15); box = g.random() < .5
+            head = (np.maximum(abs(xx - x), abs(yy - yk) * 1.15) < q * .55) if box else (np.hypot(xx - x, (yy - yk) * 1.1) < q * .6)
+            bodym = (abs(xx - x) < q * (.95 + .3 * ((yy - yk) / 60).clip(0, 1))) & (yy > yk + q * .45); m = head | bodym; o[m, :3] = hexc(c)
+            if box: rect(o, x - 1, yk - q * 1.1, x + 1, yk - q * .5, c); rect(o, x - 2, yk - q * 1.15, x + 2, yk - q * 1.15 + 3, eye)
+            e = max(1, int(q * .11)); [rect(o, x + s_ * q * .25 - e, yk - e, x + s_ * q * .25 + e, yk + e, eye) for s_ in (-1, 1)]; glow(x, yk, q * 1.1, "#ff4a42", .30)
+    light(o, 400, 290, 330, "#ff5a48", .34, .5)
+    # Daun pintu baja menutup dari kiri dan kanan, disinari cahaya dingin dari sisi kita.
+    for s_ in (-1, 1):
+        a, b = (0, 214) if s_ < 0 else (586, W); rect(o, a, 0, b, H, "#1b2433"); inner = b if s_ < 0 else a
+        for k in range(5): rect(o, a, 24 + k * 72, b, 27 + k * 72, "#2c3a4c"); rect(o, a, 27 + k * 72, b, 29 + k * 72, "#121925")
+        m = (abs(xx - (inner - s_ * -14 if s_ < 0 else inner + 14)) < 14) & (((xx + yy) // 14) % 2 == 0) & (xx >= a) & (xx < b); o[m, :3] = hexc("#b98a34")
+        rect(o, inner - 2, 0, inner + 2, H, "#ff8a6a"); [rect(o, (a + b) / 2 - 3 + d, 56 + k * 72, (a + b) / 2 + 3 + d, 62 + k * 72, "#46586c") for k in range(4) for d in (-60, 0, 60)]
+    rect(o, 0, 306, W, H, "#120f1c"); [rect(o, 0, 306 + k * 13, W, 307 + k * 13, "#2a1c2a") for k in range(5)]; light(o, 400, 312, 190, "#ff5a48", .6, .28); rect(o, 0, 0, W, 16, "#0f1420")
+    st = pose(hipL=16, hipR=-12, kneeL=18, kneeR=10, splL=15, splR=15, shL=34, shR=20, elL=52, elR=44, rolL=24, rolR=34, lean=7, hx=-4, hz=-8, wpn="baton", wa=24, scarf=0)
+    put_(o, fig("raka", 4, 5.2, st, "#1c0d18", .50, "#ff8a6a", -1), 400, 340)
+    for _ in range(90): x, y = int(g.integers(216, 584)), int(g.integers(20, 320)); q = int(g.integers(1, 3)); o[y:y + q, x:x + q, :3] = hexc(g.choice(["#ffb06a", "#ff6a55", "#ffe0a8"]))
     return o
+
+
 def mix_(k): return ["#3a2c3c", "#2e2434", "#251d2d", "#1d1826", "#171420", "#12101a", "#0e0d16"][k]
 
 

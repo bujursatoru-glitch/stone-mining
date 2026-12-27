@@ -58,6 +58,8 @@ def compile_file(path, table):
             elif cmd in ("give", "take"):
                 item, _, cnt = arg.partition(" ")
                 row[cmd] = {item: int(cnt or 1)}
+            elif cmd == "heal":
+                row["heal"] = int(arg)
             elif cmd == "quest":
                 row["quest"] = [arg]
             elif cmd in ("bg", "sfx", "goto", "label", "open"):

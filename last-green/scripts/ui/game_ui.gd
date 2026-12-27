@@ -64,9 +64,9 @@ func is_blocked() -> bool:
 	return dialogue.active or menu.visible or is_instance_valid(overlay)
 
 
-func start_dialogue(id: String) -> void:
+func start_dialogue(id: String, from := -1) -> void:
 	if not dialogue.active:
-		dialogue.start(id)
+		dialogue.start(id, from)
 	_sync()
 
 

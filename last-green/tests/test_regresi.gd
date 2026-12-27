@@ -115,3 +115,123 @@ func test_a06_gerak_lambat_tertinggal() -> void:
 	await t.physics_frame
 	t.eq(Engine.time_scale, 1.0, "kecepatan waktu normal setelah pindah area")
 	Engine.time_scale = 1.0
+
+
+## A-07: penunjuk tujuan harus menemukan pintu berikutnya dari area mana pun, dan pintunya benar-benar ada.
+func test_a07_penunjuk_antar_area() -> void:
+	var doors := {}
+	for f in ResourceLoader.list_directory("res://scenes/world/levels"):
+		var l: Level = (load("res://scenes/world/levels/" + f) as PackedScene).instantiate()
+		doors[l.level_id] = l.find_children("*", "Doorway", true, false).map(func(d: Doorway) -> String: return d.to_level)
+		l.free()
+	for a: String in doors:
+		for b: String in doors:
+			if a != b:
+				var n := WorldMap.next_step(a, b)
+				t.ok(n in doors[a], "dari %s ke %s lewat pintu %s" % [a, b, n])
+
+
+## A-08: tiap area punya musik yang benar-benar ada, termasuk musik saat dikejar.
+func test_a08_musik_area() -> void:
+	for f in ResourceLoader.list_directory("res://scenes/world/levels"):
+		var l: Level = (load("res://scenes/world/levels/" + f) as PackedScene).instantiate()
+		for m: String in [l.music, l.combat_music]:
+			if m == "" and l.level_id == "inti":
+				continue  # inti sengaja hening sampai HELIX bangun
+			t.ok(m != "" and ResourceLoader.exists("res://assets/audio/musik/%s.ogg" % m), "%s: musik '%s'" % [l.level_id, m])
+		l.free()
+
+
+## A-10: aplikasi ditutup di tengah dialog penting; ceritanya harus berlanjut dari kalimat yang sama.
+func test_a10_dialog_terputus() -> void:
+	Game.new_game("Uji", 1)
+	for f: String in ["bab1_tamat", "punya_masker", "di_metro", "pompa_1", "pompa_2", "spora_kalah", "mira_ikut"]:
+		Game.flags[f] = true
+	Game.quests.done.append(&"utama")
+	Game.quests.active[&"bab2"] = 8
+	var w: GameWorld = await t.enter("metro", "radio")
+	Game.set_flag(&"pesan_ibu")
+	w.talk("pesan_ibu")
+	for i in 3:
+		w.ui.dialogue._advance()
+	var row := w.ui.dialogue._i
+	await t.process_frame
+	await t.process_frame
+	t.ok(SaveGame.save(0), "tersimpan di tengah dialog")
+	Game.new_game("Lain", 0)
+	t.ok(SaveGame.restore(0), "dimuat")
+	w = await t.enter(Game.level_id, Game.marker)
+	await t.process_frame
+	await t.process_frame
+	t.ok(w.ui.dialogue.active and w.ui.dialogue._id == "pesan_ibu", "dialog diteruskan")
+	t.eq(w.ui.dialogue._i, row, "baris yang sama")
+	t.ok(w.ui.dialogue._bg.texture != null, "gambar adegan ikut kembali")
+	for i in 60:
+		if not w.ui.dialogue.active:
+			break
+		if w.ui.dialogue._choosing:
+			w.ui.dialogue._choose(DB.dialogues["pesan_ibu"][w.ui.dialogue._i].choices[0])
+		else:
+			w.ui.dialogue._advance()
+	t.ok(Game.flag("bab2_tamat") and Game.quests.active.has(&"bab3"), "Bab 2 tetap bisa tamat")
+	t.ok(not Game.flag("mira_ikut") and Game.talk.is_empty(), "keadaan bersih setelah dialog")
+
+
+## A-11: perkenalan bos hanya diputar sekali walaupun pemain kalah lalu mencoba lagi.
+func test_a11_perkenalan_bos_sekali() -> void:
+	Game.new_game("Uji", 1)
+	Game.give(&"tongkat_kejut")
+	for f: String in ["bab1_tamat", "punya_masker", "di_metro", "pompa_1", "pompa_2", "lihat_banjir"]:
+		Game.flags[f] = true
+	var w: GameWorld = await t.enter("metro", "terowongan")
+	w.player.global_position = w.level.marker("arena")
+	t.ok(await t.until(func() -> bool: return w.ui.dialogue.active, 6.0), "perkenalan diputar")
+	w.ui.dialogue.skip()
+	t.ok(await t.until(func() -> bool: return w.boss != null and w.boss.awake, 6.0), "bos mulai")
+	await t.wait(0.3)
+	t.ok(SaveGame.restore(0), "mencoba lagi")
+	w = await t.enter(Game.level_id, Game.marker)
+	t.ok(w.boss == null, "mulai di luar arena")
+	w.player.global_position = w.level.marker("arena")
+	t.ok(await t.until(func() -> bool: return w.boss != null and w.boss.awake, 6.0), "bos mulai lagi")
+	t.ok(not w.ui.dialogue.active, "tanpa mengulang perkenalan")
+
+
+## A-12: fase Mother Spore berganti saat tudungnya terbuka; pompanya harus kembali bisa dinyalakan.
+func test_a12_pompa_macet_saat_ganti_fase() -> void:
+	Game.new_game("Uji", 1)
+	for f: String in ["bab1_tamat", "punya_masker", "di_metro", "pompa_1", "pompa_2", "lihat_banjir", "spora_bertemu"]:
+		Game.flags[f] = true
+	var w: GameWorld = await t.enter("metro", "terowongan")
+	w.player.global_position = w.level.marker("arena")
+	if not t.ok(await t.until(func() -> bool: return w.boss != null and w.boss.awake, 6.0), "bos mulai"):
+		return
+	for s: ArenaSwitch in t.get_nodes_in_group("saklar_bos"):
+		s.on = true
+	Events.boss_switch.emit()
+	t.ok(w.boss.exposed, "tudung terbuka")
+	w.boss.take_hit({"damage": 900.0, "from": w.player.global_position, "knockback": 0.0, "heavy": true})
+	t.eq(w.boss.phase, 2, "satu pukulan besar hanya memindahkan satu fase")
+	t.ok(not w.boss.exposed, "tudung menutup")
+	for s: ArenaSwitch in t.get_nodes_in_group("saklar_bos"):
+		t.ok(not s.on, "pompa bisa dinyalakan lagi")
+
+
+## A-13: simpanan versi 0.1.0 yang sudah menamatkan Bab 1 harus langsung mendapat Bab 2.
+func test_a13_simpanan_lama_lanjut_bab2() -> void:
+	Game.new_game("Uji", 1)
+	Game.quests.active.clear()
+	Game.quests.done.append(&"utama")
+	Game.flags["bab1_tamat"] = true
+	Game.flags["mira_bebas"] = true
+	Game.level_id = "laundry"
+	Game.marker = "masuk"
+	var d := Game.to_data()
+	for k: String in ["talk", "weather", "wear", "xp", "skills", "exposure"]:
+		d.erase(k)  # tidak ada di versi lama
+	Game.quests.active.erase(&"bab2")
+	d.quests = Game.quests.to_data()
+	Game.from_data(d)
+	await t.enter(Game.level_id, Game.marker)
+	await t.wait(0.3)
+	t.ok(Game.quests.active.has(&"bab2"), "misi Bab 2 aktif: %s" % [Game.quests.active])

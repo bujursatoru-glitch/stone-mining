@@ -132,6 +132,8 @@ def build(who, p):
         m.add(tube([(0, 0, 11.4), (0, 0, 12.8)], [2.0, 2.0], 10), "glow", k, m.new_part())
     elif p["wpn"] == "wrench":
         k = wrist @ R("x", 90 + p["wa"]); m.add(tube([(0, 0, -2), (0, 0, 7)], [.8, .9], 8), "metal", k); m.add(ball(), "metal", k @ T(0, 0, 8) @ S(1.9, 1.2, 1.9))
+    elif p["wpn"] == "baton":
+        k = wrist @ R("x", 90 + p["wa"]); m.add(tube([(0, 0, -3.4), (0, 0, 10.5), (0, 0, 11.4)], [.85, 1.05, .6], 9), "dark", k); m.add(tube([(0, 0, 1.4), (0, 0, 2.4)], [1.35, 1.35], 9), "metal", k)
     if p["item"]: m.add(ball(), p["item"], wrist @ T(0, 1.4, -.8) @ S(1.6, 1.6, 2.2), m.new_part())
     # --- kepala
     hs = {"player": 1.0, "mira": .99, "raka": .97}[who]

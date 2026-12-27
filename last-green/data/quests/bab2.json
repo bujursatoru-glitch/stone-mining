@@ -20,7 +20,7 @@
     "steps": [
       {"id": "taman", "flag": "di_taman", "at": ["taman", "metro"], "on_done": {"save": true}},
       {"id": "mal", "flag": "masuk_mal", "at": ["mal", "masuk"], "on_done": {"save": true}},
-      {"id": "dengar", "flag": "dengar_laras", "at": ["mal", "laras"]},
+      {"id": "dengar", "flag": "dengar_laras", "at": ["mal", "laras"], "on_done": {"save": true}},
       {"id": "bebaskan", "flag": "laras_selamat", "at": ["mal", "laras"], "on_done": {"save": true}},
       {"id": "kamp", "flag": "kenal_kamp", "at": ["taman", "kamp"], "on_done": {"save": true}}
     ],
@@ -42,8 +42,8 @@
     "type": "main", "next": "epilog",
     "steps": [
       {"id": "masuk", "flag": "di_helix", "at": ["helix", "masuk"], "on_done": {"save": true}},
-      {"id": "relai_barat", "flag": "relai_a", "at": ["helix", "relai_a"]},
-      {"id": "daya", "flag": "daya_helix", "at": ["helix", "saklar"]},
+      {"id": "relai_barat", "flag": "relai_a", "at": ["helix", "relai_a"], "on_done": {"save": true}},
+      {"id": "daya", "flag": "daya_helix", "at": ["helix", "saklar"], "on_done": {"save": true}},
       {"id": "relai_timur", "flag": "relai_b", "at": ["helix", "relai_b"], "on_done": {"save": true}},
       {"id": "saint", "flag": "saint_kalah", "at": ["helix", "arena"], "on_done": {"save": true}},
       {"id": "pintu", "flag": "raka_gugur", "at": ["helix", "pintu"], "on_done": {"save": true}},

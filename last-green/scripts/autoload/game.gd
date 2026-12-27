@@ -3,7 +3,7 @@ extends Node
 
 enum Difficulty { STORY, SURVIVOR, NIGHTMARE, EXTINCTION }
 
-const BASE_SLOTS := 16
+const BASE_SLOTS: Array[int] = [24, 24, 20, 16]  # tas awal per tingkat kesulitan
 const WEAPONS: Array[StringName] = [&"tongkat_mekanik", &"tongkat_kejut", &"parang_kebun"]
 const HP_MAX := 100.0
 const STAMINA_MAX := 100.0
@@ -24,6 +24,8 @@ var hunger := 80.0
 var thirst := 75.0
 var tired := 0.0  ## 0 segar .. 100 lelah
 var effects: Dictionary = {}  ## nama -> sisa detik
+## Dialog yang sedang berjalan: [id, baris]. Ikut disimpan supaya cerita tidak terputus bila aplikasi ditutup di tengahnya.
+var talk: Array = []
 var exposure := 0.0  ## paparan spora 0..100
 var wear: Dictionary = {}  ## senjata -> aus 0..100
 var xp := 0
@@ -75,6 +77,7 @@ func new_game(name_: String, diff: int) -> void:
 	tired = 0.0
 	effects = {}
 	exposure = 0.0
+	talk = []
 	wear = {}
 	xp = 0
 	level = 0
@@ -82,7 +85,7 @@ func new_game(name_: String, diff: int) -> void:
 	skills = {}
 	noise = 0.0
 	breath = 1
-	bag.capacity = BASE_SLOTS
+	bag.capacity = base_slots()
 	bag.slots.clear()
 	weapon = &""
 	armor = &""
@@ -222,7 +225,7 @@ func give(id: StringName, amount := 1, quiet := false) -> int:
 
 func _apply_upgrade(data: ItemData) -> void:
 	if data.bag_slots > 0:
-		bag.capacity = maxi(bag.capacity, BASE_SLOTS + data.bag_slots)
+		bag.capacity = maxi(bag.capacity, base_slots() + data.bag_slots)
 	if data.armor > 0.0:
 		armor = data.id
 	if data.stun > 0.0:
@@ -357,6 +360,10 @@ func stamina_regen() -> float:
 	return r
 
 
+func base_slots() -> int:
+	return BASE_SLOTS[difficulty]
+
+
 func hurt(amount: float) -> float:
 	var a := DB.item(armor)
 	var dealt := amount * enemy_damage_factor() * (1.0 - (a.armor if a else 0.0)) * (0.9 if skill("keras_kepala") else 1.0)
@@ -432,11 +439,11 @@ func to_data() -> Dictionary:
 		fog_out[k] = Marshalls.raw_to_base64((fog[k] as PackedByteArray).compress(FileAccess.COMPRESSION_DEFLATE)) + ":" + str(fog[k].size())
 	return {
 		"name": player_name, "difficulty": int(difficulty), "seed": world_seed, "time": play_time, "day": day,
-		"stats": [health, stamina, hunger, thirst, tired], "effects": effects.duplicate(), "bag": bag.to_data(), "capacity": bag.capacity,
+		"stats": [health, stamina, hunger, thirst, tired], "effects": effects.duplicate(), "bag": bag.to_data(), "capacity": bag.capacity, "base": base_slots(),
 		"equip": [String(weapon), String(armor), String(grip), String(gadget)], "quick": quick.map(func(q: StringName) -> String: return String(q)),
 		"flags": flags.duplicate(true), "quests": quests.to_data(), "world": world.duplicate(true), "fog": fog_out, "places": places.duplicate(),
 		"level": level_id, "marker": marker, "pos": [position.x, position.y] if position.is_finite() else [], "facing": facing, "count": stats.duplicate(),
-		"exposure": exposure, "wear": wear.duplicate(), "xp": [xp, level, points, breath], "skills": skills.keys(), "weather": Weather.to_data(),
+		"exposure": exposure, "wear": wear.duplicate(), "xp": [xp, level, points, breath], "skills": skills.keys(), "weather": Weather.to_data(), "talk": talk.duplicate(),
 	}
 
 
@@ -456,7 +463,8 @@ func from_data(d: Dictionary) -> void:
 	flags = d.get("flags", {}).duplicate(true)
 	world = d.get("world", {}).duplicate(true)
 	quests.from_data(d.get("quests", {}))
-	bag.capacity = clampi(int(d.get("capacity", BASE_SLOTS)), BASE_SLOTS, 40)
+	# Yang dibawa adalah tambahannya: simpanan v0.1.0 memakai tas dasar 16.
+	bag.capacity = clampi(base_slots() + int(d.get("capacity", 16)) - int(d.get("base", 16)), base_slots(), 40)
 	var e: Array = d.get("equip", ["", "", "", ""])
 	weapon = StringName(str(e[0]))
 	armor = StringName(str(e[1]))
@@ -493,3 +501,5 @@ func from_data(d: Dictionary) -> void:
 	for k: Variant in d.get("skills", []):
 		skills[str(k)] = true
 	Weather.from_data(d.get("weather", {}))
+	var tk: Array = d.get("talk", [])
+	talk = [str(tk[0]), int(tk[1])] if tk.size() == 2 else []

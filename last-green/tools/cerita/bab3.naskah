@@ -1,7 +1,7 @@
 # Bab 3, Gedung Tanpa Penghuni, dan Bab 4, Kebun di Atas Beton.
 
 == taman_masuk
-@bg cg_taman
+@bg cg_hijau
 -: Taman kota. Pohon-pohon menelan air mancur, patung, dan bangku tempat orang dulu makan siang. || The city park. Trees have swallowed the fountain, the statues and the benches where people used to eat lunch.
 player/surprised: Indah. Itu yang paling menakutkan. || It's beautiful. That's the scariest part.
 @bg
@@ -140,6 +140,10 @@ raka/happy: Berkarakter. || It has character.
 @set kursi_dibuat
 
 == raka_malam
+@bg cg_taman
+-: Sore itu, untuk pertama kalinya, kalian bertiga berjalan ke taman kota tanpa berlari. || That afternoon, for the first time, the three of you walk to the city park without running.
+raka/happy: Lihat. Tidak ada yang mengejar. || Look. Nobody's chasing us.
+mira/happy: Jangan diucapkan keras-keras! || Don't say it out loud!
 @bg cg_malam
 -: Malam itu listrik stabil. Mira memasak sup terlalu asin. Tidak ada yang protes. || That night the power holds steady. Mira makes the soup too salty. Nobody complains.
 mira/happy: Kalau semua ini selesai, aku mau buka bengkel. "Mira dan Rekan". || When all this is over, I'm opening a workshop. "Mira and Partners".

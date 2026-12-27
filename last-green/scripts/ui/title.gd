@@ -82,7 +82,7 @@ func _main() -> void:
 	if not OS.has_feature("web"):
 		_menu.add_child(UiKit.button(tr("ui.keluar"), get_tree().quit, false, DB.ui_icon(&"i_silang")))
 	if not Settings.touch_visible():
-		(_menu.get_child(0) as Button).grab_focus.call_deferred()
+		UiKit.focus(_menu.get_child(0))
 
 
 func _open(title: String, width: float) -> VBoxContainer:

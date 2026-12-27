@@ -14,6 +14,7 @@ var _stick := false
 var _tap_wait := 0
 var _dodge_wait := 0.0
 var _hp_low := 100.0
+var wounds := {}  ## luka menurut jenis penyerang
 
 var world: GameWorld:
 	get:
@@ -35,7 +36,16 @@ func frame() -> void:
 	_tap_wait -= 1
 	_dodge_wait -= 1.0 / 60.0
 	_hp_low = minf(_hp_low, Game.health)
+	var before := Game.health
 	await t.physics_frame
+	if Game.health < before - 1.0 and player:
+		var by := "bos" if world.boss else "lain"
+		var near := 170.0
+		for r: Robot in world.robots.active.values():
+			if not r.dead and r.global_position.distance_to(player.global_position) < near and r.state_name() == "attack":
+				near = r.global_position.distance_to(player.global_position)
+				by = String(r.data.id)
+		wounds[by] = int(wounds.get(by, 0) + before - Game.health)
 
 
 func frames(n: int) -> void:
@@ -136,7 +146,8 @@ func settle() -> bool:
 				break
 			await frame()
 		deaths += 1
-		note("kalah ke-%d di %s" % [deaths, Game.level_id])
+		note("kalah ke-%d di %s, luka %s, musuh sekitar %s" % [deaths, Game.level_id, wounds, world.robots.active.values().filter(func(r: Robot) -> bool: return not r.dead and r.global_position.distance_to(player.global_position) < 200.0).map(func(r: Robot) -> String: return "%s/%s" % [r.data.id, r.state_name()])])
+		wounds.clear()
 		await frames(30)
 		await press(t.root.tr("ui.coba_lagi"))
 		await frames(60)
@@ -161,6 +172,12 @@ func settle() -> bool:
 			await frames(4)
 		note("dialog %s" % id)
 		return true
+	if ui.overlay is ChapterEnd:
+		note("layar akhir bab")
+		await snap("akhir_bab")
+		await press(t.root.tr("ui.terus_jelajah"))
+		await frames(10)
+		return true
 	if ui.overlay is NoteView:
 		await snap("catatan")
 		await press(t.root.tr("ui.tutup"))
@@ -176,7 +193,7 @@ func threat() -> Robot:
 	for r: Robot in world.robots.active.values():
 		if r.dead or not r.hunting():
 			continue
-		var d := r.global_position.distance_to(player.global_position)
+		var d := r.global_position.distance_to(player.global_position) * (0.5 if "relays" in r.attack_kit else 1.0)
 		if d < best_d and world.level.grid.clear_line(player.global_position, r.global_position):
 			best_d = d
 			best = r
@@ -184,7 +201,28 @@ func threat() -> Robot:
 
 
 func _fight(r: Robot) -> void:
-	var to := r.global_position - player.global_position
+	var at := player.global_position
+	# Keluar dari lingkaran bahaya di lantai.
+	if r.telegraph.visible and r.telegraph._kind == "circle" and Telegraph.inside(at - r.telegraph.global_position, r.telegraph._size.x + 8.0):
+		var away := (at - r.telegraph.global_position).normalized()
+		for turn: float in [0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.6]:
+			var v := (away if away != Vector2.ZERO else Vector2.DOWN).rotated(turn)
+			if world.level.grid.is_free(at + v * 20.0) and world.level.grid.is_free(at + v * 40.0):
+				stick(v)
+				return
+	# Musuh yang dilindungi relai atau sarang: hancurkan pelindungnya dulu.
+	var goal := r.global_position
+	if "relays" in r.attack_kit or "nests" in r.attack_kit:
+		var cover := _nearest(Anchor.living(r.attack_kit.get("relays" if "relays" in r.attack_kit else "nests")), at)
+		if cover:
+			goal = cover.global_position
+			if at.distance_to(goal) > 30.0:
+				var route := world.level.grid.path(at, goal)
+				while route.size() > 1 and at.distance_to(route[0]) < 9.0:
+					route.remove_at(0)
+				stick(((route[0] if route.size() > 1 else goal) - at).normalized())
+				return
+	var to := goal - at
 	var d := to.length()
 	if r.state_name() == "attack" and d < 60.0 and _dodge_wait <= 0.0 and Game.stamina > 40.0:
 		stick(to.normalized().rotated(PI * 0.6))
@@ -286,7 +324,8 @@ func use(n: Interactable) -> bool:
 	var from := player.global_position
 	spots.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(from) < b.distance_squared_to(from))
 	for q in spots.slice(0, 7):
-		var got := func() -> bool: return is_instance_valid(n) and player.target == n
+		var nid := n.get_instance_id()
+		var got := func() -> bool: return is_instance_id_valid(nid) and player.target != null and player.target.get_instance_id() == nid
 		await walk(q, 6.0, 40.0, got)
 		if Game.level_id != lid or not is_instance_valid(n):
 			return true
@@ -330,15 +369,14 @@ func by_uid(uid: String) -> Interactable:
 
 
 func goto_level(id: String) -> bool:
-	for hop in 4:
+	for hop in 8:
 		if Game.level_id == id:
 			return true
 		var door: Doorway = null
 		for d: Doorway in things("Doorway"):
-			if d.to_level == id or (door == null and d.to_level == "distrik"):
+			if d.to_level == WorldMap.next_step(Game.level_id, id):
 				door = d
-				if d.to_level == id:
-					break
+				break
 		var before := Game.level_id
 		if not await use(door):
 			note(fail)
@@ -357,7 +395,7 @@ func loot_nearest(limit_d := INF) -> bool:
 	var best: LootContainer = null
 	var best_d := limit_d
 	for c: LootContainer in things("LootContainer"):
-		if c.can_interact() and (not c.is_done() or Game.bag.slots.size() < Game.bag.capacity) and not c.has_meta("gagal"):
+		if c.can_interact() and (not c.is_done() or Game.bag.used() < Game.bag.capacity) and not c.has_meta("gagal"):
 			var route := world.level.grid.path(player.global_position, c.focus_point())
 			var d := 0.0
 			for i in range(1, route.size()):
@@ -376,9 +414,16 @@ func loot_nearest(limit_d := INF) -> bool:
 
 ## Mengumpulkan bahan: area yang disarankan dulu, lalu jalanan, lalu interior lain.
 func gather(done: Callable, first := "") -> bool:
-	for area: String in [first, "distrik", "bengkel", "rumah2", "minimarket", "apotek", "rusun", "distrik"]:
+	var areas := [first, "distrik", "bengkel", "rumah2", "minimarket", "apotek", "rusun", "distrik"]
+	if Game.flag("di_taman"):  # setelah Bab 2: area terdekat dulu
+		areas = [Game.level_id, first, "taman", "mal", "rumah_kaca", "metro"] + areas
+	elif Game.flag("di_metro"):
+		areas = [Game.level_id, first, "metro"] + areas
+	for area: String in areas:
 		if done.call():
 			return true
+		if area == "rumah_kaca" and not Game.flag("kunci_kebun"):
+			continue
 		if area == "" or not await goto_level(area):
 			continue
 		var n0: int = Game.stats.wadah
@@ -388,6 +433,20 @@ func gather(done: Callable, first := "") -> bool:
 	if not done.call():
 		fail = "bahan kurang; tas: %s; tersisa: %s" % [Game.bag.slots, things("LootContainer").filter(func(c: LootContainer) -> bool: return c.can_interact()).map(func(c: LootContainer) -> String: return c.uid)]
 	return done.call()
+
+
+## Benda di area ini yang menyalakan sebuah penanda.
+func by_flag(flag: String) -> Node:
+	for n in things("ActionPoint"):
+		if String(n.flag) == flag and n.can_interact():
+			return n
+	for n in things("PowerSwitch"):
+		if String(n.solved_flag) == flag:
+			return n
+	for n in world.level.find_children("*", "BossArena", true, false):
+		if String(n.win_flag) == flag:
+			return n
+	return null
 
 
 func craft(id: StringName, station_uid: String) -> bool:
