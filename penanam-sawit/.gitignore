@@ -4,3 +4,7 @@ qa/
 unduhan/
 __pycache__/
 *.pyc
+*.keystore
+*.jks
+*kata-sandi*
+*.apk

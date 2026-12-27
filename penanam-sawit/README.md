@@ -67,9 +67,12 @@ node tools/e2e.mjs keluaran/       # setelah ekspor web: Chromium dengan papan k
 
 godot --headless --path game --export-release Windows PenanamSawit.exe
 godot --headless --path game --export-release Linux PenanamSawit.x86_64
-GODOT_ANDROID_KEYSTORE_RELEASE_PATH=kunci.keystore GODOT_ANDROID_KEYSTORE_RELEASE_USER=nama \
-GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=... godot --headless --path game --export-release Android PenanamSawit.apk
+GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/letak/kunci-rilis.keystore GODOT_ANDROID_KEYSTORE_RELEASE_USER=penanamsawit \
+GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=... tools/bangun_android.sh PenanamSawit.apk
 ```
+
+APK yang dibagikan harus selalu memakai kunci rilis yang sama (`CN=Samsuri Al Aziz`, SHA-256 `09cfd3cb…e8faf5`). Kuncinya dipegang pemilik permainan dan tidak pernah masuk repositori.
+`bangun_android.sh` menolak kunci uji. Izin aplikasinya hanya getar. Naikkan `version/code` di `game/export_presets.cfg` setiap kali merilis.
 
 GitHub Pages menyajikan `main` apa adanya, jadi `index.*`, `sw.js`, dan `manifest.json` di folder ini adalah hasil jadi.
 Jangan disunting langsung: ubah `game/` atau `tools/web/`, jalankan `tools/bangun_web.sh`, lalu commit.
