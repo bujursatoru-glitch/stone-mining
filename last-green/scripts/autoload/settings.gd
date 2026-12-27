@@ -5,7 +5,7 @@ const PATH := "user://setelan.cfg"
 const DEFAULTS := {
 	"language": "id", "graphics": 1, "fps": 60, "vol_master": 0.9, "vol_music": 0.7, "vol_sfx": 0.9, "vol_voice": 0.9,
 	"ui_scale": 1.0, "text_scale": 1.0, "button_opacity": 0.8, "stick_sensitivity": 1.0, "stick_floating": true, "vibration": true,
-	"shake": 1.0, "flash": 1.0, "text_speed": 1.0, "quest_marker": true, "show_touch": 0, "layout": {}, "keys": {},
+	"shake": 1.0, "flash": 1.0, "text_speed": 1.0, "quest_marker": true, "show_touch": 0, "perf_info": false, "finished": false, "layout": {}, "keys": {},
 }
 ## Tombol bawaan. Bisa diganti lewat menu Kontrol.
 const ACTIONS := {
@@ -48,8 +48,10 @@ func put(key: String, v: Variant, save_now := true) -> void:
 
 func reset() -> void:
 	var lang: String = data["language"]
+	var done: bool = data["finished"]
 	data = DEFAULTS.duplicate(true)
 	data["language"] = lang
+	data["finished"] = done
 	_register_actions()
 	apply()
 	save()
@@ -128,9 +130,20 @@ func save() -> void:
 	cfg.save(PATH)
 
 
+## Pertama kali dibuka: ponsel sederhana langsung memakai preset Rendah dan 30 FPS, supaya kesan pertama tetap lancar.
+func _guess_device() -> void:
+	if not OS.has_feature("mobile"):
+		return
+	var ram := int(OS.get_memory_info().get("physical", 0)) / 1073741824.0
+	if OS.get_processor_count() <= 4 or (ram > 0.0 and ram < 3.6):
+		data["graphics"] = Graphics.LOW
+		data["fps"] = 30
+
+
 func _load() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) != OK:
+		_guess_device()
 		return
 	for k: String in DEFAULTS:
 		var v: Variant = cfg.get_value("setelan", k, DEFAULTS[k])

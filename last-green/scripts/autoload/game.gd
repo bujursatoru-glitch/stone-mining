@@ -58,7 +58,7 @@ func _ready() -> void:
 		Events.inventory_changed.emit()
 		quests.check())
 	Events.robot_destroyed.connect(func(kind: StringName, _at: Vector2) -> void: gain_xp(int(XP.get(String(kind), 14))))
-	Events.quest_completed.connect(func(_id: StringName) -> void: gain_xp(60))
+	Events.quest_completed.connect(func(_id: StringName) -> void: gain_xp(90 if flag("rumah_papan") else 60))
 	Events.quest_advanced.connect(func(_id: StringName) -> void: gain_xp(12))
 
 
@@ -142,6 +142,14 @@ func gain_xp(amount: int) -> void:
 		Events.toast.emit(tr("ui.poin_baru"), &"i_misi")
 		Sound.play("misi_maju", -4.0)
 	Events.stats_changed.emit()
+
+
+## Lawan yang pernah dihadapi masuk ke arsip makhluk.
+func know(kind: String) -> void:
+	var list: Array = flags.get("arsip", [])
+	if not kind in list:
+		flags["arsip"] = list + [kind]
+		Events.toast.emit("%s: %s" % [tr("ui.arsip"), tr("musuh." + kind)], &"i_tengkorak")
 
 
 # ---------------------------------------------------------------- cerita
@@ -305,12 +313,16 @@ func use_weapon(cost: float) -> void:
 
 
 ## Memperbaiki senjata di meja kerja: 1 besi + 1 kabel.
-const REPAIR := {&"besi": 1, &"kabel": 1}
+func repair_cost() -> Dictionary:
+	return {&"besi": 1} if flag("rumah_meja") else {&"besi": 1, &"kabel": 1}
+
+
 func repair(id: StringName) -> bool:
-	if float(wear.get(String(id), 0.0)) <= 0.0 or not bag.has_all(REPAIR):
+	var need := repair_cost()
+	if float(wear.get(String(id), 0.0)) <= 0.0 or not bag.has_all(need):
 		return false
-	for k: StringName in REPAIR:
-		bag.remove(k, REPAIR[k])
+	for k: StringName in need:
+		bag.remove(k, need[k])
 	wear.erase(String(id))
 	Events.inventory_changed.emit()
 	return true
@@ -392,6 +404,9 @@ func rest() -> void:
 	thirst = maxf(thirst - 12.0, 10.0)
 	stamina = stamina_cap()
 	effects["hangat"] = 180.0
+	if flag("rumah_medis"):
+		give(&"perban", 1)
+		give(&"penawar", 1)
 	# Robot patroli biasa kembali setelah pemain beristirahat.
 	for uid: String in world.keys():
 		if world[uid] is Dictionary and world[uid].has("mati"):

@@ -1,22 +1,23 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://scripts/world/level.gd" id="1_ltkn3"]
-[ext_resource type="TileSet" path="res://assets/environment/ubin.tres" id="2_uwgdn"]
-[ext_resource type="Script" path="res://scripts/world/decal.gd" id="3_74qgy"]
-[ext_resource type="Script" path="res://scripts/interactables/rest_point.gd" id="4_edker"]
-[ext_resource type="Script" path="res://scripts/world/prop.gd" id="5_vuskp"]
-[ext_resource type="Script" path="res://scripts/interactables/note.gd" id="6_faxqr"]
-[ext_resource type="Script" path="res://scripts/interactables/loot_container.gd" id="7_qhrlb"]
-[ext_resource type="Script" path="res://scripts/interactables/npc.gd" id="8_ilpnn"]
-[ext_resource type="Script" path="res://scripts/interactables/station.gd" id="9_njgnv"]
-[ext_resource type="Script" path="res://scripts/interactables/action_point.gd" id="10_gxq30"]
-[ext_resource type="Script" path="res://scripts/interactables/flag_prop.gd" id="11_iuu6i"]
-[ext_resource type="Script" path="res://scripts/interactables/doorway.gd" id="12_grt13"]
-[ext_resource type="Script" path="res://scripts/world/glow.gd" id="13_era05"]
-[ext_resource type="Script" path="res://scripts/interactables/area_trigger.gd" id="14_dhbeq"]
+[ext_resource type="Script" path="res://scripts/world/level.gd" id="1_uwgdn"]
+[ext_resource type="TileSet" path="res://assets/environment/ubin.tres" id="2_74qgy"]
+[ext_resource type="Script" path="res://scripts/world/decal.gd" id="3_edker"]
+[ext_resource type="Script" path="res://scripts/interactables/rest_point.gd" id="4_vuskp"]
+[ext_resource type="Script" path="res://scripts/world/prop.gd" id="5_faxqr"]
+[ext_resource type="Script" path="res://scripts/interactables/note.gd" id="6_qhrlb"]
+[ext_resource type="Script" path="res://scripts/interactables/loot_container.gd" id="7_ilpnn"]
+[ext_resource type="Script" path="res://scripts/interactables/npc.gd" id="8_njgnv"]
+[ext_resource type="Script" path="res://scripts/interactables/action_point.gd" id="9_gxq30"]
+[ext_resource type="Script" path="res://scripts/interactables/station.gd" id="10_iuu6i"]
+[ext_resource type="Script" path="res://scripts/interactables/flag_prop.gd" id="11_grt13"]
+[ext_resource type="Script" path="res://scripts/interactables/home_board.gd" id="12_era05"]
+[ext_resource type="Script" path="res://scripts/interactables/doorway.gd" id="13_dhbeq"]
+[ext_resource type="Script" path="res://scripts/world/glow.gd" id="14_ygoaa"]
+[ext_resource type="Script" path="res://scripts/interactables/area_trigger.gd" id="15_ilywf"]
 
-[node name="Laundry" type="Node2D" unique_id=1906093077]
-script = ExtResource("1_ltkn3")
+[node name="Laundry" type="Node2D" unique_id=123934587]
+script = ExtResource("1_uwgdn")
 level_id = "laundry"
 title_key = "tempat.laundry"
 indoor = true
@@ -29,93 +30,97 @@ lit_tint = Color(1, 0.97, 0.92, 1)
 surface = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgIAAgICAgICAgICAgIAAAICAgICAgICAgIAAgICAgICAgICAgIAAAICAgICAgICAgIAAgICAgICAgICAgIAAAICAgICAgICAgIAAgICAgICAgICAgIAAAICAgICAgICAgIAAAAAAgIAAAAAAAAAAAICAgICAgICAgIAAAAAAgIAAAAAAAAAAAICAgICAgICAgIAAAAAAgIAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAAAAAAAAAAAAAAAA")
 map_colors = PackedByteArray("BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQYGBgYGBgYGBgYFBgYGBgYGBgYGBgYFBQYGBgYGBgYGBgYFBgYGBgYGBgYGBgYFBQYGBgYGBgYGBgYFBgYGBgYGBgYGBgYFBQYGBgYGBgYGBgYFBgYGBgYGBgYGBgYFBQYGBgYGBgYGBgYFBQUFBgYFBQUFBQUFBQYGBgYGBgYGBgYFBQUFBgYFBQUFBQUFBQYGBgYGBgYGBgYFBQUFBgYFBQUFBQUFBQYGBgYGBgYGBgYGBgYGBgYGBgYGBgYFBQYGBgYGBgYGBgYGBgYGBgYGBgYGBgYFBQYGBgYGBgYGBgYGBgYGBgYGBgYGBgYFBQYGBgYGBgYGBgYGBgYGBgYGBgYGBgYFBQUFBQUFBQUFBQYGBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQYGBQUFBQUFBQUFBQUF")
 
-[node name="Lantai" type="TileMapLayer" parent="." unique_id=1691286619]
+[node name="Lantai" type="TileMapLayer" parent="." unique_id=1274393704]
 z_index = -20
 tile_map_data = PackedByteArray("AAD/////AAAFAAsAAAAAAP//AAAFAAsAAAABAP//AAAFAAsAAAACAP//AAAFAAsAAAADAP//AAAFAAsAAAAEAP//AAAFAAsAAAAFAP//AAAFAAsAAAAGAP//AAAFAAsAAAAHAP//AAAFAAsAAAAIAP//AAAFAAsAAAAJAP//AAAFAAsAAAAKAP//AAAFAAsAAAALAP//AAAFAAsAAAAMAP//AAAFAAsAAAANAP//AAAFAAsAAAAOAP//AAAFAAsAAAAPAP//AAAFAAsAAAAQAP//AAAFAAsAAAARAP//AAAFAAsAAAASAP//AAAFAAsAAAATAP//AAAFAAsAAAAUAP//AAAFAAsAAAAVAP//AAAFAAsAAAAWAP//AAAFAAsAAAAXAP//AAAFAAsAAAAYAP//AAAFAAsAAAD//wAAAAAFAAsAAAAAAAAAAAAFAAsAAAABAAAAAAAFAAsAAAACAAAAAAAFAAsAAAADAAAAAAAFAAsAAAAEAAAAAAAFAAsAAAAFAAAAAAAFAAsAAAAGAAAAAAAFAAsAAAAHAAAAAAAFAAsAAAAIAAAAAAAFAAsAAAAJAAAAAAAFAAsAAAAKAAAAAAAFAAsAAAALAAAAAAAFAAsAAAAMAAAAAAAFAAsAAAANAAAAAAAFAAsAAAAOAAAAAAAFAAsAAAAPAAAAAAAFAAsAAAAQAAAAAAAFAAsAAAARAAAAAAAFAAsAAAASAAAAAAAFAAsAAAATAAAAAAAFAAsAAAAUAAAAAAAFAAsAAAAVAAAAAAAFAAsAAAAWAAAAAAAFAAsAAAAXAAAAAAAFAAsAAAAYAAAAAAAFAAsAAAD//wEAAAAFAAsAAAAAAAEAAAAFAAsAAAABAAEAAAAFAAsAAAACAAEAAAAFAAsAAAADAAEAAAAFAAsAAAAEAAEAAAAFAAsAAAAFAAEAAAAFAAsAAAAGAAEAAAAFAAsAAAAHAAEAAAAFAAsAAAAIAAEAAAAFAAsAAAAJAAEAAAAFAAsAAAAKAAEAAAAFAAsAAAALAAEAAAAFAAsAAAAMAAEAAAAFAAsAAAANAAEAAAAFAAsAAAAOAAEAAAAFAAsAAAAPAAEAAAAFAAsAAAAQAAEAAAAFAAsAAAARAAEAAAAFAAsAAAASAAEAAAAFAAsAAAATAAEAAAAFAAsAAAAUAAEAAAAFAAsAAAAVAAEAAAAFAAsAAAAWAAEAAAAFAAsAAAAXAAEAAAAFAAsAAAAYAAEAAAAFAAsAAAD//wIAAAAFAAsAAAAAAAIAAAAFAAsAAAABAAIAAAAFAAsAAAACAAIAAAAFAAsAAAADAAIAAAAFAAsAAAAEAAIAAAAFAAsAAAAFAAIAAAAFAAsAAAAGAAIAAAAFAAsAAAAHAAIAAAAFAAsAAAAIAAIAAAAFAAsAAAAJAAIAAAAFAAsAAAAKAAIAAAAFAAsAAAALAAIAAAAFAAsAAAAMAAIAAAAFAAsAAAANAAIAAAAFAAsAAAAOAAIAAAAFAAsAAAAPAAIAAAAFAAsAAAAQAAIAAAAFAAsAAAARAAIAAAAFAAsAAAASAAIAAAAFAAsAAAATAAIAAAAFAAsAAAAUAAIAAAAFAAsAAAAVAAIAAAAFAAsAAAAWAAIAAAAFAAsAAAAXAAIAAAAFAAsAAAAYAAIAAAAFAAsAAAD//wMAAAAFAAsAAAAAAAMAAAAFAAsAAAABAAMAAAAFAAcAAAACAAMAAAAGAAcAAAADAAMAAAAHAAcAAAAEAAMAAAAEAAcAAAAFAAMAAAAFAAcAAAAGAAMAAAAGAAcAAAAHAAMAAAAHAAcAAAAIAAMAAAAEAAcAAAAJAAMAAAAFAAcAAAAKAAMAAAAGAAcAAAALAAMAAAAFAAsAAAAMAAMAAAACAAcAAAANAAMAAAADAAcAAAAOAAMAAAAAAAcAAAAPAAMAAAAAAAcAAAAQAAMAAAABAAcAAAARAAMAAAACAAcAAAASAAMAAAABAAcAAAATAAMAAAABAAcAAAAUAAMAAAAAAAcAAAAVAAMAAAADAAcAAAAWAAMAAAAAAAcAAAAXAAMAAAAFAAsAAAAYAAMAAAAFAAsAAAD//wQAAAAFAAsAAAAAAAQAAAAFAAsAAAABAAQAAAAFAAcAAAACAAQAAAAGAAcAAAADAAQAAAAHAAcAAAAEAAQAAAAEAAcAAAAFAAQAAAAFAAcAAAAGAAQAAAAGAAcAAAAHAAQAAAAHAAcAAAAIAAQAAAAEAAcAAAAJAAQAAAAFAAcAAAAKAAQAAAAGAAcAAAALAAQAAAAFAAsAAAAMAAQAAAADAAcAAAANAAQAAAAAAAcAAAAOAAQAAAAAAAcAAAAPAAQAAAADAAcAAAAQAAQAAAAAAAcAAAARAAQAAAABAAcAAAASAAQAAAADAAcAAAATAAQAAAABAAcAAAAUAAQAAAACAAcAAAAVAAQAAAABAAcAAAAWAAQAAAACAAcAAAAXAAQAAAAFAAsAAAAYAAQAAAAFAAsAAAD//wUAAAAFAAsAAAAAAAUAAAAFAAsAAAABAAUAAAAFAAcAAAACAAUAAAAGAAcAAAADAAUAAAAHAAcAAAAEAAUAAAAEAAcAAAAFAAUAAAAFAAcAAAAGAAUAAAAGAAcAAAAHAAUAAAAHAAcAAAAIAAUAAAAEAAcAAAAJAAUAAAAFAAcAAAAKAAUAAAAGAAcAAAALAAUAAAAFAAsAAAAMAAUAAAACAAcAAAANAAUAAAAAAAcAAAAOAAUAAAACAAcAAAAPAAUAAAACAAcAAAAQAAUAAAADAAcAAAARAAUAAAACAAcAAAASAAUAAAACAAcAAAATAAUAAAACAAcAAAAUAAUAAAACAAcAAAAVAAUAAAACAAcAAAAWAAUAAAAAAAcAAAAXAAUAAAAFAAsAAAAYAAUAAAAFAAsAAAD//wYAAAAFAAsAAAAAAAYAAAAFAAsAAAABAAYAAAAFAAcAAAACAAYAAAAGAAcAAAADAAYAAAAHAAcAAAAEAAYAAAAEAAcAAAAFAAYAAAAFAAcAAAAGAAYAAAAGAAcAAAAHAAYAAAAHAAcAAAAIAAYAAAAEAAcAAAAJAAYAAAAFAAcAAAAKAAYAAAAGAAcAAAALAAYAAAAFAAsAAAAMAAYAAAAAAAcAAAANAAYAAAABAAcAAAAOAAYAAAABAAcAAAAPAAYAAAAAAAcAAAAQAAYAAAABAAcAAAARAAYAAAADAAcAAAASAAYAAAACAAcAAAATAAYAAAABAAcAAAAUAAYAAAAAAAcAAAAVAAYAAAADAAcAAAAWAAYAAAADAAcAAAAXAAYAAAAFAAsAAAAYAAYAAAAFAAsAAAD//wcAAAAFAAsAAAAAAAcAAAAFAAsAAAABAAcAAAAFAAcAAAACAAcAAAAGAAcAAAADAAcAAAAHAAcAAAAEAAcAAAAEAAcAAAAFAAcAAAAFAAcAAAAGAAcAAAAGAAcAAAAHAAcAAAAHAAcAAAAIAAcAAAAEAAcAAAAJAAcAAAAFAAcAAAAKAAcAAAAGAAcAAAALAAcAAAAFAAsAAAAMAAcAAAAFAAsAAAANAAcAAAAFAAsAAAAOAAcAAAAFAAsAAAAPAAcAAAADAAcAAAAQAAcAAAABAAcAAAARAAcAAAAFAAsAAAASAAcAAAAFAAsAAAATAAcAAAAFAAsAAAAUAAcAAAAFAAsAAAAVAAcAAAAFAAsAAAAWAAcAAAAFAAsAAAAXAAcAAAAFAAsAAAAYAAcAAAAFAAsAAAD//wgAAAAFAAsAAAAAAAgAAAAFAAsAAAABAAgAAAAFAAcAAAACAAgAAAAGAAcAAAADAAgAAAAHAAcAAAAEAAgAAAAEAAcAAAAFAAgAAAAFAAcAAAAGAAgAAAAGAAcAAAAHAAgAAAAHAAcAAAAIAAgAAAAEAAcAAAAJAAgAAAAFAAcAAAAKAAgAAAAGAAcAAAALAAgAAAAFAAsAAAAMAAgAAAAFAAsAAAANAAgAAAAFAAsAAAAOAAgAAAAFAAsAAAAPAAgAAAACAAcAAAAQAAgAAAAAAAcAAAARAAgAAAAFAAsAAAASAAgAAAAFAAsAAAATAAgAAAAFAAsAAAAUAAgAAAAFAAsAAAAVAAgAAAAFAAsAAAAWAAgAAAAFAAsAAAAXAAgAAAAFAAsAAAAYAAgAAAAFAAsAAAD//wkAAAAFAAsAAAAAAAkAAAAFAAsAAAABAAkAAAAFAAcAAAACAAkAAAAGAAcAAAADAAkAAAAHAAcAAAAEAAkAAAAEAAcAAAAFAAkAAAAFAAcAAAAGAAkAAAAGAAcAAAAHAAkAAAAHAAcAAAAIAAkAAAAEAAcAAAAJAAkAAAAFAAcAAAAKAAkAAAAGAAcAAAALAAkAAAAFAAsAAAAMAAkAAAAFAAsAAAANAAkAAAAFAAsAAAAOAAkAAAAFAAsAAAAPAAkAAAACAAcAAAAQAAkAAAACAAcAAAARAAkAAAAFAAsAAAASAAkAAAAFAAsAAAATAAkAAAAFAAsAAAAUAAkAAAAFAAsAAAAVAAkAAAAFAAsAAAAWAAkAAAAFAAsAAAAXAAkAAAAFAAsAAAAYAAkAAAAFAAsAAAD//woAAAAFAAsAAAAAAAoAAAAFAAsAAAABAAoAAAAFAAcAAAACAAoAAAAGAAcAAAADAAoAAAAHAAcAAAAEAAoAAAAEAAcAAAAFAAoAAAAFAAcAAAAGAAoAAAAGAAcAAAAHAAoAAAAHAAcAAAAIAAoAAAAEAAcAAAAJAAoAAAAFAAcAAAAKAAoAAAAGAAcAAAALAAoAAAAAAAcAAAAMAAoAAAAAAAcAAAANAAoAAAACAAcAAAAOAAoAAAACAAcAAAAPAAoAAAADAAcAAAAQAAoAAAAAAAcAAAARAAoAAAAAAAcAAAASAAoAAAABAAcAAAATAAoAAAADAAcAAAAUAAoAAAAAAAcAAAAVAAoAAAABAAcAAAAWAAoAAAABAAcAAAAXAAoAAAAFAAsAAAAYAAoAAAAFAAsAAAD//wsAAAAFAAsAAAAAAAsAAAAFAAsAAAABAAsAAAAFAAcAAAACAAsAAAAGAAcAAAADAAsAAAAHAAcAAAAEAAsAAAAEAAcAAAAFAAsAAAAFAAcAAAAGAAsAAAAGAAcAAAAHAAsAAAAHAAcAAAAIAAsAAAAEAAcAAAAJAAsAAAAFAAcAAAAKAAsAAAAGAAcAAAALAAsAAAAAAAcAAAAMAAsAAAADAAcAAAANAAsAAAACAAcAAAAOAAsAAAABAAcAAAAPAAsAAAADAAcAAAAQAAsAAAABAAcAAAARAAsAAAAAAAcAAAASAAsAAAAAAAcAAAATAAsAAAABAAcAAAAUAAsAAAAAAAcAAAAVAAsAAAABAAcAAAAWAAsAAAAAAAcAAAAXAAsAAAAFAAsAAAAYAAsAAAAFAAsAAAD//wwAAAAFAAsAAAAAAAwAAAAFAAsAAAABAAwAAAAFAAcAAAACAAwAAAAGAAcAAAADAAwAAAAHAAcAAAAEAAwAAAAEAAcAAAAFAAwAAAAFAAcAAAAGAAwAAAAGAAcAAAAHAAwAAAAHAAcAAAAIAAwAAAAEAAcAAAAJAAwAAAAFAAcAAAAKAAwAAAAGAAcAAAALAAwAAAAAAAcAAAAMAAwAAAACAAcAAAANAAwAAAABAAcAAAAOAAwAAAADAAcAAAAPAAwAAAAAAAcAAAAQAAwAAAADAAcAAAARAAwAAAAAAAcAAAASAAwAAAADAAcAAAATAAwAAAADAAcAAAAUAAwAAAACAAcAAAAVAAwAAAAAAAcAAAAWAAwAAAAAAAcAAAAXAAwAAAAFAAsAAAAYAAwAAAAFAAsAAAD//w0AAAAFAAsAAAAAAA0AAAAFAAsAAAABAA0AAAAFAAcAAAACAA0AAAAGAAcAAAADAA0AAAAHAAcAAAAEAA0AAAAEAAcAAAAFAA0AAAAFAAcAAAAGAA0AAAAGAAcAAAAHAA0AAAAHAAcAAAAIAA0AAAAEAAcAAAAJAA0AAAAFAAcAAAAKAA0AAAAGAAcAAAALAA0AAAACAAcAAAAMAA0AAAACAAcAAAANAA0AAAACAAcAAAAOAA0AAAAAAAcAAAAPAA0AAAADAAcAAAAQAA0AAAADAAcAAAARAA0AAAACAAcAAAASAA0AAAABAAcAAAATAA0AAAADAAcAAAAUAA0AAAABAAcAAAAVAA0AAAABAAcAAAAWAA0AAAAAAAcAAAAXAA0AAAAFAAsAAAAYAA0AAAAFAAsAAAD//w4AAAAFAAsAAAAAAA4AAAAFAAsAAAABAA4AAAAFAAsAAAACAA4AAAAFAAsAAAADAA4AAAAFAAsAAAAEAA4AAAAFAAsAAAAFAA4AAAAFAAsAAAAGAA4AAAAFAAsAAAAHAA4AAAAFAAsAAAAIAA4AAAAFAAsAAAAJAA4AAAAFAAsAAAAKAA4AAAABAAcAAAALAA4AAAADAAcAAAAMAA4AAAAFAAsAAAANAA4AAAAFAAsAAAAOAA4AAAAFAAsAAAAPAA4AAAAFAAsAAAAQAA4AAAAFAAsAAAARAA4AAAAFAAsAAAASAA4AAAAFAAsAAAATAA4AAAAFAAsAAAAUAA4AAAAFAAsAAAAVAA4AAAAFAAsAAAAWAA4AAAAFAAsAAAAXAA4AAAAFAAsAAAAYAA4AAAAFAAsAAAD//w8AAAAFAAsAAAAAAA8AAAAFAAsAAAABAA8AAAAFAAsAAAACAA8AAAAFAAsAAAADAA8AAAAFAAsAAAAEAA8AAAAFAAsAAAAFAA8AAAAFAAsAAAAGAA8AAAAFAAsAAAAHAA8AAAAFAAsAAAAIAA8AAAAFAAsAAAAJAA8AAAAFAAsAAAAKAA8AAAACAAcAAAALAA8AAAABAAcAAAAMAA8AAAAFAAsAAAANAA8AAAAFAAsAAAAOAA8AAAAFAAsAAAAPAA8AAAAFAAsAAAAQAA8AAAAFAAsAAAARAA8AAAAFAAsAAAASAA8AAAAFAAsAAAATAA8AAAAFAAsAAAAUAA8AAAAFAAsAAAAVAA8AAAAFAAsAAAAWAA8AAAAFAAsAAAAXAA8AAAAFAAsAAAAYAA8AAAAFAAsAAAD//xAAAAAFAAsAAAAAABAAAAAFAAsAAAABABAAAAAFAAsAAAACABAAAAAFAAsAAAADABAAAAAFAAsAAAAEABAAAAAFAAsAAAAFABAAAAAFAAsAAAAGABAAAAAFAAsAAAAHABAAAAAFAAsAAAAIABAAAAAFAAsAAAAJABAAAAAFAAsAAAAKABAAAAAFAAsAAAALABAAAAAFAAsAAAAMABAAAAAFAAsAAAANABAAAAAFAAsAAAAOABAAAAAFAAsAAAAPABAAAAAFAAsAAAAQABAAAAAFAAsAAAARABAAAAAFAAsAAAASABAAAAAFAAsAAAATABAAAAAFAAsAAAAUABAAAAAFAAsAAAAVABAAAAAFAAsAAAAWABAAAAAFAAsAAAAXABAAAAAFAAsAAAAYABAAAAAFAAsAAAA=")
-tile_set = ExtResource("2_uwgdn")
+tile_set = ExtResource("2_74qgy")
 
-[node name="Dinding" type="TileMapLayer" parent="." unique_id=1819774612]
+[node name="Dinding" type="TileMapLayer" parent="." unique_id=1518532979]
 z_index = -20
 tile_map_data = PackedByteArray("AAABAAIAAAADAAoAAAABAAEAAAADAAkAAAACAAIAAAAFAAoAAAACAAEAAAAFAAkAAAADAAIAAAAEAAoAAAADAAEAAAAFAAkAAAAEAAIAAAAFAAoAAAAEAAEAAAAEAAkAAAAFAAIAAAAEAAoAAAAFAAEAAAAEAAkAAAAGAAIAAAAFAAoAAAAGAAEAAAAFAAkAAAAHAAIAAAADAAoAAAAHAAEAAAAEAAkAAAAIAAIAAAAEAAoAAAAIAAEAAAADAAkAAAAJAAIAAAAFAAoAAAAJAAEAAAADAAkAAAAKAAIAAAADAAoAAAAKAAEAAAAFAAkAAAAMAAIAAAAEAAoAAAAMAAEAAAADAAkAAAANAAIAAAADAAoAAAANAAEAAAADAAkAAAAOAAIAAAADAAoAAAAOAAEAAAAEAAkAAAAPAAIAAAAFAAoAAAAPAAEAAAAEAAkAAAAQAAIAAAAFAAoAAAAQAAEAAAADAAkAAAARAAIAAAAFAAoAAAARAAEAAAAEAAkAAAASAAIAAAAEAAoAAAASAAEAAAAEAAkAAAATAAIAAAAFAAoAAAATAAEAAAADAAkAAAAUAAIAAAAFAAoAAAAUAAEAAAAFAAkAAAAVAAIAAAAFAAoAAAAVAAEAAAADAAkAAAAWAAIAAAADAAoAAAAWAAEAAAAEAAkAAAALAAkAAAAFAAoAAAALAAgAAAADAAkAAAAMAAkAAAAEAAoAAAAMAAgAAAAEAAkAAAANAAkAAAAFAAoAAAANAAgAAAAFAAkAAAAOAAkAAAAFAAoAAAAOAAgAAAAEAAkAAAARAAkAAAAEAAoAAAARAAgAAAAEAAkAAAASAAkAAAADAAoAAAASAAgAAAADAAkAAAATAAkAAAAEAAoAAAATAAgAAAADAAkAAAAUAAkAAAAFAAoAAAAUAAgAAAAFAAkAAAAVAAkAAAAFAAoAAAAVAAgAAAADAAkAAAAWAAkAAAAEAAoAAAAWAAgAAAAEAAkAAAA=")
-tile_set = ExtResource("2_uwgdn")
+tile_set = ExtResource("2_74qgy")
 
-[node name="Atap" type="TileMapLayer" parent="." unique_id=448299252]
+[node name="Atap" type="TileMapLayer" parent="." unique_id=1799841605]
 z_index = -20
 position = Vector2(-16, -16)
 tile_map_data = PackedByteArray("AAAAAAAAAAAPAAgAAAABAAAAAAAPAAgAAAACAAAAAAAPAAgAAAADAAAAAAAPAAgAAAAEAAAAAAAPAAgAAAAFAAAAAAAPAAgAAAAGAAAAAAAPAAgAAAAHAAAAAAAPAAgAAAAIAAAAAAAPAAgAAAAJAAAAAAAPAAgAAAAKAAAAAAAPAAgAAAALAAAAAAAPAAgAAAAMAAAAAAAPAAgAAAANAAAAAAAPAAgAAAAOAAAAAAAPAAgAAAAPAAAAAAAPAAgAAAAQAAAAAAAPAAgAAAARAAAAAAAPAAgAAAASAAAAAAAPAAgAAAATAAAAAAAPAAgAAAAUAAAAAAAPAAgAAAAVAAAAAAAPAAgAAAAWAAAAAAAPAAgAAAAXAAAAAAAPAAgAAAAYAAAAAAAPAAgAAAAAAAEAAAAPAAgAAAABAAEAAAAHAAgAAAACAAEAAAADAAgAAAADAAEAAAADAAgAAAAEAAEAAAADAAgAAAAFAAEAAAADAAgAAAAGAAEAAAADAAgAAAAHAAEAAAADAAgAAAAIAAEAAAADAAgAAAAJAAEAAAADAAgAAAAKAAEAAAADAAgAAAALAAEAAAALAAgAAAAMAAEAAAAHAAgAAAANAAEAAAADAAgAAAAOAAEAAAADAAgAAAAPAAEAAAADAAgAAAAQAAEAAAADAAgAAAARAAEAAAADAAgAAAASAAEAAAADAAgAAAATAAEAAAADAAgAAAAUAAEAAAADAAgAAAAVAAEAAAADAAgAAAAWAAEAAAADAAgAAAAXAAEAAAALAAgAAAAYAAEAAAAPAAgAAAAAAAIAAAAPAAgAAAABAAIAAAAFAAgAAAALAAIAAAAKAAgAAAAMAAIAAAAFAAgAAAAXAAIAAAAKAAgAAAAYAAIAAAAPAAgAAAAAAAMAAAAPAAgAAAABAAMAAAAFAAgAAAALAAMAAAAKAAgAAAAMAAMAAAAFAAgAAAAXAAMAAAAKAAgAAAAYAAMAAAAPAAgAAAAAAAQAAAAPAAgAAAABAAQAAAAFAAgAAAALAAQAAAAKAAgAAAAMAAQAAAAFAAgAAAAXAAQAAAAKAAgAAAAYAAQAAAAPAAgAAAAAAAUAAAAPAAgAAAABAAUAAAAFAAgAAAALAAUAAAAKAAgAAAAMAAUAAAAFAAgAAAAXAAUAAAAKAAgAAAAYAAUAAAAPAAgAAAAAAAYAAAAPAAgAAAABAAYAAAAFAAgAAAALAAYAAAAKAAgAAAAMAAYAAAAFAAgAAAAXAAYAAAAKAAgAAAAYAAYAAAAPAAgAAAAAAAcAAAAPAAgAAAABAAcAAAAFAAgAAAALAAcAAAAKAAgAAAAMAAcAAAANAAgAAAANAAcAAAAMAAgAAAAOAAcAAAAMAAgAAAAPAAcAAAAEAAgAAAARAAcAAAAIAAgAAAASAAcAAAAMAAgAAAATAAcAAAAMAAgAAAAUAAcAAAAMAAgAAAAVAAcAAAAMAAgAAAAWAAcAAAAMAAgAAAAXAAcAAAAOAAgAAAAYAAcAAAAPAAgAAAAAAAgAAAAPAAgAAAABAAgAAAAFAAgAAAALAAgAAAACAAgAAAAMAAgAAAADAAgAAAANAAgAAAADAAgAAAAOAAgAAAADAAgAAAAPAAgAAAABAAgAAAARAAgAAAACAAgAAAASAAgAAAADAAgAAAATAAgAAAADAAgAAAAUAAgAAAADAAgAAAAVAAgAAAADAAgAAAAWAAgAAAADAAgAAAAXAAgAAAALAAgAAAAYAAgAAAAPAAgAAAAAAAkAAAAPAAgAAAABAAkAAAAFAAgAAAAXAAkAAAAKAAgAAAAYAAkAAAAPAAgAAAAAAAoAAAAPAAgAAAABAAoAAAAFAAgAAAAXAAoAAAAKAAgAAAAYAAoAAAAPAAgAAAAAAAsAAAAPAAgAAAABAAsAAAAFAAgAAAAXAAsAAAAKAAgAAAAYAAsAAAAPAAgAAAAAAAwAAAAPAAgAAAABAAwAAAAFAAgAAAAXAAwAAAAKAAgAAAAYAAwAAAAPAAgAAAAAAA0AAAAPAAgAAAABAA0AAAAFAAgAAAAXAA0AAAAKAAgAAAAYAA0AAAAPAAgAAAAAAA4AAAAPAAgAAAABAA4AAAANAAgAAAACAA4AAAAMAAgAAAADAA4AAAAMAAgAAAAEAA4AAAAMAAgAAAAFAA4AAAAMAAgAAAAGAA4AAAAMAAgAAAAHAA4AAAAMAAgAAAAIAA4AAAAMAAgAAAAJAA4AAAAMAAgAAAAKAA4AAAAEAAgAAAAMAA4AAAAIAAgAAAANAA4AAAAMAAgAAAAOAA4AAAAMAAgAAAAPAA4AAAAMAAgAAAAQAA4AAAAMAAgAAAARAA4AAAAMAAgAAAASAA4AAAAMAAgAAAATAA4AAAAMAAgAAAAUAA4AAAAMAAgAAAAVAA4AAAAMAAgAAAAWAA4AAAAMAAgAAAAXAA4AAAAOAAgAAAAYAA4AAAAPAAgAAAAAAA8AAAAPAAgAAAABAA8AAAAPAAgAAAACAA8AAAAPAAgAAAADAA8AAAAPAAgAAAAEAA8AAAAPAAgAAAAFAA8AAAAPAAgAAAAGAA8AAAAPAAgAAAAHAA8AAAAPAAgAAAAIAA8AAAAPAAgAAAAJAA8AAAAPAAgAAAAKAA8AAAAFAAgAAAAMAA8AAAAKAAgAAAANAA8AAAAPAAgAAAAOAA8AAAAPAAgAAAAPAA8AAAAPAAgAAAAQAA8AAAAPAAgAAAARAA8AAAAPAAgAAAASAA8AAAAPAAgAAAATAA8AAAAPAAgAAAAUAA8AAAAPAAgAAAAVAA8AAAAPAAgAAAAWAA8AAAAPAAgAAAAXAA8AAAAPAAgAAAAYAA8AAAAPAAgAAAAAABAAAAAPAAgAAAABABAAAAAPAAgAAAACABAAAAAPAAgAAAADABAAAAAPAAgAAAAEABAAAAAPAAgAAAAFABAAAAAPAAgAAAAGABAAAAAPAAgAAAAHABAAAAAPAAgAAAAIABAAAAAPAAgAAAAJABAAAAAPAAgAAAAKABAAAAANAAgAAAALABAAAAAMAAgAAAAMABAAAAAOAAgAAAANABAAAAAPAAgAAAAOABAAAAAPAAgAAAAPABAAAAAPAAgAAAAQABAAAAAPAAgAAAARABAAAAAPAAgAAAASABAAAAAPAAgAAAATABAAAAAPAAgAAAAUABAAAAAPAAgAAAAVABAAAAAPAAgAAAAWABAAAAAPAAgAAAAXABAAAAAPAAgAAAAYABAAAAAPAAgAAAA=")
-tile_set = ExtResource("2_uwgdn")
+tile_set = ExtResource("2_74qgy")
 
-[node name="Solid" type="TileMapLayer" parent="." unique_id=1183834936]
+[node name="Air" type="TileMapLayer" parent="." unique_id=1060558118]
+z_index = -20
+tile_set = ExtResource("2_74qgy")
+
+[node name="Solid" type="TileMapLayer" parent="." unique_id=428029377]
 visible = false
 z_index = -20
 tile_map_data = PackedByteArray("AAAAAAAAAAAAAAsAAAABAAAAAAAAAAsAAAACAAAAAAAAAAsAAAADAAAAAAAAAAsAAAAEAAAAAAAAAAsAAAAFAAAAAAAAAAsAAAAGAAAAAAAAAAsAAAAHAAAAAAAAAAsAAAAIAAAAAAAAAAsAAAAJAAAAAAAAAAsAAAAKAAAAAAAAAAsAAAALAAAAAAAAAAsAAAAMAAAAAAAAAAsAAAANAAAAAAAAAAsAAAAOAAAAAAAAAAsAAAAPAAAAAAAAAAsAAAAQAAAAAAAAAAsAAAARAAAAAAAAAAsAAAASAAAAAAAAAAsAAAATAAAAAAAAAAsAAAAUAAAAAAAAAAsAAAAVAAAAAAAAAAsAAAAWAAAAAAAAAAsAAAAXAAAAAAAAAAsAAAAAAAEAAAAAAAsAAAABAAEAAAAAAAsAAAACAAEAAAAAAAsAAAADAAEAAAAAAAsAAAAEAAEAAAAAAAsAAAAFAAEAAAAAAAsAAAAGAAEAAAAAAAsAAAAHAAEAAAAAAAsAAAAIAAEAAAAAAAsAAAAJAAEAAAAAAAsAAAAKAAEAAAAAAAsAAAALAAEAAAAAAAsAAAAMAAEAAAAAAAsAAAANAAEAAAAAAAsAAAAOAAEAAAAAAAsAAAAPAAEAAAAAAAsAAAAQAAEAAAAAAAsAAAARAAEAAAAAAAsAAAASAAEAAAAAAAsAAAATAAEAAAAAAAsAAAAUAAEAAAAAAAsAAAAVAAEAAAAAAAsAAAAWAAEAAAAAAAsAAAAXAAEAAAAAAAsAAAAAAAIAAAAAAAsAAAABAAIAAAAAAAsAAAACAAIAAAAAAAsAAAADAAIAAAAAAAsAAAAEAAIAAAAAAAsAAAAFAAIAAAAAAAsAAAAGAAIAAAAAAAsAAAAHAAIAAAAAAAsAAAAIAAIAAAAAAAsAAAAJAAIAAAAAAAsAAAAKAAIAAAAAAAsAAAALAAIAAAAAAAsAAAAMAAIAAAAAAAsAAAANAAIAAAAAAAsAAAAOAAIAAAAAAAsAAAAPAAIAAAAAAAsAAAAQAAIAAAAAAAsAAAARAAIAAAAAAAsAAAASAAIAAAAAAAsAAAATAAIAAAAAAAsAAAAUAAIAAAAAAAsAAAAVAAIAAAAAAAsAAAAWAAIAAAAAAAsAAAAXAAIAAAAAAAsAAAAAAAMAAAAAAAsAAAALAAMAAAAAAAsAAAAXAAMAAAAAAAsAAAAAAAQAAAAAAAsAAAALAAQAAAAAAAsAAAAXAAQAAAAAAAsAAAAAAAUAAAAAAAsAAAALAAUAAAAAAAsAAAAXAAUAAAAAAAsAAAAAAAYAAAAAAAsAAAALAAYAAAAAAAsAAAAXAAYAAAAAAAsAAAAAAAcAAAAAAAsAAAALAAcAAAAAAAsAAAAMAAcAAAAAAAsAAAANAAcAAAAAAAsAAAAOAAcAAAAAAAsAAAARAAcAAAAAAAsAAAASAAcAAAAAAAsAAAATAAcAAAAAAAsAAAAUAAcAAAAAAAsAAAAVAAcAAAAAAAsAAAAWAAcAAAAAAAsAAAAXAAcAAAAAAAsAAAAAAAgAAAAAAAsAAAALAAgAAAAAAAsAAAAMAAgAAAAAAAsAAAANAAgAAAAAAAsAAAAOAAgAAAAAAAsAAAARAAgAAAAAAAsAAAASAAgAAAAAAAsAAAATAAgAAAAAAAsAAAAUAAgAAAAAAAsAAAAVAAgAAAAAAAsAAAAWAAgAAAAAAAsAAAAXAAgAAAAAAAsAAAAAAAkAAAAAAAsAAAALAAkAAAAAAAsAAAAMAAkAAAAAAAsAAAANAAkAAAAAAAsAAAAOAAkAAAAAAAsAAAARAAkAAAAAAAsAAAASAAkAAAAAAAsAAAATAAkAAAAAAAsAAAAUAAkAAAAAAAsAAAAVAAkAAAAAAAsAAAAWAAkAAAAAAAsAAAAXAAkAAAAAAAsAAAAAAAoAAAAAAAsAAAAXAAoAAAAAAAsAAAAAAAsAAAAAAAsAAAAXAAsAAAAAAAsAAAAAAAwAAAAAAAsAAAAXAAwAAAAAAAsAAAAAAA0AAAAAAAsAAAAXAA0AAAAAAAsAAAAAAA4AAAAAAAsAAAABAA4AAAAAAAsAAAACAA4AAAAAAAsAAAADAA4AAAAAAAsAAAAEAA4AAAAAAAsAAAAFAA4AAAAAAAsAAAAGAA4AAAAAAAsAAAAHAA4AAAAAAAsAAAAIAA4AAAAAAAsAAAAJAA4AAAAAAAsAAAAMAA4AAAAAAAsAAAANAA4AAAAAAAsAAAAOAA4AAAAAAAsAAAAPAA4AAAAAAAsAAAAQAA4AAAAAAAsAAAARAA4AAAAAAAsAAAASAA4AAAAAAAsAAAATAA4AAAAAAAsAAAAUAA4AAAAAAAsAAAAVAA4AAAAAAAsAAAAWAA4AAAAAAAsAAAAXAA4AAAAAAAsAAAAAAA8AAAAAAAsAAAABAA8AAAAAAAsAAAACAA8AAAAAAAsAAAADAA8AAAAAAAsAAAAEAA8AAAAAAAsAAAAFAA8AAAAAAAsAAAAGAA8AAAAAAAsAAAAHAA8AAAAAAAsAAAAIAA8AAAAAAAsAAAAJAA8AAAAAAAsAAAAMAA8AAAAAAAsAAAANAA8AAAAAAAsAAAAOAA8AAAAAAAsAAAAPAA8AAAAAAAsAAAAQAA8AAAAAAAsAAAARAA8AAAAAAAsAAAASAA8AAAAAAAsAAAATAA8AAAAAAAsAAAAUAA8AAAAAAAsAAAAVAA8AAAAAAAsAAAAWAA8AAAAAAAsAAAAXAA8AAAAAAAsAAAD/////AAAAAAsAAAD//xAAAAAAAAsAAAAAAP//AAAAAAsAAAAAABAAAAAAAAsAAAABAP//AAAAAAsAAAABABAAAAAAAAsAAAACAP//AAAAAAsAAAACABAAAAAAAAsAAAADAP//AAAAAAsAAAADABAAAAAAAAsAAAAEAP//AAAAAAsAAAAEABAAAAAAAAsAAAAFAP//AAAAAAsAAAAFABAAAAAAAAsAAAAGAP//AAAAAAsAAAAGABAAAAAAAAsAAAAHAP//AAAAAAsAAAAHABAAAAAAAAsAAAAIAP//AAAAAAsAAAAIABAAAAAAAAsAAAAJAP//AAAAAAsAAAAJABAAAAAAAAsAAAAKAP//AAAAAAsAAAAKABAAAAAAAAsAAAALAP//AAAAAAsAAAALABAAAAAAAAsAAAAMAP//AAAAAAsAAAAMABAAAAAAAAsAAAANAP//AAAAAAsAAAANABAAAAAAAAsAAAAOAP//AAAAAAsAAAAOABAAAAAAAAsAAAAPAP//AAAAAAsAAAAPABAAAAAAAAsAAAAQAP//AAAAAAsAAAAQABAAAAAAAAsAAAARAP//AAAAAAsAAAARABAAAAAAAAsAAAASAP//AAAAAAsAAAASABAAAAAAAAsAAAATAP//AAAAAAsAAAATABAAAAAAAAsAAAAUAP//AAAAAAsAAAAUABAAAAAAAAsAAAAVAP//AAAAAAsAAAAVABAAAAAAAAsAAAAWAP//AAAAAAsAAAAWABAAAAAAAAsAAAAXAP//AAAAAAsAAAAXABAAAAAAAAsAAAAYAP//AAAAAAsAAAAYABAAAAAAAAsAAAD//wAAAAAAAAsAAAAYAAAAAAAAAAsAAAD//wEAAAAAAAsAAAAYAAEAAAAAAAsAAAD//wIAAAAAAAsAAAAYAAIAAAAAAAsAAAD//wMAAAAAAAsAAAAYAAMAAAAAAAsAAAD//wQAAAAAAAsAAAAYAAQAAAAAAAsAAAD//wUAAAAAAAsAAAAYAAUAAAAAAAsAAAD//wYAAAAAAAsAAAAYAAYAAAAAAAsAAAD//wcAAAAAAAsAAAAYAAcAAAAAAAsAAAD//wgAAAAAAAsAAAAYAAgAAAAAAAsAAAD//wkAAAAAAAsAAAAYAAkAAAAAAAsAAAD//woAAAAAAAsAAAAYAAoAAAAAAAsAAAD//wsAAAAAAAsAAAAYAAsAAAAAAAsAAAD//wwAAAAAAAsAAAAYAAwAAAAAAAsAAAD//w0AAAAAAAsAAAAYAA0AAAAAAAsAAAD//w4AAAAAAAsAAAAYAA4AAAAAAAsAAAD//w8AAAAAAAsAAAAYAA8AAAAAAAsAAAA=")
-tile_set = ExtResource("2_uwgdn")
+tile_set = ExtResource("2_74qgy")
 
-[node name="Dekal" type="Node2D" parent="." unique_id=2014095677]
+[node name="Dekal" type="Node2D" parent="." unique_id=420856529]
 z_index = -15
 
-[node name="Karpet_1" type="Sprite2D" parent="Dekal" unique_id=1739754635]
+[node name="Karpet_1" type="Sprite2D" parent="Dekal" unique_id=1264545215]
 position = Vector2(179, 256)
-script = ExtResource("3_74qgy")
+script = ExtResource("3_edker")
 id = "karpet"
 
-[node name="Keset_31" type="Sprite2D" parent="Dekal" unique_id=56613984]
+[node name="Keset_41" type="Sprite2D" parent="Dekal" unique_id=331006100]
 position = Vector2(352, 435)
-script = ExtResource("3_74qgy")
+script = ExtResource("3_edker")
 id = "keset"
 
-[node name="Objects" type="Node2D" parent="." unique_id=1686915208]
+[node name="Objects" type="Node2D" parent="." unique_id=1362558984]
 y_sort_enabled = true
 
-[node name="Ranjang_2" type="Area2D" parent="Objects" unique_id=823443721]
+[node name="Ranjang_2" type="Area2D" parent="Objects" unique_id=1796118468]
 position = Vector2(61, 152)
-script = ExtResource("4_edker")
+script = ExtResource("4_vuskp")
 uid = "laundry:ranjang"
 prompt = "ui.istirahat"
 prop_id = "ranjang"
 
-[node name="Matras_3" type="StaticBody2D" parent="Objects" unique_id=349530227]
+[node name="Matras_3" type="StaticBody2D" parent="Objects" unique_id=1752559630]
 position = Vector2(115, 148)
-script = ExtResource("5_vuskp")
+script = ExtResource("5_faxqr")
 id = "matras"
 
-[node name="Jendela_4" type="StaticBody2D" parent="Objects" unique_id=1341884793]
+[node name="Jendela_4" type="StaticBody2D" parent="Objects" unique_id=1742380385]
 position = Vector2(86, 90)
-script = ExtResource("5_vuskp")
+script = ExtResource("5_faxqr")
 id = "jendela"
 
-[node name="FotoDinding_5" type="StaticBody2D" parent="Objects" unique_id=1154398649]
+[node name="FotoDinding_5" type="StaticBody2D" parent="Objects" unique_id=2046608539]
 position = Vector2(147, 74)
-script = ExtResource("5_vuskp")
+script = ExtResource("5_faxqr")
 id = "foto_dinding"
 
-[node name="Buku_6" type="StaticBody2D" parent="Objects" unique_id=541342704]
+[node name="Buku_6" type="StaticBody2D" parent="Objects" unique_id=1271377808]
 position = Vector2(179, 114)
-script = ExtResource("5_vuskp")
+script = ExtResource("5_faxqr")
 id = "buku"
 
-[node name="Sofa_7" type="StaticBody2D" parent="Objects" unique_id=1145153664]
+[node name="Sofa_7" type="StaticBody2D" parent="Objects" unique_id=451287456]
 position = Vector2(275, 122)
-script = ExtResource("5_vuskp")
+script = ExtResource("5_faxqr")
 id = "sofa"
 
-[node name="Jam_8" type="StaticBody2D" parent="Objects" unique_id=377593665]
+[node name="Jam_8" type="StaticBody2D" parent="Objects" unique_id=1481714226]
 position = Vector2(275, 72)
-script = ExtResource("5_vuskp")
+script = ExtResource("5_faxqr")
 id = "jam"
 
-[node name="MejaPeta_9" type="Area2D" parent="Objects" unique_id=815400812]
+[node name="MejaPeta_9" type="Area2D" parent="Objects" unique_id=1919299171]
 position = Vector2(179, 256)
-script = ExtResource("6_faxqr")
+script = ExtResource("6_qhrlb")
 note_id = "peta_raka"
 flag = &"tahu_taman"
 uid = "catatan:peta_raka"
 prompt = "ui.baca"
 prop_id = "meja_peta"
 
-[node name="Peti_10" type="Area2D" parent="Objects" unique_id=1448577077]
+[node name="Peti_10" type="Area2D" parent="Objects" unique_id=577091861]
 position = Vector2(58, 237)
-script = ExtResource("7_qhrlb")
+script = ExtResource("7_ilpnn")
 table = ""
 guaranteed = Dictionary[String, int]({
 "air_bersih": 1,
@@ -127,38 +132,46 @@ prompt = "ui.geledah"
 prop_id = "peti"
 prop_done = "peti_buka"
 
-[node name="Pot_11" type="StaticBody2D" parent="Objects" unique_id=1349742068]
+[node name="Pot_11" type="StaticBody2D" parent="Objects" unique_id=1329928708]
 position = Vector2(333, 108)
-script = ExtResource("5_vuskp")
+script = ExtResource("5_faxqr")
 id = "pot"
 
-[node name="Titik_12" type="Area2D" parent="Objects" unique_id=400034374]
+[node name="Titik_12" type="Area2D" parent="Objects" unique_id=1971488869]
 position = Vector2(230, 294)
-script = ExtResource("8_ilpnn")
+script = ExtResource("8_njgnv")
 who = "raka"
 anim = "guard"
 look = "sw"
-talks = PackedStringArray("inti_terpasang&!bab1_tamat|tamat", "bab1_tamat|raka_akhir", "step:s_obat/serahkan|raka_obat_beri", "past:utama/rakit_senjata&!b07_kalah&!dengar_b07|raka_kartu", "kenal_raka&!quest:s_obat&!done:s_obat|raka_luka", "past:utama/rakit_senjata&!b07_kalah|raka_gerbang", "step:utama/rakit_senjata|raka_rakit", "step:utama/perbaiki_generator|raka_pasang", "kenal_raka|raka_tunggu", "|raka_kenal")
+talks = PackedStringArray("step:bab4/malam|raka_malam", "step:s_kursi/serahkan|raka_kursi_beri", "bab3_tamat&!quest:s_kursi&!done:s_kursi|raka_kursi", "bab2_tamat|raka_peta", "bab2_mulai|raka_bab2", "inti_terpasang&!bab1_tamat|tamat", "bab1_tamat|raka_akhir", "step:s_obat/serahkan|raka_obat_beri", "past:utama/rakit_senjata&!b07_kalah&!dengar_b07|raka_kartu", "kenal_raka&!quest:s_obat&!done:s_obat|raka_luka", "past:utama/rakit_senjata&!b07_kalah|raka_gerbang", "step:utama/rakit_senjata|raka_rakit", "step:utama/perbaiki_generator|raka_pasang", "kenal_raka|raka_tunggu", "|raka_kenal")
 uid = "laundry:raka"
 prompt = "ui.bicara"
+condition = "!raka_ikut&!raka_gugur"
+hide_when_false = true
 rank = 1.0
 reach = 18.0
 
-[node name="Radio_13" type="StaticBody2D" parent="Objects" unique_id=478713533]
+[node name="Radio_13" type="Area2D" parent="Objects" unique_id=88508946]
 position = Vector2(410, 114)
-script = ExtResource("5_vuskp")
-id = "radio"
+script = ExtResource("9_gxq30")
+flag = &"sinyal_apt"
+dialogue = "radio_apt"
+sound = "radio"
+uid = "laundry:radio"
+prompt = "ui.dengarkan"
+prop_id = "radio"
+condition = "bab2_mulai"
 
-[node name="Workbench_14" type="Area2D" parent="Objects" unique_id=2105937179]
+[node name="Workbench_14" type="Area2D" parent="Objects" unique_id=1358656058]
 position = Vector2(506, 120)
-script = ExtResource("9_njgnv")
+script = ExtResource("10_iuu6i")
 uid = "laundry:meja"
 prompt = "ui.pakai_meja"
 prop_id = "workbench"
 
-[node name="Generator_15" type="Area2D" parent="Objects" unique_id=136847181]
+[node name="Generator_15" type="Area2D" parent="Objects" unique_id=1617793850]
 position = Vector2(659, 126)
-script = ExtResource("10_gxq30")
+script = ExtResource("9_gxq30")
 needs = Dictionary[String, int]({
 "besi": 4,
 "kabel": 3,
@@ -173,9 +186,9 @@ prop_id = "generator"
 prop_done = "generator_on"
 condition = "past:utama/bicara_raka"
 
-[node name="Titik_16" type="Area2D" parent="Objects" unique_id=1040990845]
+[node name="Titik_16" type="Area2D" parent="Objects" unique_id=1280798368]
 position = Vector2(659, 130)
-script = ExtResource("10_gxq30")
+script = ExtResource("9_gxq30")
 needs = Dictionary[String, int]({
 "inti_daya": 1
 })
@@ -188,37 +201,37 @@ condition = "past:utama/kalahkan_b07"
 rank = 1.0
 reach = 26.0
 
-[node name="MesinCuci_22" type="StaticBody2D" parent="Objects" unique_id=1967755907]
+[node name="MesinCuci_22" type="StaticBody2D" parent="Objects" unique_id=142142998]
 position = Vector2(403, 371)
-script = ExtResource("5_vuskp")
+script = ExtResource("5_faxqr")
 id = "mesin_cuci"
 
-[node name="MesinCuciRusak_23" type="StaticBody2D" parent="Objects" unique_id=1738609318]
+[node name="MesinCuciRusak_23" type="StaticBody2D" parent="Objects" unique_id=1765858453]
 position = Vector2(439, 371)
-script = ExtResource("5_vuskp")
+script = ExtResource("5_faxqr")
 id = "mesin_cuci_rusak"
 
-[node name="MesinCuci_24" type="StaticBody2D" parent="Objects" unique_id=1978049891]
+[node name="MesinCuci_24" type="StaticBody2D" parent="Objects" unique_id=164241234]
 position = Vector2(475, 371)
-script = ExtResource("5_vuskp")
+script = ExtResource("5_faxqr")
 id = "mesin_cuci"
 
-[node name="Dapur_25" type="Area2D" parent="Objects" unique_id=1646897223]
+[node name="Dapur_25" type="Area2D" parent="Objects" unique_id=1239645236]
 position = Vector2(614, 340)
-script = ExtResource("9_njgnv")
+script = ExtResource("10_iuu6i")
 station = 2
 uid = "laundry:dapur"
 prompt = "ui.pakai_dapur"
 prop_id = "dapur"
 
-[node name="Galon_26" type="StaticBody2D" parent="Objects" unique_id=1436608036]
+[node name="Galon_26" type="StaticBody2D" parent="Objects" unique_id=220114484]
 position = Vector2(685, 338)
-script = ExtResource("5_vuskp")
+script = ExtResource("5_faxqr")
 id = "galon"
 
-[node name="Hidroponik_27" type="Area2D" parent="Objects" unique_id=1137872338]
+[node name="Hidroponik_27" type="Area2D" parent="Objects" unique_id=1830160255]
 position = Vector2(653, 429)
-script = ExtResource("10_gxq30")
+script = ExtResource("9_gxq30")
 needs = Dictionary[String, int]({
 "benih": 1
 })
@@ -230,28 +243,95 @@ prompt = "ui.tanam_benih"
 prop_id = "hidroponik"
 condition = "quest:s_taman"
 
-[node name="Tunas_28" type="StaticBody2D" parent="Objects" unique_id=1980783135]
+[node name="Tunas_28" type="StaticBody2D" parent="Objects" unique_id=1982915648]
 position = Vector2(646, 430)
-script = ExtResource("11_iuu6i")
+script = ExtResource("11_grt13")
 condition = "benih_ditanam"
 appear = true
 id = "tunas"
 solid = false
 
-[node name="Titik_30" type="Area2D" parent="Objects" unique_id=993084407]
+[node name="Titik_30" type="Area2D" parent="Objects" unique_id=1228263457]
 position = Vector2(506, 413)
-script = ExtResource("8_ilpnn")
-talks = PackedStringArray("bab1_tamat|mira_akhir", "step:s_foto/serahkan|mira_foto_beri", "generator_nyala&!quest:s_foto&!done:s_foto|mira_foto", "generator_nyala|mira_santai", "kenal_raka|mira_tunggu", "|mira_sampai")
+script = ExtResource("8_njgnv")
+talks = PackedStringArray("step:epilog/pulang|epilog_pulang", "epilog_pulang|mira_epilog", "step:s_protokol/serahkan|mira_protokol", "step:s_apt12/serahkan|mira_kaset", "raka_ikut|mira_bab5", "bab2_tamat|mira_tanya", "step:bab2/siap|mira_siap", "step:bab2/masker|mira_masker", "step:bab2/rapat|bab2_rapat", "bab1_tamat|mira_akhir", "step:s_foto/serahkan|mira_foto_beri", "generator_nyala&!quest:s_foto&!done:s_foto|mira_foto", "generator_nyala|mira_santai", "kenal_raka|mira_tunggu", "|mira_sampai")
 uid = "laundry:mira"
 prompt = "ui.bicara"
-condition = "mira_bebas"
+condition = "mira_bebas&!mira_ikut"
 hide_when_false = true
 rank = 1.0
 reach = 18.0
 
-[node name="Titik_34" type="Area2D" parent="Objects" unique_id=1535547909]
+[node name="Surat_31" type="Area2D" parent="Objects" unique_id=1732042764]
+position = Vector2(141, 397)
+script = ExtResource("12_era05")
+uid = "laundry:rencana"
+prompt = "ui.rumah_aman"
+prop_id = "surat"
+condition = "generator_nyala"
+
+[node name="MejaRiset_32" type="Area2D" parent="Objects" unique_id=761407113]
+position = Vector2(77, 352)
+script = ExtResource("10_iuu6i")
+station = 3
+uid = "laundry:riset"
+prompt = "ui.meja_riset"
+prop_id = "meja_riset"
+condition = "rumah_riset"
+hide_when_false = true
+
+[node name="RakObat_33" type="StaticBody2D" parent="Objects" unique_id=454028528]
+position = Vector2(205, 338)
+script = ExtResource("11_grt13")
+condition = "rumah_medis"
+appear = true
+id = "rak_obat"
+
+[node name="PapanMisi_34" type="StaticBody2D" parent="Objects" unique_id=1982704005]
+position = Vector2(275, 334)
+script = ExtResource("11_grt13")
+condition = "rumah_papan"
+appear = true
+id = "papan_misi"
+
+[node name="Barikade_35" type="StaticBody2D" parent="Objects" unique_id=390728358]
+position = Vector2(448, 435)
+script = ExtResource("11_grt13")
+condition = "rumah_barikade"
+appear = true
+id = "barikade"
+
+[node name="KursiRaka_36" type="StaticBody2D" parent="Objects" unique_id=438604710]
+position = Vector2(243, 237)
+script = ExtResource("11_grt13")
+condition = "kursi_dibuat&!raka_gugur"
+appear = true
+id = "kursi_raka"
+
+[node name="KursiRaka_37" type="StaticBody2D" parent="Objects" unique_id=1875389968]
+position = Vector2(243, 237)
+script = ExtResource("11_grt13")
+condition = "raka_gugur"
+appear = true
+id = "kursi_raka"
+
+[node name="Lentera_38" type="StaticBody2D" parent="Objects" unique_id=169062950]
+position = Vector2(211, 224)
+script = ExtResource("11_grt13")
+condition = "raka_gugur"
+appear = true
+id = "lentera"
+
+[node name="Foto17_40" type="StaticBody2D" parent="Objects" unique_id=745425989]
+position = Vector2(506, 312)
+script = ExtResource("11_grt13")
+condition = "foto_diserahkan"
+appear = true
+id = "foto17"
+
+[node name="Titik_44" type="Area2D" parent="Objects" unique_id=300773735]
 position = Vector2(352, 486)
-script = ExtResource("12_grt13")
+script = ExtResource("13_dhbeq")
 to_level = "distrik"
 to_marker = "laundry"
 uid = "laundry:pintu_distrik"
@@ -259,93 +339,105 @@ prompt = "ui.masuk"
 rank = 0.4
 reach = 12.0
 
-[node name="Cahaya2D" type="Node2D" parent="." unique_id=2067156068]
+[node name="Cahaya2D" type="Node2D" parent="." unique_id=754471833]
 
-[node name="Cahaya_17" type="Sprite2D" parent="Cahaya2D" unique_id=1107348441]
+[node name="Cahaya_17" type="Sprite2D" parent="Cahaya2D" unique_id=1460891984]
 position = Vector2(659, 102)
 scale = Vector2(1.2, 1.2)
-script = ExtResource("13_era05")
+script = ExtResource("14_ygoaa")
 strength = 0.8
 flicker = 0.12
 condition = "generator_nyala"
 
-[node name="Cahaya_18" type="Sprite2D" parent="Cahaya2D" unique_id=628980615]
+[node name="Cahaya_18" type="Sprite2D" parent="Cahaya2D" unique_id=119953531]
 position = Vector2(410, 98)
 scale = Vector2(0.7, 0.7)
-script = ExtResource("13_era05")
+script = ExtResource("14_ygoaa")
 kind = "cyan"
 strength = 0.6
 flicker = 0.2
 condition = "generator_nyala"
 
-[node name="Cahaya_19" type="Sprite2D" parent="Cahaya2D" unique_id=82139985]
+[node name="Cahaya_19" type="Sprite2D" parent="Cahaya2D" unique_id=1013565990]
 position = Vector2(192, 192)
 scale = Vector2(1.5, 1.5)
-script = ExtResource("13_era05")
+script = ExtResource("14_ygoaa")
 strength = 0.7
 condition = "generator_nyala"
 
-[node name="Cahaya_20" type="Sprite2D" parent="Cahaya2D" unique_id=1771518613]
+[node name="Cahaya_20" type="Sprite2D" parent="Cahaya2D" unique_id=103904906]
 position = Vector2(480, 384)
 scale = Vector2(1.5, 1.5)
-script = ExtResource("13_era05")
+script = ExtResource("14_ygoaa")
 strength = 0.7
 condition = "generator_nyala"
 
-[node name="Cahaya_21" type="Sprite2D" parent="Cahaya2D" unique_id=1581231711]
+[node name="Cahaya_21" type="Sprite2D" parent="Cahaya2D" unique_id=1555269585]
 position = Vector2(179, 237)
 scale = Vector2(0.9, 0.9)
-script = ExtResource("13_era05")
+script = ExtResource("14_ygoaa")
 strength = 0.75
 flicker = 0.3
 condition = "!generator_nyala"
 
-[node name="Cahaya_29" type="Sprite2D" parent="Cahaya2D" unique_id=1067899963]
+[node name="Cahaya_29" type="Sprite2D" parent="Cahaya2D" unique_id=1000759946]
 position = Vector2(653, 410)
 scale = Vector2(0.7, 0.7)
-script = ExtResource("13_era05")
+script = ExtResource("14_ygoaa")
 kind = "green"
 strength = 0.8
 flicker = 0.1
 condition = "benih_ditanam"
 
-[node name="Cahaya_32" type="Sprite2D" parent="Cahaya2D" unique_id=1416802436]
+[node name="Cahaya_39" type="Sprite2D" parent="Cahaya2D" unique_id=2040987208]
+position = Vector2(218, 211)
+scale = Vector2(0.6, 0.6)
+script = ExtResource("14_ygoaa")
+strength = 0.8
+flicker = 0.2
+condition = "raka_gugur"
+
+[node name="Cahaya_42" type="Sprite2D" parent="Cahaya2D" unique_id=2065864445]
 position = Vector2(352, 461)
-script = ExtResource("13_era05")
+script = ExtResource("14_ygoaa")
 strength = 0.8
 
-[node name="Zona" type="Node2D" parent="." unique_id=1621894753]
+[node name="Zona" type="Node2D" parent="." unique_id=1705256420]
 
-[node name="Zona_33" type="Area2D" parent="Zona" unique_id=221875834]
+[node name="Zona_43" type="Area2D" parent="Zona" unique_id=487556437]
 position = Vector2(352, 422)
-script = ExtResource("14_dhbeq")
+script = ExtResource("15_ilywf")
 size = Vector2(90, 40)
 flag = &"di_laundry"
 
-[node name="Markers" type="Node2D" parent="." unique_id=1681778707]
+[node name="Markers" type="Node2D" parent="." unique_id=1549855684]
 
-[node name="raka" type="Marker2D" parent="Markers" unique_id=426118482]
+[node name="raka" type="Marker2D" parent="Markers" unique_id=2088865472]
 position = Vector2(230, 310)
 metadata/arah = 0
 
-[node name="meja" type="Marker2D" parent="Markers" unique_id=305933289]
+[node name="meja" type="Marker2D" parent="Markers" unique_id=423431677]
 position = Vector2(506, 126)
 metadata/arah = 0
 
-[node name="generator" type="Marker2D" parent="Markers" unique_id=1488685654]
+[node name="generator" type="Marker2D" parent="Markers" unique_id=1012617072]
 position = Vector2(659, 136)
 metadata/arah = 0
 
-[node name="kebun" type="Marker2D" parent="Markers" unique_id=1988376282]
+[node name="kebun" type="Marker2D" parent="Markers" unique_id=213264402]
 position = Vector2(653, 438)
 metadata/arah = 0
 
-[node name="mira" type="Marker2D" parent="Markers" unique_id=611821029]
+[node name="mira" type="Marker2D" parent="Markers" unique_id=516957857]
 position = Vector2(506, 429)
 metadata/arah = 0
 
-[node name="masuk" type="Marker2D" parent="Markers" unique_id=1564764589]
+[node name="rencana" type="Marker2D" parent="Markers" unique_id=2087723701]
+position = Vector2(141, 413)
+metadata/arah = 0
+
+[node name="masuk" type="Marker2D" parent="Markers" unique_id=1687134883]
 position = Vector2(352, 429)
 metadata/arah = 4
 
-[node name="Cahaya" type="CanvasModulate" parent="." unique_id=1319705724]
+[node name="Cahaya" type="CanvasModulate" parent="." unique_id=2128423672]

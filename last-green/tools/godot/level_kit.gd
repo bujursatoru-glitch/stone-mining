@@ -202,7 +202,7 @@ func mark(n: String, x: float, y: float, look := "s") -> void:
 	_add(markers, m)
 
 
-func robot(kind: String, x: float, y: float, route: Array, condition := "", permanent := false) -> void:
+func robot(kind: String, x: float, y: float, route: Array, condition := "", permanent := false, still := false, min_difficulty := 0) -> void:
 	var s := RobotSpawn.new()
 	s.kind = kind
 	s.name = _name(kind)
@@ -213,6 +213,8 @@ func robot(kind: String, x: float, y: float, route: Array, condition := "", perm
 	s.route = pts
 	s.condition = condition
 	s.permanent = permanent
+	s.still = still
+	s.min_difficulty = min_difficulty
 	_add(markers, s)
 
 
@@ -249,6 +251,40 @@ func zone(x: float, y: float, zw: float, zh: float, opt: Dictionary) -> AreaTrig
 	return z
 
 
+func spore(x: float, y: float, zw: float, zh: float, rate := 9.0, off_flag := "") -> void:
+	var z := SporeZone.new()
+	z.size = Vector2(zw, zh)
+	z.position = Vector2(x, y).round()
+	z.rate = rate
+	z.off_flag = off_flag
+	z.name = _name("spora")
+	_add(triggers, z)
+
+
+## Arena bos. Gerbangnya muncul saat bertarung; pemain yang kalah mulai lagi di penanda `retry`.
+func arena(boss_kind: String, x: float, y: float, aw: float, ah: float, opt: Dictionary) -> BossArena:
+	var a := BossArena.new()
+	a.boss_kind = boss_kind
+	a.size = Vector2(aw, ah)
+	a.position = Vector2(x, y).round()
+	a.name = "Arena" + boss_kind.to_pascal_case()
+	for key: String in opt:
+		if key == "drops":
+			a.drops.clear()
+			for i: String in opt.drops:
+				a.drops[i] = opt.drops[i]
+		else:
+			a.set(key, opt[key])
+	_add(root, a)
+	return a
+
+
+## Penghalang cerita dari beberapa benda sejajar yang hilang saat syaratnya terpenuhi.
+func block(pid: String, condition: String, points: Array, then := "") -> void:
+	for p: Array in points:
+		flag_prop(pid, p[0], p[1], condition, then)
+
+
 func free_spot(p: Vector2, pad: float) -> bool:
 	for r in feet:
 		if r.grow(pad).has_point(p):
@@ -267,6 +303,31 @@ func save() -> void:
 
 
 # ---------------------------------------------------------------- interior dari peta huruf
+var cells: Array = []
+
+
+func blank() -> void:
+	cells.clear()
+	for y in h:
+		var row := []
+		row.resize(w)
+		row.fill("#")
+		cells.append(row)
+
+
+func carve(ch: String, x0: int, y0: int, x1: int, y1: int) -> void:
+	for y in range(y0, y1 + 1):
+		for x in range(x0, x1 + 1):
+			cells[y][x] = ch
+
+
+func rooms(wall: String, main_floor: String) -> void:
+	var rows := []
+	for r: Array in cells:
+		rows.append("".join(r))
+	interior(rows, wall, main_floor)
+
+
 ## '#' tembok, '.' lantai utama, 'k' lantai keramik, 'c' beton, 'w' kayu. Dua baris '#' tepat di atas lantai menjadi muka dinding.
 func interior(map: Array, wall: String, main_floor: String) -> void:
 	var at := func(x: int, y: int) -> String:
@@ -280,7 +341,8 @@ func interior(map: Array, wall: String, main_floor: String) -> void:
 	var base := layer("Lantai")
 	var walls := layer("Dinding")
 	var tops := layer("Atap", true)
-	var kinds := {".": main_floor, "k": "ceramic", "K": "ceramic_d", "c": "concrete", "w": "wood"}
+	var kinds := {".": main_floor, "k": "ceramic", "K": "ceramic_d", "c": "concrete", "w": "wood", "l": "lab", "m": "moss", "b": "ballast", "~": "ballast"}
+	var wet := layer("Air")
 	for y in range(-1, h + 1):
 		for x in range(-1, w + 1):
 			var ch: String = at.call(x, y)
@@ -288,8 +350,10 @@ func interior(map: Array, wall: String, main_floor: String) -> void:
 				tile(base, x, y, "void0")
 			else:
 				tile(base, x, y, "%s%d" % [kinds[ch], rng.randi() % 4 if kinds[ch] != "wood" else x % 4])
+				if ch == "~":
+					tile(wet, x, y, "water%d" % (rng.randi() % 4))
 				if y * w + x < w * h:
-					root.surface[y * w + x] = 2
+					root.surface[y * w + x] = 1 if ch == "m" else (0 if ch in ["b", "~"] else 2)
 	for c: Vector2i in face:
 		tile(walls, c.x, c.y, "%s_%s%d" % [wall, face[c], rng.randi() % 3])
 	dual(tops, ["top"], func(x: int, y: int) -> bool: return at.call(x, y) == "#" and not face.has(Vector2i(x, y)), [])

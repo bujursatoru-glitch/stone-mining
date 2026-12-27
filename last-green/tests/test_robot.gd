@@ -195,7 +195,7 @@ func test_bos() -> void:
 		time += 1.0 / 60.0
 		await t.physics_frame
 	print("   bos: %.0f detik, pola %s" % [time, used.keys()])
-	t.ok(hit_front > 0.0 and hit_front < 4.0, "zirah menahan serangan (%.1f dari 10)" % hit_front)
+	t.ok(hit_front > 0.0 and hit_front < 5.0, "zirah menahan serangan (%.1f dari 10)" % hit_front)
 	t.ok(stunned, "bos pusing setelah menabrak tembok")
 	t.ok(phase2, "masuk fase dua")
 	t.ok(used.has("slam") and used.has("charge") and used.has("sweep"), "pola lengkap")

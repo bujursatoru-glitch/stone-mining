@@ -1,10 +1,10 @@
 class_name MenuScreen
 extends Control
-## Menu dalam permainan dengan tab: tas, rakit, misi, peta, sistem.
+## Menu dalam permainan dengan tab: tas, rakit, keahlian, misi, peta, sistem.
 
 signal closed
 
-const TABS := [["bag", "i_tas", "ui.tab_tas"], ["craft", "i_rakit", "ui.tab_rakit"], ["quest", "i_misi", "ui.tab_misi"], ["map", "i_peta", "ui.tab_peta"], ["system", "i_gir", "ui.tab_sistem"]]
+const TABS := [["bag", "i_tas", "ui.tab_tas"], ["craft", "i_rakit", "ui.tab_rakit"], ["skill", "i_bintang", "ui.tab_keahlian"], ["quest", "i_misi", "ui.tab_misi"], ["map", "i_peta", "ui.tab_peta"], ["system", "i_gir", "ui.tab_sistem"]]
 
 var station := RecipeData.Station.FIELD
 var _tab := ""
@@ -33,6 +33,7 @@ func _ready() -> void:
 		var b := UiKit.button(tr(t[2]), show_tab.bind(t[0]), false, DB.ui_icon(t[1]))
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		b.toggle_mode = true
+		b.clip_text = true
 		bar.add_child(b)
 		_buttons[t[0]] = [b, t[2]]
 	var x := UiKit.button("", close, false, DB.ui_icon(&"i_silang"))
@@ -65,6 +66,7 @@ func show_tab(tab: String) -> void:
 	match tab:
 		"bag": _body.add_child(TabBag.new())
 		"craft": _body.add_child(TabCraft.new(station))
+		"skill": _body.add_child(TabSkill.new())
 		"quest": _body.add_child(TabQuest.new())
 		"map": _body.add_child(TabMap.new())
 		"system": _body.add_child(TabSystem.new(self))

@@ -9,9 +9,11 @@ func test_jangkauan() -> void:
 		var lid := f.get_basename()
 		Game.new_game("Uji", 1)
 		# Buka semua penghalang cerita supaya seluruh area diperiksa.
-		for fl: String in ["di_luar", "daya_minimarket", "gerbang_terbuka", "b07_kalah", "mira_bebas"]:
+		for fl: String in ["di_luar", "daya_minimarket", "gerbang_terbuka", "b07_kalah", "mira_bebas", "punya_masker", "di_metro", "pompa_1", "pompa_2",
+				"spora_kalah", "pesan_ibu", "di_taman", "daya_mal", "laras_selamat", "kenal_kamp", "kunci_kebun", "akar_terbakar", "maw_kalah",
+				"malam_bersama", "daya_helix", "relai_a", "relai_b", "saint_kalah", "raka_gugur", "avatar_kalah"]:
 			Game.flags[fl] = true
-		var w: GameWorld = await t.enter(lid, "rusun" if lid == "distrik" else "masuk")
+		var w: GameWorld = await t.enter(lid, {"distrik": "rusun", "taman": "metro"}.get(lid, "masuk"))
 		for i in 3:
 			await t.physics_frame
 		var g := w.level.grid

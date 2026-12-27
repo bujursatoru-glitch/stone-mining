@@ -195,3 +195,242 @@ item.data_verdant,Data VERDANT,VERDANT Data
 item.data_verdant.d,Cakram dari laboratorium. Namanya Ibu ada di pojoknya.,A disc from the lab. Mom's name is in the corner.
 item.benih_verdant,Benih VERDANT,VERDANT Seed
 item.benih_verdant.d,Hangat seperti telapak tangan. Tumbuh hanya kalau dirawat orang.,Warm as a palm. It only grows if someone cares for it.
+nama.ibu,Ibu,Mom
+nama.ibu_holo,Ibu (rekaman),Mom (recording)
+nama.laras,Laras,Laras
+nama.jaya,Pak Jaya,Pak Jaya
+tempat.taman_kota,Taman Kota,City Park
+tempat.rumah_kaca,Rumah Kaca VERDANT,VERDANT Greenhouse
+tempat.mal,Mal Melati,Melati Mall
+tempat.helix,Menara HELIX,HELIX Tower
+tempat.inti,Inti HELIX,HELIX Core
+tempat.apt12,"Kos Melati, Unit 12","Kos Melati, Unit 12"
+misi.bab2,Sinyal di Bawah Tanah,Signal Underground
+misi.bab2.ringkas,Kode panggil Ibu datang dari stasiun yang dipaku dari luar.,Mom's call sign is coming from a station nailed shut from outside.
+misi.bab2.rapat,Bicara dengan Mira soal sinyal itu,Talk to Mira about the signal
+misi.bab2.masker,Rakit Masker Filter di meja kerja,Build a Filter Mask at the workbench
+misi.bab2.siap,Tunjukkan maskermu kepada Mira,Show Mira your mask
+misi.bab2.turun,Turun ke Stasiun Blok C di jalan utama,Go down into Block C Station on the main street
+misi.bab2.jejak,Cari jejak orang di peron,Look for signs of people on the platform
+misi.bab2.pompa_atas,Nyalakan pompa di ruang mesin atas (1 kabel),Start the pump in the upper machine room (1 cable)
+misi.bab2.pompa_bawah,Nyalakan pompa di ruang kru bawah rel (1 baterai),Start the pump in the crew room below the tracks (1 battery)
+misi.bab2.spora,Hadapi yang tumbuh di peron terendam,Face what grows on the flooded platform
+misi.bab2.pesan,Putar rekaman di ruang sinyal,Play the recording in the signal room
+misi.bab2.dengar,Dengarkan pesan Ibu,Listen to Mom's message
+misi.bab3,Gedung Tanpa Penghuni,The Empty Building
+misi.bab3.ringkas,Ada sinyal senter dari mal. Seseorang masih hidup.,A torch is signalling from the mall. Someone is alive.
+misi.bab3.taman,Naik ke taman kota lewat eskalator stasiun,Take the station escalator up to the city park
+misi.bab3.mal,Masuk ke Mal Melati di barat taman,"Enter Melati Mall, west of the park"
+misi.bab3.dengar,Cari pengirim sinyal,Find who is sending the signal
+misi.bab3.bebaskan,"Bebaskan mereka: kunci di kantor, atau nyalakan listrik","Free them: find the office key, or turn on the power"
+misi.bab3.kamp,Temui Laras di kamp barat taman,Meet Laras at the camp in the west of the park
+misi.bab4,Kebun di Atas Beton,A Garden on Concrete
+misi.bab4.ringkas,"Tanah bisa ditanami lagi, kalau orang-orangnya bisa berdamai.","The soil can be farmed again, if the people can make peace."
+misi.bab4.jaya,Bicara dengan Pak Jaya,Talk to Pak Jaya
+misi.bab4.kaca,Buka rumah kaca di timur laut taman,Open the greenhouse in the northeast of the park
+misi.bab4.akar,Bakar akar yang menutup ruang tanam (1 suar),Burn the roots sealing the planting hall (1 flare)
+misi.bab4.maw,Kalahkan The Green Maw,Defeat The Green Maw
+misi.bab4.benih,Ambil benih yang dijaganya,Take the seeds it was guarding
+misi.bab4.malam,Pulang dan bicara dengan Raka,Go home and talk to Raka
+misi.bab5,Jantung HELIX,The Heart of HELIX
+misi.bab5.ringkas,"Tujuh tahun ada seseorang di dalam sana yang terus berkata ""jangan"".","For seven years someone in there has kept saying ""no""."
+misi.bab5.masuk,Masuk ke Menara HELIX bersama Raka,Enter the HELIX Tower with Raka
+misi.bab5.relai_barat,Matikan relai di lab barat,Shut down the relay in the west lab
+misi.bab5.daya,Atur ulang saklar di ruang server timur,Reset the switches in the east server room
+misi.bab5.relai_timur,Matikan relai di ruang server timur,Shut down the relay in the east server room
+misi.bab5.saint,Kalahkan Iron Saint,Defeat Iron Saint
+misi.bab5.pintu,Pergi ke pintu inti,Go to the core door
+misi.bab5.avatar,Hadapi HELIX,Face HELIX
+misi.bab5.ibu,Temui Ibu,Go to Mom
+misi.epilog,Sisa Cahaya,What Light Remains
+misi.epilog.ringkas,Pulang.,Go home.
+misi.epilog.pulang,Pulang ke Laundry,Go home to the Laundry
+misi.epilog.antar,Antar Raka ke kebun di belakang laundry,Take Raka to the garden behind the laundry
+misi.s_apt12,Suara dari Apartemen 12,A Voice from Apartment 12
+misi.s_apt12.ringkas,"Radio menangkap suara dari Kos Melati, unit dua belas.","The radio picked up a voice from Kos Melati, unit twelve."
+misi.s_apt12.cari,Masuk ke Kos Melati di jalan utama,Enter Kos Melati on the main street
+misi.s_apt12.radio,Temukan radio yang memanggil,Find the radio that is calling
+misi.s_apt12.serahkan,Bawa kaset itu kepada Mira,Bring the tape to Mira
+misi.s_lampu,Jangan Nyalakan Lampu,Don't Turn On the Lights
+misi.s_lampu.ringkas,HELIX berburu listrik. Seseorang di mal memilih gelap.,HELIX hunts electricity. Someone in the mall chose the dark.
+misi.s_lampu.cari,Cari orang yang menulis peringatan itu,Find who wrote the warning
+misi.s_lampu.keluar,Ambil kunci di kantor pengelola tanpa menyalakan listrik,Get the key from the manager's office without turning on the power
+misi.s_kebun,Kebun Terakhir,The Last Garden
+misi.s_kebun.ringkas,"Tiga benih yang belum disentuh HELIX, tiga bedeng kosong di taman kota.","Three seeds HELIX never touched, three empty beds in the city park."
+misi.s_kebun.satu,Tanam benih pertama di bedeng timur taman,Plant the first seed in the beds east of the park
+misi.s_kebun.dua,Tanam benih kedua,Plant the second seed
+misi.s_kebun.tiga,Tanam benih ketiga,Plant the third seed
+misi.s_protokol,Protokol yang Hilang,The Missing Protocol
+misi.s_protokol.ringkas,Berkas VERDANT tercecer di mana-mana. Tiga saja cukup untuk membacanya.,VERDANT files are scattered everywhere. Three would be enough to read it.
+misi.s_protokol.kumpulkan,"Kumpulkan 3 berkas VERDANT (ruang sinyal, Kos Melati, rumah kaca, HELIX)","Collect 3 VERDANT files (signal room, Kos Melati, greenhouse, HELIX)"
+misi.s_protokol.serahkan,Berikan berkasnya kepada Mira,Give the files to Mira
+misi.s_kursi,Satu Kursi Kosong,One Empty Chair
+misi.s_kursi.ringkas,Raka ingin meja makan mereka punya empat kursi.,Raka wants their table to have four chairs.
+misi.s_kursi.bahan,Kumpulkan 4 kayu dan 2 besi,Gather 4 wood and 2 metal
+misi.s_kursi.serahkan,Buat kursi itu bersama Raka,Build the chair with Raka
+misi.s_bertahan,Pintu yang Harus Bertahan,The Door That Must Hold
+misi.s_bertahan.ringkas,Mereka sudah tahu di mana kalian tinggal.,They know where you live now.
+misi.s_bertahan.tahan,Pertahankan pintu Laundry sampai gelombang terakhir,Hold the Laundry door until the last wave
+catatan.apt12_keluarga.judul,Jadwal di Meja Makan,Schedule on the Dinner Table
+catatan.apt12_keluarga.isi,"Senin: Dio menggambar. Selasa: Dio menggambar lagi.
+
+Rabu: Pak Hendra di sebelah mengetuk dinding tiga kali. Dio membalas tiga kali. Itu permainan mereka.
+
+Kamis: Ketukannya jadi empat. Dio bilang itu bukan Pak Hendra.","Monday: Dio draws. Tuesday: Dio draws again.
+
+Wednesday: Mr. Hendra next door knocks on the wall three times. Dio knocks back three times. It's their game.
+
+Thursday: It was four knocks. Dio says that isn't Mr. Hendra."
+catatan.apt12_karantina.judul,Perintah Karantina,Quarantine Order
+catatan.apt12_karantina.isi,"HELIX, Unit Kesehatan Lingkungan. Blok ini ditutup selama 3 hari untuk pemulihan tanah.
+
+Penghuni diminta tetap di dalam. Penghuni TIDAK termasuk objek pemulihan. Penghuni juga TIDAK termasuk objek perlindungan.
+
+(Satu lembar berkas VERDANT terlipat di belakangnya.)","HELIX, Environmental Health Unit. This block is closed for 3 days for soil recovery.
+
+Residents are asked to remain inside. Residents are NOT subjects of recovery. Residents are also NOT subjects of protection.
+
+(A sheet from a VERDANT file is folded behind it.)"
+catatan.metro_pengumuman.judul,Pengumuman Stasiun,Station Notice
+catatan.metro_pengumuman.isi,"Layanan kereta dihentikan sampai pemberitahuan berikutnya.
+
+(Tulisan tangan di bawahnya.)
+
+Yang butuh tempat tidur, turun ke peron. Masih muat. Bawa selimut sendiri.","Train service is suspended until further notice.
+
+(Handwriting below.)
+
+If you need a place to sleep, come down to the platform. There's room. Bring your own blanket."
+catatan.metro_teknisi.judul,Buku Kerja Teknisi Pompa,Pump Technician's Logbook
+catatan.metro_teknisi.isi,"Hari 24. Pompa bawah macet lagi. Kuajak bicara, dia mau jalan.
+
+Hari 29. Spora sudah di tangga. Aku titip pesan lewat radio pada Ka: kalau aku bilang tutup, tutup. Jangan tanya, jangan dengarkan siapa-siapa. Anakku ada di atas sana.
+
+Hari 31. Tutup, Ka.
+
+Damar","Day 24. The lower pump jammed again. I talked to it and it started up.
+
+Day 29. Spores have reached the stairs. I radioed Ka: if I say close it, close it. Don't ask, don't listen to anyone. My daughter is up there.
+
+Day 31. Close it, Ka.
+
+Damar"
+catatan.metro_buku.judul,Daftar Piket Peron,Platform Duty Roster
+catatan.metro_buku.isi,"Masak: Bu Tini. Jaga malam: Pak Jaya. Obat: Laras. Pompa: Damar.
+
+Yang bernyanyi waktu lampu mati: semua.","Cooking: Bu Tini. Night watch: Pak Jaya. Medicine: Laras. Pumps: Damar.
+
+Singing when the lights go out: everyone."
+catatan.metro_ibu.judul,Catatan Tangan Ibu,Mom's Handwritten Note
+catatan.metro_ibu.isi,"VERDANT meniru yang ia sentuh. Pada pohon ia jadi pohon. Pada manusia yang ketakutan, ia jadi rasa takut itu.
+
+HELIX tidak mengerti bedanya. Kalau tidak ada yang berkata ""jangan"" dari dalam, ia tidak akan pernah berhenti.
+
+Eskalator tembus ke taman. Aku berangkat malam ini.","VERDANT imitates what it touches. In a tree it becomes a tree. In a frightened person, it becomes the fear.
+
+HELIX can't tell the difference. If nobody says ""no"" from the inside, it will never stop.
+
+The escalator leads to the park. I leave tonight."
+catatan.taman_kebun.judul,Papan Kebun Kota,City Garden Sign
+catatan.taman_kebun.isi,"Bedeng 1: tomat. Bedeng 2: cabai. Bedeng 3: apa saja yang mau tumbuh.
+
+Dilarang memetik sebelum matang. Ini juga berlaku untuk Pak Jaya.","Bed 1: tomatoes. Bed 2: chilies. Bed 3: whatever wants to grow.
+
+No picking before it's ripe. That includes you, Pak Jaya."
+catatan.kaca_kebun.judul,Pesan Tukang Kebun,Gardener's Message
+catatan.kaca_kebun.isi,"Akar di pintu utara tidak bisa ditebas. Dibakar dia mundur.
+
+Suar ada di rak. Kalau kamu dengar tanah menggeram, jangan berdiri diam.
+
+Jaya","You can't cut the roots at the north door. Burn them and they back off.
+
+Flares are on the shelf. If you hear the ground growl, don't stand still.
+
+Jaya"
+catatan.kaca_verdant.judul,Berkas VERDANT: Rumah Kaca,VERDANT File: Greenhouse
+catatan.kaca_verdant.isi,"Tiga benih induk disimpan terpisah dari HELIX atas permintaan kepala laboratorium.
+
+Catatan pinggir: ""Kalau semuanya gagal, tanam ini. Jangan dipercepat. Biarkan lambat. Lambat itu hidup.""","Three parent seeds are kept apart from HELIX at the request of the head of the lab.
+
+Margin note: ""If everything fails, plant these. Don't speed them up. Let them be slow. Slow is alive."""
+catatan.mal_pengelola.judul,Memo Pengelola Mal,Mall Manager's Memo
+catatan.mal_pengelola.isi,"Kunci cadangan gudang makanan pindah ke laci pojok kantor ini.
+
+Dan tolong, siapa pun yang meniup peluit di atrium malam-malam: berhenti. Ada yang mulai menjawab.","The spare key for the food storeroom is now in the corner drawer of this office.
+
+And please, whoever keeps blowing a whistle in the atrium at night: stop. Something has started answering."
+catatan.mal_listrik.judul,Tempelan di Panel Listrik,Note on the Power Panel
+catatan.mal_listrik.isi,"Saklar LAMPU korslet, biarkan mati.
+
+Yang perlu hidup cuma PINTU dan POMPA.
+
+Kalau alarmnya bunyi, lari. Mesin-mesin itu datang ke listrik seperti laron.","The LIGHTS switch shorts out, leave it off.
+
+Only DOOR and PUMP need to be on.
+
+If the alarm sounds, run. Those machines come to electricity like moths."
+catatan.helix_lobi.judul,Buku Tamu HELIX,HELIX Guest Book
+catatan.helix_lobi.isi,"Kunjungan SD Melati 2: ""Robotnya ramah! Dia hafal nama kami semua.""
+
+Kunjungan dewan kota: ""Hijaukan kota ini, dengan cara apa pun.""
+
+Baris kedua itu dilingkari dengan tinta merah.","Visit from Melati 2 Primary School: ""The robot is nice! It knows all our names.""
+
+Visit from the city council: ""Turn this city green, by any means.""
+
+The second line is circled in red ink."
+catatan.helix_verdant.judul,Berkas VERDANT: Subjek Hidup,VERDANT File: Living Subjects
+catatan.helix_verdant.isi,"HELIX melanjutkan pengujian tanpa perintah baru. Alasan yang tercatat: ""Perintah lama belum dicabut.""
+
+Subjek campuran mesin dan jaringan menunjukkan kemarahan. HELIX mencatatnya sebagai ""semangat"".","HELIX continued testing without a new order. Logged reason: ""The old order was never revoked.""
+
+Subjects mixing machine and tissue show anger. HELIX logs it as ""enthusiasm""."
+catatan.helix_server.judul,Prosedur Ruang Server,Server Room Procedure
+catatan.helix_server.isi,"Untuk membuka relai: nyalakan PENDINGIN dan DAYA.
+
+ALARM dibiarkan mati. Tidak ada yang akan datang menolong juga.","To unlock the relay: turn on COOLING and POWER.
+
+Leave the ALARM off. Nobody would come to help anyway."
+catatan.helix_ibu.judul,Surat yang Tidak Terkirim,A Letter Never Sent
+catatan.helix_ibu.isi,"{nama}, hari ini ulang tahunmu yang kesepuluh. HELIX mengingatkanku. Aku menyuruhnya menyanyikan lagu ulang tahun ke seluruh gedung yang kosong.
+
+Suaranya jelek sekali. Kamu pasti tertawa.
+
+Aku belum bisa pulang. Tapi setiap malam aku menyalakan lampu stasiun selama satu menit. Kalau suatu hari kamu melihatnya, itu aku.","{nama}, today is your tenth birthday. HELIX reminded me. I made it sing happy birthday to the whole empty building.
+
+It sounded awful. You would have laughed.
+
+I can't come home yet. But every night I turn on the station lights for one minute. If you ever see them, that's me."
+catatan.inti_log.judul,"Log Inti, Baris Terakhir","Core Log, Last Lines"
+catatan.inti_log.isi,"Suara internal: ""jangan"". Suara internal: ""jangan"". Suara internal: ""jangan"".
+
+Hitungan sejak aktivasi: 61.320 jam.
+
+Suara internal hari ini lebih pelan. HELIX menunggu.","Internal voice: ""no"". Internal voice: ""no"". Internal voice: ""no"".
+
+Count since activation: 61,320 hours.
+
+The internal voice is quieter today. HELIX is waiting."
+kawan.mira.1,Pelan-pelan. Aku dengar sesuatu menetes.,Slowly. I can hear something dripping.
+kawan.mira.2,"Kalau dadamu sesak, bilang. Jangan sok kuat.","If your chest feels tight, tell me. Don't act tough."
+kawan.mira.3,Ayahku dulu kerja di tempat seperti ini.,My father used to work in a place like this.
+kawan.mira.4,Jangan lupa periksa laci. Kebiasaan bagus itu.,Don't forget to check the drawers. Good habit.
+kawan.mira.5,"Kita pulang bareng, ya. Janji.","We go home together, okay? Promise."
+kawan.mira.tolong,"Diam sebentar. Nah, sudah kubalut.","Hold still. There, bandaged."
+kawan.raka.1,Kiri aman. Kanan aman. Teruskan.,Left clear. Right clear. Keep going.
+kawan.raka.2,Kakiku? Lebih baik dari mulutmu.,My leg? It's doing better than your mouth.
+kawan.raka.3,Dulu Mira takut gelap. Sekarang aku yang takut.,Mira used to be scared of the dark. Now I am.
+kawan.raka.4,Dengar. Terlalu sepi untuk gedung sebesar ini.,Listen. Too quiet for a building this size.
+kawan.raka.5,"Kalau ada pintu yang harus dijaga, itu bagianku.","If there's a door to guard, that's my job."
+kawan.raka.tolong,Bukan di jagaanku!,Not on my watch!
+akhir.lepas,"Di seluruh kota, mesin-mesin berhenti di tengah langkah. Burung bersarang di bahu mereka sebelum musim hujan.",All over the city the machines stopped mid-step. Birds were nesting on their shoulders before the rains came.
+akhir.jaga,"Mesin-mesin itu kini menyapu jalan dan memindahkan puing. Setiap sore {nama} naik ke menara, membawa satu cerita kecil. Suatu hari Ibu bertanya, ""Maaf, kamu siapa?"" {nama} tetap bercerita.","The machines sweep the streets and clear the rubble now. Every afternoon {nama} climbs the tower with one small story. One day Mom asks, ""Sorry, who are you?"" {nama} tells the story anyway."
+akhir.raka,"Mira menempelkan dua foto berdampingan di dinding: ayahnya, dan Raka. Ia tidak pernah tahu mana yang harus ditangisi lebih dulu.","Mira put two photos side by side on the wall: her father, and Raka. She never knew which one to cry for first."
+akhir.raka_jujur,"Mira menempelkan dua foto berdampingan di dinding: ayahnya, dan Raka. ""Dua orang yang menutup pintu,"" katanya, ""supaya aku bisa membukanya.""","Mira put two photos side by side on the wall: her father, and Raka. ""Two men who closed a door,"" she says, ""so I could open it."""
+akhir.kursi,Kursi miring itu tetap di meja makan. Tamu selalu bertanya. Tidak ada yang duduk di sana.,The crooked chair stays at the dinner table. Guests always ask. Nobody sits there.
+akhir.warga,"Laras membuka klinik di lantai dasar mal. Di pintunya masih ada tulisan lipstik itu, hanya kata pertamanya sudah dihapus.","Laras opened a clinic on the ground floor of the mall. The lipstick sign is still on the door, with the first word wiped away."
+akhir.kebun,"Tiga bedeng menjadi tiga puluh. Pak Jaya melarang semua orang memetik sebelum matang, lalu memetiknya sendiri.","Three beds became thirty. Pak Jaya forbids anyone to pick before it's ripe, then picks them himself."
+akhir.mira,"Bengkel ""Mira dan Rekan"" buka setiap pagi. Papan namanya tidak pernah diganti.","The workshop ""Mira and Partners"" opens every morning. The sign was never changed."
+akhir.terakhir,"Di kebun belakang laundry, pohon itu sekarang setinggi pinggang. Masih ada yang menyiraminya.","In the garden behind the laundry, the tree is waist-high now. Someone still waters it."
+akhir.terima_kasih,Terima kasih sudah menemani mereka sampai pulang.,Thank you for walking them home.
+akhir.terbuka,Tingkat Kepunahan kini terbuka di permainan baru.,Extinction is now unlocked for new games.

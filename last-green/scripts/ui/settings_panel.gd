@@ -38,6 +38,7 @@ func _fill() -> void:
 			_choice("ui.grafik", "graphics", [[0, tr("ui.rendah")], [1, tr("ui.sedang")], [2, tr("ui.tinggi")]])
 			_choice("ui.fps", "fps", [[30, "30"], [60, "60"]])
 			_toggle("ui.penanda", "quest_marker")
+			_toggle("ui.info_kinerja", "perf_info")
 			_slider("ui.kecepatan_teks", "text_speed", 0.5, 2.5, 0.25)
 			_list.add_child(UiKit.button(tr("ui.atur_ulang"), func() -> void:
 				Settings.reset()

@@ -51,6 +51,10 @@ def compile_file(path, table):
             arg = arg.strip()
             if cmd == "set":
                 row["set"] = {arg: True}
+            elif cmd == "clear":
+                row["set"] = {arg: False}
+            elif cmd == "go":  # pindah area setelah dialog selesai
+                row["go"] = arg.split()
             elif cmd in ("give", "take"):
                 item, _, cnt = arg.partition(" ")
                 row[cmd] = {item: int(cnt or 1)}

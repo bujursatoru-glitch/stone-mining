@@ -17,7 +17,7 @@ func _ready() -> void:
 	var left := UiKit.vbox(4)
 	left.size_flags_horizontal = SIZE_EXPAND_FILL
 	add_child(left)
-	left.add_child(UiKit.label(tr(["ui.rakit_lapangan", "ui.meja_kerja", "ui.dapur"][station]), 13, UiKit.AMBER))
+	left.add_child(UiKit.label(tr(["ui.rakit_lapangan", "ui.meja_kerja", "ui.dapur", "ui.meja_riset"][station]), 13, UiKit.AMBER))
 	_list = UiKit.vbox(3)
 	left.add_child(UiKit.scroll(_list))
 	var card := UiKit.box("kartu")
@@ -41,8 +41,10 @@ func _fill() -> void:
 		return a.station > b.station if a.station != b.station else String(a.id) < String(b.id))
 	if _sel == &"" and not rows.is_empty():
 		_sel = rows[0].id
+	if station == RecipeData.Station.WORKBENCH:
+		_repairs()
 	for r: RecipeData in rows:
-		var ok := _usable(r) and Game.bag.has_all(r.ingredients)
+		var ok := Crafting.reason(r, station).is_empty()
 		var b := UiKit.button(DB.item(r.result).display_name() + (" x%d" % r.amount if r.amount > 1 else ""), func() -> void:
 			_sel = r.id
 			_fill(), false, DB.item(r.result).icon)
@@ -52,6 +54,25 @@ func _fill() -> void:
 		b.add_theme_color_override("font_color", UiKit.CREAM if ok else UiKit.DIM)
 		_list.add_child(b)
 	_show()
+
+
+## Senjata aus bisa diperbaiki di meja kerja.
+func _repairs() -> void:
+	for id: StringName in Game.WEAPONS:
+		var w := float(Game.wear.get(String(id), 0.0))
+		if w < 5.0 or Game.bag.count(id) == 0:
+			continue
+		var need := PackedStringArray()
+		for k: StringName in Game.repair_cost():
+			need.append("%d %s" % [Game.repair_cost()[k], DB.item(k).display_name()])
+		var b := UiKit.button("%s  %d%%  (%s)" % [tr("ui.perbaiki") % DB.item(id).display_name(), int(w), ", ".join(need)], func() -> void:
+			if Game.repair(id):
+				Sound.play("rakit")
+			_fill(), true, DB.item(id).icon)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.disabled = not Game.bag.has_all(Game.repair_cost())
+		b.add_theme_font_size_override("font_size", UiKit.fs(11))
+		_list.add_child(b)
 
 
 func _show() -> void:
@@ -83,10 +104,11 @@ func _show() -> void:
 	var gap := Control.new()
 	gap.size_flags_vertical = SIZE_EXPAND_FILL
 	_detail.add_child(gap)
-	if not _usable(r):
-		_detail.add_child(UiKit.label(tr(["", "ui.butuh_meja", "ui.butuh_dapur"][r.station]), 11, UiKit.RED, true))
+	var why := Crafting.reason(r, station)
+	if not why.is_empty():
+		_detail.add_child(UiKit.label(tr(why[0]) % why[1] if why[1] != "" else tr(why[0]), 11, UiKit.RED, true))
 	var b := UiKit.button(tr("ui.masak") if r.station == RecipeData.Station.KITCHEN else tr("ui.rakit"), _craft.bind(r), true, DB.ui_icon(&"i_rakit"))
-	b.disabled = not (_usable(r) and Game.bag.has_all(r.ingredients))
+	b.disabled = not why.is_empty()
 	_detail.add_child(b)
 
 

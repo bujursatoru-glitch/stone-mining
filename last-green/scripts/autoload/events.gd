@@ -23,6 +23,7 @@ signal flash(color: Color)
 signal boss_started(boss: Node2D)
 signal boss_health(ratio: float, phase: int)
 signal boss_ended(victory: bool)
+signal boss_switch  ## saklar arena bos dinyalakan
 signal dialogue_started
 signal dialogue_finished(id: StringName)
 signal level_ready(level: Level)

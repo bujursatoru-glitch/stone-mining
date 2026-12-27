@@ -25,53 +25,53 @@ shader_parameter/off = null
 resource_local_to_scene = true
 radius = 9.0
 
-[node name="Crawler" type="CharacterBody2D" unique_id=205402408]
+[node name="Crawler" type="CharacterBody2D" unique_id=1194974763]
 collision_layer = 4
 motion_mode = 1
 script = ExtResource("1_nsjyu")
 data = ExtResource("2_tou1g")
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=294017417]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=694929998]
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1078657996]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=127845600]
 material = SubResource("ShaderMaterial_r4idn")
 sprite_frames = ExtResource("4_gahls")
 animation = &"idle_s"
 centered = false
 offset = Vector2(-28, -32)
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=1056783771]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=140688536]
 position = Vector2(0, -4)
 shape = SubResource("CircleShape2D_y74ll")
 
-[node name="Emote" type="Sprite2D" parent="." unique_id=1150386894]
+[node name="Emote" type="Sprite2D" parent="." unique_id=1538523406]
 visible = false
 
-[node name="States" type="Node" parent="." unique_id=476292905]
+[node name="States" type="Node" parent="." unique_id=654492099]
 
-[node name="Patrol" type="Node" parent="States" unique_id=27378741]
+[node name="Patrol" type="Node" parent="States" unique_id=2110663188]
 script = ExtResource("5_wk117")
 
-[node name="Investigate" type="Node" parent="States" unique_id=638167009]
+[node name="Investigate" type="Node" parent="States" unique_id=937830852]
 script = ExtResource("6_ytgd0")
 
-[node name="Alert" type="Node" parent="States" unique_id=425281627]
+[node name="Alert" type="Node" parent="States" unique_id=630008045]
 script = ExtResource("7_okq78")
 
-[node name="Chase" type="Node" parent="States" unique_id=217760275]
+[node name="Chase" type="Node" parent="States" unique_id=1327659908]
 script = ExtResource("8_ttflx")
 
-[node name="Attack" type="Node" parent="States" unique_id=1683842861]
+[node name="Attack" type="Node" parent="States" unique_id=152433888]
 script = ExtResource("9_7h7b6")
 
-[node name="Recover" type="Node" parent="States" unique_id=914480464]
+[node name="Recover" type="Node" parent="States" unique_id=495848301]
 script = ExtResource("10_ne6t8")
 
-[node name="Return" type="Node" parent="States" unique_id=1809014743]
+[node name="Return" type="Node" parent="States" unique_id=960366565]
 script = ExtResource("11_wh8os")
 
-[node name="Disabled" type="Node" parent="States" unique_id=1530554190]
+[node name="Disabled" type="Node" parent="States" unique_id=367234816]
 script = ExtResource("12_eexkq")
 
-[node name="Lurk" type="Node" parent="States" unique_id=2126228325]
+[node name="Lurk" type="Node" parent="States" unique_id=484785405]
 script = ExtResource("13_ub2il")

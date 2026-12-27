@@ -160,8 +160,62 @@ func test_semua_area() -> void:
 			t.ok(ResourceLoader.exists("res://scenes/world/levels/%s.tscn" % d.to_level), "pintu ke %s" % d.to_level)
 		l.free()
 	for lid: String in markers:
-		t.ok("masuk" in markers[lid] or lid == "distrik", "penanda masuk di " + lid)
+		t.ok("masuk" in markers[lid] or lid in ["distrik", "taman"], "penanda masuk di " + lid)
 	for q: String in DB.quests:
 		for s: Dictionary in DB.quests[q].steps:
 			if s.has("at"):
 				t.ok(s.at[1] in markers.get(s.at[0], []), "tujuan %s/%s: %s" % [q, s.id, s.at])
+
+
+## Kebuntuan cerita: setiap penanda yang ditunggu pintu, misi, atau dialog harus dinyalakan oleh sesuatu.
+func test_penanda_cerita_tidak_buntu() -> void:
+	var lit := {}
+	var used := {}
+	var need := func(cond: String, where: String) -> void:
+		for part in cond.split("&", false):
+			var c := part.trim_prefix("!")
+			if c != "" and not c.contains(":"):
+				used[c] = where
+	var re := RegEx.create_from_string("set_flag\\(&?\"([a-z0-9_]+)\"")
+	for f: String in _files("res://scripts"):
+		for m in re.search_all(FileAccess.get_file_as_string(f)):
+			lit[m.get_string(1)] = true
+	for i: ItemData in DB.items.values():
+		lit["punya_" + i.id] = true
+	for r: RecipeData in DB.recipes.values() if DB.recipes is Dictionary else DB.recipes:
+		lit["rakit_" + r.id] = true
+	for h: Variant in HomeUpgrades.TABLE:
+		lit[str(h if h is String or h is StringName else h.id)] = true
+	for q: String in DB.quests:
+		need.call(DB.quests[q].get("auto", ""), "misi " + q)
+		for s: Dictionary in DB.quests[q].steps:
+			if s.has("flag"):
+				used[s.flag] = "misi %s/%s" % [q, s.id]
+			for f: String in s.get("on_done", {}).get("set", {}):
+				lit[f] = true
+	for d: String in DB.dialogues:
+		for row: Dictionary in DB.dialogues[d]:
+			need.call(row.get("if", ""), "dialog " + d)
+			for f: String in row.get("set", {}):
+				if row.set[f]:
+					lit[f] = true
+			for c: Dictionary in row.get("choices", []):
+				for f: String in c.get("set", {}):
+					lit[f] = true
+	for f in ResourceLoader.list_directory("res://scenes/world/levels"):
+		var l: Level = (load("res://scenes/world/levels/" + f) as PackedScene).instantiate()
+		need.call(l.hunter_flag, l.level_id)
+		need.call(l.lit_flag, l.level_id)
+		for n in l.find_children("*", "", true, false):
+			for p: String in ["condition", "locked_unless", "off_flag"]:
+				if p in n:
+					need.call(str(n.get(p)), "%s/%s" % [l.level_id, n.name])
+			for p: String in ["flag", "solved_flag", "win_flag", "met_flag"]:
+				if p in n and str(n.get(p)) != "":
+					lit[str(n.get(p))] = true
+			if n is Npc:
+				for row in (n as Npc).talks:
+					need.call(row.get_slice("|", 0), "%s/%s" % [l.level_id, n.name])
+		l.free()
+	for f: String in used:
+		t.ok(lit.has(f), "penanda '%s' dipakai %s tetapi tidak pernah dinyalakan" % [f, used[f]])

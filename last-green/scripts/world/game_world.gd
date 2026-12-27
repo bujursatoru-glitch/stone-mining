@@ -12,6 +12,7 @@ var director := EncounterDirector.new()
 var fog := FogMap.new()
 var camera: GameCamera
 var boss: Node2D
+var companion: Companion
 var safe_spot := Vector2.INF  ## bila terisi, simpanan memakai titik ini, bukan posisi pemain
 var _shots: Array[Projectile] = []
 var _tick := 0.0
@@ -38,6 +39,9 @@ func _ready() -> void:
 			var r: Robot = robots.active[id]
 			if r.dead:
 				robots.mark_dead(r))
+	Events.flag_changed.connect(func(f: StringName, _v: Variant) -> void:
+		if f == &"mira_ikut" or f == &"raka_ikut":
+			_bring_friend.call_deferred())
 	load_level(Game.level_id, Game.marker)
 	Game.running = true
 
@@ -49,6 +53,7 @@ func _fit() -> void:
 
 
 func load_level(id: String, marker: String) -> void:
+	var t0 := Time.get_ticks_msec()
 	if player:
 		player.get_parent().remove_child(player)
 	if level:
@@ -79,6 +84,7 @@ func load_level(id: String, marker: String) -> void:
 	camera.set_bounds(level.bounds(), Vector2(viewport.size))
 	camera.snap()
 	camera.reset_smoothing()
+	_bring_friend()
 	robots.bind(level)
 	director.bind(level)
 	fog.bind(level)
@@ -89,6 +95,7 @@ func load_level(id: String, marker: String) -> void:
 	Events.threat_changed.emit(0.0)
 	Events.interact_target_changed.emit(null)
 	Events.level_ready.emit(level)
+	PerfView.load_ms = Time.get_ticks_msec() - t0
 
 
 func _physics_process(delta: float) -> void:
@@ -99,6 +106,20 @@ func _physics_process(delta: float) -> void:
 	fog.reveal(player.global_position)
 	director.tick(0.2)
 	Events.threat_changed.emit(1.0 if boss else robots.threat())
+
+
+## Teman seperjalanan muncul bersama pemain di tiap area.
+func _bring_friend() -> void:
+	if is_instance_valid(companion):
+		companion.queue_free()
+	companion = null
+	var who := Companion.current()
+	if who == "" or level == null:
+		return
+	companion = Companion.new()
+	companion.who = who
+	companion.position = level.grid._grid.get_point_position(level.grid.nearest_free(player.position + Vector2(26, 8)))
+	level.objects.add_child(companion)
 
 
 func in_danger() -> bool:

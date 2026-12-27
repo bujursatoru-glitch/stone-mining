@@ -21,7 +21,7 @@ func bind(_level: Level) -> void:
 
 func tick(delta: float) -> void:
 	var w := Router.world
-	if w == null or w.level == null or w.boss or w.level.hunters.is_empty():
+	if w == null or w.level == null or w.boss or w.level.hunters.is_empty() or Game.flag("keputusan"):
 		return
 	var hot := w.robots.threat()
 	if hot >= 1.0:

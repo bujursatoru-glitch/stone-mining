@@ -18,7 +18,7 @@ func _ready() -> void:
 	var t := UiKit.label(tr("ui.kalah"), 26, UiKit.RED)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
-	var tip := UiKit.label(tr("ui.saran_%d" % (Game.stats.jatuh % 4 + 1)), 12, UiKit.CREAM, true)
+	var tip := UiKit.label(tr("ui.saran_%d" % (Game.stats.jatuh % 8 + 1)), 12, UiKit.CREAM, true)
 	tip.custom_minimum_size = Vector2(320, 0)
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(tip)

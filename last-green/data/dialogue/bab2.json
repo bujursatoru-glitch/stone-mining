@@ -1,0 +1,483 @@
+{
+ "bab2_rapat": [
+  {
+   "t": "d.bab2_rapat.1",
+   "who": "mira",
+   "e": "determined"
+  },
+  {
+   "t": "d.bab2_rapat.2",
+   "who": "raka",
+   "e": "worried"
+  },
+  {
+   "t": "d.bab2_rapat.3",
+   "who": "player",
+   "e": "surprised"
+  },
+  {
+   "t": "d.bab2_rapat.4",
+   "who": "raka",
+   "e": "sad"
+  },
+  {
+   "t": "d.bab2_rapat.5"
+  },
+  {
+   "t": "d.bab2_rapat.6",
+   "who": "mira",
+   "e": "worried"
+  },
+  {
+   "t": "d.bab2_rapat.7",
+   "who": "mira",
+   "e": "neutral"
+  },
+  {
+   "set": {
+    "bab2_mulai": true
+   }
+  }
+ ],
+ "mira_masker": [
+  {
+   "t": "d.mira_masker.1",
+   "who": "mira",
+   "e": "neutral"
+  }
+ ],
+ "mira_siap": [
+  {
+   "t": "d.mira_siap.1",
+   "who": "mira",
+   "e": "happy"
+  },
+  {
+   "t": "d.mira_siap.2",
+   "who": "raka",
+   "e": "neutral"
+  },
+  {
+   "t": "d.mira_siap.3",
+   "who": "raka",
+   "e": "worried"
+  },
+  {
+   "t": "d.mira_siap.4",
+   "who": "mira",
+   "e": "happy"
+  },
+  {
+   "choices": [
+    {
+     "t": "d.mira_siap.5",
+     "goto": "a",
+     "set": {
+      "janji_mira": true
+     }
+    },
+    {
+     "t": "d.mira_siap.6",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "label": "a"
+  },
+  {
+   "t": "d.mira_siap.7",
+   "who": "raka",
+   "e": "neutral"
+  },
+  {
+   "goto": "lanjut"
+  },
+  {
+   "label": "b"
+  },
+  {
+   "t": "d.mira_siap.8",
+   "who": "raka",
+   "e": "happy"
+  },
+  {
+   "label": "lanjut"
+  },
+  {
+   "set": {
+    "mira_ikut": true
+   }
+  }
+ ],
+ "raka_bab2": [
+  {
+   "t": "d.raka_bab2.1",
+   "who": "raka",
+   "e": "neutral"
+  }
+ ],
+ "raka_peta": [
+  {
+   "t": "d.raka_peta.1",
+   "who": "raka",
+   "e": "worried"
+  }
+ ],
+ "radio_apt": [
+  {
+   "sfx": "radio"
+  },
+  {
+   "t": "d.radio_apt.1"
+  },
+  {
+   "t": "d.radio_apt.2",
+   "who": "player",
+   "e": "surprised"
+  },
+  {
+   "t": "d.radio_apt.3",
+   "who": "mira",
+   "e": "worried"
+  },
+  {
+   "quest": [
+    "s_apt12"
+   ]
+  }
+ ],
+ "apt12_masuk": [
+  {
+   "t": "d.apt12_masuk.1",
+   "who": "player",
+   "e": "worried"
+  },
+  {
+   "t": "d.apt12_masuk.2"
+  }
+ ],
+ "apt12_radio": [
+  {
+   "sfx": "radio"
+  },
+  {
+   "t": "d.apt12_radio.1"
+  },
+  {
+   "t": "d.apt12_radio.2"
+  },
+  {
+   "t": "d.apt12_radio.3"
+  },
+  {
+   "t": "d.apt12_radio.4",
+   "who": "player",
+   "e": "sad"
+  },
+  {
+   "t": "d.apt12_radio.5"
+  },
+  {
+   "t": "d.apt12_radio.6"
+  }
+ ],
+ "mira_kaset": [
+  {
+   "t": "d.mira_kaset.1",
+   "who": "mira",
+   "e": "sad"
+  },
+  {
+   "t": "d.mira_kaset.2"
+  },
+  {
+   "t": "d.mira_kaset.3",
+   "who": "mira",
+   "e": "neutral"
+  },
+  {
+   "t": "d.mira_kaset.4",
+   "who": "player",
+   "e": "worried"
+  },
+  {
+   "t": "d.mira_kaset.5",
+   "who": "mira",
+   "e": "sad"
+  },
+  {
+   "take": {
+    "kaset": 1
+   }
+  },
+  {
+   "set": {
+    "apt_selesai": true
+   }
+  }
+ ],
+ "metro_masuk": [
+  {
+   "t": "d.metro_masuk.1",
+   "who": "mira",
+   "e": "surprised"
+  },
+  {
+   "t": "d.metro_masuk.2",
+   "who": "player",
+   "e": "sad"
+  },
+  {
+   "t": "d.metro_masuk.3",
+   "who": "mira",
+   "e": "worried"
+  }
+ ],
+ "metro_jejak": [
+  {
+   "t": "d.metro_jejak.1"
+  },
+  {
+   "t": "d.metro_jejak.2",
+   "who": "mira",
+   "e": "surprised"
+  },
+  {
+   "t": "d.metro_jejak.3"
+  },
+  {
+   "t": "d.metro_jejak.4",
+   "who": "player",
+   "e": "worried"
+  },
+  {
+   "t": "d.metro_jejak.5",
+   "who": "mira",
+   "e": "sad"
+  },
+  {
+   "t": "d.metro_jejak.6"
+  },
+  {
+   "t": "d.metro_jejak.7",
+   "who": "mira",
+   "e": "surprised"
+  },
+  {
+   "choices": [
+    {
+     "t": "d.metro_jejak.8",
+     "goto": "a",
+     "set": {
+      "curiga_raka": true
+     }
+    },
+    {
+     "t": "d.metro_jejak.9",
+     "goto": "b",
+     "set": {
+      "hibur_mira": true
+     }
+    }
+   ]
+  },
+  {
+   "label": "a"
+  },
+  {
+   "t": "d.metro_jejak.10",
+   "who": "mira",
+   "e": "worried"
+  },
+  {
+   "goto": "lanjut"
+  },
+  {
+   "label": "b"
+  },
+  {
+   "t": "d.metro_jejak.11",
+   "who": "mira",
+   "e": "sad"
+  },
+  {
+   "label": "lanjut"
+  },
+  {
+   "t": "d.metro_jejak.12",
+   "who": "mira",
+   "e": "determined"
+  }
+ ],
+ "metro_banjir": [
+  {
+   "t": "d.metro_banjir.1",
+   "who": "player",
+   "e": "worried"
+  },
+  {
+   "t": "d.metro_banjir.2",
+   "who": "mira",
+   "e": "neutral"
+  }
+ ],
+ "metro_pompa": [
+  {
+   "t": "d.metro_pompa.1"
+  },
+  {
+   "t": "d.metro_pompa.2",
+   "who": "mira",
+   "e": "happy"
+  },
+  {
+   "if": "pompa_2",
+   "t": "d.metro_pompa.3",
+   "who": "mira",
+   "e": "determined"
+  }
+ ],
+ "metro_pompa2": [
+  {
+   "t": "d.metro_pompa2.1"
+  },
+  {
+   "if": "pompa_1",
+   "t": "d.metro_pompa2.2",
+   "who": "mira",
+   "e": "determined"
+  },
+  {
+   "if": "!pompa_1",
+   "t": "d.metro_pompa2.3",
+   "who": "mira",
+   "e": "neutral"
+  }
+ ],
+ "bos_spora": [
+  {
+   "t": "d.bos_spora.1"
+  },
+  {
+   "t": "d.bos_spora.2",
+   "who": "mira",
+   "e": "worried"
+  },
+  {
+   "t": "d.bos_spora.3"
+  },
+  {
+   "t": "d.bos_spora.4",
+   "who": "mira",
+   "e": "determined"
+  }
+ ],
+ "pesan_ibu": [
+  {
+   "sfx": "radio"
+  },
+  {
+   "bg": "cg_ibu"
+  },
+  {
+   "t": "d.pesan_ibu.1"
+  },
+  {
+   "t": "d.pesan_ibu.2",
+   "who": "player",
+   "e": "surprised"
+  },
+  {
+   "t": "d.pesan_ibu.3",
+   "who": "ibu_holo",
+   "e": "neutral"
+  },
+  {
+   "t": "d.pesan_ibu.4",
+   "who": "ibu_holo",
+   "e": "sad"
+  },
+  {
+   "t": "d.pesan_ibu.5",
+   "who": "ibu_holo",
+   "e": "neutral"
+  },
+  {
+   "t": "d.pesan_ibu.6",
+   "who": "ibu_holo",
+   "e": "determined"
+  },
+  {
+   "t": "d.pesan_ibu.7",
+   "who": "player",
+   "e": "worried"
+  },
+  {
+   "t": "d.pesan_ibu.8",
+   "who": "ibu_holo",
+   "e": "happy"
+  },
+  {
+   "bg": ""
+  },
+  {
+   "t": "d.pesan_ibu.9"
+  },
+  {
+   "choices": [
+    {
+     "t": "d.pesan_ibu.10",
+     "goto": "a"
+    },
+    {
+     "t": "d.pesan_ibu.11",
+     "goto": "b",
+     "set": {
+      "harap_ibu": true
+     }
+    }
+   ]
+  },
+  {
+   "label": "a"
+  },
+  {
+   "t": "d.pesan_ibu.12",
+   "who": "mira",
+   "e": "sad"
+  },
+  {
+   "goto": "lanjut"
+  },
+  {
+   "label": "b"
+  },
+  {
+   "t": "d.pesan_ibu.13",
+   "who": "mira",
+   "e": "worried"
+  },
+  {
+   "label": "lanjut"
+  },
+  {
+   "t": "d.pesan_ibu.14",
+   "who": "mira",
+   "e": "determined"
+  },
+  {
+   "set": {
+    "mira_ikut": false
+   }
+  },
+  {
+   "set": {
+    "bab2_tamat": true
+   }
+  },
+  {
+   "open": "chapter_end:bab2"
+  }
+ ]
+}

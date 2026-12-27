@@ -6,6 +6,14 @@ const TILE := 32.0
 const SURFACES := ["beton", "rumput", "lantai"]
 ## Pencahayaan hari menurut kemajuan cerita: [syarat, warna, kadar malam].
 const DAYLIGHT := [
+	["tamat", Color(1.0, 0.98, 0.93), 0.0],
+	["keputusan", Color(1.0, 0.82, 0.74), 0.3],
+	["bab4_tamat", Color(0.58, 0.52, 0.80), 0.9],
+	["maw_kalah", Color(0.98, 0.76, 0.66), 0.55],
+	["bab3_tamat", Color(1.0, 0.94, 0.84), 0.1],
+	["laras_selamat", Color(0.96, 0.82, 0.74), 0.45],
+	["bab2_tamat", Color(0.92, 0.96, 1.0), 0.05],
+	["bab2_mulai", Color(0.86, 0.90, 1.0), 0.2],
 	["bab1_tamat", Color(0.50, 0.55, 0.86), 1.0],
 	["b07_kalah", Color(0.62, 0.60, 0.88), 0.9],
 	["past:utama/gerbang", Color(0.90, 0.70, 0.72), 0.65],

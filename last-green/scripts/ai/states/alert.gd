@@ -12,6 +12,8 @@ func enter(arg := {}) -> void:
 	r.play("idle")
 	Sound.play_at("waspada" if r.data.family == "helix" else "mutan_geram", r.global_position)
 	Events.robot_alerted.emit(r)
+	if r.near_player(260.0):
+		Game.know(String(r.data.id))
 
 
 func tick(delta: float) -> void:

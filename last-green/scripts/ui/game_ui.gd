@@ -17,6 +17,7 @@ func _ready() -> void:
 	menu = MenuScreen.new()
 	for c: Control in [hud, touch, dialogue, menu]:
 		add_child(c)
+	add_child(PerfView.new())
 	hud.process_mode = Node.PROCESS_MODE_PAUSABLE
 	touch.tapped.connect(_on_tap)
 	menu.closed.connect(_sync)
@@ -82,7 +83,11 @@ func open(screen: StringName, arg: Variant = null) -> void:
 		&"save":
 			_show(RestView.new(false))
 		&"chapter_end":
-			_show(ChapterEnd.new())
+			_show(ChapterEnd.new(str(arg) if arg else "bab1"))
+		&"home":
+			_show(HomeView.new())
+		&"ending":
+			_show(EndingView.new())
 	_sync()
 
 

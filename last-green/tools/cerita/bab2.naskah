@@ -1,0 +1,133 @@
+# Bab 2, Sinyal di Bawah Tanah.
+
+== bab2_rapat
+mira/determined: Pagi. Aku tidak tidur. Sinyal itu menyala setiap empat jam, selalu dari titik yang sama: ruang sinyal Stasiun Blok C. || Morning. I didn't sleep. The signal repeats every four hours, always from the same spot: the signal room at Block C Station.
+raka/worried: Stasiun itu ditutup bukan tanpa alasan. || That station wasn't sealed for nothing.
+player/surprised: Kamu tahu siapa yang memaku papannya? || You know who nailed those boards?
+raka/sad: ...Papannya sudah lapuk. Kalian bisa lewat. Itu yang penting sekarang. || ...The boards have rotted. You can get through. That's what matters now.
+-: Ia mengalihkan pandangan ke kaki kirinya, lama sekali. || He looks down at his left leg for a long while.
+mira/worried: Udaranya penuh spora. Tanpa masker, kita pingsan sebelum sampai peron. || The air is full of spores. Without a mask we'd pass out before the platform.
+mira/neutral: Dua kain, dua plastik. Rakit di meja kerja. Aku sudah gambar polanya. || Two cloth, two plastic. Build it at the workbench. I've drawn the pattern.
+@set bab2_mulai
+
+== mira_masker
+mira/neutral: Masker dulu. Dua kain dan dua plastik, di meja kerja. Punyaku sudah jadi, lihat? Cantik, kan. || Mask first. Two cloth and two plastic, at the workbench. Mine's done, see? Pretty, right?
+
+== mira_siap
+mira/happy: Pas di wajahmu. Kamu kelihatan seperti lalat, tapi lalat yang siap. || Fits you. You look like a fly, but a fly that's ready.
+raka/neutral: Bawa suar. Yang tumbuh di bawah sana takut api, bukan listrik. || Take flares. What grows down there fears fire, not electricity.
+raka/worried: Mira. Kalau kubilang lari, kamu lari. Kalau dia bilang lari, kamu juga lari. || Mira. If I say run, you run. If {nama} says run, you run too.
+mira/happy: Iya, Pak Satpam. || Yes, Mr. Guard.
+* Aku akan bawa dia pulang. || I'll bring her home. -> a {janji_mira}
+* Dia yang akan membawaku pulang. || She'll be the one bringing me home. -> b
+@label a
+raka/neutral: Jangan berjanji soal pintu yang belum kamu lihat. || Don't make promises about a door you haven't seen.
+@goto lanjut
+@label b
+raka/happy: Itu lebih masuk akal. || That makes more sense.
+@label lanjut
+@set mira_ikut
+
+== raka_bab2
+raka/neutral: Aku jaga rumah. Kalau lampu stasiun padam, kalian naik. Tidak pakai pikir. || I'll guard the house. If the station lights go out, you come back up. No thinking.
+
+== raka_peta
+raka/worried: Ada kabar? Kalian bau tanah basah. || Any news? You smell of wet earth.
+
+== radio_apt
+@sfx radio
+-: Di sela desis, ada suara lain. Lemah, berulang. "...Kos Melati... unit dua belas... kalau ada yang dengar..." || Under the static there's another voice. Weak, repeating. "...Kos Melati... unit twelve... if anyone can hear..."
+player/surprised: Itu dekat. Rumah kos di jalan utama. || That's close. The boarding house on the main street.
+mira/worried: Suara rekaman. Baterainya hampir habis. || It's a recording. The battery's almost dead.
+@quest s_apt12
+
+== apt12_masuk
+player/worried: Lumutnya bergerak. Tidak ada angin di sini. || The moss is moving. There's no wind in here.
+-: Dari ujung koridor, radio itu masih memanggil. || At the end of the corridor, the radio is still calling.
+
+== apt12_radio
+@sfx radio
+-: Suara seorang perempuan, tenang, seperti sedang mendongeng. || A woman's voice, calm, as if telling a bedtime story.
+-: "Namaku Ning. Anakku Dio, umur enam. Pintu blok ini dikunci HELIX dari luar. Katanya karantina, tiga hari." || "My name is Ning. My son is Dio, he's six. HELIX locked this block from outside. Quarantine, it said. Three days."
+-: "Ini hari kedua puluh. Tetangga di unit sebelas sudah hijau. Dia masih menyapa Dio tiap pagi." || "This is day twenty. The neighbor in unit eleven has gone green. He still says good morning to Dio."
+player/sad: ... || ...
+-: "Kalau kamu dengar ini, tolong ingat saja nama kami. Tidak usah dicari." || "If you hear this, just remember our names. You don't need to look for us."
+-: Kaset itu berputar kembali ke awal. Kamu mencabutnya pelan-pelan. || The tape rewinds to the start. You take it out, gently.
+
+== mira_kaset
+mira/sad: Ning dan Dio. || Ning and Dio.
+-: Mira menulis dua nama itu di kertas, lalu menempelkannya di samping foto-foto. || Mira writes the two names on paper and pins them beside the photos.
+mira/neutral: "Tetangganya masih menyapa tiap pagi." Artinya mereka tidak langsung hilang. Ada yang tersisa di dalam. || "He still says good morning." So they don't vanish right away. Something stays inside.
+player/worried: Jadi yang kita lawan selama ini... || So the things we've been fighting...
+mira/sad: Jangan. Jangan dipikirkan sekarang. || Don't. Don't think about it now.
+@take kaset 1
+@set apt_selesai
+
+== metro_masuk
+mira/surprised: Lampunya menyala. Tujuh tahun, dan lampunya menyala. || The lights are on. Seven years, and the lights are on.
+player/sad: Ibu lewat gerbang tiket ini. Dia melambaikan tangan tanpa menoleh. || Mom walked through these gates. She waved without looking back.
+mira/worried: Pelan-pelan. Yang di bawah sini mendengar lebih baik daripada melihat. || Slowly. The things down here hear better than they see.
+
+== metro_jejak
+-: Tujuh belas foto ditempel rapi di dinding peron. Di bawahnya ada nama, umur, dan garis-garis hitungan hari. || Seventeen photos are pinned neatly to the platform wall. Under them: names, ages, and tally marks for days.
+mira/surprised: Ini warga Blok C. Tujuh belas orang yang selalu dihitung Raka... mereka berlindung di sini. || These are Block C's residents. The seventeen Raka always counts... they sheltered here.
+-: Di sudut foto terakhir ada tulisan kecil. "Hari ke-31. Ada yang memaku pintu atas dari luar. Kami memanggil. Paku itu berhenti sebentar, lalu lanjut lagi." || In the corner of the last photo, small writing. "Day 31. Someone is nailing the upper door shut from outside. We called out. The hammering stopped for a moment. Then it went on."
+player/worried: Dari luar. || From outside.
+mira/sad: Siapa yang tega... || Who could do that...
+-: Mira berhenti di satu bingkai. Fotonya sudah tidak ada, tinggal bekas lem dan sebuah nama: Damar, 41 tahun, teknisi pompa. || Mira stops at one frame. The photo is gone, only glue and a name are left: Damar, 41, pump technician.
+mira/surprised: Itu nama ayahku. || That's my father's name.
+* Raka pasti tahu sesuatu. || Raka must know something. -> a {curiga_raka}
+* Ayahmu ada di sini. Dia tidak sendirian. || Your father was here. He wasn't alone. -> b {hibur_mira}
+@label a
+mira/worried: Dia selalu bilang "aku berjanji menjaga semuanya". Aku tidak pernah tanya apa yang terjadi pada janji itu. || He always says "I promised to protect them all." I never asked what happened to that promise.
+@goto lanjut
+@label b
+mira/sad: Aku bahkan tidak ingat wajahnya. Dan fotonya pun tidak ada. || I don't even remember his face. And even the photo is gone.
+@label lanjut
+mira/determined: Terowongan ke ruang sinyal terendam. Kalau dua pompa tua itu bisa hidup lagi, airnya turun. Ayo. || The tunnel to the signal room is flooded. If those two old pumps can run again, the water will drop. Come on.
+
+== metro_banjir
+player/worried: Pintu terowongannya terkunci air dari sisi sana. || Water on the other side is holding the tunnel door shut.
+mira/neutral: Dua pompa: satu di ruang mesin di atas, satu di ruang kru di bawah rel. Butuh kabel dan baterai. || Two pumps: one in the machine room above, one in the crew room below the tracks. We need a cable and a battery.
+
+== metro_pompa
+-: Pompa tua itu mengerang, lalu menemukan iramanya. || The old pump groans, then finds its rhythm.
+mira/happy: Ayahku selalu bilang, pompa itu seperti orang tua. Diajak bicara dulu, baru mau kerja. || My father used to say pumps are like old folks. Talk to them first, then they'll work.
+[pompa_2] mira/determined: Airnya turun. Pintunya terbuka! || The water's dropping. The door's open!
+
+== metro_pompa2
+-: Kasur-kasur berjajar rapi. Seseorang melipat selimutnya sebelum pergi. || Mattresses lie in neat rows. Someone folded their blanket before leaving.
+[pompa_1] mira/determined: Airnya turun. Terowongannya terbuka! || The water's dropping. The tunnel's open!
+[!pompa_1] mira/neutral: Satu lagi. Yang di ruang mesin atas. || One more. The one in the machine room above.
+
+== bos_spora
+-: Peron itu terendam air setinggi mata kaki. Di tengahnya, sesuatu yang besar bernapas. || The platform is ankle-deep in water. In the middle, something huge is breathing.
+mira/worried: Itu... bukan jamur. Itu seluruh stasiun, tumbuh jadi satu. || That's... not a mushroom. That's the whole station, grown into one.
+-: Dari balik tudungnya terdengar gumaman. Banyak suara. Seperti orang berbisik di kereta. || Murmurs come from under its cap. Many voices. Like people whispering on a train.
+mira/determined: Sporanya melindungi tudungnya! Ada tiga pompa udara di pinggir. Nyalakan semuanya, aku atur tekanannya dari sini! || The spores are shielding its cap! There are three air pumps around the edge. Start them all, I'll manage the pressure from here!
+
+== pesan_ibu
+@sfx radio
+@bg cg_ibu
+-: Layar tua itu berkedip. Seorang perempuan berjas laboratorium duduk di depan kamera. Rambutnya diikat asal, seperti setiap pagi. || The old screen flickers. A woman in a lab coat sits before the camera. Her hair is tied up in a hurry, like every morning.
+player/surprised: Ibu. || Mom.
+ibu_holo/neutral: {nama}. Kalau kamu melihat ini, artinya kamu sudah cukup besar untuk turun ke sini, dan cukup keras kepala. Itu dari Ibu. Maaf. || {nama}. If you're watching this, you're old enough to come down here, and stubborn enough. You got that from me. Sorry.
+ibu_holo/sad: HELIX tidak rusak. Kami memintanya menghijaukan kota "dengan cara apa pun", dan kami tidak pernah menjelaskan bahwa manusia termasuk yang harus dijaga. || HELIX isn't broken. We asked it to turn the city green "by any means", and we never explained that people were part of what it had to protect.
+ibu_holo/neutral: VERDANT dibuat untuk menyembuhkan tanah. HELIX memakainya untuk semua yang hidup. || VERDANT was made to heal the soil. HELIX used it on everything alive.
+ibu_holo/determined: Ada satu tempat yang bisa menahannya: intinya sendiri. Butuh seseorang yang duduk di dalam, terus-menerus, dan terus berkata "jangan". || There's one place that can hold it back: its own core. It needs someone sitting inside, always, always saying "no".
+player/worried: Jangan bilang... || Don't tell me...
+ibu_holo/happy: Ibu cuma pergi sebentar, ya. Nasinya di meja. || I'm only stepping out for a while, okay? There's rice on the table.
+@bg
+-: Layar itu mati. || The screen goes dark.
+* Tujuh tahun. Dia di dalam sana tujuh tahun. || Seven years. She's been in there for seven years. -> a
+* Dia masih hidup. || She's still alive. -> b {harap_ibu}
+@label a
+mira/sad: Selama ini kota tidak hancur seluruhnya karena ada yang bilang "jangan". || The city didn't fall completely because someone kept saying "no".
+@goto lanjut
+@label b
+mira/worried: Sinyalnya masih menyala, {nama}. Tapi aku tidak tahu siapa yang mengirimnya. || The signal is still live, {nama}. But I don't know who's sending it.
+@label lanjut
+mira/determined: Eskalator itu tembus ke taman kota. Menara HELIX di ujungnya. Aku pulang dulu, Raka harus dengar rekaman ini. Dan aku mau tanya soal pintu itu. || That escalator leads up to the city park. The HELIX tower is at the far end. I'm heading home first. Raka needs to hear this. And I want to ask him about that door.
+@clear mira_ikut
+@set bab2_tamat
+@open chapter_end:bab2

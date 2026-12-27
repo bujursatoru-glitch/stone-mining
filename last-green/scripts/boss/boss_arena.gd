@@ -1,16 +1,22 @@
 class_name BossArena
 extends Area2D
-## Arena bos: mengunci gerbang, memutar perkenalan singkat (bisa dilewati setelah pertama kali), lalu membereskan semuanya.
+## Arena bos: mengunci gerbang, memutar perkenalan singkat (hanya pertama kali), lalu membereskan semuanya.
 
-const BOSS := preload("res://scenes/boss/brute.tscn")
-
+@export var boss_kind := "brute"
 @export var size := Vector2(600, 380)
 @export var condition := "gerbang_terbuka&!b07_kalah"
 @export var win_flag: StringName = &"b07_kalah"
+@export var met_flag: StringName = &"b07_bertemu"
+@export var intro := "bos_mulai"
+@export var music := "musik_bos"
 @export var boss_at := Vector2.ZERO
 @export var gate_at := Vector2.ZERO
+@export var gate_prop := "gerbang"
+## Penanda tempat pemain mulai lagi bila kalah (di luar arena).
+@export var retry_mark := "gerbang"
+@export var drops: Dictionary[String, int] = {"inti_daya": 1, "besi": 3, "kabel": 2}
 
-var boss: Brute
+var boss: Boss
 var _gate: Prop
 var _running := false
 
@@ -26,27 +32,35 @@ func _ready() -> void:
 	add_child(c)
 	body_entered.connect(func(_b: Node2D) -> void: _begin.call_deferred())
 	Events.boss_ended.connect(_on_end)
+	Events.flag_changed.connect(func(_f: StringName, _v: Variant) -> void: _recheck.call_deferred())
 	if not Game.flag(String(win_flag)):
-		boss = BOSS.instantiate()
+		boss = (load("res://scenes/boss/%s.tscn" % boss_kind) as PackedScene).instantiate()
 		boss.arena = Rect2(global_position - size / 2.0, size)
 		boss.position = global_position + boss_at
 		get_parent().get_node("Objects").add_child.call_deferred(boss)
 
 
+## Syaratnya bisa terpenuhi ketika pemain sudah berdiri di dalam arena.
+func _recheck() -> void:
+	if not _running and is_inside_tree() and has_overlapping_bodies():
+		_begin()
+
+
 func _begin() -> void:
-	if _running or not Game.test(condition) or boss == null:
+	if _running or not Game.test(condition) or boss == null or not boss.is_inside_tree():
 		return
 	_running = true
 	var w := Router.world
-	var first := not Game.flag("b07_bertemu")
+	var first := not Game.flag(String(met_flag))
 	w.boss = boss
 	# Simpanan ditaruh di luar gerbang, jadi pemain yang kalah bebas menyiapkan bekal dulu.
-	w.safe_spot = w.level.marker("gerbang")
+	w.safe_spot = w.level.marker(retry_mark)
 	SaveGame.request_autosave()
-	_gate = Prop.new()
-	_gate.position = global_position + gate_at
-	get_parent().get_node("Objects").add_child(_gate)
-	_gate.id = "gerbang"
+	if gate_prop != "":
+		_gate = Prop.new()
+		_gate.position = global_position + gate_at
+		get_parent().get_node("Objects").add_child(_gate)
+		_gate.id = gate_prop
 	Sound.play("bos_hentak", -6.0)
 	Sound.music("")
 	w.camera.focus = boss.global_position + Vector2(0, -30)
@@ -57,19 +71,18 @@ func _begin() -> void:
 	boss.wake()
 	await get_tree().create_timer(1.3 if first else 0.6, false).timeout
 	if first:
-		w.talk("bos_mulai")
-		await Events.dialogue_finished
-		Game.set_flag(&"b07_bertemu")
-	Sound.music("musik_bos")
+		if intro != "":
+			w.talk(intro)
+			await Events.dialogue_finished
+		Game.set_flag(met_flag)
+	Sound.music(music)
 	create_tween().tween_property(w.camera, "focus_weight", 0.0, 0.4)
 	w.player.control = true
 	boss.start()
 
 
 func _on_end(victory: bool) -> void:
-	if not is_inside_tree():
-		return
-	if not victory:
+	if not is_inside_tree() or not victory or not _running:
 		return
 	var w := Router.world
 	for id: String in w.robots.active.keys():
@@ -77,14 +90,17 @@ func _on_end(victory: bool) -> void:
 		if id.begins_with("bala:") and not r.dead:
 			r.change("disabled", {"destroyed": true})
 	await get_tree().create_timer(0.8, false).timeout
+	if not is_inside_tree():
+		return
 	w.boss = null
 	w.safe_spot = Vector2.INF
 	Sound.play("misi_selesai")
-	Sound.music("musik_eksplorasi")
+	Sound.music(w.level.music, w.level.combat_music)
 	if _gate:
 		Fx.spawn("dust", _gate.global_position)
 		_gate.queue_free()
+	for id: String in drops:
+		w.drop_item(StringName(id), drops[id], boss.in_arena(boss.global_position + Vector2(0, boss.body + 10.0), 20.0))
 	Game.set_flag(win_flag)
-	w.drop_item(&"inti_daya", 1, boss.global_position + Vector2(0, 26))
-	w.drop_item(&"besi", 3, boss.global_position)
-	w.drop_item(&"kabel", 2, boss.global_position)
+	if w.level.has_method("refresh_light"):
+		w.level.refresh_light(true)

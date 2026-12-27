@@ -1,0 +1,51 @@
+{
+  "s_apt12": {
+    "type": "side",
+    "steps": [
+      {"id": "cari", "flag": "masuk_apt12", "at": ["apt12", "masuk"]},
+      {"id": "radio", "flag": "kaset_apt", "at": ["apt12", "radio"]},
+      {"id": "serahkan", "flag": "apt_selesai", "at": ["laundry", "mira"]}
+    ],
+    "reward": {"obat": 1, "suar": 1}
+  },
+  "s_lampu": {
+    "type": "side",
+    "steps": [
+      {"id": "cari", "flag": "dengar_laras", "at": ["mal", "laras"]},
+      {"id": "keluar", "flag": "laras_selamat", "at": ["mal", "kunci"]}
+    ],
+    "reward": {"perban": 2, "penawar": 1}
+  },
+  "s_kebun": {
+    "type": "side",
+    "steps": [
+      {"id": "satu", "flag": "bedeng_1", "at": ["taman", "bedeng"]},
+      {"id": "dua", "flag": "bedeng_2", "at": ["taman", "bedeng"]},
+      {"id": "tiga", "flag": "bedeng_3", "at": ["taman", "bedeng"], "on_done": {"set": {"kebun_tumbuh": true}, "save": true}}
+    ],
+    "reward": {"daun_obat": 3, "teh_herbal": 2}
+  },
+  "s_protokol": {
+    "type": "side", "auto": "tahu_verdant",
+    "steps": [
+      {"id": "kumpulkan", "collect": [{"items": ["data_verdant"], "n": 3}]},
+      {"id": "serahkan", "flag": "resep_riset", "at": ["laundry", "mira"]}
+    ],
+    "reward": {"spesimen": 3}
+  },
+  "s_kursi": {
+    "type": "side",
+    "steps": [
+      {"id": "bahan", "collect": [{"items": ["kayu"], "n": 4}, {"items": ["besi"], "n": 2}]},
+      {"id": "serahkan", "flag": "kursi_dibuat", "at": ["laundry", "raka"]}
+    ],
+    "reward": {"sup_hangat": 2}
+  },
+  "s_bertahan": {
+    "type": "side", "auto": "serangan_1",
+    "steps": [
+      {"id": "tahan", "flag": "serangan_ditahan", "at": ["distrik", "laundry"]}
+    ],
+    "reward": {"emp": 1, "obat": 1}
+  }
+}

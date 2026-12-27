@@ -95,6 +95,8 @@ func _show() -> void:
 	for row: Array in [["ui.efek_hp", d.health, UiKit.RED], ["ui.efek_lapar", d.hunger, UiKit.AMBER], ["ui.efek_haus", d.thirst, Color("a8ecf5")], ["ui.efek_stamina", d.stamina, UiKit.GREEN]]:
 		if row[1] != 0.0:
 			_detail.add_child(UiKit.label("%s %+d" % [tr(row[0]), int(row[1])], 11, row[2]))
+	if d.cleanse > 0.0:
+		_detail.add_child(UiKit.label("%s -%d" % [tr("ui.paparan"), int(d.cleanse)], 11, UiKit.GREEN))
 	if d.effect != &"":
 		_detail.add_child(UiKit.label("%s (%ds)" % [tr("ui.efek_" + d.effect), int(d.effect_time)], 11, UiKit.DIM))
 	if d.category == ItemData.Category.WEAPON:
@@ -102,6 +104,8 @@ func _show() -> void:
 		var diff := int(d.damage - (cur.damage if cur else 0.0))
 		_detail.add_child(UiKit.label("%s %d%s" % [tr("ui.serangan"), int(d.damage), "" if d.id == Game.weapon else "  (%+d)" % diff], 11, UiKit.GREEN if diff >= 0 else UiKit.RED))
 		_detail.add_child(UiKit.label("%s %d%%" % [tr("ui.setrum"), int(d.stun * 100)], 11, UiKit.DIM))
+		var w := int(Game.wear.get(String(d.id), 0.0))
+		_detail.add_child(UiKit.label("%s %d%%" % [tr("ui.keausan"), w], 11, UiKit.DIM if w < 50 else (UiKit.AMBER if w < 100 else UiKit.RED)))
 	if d.is_usable():
 		var b := UiKit.button(tr("ui.pakai"), _use, true)
 		b.disabled = not Game.can_use(_sel)

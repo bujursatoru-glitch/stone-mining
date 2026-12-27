@@ -33,7 +33,7 @@ func tick(t: float, delta: float) -> bool:
 		Sound.play("bos_hentak")
 		Events.shake.emit(0.75)
 		Settings.vibrate(80)
-		if b.phase == 2:
+		if b.phase >= 2:
 			_ring = 0.0
 			Fx.spawn("shock", _at, 0.0, true, Color.WHITE, 1.35)
 	if t > WINDUP + 0.16:

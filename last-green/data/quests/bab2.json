@@ -1,0 +1,61 @@
+{
+  "bab2": {
+    "type": "main", "auto": "bab1_tamat", "next": "bab3",
+    "steps": [
+      {"id": "rapat", "flag": "bab2_mulai", "at": ["laundry", "mira"]},
+      {"id": "masker", "flag": "punya_masker", "at": ["laundry", "meja"]},
+      {"id": "siap", "flag": "mira_ikut", "at": ["laundry", "mira"], "on_done": {"save": true}},
+      {"id": "turun", "flag": "di_metro", "at": ["metro", "masuk"], "on_done": {"save": true}},
+      {"id": "jejak", "flag": "tahu_warga", "at": ["metro", "jejak"]},
+      {"id": "pompa_atas", "flag": "pompa_1", "at": ["metro", "pompa1"]},
+      {"id": "pompa_bawah", "flag": "pompa_2", "at": ["metro", "pompa2"], "on_done": {"save": true}},
+      {"id": "spora", "flag": "spora_kalah", "at": ["metro", "arena"], "on_done": {"save": true}},
+      {"id": "pesan", "flag": "pesan_ibu", "at": ["metro", "radio"], "on_done": {"save": true}},
+      {"id": "dengar", "flag": "bab2_tamat"}
+    ],
+    "reward": {"penawar": 2}
+  },
+  "bab3": {
+    "type": "main", "next": "bab4",
+    "steps": [
+      {"id": "taman", "flag": "di_taman", "at": ["taman", "metro"], "on_done": {"save": true}},
+      {"id": "mal", "flag": "masuk_mal", "at": ["mal", "masuk"], "on_done": {"save": true}},
+      {"id": "dengar", "flag": "dengar_laras", "at": ["mal", "laras"]},
+      {"id": "bebaskan", "flag": "laras_selamat", "at": ["mal", "laras"], "on_done": {"save": true}},
+      {"id": "kamp", "flag": "kenal_kamp", "at": ["taman", "kamp"], "on_done": {"save": true}}
+    ],
+    "reward": {"obat": 1, "perban": 2}
+  },
+  "bab4": {
+    "type": "main", "next": "bab5",
+    "steps": [
+      {"id": "jaya", "flag": "janji_kamp", "at": ["taman", "jaya"]},
+      {"id": "kaca", "flag": "masuk_rumah_kaca", "at": ["rumah_kaca", "masuk"], "on_done": {"save": true}},
+      {"id": "akar", "flag": "akar_terbakar", "at": ["rumah_kaca", "akar"]},
+      {"id": "maw", "flag": "maw_kalah", "at": ["rumah_kaca", "arena"], "on_done": {"save": true}},
+      {"id": "benih", "flag": "benih_verdant", "at": ["rumah_kaca", "benih"], "on_done": {"save": true}},
+      {"id": "malam", "flag": "bab4_tamat", "at": ["laundry", "raka"], "on_done": {"save": true}}
+    ],
+    "reward": {"obat": 1, "emp": 2, "suar": 1}
+  },
+  "bab5": {
+    "type": "main", "next": "epilog",
+    "steps": [
+      {"id": "masuk", "flag": "di_helix", "at": ["helix", "masuk"], "on_done": {"save": true}},
+      {"id": "relai_barat", "flag": "relai_a", "at": ["helix", "relai_a"]},
+      {"id": "daya", "flag": "daya_helix", "at": ["helix", "saklar"]},
+      {"id": "relai_timur", "flag": "relai_b", "at": ["helix", "relai_b"], "on_done": {"save": true}},
+      {"id": "saint", "flag": "saint_kalah", "at": ["helix", "arena"], "on_done": {"save": true}},
+      {"id": "pintu", "flag": "raka_gugur", "at": ["helix", "pintu"], "on_done": {"save": true}},
+      {"id": "avatar", "flag": "avatar_kalah", "at": ["inti", "arena"], "on_done": {"save": true}},
+      {"id": "ibu", "flag": "keputusan", "at": ["inti", "ibu"]}
+    ]
+  },
+  "epilog": {
+    "type": "main",
+    "steps": [
+      {"id": "pulang", "flag": "epilog_pulang", "at": ["laundry", "mira"], "on_done": {"save": true}},
+      {"id": "antar", "flag": "tamat", "at": ["distrik", "makam"], "on_done": {"save": true}}
+    ]
+  }
+}

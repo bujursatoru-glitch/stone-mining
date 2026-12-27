@@ -60,6 +60,23 @@ func _act(what: String, router: Node) -> void:
 		"press": router.world.player.press(c[1])
 		"weather":  # weather=2
 			(load("res://scripts/world/weather.gd") as GDScript).set("forced", int(c[1]))
+		"far":  # far=1 : seluruh area dalam satu gambar (untuk memeriksa tata letak)
+			var w: Node = router.world
+			w.camera.set_process(false)
+			w.camera.set_physics_process(false)
+			w.camera.position_smoothing_enabled = false
+			for side in 4:
+				w.camera.set_limit(side, [-99999, -99999, 99999, 99999][side])
+			(w.viewport.get_parent() as SubViewportContainer).stretch = false
+			w.viewport.size = Vector2i(1600, 960)
+			var box: Rect2 = w.level.bounds()
+			var z := minf(1600.0 / box.size.x, 960.0 / box.size.y)
+			w.camera.zoom = Vector2(z, z)
+			w.camera.offset = Vector2.ZERO
+			w.camera.global_position = box.get_center()
+			w.level.get_node("Cahaya").color = Color(0.92, 0.94, 1.0)
+			w.level.set_process(false)
+			ui.visible = false
 		"mon":  # mon=hound+maw=1.2  : musuh di sekitar pemain, sedang memburu
 			var at: Vector2 = router.world.player.global_position
 			router.world.robots._spawns.clear()
@@ -86,4 +103,6 @@ func _save(dir: String, name_: String) -> void:
 		if w:
 			print(name_, " cam ", w.camera.global_position, w.camera.get_screen_center_position(), " player ", w.player.global_position, " vp ", w.viewport.size, " mod ", w.level.get_node("Cahaya").color, " paused ", paused)
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("%s/%s.png" % [dir, name_])
+	var rt: Node = root.get_node("Router").world
+	var tex: Texture2D = rt.viewport.get_texture() if rt and rt.viewport.size.x == 1600 else root.get_texture()
+	tex.get_image().save_png("%s/%s.png" % [dir, name_])

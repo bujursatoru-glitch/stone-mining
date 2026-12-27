@@ -103,7 +103,7 @@ def emp(): t = tt(.9); return sw(t, 2400, 60, .3) * E(t, 3.4) * .8 + filt(noise(
 def umpan(): return seq(*[(k * .16, np.sign(np.sin(2 * np.pi * (1320 if k % 2 else 990) * tt(.09))) * .4 * E(tt(.09), 8)) for k in range(4)])
 @fx(.55)
 def setrum(): t = tt(.36); return np.sign(np.sin(2 * np.pi * 118 * t + 4 * np.sin(2 * np.pi * 57 * t))) * E(t, 9) * .4 * (rng.random(len(t)) > .3) + crunch(.36, 11, 2500, 11000, .15) * 1.6
-for n, f, w in (("bicara_player", 392, .2), ("bicara_mira", 587, .15), ("bicara_raka", 220, .32), ("bicara_lain", 330, .2)):
+for n, f, w in (("bicara_player", 392, .2), ("bicara_mira", 587, .15), ("bicara_raka", 220, .32), ("bicara_lain", 330, .2), ("bicara_laras", 494, .12), ("bicara_jaya", 185, .4)):
     fx(.24)(type(lambda: 0)((lambda f=f, w=w: (np.sin(2 * np.pi * f * tt(.055)) + w * np.sign(np.sin(2 * np.pi * f * tt(.055)))) * np.sin(np.pi * tt(.055) / .055)).__code__, globals(), n, (f, w)))
 @fx(.24)
 def bicara_helix(): t = tt(.07); return (np.sign(np.sin(2 * np.pi * 165 * t)) * .5 + np.sin(2 * np.pi * 1240 * t) * .5) * np.sin(np.pi * t / .07)
@@ -167,6 +167,8 @@ def pintu_besi(): return add(filt(noise(.9), 200, 1200) * np.sin(np.pi * tt(.9) 
 @fx(.55)
 def pompa(): return seq(*[(k * .32, add(crunch(.24, 12, 80, 600) * 1.2, np.sin(2 * np.pi * 58 * tt(.24)) * E(tt(.24), 10))) for k in range(4)])
 @fx(.4)
+def radio(): t = tt(1.1); return filt(noise(1.1), 900, 5200) * (.35 + .3 * (np.sin(2 * np.pi * 7 * t) > .2)) * np.exp(-1.6 * t) + np.sin(2 * np.pi * 740 * t) * ((t % .22) < .08) * (t < .8) * .35
+@fx(.24)
 def bicara_ibu(): t = tt(.10); return (np.sin(2 * np.pi * 392 * t) + .35 * np.sin(2 * np.pi * 784 * t)) * np.sin(np.pi * t / .10) ** .8
 @fx(.35)
 def detak(): t = tt(.18); return seq((0, np.sin(2 * np.pi * 55 * t) * E(t, 22)), (.24, np.sin(2 * np.pi * 48 * t) * E(t, 20) * .8))

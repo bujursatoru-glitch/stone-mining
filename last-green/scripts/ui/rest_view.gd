@@ -40,6 +40,8 @@ func _main() -> void:
 func _rest() -> void:
 	await Router.fade_out(0.5)
 	Game.rest()
+	if Siege.due() and Game.level_id == "laundry" and Game.day % 2 == 0:
+		Game.set_flag(&"serangan")
 	Sound.play("pulih")
 	await get_tree().create_timer(0.7, true).timeout
 	SaveGame.request_autosave()

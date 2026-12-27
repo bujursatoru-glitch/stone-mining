@@ -169,7 +169,7 @@ ui.robot_hancur,Robot dikalahkan,Robots defeated
 ui.wadah_digeledah,Tempat digeledah,Places searched
 ui.barang_dirakit,Barang dirakit,Items crafted
 ui.misi_sampingan,Misi sampingan,Side quests
-ui.bersambung,Bersambung ke Bab 2: Sinyal di Bawah Tanah,To be continued in Chapter 2: Signal Underground
+ui.bersambung,"Berikutnya, Bab 2: Sinyal di Bawah Tanah","Next, Chapter 2: Signal Underground"
 ui.terus_jelajah,Terus menjelajah,Keep exploring
 aksi.attack,Serang,Attack
 aksi.heavy,Serangan kuat,Heavy attack
@@ -232,3 +232,135 @@ musuh.saint,IRON SAINT,IRON SAINT
 musuh.greenmaw,THE GREEN MAW,THE GREEN MAW
 musuh.motherspore,MOTHER SPORE,MOTHER SPORE
 musuh.avatar,HELIX AVATAR,HELIX AVATAR
+ui.tab_keahlian,Keahlian,Skills
+ui.tingkat,Tingkat %d,Level %d
+ui.poin,%d poin,%d points
+ui.dikuasai,Dikuasai,Learned
+ui.pelajari,Pelajari,Learn
+ui.meja_riset,Meja Riset,Research Table
+ui.perbaiki,Perbaiki %s,Repair %s
+ui.keausan,Keausan,Wear
+ui.paparan,Paparan,Exposure
+ui.arsip,Arsip makhluk,Creature archive
+ui.rumah_aman,Rencana rumah aman,Safehouse plans
+ui.sudah_dibangun,Sudah dibangun,Already built
+ui.belum_waktunya,Belum waktunya. Lanjutkan cerita dulu.,Not yet. Continue the story first.
+ui.bangun,Bangun,Build
+ui.info_kinerja,Info kinerja,Performance info
+ui.musuh,musuh,enemies
+ui.sulit_kunci,Tingkat Kepunahan terbuka setelah cerita tamat.,Extinction unlocks after you finish the story.
+ui.nyalakan,Nyalakan,Switch on
+ui.pompa,Pompa menyala,Pumps running
+ui.nyalakan_pompa,Udaranya penuh spora. Nyalakan ketiga pompa.,The air is thick with spores. Start all three pumps.
+ui.tiang_daya,Tiang daya hancur,Power pylons down
+ui.kepala_tertahan,Gigitannya meleset. Serang kepalanya!,The bite missed. Hit its head!
+ui.ibu_menahan,"{nama}. Ibu tahan perisainya. Sekarang, Nak.","{nama}. I'm holding its shield down. Now, sweetheart."
+ui.saran_5,Bilah suara di kiri atas menunjukkan seberapa jauh kamu terdengar. Hujan dan guntur menyamarkannya.,The sound bars at the top left show how far you can be heard. Rain and thunder hide it.
+ui.saran_6,Suar membakar mutan dan membongkar yang menyamar. Mesin tidak peduli pada api.,Flares burn mutants and reveal hidden ones. Machines don't care about fire.
+ui.saran_7,Senjata yang tumpul memukul lebih lemah. Perbaiki di meja kerja dengan besi dan kabel.,A worn weapon hits softer. Repair it at the workbench with metal and cable.
+ui.saran_8,Buka Arsip makhluk di tab Misi untuk melihat kelemahan lawan yang pernah kamu temui.,Open the Creature archive in the Quests tab to see the weaknesses of enemies you've met.
+cabang.penyintas,Penyintas,Survivor
+cabang.tempur,Tempur,Combat
+cabang.teknisi,Teknisi,Engineer
+cabang.pengintai,Pengintai,Scout
+cabang.tekad,Tekad,Resolve
+keahlian.perut_baja,Perut Baja,Iron Stomach
+keahlian.perut_baja.info,Lapar turun 30% lebih lambat.,Hunger drops 30% slower.
+keahlian.tangan_cermat,Tangan Cermat,Careful Hands
+keahlian.tangan_cermat.info,Perban dan obat memulihkan 30% lebih banyak.,Bandages and medicine restore 30% more.
+keahlian.paru_kuat,Paru Kuat,Strong Lungs
+keahlian.paru_kuat.info,Stamina pulih 20% lebih cepat.,Stamina recovers 20% faster.
+keahlian.ayunan_mantap,Ayunan Mantap,Steady Swing
+keahlian.ayunan_mantap.info,Senjata aus 40% lebih lambat.,Weapons wear out 40% slower.
+keahlian.langkah_balas,Langkah Balas,Counter Step
+keahlian.langkah_balas.info,Waktu untuk membalas setelah menghindar tepat jadi lebih panjang.,You have longer to counter after a perfect dodge.
+keahlian.penghancur,Penghancur,Breaker
+keahlian.penghancur.info,Semua serangan 12% lebih kuat.,All attacks hit 12% harder.
+keahlian.hemat_suku,Hemat Suku,Spare Parts
+keahlian.hemat_suku.info,Rakitan dengan beberapa bahan memakai satu bahan lebih sedikit.,Builds with several materials use one less of one of them.
+keahlian.rangkai_ganda,Rangkai Ganda,Double Build
+keahlian.rangkai_ganda.info,Merakit alat menghasilkan satu tambahan.,Building gadgets gives one extra.
+keahlian.arus_balik,Arus Balik,Feedback
+keahlian.arus_balik.info,Memukul musuh yang lumpuh mengembalikan stamina.,Hitting a disabled enemy gives stamina back.
+keahlian.langkah_ringan,Langkah Ringan,Light Feet
+keahlian.langkah_ringan.info,Langkah kaki terdengar dari jarak yang lebih dekat.,Your footsteps carry less far.
+keahlian.mata_tajam,Tak Mencolok,Low Profile
+keahlian.mata_tajam.info,Musuh lebih lambat menyadari keberadaanmu.,Enemies take longer to notice you.
+keahlian.napas_panjang,Napas Panjang,Long Breath
+keahlian.napas_panjang.info,Stamina maksimum bertambah 15.,Maximum stamina goes up by 15.
+keahlian.keras_kepala,Keras Kepala,Stubborn
+keahlian.keras_kepala.info,Kerusakan yang diterima berkurang 10%.,You take 10% less damage.
+keahlian.bangkit_lagi,Bangkit Lagi,Get Back Up
+keahlian.bangkit_lagi.info,"Sekali per istirahat, pukulan yang menjatuhkanmu menyisakan sedikit kesehatan.","Once per rest, a killing blow leaves you with a little health."
+keahlian.demi_mereka,Demi Mereka,For Them
+keahlian.demi_mereka.info,"Saat kesehatan rendah, seranganmu makin kuat.","When your health is low, you hit harder."
+rumah_meja,Meja kerja kokoh,Sturdy workbench
+rumah_meja.info,"Merakit alat di Laundry menghasilkan satu tambahan, dan memperbaiki senjata lebih murah.","Building gadgets at the Laundry gives one extra, and weapon repairs cost less."
+rumah_dapur,Dapur rapi,Proper kitchen
+rumah_dapur.info,Masakan menghasilkan satu porsi tambahan.,Cooking gives one extra portion.
+rumah_medis,Ruang obat,Medical corner
+rumah_medis.info,Setiap istirahat memberi satu perban dan satu penawar.,Every rest gives you a bandage and a spore remedy.
+rumah_riset,Meja riset VERDANT,VERDANT research table
+rumah_riset.info,"Membuka resep dari spesimen mutan: penawar, obat, dan pelat penahan.","Unlocks recipes from mutant specimens: remedies, medicine and a plated vest."
+rumah_barikade,Barikade pintu,Door barricade
+rumah_barikade.info,Pintu Laundry tahan lebih lama saat rumah aman diserang.,The Laundry door holds longer when the safehouse is attacked.
+rumah_papan,Papan misi,Quest board
+rumah_papan.info,Catatan warga terkumpul di satu tempat. Hadiah pengalaman dari misi bertambah 50%.,Everyone's notes in one place. Experience from quests goes up by 50%.
+musuh.brute,B-07  PENJAGA GERBANG,B-07  THE GATEKEEPER
+keluarga.helix,Robot pemburu HELIX,HELIX hunter robot
+keluarga.mutan,Mutan VERDANT,VERDANT mutant
+keluarga.hibrida,Hibrida mesin dan mutan,Machine and mutant hybrid
+keluarga.bos,Ancaman besar,Major threat
+musuh.drone.info,"Pengintai terbang. Tidak menyerang langsung, tetapi alarmnya memanggil mesin lain. Putus pandangannya, atau jatuhkan sebelum ia selesai memindai.","A flying scout. It won't attack directly, but its alarm calls other machines. Break its line of sight, or drop it before it finishes scanning."
+musuh.crawler.info,Cepat dan sering berdua. Terkamannya pendek; mundur selangkah lalu balas.,"Fast and often in pairs. Its pounce is short; step back, then strike."
+musuh.sentinel.info,Menembak lurus dari jauh. Garis merah menunjukkan arah tembakannya. Mendekatlah saat ia mengisi ulang.,Fires straight from range. The red line shows where. Close in while it reloads.
+musuh.hound.info,Berburu mengepung. Terjangannya lurus: buat ia menabrak tembok atau mobil dan ia pingsan.,Hunts by surrounding you. It lunges in a straight line: make it hit a wall or a car and it's stunned.
+musuh.bulwark.info,"Perisainya menahan semua serangan dari depan. Pancing hantamannya lalu serang saat perisai turun, putari, atau pakai EMP.","Its shield stops everything from the front. Bait the slam and strike while the shield is down, go around it, or use an EMP."
+musuh.weaver.info,Memasang jerat di jalanmu dan menjaga jarak. Berguling melewati jerat untuk memutusnya. Lemah dari dekat.,Lays snares in your path and keeps its distance. Roll through a snare to break it. Weak up close.
+musuh.reclaimer.info,"Tidak menyerang, tetapi memulihkan mesin lain dan bisa membangkitkan satu yang sudah hancur. Dahulukan dia.","It doesn't attack, but it repairs other machines and can bring one back. Take it out first."
+musuh.stalker.info,"Menyamar sebagai semak. Dengarkan gemerisiknya. Suar membongkar samarannya, dan memukul lebih dulu memberi kerusakan ganda.","Disguised as a bush. Listen for rustling. Flares reveal it, and striking first deals double damage."
+musuh.grazer.info,"Penjaga wilayah, bukan pemburu. Ia menggeram dulu; mundurlah dan ia akan tenang. Seruduknya berhenti di tembok.","A territorial giant, not a hunter. It growls first; back away and it calms down. Walls stop its charge."
+musuh.sporeling.info,"Rapuh dan bergerombol. Saat pecah ia meninggalkan awan spora, jadi jangan berdiri di atasnya.","Fragile and always in groups. It bursts into a spore cloud, so don't stand over it."
+musuh.rift.info,Merayap di langit-langit. Perhatikan bayangan dan bunyi garukan. Menghindar saat ia jatuh; setelah itu ia limbung.,Crawls along the ceiling. Watch for its shadow and the scratching. Dodge the drop; it's dazed right after.
+musuh.matriarch.info,Berakar di sarangnya dan kebal selama tiga sarang masih hidup. Hancurkan sarangnya dulu.,Rooted in its nest and immune while its three nests live. Destroy the nests first.
+musuh.bloom.info,Kelopak bajanya menutup dan membuka bergantian. Serang saat terbuka. EMP memaksanya terbuka.,Its steel petals close and open in turn. Strike when they open. An EMP forces them open.
+musuh.maw.info,"Buta, tetapi mendengar segalanya. Berjalan pelan membuatnya tersesat. Umpan suara menarik rahangnya ke tempat lain.","Blind, but it hears everything. Walk slowly and it loses you. A noise lure draws its jaws elsewhere."
+musuh.rootbound.info,Menumbuhkan dinding akar lalu menembak lurus. Dindingnya juga menahan tembakannya sendiri. Rapuh sesaat setelah menembak.,"Grows root walls, then fires in a line. The walls stop its own shots too. Vulnerable right after firing."
+musuh.grafted.info,"Tiga cangkokan bergantian: bilah, meriam, spora. Warna matanya memberi tahu yang mana. Rapuh saat berganti.","Three grafts in turn: blade, cannon, spores. The eye colour tells you which. Vulnerable while switching."
+musuh.choir.info,"Mengendalikan drone lewat tiga relai dan kebal selama relai menyala. Hancurkan relainya, atau pakai EMP.","Controls drones through three relays and is immune while they run. Break the relays, or use an EMP."
+musuh.brute.info,"Zirah depannya tebal. Pancing serbuannya ke dinding, lalu serang intinya saat ia goyah.","Thick front armour. Bait its charge into a wall, then hit the core while it reels."
+musuh.motherspore.info,Tudungnya menutup selama udara penuh spora. Nyalakan ketiga pompa untuk membukanya. Berlindunglah di lingkaran hijau.,Its cap stays shut while the air is full of spores. Run all three pumps to open it. Shelter in the green circles.
+musuh.greenmaw.info,Menggigit dari bawah tanah. Menghindar saat tandanya terkunci; gigitan yang meleset menahan kepalanya di atas.,Bites from underground. Dodge when the mark locks; a missed bite leaves its head stuck above ground.
+musuh.saint.info,Empat tiang daya melindunginya. Pancing serbuannya menabrak tiang. Lompatannya mengikuti bayanganmu sebentar lalu terkunci.,"Four power pylons protect it. Bait its charge into them. Its leap follows you briefly, then locks."
+musuh.avatar.info,Babak satu: hancurkan relai. Babak dua: hanya wujud asli yang punya bayangan di lantai. Babak tiga: bertahanlah sampai perisainya jatuh.,Act one: break the relays. Act two: only the real body casts a shadow. Act three: hold on until its shield falls.
+saklar.pompa,Saklar POMPA,PUMP switch
+saklar.dingin,Saklar PENDINGIN,COOLING switch
+saklar.alarm,Saklar ALARM,ALARM switch
+saklar.daya,Saklar DAYA,POWER switch
+ui.putar_kaset,Ambil kaset,Take the tape
+ui.putar_rekaman,Putar rekaman,Play recording
+ui.dengarkan,Dengarkan,Listen
+ui.bakar_akar,Bakar akar,Burn the roots
+ui.buka_pintu,Buka pintu,Open the door
+ui.matikan_relai,Matikan relai,Shut down relay
+ui.ibu,Dekati,Come closer
+ui.antar,Antar Raka,Lay Raka to rest
+ui.perbaiki_pintu,Perbaiki pintu,Repair the door
+ui.pintu_rusak,Pintu Laundry rusak. Perbaiki dulu supaya bisa tidur dengan aman.,The Laundry door is broken. Repair it before you can sleep safely.
+ui.terkunci_metro,"Papannya bisa dilewati, tetapi udaranya penuh spora. Kamu butuh masker.","You could get past the boards, but the air is full of spores. You need a mask."
+ui.terkunci_sinyal,Eskalator ini terkunci dari panel ruang sinyal.,This escalator is locked from the signal room panel.
+ui.terkunci_kebun,Terkunci. Tukang kebunnya pasti punya kunci.,Locked. The gardener must have the key.
+ui.terkunci_helix,Pintu baja. Kamu tidak akan sanggup masuk ke sana sendirian.,Steel doors. You won't make it in there alone.
+ui.serangan_mulai,Rumah aman diserang! Pertahankan pintunya.,The safehouse is under attack! Hold the door.
+ui.gelombang,Gelombang %d dari %d,Wave %d of %d
+ui.serangan_menang,Pintunya bertahan. Malam ini kalian bisa tidur.,The door held. You can sleep tonight.
+ui.serangan_kalah,Pintu Laundry jebol. Perbaiki sebelum bisa beristirahat.,The Laundry door gave way. Repair it before you can rest.
+ui.bab2_tamat,Bab 2 Selesai,Chapter 2 Complete
+ui.bab2_sub,Sinyal di Bawah Tanah,Signal Underground
+ui.bab3_tamat,Bab 3 Selesai,Chapter 3 Complete
+ui.bab3_sub,Gedung Tanpa Penghuni,The Empty Building
+ui.bab4_tamat,Bab 4 Selesai,Chapter 4 Complete
+ui.bab4_sub,Kebun di Atas Beton,A Garden on Concrete
+ui.bersambung_3,"Berikutnya, Bab 3: Gedung Tanpa Penghuni","Next, Chapter 3: The Empty Building"
+ui.bersambung_4,"Berikutnya, Bab 4: Kebun di Atas Beton","Next, Chapter 4: A Garden on Concrete"
+ui.bersambung_5,"Berikutnya, Bab 5: Jantung HELIX","Next, Chapter 5: The Heart of HELIX"

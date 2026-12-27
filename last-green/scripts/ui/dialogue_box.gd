@@ -7,7 +7,7 @@ extends Control
 signal finished(id: String)
 
 const EXPR := ["neutral", "happy", "worried", "angry", "sad", "surprised", "determined"]
-const VOICE := {"player": "bicara_player", "mira": "bicara_mira", "raka": "bicara_raka", "helix": "bicara_helix"}
+const VOICE := {"player": "bicara_player", "mira": "bicara_mira", "raka": "bicara_raka", "helix": "bicara_helix", "ibu": "bicara_ibu", "ibu_holo": "bicara_ibu", "laras": "bicara_laras", "jaya": "bicara_jaya"}
 
 var active := false
 var _id := ""
@@ -30,7 +30,8 @@ var _next: TextureRect
 var _choices: VBoxContainer
 var _skip: Button
 var _tween: Tween
-var _after := &""
+var _after := ""
+var _go: Array = []
 
 
 func _ready() -> void:
@@ -118,7 +119,8 @@ func start(id: String) -> void:
 	_id = id
 	_rows = DB.dialogues[id]
 	_i = -1
-	_after = &""
+	_after = ""
+	_go = []
 	_who = ""
 	_choosing = false
 	_bg.texture = null
@@ -184,7 +186,9 @@ func _effects(row: Dictionary) -> void:
 	if row.has("sfx"):
 		Sound.play(row.sfx)
 	if row.has("open"):
-		_after = StringName(row.open)
+		_after = row.open
+	if row.has("go"):
+		_go = row.go
 	if row.has("shake"):
 		Events.shake.emit(float(row.shake))
 
@@ -271,10 +275,12 @@ func _end() -> void:
 	Sound.duck(false)
 	finished.emit(_id)
 	Events.dialogue_finished.emit(StringName(_id))
-	if _after != &"":
-		var screen := _after
-		_after = &""
-		Events.open_screen.emit(screen, null)
+	if _after != "":
+		var p := _after.split(":")
+		_after = ""
+		Events.open_screen.emit(StringName(p[0]), p[1] if p.size() > 1 else null)
+	if _go.size() == 2:
+		Router.go_level(_go[0], _go[1])
 
 
 func _process(delta: float) -> void:

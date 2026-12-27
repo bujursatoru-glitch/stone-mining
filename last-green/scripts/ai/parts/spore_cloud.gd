@@ -7,15 +7,17 @@ var _r := 34.0
 var _t := 0.0
 
 
-static func put(at: Vector2, radius := 34.0, life := 5.0) -> void:
+static func put(at: Vector2, radius := 34.0, life := 5.0, quiet := false) -> void:
 	var n := SporeCloud.new()
 	n._r = radius
 	n._life = life
 	n.position = at
 	n.z_index = 4
+	n.add_to_group("awan_spora")
 	Router.world.level.add_child(n)
-	Fx.spawn("spora", at + Vector2(0, -8), 0.0, false, Color.WHITE, radius / 24.0)
-	Sound.play_at("spora", at, -4.0)
+	if not quiet:
+		Fx.spawn("spora", at + Vector2(0, -8), 0.0, false, Color.WHITE, radius / 24.0)
+		Sound.play_at("spora", at, -4.0)
 
 
 func _physics_process(delta: float) -> void:

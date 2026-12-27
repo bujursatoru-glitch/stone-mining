@@ -42,6 +42,11 @@ static func family(kind: String) -> String:
 	return (load("res://data/characters/%s.tres" % kind) as RobotData).family
 
 
+## Setelah HELIX dihentikan atau dijaga Ibu, mesin-mesinnya tidak memburu lagi.
+func _silent(kind: String) -> bool:
+	return Game.flag("keputusan") and family(kind) == "helix"
+
+
 func _uid(s: RobotSpawn) -> String:
 	return "robot:%s:%s" % [Game.level_id, s.name]
 
@@ -57,7 +62,7 @@ func update() -> void:
 			var r: Robot = active[id]
 			if d > FAR and not r.hunting() and not r.near_player(FAR * 0.75):
 				release(r, false)
-		elif d < NEAR and not Game.world.has(id) and (s.condition == "" or Game.test(s.condition)):
+		elif d < NEAR and not _silent(s.kind) and not Game.world.has(id) and (s.condition == "" or Game.test(s.condition)):
 			var from := _entry_point(s, at)
 			if from.is_finite():
 				var r := _take(s.kind)

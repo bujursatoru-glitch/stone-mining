@@ -3,7 +3,7 @@
 #   siapa/ekspresi: ID || EN  satu baris ucapan ("-" = narasi)
 #   * ID || EN -> label       pilihan; tambahkan {bendera} untuk menyimpan pilihan
 #   [syarat] ...              baris hanya muncul bila syarat Game.test terpenuhi
-#   @set @give @take @quest @bg @sfx @goto @label @open
+#   @set @clear @give @take @quest @bg @sfx @goto @label @open layar[:isi] @go area penanda
 
 == di_luar
 player/worried: Sepi sekali. Dulu di sini ada tukang bakso, anak-anak main sepeda... || So quiet. There used to be a noodle cart here, kids on bikes...

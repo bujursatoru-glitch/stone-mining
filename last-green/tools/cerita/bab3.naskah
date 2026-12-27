@@ -1,0 +1,170 @@
+# Bab 3, Gedung Tanpa Penghuni, dan Bab 4, Kebun di Atas Beton.
+
+== taman_masuk
+@bg cg_taman
+-: Taman kota. Pohon-pohon menelan air mancur, patung, dan bangku tempat orang dulu makan siang. || The city park. Trees have swallowed the fountain, the statues and the benches where people used to eat lunch.
+player/surprised: Indah. Itu yang paling menakutkan. || It's beautiful. That's the scariest part.
+@bg
+-: Di seberang, lampu senter berkedip dari jendela mal. Tiga pendek, tiga panjang, tiga pendek. || Across the way, a torch blinks from a window of the mall. Three short, three long, three short.
+player/determined: Ada orang. || There are people.
+
+== mal_masuk
+player/worried: Gelap. Tapi lampu daruratnya masih punya saklar. || Dark. But the emergency lights still have a switch.
+-: Seseorang menulis di pintu kaca dengan lipstik: JANGAN NYALAKAN LAMPU. || Someone has written on the glass door in lipstick: DON'T TURN ON THE LIGHTS.
+-: Di atrium, sesuatu yang buta mondar-mandir dan mengendus lantai. || In the atrium, something blind paces back and forth, sniffing the floor.
+@quest s_lampu
+
+== laras_pintu
+laras/worried: Ssst! Jangan ketuk. Dia di atrium. Dia tidak punya mata, tapi telinganya... || Shh! Don't knock. It's in the atrium. It has no eyes, but its ears...
+player/surprised: Kalian yang memberi sinyal senter? || Were you the ones signalling with the torch?
+laras/neutral: Laras. Dulu dokter jaga. Di sini juga ada Pak Jaya. Pintunya macet waktu listrik mal putus. || Laras. I was an ER doctor. Pak Jaya is here too. The door jammed when the mall lost power.
+jaya/angry: Bilang padanya jangan sentuh saklar! Mesin-mesin itu berburu listrik. Sekali lampu menyala, mereka datang semua. || Tell them not to touch the switches! Those machines hunt electricity. One light goes on and they all come.
+laras/determined: Ada kunci cadangan di laci kantor pengelola, lantai utara. Atau kamu bisa nyalakan listriknya, dan kita lari. Terserah kamu. || There's a spare key in the manager's office drawer, on the north side. Or you can turn the power on and we run for it. Your call.
+
+== laras_kunci
+laras/worried: Kunci cadangannya di laci kantor pengelola, sisi utara. Pelan-pelan, ya. || The spare key is in the manager's office drawer, north side. Go slowly.
+
+== laras_bebas
+laras/happy: Terbuka! || It's open!
+jaya/surprised: Bocah ini... sendirian ke sini? || This kid... came here alone?
+[daya_mal] jaya/angry: Dan menyalakan lampu sialan itu! Dengar? Mereka sudah di atrium! || And turned on those damned lights! Hear that? They're already in the atrium!
+[!daya_mal] laras/happy: Tanpa menyalakan satu lampu pun. Aku berutang padamu. Ini, sisa persediaan rumah sakit. || Without turning on a single light. I owe you. Here, the last of the hospital's stock.
+[!daya_mal] @give obat 1
+[!daya_mal] @set tanpa_lampu
+laras/neutral: Kami punya kamp di sudut barat taman. Kalau butuh tempat berbaring, datanglah. || We have a camp in the west corner of the park. If you need a place to lie down, come by.
+jaya/worried: Kalau dia selamat sampai sana. || If they make it that far.
+
+== kamp_kenal
+laras/happy: Kamu sampai. Duduk, minum. Hangat. || You made it. Sit, drink. It's warm.
+laras/neutral: Dari Blok C, ya? Jaket itu. Aku kenal emblemnya. || You're from Block C, right? That jacket. I know the patch.
+player/surprised: Kamu warga Blok C? || You're from Block C?
+laras/sad: Kami dulu tujuh belas orang. Berlindung di stasiun. Sampai spora itu datang, dan pintu atasnya dipaku. || We were seventeen. Sheltering in the station. Until the spores came, and the upper door was nailed shut.
+laras/sad: Aku dan Pak Jaya keluar lewat terowongan. Yang lain... kamu pasti sudah melihatnya. Di peron itu. || Pak Jaya and I got out through the tunnel. The others... you must have seen them. On that platform.
+player/sad: ... || ...
+-: Gumaman di balik tudung itu. Banyak suara. || The murmurs under that cap. So many voices.
+* Mereka sudah tenang sekarang. || They're at peace now. -> a {hibur_laras}
+* Maaf. Aku tidak tahu itu mereka. || I'm sorry. I didn't know it was them. -> b {minta_maaf}
+@label a
+laras/sad: Terima kasih. Sudah lama aku ingin ada yang mengucapkannya. || Thank you. I've waited a long time for someone to say it.
+@goto lanjut
+@label b
+laras/neutral: Jangan minta maaf. Kamu melakukan apa yang kami tidak sanggup. || Don't be sorry. You did what we couldn't bring ourselves to do.
+@label lanjut
+jaya/angry: Tanyakan padanya siapa yang memaku pintu itu. Ayo, tanya. || Ask who nailed that door. Go on, ask.
+@set kenal_kamp
+@set bab3_tamat
+@open chapter_end:bab3
+
+== jaya_diam
+jaya/neutral: Bicara dengan Laras dulu. Aku sedang tidak ingin ramah. || Talk to Laras first. I'm in no mood to be friendly.
+
+== jaya_konflik
+jaya/angry: Raka. Satpam kesayangan kalian. Dia yang memegang palunya. || Raka. Your beloved guard. He was the one holding the hammer.
+player/surprised: Raka...? || Raka...?
+jaya/angry: Kami memanggil namanya dari balik pintu. Palunya berhenti. Lalu dia lanjut. || We called his name from behind that door. The hammer stopped. Then he went on.
+laras/sad: Spora sudah sampai tangga, Pak. Kalau pintu itu tidak ditutup, satu blok ikut habis. || The spores had reached the stairs, Pak. If that door had stayed open, the whole block would've been lost.
+jaya/sad: Aku tahu! Aku tahu itu, Laras. Tapi biarkan aku marah pada seseorang. || I know! I know that, Laras. But let me be angry at someone.
+* Dia menghitung kalian setiap malam. Tujuh belas, satu per satu. || He counts you every night. All seventeen, one by one. -> a {bela_raka}
+* Kamu berhak marah. || You have every right to be angry. -> b {dengar_jaya}
+@label a
+jaya/surprised: ...Dia masih menghitung? || ...He still counts us?
+jaya/sad: Kalau begitu bilang padanya. Dua masih hidup. Suruh dia berhenti di lima belas. || Then tell him. Two are still alive. Tell him to stop at fifteen.
+@goto lanjut
+@label b
+jaya/sad: Tujuh tahun aku menunggu ada yang bilang begitu. Lucu, ternyata tidak mengubah apa-apa. || Seven years I've waited for someone to say that. Funny. It doesn't change anything.
+@label lanjut
+laras/determined: Kita tidak bisa hidup dari kaleng selamanya. Di rumah kaca itu ada benih VERDANT yang asli. Yang belum disentuh HELIX. Tanah di sini bisa ditanami lagi. || We can't live on cans forever. In that greenhouse there are original VERDANT seeds. Ones HELIX never touched. We could farm this soil again.
+jaya/neutral: Ini kuncinya. Aku tukang kebunnya, dulu. Sekarang ada yang tinggal di dalam, dan itu bukan aku. || Here's the key. I was the gardener once. Something else lives there now, and it isn't me.
+@set janji_kamp
+@set kunci_kebun
+
+== laras_kamp
+laras/neutral: Kalau dadamu sesak, itu spora. Penawar bisa kamu masak di dapur, atau ambil dariku kalau sedang ada. || If your chest feels tight, that's the spores. You can cook a remedy in the kitchen.
+[janji_kamp&!maw_kalah] laras/worried: Bawa suar ke rumah kaca. Akar di sana cuma mundur kalau dibakar. || Take flares to the greenhouse. The roots there only back off when burned.
+[malam_bersama&!raka_gugur] laras/worried: Kalian benar-benar mau masuk ke menara itu. Pulanglah, ya. Semuanya. || You're really going into that tower. Come back, okay? All of you.
+
+== jaya_kamp
+jaya/neutral: Rumah kacanya di timur laut taman. Hati-hati dengan yang berakar di bawah lantai. || The greenhouse is in the northeast of the park. Watch out for what's rooted under the floor.
+
+== kaca_masuk
+player/surprised: Hangat. Seperti di dalam mulut. || It's warm. Like the inside of a mouth.
+-: Di ujung utara, akar sebesar lengan menutup pintu ke ruang tanam utama. || At the north end, roots as thick as arms seal the door to the main planting hall.
+
+== kaca_butuh_suar
+player/worried: Terlalu tebal untuk dipotong. Harus dibakar. Aku butuh satu suar. || Too thick to cut. It has to burn. I need a flare.
+
+== kaca_akar
+-: Akar itu mendesis dan melepaskan pegangannya. Lantai di baliknya bergetar. || The roots hiss and let go. The floor beyond them trembles.
+player/determined: Sudah tahu aku di sini, rupanya. || So it knows I'm here.
+
+== bos_maw
+-: Bukan bunga. Bukan binatang. Sebuah rahang yang belajar menunggu di bawah tanah. || Not a flower. Not an animal. A set of jaws that learned to wait under the ground.
+player/determined: Dia menggigit dari bawah. Kalau meleset, kepalanya tersangkut. Itu kesempatanku. || It bites from below. If it misses, its head gets stuck. That's my chance.
+
+== kaca_benih
+-: Di tempat rahang itu berakar, ada satu petak tanah yang tetap bersih. Tiga benih, hijau pucat, berdenyut pelan. || Where the jaws were rooted, one patch of soil stayed clean. Three seeds, pale green, pulsing softly.
+player/surprised: Dia bukan menjaga wilayah. Dia menjaga ini. || It wasn't guarding territory. It was guarding these.
+player/sad: Yang terakhir hijau, Bu. Yang ini belum pernah disentuh siapa-siapa. || The last green, Mom. No one's ever touched this one.
+@quest s_kebun
+
+== laras_benih
+laras/surprised: Tiga benih! Tanam di bedeng sebelah timur alun-alun. Tanahnya sudah kami bersihkan. || Three seeds! Plant them in the beds east of the plaza. We've cleaned the soil.
+
+== laras_kebun
+laras/happy: Lihat. Tiga hari, dan sudah setinggi mata kaki. Pak Jaya menyiraminya sambil bersiul. Aku tidak pernah dengar dia bersiul. || Look. Three days and it's already ankle-high. Pak Jaya whistles while he waters it. I'd never heard him whistle.
+
+== jaya_kaca
+jaya/neutral: Kamu membunuh penjaga kebunku, atau menyelamatkannya. Aku belum memutuskan. || You either killed my garden's keeper or saved it. I haven't decided.
+[bela_raka] jaya/sad: Katakan pada Raka... tidak. Nanti kukatakan sendiri. || Tell Raka... no. I'll tell him myself, someday.
+
+== mira_tanya
+mira/sad: Aku sudah tanya soal pintu itu. Raka bilang "nanti". Lalu dia menyapu lantai yang sudah bersih. || I asked about that door. Raka said "later". Then he swept a floor that was already clean.
+[quest:bab3] mira/neutral: Ada sinyal senter dari mal di taman kota, kan? Pergilah. Aku akan memutar rekaman ibumu lagi, siapa tahu ada yang terlewat. || There was a torch signal from the mall by the park, right? Go. I'll play your mother's recording again, in case we missed something.
+[kenal_kamp] mira/happy: Dua orang Blok C masih hidup! Raka tidak bicara apa-apa waktu kuceritakan. Dia cuma keluar sebentar. Matanya merah waktu kembali. || Two people from Block C are alive! Raka didn't say a word when I told him. He just stepped outside. His eyes were red when he came back.
+
+== raka_kursi
+raka/neutral: Hei. Bisa bantu orang tua ini sebentar? Meja kita empat kursi, tapi yang satu kakinya patah. || Hey. Give an old man a hand? Our table has four chairs, but one has a broken leg.
+player/neutral: Kita cuma bertiga. || There are only three of us.
+raka/happy: Makanya. Satu kursi kosong itu penting. Supaya yang belum pulang tahu tempatnya masih ada. || Exactly. One empty chair matters. So whoever isn't home yet knows their place is still here.
+raka/neutral: Empat kayu, dua besi. Aku yang pegang palu, kamu yang pegang kayunya. || Four wood, two metal. I'll hold the hammer, you hold the wood.
+@quest s_kursi
+
+== raka_kursi_beri
+@take kayu 4
+@take besi 2
+-: Kalian bekerja sampai sore. Raka memukul paku dengan ragu, seperti orang yang takut pada bunyi palu. || You work until late afternoon. Raka drives the nails hesitantly, like someone afraid of the sound of a hammer.
+player/worried: Kamu tidak apa-apa? || Are you all right?
+raka/sad: Terakhir kali aku memegang palu, aku menutup sesuatu. Rasanya enak, membuat sesuatu untuk diduduki orang. || Last time I held a hammer, I was closing something. It feels good to make something for people to sit on.
+mira/happy: Miring. || It's crooked.
+raka/happy: Berkarakter. || It has character.
+@set kursi_dibuat
+
+== raka_malam
+@bg cg_malam
+-: Malam itu listrik stabil. Mira memasak sup terlalu asin. Tidak ada yang protes. || That night the power holds steady. Mira makes the soup too salty. Nobody complains.
+mira/happy: Kalau semua ini selesai, aku mau buka bengkel. "Mira dan Rekan". || When all this is over, I'm opening a workshop. "Mira and Partners".
+raka/neutral: Rekannya siapa? || Who are the partners?
+mira/happy: Kalian. Digaji sup. || You two. Paid in soup.
+-: Mira tertidur di sofa lebih dulu. Raka menyelimutinya, lalu duduk di sebelahmu, lama. || Mira falls asleep on the sofa first. Raka covers her with a blanket, then sits beside you for a long time.
+raka/sad: Aku yang memaku pintu itu, {nama}. || I nailed that door, {nama}.
+raka/sad: Damar, ayah Mira, yang menyuruh. Dari dalam. "Tutup, Ka. Jangan sampai anakku ikut." Lalu aku mendengar yang lain memanggil. Dan aku lanjut memukul. || Damar, Mira's father, told me to. From inside. "Close it, Ka. Don't let it reach my daughter." Then I heard the others calling. And I kept hammering.
+-: Dari dompetnya ia mengeluarkan foto kecil. Seorang laki-laki tertawa sambil memegang kunci pipa. || From his wallet he takes a small photo. A man laughing, holding a pipe wrench.
+raka/sad: Aku mengambilnya dari dinding itu. Tujuh tahun aku tidak berani memberikannya. || I took it from that wall. For seven years I haven't had the courage to give it to her.
+* Beri tahu dia. Malam ini. || Tell her. Tonight. -> a {jujur_raka}
+* Tunggu sampai kita pulang dari HELIX. || Wait until we're back from HELIX. -> b
+@label a
+raka/worried: Dia akan membenciku. || She'll hate me.
+player/neutral: Mungkin. Tapi dia akan tahu wajah ayahnya. || Maybe. But she'll know her father's face.
+-: Raka membangunkan Mira. Kamu keluar, memberi mereka waktu. Ketika kamu kembali, Mira memegang foto itu dengan dua tangan, dan kepalanya bersandar di bahu Raka. || Raka wakes Mira. You step outside to give them time. When you come back, Mira is holding the photo with both hands, her head resting on Raka's shoulder.
+mira/sad: Dia tertawanya mirip aku. || He laughs like me.
+@goto lanjut
+@label b
+raka/neutral: Setelah pulang, kalau begitu. Aku janji. || After we're back, then. I promise.
+-: Ia menyimpan foto itu lagi, rapi, seperti menyimpan sesuatu yang bisa pecah. || He puts the photo away again, neatly, like something that might break.
+@label lanjut
+@bg
+raka/determined: Besok aku ikut. Kakiku sudah kuat. Dan aku tidak mau menunggu di sisi luar pintu lagi. || I'm coming tomorrow. My leg is strong enough. And I won't wait on the outside of a door again.
+@set malam_bersama
+@set raka_ikut
+@set bab4_tamat
+@open chapter_end:bab4

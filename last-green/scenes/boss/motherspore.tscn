@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/boss/mother_spore.gd" id="1_dhtjv"]
+[ext_resource type="Shader" path="res://shaders/robot.gdshader" id="2_6ta25"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/motherspore.tres" id="3_u3buu"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_372cx"]
+shader = ExtResource("2_6ta25")
+shader_parameter/eye = null
+shader_parameter/swap = null
+shader_parameter/flash = null
+shader_parameter/off = null
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_dhs0s"]
+radius = 30.0
+
+[node name="Motherspore" type="CharacterBody2D" unique_id=460484198]
+collision_layer = 4
+motion_mode = 1
+script = ExtResource("1_dhtjv")
+kind = "motherspore"
+base_hp = 860.0
+one_side = true
+body = 30.0
+phase_at = Array[float]([0.66, 0.33])
+armor = Vector2(0.9, 1)
+open_factor = 1.7
+family = "mutan"
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1993306236]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=645808819]
+material = SubResource("ShaderMaterial_372cx")
+sprite_frames = ExtResource("3_u3buu")
+animation = &"idle_s"
+centered = false
+offset = Vector2(-72, -120)
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1677442875]
+position = Vector2(0, -8)
+shape = SubResource("CircleShape2D_dhs0s")

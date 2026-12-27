@@ -2,7 +2,8 @@ class_name BossPattern
 extends Node
 ## Satu pola serangan bos. tick() mengembalikan true ketika pola selesai.
 
-var b: Brute
+var b: Boss
+var arg: Dictionary = {}
 
 
 func enter() -> void:

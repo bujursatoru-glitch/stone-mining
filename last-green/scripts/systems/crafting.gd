@@ -31,6 +31,9 @@ static func craft(r: RecipeData, station: int) -> bool:
 	var n := r.amount
 	if Game.skill("rangkai_ganda") and DB.item(r.result).category == ItemData.Category.GADGET:
 		n += 1
+	# Perabot rumah aman memberi hasil tambahan di tempatnya.
+	if (Game.flag("rumah_meja") and r.station == RecipeData.Station.WORKBENCH and DB.item(r.result).category == ItemData.Category.GADGET) or (Game.flag("rumah_dapur") and r.station == RecipeData.Station.KITCHEN):
+		n += 1
 	if Game.give(r.result, n) > 0:
 		Game.bag.from_data(before)
 		return false

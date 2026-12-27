@@ -1,5 +1,5 @@
 extends RefCounted
-## Menyusun semua area Bab 1 menjadi scenes/world/levels/*.tscn.
+## Menyusun area Bab 1 (dan memanggil build_levels_v2.gd untuk Bab 2-5) menjadi scenes/world/levels/*.tscn.
 ##   godot --headless --path . -s tools/godot/run.gd -- build_levels [nama_area ...]
 ## Hasilnya scene biasa: bisa dibuka dan digeser di editor. Menjalankan ulang skrip ini menimpanya.
 
@@ -15,6 +15,8 @@ func run(only: PackedStringArray) -> void:
 			k = Kit.new()
 			call(n)
 			k.save()
+	var late: RefCounted = load("res://tools/godot/build_levels_v2.gd").new()
+	late.run(only)
 
 
 # ======================================================================= RUSUN
@@ -175,12 +177,17 @@ func laundry() -> void:
 	k.note("peta_raka", "meja_peta", 5.6 * T, 8.0 * T, "tahu_taman")
 	k.loot("peti", 1.8 * T, 7.4 * T, "", {"perban": 1, "air_bersih": 1, "sarden": 1}, false, "laundry:peti")
 	k.prop("pot", 10.4 * T, y0 + 12)
-	k.npc("raka", 7.2 * T, 9.2 * T, "sw", "guard", "", [
+	k.npc("raka", 7.2 * T, 9.2 * T, "sw", "guard", "!raka_ikut&!raka_gugur", [
+		"step:bab4/malam|raka_malam", "step:s_kursi/serahkan|raka_kursi_beri", "bab3_tamat&!quest:s_kursi&!done:s_kursi|raka_kursi", "bab2_tamat|raka_peta", "bab2_mulai|raka_bab2",
 		"inti_terpasang&!bab1_tamat|tamat", "bab1_tamat|raka_akhir", "step:s_obat/serahkan|raka_obat_beri", "past:utama/rakit_senjata&!b07_kalah&!dengar_b07|raka_kartu",
 		"kenal_raka&!quest:s_obat&!done:s_obat|raka_luka", "past:utama/rakit_senjata&!b07_kalah|raka_gerbang", "step:utama/rakit_senjata|raka_rakit", "step:utama/perbaiki_generator|raka_pasang", "kenal_raka|raka_tunggu", "|raka_kenal"])
 	k.mark("raka", 7.2 * T, 9.7 * T)
 	# Bengkel kecil
-	k.prop("radio", 12.8 * T, y0 + 18)
+	var hiss := k.action("radio", 12.8 * T, y0 + 18, "ui.dengarkan", "laundry:radio")
+	hiss.condition = "bab2_mulai"
+	hiss.flag = &"sinyal_apt"
+	hiss.dialogue = "radio_apt"
+	hiss.sound = "radio"
 	var bench := Station.new()
 	bench.station = RecipeData.Station.WORKBENCH
 	bench.prompt = "ui.pakai_meja"
@@ -225,9 +232,30 @@ func laundry() -> void:
 	var sprout := k.flag_prop("tunas", 20.2 * T, 13.4 * T + 1, "benih_ditanam", "", true)
 	sprout.solid = false
 	k.glow("green", 20.4 * T, 12.8 * T, 0.8, 0.1, false, "benih_ditanam", 0.7)
-	k.npc("mira", 15.8 * T, 12.9 * T, "s", "idle", "mira_bebas", [
+	k.npc("mira", 15.8 * T, 12.9 * T, "s", "idle", "mira_bebas&!mira_ikut", [
+		"step:epilog/pulang|epilog_pulang", "epilog_pulang|mira_epilog", "step:s_protokol/serahkan|mira_protokol", "step:s_apt12/serahkan|mira_kaset", "raka_ikut|mira_bab5", "bab2_tamat|mira_tanya",
+		"step:bab2/siap|mira_siap", "step:bab2/masker|mira_masker", "step:bab2/rapat|bab2_rapat",
 		"bab1_tamat|mira_akhir", "step:s_foto/serahkan|mira_foto_beri", "generator_nyala&!quest:s_foto&!done:s_foto|mira_foto", "generator_nyala|mira_santai", "kenal_raka|mira_tunggu", "|mira_sampai"])
 	k.mark("mira", 15.8 * T, 13.4 * T)
+	# Papan rencana dan perabot hasil peningkatan rumah aman
+	var plan := HomeBoard.new()
+	plan.condition = "generator_nyala"
+	k.thing(plan, "surat", 4.4 * T, 12.4 * T, "laundry:rencana")
+	k.mark("rencana", 4.4 * T, 12.9 * T)
+	var lab := Station.new()
+	lab.station = RecipeData.Station.RESEARCH
+	lab.prompt = "ui.meja_riset"
+	lab.condition = "rumah_riset"
+	lab.hide_when_false = true
+	k.thing(lab, "meja_riset", 2.4 * T, 11.0 * T, "laundry:riset")
+	k.flag_prop("rak_obat", 6.4 * T, y1 + 18, "rumah_medis", "", true)
+	k.flag_prop("papan_misi", 8.6 * T, y1 + 14, "rumah_papan", "", true)
+	k.flag_prop("barikade", 14.0 * T, 13.6 * T, "rumah_barikade", "", true)
+	k.flag_prop("kursi_raka", 7.6 * T, 7.4 * T, "kursi_dibuat&!raka_gugur", "", true)
+	k.flag_prop("kursi_raka", 7.6 * T, 7.4 * T, "raka_gugur", "", true)
+	k.flag_prop("lentera", 6.6 * T, 7.0 * T, "raka_gugur", "", true)
+	k.glow("warm", 6.8 * T, 6.6 * T, 0.8, 0.2, false, "raka_gugur", 0.6)
+	k.flag_prop("foto17", 15.8 * T, y1 - 8, "foto_diserahkan", "", true)
 	k.decal("keset", 11 * T, 13.6 * T)
 	k.glow("warm", 11 * T, 14.4 * T, 0.8)
 	k.zone(11 * T, 13.2 * T, 90, 40, {"flag": &"di_laundry"})
@@ -379,6 +407,7 @@ func distrik() -> void:
 	_street()
 	_park()
 	_secret()
+	_late()
 	_nature()
 	_edges()
 
@@ -450,10 +479,15 @@ func _buildings() -> void:
 	k.prop("rumah4", 11.0 * T, m)
 	_way("rusun", 20.0 * T, m, 0, "rusun", "rusun", 14.0)
 	k.zone(20 * T, m + 44, 180, 70, {"flag": &"di_luar", "dialogue": "di_luar"})
-	k.prop("kos", 33.0 * T, m)
+	_way("kos", 33.0 * T, m, 0, "apt12", "apt12")
 	_way("minimarket", 57.0 * T, m, 0, "minimarket", "minimarket")
 	_way("apotek", 67.0 * T, m, -33, "apotek", "apotek")
 	k.prop("metro", 74.0 * T, m)
+	var sub := k.door("metro", "masuk", 74.0 * T, m + 10)
+	sub.prompt = "ui.masuk"
+	sub.locked_unless = "punya_masker"
+	sub.locked_text = "ui.terkunci_metro"
+	k.mark("metro", 74.0 * T, m + 36)
 	k.zone(74.0 * T, m + 20, 120, 60, {"place": "tempat.metro", "flag": &"lihat_metro", "dialogue": "metro"})
 	k.glow("cyan", 74.0 * T, m - 40, 0.9, 0.3, false, "bab1_tamat", 1.4)
 	var s := 50.4 * T
@@ -609,6 +643,48 @@ func _park() -> void:
 	a.boss_at = Vector2(0, -10)
 	a.gate_at = Vector2(0, y0 - 50.6 * T)
 	k._add(k.root, a)
+
+
+func _late() -> void:
+	# Bab 2 dan seterusnya: mutan mulai mengisi distrik.
+	k.root.hunters.assign(["crawler+crawler", "hound+hound", "sporeling+sporeling+sporeling", "drone+crawler", "stalker"])
+	k.root.hunter_flag = "bab1_tamat"
+	k.robot("stalker", 24.8 * T, 24.2 * T, [], "bab2_mulai")
+	k.robot("sporeling", 70.0 * T, 33.6 * T, [[-90, 10], [-40, 0]], "bab2_mulai")
+	k.robot("sporeling", 72.4 * T, 34.8 * T, [[-40, 0]], "bab2_mulai")
+	k.robot("grazer", 34.0 * T, 24.4 * T, [[-60, 10], [50, 20]], "bab2_mulai")
+	k.robot("hound", 54.0 * T, 35.0 * T, [[-120, 10], [100, 0]], "bab2_tamat")
+	k.robot("hound", 14.0 * T, 53.6 * T, [[-36, 0], [100, 0]], "bab2_tamat")
+	k.robot("weaver", 36.6 * T, 37.6 * T, [[-80, 0], [80, 0]], "bab2_tamat")
+	k.robot("bulwark", 44.4 * T, 36.4 * T, [[-140, 0], [140, 0]], "bab3_tamat")
+	k.robot("reclaimer", 48.8 * T, 36.0 * T, [[-60, 0], [80, 10]], "bab3_tamat")
+	k.spore(70.6 * T, 35.4 * T, 260, 130, 7.0, "spora_kalah")
+	k.decal("spora1", 71.0 * T, 35.6 * T)
+	k.decal("spora2", 68.4 * T, 36.2 * T)
+	# Makam di kebun rahasia
+	var grave := k.action("makam", 23.2 * T, 44.2 * T, "ui.antar", "distrik:makam")
+	grave.condition = "epilog_pulang"
+	grave.hide_when_false = true
+	grave.flag = &"makam_raka"
+	grave.dialogue = "epilog_makam"
+	grave.sound = "ambil_penting"
+	k.mark("makam", 23.2 * T, 45.2 * T, "n")
+	k.npc("mira", 24.6 * T, 45.0 * T, "w", "idle", "epilog_pulang&!tamat", [])
+	k.npc("jaya", 21.6 * T, 45.4 * T, "e", "idle", "epilog_pulang&!tamat", [])
+	k.flag_prop("pohon_muda", 24.0 * T, 43.8 * T, "tamat", "", true)
+	# Pertahanan rumah aman
+	var fix := k.action("", 17.0 * T + 36, 50.4 * T + 12, "ui.perbaiki_pintu", "distrik:pintu_rusak")
+	fix.condition = "pintu_rusak"
+	fix.needs = {"kayu": 2, "besi": 2}
+	fix.repeatable = true
+	fix.clears = &"pintu_rusak"
+	fix.sound = "rakit"
+	fix.rank = 1.0
+	fix.reach = 14.0
+	var siege := Siege.new()
+	siege.name = "Serangan"
+	siege.position = Vector2(17.0 * T + 36, 50.4 * T + 14)
+	k._add(k.root, siege)
 
 
 func _secret() -> void:

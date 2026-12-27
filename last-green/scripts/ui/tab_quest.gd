@@ -1,6 +1,6 @@
 class_name TabQuest
 extends HBoxContainer
-## Buku misi: misi berjalan, misi selesai, dan catatan yang sudah ditemukan.
+## Buku misi: misi berjalan, misi selesai, catatan yang sudah ditemukan, dan arsip makhluk.
 
 var _detail: VBoxContainer
 
@@ -32,6 +32,11 @@ func _ready() -> void:
 		list.add_child(UiKit.label(tr("ui.catatan"), 12, UiKit.CREAM))
 		for n: String in notes:
 			list.add_child(_entry(tr("catatan.%s.judul" % n), _show_note.bind(n), &"i_buku"))
+	var known: Array = Game.flags.get("arsip", [])
+	if not known.is_empty():
+		list.add_child(UiKit.label("%s  %d/%d" % [tr("ui.arsip"), known.size(), RobotAttack.KINDS.size()], 12, Color("d9a2ff")))
+		for k: String in known:
+			list.add_child(_entry(tr("musuh." + k), _show_enemy.bind(k), &"i_tengkorak"))
 	if first != &"":
 		_show_quest(first)
 
@@ -63,6 +68,20 @@ func _show_quest(id: StringName) -> void:
 			_show_quest(id), true)
 		b.disabled = Game.quests.tracked == id
 		_detail.add_child(b)
+
+
+## Arsip makhluk: gambar, keluarga, dan cara menghadapinya. Terisi setelah pemain pernah berhadapan dengannya.
+func _show_enemy(k: String) -> void:
+	UiKit.clear(_detail)
+	var path := "res://data/characters/%s.tres" % k
+	var frames: SpriteFrames = (load(path) as RobotData).frames if ResourceLoader.exists(path) else load("res://assets/enemies/%s.tres" % k)
+	_detail.add_child(UiKit.label(tr("musuh." + k), 15, UiKit.AMBER, true))
+	var pic := UiKit.icon(frames.get_frame_texture("idle_s", 0), 104)
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pic.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	_detail.add_child(pic)
+	_detail.add_child(UiKit.label(tr("keluarga." + (RobotManager.family(k) if ResourceLoader.exists(path) else "bos")), 11, UiKit.DIM))
+	_detail.add_child(UiKit.label(tr("musuh.%s.info" % k), 12, UiKit.CREAM, true))
 
 
 func _show_note(n: String) -> void:

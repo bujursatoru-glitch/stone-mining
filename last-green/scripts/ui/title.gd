@@ -121,19 +121,23 @@ func _new_game() -> void:
 	var pick := {"v": 1}
 	var h := UiKit.hbox(4)
 	var bs: Array[Button] = []
-	for i in 3:
+	for i in 4:
 		var b := UiKit.button(tr("ui.sulit_%d" % i), func() -> void:
 			pick.v = i
 			info.text = tr("ui.sulit_info_%d" % i)
-			for k in 3:
+			for k in 4:
 				bs[k].set_pressed_no_signal(k == i))
 		b.toggle_mode = true
 		b.set_pressed_no_signal(i == 1)
+		b.disabled = i == 3 and not Settings.value("finished")
+		b.add_theme_font_size_override("font_size", UiKit.fs(11))
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		bs.append(b)
 		h.add_child(b)
 	v.add_child(h)
 	v.add_child(info)
+	if not Settings.value("finished"):
+		v.add_child(UiKit.label(tr("ui.sulit_kunci"), 10, UiKit.DIM, true))
 	if not SaveGame.peek(SaveGame.AUTO).is_empty():
 		v.add_child(UiKit.label(tr("ui.ganti_otomatis"), 11, UiKit.AMBER, true))
 	v.add_child(UiKit.button(tr("ui.mulai"), func() -> void: Router.start_new(e.text, pick.v), true, DB.ui_icon(&"i_main")))

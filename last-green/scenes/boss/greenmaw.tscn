@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/boss/green_maw.gd" id="1_wvffy"]
+[ext_resource type="Shader" path="res://shaders/robot.gdshader" id="2_aposm"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/greenmaw.tres" id="3_0xiou"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_857l4"]
+shader = ExtResource("2_aposm")
+shader_parameter/eye = null
+shader_parameter/swap = null
+shader_parameter/flash = null
+shader_parameter/off = null
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_cx308"]
+radius = 30.0
+
+[node name="Greenmaw" type="CharacterBody2D" unique_id=1795397417]
+collision_layer = 4
+motion_mode = 1
+script = ExtResource("1_wvffy")
+kind = "greenmaw"
+base_hp = 1500.0
+one_side = true
+body = 30.0
+phase_at = Array[float]([0.65, 0.32])
+armor = Vector2(0.8, 1)
+open_factor = 1.7
+family = "hibrida"
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1639233956]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1562966502]
+material = SubResource("ShaderMaterial_857l4")
+sprite_frames = ExtResource("3_0xiou")
+animation = &"idle_s"
+centered = false
+offset = Vector2(-84, -108)
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1888972718]
+position = Vector2(0, -8)
+shape = SubResource("CircleShape2D_cx308")

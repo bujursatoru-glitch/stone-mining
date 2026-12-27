@@ -406,40 +406,172 @@ func craft(id: StringName, station_uid: String) -> bool:
 
 
 # ---------------------------------------------------------------- bos
-func boss(limit := 240.0) -> bool:
+var hurt := 0.0  ## jumlah kesehatan yang hilang selama pertarungan bos terakhir
+var tough := false  ## uji mekanik: kesehatan dijaga supaya pola tetap teruji sampai akhir
+var seen := {}  ## pola bos yang sudah muncul
+var opened := 0  ## berapa kali celahnya terbuka
+
+
+## Bertarung melawan bos apa pun dengan cara pemain: membaca tanda di lantai, memakai benda arena, dan memukul saat celahnya terbuka.
+func boss(limit := 240.0, win := "b07_kalah") -> bool:
 	_hp_low = 100.0
-	while limit > 0.0 and not Game.flag("b07_kalah"):
+	var home := Game.level_id
+	var arena := func() -> bool: return world.boss != null
+	var was_open := false
+	var hp := Game.health
+	while limit > 0.0 and not Game.flag(win):
 		if await settle():
-			if world and world.boss == null and Game.level_id == "distrik":
-				await walk(world.level.marker("arena"), 30.0, 40.0, func() -> bool: return world.boss != null)
+			hp = Game.health
 			continue
-		var b := world.boss as Brute
+		if Game.level_id != home:
+			fail = "keluar dari area bos"
+			return false
+		var b := world.boss as Boss
 		if b == null:
-			await walk(world.level.marker("arena"), 30.0, 40.0, func() -> bool: return world.boss != null)
+			await walk(world.level.marker("arena"), 30.0, 40.0, arena)
+			limit -= 1.0
 			continue
-		if not player.control or not b.awake or b.dead:
-			await frame()
-			limit -= 1.0 / 60.0
-			continue
-		_heal()
-		var to := b.global_position - player.global_position
-		var d := to.length()
-		var v := Vector2.ZERO
-		if b.exposed:
-			if d > 44.0:
-				v = to.normalized()
-			else:
-				v = to.normalized() * 0.3
-				button("attack")
-		else:
-			v = to.normalized().rotated(PI / 2.0) - to.normalized() * (0.9 if d < 130.0 else -0.4)
-			if not b.arena.grow(-30.0).has_point(player.global_position + v * 20.0):
-				v = (b.arena.get_center() - player.global_position).normalized().rotated(0.7)
-			if b.pattern_name == "charge" and _dodge_wait <= 0.0 and d < 110.0:
-				button("dodge")
-				_dodge_wait = 0.9
-		stick(v)
 		limit -= 1.0 / 60.0
+		if not player.control or not b.awake or b.dead:
+			stick(Vector2.ZERO)
+			await frame()
+			continue
+		if Game.health < hp:
+			hurt += hp - Game.health
+		if tough:
+			Game.health = maxf(Game.health, 70.0)
+		hp = Game.health
+		seen[b.pattern_name] = true
+		if b.exposed and not was_open:
+			opened += 1
+		was_open = b.exposed
+		_heal()
+		var plan := _plan(b)
+		var at := player.global_position
+		var goal: Vector2 = plan.goal
+		var prey: Node2D = plan.get("hit")
+		var pull: Interactable = plan.get("use")
+		var danger := _danger(b, at)
+		var v := Vector2.ZERO
+		if danger > 0.0 or at.distance_to(goal) > float(plan.get("near", 8.0)):
+			v = _steer(b, at, goal)
+		if danger >= 2.0 and _dodge_wait <= 0.0 and Game.stamina > 25.0:
+			stick(v)
+			await frame()
+			button("dodge")
+			_dodge_wait = 0.95
+		elif prey and at.distance_to(prey.global_position) < 34.0 + float(prey.aim_radius()) and danger < 2.0:
+			v = (prey.global_position - at).normalized() * 0.3
+			button("attack")
+		elif pull and player.target == pull and danger < 1.0:
+			v = Vector2.ZERO
+			button("interact")
+		stick(v)
 		await frame()
 	stick(Vector2.ZERO)
-	return Game.flag("b07_kalah")
+	return Game.flag(win)
+
+
+## Tujuan saat ini: siapa yang dipukul, saklar mana yang ditekan, atau di mana berdiri.
+func _plan(b: Boss) -> Dictionary:
+	var at := player.global_position
+	var c := b.arena.get_center()
+	if b.exposed:
+		return {"goal": b.global_position + (at - b.global_position).normalized() * (b.body + 16.0), "hit": b, "near": 6.0}
+	var minion: Robot = null
+	for r: Robot in world.robots.active.values():
+		if not r.dead and r.is_targetable() and r.global_position.distance_to(at) < (150.0 if minion == null else minion.global_position.distance_to(at)):
+			minion = r
+	if minion and minion.global_position.distance_to(at) < 70.0:
+		return {"goal": minion.global_position, "hit": minion, "near": 26.0}
+	match b.kind:
+		"motherspore":
+			var best: Interactable = null
+			for s: ArenaSwitch in t.get_nodes_in_group("saklar_bos"):
+				if not s.on and (best == null or s.focus_point().distance_to(at) < best.focus_point().distance_to(at)):
+					best = s
+			if best:
+				return {"goal": best.focus_point() + (Vector2(0, 26) if best.focus_point().y < c.y else Vector2(0, -26)), "use": best, "near": 5.0}
+		"saint":
+			var p := _nearest(Anchor.living((b as IronSaint).pylons), at)
+			if p:
+				return {"goal": p.global_position + (p.global_position - b.global_position).normalized() * 40.0, "near": 10.0}
+		"avatar":
+			var r := _nearest(Anchor.living((b as HelixAvatar).relays), at)
+			if r and b.phase == 1:
+				return {"goal": r.global_position + (at - r.global_position).normalized() * 24.0, "hit": r, "near": 6.0}
+			if b.phase > 1:
+				return {"goal": b.global_position + (at - b.global_position).normalized() * (b.body + 16.0), "hit": b, "near": 6.0}
+	if minion:
+		return {"goal": minion.global_position, "hit": minion, "near": 26.0}
+	# Menjaga jarak sambil mengitari bos.
+	var out := (at - b.global_position).normalized()
+	return {"goal": b.in_arena(b.global_position + out.rotated(0.5) * 125.0, 40.0), "near": 10.0}
+
+
+func _nearest(list: Array[Anchor], at: Vector2) -> Anchor:
+	var best: Anchor = null
+	for n in list:
+		if best == null or n.global_position.distance_to(at) < best.global_position.distance_to(at):
+			best = n
+	return best
+
+
+## Seberapa berbahaya berdiri di titik ini: 0 aman, 1 akan kena, 2 atau lebih sebentar lagi kena.
+func _danger(b: Boss, p: Vector2) -> float:
+	var sum := 0.0
+	for m: Telegraph in [b.telegraph] + b._marks:
+		if not m.visible or m._time < 0.18:
+			continue
+		var to := p - m.global_position
+		var hit := false
+		match m._kind:
+			"circle":
+				hit = Telegraph.inside(to, m._size.x + 12.0)
+			"cone":
+				hit = to.length() < m._size.x + 14.0 and absf(angle_difference(to.angle(), m._angle)) < m._size.y + 0.25
+			"line":
+				var d := Vector2.from_angle(m._angle)
+				hit = to.dot(d) > -20.0 and to.dot(d) < m._size.x + 20.0 and absf(to.cross(d)) < m._size.y / 2.0 + 14.0
+		if hit:
+			sum += 2.0 if m._len - m._time < 0.3 else 1.0
+	if b.pattern_name == "charge" and b.velocity.length() > 150.0:
+		var to := p - b.global_position
+		var d := b.velocity.normalized()
+		if to.dot(d) > -20.0 and to.dot(d) < 170.0 and absf(to.cross(d)) < 40.0:
+			sum += 2.0
+	for s in world._shots:
+		if s.live and s.global_position.distance_to(p) < 80.0:
+			var rel: Vector2 = p - s.global_position
+			var dir: Vector2 = s.velocity.normalized() if "velocity" in s else s._vel.normalized()
+			if rel.dot(dir) > 0.0 and absf(rel.cross(dir)) < 15.0:
+				sum += 1.0
+	for c in t.get_nodes_in_group("awan_spora"):
+		if is_instance_valid(c) and c.global_position.distance_to(p) < 40.0:
+			sum += 0.45
+	return sum
+
+
+## Memilih arah terbaik dari enam belas arah: menghindari bahaya dulu, baru mendekati tujuan.
+func _steer(b: Boss, at: Vector2, goal: Vector2) -> Vector2:
+	var g := world.level.grid
+	var aim := goal
+	if not g.clear_line(at, goal):
+		var route := g.path(at, goal)
+		while route.size() > 1 and at.distance_to(route[0]) < 10.0:
+			route.remove_at(0)
+		if not route.is_empty():
+			aim = route[0]
+	var best := Vector2.ZERO
+	var best_s := _danger(b, at) * 60.0 + at.distance_to(aim)
+	for i in 16:
+		var d := Vector2.from_angle(TAU * i / 16.0)
+		var near := at + d * 16.0
+		var q := at + d * 34.0
+		if not g.is_free(near) or not b.arena.grow(-14.0).has_point(q):
+			continue
+		var s := minf(_danger(b, q), _danger(b, near) + 0.2) * 60.0 + q.distance_to(aim)
+		if s < best_s:
+			best_s = s
+			best = d
+	return best

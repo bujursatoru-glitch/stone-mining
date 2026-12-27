@@ -25,6 +25,9 @@ var _goal := Vector2.INF
 var _status_box: Control
 var _back := StyleBoxFlat.new()
 var _goal_t := 0.0
+var _noise: NoiseMeter
+var _spore: HBoxContainer
+var _sky: TextureRect
 var _recent: Dictionary = {}
 
 
@@ -51,7 +54,10 @@ func _ready() -> void:
 		refresh_quest())
 	Events.inventory_changed.connect(refresh_quest)
 	Events.level_ready.connect(func(l: Level) -> void: show_place(l.title_key))
-	Events.boss_started.connect(func(_b: Node2D) -> void: _boss_box.visible = true)
+	Events.boss_started.connect(func(b: Node2D) -> void:
+		_boss_box.visible = true
+		_boss_bar.value = 100.0
+		_boss_name.text = tr(b.get("title_key")))
 	Events.boss_health.connect(_boss_changed)
 	Events.boss_ended.connect(func(_v: bool) -> void: _boss_box.visible = false)
 	Events.flash.connect(_do_flash)
@@ -99,6 +105,21 @@ func _build_status() -> void:
 		b.size_flags_vertical = SIZE_SHRINK_CENTER
 		n.add_child(b)
 		_needs[row[1]] = b
+	var x := UiKit.hbox(4)
+	v.add_child(x)
+	x.add_child(UiKit.icon(DB.ui_icon(&"i_suara"), 14))
+	_noise = NoiseMeter.new()
+	_noise.size_flags_vertical = SIZE_SHRINK_CENTER
+	x.add_child(_noise)
+	_spore = UiKit.hbox(4)
+	_spore.add_child(UiKit.icon(DB.ui_icon(&"i_spora"), 14))
+	var sb := StatusBar.new("putih", 34.0, Color("c78cff"))
+	sb.size_flags_vertical = SIZE_SHRINK_CENTER
+	_spore.add_child(sb)
+	_needs["spora"] = sb
+	x.add_child(_spore)
+	_sky = UiKit.icon(DB.ui_icon(&"i_awan"), 14)
+	x.add_child(_sky)
 	_effects = UiKit.outlined(UiKit.label("", 10, UiKit.GREEN))
 	v.add_child(_effects)
 
@@ -159,6 +180,11 @@ func _process(delta: float) -> void:
 	(_needs["jingga"] as StatusBar).put(Game.hunger, 100.0)
 	(_needs["biru"] as StatusBar).put(Game.thirst, 100.0)
 	(_needs["putih"] as StatusBar).put(100.0 - Game.tired, 100.0)
+	_noise.put(Game.noise)
+	_spore.visible = Game.exposure > 0.5
+	if _spore.visible:
+		(_needs["spora"] as StatusBar).put(Game.exposure, 100.0)
+	_sky.visible = Weather.now() != Weather.Kind.CLEAR
 	var parts := PackedStringArray()
 	for e: String in Game.effects:
 		parts.append("%s %ds" % [tr("ui.efek_" + e), int(Game.effects[e])])
@@ -308,7 +334,7 @@ func _boss_changed(ratio: float, phase: int) -> void:
 	if not is_inside_tree():
 		return
 	create_tween().tween_property(_boss_bar, "value", ratio * 100.0, 0.18)
-	_boss_name.modulate = Color(1, 0.7, 0.62) if phase == 2 else Color.WHITE
+	_boss_name.modulate = Color(1, 0.7, 0.62) if phase >= 2 else Color.WHITE
 
 
 func _do_flash(c: Color) -> void:
@@ -324,7 +350,10 @@ class StatusBar extends Control:
 	var _shown := 1.0
 	var _back: Texture2D = load("res://assets/ui/panel/bar.png")
 
-	func _init(color: String, width: float) -> void:
+	var _tint := Color.WHITE
+
+	func _init(color: String, width: float, tint := Color.WHITE) -> void:
+		_tint = tint
 		_fill = load("res://assets/ui/panel/isi_%s.png" % color)
 		custom_minimum_size = Vector2(width, 9)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -346,7 +375,31 @@ class StatusBar extends Control:
 			draw_rect(Rect2(2 + w * _cap, 2, w * (1.0 - _cap), 5), Color("5a2a34"))
 		if _shown > _v:
 			draw_rect(Rect2(2, 2, w * _shown, 5), Color("f3ead2"))
-		var low := _v < 0.22 and fmod(Time.get_ticks_msec() * 0.001, 0.6) < 0.3
-		draw_texture_rect(_fill, Rect2(2, 2, roundf(w * _v), 5), false, Color(1.4, 1.2, 1.2) if low else Color.WHITE)
+		var low := _tint == Color.WHITE and _v < 0.22 and fmod(Time.get_ticks_msec() * 0.001, 0.6) < 0.3
+		draw_texture_rect(_fill, Rect2(2, 2, roundf(w * _v), 5), false, Color(1.4, 1.2, 1.2) if low else _tint)
 		if low:
 			queue_redraw.call_deferred()
+
+
+class NoiseMeter extends Control:
+	## Seberapa berisik pemain barusan: lima batang, dari hening sampai terdengar satu blok.
+	var _v := 0.0
+	var _n := -1
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(28, 10)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func put(v: float) -> void:
+		_v = maxf(v, _v - 0.03)
+		var n := ceili(_v * 5.0 - 0.05)
+		if n != _n:
+			_n = n
+			queue_redraw()
+
+	func _draw() -> void:
+		for i in 5:
+			var h := 3.0 + i * 1.6
+			draw_rect(Rect2(i * 5.5, 10.0 - h - 1.0, 5, h + 1.0), Color("12141d"))
+			var c := Color("2f3e46") if i >= _n else (Color("a8dc6a") if i < 2 else (Color("f0a93a") if i < 4 else Color("ff6a5a")))
+			draw_rect(Rect2(i * 5.5 + 1.0, 10.0 - h, 3, h - 1.0), c)

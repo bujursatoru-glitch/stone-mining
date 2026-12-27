@@ -12,6 +12,8 @@ extends Interactable
 @export var sound := "saklar"
 @export var gives: Dictionary[String, int] = {}
 @export var repeatable := false
+## Penanda yang dipadamkan saat dipakai (misalnya kerusakan yang diperbaiki).
+@export var clears: StringName
 
 
 func is_done() -> bool:
@@ -39,7 +41,9 @@ func interact(_player: Player) -> void:
 	Sound.play(sound)
 	for id: String in gives:
 		Game.give(StringName(id), gives[id])
-	if uid != "" and flag == &"":
+	if clears != &"":
+		Game.set_flag(clears, false)
+	if uid != "" and flag == &"" and not repeatable:
 		put_state({"selesai": true})
 	if flag != &"":
 		Game.set_flag(flag)

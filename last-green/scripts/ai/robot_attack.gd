@@ -3,6 +3,10 @@ extends RefCounted
 ## Watak satu jenis musuh: cara mengejar, menyerang, bertahan, dan mati. Tiap jenis satu file di scripts/ai/kits/.
 ## Alur serangan selalu sama supaya bisa dipelajari: ancang-ancang (windup) -> aktif -> pemulihan.
 
+## Semua lawan yang bisa masuk arsip makhluk.
+const KINDS := ["drone", "crawler", "sentinel", "hound", "bulwark", "weaver", "reclaimer", "stalker", "grazer", "sporeling", "rift", "matriarch", "bloom", "maw", "rootbound", "grafted", "choir",
+	"brute", "motherspore", "greenmaw", "saint", "avatar"]
+
 var r: Robot
 var committed := false  ## setelah ini serangan tidak bisa dibatalkan lagi
 
