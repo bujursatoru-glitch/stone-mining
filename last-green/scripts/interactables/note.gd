@@ -28,7 +28,7 @@ func interact(_player: Player) -> void:
 	if first:
 		put_state({"baca": true})
 		for id: String in gives:
-			Game.give(StringName(id), gives[id])
+			Game.give(StringName(id), gives[id], false, true)
 		var notes: Array = Game.flags.get("catatan", [])
 		if not note_id in notes:
 			notes.append(note_id)

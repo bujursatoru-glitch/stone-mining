@@ -54,6 +54,45 @@ func test_barang_wajib_tidak_buntu() -> void:
 		t.eq(Game.bag.count(row[1].keys()[0]), before, "tidak menumpuk bila sudah cukup")
 
 
+## A-19: isi tas yang melebihi batas (karena barang wajib) tidak boleh membuat rakitan ditolak.
+func test_rakit_saat_tas_kelebihan() -> void:
+	Game.new_game("Uji", 3)
+	Game.flags["kenal_raka"] = true
+	for id: StringName in DB.recipes[&"tongkat_kejut"].ingredients:
+		Game.bag.add(id, 40 if id != &"tongkat_mekanik" else 1, true)
+	Game.bag.add(&"kayu", 9999)
+	Game.give(&"suar", 1, true, true)
+	Game.give(&"kain", 1, true, true)
+	t.ok(Game.bag.used() > Game.bag.capacity, "tas melebihi batas (%d dari %d)" % [Game.bag.used(), Game.bag.capacity])
+	t.ok(Crafting.craft(DB.recipes[&"tongkat_kejut"], 1), "senjata tetap bisa dirakit")
+	t.eq(Game.bag.count(&"tongkat_kejut"), 1, "hasilnya masuk tas")
+
+
+## A-20: hadiah misi, dialog, dan catatan tidak boleh hilang saat tas penuh.
+func test_hadiah_tidak_hilang_saat_tas_penuh() -> void:
+	for id: StringName in DB.quests:
+		var reward: Dictionary = DB.quests[id].get("reward", {})
+		if reward.is_empty():
+			continue
+		Game.new_game("Uji", 3)
+		for i in 40:
+			Game.bag.add([&"besi", &"kayu", &"kain"][i % 3], 99)
+		var before := {}
+		for it: String in reward:
+			before[it] = Game.bag.count(StringName(it))
+		Game.quests.start(id)
+		Game.quests._finish(id)
+		for it: String in reward:
+			if DB.item(StringName(it)).category != ItemData.Category.UPGRADE:
+				t.eq(Game.bag.count(StringName(it)) - int(before[it]), int(reward[it]), "hadiah %s dari %s" % [it, id])
+	# Tas penuh sungguhan tetap menolak rongsokan dan rakitan yang menambah slot.
+	Game.new_game("Uji", 3)
+	Game.flags["kenal_raka"] = true
+	Game.bag.add(&"besi", 9999)
+	t.eq(Game.bag.add(&"kayu", 1), 1, "rongsokan tetap ditolak saat penuh")
+	t.eq(Game.bag.room_for(&"kayu"), 0, "tidak ada ruang")
+
+
 func test_rakit() -> void:
 	Game.new_game("Uji", 1)
 	var r := DB.recipes[&"perban"]

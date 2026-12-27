@@ -106,7 +106,7 @@ func _finish(id: StringName) -> void:
 				tracked = other
 	var q := quest(id)
 	for item: String in q.get("reward", {}):
-		Game.give(StringName(item), int(q.reward[item]))
+		Game.give(StringName(item), int(q.reward[item]), false, true)
 	Events.quest_completed.emit(id)
 	if q.has("next"):
 		start(StringName(q.next))

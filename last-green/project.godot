@@ -7,7 +7,7 @@ config_version=5
 
 config/name="LAST GREEN"
 config/description="Kota yang Ditelan Mesin - survival RPG pixel-art, satu pemain, luring."
-config/version="0.1.0"
+config/version="2.0.0"
 run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/ui/ikon_app.png"

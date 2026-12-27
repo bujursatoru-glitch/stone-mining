@@ -20,6 +20,8 @@ static func craft(r: RecipeData, station: int) -> bool:
 	if not reason(r, station).is_empty():
 		return false
 	var before := Game.bag.to_data()
+	# Tas bisa sedang melebihi batas karena barang wajib. Merakit hanya ditolak bila slotnya bertambah lagi.
+	var limit := maxi(Game.bag.capacity, Game.bag.used())
 	var saved := &""
 	if Game.skill("hemat_suku") and r.ingredients.size() > 1:
 		# Hemat: satu bahan acak yang jumlahnya lebih dari satu dikurangi satu.
@@ -34,9 +36,11 @@ static func craft(r: RecipeData, station: int) -> bool:
 	# Perabot rumah aman memberi hasil tambahan di tempatnya.
 	if (Game.flag("rumah_meja") and r.station == RecipeData.Station.WORKBENCH and DB.item(r.result).category == ItemData.Category.GADGET) or (Game.flag("rumah_dapur") and r.station == RecipeData.Station.KITCHEN):
 		n += 1
-	if Game.give(r.result, n) > 0:
+	if DB.item(r.result).category != ItemData.Category.UPGRADE and Game.bag.room_for(r.result, limit) < n:
 		Game.bag.from_data(before)
+		Events.toast.emit(Game.tr("ui.tas_penuh"), &"i_tas")
 		return false
+	Game.give(r.result, n, false, true)
 	Game.stats.rakit += 1
 	Game.set_flag(StringName("rakit_" + r.result))
 	return true

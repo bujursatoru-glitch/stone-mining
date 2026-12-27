@@ -3,6 +3,27 @@ extends SceneTree
 ##   godot --headless --path . -s tests/run.gd              semua uji
 ##   godot --headless --path . -s tests/run.gd -- data      satu berkas (tests/test_data.gd)
 
+## Galat skrip menghentikan fungsi uji di tengah jalan tanpa menggagalkannya, jadi dicatat dan dihitung sebagai gagal.
+class ErrorCatcher extends Logger:
+	var list: PackedStringArray = []
+	var _lock := Mutex.new()
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor: bool, type: int, _trace: Array[ScriptBacktrace]) -> void:
+		if type != ERROR_TYPE_SCRIPT:
+			return
+		_lock.lock()
+		list.append("%s (%s, %s:%d)" % [rationale if rationale != "" else code, function, file, line])
+		_lock.unlock()
+
+	func take() -> PackedStringArray:
+		_lock.lock()
+		var out := list.duplicate()
+		list.clear()
+		_lock.unlock()
+		return out
+
+
+var catcher := ErrorCatcher.new()
 var fails := 0
 var checks := 0
 var _now := ""
@@ -13,6 +34,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	OS.add_logger(catcher)
 	await process_frame
 	var want := OS.get_cmdline_user_args()
 	var only := OS.get_environment("UJI")  # potongan nama uji, untuk menjalankan satu uji saja
@@ -33,7 +55,10 @@ func _run() -> void:
 					continue
 				var before := fails
 				var t0 := Time.get_ticks_msec()
+				catcher.take()
 				await s.call(m.name)
+				var errors := catcher.take()
+				ok(errors.is_empty(), "tanpa galat skrip: %s" % ", ".join(errors.slice(0, 3)))
 				print("%s %s (%.1f dtk)" % ["OK   " if fails == before else "GAGAL", _now, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("%d pemeriksaan, %d gagal" % [checks, fails])
 	quit(1 if fails or checks == 0 else 0)

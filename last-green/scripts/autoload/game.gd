@@ -199,6 +199,7 @@ func test(cond: String) -> bool:
 
 # ---------------------------------------------------------------- barang
 ## Memberi barang ke pemain. Mengembalikan jumlah yang tidak muat.
+## must: untuk pemberian yang hanya terjadi sekali (hadiah misi, dialog, barang wajib), supaya tidak hilang saat tas penuh.
 func give(id: StringName, amount := 1, quiet := false, must := false) -> int:
 	var data := DB.item(id)
 	if data == null:
@@ -425,7 +426,8 @@ func rest() -> void:
 ## Bahan misi wajib yang tidak punya sumber terbarukan. Bila habis terpakai, Mira mencarikannya saat pemain beristirahat,
 ## supaya cerita tidak pernah buntu pada kesulitan mana pun.
 const LIFELINES := [["bab2_mulai&!punya_masker", {&"kain": 2, &"plastik": 2}], ["kunci_kebun&!akar_terbakar", {&"suar": 1}], ["bab1_tamat&!pompa_1", {&"kabel": 1}], ["pompa_1&!pompa_2", {&"baterai": 1}],
-	["kenal_raka&!generator_nyala", {&"kabel": 3, &"besi": 4}]]
+	["kenal_raka&!generator_nyala", {&"kabel": 3, &"besi": 4}], ["generator_nyala&!rakit_tongkat_kejut", {&"baterai": 2, &"besi": 2, &"kabel": 2, &"tongkat_mekanik": 1}]]
+
 
 func _lifeline() -> void:
 	var gave := false

@@ -94,7 +94,7 @@ func _end(won: bool) -> void:
 	if won:
 		Game.set_flag(&"serangan_ditahan")
 		Game.gain_xp(80)
-		Game.give(&"besi", 3)
+		Game.give(&"besi", 3, false, true)
 		Events.toast.emit(tr("ui.serangan_menang"), &"i_perisai")
 		Sound.play("misi_selesai")
 	else:

@@ -18,6 +18,14 @@ Menjalankan ulang: `godot --headless --fixed-fps 60 --path . -s tests/run.gd -- 
 | A-07 | Penunjuk tujuan misi salah arah di luar distrik | Buka misi yang tujuannya dua area jauhnya | `world/game_world.gd` | Pintu tujuan dikunci ke "distrik" | `WorldMap` mencari jalan antar area | dibaca di kode | lolos, `test_a07_penunjuk_antar_area` (semua pasangan area) |
 | A-08 | Musik tempur tidak naik di area bermusik lain | Bertarung di laundry | `autoload/sound.gd` | Nama musik ditulis langsung di kode | Tiap area menyebut lapisan tempurnya sendiri | dibaca di kode | lolos, `test_a08_musik_area` (keberadaan berkas; bunyinya belum didengar manusia) |
 | A-09 | Resep terkunci bisa dirakit lewat kode, dan pemain tidak diberi tahu sebabnya | Rakit resep yang belum dipelajari | `systems/crafting.gd` | Syarat buka tidak diperiksa saat merakit | `Crafting.reason()` memeriksa dan menyebut sebabnya | dibaca di kode | lolos (`test_aturan`) |
+| A-10 | Cerita buntu setelah aplikasi ditutup di tengah dialog | Tutup aplikasi saat dialog penting tampil, lalu muat simpanan otomatis | `autoload/game.gd`, `ui/dialogue_box.gd`, `world/game_world.gd` | Penanda "sudah bertemu" tersimpan sebelum isi dialognya selesai | Baris dialog yang sedang tampil ikut disimpan dan dilanjutkan saat dimuat | dibaca di kode | lolos, `test_a10` |
+| A-11 | Perkenalan bos terulang setiap kali mencoba lagi | Kalah dari bos, tekan Coba lagi | `boss/boss_arena.gd` | Simpanan dibuat sebelum penanda bertemu dinyalakan | Penanda dinyalakan dulu | dibaca di kode | lolos, `test_a11` |
+| A-13 | (dugaan) Simpanan v0.1.0 yang sudah tamat Bab 1 tidak lanjut ke Bab 2 | Muat simpanan lama | `systems/quest_log.gd` | Bukan bug | Tidak perlu | - | lolos, `test_a13` |
+| A-14 | Pemain keluar dari arena bos lewat celah lalu terkunci di luar | Di metro, dorong badan ke tepi atas dinding akar timur | `tools/godot/build_levels_v2.gd` (`metro.tscn`) | Tapak akar 16 px dipasang berjarak 32 px | Dinding dirapatkan; semua penghalang dan gerbang arena diperiksa dengan mengalirkan badan pemain per 2 px | area belum ada | lolos, `area.test_penghalang_rapat`, `test_arena_rapat` |
+| A-15 | Misi wajib buntu bila tas penuh atau bahan habis | Extinction, tas penuh, butuh suar di rumah kaca | `systems/inventory.gd`, `autoload/game.gd`, `interactables/loot_container.gd` | Barang wajib diperlakukan sama dengan rongsokan; kain dan kayu tidak punya sumber terbarukan | Barang wajib selalu muat; saat beristirahat, Mira melengkapi bahan misi wajib yang kurang | area belum ada | lolos, `aturan.test_barang_wajib_tidak_buntu` |
+| A-16 | Bos atau dialog zona mulai dari jauh; gerbang tertutup dengan pemain di luar | Pindah area dari koordinat yang di area baru berada di dalam arena | `boss/boss_arena.gd`, `interactables/area_trigger.gd` | Satu langkah fisika setelah pindah, badan pemain masih tercatat di koordinat lama | Pemicu memeriksa letak pemain yang sebenarnya | tidak dicoba | lolos, `test_a16` (gagal sebelum diperbaiki) |
+| A-17 | Tanaman yang dibalik tidak terlihat pada grafik Seimbang dan Tinggi | Lihat semak yang dicerminkan | `shaders/sway.gdshader` | Lebar wilayah gambar bernilai negatif pada sprite yang dibalik | Memakai nilai mutlaknya | terlihat di potret layar | diperiksa lewat potret layar, tanpa uji otomatis |
+| A-18 | Gambar beku lama di ponsel lemah tidak ditangani | FPS di bawah 26 selama 8 detik | `systems/frame_guard.gd` | Preset grafis hanya bisa diubah manual | Preset turun sendiri satu tingkat, bisa dimatikan | tidak ada | lolos, `layar.test_grafik_turun_otomatis` (dengan angka FPS buatan) |
 
 ## Bug yang muncul saat mengerjakan v2 dan ditutup sebelum rilis
 
@@ -26,3 +34,16 @@ Menjalankan ulang: `godot --headless --fixed-fps 60 --path . -s tests/run.gd -- 
 | B-01 | Skrip robot gagal dimuat | Nama variabel `hidden` bentrok dengan sinyal bawaan mesin | Diganti `veiled` |
 | B-02 | Error saat jerat, sarang, atau relai sudah hancur | Daftar berisi benda yang sudah dihapus | Benda yang sudah hilang dilewati sebelum dipakai |
 | B-03 | Wire Weaver tidak berbahaya bagi pemain yang diam | Jerat selalu dipasang jauh dari kaki | Jerat pertama di arah langkah, tepat di kaki bila pemain diam |
+| B-04 | Mother Spore kebal selamanya | Fase berganti saat tudungnya terbuka, jadi pompa tidak pernah diatur ulang | Pompa diatur ulang setiap kali celahnya tertutup, apa pun sebabnya (A-12, `test_a12`) |
+| B-05 | Pintu HELIX terkunci selamanya | Penanda `malam_bersama` tidak pernah dinyalakan naskah | Naskah diperbaiki; uji data kini memastikan setiap penanda yang ditunggu bisa menyala |
+| B-06 | Awan spora tertinggal setelah Mother Spore kalah | Pengikutnya pecah setelah pembersihan pertama | Dibersihkan lagi saat arena selesai (`bos.test_mother_spore`) |
+| B-07 | Bos terakhir bertele-tele di Nightmare dan Extinction | Pola tambahan membuat celahnya makin jarang | Pola tambahan disertai celah tambahan, dan tebakan bayangan yang benar memberi waktu lebih lama |
+| B-08 | Layar tamat terpotong di layar pendek | Semua isi ditumpuk satu kolom | Dua kolom, diperiksa di 1280x720 |
+
+## Belum terpecahkan
+**C-01, crash di utas audio mesin.** Satu kali, dalam satu dari puluhan permainan otomatis yang dipercepat sekitar 10 kali lipat atau lebih, proses berhenti dengan sinyal 11.
+Jejak tumpukannya menunjuk ke `AudioServer` milik Godot (pencampur suara membaca nama bus yang rusak), bukan ke skrip game.
+- Sudah dicoba: 40 lebih proses uji tekan audio (termasuk `Sound` asli dengan 85 efek suara) dan empat permainan dengan memori bekas sengaja dirusak (`MALLOC_PERTURB_`). Tidak terulang.
+- Sebabnya **belum terbukti**. Dugaan: data volume pemutar diganti utas utama saat sedang dibaca utas audio.
+- Yang dilakukan: `Sound.loud()` hanya mengubah volume bila nilainya benar-benar berubah, jadi pergantian datanya jauh berkurang dibanding setiap bingkai.
+- Simpanan otomatis dan cadangannya membatasi kerugian pemain bila ini terjadi.

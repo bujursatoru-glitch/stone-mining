@@ -186,7 +186,7 @@ func _effects(row: Dictionary) -> void:
 	for f: String in row.get("set", {}):
 		Game.set_flag(StringName(f), row.set[f])
 	for it: String in row.get("give", {}):
-		Game.give(StringName(it), int(row.give[it]))
+		Game.give(StringName(it), int(row.give[it]), false, true)
 	for it: String in row.get("take", {}):
 		Game.bag.remove(StringName(it), int(row.take[it]))
 	for q: String in row.get("quest", []):

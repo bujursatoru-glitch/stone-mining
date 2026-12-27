@@ -40,7 +40,7 @@ func interact(_player: Player) -> void:
 			Game.bag.remove(StringName(id), needs[id])
 	Sound.play(sound)
 	for id: String in gives:
-		Game.give(StringName(id), gives[id])
+		Game.give(StringName(id), gives[id], false, not repeatable)
 	if clears != &"":
 		Game.set_flag(clears, false)
 	if uid != "" and flag == &"" and not repeatable:

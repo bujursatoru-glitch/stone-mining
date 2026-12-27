@@ -37,13 +37,14 @@ func add(id: StringName, amount: int, must := false) -> int:
 	return left
 
 
-func room_for(id: StringName) -> int:
+## Jumlah barang ini yang masih muat. limit: batas slot lain bila bukan batas tas biasa.
+func room_for(id: StringName, limit := -1) -> int:
 	var data := DB.item(id)
 	if data == null:
 		return 0
 	if data.category == ItemData.Category.STORY:
 		return 99
-	var room := (capacity - used()) * data.stack_limit
+	var room := maxi((capacity if limit < 0 else limit) - used(), 0) * data.stack_limit
 	for s in slots:
 		if s.id == id:
 			room += data.stack_limit - int(s.n)
