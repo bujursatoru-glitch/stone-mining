@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="RobotData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/enemies/choir.tres" id="1_68oyb"]
+[ext_resource type="Script" path="res://scripts/data/robot_data.gd" id="2_vj5yx"]
+
+[resource]
+script = ExtResource("2_vj5yx")
+id = &"choir"
+frames = ExtResource("1_68oyb")
+family = "hibrida"
+health = 130.0
+damage = 15.0
+patrol_speed = 0.0
+chase_speed = 0.0
+body_radius = 14.0
+tall = 78.0
+shadow = "l"
+one_side = true
+elite = true
+sight_range = 210.0
+sight_angle = 360.0
+notice_time = 0.7
+lose_time = 6.0
+attack_range = 210.0
+windup = 1.0
+active = 0.4
+recover = 1.6
+knockback_resist = 1.0
+stun_resist = 1.0
+loot = Dictionary[StringName, int]({
+&"baterai": 3,
+&"kabel": 3
+})
+extra_loot = Dictionary[StringName, float]({
+&"sekring": 1.0
+})

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RobotData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/enemies/bulwark.tres" id="1_kffmm"]
+[ext_resource type="Script" path="res://scripts/data/robot_data.gd" id="2_g37hg"]
+
+[resource]
+script = ExtResource("2_g37hg")
+id = &"bulwark"
+frames = ExtResource("1_kffmm")
+health = 110.0
+damage = 17.0
+patrol_speed = 24.0
+chase_speed = 52.0
+body_radius = 13.0
+tall = 56.0
+shadow = "l"
+sight_range = 160.0
+sight_angle = 95.0
+notice_time = 0.8
+lose_time = 5.0
+attack_range = 62.0
+windup = 0.85
+active = 0.35
+recover = 1.6
+knockback_resist = 0.85
+stun_resist = 0.3
+loot = Dictionary[StringName, int]({
+&"besi": 3
+})
+extra_loot = Dictionary[StringName, float]({
+&"baterai": 0.5,
+&"kabel": 0.6
+})

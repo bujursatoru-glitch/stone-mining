@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/data_verdant.tres" id="1_6ey16"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_1fd4n"]
+
+[resource]
+script = ExtResource("2_1fd4n")
+id = &"data_verdant"
+icon = ExtResource("1_6ey16")
+category = 7
+stack_limit = 5

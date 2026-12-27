@@ -160,8 +160,54 @@ def leaf():
     return [glyph(r, {"a": "#3f7a3a", "b": "#6fb04a", "c": "#b6dc6a"}) for r in (["......", ".bcc..", "abbcc.", ".abbb.", "......"], ["..c...", ".bcc..", ".abb..", ".ab...", ".a...."], ["......", "......", "abbccb", "......", "......"], [".a....", ".ab...", ".abb..", ".bcc..", "..c..."])]
 
 
+def spores(n=8, s=56, seed=12):
+    """Kepulan spora: gumpalan tembus pandang dan butir yang naik."""
+    F = puff(n, s, ("#46602c", "#7f9a3a", "#bcd35a", "#eef7a6"), seed, 14, 7, .9); g = np.random.default_rng(seed); D = [(g.uniform(6, s - 6), g.uniform(s * .4, s * .8), g.uniform(.5, 1.2)) for _ in range(12)]
+    for i, o in enumerate(F):
+        t = i / (n - 1); o[..., 3] = (o[..., 3] * (.62 - .5 * t)).astype(np.uint8)
+        for x, y, k in D: X, Y = int(x + np.sin(t * 6 + x) * 3), int(y - t * 24 * k); (o.__setitem__((slice(Y, Y + 2), slice(X, X + 2)), (*hexc("#f4ffb0" if k > .8 else "#b7d440"), 255)) if 0 <= X < s - 2 and 0 <= Y < s - 2 and t < k else None)
+    return F
+
+
+def splat(n=5, s=36, seed=6):
+    """Getah tanaman: tetes hijau tua, bukan darah."""
+    return spark(n, s, ("#1f3a2c", "#3d6a3a", "#7fae48", "#d2e880"), 6, seed)
+
+
+def rootspike(n=8, s=64):
+    F = []; x, y = grid(s, s); H = (.35, .85, 1, 1, .95, .8, .5, .2)
+    for i in range(n):
+        o = cv(s, s)
+        for cx, h0, w0, ln in ((32, 46, 7, -.05), (20, 30, 5, -.28), (44, 32, 5, .26), (26, 22, 4, -.1), (39, 20, 4, .15)):
+            h = h0 * H[i]; u = (s * .84 - y) / max(1, h); c = cx + ln * (s * .84 - y) + np.sin(u * 5 + cx) * 1.2; w = w0 * np.clip(1 - u, 0, 1) ** .75; m = (u > 0) & (u < 1) & (np.abs(x - c) < w)
+            v = np.where(m, .35 + .5 * np.clip((c - x) / np.maximum(.5, w) * .5 + .5, 0, 1) - .2 * (np.mod(y + cx, 5) < 1), 0); e = m & ~(np.abs(x - c) < w - 1.3); k = paint(cv(s, s), v, ["#45312d", "#684a38", "#8d6a49", "#b48f63", "#dcc08e"], .02); q = k[..., 3] > 0; o[q] = k[q]; o[e] = (*hexc("#1a1218"), 255)
+        d = np.hypot(x - 32, (y - s * .84) * 2.0); r = d < 17; k = r & (d > 11) & (_n(x, y) > .4); o[k & (o[..., 3] == 0)] = (*hexc("#33272e"), 255); F.append(o)
+    return F
+
+
+def _n(x, y): return noise3(x * .4, y * .4, x * 0, 5)
+
+
+def leafburst(n=7, s=48, seed=4):
+    g = np.random.default_rng(seed); L = leaf(); C = [(g.uniform(0, 6.28), g.uniform(8, 22), int(g.integers(0, 4))) for _ in range(9)]; F = []
+    for i in range(n):
+        t = i / (n - 1); o = cv(s, s)
+        for a, r, k in C:
+            q = L[(k + i) % 4]; X, Y = int(s / 2 + np.cos(a) * r * t ** .6 - 3), int(s * .6 + np.sin(a) * r * .5 * t ** .6 - 14 * np.sin(t * 3.14) + 8 * t); h, w = q.shape[:2]
+            if 0 <= X < s - w and 0 <= Y < s - h and t < .95: m = q[..., 3] > 0; o[Y:Y + h, X:X + w][m] = q[m]
+        F.append(o)
+    return F
+
+
+def fog(w=256, h=256):
+    """Kabut berulang mulus; alfa berpita supaya tetap terasa piksel."""
+    from tiles import pnoise
+    v = pnoise(64, 5, w, h, 4) * .6 + pnoise(26, 9, w, h, 3) * .4; v = np.clip((v - .34) * 2.3, 0, 1); b = BAY[np.arange(h)[:, None] % 4, np.arange(w)[None] % 4]; k = np.floor(v * 6 + b * .9) / 6; o = cv(w, h); o[..., :3] = 255; o[..., 3] = np.clip(k * 215, 0, 255); return o
+
+
 def build():
     A = {"slash1": slash(), "slash2": slash(flip=True), "thrust": thrust(), "slam": ring(7, 128, ["#5c5560", "#9a8f86", "#dccfae", "#fffdf0"], 1.7, 15), "crack": cracks(), "hit": spark(), "hit_big": spark(6, 64, FI, 11, 7), "zap": spark(5, 40, CY, 8, 4), "stun": arcs(), "dust": puff(), "dust_s": puff(5, 26, cnt=4, seed=8, rise=3),
          "smoke": puff(8, 48, ("#2b2733", "#4a4450", "#6f6870", "#948a8c"), 12, 18, 6, .6), "boom": boom(), "emp": ring(), "shock": ring(7, 224, ["#7a2434", "#e2433f", "#ff9a6a", "#fff3e0"], 1.55, 15, 8), "ping": ring(6, 96, ["#7a4a12", "#e09a2a", "#ffe08a", "#fffdf0"], 1.5, 8, 6), "bolt": bolt(), "glint": twinkle(), "sparkle_g": twinkle(6, 17, ("#5aa84a", "#a8dc6a", "#f0ffc8")), "heal": heal(),
-         "shadow_s": ellipse(18, 7), "shadow_m": ellipse(26, 10), "shadow_l": ellipse(62, 26), "glow_warm": glow(128, 150, "#ffc878"), "glow_cyan": glow(96, 150, "#5fe0dc"), "glow_red": glow(96, 160, "#ff5a5a"), "glow_green": glow(96, 150, "#a8ec7a"), "leaf": leaf()}
+         "shadow_s": ellipse(18, 7), "shadow_m": ellipse(26, 10), "shadow_l": ellipse(62, 26), "glow_warm": glow(128, 150, "#ffc878"), "glow_cyan": glow(96, 150, "#5fe0dc"), "glow_red": glow(96, 160, "#ff5a5a"), "glow_green": glow(96, 150, "#a8ec7a"), "leaf": leaf(),
+         "spora": spores(), "getah": splat(), "akar": rootspike(), "leaf_burst": leafburst()}
     A.update(emotes()); return A

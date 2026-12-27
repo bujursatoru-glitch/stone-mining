@@ -32,7 +32,10 @@ func test_rakit() -> void:
 	Game.give(&"tongkat_mekanik")
 	for i: StringName in [&"kabel", &"baterai", &"besi"]:
 		Game.give(i, 2)
-	t.ok(not Crafting.craft(s, 0), "tongkat kejut butuh meja kerja")
+	t.eq(Crafting.reason(s, 0)[0], "rakit.terkunci", "resep belum dipelajari menyebut alasannya")
+	Game.set_flag(s.unlock_flag)
+	t.eq(Crafting.reason(s, 0)[0], "rakit.butuh_1", "tongkat kejut butuh meja kerja")
+	t.ok(not Crafting.craft(s, 0), "tidak bisa dirakit di lapangan")
 	t.ok(Crafting.craft(s, 1), "tongkat kejut di meja kerja")
 	t.eq(Game.weapon, &"tongkat_kejut", "senjata baru langsung terpasang")
 	t.eq(Game.bag.count(&"tongkat_mekanik"), 0, "tongkat lama terpakai")

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RobotData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/enemies/reclaimer.tres" id="1_r8hic"]
+[ext_resource type="Script" path="res://scripts/data/robot_data.gd" id="2_d5g0o"]
+
+[resource]
+script = ExtResource("2_d5g0o")
+id = &"reclaimer"
+frames = ExtResource("1_r8hic")
+damage = 0.0
+chase_speed = 84.0
+tall = 40.0
+sight_angle = 140.0
+lose_time = 4.0
+attack_range = 10.0
+windup = 0.5
+active = 0.2
+recover = 0.6
+loot = Dictionary[StringName, int]({
+&"baterai": 1,
+&"kabel": 1
+})
+extra_loot = Dictionary[StringName, float]({
+&"besi": 0.6,
+&"sekring": 0.4
+})

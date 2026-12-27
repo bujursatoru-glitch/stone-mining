@@ -77,7 +77,7 @@ func step(surface: String, volume := -6.0) -> void:
 	play("langkah_%s%d" % [surface, randi_range(1, 3)], volume, 0.1)
 
 
-func music(track: String) -> void:
+func music(track: String, combat := "") -> void:
 	if track == _track:
 		return
 	_track = track
@@ -90,8 +90,8 @@ func music(track: String) -> void:
 		_music.play()
 	else:
 		_music.stop()
-	if track == "musik_eksplorasi":
-		_combat.stream = _stream(MUSIC_DIR % "musik_tempur", true)
+	if combat != "" and combat != track:
+		_combat.stream = _stream(MUSIC_DIR % combat, true)
 		_combat.play()
 	else:
 		_combat.stop()

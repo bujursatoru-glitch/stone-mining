@@ -9,6 +9,7 @@ var awareness := 0.0
 var last_seen := Vector2.INF
 var sees := false
 var since_seen := 99.0
+var last_vel := Vector2.ZERO
 var _look := PI / 2.0
 var _tick := 0.0
 var _cone := PackedVector2Array()
@@ -24,7 +25,13 @@ func reset() -> void:
 	last_seen = Vector2.INF
 	sees = false
 	since_seen = 99.0
+	last_vel = Vector2.ZERO
 	_look = r.look_dir().angle()
+
+
+## Dugaan letak pemain dari yang terakhir terlihat. Robot tidak pernah membaca posisi asli pemain yang tidak ia lihat.
+func guess() -> Vector2:
+	return last_seen + last_vel * minf(since_seen, 0.6)
 
 
 func see_now() -> bool:
@@ -32,7 +39,7 @@ func see_now() -> bool:
 	if p == null or Game.health <= 0.0:
 		return false
 	var to := p.global_position - r.global_position
-	var reach := r.data.sight_range * Game.enemy_sense_factor()
+	var reach := r.data.sight_range * Game.enemy_sense_factor() * Weather.sight_factor()
 	if r.hunting():
 		reach *= 1.5
 	var d := to.length()
@@ -59,7 +66,11 @@ func tick(delta: float) -> void:
 		since_seen = 0.0
 		var p := r.prey()
 		last_seen = p.global_position
+		last_vel = p.velocity
 		var d := r.global_position.distance_to(last_seen)
+		if r.veiled:
+			awareness = 0.0
+			return
 		var speed := lerpf(2.6, 0.75, clampf(d / r.data.sight_range, 0.0, 1.0)) * Game.enemy_sense_factor()
 		if p.velocity.length() < 90.0:
 			speed *= 0.75
@@ -72,9 +83,9 @@ func tick(delta: float) -> void:
 
 func _scan() -> void:
 	_cone.clear()
-	if r.hunting() or r.state_name() == "disabled" or not r.near_player(330.0):
+	if r.veiled or r.hunting() or r.state_name() == "disabled" or not r.near_player(330.0):
 		return
-	var reach := r.data.sight_range * Game.enemy_sense_factor()
+	var reach := r.data.sight_range * Game.enemy_sense_factor() * Weather.sight_factor()
 	var half := deg_to_rad(r.data.sight_angle * 0.5)
 	var from := r.global_position
 	var space := get_world_2d().direct_space_state
@@ -89,7 +100,7 @@ func _scan() -> void:
 func _draw() -> void:
 	if _cone.size() < 3:
 		return
-	var c := Color(0.36, 0.88, 0.86).lerp(Color(1.0, 0.68, 0.22), clampf(awareness * 1.6, 0.0, 1.0))
+	var c := (Color(0.36, 0.88, 0.86) if r.data.family == "helix" else Color(0.72, 0.9, 0.42)).lerp(Color(1.0, 0.68, 0.22), clampf(awareness * 1.6, 0.0, 1.0))
 	var colors := PackedColorArray()
 	colors.append(Color(c, 0.34))
 	for i in _cone.size() - 1:

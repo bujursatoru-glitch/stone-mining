@@ -20,6 +20,8 @@ var sensor: Area2D
 var hitbox: Hitbox
 var target: Interactable
 var regen_wait := 0.0
+var slow := 0.0  ## sisa detik kaki terjerat
+var counter := 0.0  ## sisa detik balasan setelah menghindar sempurna
 var _states: Dictionary = {}
 var _buffer: Dictionary = {}
 var _step_frame := -1
@@ -134,6 +136,8 @@ func _physics_process(delta: float) -> void:
 	for k: String in _buffer:
 		_buffer[k] = float(_buffer[k]) - delta
 	invulnerable = maxf(invulnerable - delta, 0.0)
+	slow = maxf(slow - delta, 0.0)
+	counter = maxf(counter - delta, 0.0)
 	regen_wait -= delta
 	var fast := velocity.length() > WALK * 1.25
 	Game.tick_survival(delta, fast)
@@ -160,9 +164,9 @@ func _steps() -> void:
 		Sound.step(ground, -9.0 if running_now else -15.0)
 		if running_now:
 			Fx.spawn("dust_s", global_position - velocity.normalized() * 6.0)
-			Events.noise.emit(global_position, 105.0, &"langkah")
+			make_noise(global_position, 105.0, &"langkah")
 		else:
-			Events.noise.emit(global_position, 34.0, &"langkah")
+			make_noise(global_position, 34.0, &"langkah")
 	_step_frame = f
 
 
@@ -208,8 +212,24 @@ func use_item(id: StringName) -> void:
 		Events.toast.emit(tr("ui.belum_perlu"), &"")
 
 
+## Suara dari pemain. Hujan dan guntur meredamnya; keahlian "langkah ringan" juga.
+func make_noise(at: Vector2, radius: float, kind: StringName) -> void:
+	var r := radius * Weather.hearing_factor()
+	if kind == &"langkah" and Game.skill("langkah_ringan"):
+		r *= 0.7
+	Game.noise = clampf(maxf(Game.noise, r / 190.0), 0.0, 1.0)
+	Events.noise.emit(at, r, kind)
+
+
 # ---------------------------------------------------------------- terluka
 func take_hit(info: Dictionary) -> bool:
+	if invulnerable > 0.0 and state_name() == "dodge" and counter <= 0.0 and info.get("source") is Node:
+		# Menghindar tepat waktu: sekejap gerak lambat dan pukulan berikutnya lebih keras.
+		counter = 1.8 if Game.skill("langkah_balas") else 1.1
+		Fx.spawn("glint", global_position + Vector2(0, -20))
+		Sound.play("hindar")
+		Fx.hit_stop(0.09)
+		Settings.vibrate(25, 0.4)
 	if invulnerable > 0.0 or state_name() == "dead" or not control:
 		return false
 	var dealt := Game.hurt(info.damage)
@@ -230,4 +250,9 @@ func _on_landed(h: Hurtbox) -> void:
 	Fx.hit_stop(0.085 if heavy else 0.045)
 	Events.shake.emit(0.34 if heavy else 0.16)
 	Settings.vibrate(35 if heavy else 18, 0.35)
-	Events.noise.emit(h.global_position, 150.0, &"pukul")
+	make_noise(h.global_position, 150.0, &"pukul")
+	Game.use_weapon(0.9 if heavy else 0.5)
+	if Game.skill("arus_balik") and h.receiver is Robot and (h.receiver as Robot).state_name() == "disabled":
+		Game.stamina = minf(Game.stamina + 6.0, Game.stamina_cap())
+	if Game.skill("demi_mereka") and Game.health < 45.0:
+		Game.health = minf(Game.health + 1.5, 45.0)

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RobotData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/enemies/matriarch.tres" id="1_erw8g"]
+[ext_resource type="Script" path="res://scripts/data/robot_data.gd" id="2_1oikf"]
+
+[resource]
+script = ExtResource("2_1oikf")
+id = &"matriarch"
+frames = ExtResource("1_erw8g")
+family = "mutan"
+health = 150.0
+damage = 16.0
+patrol_speed = 0.0
+chase_speed = 0.0
+body_radius = 18.0
+tall = 76.0
+shadow = "l"
+one_side = true
+elite = true
+sight_range = 190.0
+sight_angle = 360.0
+notice_time = 0.8
+lose_time = 5.0
+attack_range = 200.0
+windup = 0.85
+active = 0.4
+recover = 1.5
+knockback_resist = 1.0
+stun_resist = 1.0
+loot = Dictionary[StringName, int]({
+&"daun_obat": 2,
+&"spesimen": 4
+})

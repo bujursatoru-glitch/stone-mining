@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_pxaa3"]
+
+[resource]
+script = ExtResource("1_pxaa3")
+id = &"penawar"
+result = &"penawar"
+ingredients = Dictionary[StringName, int]({
+&"air_bersih": 1,
+&"daun_obat": 1
+})
+station = 2
+unlock_flag = &"bab2_mulai"

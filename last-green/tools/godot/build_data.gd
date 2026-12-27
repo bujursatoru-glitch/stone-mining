@@ -15,6 +15,9 @@ const ITEMS := {
 	"emp": [C.GADGET, 5, {"radius": 96.0, "duration": 4.0}], "umpan_suara": [C.GADGET, 5, {"duration": 6.0}],
 	"tas_besar": [C.UPGRADE, 1, {"bag_slots": 8}], "rompi": [C.UPGRADE, 1, {"armor": 0.22}], "grip": [C.UPGRADE, 1, {"stun": 0.12}],
 	"kartu_akses": [C.STORY, 1, {}], "inti_daya": [C.STORY, 1, {}], "foto": [C.STORY, 5, {}], "benih": [C.STORY, 1, {}],
+	"spesimen": [C.MATERIAL, 12, {}], "penawar": [C.MEDICINE, 5, {"health": 6.0, "cleanse": 65.0}], "parang_kebun": [C.WEAPON, 1, {"damage": 16.0, "stun": 0.05}],
+	"suar": [C.GADGET, 5, {"radius": 84.0, "duration": 9.0}], "masker": [C.UPGRADE, 1, {}], "pelat": [C.UPGRADE, 1, {"armor": 0.34}],
+	"kaset": [C.STORY, 1, {}], "kunci_mal": [C.STORY, 1, {}], "data_verdant": [C.STORY, 5, {}], "benih_verdant": [C.STORY, 5, {}],
 }
 ## id -> [hasil, jumlah, tempat, bahan, penanda pembuka]
 const S := RecipeData.Station
@@ -28,14 +31,52 @@ const RECIPES := {
 	"sup_hangat": ["sup_hangat", 1, S.KITCHEN, {"sarden": 1, "air_bersih": 1}, ""],
 	"teh_herbal": ["teh_herbal", 1, S.KITCHEN, {"daun_obat": 1, "air_bersih": 1}, ""],
 	"air_bersih": ["air_bersih", 1, S.KITCHEN, {"air_kotor": 2}, ""],
+	"masker": ["masker", 1, S.WORKBENCH, {"kain": 2, "plastik": 2}, "bab2_mulai"],
+	"suar": ["suar", 2, S.WORKBENCH, {"kayu": 1, "kain": 1, "baterai": 1}, "kenal_raka"],
+	"parang_kebun": ["parang_kebun", 1, S.WORKBENCH, {"besi": 4, "kayu": 2, "kain": 1}, "bab2_mulai"],
+	"penawar": ["penawar", 1, S.KITCHEN, {"daun_obat": 1, "air_bersih": 1}, "bab2_mulai"],
+	"penawar_riset": ["penawar", 3, S.RESEARCH, {"spesimen": 2, "daun_obat": 1}, "rumah_riset"],
+	"pelat": ["pelat", 1, S.RESEARCH, {"besi": 6, "spesimen": 3, "kain": 2}, "rumah_riset"],
+	"obat_riset": ["obat", 2, S.RESEARCH, {"spesimen": 2, "daun_obat": 2}, "resep_riset"],
 }
 const ROBOTS := {
-	"crawler": {"health": 30.0, "damage": 10.0, "patrol_speed": 32.0, "chase_speed": 92.0, "body_radius": 8.0, "sight_range": 135.0, "sight_angle": 105.0, "notice_time": 0.55, "lose_time": 3.5,
+	"crawler": {"health": 30.0, "tall": 34.0, "damage": 10.0, "patrol_speed": 32.0, "chase_speed": 92.0, "body_radius": 8.0, "sight_range": 135.0, "sight_angle": 105.0, "notice_time": 0.55, "lose_time": 3.5,
 		"attack_range": 54.0, "windup": 0.52, "active": 0.26, "recover": 0.85, "loot": {"besi": 1}, "extra_loot": {"kabel": 0.4, "baterai": 0.25}},
-	"drone": {"health": 22.0, "damage": 6.0, "patrol_speed": 42.0, "chase_speed": 74.0, "body_radius": 8.0, "flying": true, "sight_range": 165.0, "sight_angle": 115.0, "notice_time": 0.8, "lose_time": 4.5,
+	"drone": {"health": 22.0, "tall": 58.0, "shadow": "s", "damage": 6.0, "patrol_speed": 42.0, "chase_speed": 74.0, "body_radius": 8.0, "flying": true, "sight_range": 165.0, "sight_angle": 115.0, "notice_time": 0.8, "lose_time": 4.5,
 		"attack_range": 112.0, "windup": 0.95, "active": 0.2, "recover": 1.5, "loot": {"baterai": 1}, "extra_loot": {"kabel": 0.5, "plastik": 0.5}},
-	"sentinel": {"health": 66.0, "damage": 12.0, "patrol_speed": 27.0, "chase_speed": 56.0, "body_radius": 10.0, "sight_range": 185.0, "sight_angle": 85.0, "notice_time": 0.65, "lose_time": 5.0,
+	"sentinel": {"health": 66.0, "tall": 52.0, "damage": 12.0, "patrol_speed": 27.0, "chase_speed": 56.0, "body_radius": 10.0, "sight_range": 185.0, "sight_angle": 85.0, "notice_time": 0.65, "lose_time": 5.0,
 		"attack_range": 178.0, "windup": 0.9, "active": 0.36, "recover": 1.15, "knockback_resist": 0.5, "stun_resist": 0.25, "loot": {"besi": 2, "baterai": 1}, "extra_loot": {"kabel": 0.7, "sekring": 0.3}},
+	# --- HELIX
+	"hound": {"health": 34.0, "tall": 34.0, "damage": 11.0, "patrol_speed": 44.0, "chase_speed": 122.0, "body_radius": 9.0, "sight_range": 150.0, "sight_angle": 110.0, "notice_time": 0.45, "lose_time": 5.0,
+		"attack_range": 96.0, "windup": 0.5, "active": 0.34, "recover": 0.95, "loot": {"besi": 1}, "extra_loot": {"kabel": 0.5, "baterai": 0.3}},
+	"bulwark": {"health": 110.0, "tall": 56.0, "shadow": "l", "damage": 17.0, "patrol_speed": 24.0, "chase_speed": 52.0, "body_radius": 13.0, "sight_range": 160.0, "sight_angle": 95.0, "notice_time": 0.8, "lose_time": 5.0,
+		"attack_range": 62.0, "windup": 0.85, "active": 0.35, "recover": 1.6, "knockback_resist": 0.85, "stun_resist": 0.3, "loot": {"besi": 3}, "extra_loot": {"kabel": 0.6, "baterai": 0.5}},
+	"weaver": {"health": 42.0, "tall": 50.0, "damage": 9.0, "patrol_speed": 30.0, "chase_speed": 70.0, "body_radius": 9.0, "sight_range": 180.0, "sight_angle": 120.0, "notice_time": 0.6, "lose_time": 5.0,
+		"attack_range": 170.0, "windup": 0.7, "active": 0.6, "recover": 1.8, "loot": {"kabel": 3}, "extra_loot": {"baterai": 0.6, "besi": 0.5}},
+	"reclaimer": {"health": 40.0, "tall": 40.0, "damage": 0.0, "patrol_speed": 34.0, "chase_speed": 84.0, "body_radius": 9.0, "sight_range": 150.0, "sight_angle": 140.0, "notice_time": 0.6, "lose_time": 4.0,
+		"attack_range": 10.0, "windup": 0.5, "active": 0.2, "recover": 0.6, "loot": {"baterai": 1, "kabel": 1}, "extra_loot": {"sekring": 0.4, "besi": 0.6}},
+	# --- mutan
+	"stalker": {"family": "mutan", "health": 52.0, "tall": 38.0, "damage": 15.0, "patrol_speed": 34.0, "chase_speed": 104.0, "body_radius": 9.0, "sight_range": 120.0, "sight_angle": 200.0, "hearing": 1.2, "notice_time": 0.35, "lose_time": 5.0,
+		"attack_range": 78.0, "windup": 0.55, "active": 0.28, "recover": 1.0, "loot": {"spesimen": 1}, "extra_loot": {"daun_obat": 0.6, "kain": 0.3}},
+	"grazer": {"family": "mutan", "health": 150.0, "tall": 74.0, "shadow": "l", "damage": 20.0, "patrol_speed": 22.0, "chase_speed": 62.0, "body_radius": 15.0, "sight_range": 125.0, "sight_angle": 170.0, "notice_time": 0.7, "lose_time": 4.0,
+		"attack_range": 165.0, "windup": 1.0, "active": 0.75, "recover": 1.5, "knockback_resist": 0.95, "stun_resist": 0.5, "loot": {"spesimen": 2, "daun_obat": 1}, "extra_loot": {"kain": 0.6}},
+	"sporeling": {"family": "mutan", "health": 14.0, "tall": 24.0, "shadow": "s", "damage": 6.0, "patrol_speed": 28.0, "chase_speed": 78.0, "body_radius": 6.0, "sight_range": 115.0, "sight_angle": 220.0, "hearing": 1.3, "notice_time": 0.4, "lose_time": 4.0,
+		"attack_range": 40.0, "windup": 0.45, "active": 0.22, "recover": 0.8, "extra_loot": {"spesimen": 0.35, "daun_obat": 0.25}},
+	"rift": {"family": "mutan", "health": 58.0, "tall": 36.0, "damage": 15.0, "patrol_speed": 34.0, "chase_speed": 88.0, "body_radius": 10.0, "sight_range": 140.0, "sight_angle": 360.0, "hearing": 1.3, "notice_time": 0.3, "lose_time": 5.0,
+		"attack_range": 46.0, "windup": 0.95, "active": 0.3, "recover": 1.0, "loot": {"spesimen": 1}, "extra_loot": {"kain": 0.4}},
+	"matriarch": {"family": "mutan", "health": 150.0, "tall": 76.0, "shadow": "l", "one_side": true, "elite": true, "damage": 16.0, "patrol_speed": 0.0, "chase_speed": 0.0, "body_radius": 18.0, "sight_range": 190.0, "sight_angle": 360.0, "notice_time": 0.8, "lose_time": 5.0,
+		"attack_range": 200.0, "windup": 0.85, "active": 0.4, "recover": 1.5, "knockback_resist": 1.0, "stun_resist": 1.0, "loot": {"spesimen": 4, "daun_obat": 2}, "extra_loot": {}},
+	# --- hibrida
+	"bloom": {"family": "hibrida", "health": 120.0, "tall": 52.0, "shadow": "l", "elite": true, "damage": 14.0, "patrol_speed": 26.0, "chase_speed": 60.0, "body_radius": 12.0, "sight_range": 165.0, "sight_angle": 130.0, "notice_time": 0.6, "lose_time": 5.0,
+		"attack_range": 92.0, "windup": 0.8, "active": 0.35, "recover": 1.4, "knockback_resist": 0.7, "stun_resist": 0.3, "loot": {"spesimen": 2, "besi": 2}, "extra_loot": {"baterai": 0.6}},
+	"maw": {"family": "hibrida", "health": 130.0, "tall": 56.0, "shadow": "l", "elite": true, "damage": 24.0, "patrol_speed": 30.0, "chase_speed": 86.0, "body_radius": 14.0, "sight_range": 1.0, "sight_angle": 10.0, "hearing": 1.8, "notice_time": 9.0, "lose_time": 4.0,
+		"attack_range": 78.0, "windup": 0.75, "active": 0.32, "recover": 1.5, "knockback_resist": 0.8, "stun_resist": 0.35, "loot": {"besi": 3, "spesimen": 2}, "extra_loot": {"sekring": 0.5}},
+	"rootbound": {"family": "hibrida", "health": 160.0, "tall": 72.0, "shadow": "l", "elite": true, "damage": 13.0, "patrol_speed": 20.0, "chase_speed": 40.0, "body_radius": 13.0, "sight_range": 215.0, "sight_angle": 130.0, "notice_time": 0.7, "lose_time": 6.0,
+		"attack_range": 205.0, "windup": 1.05, "active": 0.45, "recover": 1.5, "knockback_resist": 1.0, "stun_resist": 0.4, "loot": {"besi": 3, "spesimen": 2, "baterai": 1}, "extra_loot": {"sekring": 0.5}},
+	"grafted": {"family": "hibrida", "health": 140.0, "tall": 62.0, "elite": true, "damage": 14.0, "patrol_speed": 32.0, "chase_speed": 80.0, "body_radius": 11.0, "sight_range": 180.0, "sight_angle": 130.0, "notice_time": 0.5, "lose_time": 6.0,
+		"attack_range": 185.0, "windup": 0.7, "active": 0.4, "recover": 1.0, "knockback_resist": 0.6, "stun_resist": 0.35, "loot": {"spesimen": 3, "kabel": 2}, "extra_loot": {"baterai": 0.8}},
+	"choir": {"family": "hibrida", "health": 130.0, "tall": 78.0, "shadow": "l", "one_side": true, "elite": true, "damage": 15.0, "patrol_speed": 0.0, "chase_speed": 0.0, "body_radius": 14.0, "sight_range": 210.0, "sight_angle": 360.0, "notice_time": 0.7, "lose_time": 6.0,
+		"attack_range": 210.0, "windup": 1.0, "active": 0.4, "recover": 1.6, "knockback_resist": 1.0, "stun_resist": 1.0, "loot": {"baterai": 3, "kabel": 3}, "extra_loot": {"sekring": 1.0}},
 }
 
 

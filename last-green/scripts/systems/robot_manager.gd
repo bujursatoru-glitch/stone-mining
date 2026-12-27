@@ -5,12 +5,16 @@ extends Node
 const SCENE := "res://scenes/enemies/%s.tscn"
 const NEAR := 560.0
 const FAR := 760.0
+const SAFE_ENTRY := 150.0  ## saat baru masuk area, musuh tidak boleh berdiri sedekat ini
+const UNSEEN := 400.0  ## setelah itu musuh hanya muncul di luar layar
+const ATTACKERS := [1, 2, 3, 3]  ## berapa musuh boleh menyerang bersamaan, menurut kesulitan
 
 var active: Dictionary = {}  ## uid -> Robot
 var _spawns: Array[RobotSpawn] = []
 var _pool: Dictionary = {}
 var _parent: Node2D
 var _tick := 0.0
+var _fresh := true
 
 
 func bind(level: Level) -> void:
@@ -18,10 +22,13 @@ func bind(level: Level) -> void:
 	_pool.clear()
 	_spawns.clear()
 	_parent = level.objects
-	for s in level.find_children("*", "RobotSpawn", true, false):
-		_spawns.append(s)
+	for s: RobotSpawn in level.find_children("*", "RobotSpawn", true, false):
+		if s.min_difficulty <= Game.difficulty:
+			_spawns.append(s)
 	_tick = 0.0
+	_fresh = true
 	update()
+	_fresh = false
 
 
 func _physics_process(delta: float) -> void:
@@ -29,6 +36,10 @@ func _physics_process(delta: float) -> void:
 	if _tick <= 0.0:
 		_tick = 0.35
 		update()
+
+
+static func family(kind: String) -> String:
+	return (load("res://data/characters/%s.tres" % kind) as RobotData).family
 
 
 func _uid(s: RobotSpawn) -> String:
@@ -47,9 +58,43 @@ func update() -> void:
 			if d > FAR and not r.hunting() and not r.near_player(FAR * 0.75):
 				release(r, false)
 		elif d < NEAR and not Game.world.has(id) and (s.condition == "" or Game.test(s.condition)):
-			var r := _take(s.kind)
-			active[id] = r
-			r.deploy(s.global_position, s.route, id)
+			var from := _entry_point(s, at)
+			if from.is_finite():
+				var r := _take(s.kind)
+				active[id] = r
+				r.deploy(from, s.route, id)
+				r.home = s.global_position
+
+
+## Tempat muncul yang adil: jauh dari pemain saat masuk area, dan di luar layar sesudahnya. INF = tunda dulu.
+func _entry_point(s: RobotSpawn, player_at: Vector2) -> Vector2:
+	var need := SAFE_ENTRY if _fresh else UNSEEN
+	if s.still:  # penjaga tetap (sarang, menara) boleh terlihat sejak awal
+		need = 60.0
+	var best := Vector2.INF
+	var best_d := need
+	for q: Vector2 in [Vector2.ZERO] + Array(s.route):
+		var p := s.global_position + q
+		var d := p.distance_to(player_at)
+		if d > best_d:
+			best_d = d
+			best = p
+			if q == Vector2.ZERO:
+				break
+	return best
+
+
+func attacking() -> int:
+	var n := 0
+	for r: Robot in active.values():
+		if r.state_name() == "attack":
+			n += 1
+	return n
+
+
+## Giliran menyerang: mencegah pemain dikeroyok dari segala arah tanpa sempat bereaksi.
+func may_attack(r: Robot) -> bool:
+	return r.data.elite or attacking() < ATTACKERS[clampi(Game.difficulty, 0, 3)]
 
 
 func _take(kind: String) -> Robot:
@@ -57,6 +102,7 @@ func _take(kind: String) -> Robot:
 	if not free.is_empty():
 		return free.pop_back()
 	var r: Robot = (load(SCENE % kind) as PackedScene).instantiate()
+	r.name = kind.to_pascal_case()
 	_parent.add_child(r)
 	return r
 
@@ -68,6 +114,7 @@ func summon(kind: String, at: Vector2, id: String) -> Robot:
 	r.deploy(at, PackedVector2Array(), id)
 	r.senses.awareness = 1.0
 	r.senses.last_seen = r.prey().global_position
+	r.senses.since_seen = 0.0
 	r.change("alert")
 	return r
 

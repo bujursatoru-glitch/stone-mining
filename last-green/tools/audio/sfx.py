@@ -114,6 +114,64 @@ def loop(x, x2=0.6):
     n = int(x2 * SR); w = np.linspace(0, 1, n)[:, None] if x.ndim > 1 else np.linspace(0, 1, n); y = x[:-n].copy(); y[:n] = x[:n] * np.sqrt(w) + x[-n:] * np.sqrt(1 - w); return y
 
 
+# ---------------------------------------------------------------- v2: mutan, hibrida, cuaca
+def growl(d, f0, f1, rough=.5, k=2.0, v=1.0):
+    """Geraman: dengung rendah yang dirobek derau, dengan formant seperti tenggorokan."""
+    t = tt(d); f = f0 + (f1 - f0) * (t / d) + 6 * np.sin(2 * np.pi * 7.3 * t); p = np.cumsum(f) / SR; x = 2 * (p % 1) - 1; r = 1 - rough * (.5 + .5 * np.sin(2 * np.pi * (23 + 9 * np.sin(5 * t)) * t)); x = x * r + noise(d) * .25 * rough
+    return (filt(x, 90, 520) + .7 * filt(x, 700, 1300) + .25 * filt(x, 1900, 2700)) * np.sin(np.pi * np.clip(t / d, 0, 1) ** .6) ** k * v
+def wet(d, k, n=7): return seq((0, crunch(d, k, 180, 1300) * 1.1), *[(rng.uniform(0, d * .5), sw(tt(.05), rng.uniform(300, 700), rng.uniform(120, 260)) * E(tt(.05), 50) * .6) for _ in range(n)])
+@fx(.7)
+def kena_daging1(): return np.tanh(add(wet(.22, 22), np.sin(2 * np.pi * 92 * tt(.2)) * E(tt(.2), 22)) * 1.4)
+@fx(.7)
+def kena_daging2(): return np.tanh(add(wet(.24, 20), np.sin(2 * np.pi * 78 * tt(.22)) * E(tt(.22), 19)) * 1.4)
+@fx(.62)
+def mutan_geram(): return growl(.75, 78, 118, .7)
+@fx(.6)
+def mutan_sakit(): return add(growl(.42, 240, 130, .5, 1.2), wet(.3, 16, 4) * .5)
+@fx(.7)
+def mutan_mati(): return add(growl(1.1, 190, 48, .8, 1.0), seq((.35, wet(.5, 9, 14))), seq((.5, _whoosh(.7, 900, 300) * .5)))
+@fx(.65)
+def anjing(): return seq((0, np.tanh(growl(.26, 150, 90, .4, 1.0) * 2) + .3 * _clang(420, .26, 18)[:len(tt(.26))]), (.24, np.tanh(growl(.2, 170, 100, .4, 1.0) * 2) * .7))
+@fx(.42)
+def gemerisik(): return seq(*[(k * rng.uniform(.05, .09), crunch(.12, 22, 1800, 6500, .35) * rng.uniform(.5, 1)) for k in range(6)])
+@fx(.5)
+def desis(): t = tt(.6); return filt(noise(.6), 2600, 7000) * np.sin(np.pi * t / .6) ** .7 * (.7 + .3 * np.sin(2 * np.pi * 31 * t)) + growl(.6, 90, 130, .6) * .4
+@fx(.42)
+def garuk(): return seq(*[(k * .11, filt(noise(.08), 1400, 4200) * E(tt(.08), 32) * (1 - k * .15)) for k in range(4)])
+@fx(.62)
+def lolong(): t = tt(2.0); f = 170 + 150 * np.sin(np.pi * np.clip(t / 2.0, 0, 1)) ** .8 + 5 * np.sin(2 * np.pi * 5.2 * t); p = np.cumsum(f) / SR; x = np.sin(2 * np.pi * p) + .5 * np.sin(4 * np.pi * p) + .3 * np.sin(6 * np.pi * p + .5); return (x * .7 + filt(noise(2.0), 300, 1400) * .25) * np.sin(np.pi * t / 2.0) ** .8
+@fx(.38)
+def cicit(): return seq((0, sw(tt(.09), 1100, 1900) * E(tt(.09), 16)), (.1, sw(tt(.12), 1500, 900) * E(tt(.12), 14)))
+@fx(.8)
+def rahang(): return add(growl(.6, 60, 95, .9) * 1.2, seq((.42, _clang(210, .4, 11) * 1.1)))
+@fx(.55)
+def kelopak(): return seq((0, _whoosh(.3, 300, 1200) * .7), (.12, _clang(480, .3, 16) * .6), (.2, _clang(640, .25, 20) * .4))
+@fx(.5)
+def paduan(): t = tt(1.4); return sum(np.sin(2 * np.pi * f * (1 + .004 * np.sin(2 * np.pi * 5 * t + i)) * t) * v for i, (f, v) in enumerate(((220, .5), (261.6, .45), (311.1, .4), (440, .25), (466.2, .2)))) * np.sin(np.pi * t / 1.4) ** .7
+@fx(.5)
+def sirene(): t = tt(1.8); f = 420 + 150 * np.sin(2 * np.pi * .9 * t - 1.2); x = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)); return filt(x, 300, 1500) * np.sin(np.pi * t / 1.8) ** .5
+@fx(.45)
+def jerat(): return seq((0, sw(tt(.16), 2600, 700) * E(tt(.16), 14) * .6), (.04, _clang(1300, .16, 26) * .5))
+@fx(.6)
+def akar(): return seq(*[(k * .07, crunch(.16, 18, 120, 900 + 300 * k) * (.6 + .15 * k)) for k in range(5)])
+@fx(.45)
+def spora(): return add(_whoosh(.6, 700, 250, .4), wet(.2, 20, 5) * .4)
+@fx(.75)
+def guntur(): d = 3.2; t = tt(d); return add(filt(noise(d), 30, 190) * (E(t, 1.3) + .5 * np.exp(-((t - .7) / .25) ** 2) + .35 * np.exp(-((t - 1.5) / .3) ** 2)) * 2.4, crunch(.5, 9, 300, 3800) * .5)
+@fx(.5)
+def hindar(): return add(_whoosh(.35, 1200, 400), bell(1568, .5, .35, 8))
+@fx(.55)
+def suar(): d = 1.1; t = tt(d); return filt(noise(d), 1200, 6000) * (E(t, 3) + .2) * np.minimum(1, t / .01) + _whoosh(d, 300, 900) * .5
+@fx(.6)
+def pintu_besi(): return add(filt(noise(.9), 200, 1200) * np.sin(np.pi * tt(.9) / .9) * .5, seq((.6, _clang(180, .5, 9) * 1.2)))
+@fx(.55)
+def pompa(): return seq(*[(k * .32, add(crunch(.24, 12, 80, 600) * 1.2, np.sin(2 * np.pi * 58 * tt(.24)) * E(tt(.24), 10))) for k in range(4)])
+@fx(.4)
+def bicara_ibu(): t = tt(.10); return (np.sin(2 * np.pi * 392 * t) + .35 * np.sin(2 * np.pi * 784 * t)) * np.sin(np.pi * t / .10) ** .8
+@fx(.35)
+def detak(): t = tt(.18); return seq((0, np.sin(2 * np.pi * 55 * t) * E(t, 22)), (.24, np.sin(2 * np.pi * 48 * t) * E(t, 20) * .8))
+
+
 def suasana():
     """Angin kota, derit kabel, burung jauh; dengung ruangan; terowongan metro. Stereo berulang."""
     d = 32.6; t = tt(d); R = {}
@@ -126,5 +184,18 @@ def suasana():
     h = sum(np.sin(2 * np.pi * f * t + f) * v for f, v in ((50, .5), (100, .3), (150, .14), (200, .06))); k = np.stack([h * .24 + wind(60, 260, 11) * .55, h * .24 + wind(60, 260, 12) * .55], 1)
     for a in g.uniform(1, d - 2, 9): x = bell(g.uniform(700, 1300), .35, g.uniform(.05, .11), 16); i = int(a * SR); k[i:i + len(x)] += x[:, None] * [[g.uniform(.3, 1), g.uniform(.3, 1)]]
     R["suasana_dalam"] = loop(k, 1.5)
+    r1, r2 = (np.random.default_rng(q).normal(0, 1, len(t)) for q in (41, 42)); k = np.stack([filt(r1, 900, 6500) * .5 + filt(r1, 200, 700) * .5, filt(r2, 900, 6500) * .5 + filt(r2, 200, 700) * .5], 1)
+    for a in g.uniform(.5, d - 1, 60): x = sw(tt(.05), g.uniform(900, 1800), g.uniform(500, 800)) * E(tt(.05), 60) * g.uniform(.1, .3); i = int(a * SR); k[i:i + len(x)] += x[:, None] * [[g.uniform(.2, 1), g.uniform(.2, 1)]]
+    R["suasana_hujan"] = loop(k, 1.5)
+    k = np.stack([wind(40, 160, 21) * 1.2 + wind(300, 700, 23) * .12, wind(40, 160, 22) * 1.2 + wind(300, 700, 24) * .12], 1)
+    for a in g.uniform(1, d - 2, 26): x = add(sw(tt(.09), g.uniform(700, 1500), g.uniform(300, 500)) * E(tt(.09), 40), seq((.11, sw(tt(.09), 900, 400) * E(tt(.09), 40) * .35), (.24, sw(tt(.09), 800, 380) * E(tt(.09), 40) * .15))) * g.uniform(.08, .2); i = int(a * SR); k[i:i + len(x)] += x[:, None] * [[g.uniform(.2, 1), g.uniform(.2, 1)]]
+    for a, f in ((9, 70), (22, 58)): c = tt(3.2); x = np.sin(2 * np.pi * np.cumsum(f + 5 * np.sin(c * 1.3)) / SR) * np.sin(np.pi * c / 3.2) ** 2 * .14; i = int(a * SR); k[i:i + len(x)] += x[:, None]
+    R["suasana_metro"] = loop(k, 1.5)
+    k = np.stack([wind(150, 600, 31) * .6 + wind(2500, 6000, 33) * .16, wind(150, 600, 32) * .6 + wind(2500, 6000, 34) * .16], 1)
+    for _ in range(34): a = g.uniform(.5, d - 2); f = g.uniform(3600, 4600); c = tt(.5); x = np.sin(2 * np.pi * f * c) * (np.sin(2 * np.pi * g.uniform(18, 28) * c) > 0) * np.sin(np.pi * c / .5) * g.uniform(.02, .06); i = int(a * SR); k[i:i + len(x)] += x[:, None] * [[g.uniform(.2, 1), g.uniform(.2, 1)]]
+    R["suasana_taman"] = loop(k, 1.5)
+    h2 = sum(np.sin(2 * np.pi * f * t + f) * v for f, v in ((60, .5), (120, .32), (180, .1), (361, .05), (722, .025))); k = np.stack([h2 * .3 + wind(80, 300, 51) * .4, h2 * .3 + wind(80, 300, 52) * .4], 1)
+    for a in g.uniform(1, d - 2, 14): x = seq(*[(q * .07, np.sin(2 * np.pi * f * tt(.05)) * E(tt(.05), 40)) for q, f in enumerate(g.choice([880, 1175, 1320, 1760], 3))]) * g.uniform(.03, .07); i = int(a * SR); k[i:i + len(x)] += x[:, None] * [[g.uniform(.2, 1), g.uniform(.2, 1)]]
+    R["suasana_helix"] = loop(k, 1.5)
     c = tt(2.6); e = np.abs(np.sin(2 * np.pi * 11 * c)) ** 3; x = (filt(noise(2.6), 60, 700) * (.4 + .6 * e) + np.sin(2 * np.pi * 55 * c) * .5 + .3 * np.sign(np.sin(2 * np.pi * 110 * c)) * .3); R["generator"] = loop(x * .5, .4)
     x = sum(np.sin(2 * np.pi * np.cumsum(f * (1 + .012 * np.sin(2 * np.pi * 1.25 * c * q))) / SR) * v for f, v, q in ((172, .5, 1), (344, .3, 1), (517, .16, 2), (1210, .05, 2))) + filt(noise(2.6), 1500, 4500) * .10; R["drone_dengung"] = loop(x * .5, .4); return R

@@ -2,7 +2,7 @@ class_name RecipeData
 extends Resource
 ## Resep rakitan atau masakan. File .tres-nya ada di data/recipes/.
 
-enum Station { FIELD, WORKBENCH, KITCHEN }
+enum Station { FIELD, WORKBENCH, KITCHEN, RESEARCH }
 
 @export var id: StringName
 @export var result: StringName

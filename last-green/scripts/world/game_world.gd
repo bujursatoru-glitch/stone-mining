@@ -8,6 +8,7 @@ const PLAYER := preload("res://scenes/player/player.tscn")
 var level: Level
 var player: Player
 var robots: RobotManager
+var director := EncounterDirector.new()
 var fog := FogMap.new()
 var camera: GameCamera
 var boss: Node2D
@@ -24,8 +25,10 @@ func _ready() -> void:
 	Router.world = self
 	robots = RobotManager.new()
 	add_child(robots)
+	add_child(director)
 	viewport.add_child(Fx.new())
 	viewport.add_child(Drift.new())
+	viewport.add_child(Weather.new())
 	camera = GameCamera.new()
 	viewport.add_child(camera)
 	camera.make_current()
@@ -77,10 +80,11 @@ func load_level(id: String, marker: String) -> void:
 	camera.snap()
 	camera.reset_smoothing()
 	robots.bind(level)
+	director.bind(level)
 	fog.bind(level)
 	fog.reveal(at)
 	_restore_drops()
-	Sound.music(level.music)
+	Sound.music(level.music, level.combat_music)
 	Sound.ambience(level.ambience)
 	Events.threat_changed.emit(0.0)
 	Events.interact_target_changed.emit(null)
@@ -93,6 +97,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_tick = 0.2
 	fog.reveal(player.global_position)
+	director.tick(0.2)
 	Events.threat_changed.emit(1.0 if boss else robots.threat())
 
 
@@ -152,6 +157,12 @@ func spawn_decoy(from: Vector2, dir: Vector2, d: ItemData) -> void:
 	n.setup(from, dir, d)
 
 
+func spawn_flare(from: Vector2, dir: Vector2, d: ItemData) -> void:
+	var n := Flare.new()
+	level.objects.add_child(n)
+	n.setup(from, dir, d)
+
+
 # ---------------------------------------------------------------- penunjuk tujuan
 ## Titik tujuan misi di area ini: penanda langsung, atau pintu yang mengarah ke areanya.
 func goal_point() -> Vector2:
@@ -164,10 +175,9 @@ func goal_point() -> Vector2:
 func point_for(where: String, mark: String) -> Vector2:
 	if where == level.level_id:
 		return level.marker(mark) if level.has_marker(mark) else Vector2.INF
-	var fallback := Vector2.INF
+	# Pintu pertama pada rute terpendek ke area tujuan, dihitung dari peta sambungan antar area.
+	var next := WorldMap.next_step(level.level_id, where)
 	for d: Doorway in level.find_children("*", "Doorway", true, false):
-		if d.to_level == where:
+		if d.to_level == next:
 			return d.global_position
-		if d.to_level == "distrik":
-			fallback = d.global_position
-	return fallback
+	return Vector2.INF

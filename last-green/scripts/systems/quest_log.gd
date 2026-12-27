@@ -123,10 +123,12 @@ func _apply(act: Dictionary) -> void:
 
 func to_data() -> Dictionary:
 	var a := {}
+	var at := {}
 	for id: StringName in active:
 		var s := step(id)
 		a[String(id)] = s.get("id", "")
-	return {"active": a, "done": done.map(func(x: StringName) -> String: return String(x)), "tracked": String(tracked)}
+		at[String(id)] = int(active[id])
+	return {"active": a, "index": at, "done": done.map(func(x: StringName) -> String: return String(x)), "tracked": String(tracked)}
 
 
 func from_data(d: Dictionary) -> void:
@@ -136,7 +138,8 @@ func from_data(d: Dictionary) -> void:
 		if not DB.quests.has(id):
 			continue
 		var steps: Array = DB.quests[id].steps
-		var at := 0
+		# Nama langkah yang utama; bila tidak dikenal lagi, pakai nomornya supaya misi tidak mengulang dari awal.
+		var at := clampi(int((d.get("index", {}) as Dictionary).get(id, 0)), 0, steps.size() - 1)
 		for i in steps.size():
 			if steps[i].id == str(d.active[id]):
 				at = i
@@ -144,3 +147,5 @@ func from_data(d: Dictionary) -> void:
 	for id: Variant in d.get("done", []):
 		done.append(StringName(str(id)))
 	tracked = StringName(str(d.get("tracked", "")))
+	if not active.has(tracked):
+		tracked = &"" if active.is_empty() else active.keys()[0]

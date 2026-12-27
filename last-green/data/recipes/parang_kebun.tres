@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_fsv61"]
+
+[resource]
+script = ExtResource("1_fsv61")
+id = &"parang_kebun"
+result = &"parang_kebun"
+ingredients = Dictionary[StringName, int]({
+&"besi": 4,
+&"kain": 1,
+&"kayu": 2
+})
+station = 1
+unlock_flag = &"bab2_mulai"

@@ -298,3 +298,23 @@ tempat.metro,Stasiun Blok C,Block C Station
 tempat.taman,Taman RW 07,RW 07 Park
 tempat.pos_ronda,Pos Ronda,Guard Post
 tempat.taman_rahasia,Kebun Rahasia,Secret Garden
+item.spesimen,Spesimen,Specimen
+item.spesimen.d,Jaringan mutan dalam plastik. Masih bergerak sedikit.,Mutant tissue in plastic. It still twitches.
+item.penawar,Penawar Spora,Spore Remedy
+item.penawar.d,Rasanya seperti tanah basah. Menurunkan paparan spora.,Tastes like wet soil. Lowers spore exposure.
+item.parang_kebun,Parang Kebun,Garden Machete
+item.parang_kebun.d,"Tajam untuk akar dan mutan, kurang berguna untuk mesin.","Sharp against roots and mutants, less so against machines."
+item.suar,Suar,Flare
+item.suar.d,Panas dan terang. Membakar mutan dan membongkar yang bersembunyi.,Hot and bright. Burns mutants and reveals anything hiding.
+item.masker,Masker Penyaring,Filter Mask
+item.masker.d,Dua lapis kain dan botol bekas. Paparan spora naik jauh lebih lambat.,Two layers of cloth and an old bottle. Spore exposure builds much slower.
+item.pelat,Pelat Penahan,Plated Vest
+item.pelat.d,"Rompi berlapis logam dan serat mutan. Berat, tapi sepadan.","A vest lined with metal and mutant fibre. Heavy, but worth it."
+item.kaset,Kaset Apartemen 12,Apartment 12 Tape
+item.kaset.d,"Label tulisan tangan: ""untuk siapa pun yang masih mendengar"".","Handwritten label: ""for anyone still listening""."
+item.kunci_mal,Kunci Panel Mal,Mall Panel Key
+item.kunci_mal.d,Gantungannya boneka kecil. Bau pengharum ruangan.,It has a tiny doll on the ring. Smells of air freshener.
+item.data_verdant,Data VERDANT,VERDANT Data
+item.data_verdant.d,Cakram dari laboratorium. Namanya Ibu ada di pojoknya.,A disc from the lab. Mom's name is in the corner.
+item.benih_verdant,Benih VERDANT,VERDANT Seed
+item.benih_verdant.d,Hangat seperti telapak tangan. Tumbuh hanya kalau dirawat orang.,Warm as a palm. It only grows if someone cares for it.

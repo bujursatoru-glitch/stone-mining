@@ -27,6 +27,9 @@ func tick(delta: float) -> void:
 			r.facing = posmod(r.facing + [-1, 1, 2, -2][randi() % 4], 8)
 		r.play("idle")
 		return
+	if r.data.patrol_speed <= 0.0:
+		_wait = 1.0
+		return
 	var goal := r.home + (r.route[_i] if r.route.size() > 0 else Vector2.ZERO)
 	if r.go_to(goal, r.data.patrol_speed, delta, 8.0):
 		_wait = randf_range(1.0, 2.4)

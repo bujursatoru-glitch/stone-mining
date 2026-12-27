@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="RobotData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/enemies/weaver.tres" id="1_yfw3n"]
+[ext_resource type="Script" path="res://scripts/data/robot_data.gd" id="2_wbn4j"]
+
+[resource]
+script = ExtResource("2_wbn4j")
+id = &"weaver"
+frames = ExtResource("1_yfw3n")
+health = 42.0
+damage = 9.0
+patrol_speed = 30.0
+chase_speed = 70.0
+tall = 50.0
+sight_range = 180.0
+sight_angle = 120.0
+lose_time = 5.0
+attack_range = 170.0
+windup = 0.7
+active = 0.6
+recover = 1.8
+loot = Dictionary[StringName, int]({
+&"kabel": 3
+})
+extra_loot = Dictionary[StringName, float]({
+&"baterai": 0.6,
+&"besi": 0.5
+})

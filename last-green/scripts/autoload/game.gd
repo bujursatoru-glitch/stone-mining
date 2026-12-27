@@ -1,16 +1,19 @@
 extends Node
 ## Keadaan permainan yang sedang berjalan. Semua yang perlu disimpan ada di sini.
 
-enum Difficulty { STORY, NORMAL, SURVIVOR }
+enum Difficulty { STORY, SURVIVOR, NIGHTMARE, EXTINCTION }
 
 const BASE_SLOTS := 16
-const WEAPONS: Array[StringName] = [&"tongkat_mekanik", &"tongkat_kejut"]
+const WEAPONS: Array[StringName] = [&"tongkat_mekanik", &"tongkat_kejut", &"parang_kebun"]
 const HP_MAX := 100.0
 const STAMINA_MAX := 100.0
 
+const XP := {"drone": 10, "crawler": 12, "sentinel": 20, "hound": 14, "bulwark": 30, "weaver": 22, "reclaimer": 18, "stalker": 24, "grazer": 34, "sporeling": 6, "rift": 24,
+	"matriarch": 70, "bloom": 40, "maw": 45, "rootbound": 55, "grafted": 50, "choir": 60}
+
 var running := false
 var player_name := "Sena"
-var difficulty := Difficulty.NORMAL
+var difficulty := Difficulty.SURVIVOR
 var world_seed := 0
 var play_time := 0.0
 var day := 1
@@ -21,6 +24,14 @@ var hunger := 80.0
 var thirst := 75.0
 var tired := 0.0  ## 0 segar .. 100 lelah
 var effects: Dictionary = {}  ## nama -> sisa detik
+var exposure := 0.0  ## paparan spora 0..100
+var wear: Dictionary = {}  ## senjata -> aus 0..100
+var xp := 0
+var level := 0
+var points := 0  ## poin keahlian yang belum dipakai
+var skills: Dictionary = {}
+var noise := 0.0  ## 0..1, seberapa berisik pemain barusan (untuk meter suara)
+var breath := 1  ## sisa "bangkit lagi" sampai istirahat berikutnya
 
 var bag := Inventory.new()
 var weapon: StringName
@@ -46,6 +57,9 @@ func _ready() -> void:
 		_clean_quick()
 		Events.inventory_changed.emit()
 		quests.check())
+	Events.robot_destroyed.connect(func(kind: StringName, _at: Vector2) -> void: gain_xp(int(XP.get(String(kind), 14))))
+	Events.quest_completed.connect(func(_id: StringName) -> void: gain_xp(60))
+	Events.quest_advanced.connect(func(_id: StringName) -> void: gain_xp(12))
 
 
 func new_game(name_: String, diff: int) -> void:
@@ -60,6 +74,14 @@ func new_game(name_: String, diff: int) -> void:
 	thirst = 75.0
 	tired = 0.0
 	effects = {}
+	exposure = 0.0
+	wear = {}
+	xp = 0
+	level = 0
+	points = 0
+	skills = {}
+	noise = 0.0
+	breath = 1
 	bag.capacity = BASE_SLOTS
 	bag.slots.clear()
 	weapon = &""
@@ -82,20 +104,44 @@ func new_game(name_: String, diff: int) -> void:
 
 
 # ---------------------------------------------------------------- kesulitan
+## Kesulitan mengubah perilaku, persediaan, dan tekanan; pengali kerusakan sengaja tidak dinaikkan tajam.
 func enemy_damage_factor() -> float:
-	return [0.55, 1.0, 1.4][difficulty]
+	return [0.55, 1.0, 1.25, 1.35][difficulty]
 
 
 func enemy_sense_factor() -> float:
-	return [0.75, 1.0, 1.2][difficulty]
+	return [0.75, 1.0, 1.2, 1.3][difficulty] * (0.88 if skill("mata_tajam") else 1.0)
 
 
 func survival_factor() -> float:
-	return [0.45, 1.0, 1.5][difficulty]
+	return [0.45, 1.0, 1.35, 1.5][difficulty]
 
 
 func loot_factor() -> float:
-	return [1.25, 1.0, 0.85][difficulty]
+	return [1.25, 1.0, 0.8, 0.7][difficulty]
+
+
+## Jeda antar kiriman pemburu dari EncounterDirector.
+func pressure() -> float:
+	return [0.0, 0.55, 1.0, 1.5][difficulty]
+
+
+# ---------------------------------------------------------------- keahlian
+func skill(id: String) -> bool:
+	return skills.has(id)
+
+
+func gain_xp(amount: int) -> void:
+	if not running:
+		return
+	xp += amount
+	while xp >= SkillTree.cost(level):
+		xp -= SkillTree.cost(level)
+		level += 1
+		points += 1
+		Events.toast.emit(tr("ui.poin_baru"), &"i_misi")
+		Sound.play("misi_maju", -4.0)
+	Events.stats_changed.emit()
 
 
 # ---------------------------------------------------------------- cerita
@@ -152,7 +198,7 @@ func give(id: StringName, amount := 1, quiet := false) -> int:
 		return 0
 	var left := bag.add(id, amount)
 	if left < amount:
-		if id in WEAPONS and (weapon == &"" or data.damage > DB.item(weapon).damage):
+		if id in WEAPONS and (weapon == &"" or (weapon == &"tongkat_mekanik" and data.damage > DB.item(weapon).damage)):
 			weapon = id
 			Events.inventory_changed.emit()
 		if data.is_quick():
@@ -198,7 +244,7 @@ func can_use(id: StringName) -> bool:
 	var d := DB.item(id)
 	if d == null or not d.is_usable() or bag.count(id) == 0:
 		return false
-	return (d.health > 0.0 and health < HP_MAX) or (d.hunger > 0.0 and hunger < 99.0) or (d.thirst > 0.0 and thirst < 99.0) or d.effect != &""
+	return (d.health > 0.0 and health < HP_MAX) or (d.hunger > 0.0 and hunger < 99.0) or (d.thirst > 0.0 and thirst < 99.0) or d.effect != &"" or (d.cleanse > 0.0 and exposure > 1.0)
 
 
 ## Memakai makanan atau obat. Dipanggil saat animasi pemain mencapai bagian minum/makan.
@@ -207,7 +253,9 @@ func use_item(id: StringName) -> bool:
 		return false
 	var d := DB.item(id)
 	bag.remove(id, 1)
-	health = clampf(health + d.health, 1.0, HP_MAX)
+	var k := 1.3 if skill("tangan_cermat") and d.category == ItemData.Category.MEDICINE else 1.0
+	health = clampf(health + d.health * k, 1.0, HP_MAX)
+	exposure = maxf(exposure - d.cleanse, 0.0)
 	hunger = clampf(hunger + d.hunger, 0.0, 100.0)
 	thirst = clampf(thirst + d.thirst, 0.0, 100.0)
 	stamina = clampf(stamina + d.stamina, 0.0, stamina_cap())
@@ -220,12 +268,52 @@ func use_item(id: StringName) -> bool:
 
 func weapon_damage() -> float:
 	var d := DB.item(weapon)
-	return (d.damage if d else 5.0) * (1.15 if grip != &"" else 1.0)
+	return (d.damage if d else 5.0) * (1.15 if grip != &"" else 1.0) * (0.72 if worn(weapon) else 1.0) * (1.12 if skill("penghancur") else 1.0)
 
 
 func weapon_stun() -> float:
 	var d := DB.item(weapon)
 	return (d.stun if d else 0.0) + (DB.item(grip).stun if grip != &"" else 0.0)
+
+
+## Tongkat kejut unggul melawan mesin, parang kebun unggul melawan jaringan hidup.
+func weapon_match(family: String) -> float:
+	match [String(weapon), family]:
+		["tongkat_kejut", "helix"]: return 1.2
+		["tongkat_kejut", "mutan"]: return 0.8
+		["parang_kebun", "mutan"]: return 1.3
+		["parang_kebun", "helix"]: return 0.75
+	return 1.0
+
+
+func worn(id: StringName) -> bool:
+	return float(wear.get(String(id), 0.0)) >= 100.0
+
+
+## Senjata aus pelan-pelan. Diperingatkan di 75%, dan tetap bisa dipakai (lebih lemah) saat tumpul.
+func use_weapon(cost: float) -> void:
+	if weapon == &"":
+		return
+	var k := String(weapon)
+	var before := float(wear.get(k, 0.0))
+	var now := minf(before + cost * (0.6 if skill("ayunan_mantap") else 1.0) * [0.5, 1.0, 1.2, 1.2][difficulty], 100.0)
+	wear[k] = now
+	if before < 75.0 and now >= 75.0:
+		Events.toast.emit(tr("ui.senjata_aus") % DB.item(weapon).display_name(), &"i_rakit")
+	elif before < 100.0 and now >= 100.0:
+		Events.toast.emit(tr("ui.senjata_tumpul") % DB.item(weapon).display_name(), &"i_rakit")
+
+
+## Memperbaiki senjata di meja kerja: 1 besi + 1 kabel.
+const REPAIR := {&"besi": 1, &"kabel": 1}
+func repair(id: StringName) -> bool:
+	if float(wear.get(String(id), 0.0)) <= 0.0 or not bag.has_all(REPAIR):
+		return false
+	for k: StringName in REPAIR:
+		bag.remove(k, REPAIR[k])
+	wear.erase(String(id))
+	Events.inventory_changed.emit()
+	return true
 
 
 # ---------------------------------------------------------------- bertahan hidup
@@ -237,6 +325,10 @@ func stamina_cap() -> float:
 		cap -= 20.0
 	if tired > 80.0:
 		cap -= 15.0
+	if exposure > 60.0:
+		cap -= 20.0
+	if skill("napas_panjang"):
+		cap += 0.0 if cap < STAMINA_MAX else 15.0
 	return cap
 
 
@@ -248,13 +340,19 @@ func stamina_regen() -> float:
 		r *= 0.6
 	if tired > 60.0:
 		r *= 0.8
+	if skill("paru_kuat"):
+		r *= 1.2
 	return r
 
 
 func hurt(amount: float) -> float:
 	var a := DB.item(armor)
-	var dealt := amount * enemy_damage_factor() * (1.0 - (a.armor if a else 0.0))
+	var dealt := amount * enemy_damage_factor() * (1.0 - (a.armor if a else 0.0)) * (0.9 if skill("keras_kepala") else 1.0)
 	health = maxf(health - dealt, 0.0)
+	if health <= 0.0 and breath > 0 and skill("bangkit_lagi"):
+		breath = 0
+		health = 28.0
+		Events.toast.emit(tr("ui.bangkit_lagi"), &"i_hati")
 	Events.stats_changed.emit()
 	return dealt
 
@@ -265,7 +363,12 @@ func tick_survival(delta: float, running_fast: bool) -> void:
 		return
 	play_time += delta
 	var k := survival_factor() * delta
-	hunger = maxf(hunger - 0.055 * k, 0.0)
+	noise = maxf(noise - delta * 0.8, 0.0)
+	# Di luar zona spora paparan turun sendiri; di dalamnya SporeZone yang menaikkan.
+	exposure = maxf(exposure - delta * 1.6, 0.0)
+	if exposure >= 85.0 and health > 12.0:
+		health = maxf(health - 1.4 * delta, 12.0)
+	hunger = maxf(hunger - 0.055 * k * (0.7 if skill("perut_baja") else 1.0), 0.0)
 	thirst = maxf(thirst - 0.075 * k * (1.5 if running_fast else 1.0), 0.0)
 	tired = minf(tired + 0.06 * k * (1.6 if running_fast else 1.0), 100.0)
 	for e: String in effects.keys():
@@ -282,6 +385,8 @@ func tick_survival(delta: float, running_fast: bool) -> void:
 func rest() -> void:
 	day += 1
 	health = HP_MAX
+	exposure = 0.0
+	breath = 1
 	tired = 0.0
 	hunger = maxf(hunger - 12.0, 10.0)
 	thirst = maxf(thirst - 12.0, 10.0)
@@ -297,6 +402,8 @@ func rest() -> void:
 ## Dipakai saat mencoba lagi setelah kalah: badan pulih, kebutuhan pokok tidak di titik kritis. Isi tas tetap.
 func recover() -> void:
 	health = HP_MAX
+	exposure = 0.0
+	breath = 1
 	hunger = maxf(hunger, 40.0)
 	thirst = maxf(thirst, 40.0)
 	stamina = stamina_cap()
@@ -314,11 +421,12 @@ func to_data() -> Dictionary:
 		"equip": [String(weapon), String(armor), String(grip), String(gadget)], "quick": quick.map(func(q: StringName) -> String: return String(q)),
 		"flags": flags.duplicate(true), "quests": quests.to_data(), "world": world.duplicate(true), "fog": fog_out, "places": places.duplicate(),
 		"level": level_id, "marker": marker, "pos": [position.x, position.y] if position.is_finite() else [], "facing": facing, "count": stats.duplicate(),
+		"exposure": exposure, "wear": wear.duplicate(), "xp": [xp, level, points, breath], "skills": skills.keys(), "weather": Weather.to_data(),
 	}
 
 
 func from_data(d: Dictionary) -> void:
-	new_game(str(d.get("name", "Sena")), clampi(int(d.get("difficulty", 1)), 0, 2))
+	new_game(str(d.get("name", "Sena")), clampi(int(d.get("difficulty", 1)), 0, 3))
 	world_seed = int(d.get("seed", 0))
 	play_time = float(d.get("time", 0.0))
 	day = int(d.get("day", 1))
@@ -357,3 +465,16 @@ func from_data(d: Dictionary) -> void:
 	for k: String in stats:  # JSON mengembalikan semua angka sebagai pecahan
 		stats[k] = int(count.get(k, 0))
 	running = true
+	exposure = clampf(float(d.get("exposure", 0.0)), 0.0, 100.0)
+	var w: Dictionary = d.get("wear", {})
+	for k: String in w:
+		wear[k] = clampf(float(w[k]), 0.0, 100.0)
+	var x: Array = d.get("xp", [])
+	if x.size() == 4:
+		xp = int(x[0])
+		level = int(x[1])
+		points = int(x[2])
+		breath = int(x[3])
+	for k: Variant in d.get("skills", []):
+		skills[str(k)] = true
+	Weather.from_data(d.get("weather", {}))

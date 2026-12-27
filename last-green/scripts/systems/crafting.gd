@@ -3,15 +3,35 @@ extends RefCounted
 ## Aturan merakit: semua bahan dipotong dan hasil diberikan sekaligus, atau tidak sama sekali.
 
 
-static func craft(r: RecipeData, station: int) -> bool:
+## Alasan resep belum bisa dibuat, sebagai [kunci teks, isian]. Kosong berarti siap dirakit.
+static func reason(r: RecipeData, station: int) -> Array:
+	if r.unlock_flag != &"" and not Game.flag(r.unlock_flag):
+		return ["rakit.terkunci", ""]
 	if r.station != RecipeData.Station.FIELD and r.station != station:
-		return false
-	if not Game.bag.has_all(r.ingredients):
+		return ["rakit.butuh_%d" % r.station, ""]
+	for id: StringName in r.ingredients:
+		var lack := r.ingredients[id] - Game.bag.count(id)
+		if lack > 0:
+			return ["rakit.kurang", "%d %s" % [lack, DB.item(id).display_name()]]
+	return []
+
+
+static func craft(r: RecipeData, station: int) -> bool:
+	if not reason(r, station).is_empty():
 		return false
 	var before := Game.bag.to_data()
+	var saved := &""
+	if Game.skill("hemat_suku") and r.ingredients.size() > 1:
+		# Hemat: satu bahan acak yang jumlahnya lebih dari satu dikurangi satu.
+		for id: StringName in r.ingredients:
+			if r.ingredients[id] > 1:
+				saved = id
 	for id: StringName in r.ingredients:
-		Game.bag.remove(id, r.ingredients[id])
-	if Game.give(r.result, r.amount) > 0:
+		Game.bag.remove(id, r.ingredients[id] - (1 if id == saved else 0))
+	var n := r.amount
+	if Game.skill("rangkai_ganda") and DB.item(r.result).category == ItemData.Category.GADGET:
+		n += 1
+	if Game.give(r.result, n) > 0:
 		Game.bag.from_data(before)
 		return false
 	Game.stats.rakit += 1

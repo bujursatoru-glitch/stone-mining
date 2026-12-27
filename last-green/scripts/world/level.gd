@@ -20,6 +20,13 @@ const DAYLIGHT := [
 @export var indoor := false
 @export var music := "musik_eksplorasi"
 @export var ambience := "suasana_kota"
+## Lapisan musik tempur yang naik saat ada musuh memburu.
+@export var combat_music := "musik_tempur"
+## Cuaca tetap area ini; -1 mengikuti cuaca dunia.
+@export var weather := -1
+## Rombongan yang boleh dikirim EncounterDirector, misalnya "hound+hound". Kosong = area aman.
+@export var hunters: Array[String] = []
+@export var hunter_flag := ""
 @export var size_tiles := Vector2i(40, 24)
 @export var tint := Color.WHITE
 ## Interior yang listriknya bisa pulih: warna setelah penanda ini menyala.

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="RobotData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/enemies/maw.tres" id="1_md3bi"]
+[ext_resource type="Script" path="res://scripts/data/robot_data.gd" id="2_aqgu5"]
+
+[resource]
+script = ExtResource("2_aqgu5")
+id = &"maw"
+frames = ExtResource("1_md3bi")
+family = "hibrida"
+health = 130.0
+damage = 24.0
+patrol_speed = 30.0
+chase_speed = 86.0
+body_radius = 14.0
+tall = 56.0
+shadow = "l"
+elite = true
+sight_range = 1.0
+sight_angle = 10.0
+hearing = 1.8
+notice_time = 9.0
+lose_time = 4.0
+attack_range = 78.0
+windup = 0.75
+active = 0.32
+recover = 1.5
+knockback_resist = 0.8
+stun_resist = 0.35
+loot = Dictionary[StringName, int]({
+&"besi": 3,
+&"spesimen": 2
+})
+extra_loot = Dictionary[StringName, float]({
+&"sekring": 0.5
+})

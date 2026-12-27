@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="RobotData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/enemies/stalker.tres" id="1_yhqrm"]
+[ext_resource type="Script" path="res://scripts/data/robot_data.gd" id="2_yg2ms"]
+
+[resource]
+script = ExtResource("2_yg2ms")
+id = &"stalker"
+frames = ExtResource("1_yhqrm")
+family = "mutan"
+health = 52.0
+damage = 15.0
+chase_speed = 104.0
+tall = 38.0
+sight_range = 120.0
+sight_angle = 200.0
+hearing = 1.2
+notice_time = 0.35
+lose_time = 5.0
+attack_range = 78.0
+windup = 0.55
+active = 0.28
+recover = 1.0
+loot = Dictionary[StringName, int]({
+&"spesimen": 1
+})
+extra_loot = Dictionary[StringName, float]({
+&"daun_obat": 0.6,
+&"kain": 0.3
+})

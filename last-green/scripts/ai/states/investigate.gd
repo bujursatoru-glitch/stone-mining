@@ -5,11 +5,13 @@ var _goal := Vector2.ZERO
 var _look := 0.0
 var _turn := 0.0
 var _pause := 0.0
+var _reach := 0.0  ## sisa waktu berjalan sebelum menyerah mendatangi titik itu
 
 
 func enter(arg := {}) -> void:
 	_goal = arg.get("at", r.global_position)
 	_look = 2.6
+	_reach = 9.0
 	_turn = 0.0
 	_pause = 0.35
 	r.face(_goal - r.global_position)
@@ -27,9 +29,11 @@ func tick(delta: float) -> void:
 		r.stop_moving(delta)
 		r.play("idle")
 		return
-	if not r.go_to(_goal, r.data.patrol_speed * 1.45, delta, 14.0):
+	if _reach > 0.0 and not r.go_to(_goal, r.data.patrol_speed * 1.45, delta, 14.0):
+		_reach -= delta
 		r.play("move")
 		return
+	_reach = 0.0
 	_look -= delta
 	_turn -= delta
 	if _turn <= 0.0:

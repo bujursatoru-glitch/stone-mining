@@ -31,6 +31,17 @@ func line(at: Vector2, length: float, width: float, dir: float, time: float) -> 
 	_start("line", at, Vector2(length, width), dir, time)
 
 
+## Memindahkan bidikan tanpa mengulang hitungan.
+func aim(at: Vector2, angle: float) -> void:
+	global_position = at
+	_angle = angle
+
+
+## Apakah selisih posisi ini ada di dalam lingkaran lantai (yang tampak gepeng dari atas)?
+static func inside(to: Vector2, radius: float) -> bool:
+	return Vector2(to.x, to.y / SQUASH).length() < radius + 5.0
+
+
 func _start(kind: String, at: Vector2, size: Vector2, angle: float, time: float) -> void:
 	_kind = kind
 	global_position = at

@@ -58,6 +58,15 @@ func _act(what: String, router: Node) -> void:
 		"note": ui.open(&"note", c[1])
 		"open": ui.open(StringName(c[1]))
 		"press": router.world.player.press(c[1])
+		"weather":  # weather=2
+			(load("res://scripts/world/weather.gd") as GDScript).set("forced", int(c[1]))
+		"mon":  # mon=hound+maw=1.2  : musuh di sekitar pemain, sedang memburu
+			var at: Vector2 = router.world.player.global_position
+			router.world.robots._spawns.clear()
+			root.get_node("Game").health = 100.0
+			for i in c[1].split("+").size():
+				var kind := c[1].split("+")[i]
+				router.world.robots.summon(kind, at + [Vector2(110, 0), Vector2(-110, 10), Vector2(0, -80), Vector2(20, 90), Vector2(-90, -70), Vector2(110, 80)][i], "bala:potret:%d" % i)
 	ui._sync()
 	await _wait(float(c[2]) if c.size() > 2 else 1.0)
 

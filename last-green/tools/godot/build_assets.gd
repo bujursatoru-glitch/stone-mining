@@ -10,21 +10,26 @@ const PLAYER := {
 	"idle": [5, true], "walk": [10, true], "run": [13.5, true], "turn": [16, false],
 	"attack1": [17, false, [1.1, 0.7, 0.7, 1.0, 1.0, 1.2]], "attack2": [17, false, [1.1, 0.7, 0.7, 1.0, 1.0, 1.2]], "attack3": [16, false, [1.7, 0.7, 1.0, 1.1, 1.2, 1.4]],
 	"heavy": [14, false, [1.3, 1.2, 1.7, 0.6, 1.0, 1.7, 1.2, 1.0]], "dodge": [16, false], "hurt": [10, false], "defeat": [8, false, [1, 1, 1.4, 1, 1, 1]],
-	"climb": [8, true], "interact": [9, false], "use": [7, false, [1, 1.6, 1.4, 1]], "work": [6, true], "talk": [4, true, [2.0, 1.0, 1.0, 1.0]], "guard": [1.2, true],
+	"climb": [8, true], "interact": [9, false], "use": [7, false, [1, 1.6, 1.4, 1]], "work": [6, true], "talk": [4, true, [2.0, 1.0, 1.0, 1.0]], "guard": [1.2, true], "sit": [1.4, true], "brace": [5, true],
 }
 const ROBOT := {
-	"idle": [6, true], "move": [10, true], "windup": [7, false], "attack": [14, false], "hurt": [10, false], "disabled": [8, false], "crouch": [5, false], "charge": [14, true], "stun": [6, true],
+	"idle": [6, true], "move": [10, true], "windup": [7, false], "attack": [14, false], "hurt": [10, false], "disabled": [8, false], "crouch": [5, false], "charge": [14, true], "stun": [6, true], "hide": [5, false],
 }
-const MOVE_FPS := {"drone": 9, "crawler": 15, "sentinel": 10, "brute": 8}
+const MOVE_FPS := {"drone": 9, "crawler": 15, "sentinel": 10, "brute": 8, "hound": 15, "bulwark": 8, "weaver": 13, "reclaimer": 7, "stalker": 13, "grazer": 7, "sporeling": 11, "rift": 13,
+	"bloom": 8, "maw": 10, "rootbound": 7, "grafted": 10, "saint": 8}
+const ENEMIES := ["drone", "crawler", "sentinel", "brute", "hound", "bulwark", "weaver", "reclaimer", "stalker", "grazer", "sporeling", "rift", "matriarch", "bloom", "maw", "rootbound", "grafted", "choir",
+	"saint", "greenmaw", "motherspore", "avatar"]
+## Animasi yang harus berulang pada musuh tertentu (kelopak tertutup, geraman peringatan).
+const LOOP_CROUCH := ["bloom", "grazer", "motherspore", "avatar"]
 const LOOPED_FX := ["stun", "bolt", "leaf"]
 
 
 func run(_args: PackedStringArray) -> void:
 	for d: String in ["res://assets/ui/ikon", "res://assets/ui/ikon_item"]:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(d))
-	for who: String in ["player", "mira", "raka"]:
+	for who: String in ["player", "mira", "raka", "laras", "ibu", "jaya"]:
 		_frames("characters", who, PLAYER)
-	for bot: String in ["drone", "crawler", "sentinel", "brute"]:
+	for bot: String in ENEMIES:
 		_frames("enemies", bot, ROBOT)
 	_fx()
 	_icons("ikon_ui", "res://assets/ui/ikon_ui.png", "res://assets/ui/ikon/")
@@ -62,12 +67,12 @@ func _frames(folder: String, id: String, spec: Dictionary) -> void:
 	sf.remove_animation("default")
 	for anim: String in d.anims:
 		var s: Array = spec[anim]
-		var fps: float = MOVE_FPS[id] if anim == "move" else s[0]
+		var fps: float = MOVE_FPS.get(id, 9) if anim == "move" else s[0]
 		for dir: String in d.anims[anim]:
 			var n := "%s_%s" % [anim, dir]
 			sf.add_animation(n)
 			sf.set_animation_speed(n, fps)
-			sf.set_animation_loop(n, s[1])
+			sf.set_animation_loop(n, s[1] or (anim == "crouch" and id in LOOP_CROUCH))
 			var rows: Array = d.anims[anim][dir]
 			for i in rows.size():
 				var hold: float = s[2][i] if s.size() > 2 and i < s[2].size() else 1.0
@@ -78,7 +83,7 @@ func _frames(folder: String, id: String, spec: Dictionary) -> void:
 func _fx() -> void:
 	var d := _json(SRC % "efek")
 	var tex: Texture2D = load("res://assets/vfx/efek.png")
-	var speeds := {"slash1": 24, "slash2": 24, "thrust": 26, "slam": 20, "hit": 24, "hit_big": 22, "zap": 22, "dust": 14, "dust_s": 16, "smoke": 11, "boom": 15, "emp": 17, "shock": 15, "ping": 12, "glint": 10, "sparkle_g": 10, "heal": 9, "stun": 14, "bolt": 12, "leaf": 6}
+	var speeds := {"slash1": 24, "slash2": 24, "thrust": 26, "slam": 20, "hit": 24, "hit_big": 22, "zap": 22, "dust": 14, "dust_s": 16, "smoke": 11, "boom": 15, "emp": 17, "shock": 15, "ping": 12, "glint": 10, "sparkle_g": 10, "heal": 9, "stun": 14, "bolt": 12, "leaf": 6, "spora": 9, "getah": 20, "akar": 13, "leaf_burst": 13}
 	var sf := SpriteFrames.new()
 	sf.remove_animation("default")
 	for n: String in d:

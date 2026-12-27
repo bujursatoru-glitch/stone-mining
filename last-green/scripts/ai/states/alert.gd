@@ -10,7 +10,7 @@ func enter(arg := {}) -> void:
 	r.face(r.senses.last_seen - r.global_position)
 	r.show_emote("em_alert", 0.7)
 	r.play("idle")
-	Sound.play_at("waspada", r.global_position)
+	Sound.play_at("waspada" if r.data.family == "helix" else "mutan_geram", r.global_position)
 	Events.robot_alerted.emit(r)
 
 

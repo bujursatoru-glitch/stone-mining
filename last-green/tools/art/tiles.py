@@ -150,6 +150,40 @@ def wall_set(ramp, trim, base, seed, brick=False, tile=False):
     return out
 
 
+def panel_set():
+    """Dinding laboratorium HELIX: panel putih, garis sian, dan retak akar."""
+    out = []
+    for v in range(3):
+        W, H_ = N, N * 2; y, x = np.mgrid[0:H_, 0:W]; r = pal(["#3f4a5e", "#7c8a99", "#b7c3c6", "#dfe6de", "#f8faee"]); b = .74 + (pnoise(22, 171 + v, W, H_) - .5) * .12; j = (x % 32 == 31) | (y == 24); b = np.where(j, .28, b); b = np.where((x % 32 == 0) | (y == 25), b + .16, b); b = np.where(y < 5, .16, b); b = np.where((y >= 5) & (y < 9), b - .24, b)
+        o = np.zeros((H_, W, 4), np.float32); o[..., :3] = r[np.clip((b * len(r)).astype(int), 0, len(r) - 1)]; o[..., 3] = 255; o[34:36, :, :3] = hexc("#36c5c9"); o[36, :, :3] = hexc("#1c7f8f"); k = y >= H_ - 9; o[k, :3] = hexc("#3a4458"); o[y == H_ - 9, :3] = hexc("#8794a4"); o[y == H_ - 1, :3] = hexc("#171826"); o[y == H_ - 2, :3] = hexc("#282f40"); o[y == 0, :3] = hexc("#0e0f1a")
+        if v == 2: crack(o, np.random.default_rng(6), "#5a4138", 3, 34, "#7d5f49")
+        out.append(o)
+    return out
+
+
+def labf(v):
+    """Lantai laboratorium: pelat besar mengilap dengan garis lampu."""
+    rng = np.random.default_rng(900 + v); j = (xx == 31) | (yy == 31); b = .60 + (pnoise(16, 71) - .5) * .22 + np.where((xx + yy) % 32 < 3, .10, 0); b = np.where((xx == 0) | (yy == 0), b + .14, b); s = quant(np.clip(b, 0, .99), ["#2c3448", "#3f4a60", "#566479", "#6f8092", "#93a5ae"]); s[j, :3] = hexc("#242b3d")
+    for a, c in ((2, 2), (29, 2), (2, 29), (29, 29)): s[c, a, :3] = hexc("#93a5ae")
+    if v == 3: crack(s, rng, "#20283a", 2, 24)
+    return s, rng
+
+
+def mossf(v):
+    """Lantai semen yang ditelan lumut."""
+    s, rng = concf(v); m = pnoise(10, 190 + v) * .7 + WIN * .3 > .56; s[m, :3] = quant(pnoise(5, 23, oct=2) * .55 + .12, A_GRASS)[m, :3]; tufts(s, rng, 2 + v % 2); return s, rng
+
+
+def ballast(v):
+    """Batu bantalan rel."""
+    rng = np.random.default_rng(950 + v); s = quant(_hash_(xx // 2 + v * 9, yy // 2, 77) * .55 + pnoise(8, 73) * .4, ["#1e1e2c", "#2b2b3a", "#3b3a48", "#514e58", "#6b6668"]); return s, rng
+
+
+def water(v):
+    """Air tergenang di rel; tembus pandang supaya dasar tetap terbaca."""
+    n = pnoise(9, 81, oct=2); o = quant(np.clip(.30 + (n - .5) * .9 + (pnoise(6, 83 + v) - .5) * .5 * WIN, 0, .99), ["#122c3c", "#17394a", "#1f4c5c", "#2f6a74", "#5a9c9a"]); o[..., 3] = 200; k = (np.abs(n - .60) < .018); o[k, :3] = hexc("#8fd0c4"); return o
+
+
 def top_dual(i):
     """Bagian atas dinding interior (gelap) dengan bibir terang di tepi ruangan."""
     f = field(i, 0, 0, True) > .5; o = np.zeros((N, N, 4), np.float32); o[f] = (*hexc("#12131f"), 255)
@@ -204,9 +238,14 @@ def build():
         if v > 1: crack(s, g, "#3f4558", 2, 22)
         put(7, f"ceramic_d{v}", s)
     for i in range(16): put(8, f"top_{i}", top_dual(i))
-    for n, (nm, o) in enumerate((("wa", wall_set(["#4a4152", "#6a5f69", "#8c807d", "#aa9c8a", "#c5b697"], "#8a6a4a", "#5e4636", 141)), ("wb", wall_set(["#3f5163", "#5a7180", "#7d959b", "#a2b5b0", "#c4d0c2"], "#3b6c8e", "#33587a", 143, tile=True)), ("wc", wall_set(["#33202b", "#5a3338", "#7c463f", "#9a5e4b", "#b67a5b"], "#6e7480", "#474c5f", 145, brick=True)))):
-        for v in range(3): put(9 + 0, f"{nm}_u{v}", o[v][:N]); put(10, f"{nm}_l{v}", o[v][N:])
+    for n, (nm, o) in enumerate((("wa", wall_set(["#4a4152", "#6a5f69", "#8c807d", "#aa9c8a", "#c5b697"], "#8a6a4a", "#5e4636", 141)), ("wb", wall_set(["#3f5163", "#5a7180", "#7d959b", "#a2b5b0", "#c4d0c2"], "#3b6c8e", "#33587a", 143, tile=True)), ("wc", wall_set(["#33202b", "#5a3338", "#7c463f", "#9a5e4b", "#b67a5b"], "#6e7480", "#474c5f", 145, brick=True)),
+                                     ("wd", wall_set(["#23404a", "#3a5f66", "#5f8a88", "#8fb4a6", "#bfd8c0"], "#c9a24a", "#2c4a5a", 151, tile=True)), ("we", panel_set()), ("wf", wall_set(["#24382f", "#38543f", "#557652", "#7d9c6a", "#aabf88"], "#8a6a4a", "#46382f", 157)), ("wg", wall_set(["#40304e", "#5f4668", "#86627f", "#ad8595", "#d2b0ac"], "#d8a24a", "#4a3650", 161)))):
+        for v in range(3): put(9 if n < 3 else 14, f"{nm}_u{v}", o[v][:N]); put(10 if n < 3 else 15, f"{nm}_l{v}", o[v][N:])
     put(11, "solid", np.concatenate([np.zeros((N, N, 3)) + (255, 60, 120), np.zeros((N, N, 1)) + 110], -1).astype(np.float32)); put(11, "solid_t", np.where((yy < 16)[..., None], rows[11][0], 0)); put(11, "solid_b", np.where((yy >= 16)[..., None], rows[11][0], 0)); put(11, "solid_l", np.where((xx < 16)[..., None], rows[11][0], 0)); put(11, "solid_r", np.where((xx >= 16)[..., None], rows[11][0], 0))
+    for v in range(4): put(12, f"lab{v}", labf(v)[0]); put(12, f"moss{v}", mossf(v)[0]); put(12, f"ballast{v}", ballast(v)[0]); put(12, f"water{v}", water(v))
+    s, g = ballast(0); s[(yy % 16 > 3) & (yy % 16 < 11), :3] = quant(pnoise(6, 5) * .5 + .2, A_WOOD[:4])[(yy % 16 > 3) & (yy % 16 < 11), :3]; put(13, "tie_h", np.transpose(s, (1, 0, 2)))
+    o = np.zeros((N, N, 4), np.float32); [o.__setitem__((slice(y0, y0 + 4), slice(None)), (*hexc(c), 255)) for y0, c in ((13, "#565b6d"),)]; o[13, :, :3] = hexc("#b5b7ae"); o[14, :, :3] = hexc("#8b9197"); o[16, :, :3] = hexc("#2b2e42"); put(13, "rail_h", o)
+    o = np.zeros((N, N, 4), np.float32); o[4:28, :] = (*hexc("#d8b04a"), 255); o[4:28][((xx + yy) % 16 < 8)[4:28], :3] = hexc("#3a3a48"); o[4:6, :, :3] = hexc("#f0d078"); o[26:28, :, :3] = hexc("#7a5a2a"); k = pnoise(6, 99) > .62; o[k & (o[..., 3] > 0), :3] *= .72; put(13, "edge_h", o)
     for v in range(2): put(11, f"void{v}", np.zeros((N, N, 4), np.float32) + (*hexc("#12131f"), 255))
     H = max(k for k in range(16) if rows[k]) + 1; a = np.zeros((H * N, 16 * N, 4), np.uint8)
     for r in range(H):
@@ -235,6 +274,24 @@ def decals():
         g = np.random.default_rng(k + 4); i = np.zeros((26, 38, 4), np.float32)
         for _ in range(5): a, b = g.integers(0, 28), g.integers(0, 18); c = g.choice(["#d8d4c4", "#b9b8b0", "#c9b98f"]); i[b:b + 7, a:a + 9] = (*hexc(c), 255); i[b + 6, a:a + 9, :3] = hexc("#6e7480"); i[b + 2:b + 5:2, a + 1:a + 7, :3] = hexc("#8b9197")
         o[f"kertas{k + 1}"] = i
+    # v2: tapak jamur, akar menjalar, lambang HELIX, panah evakuasi, dan darah mesin (oli hijau)
+    for k, (w, h) in enumerate(((72, 44), (48, 30))):
+        f = blob(w, h, 71 + k, .8); y, x = np.mgrid[0:h, 0:w]; i = np.zeros((h, w, 4), np.float32); m = f > .24; i[m] = np.concatenate([quant(fbm(x * .18, y * .22, 0 * x, k + 3) * .8, ["#2a2233", "#43304a", "#63425a", "#8a5a66"])[m][:, :3], np.full((m.sum(), 1), 225)], 1); g = np.random.default_rng(k)
+        for _ in range(16 - 6 * k): a, b = int(g.integers(4, w - 5)), int(g.integers(3, h - 4)); (i.__setitem__((slice(b, b + 2), slice(a, a + 2)), (*hexc(g.choice(["#d9ee6a", "#f4ffb0"])), 255)) if f[b, a] > .3 else None)
+        o[f"spora{k + 1}"] = i
+    for k in range(2):
+        w, h = 86, 52; i = np.zeros((h, w, 4), np.float32); g = np.random.default_rng(80 + k)
+        for _ in range(9):
+            X, Y = w / 2, h / 2; a = g.uniform(0, 6.283); L = int(g.integers(22, 42))
+            for q in range(L):
+                a += g.normal(0, .16); X += np.cos(a); Y += np.sin(a) * .62; r_ = 1 + int(2.2 * (1 - q / L)); y0, x0 = int(Y), int(X)
+                if 1 <= y0 < h - 4 and 1 <= x0 < w - 4: i[y0:y0 + r_, x0:x0 + r_] = (*hexc("#6b4c39"), 255); i[y0, x0:x0 + r_, :3] = hexc("#96724f"); i[y0 + r_, x0:x0 + r_] = np.where(i[y0 + r_, x0:x0 + r_, 3:4] > 0, i[y0 + r_, x0:x0 + r_], (22, 18, 28, 130))
+        o[f"akar{k + 1}"] = i
+    y, x = np.mgrid[0:76, 0:120]; d = np.hypot((x - 60) / 58, (y - 38) / 36); i = np.zeros((76, 120, 4), np.float32); i[(d < 1) & (d > .88)] = (*hexc("#36c5c9"), 200); i[(d < .84) & (d > .80)] = (*hexc("#93a5ae"), 170); t = (y - 38) / 36
+    for ph in (0, np.pi): z = 60 + np.sin(t * 5.4 + ph) * 26; m = (np.abs(x - z) < 3.4) & (np.abs(t) < .66); i[m] = (*hexc("#86f5e4" if ph else "#e2636a"), 190)
+    o["lambang_helix"] = i
+    y, x = np.mgrid[0:20, 0:46]; i = np.zeros((20, 46, 4), np.float32); m = ((x < 28) & (np.abs(y - 10) < 3.4)) | ((x >= 26) & (np.abs(y - 10) < (44 - x) * .55)); i[m & (pnoise(5, 3, 46, 20) < .68)] = (*hexc("#d8c86a"), 210); o["panah"] = i
+    f = blob(56, 34, 93, .7); i = np.zeros((34, 56, 4), np.float32); i[f > .22] = (34, 58, 42, 190); i[f > .5] = (58, 92, 50, 210); o["getah"] = i
     return {k: np.clip(v, 0, 255).astype(np.uint8) for k, v in o.items()}
 
 

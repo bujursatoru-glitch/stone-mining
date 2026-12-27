@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/pelat.tres" id="1_65s6v"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_0h6th"]
+
+[resource]
+script = ExtResource("2_0h6th")
+id = &"pelat"
+icon = ExtResource("1_65s6v")
+category = 6
+stack_limit = 1
+recipe = &"pelat"
+armor = 0.34

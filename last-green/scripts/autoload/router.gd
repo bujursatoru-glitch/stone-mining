@@ -100,6 +100,7 @@ func go_level(id: String, at: String) -> void:
 	get_tree().paused = true
 	await fade_out(0.2)
 	Game.position = Vector2.INF
+	Engine.time_scale = 1.0  # gerak lambat adegan bos tidak boleh terbawa ke area lain
 	world.load_level(id, at)
 	await get_tree().process_frame
 	get_tree().paused = false

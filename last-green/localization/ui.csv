@@ -193,3 +193,42 @@ petunjuk.rakit,"Dua kain bisa dirakit menjadi perban. Buka tas, lalu tab Rakit."
 petunjuk.lapar,Kenyang dan segar membuat stamina penuh. Pakai makanan lewat slot cepat di bawah.,Staying fed keeps your stamina full. Use food from the quick slots below.
 petunjuk.senyap,"Robot belum melihatmu. Jalan pelan dari belakang, serangan pertama jadi dua kali lipat.",It hasn't seen you. Walk slowly from behind and your first hit deals double.
 ui.ganti_otomatis,Simpanan otomatis yang lama akan diganti. Simpanan manual tetap aman.,The old autosave will be replaced. Manual saves stay safe.
+ui.poin_baru,Naik tingkat. Satu poin keahlian baru.,Level up. One new skill point.
+ui.senjata_aus,%s mulai aus. Perbaiki di meja kerja.,%s is wearing out. Repair it at the workbench.
+ui.senjata_tumpul,%s tumpul. Pukulannya melemah.,%s is worn down. Its hits are weaker.
+ui.bangkit_lagi,Belum. Kamu menolak jatuh.,Not yet. You refuse to fall.
+ui.kebal_emp,EMP tidak berpengaruh pada makhluk hidup,EMP does nothing to living things
+ui.zona_spora,Udara ini penuh spora. Jangan berlama-lama.,The air here is full of spores. Don't linger.
+ui.pemburu,Ada yang mengikuti jejakmu.,Something is following your trail.
+cuaca.0,Langit mulai cerah,The sky is clearing
+cuaca.1,Kabut turun. Semua orang sulit melihat.,Fog rolls in. Nobody can see far.
+cuaca.2,Hujan turun. Langkahmu tersamar.,Rain is falling. It hides your footsteps.
+cuaca.3,Badai datang. Guntur menelan suara.,A storm is here. Thunder swallows sound.
+rakit.terkunci,Belum tahu cara membuatnya,You don't know how to make this yet
+rakit.butuh_1,Hanya di meja kerja,Workbench only
+rakit.butuh_2,Hanya di dapur,Kitchen only
+rakit.butuh_3,Hanya di meja riset,Research table only
+rakit.kurang,Kurang %s,Missing %s
+ui.sulit_3,Kepunahan,Extinction
+ui.sulit_info_3,"Terbuka setelah tamat. Pemburu datang lebih sering, simpan otomatis lebih jarang, dan rumah aman harus dipertahankan.","Unlocked after finishing. Hunters come more often, autosaves are rarer, and the safehouse must be defended."
+musuh.drone,Sentry Wisp,Sentry Wisp
+musuh.crawler,Perayap,Crawler
+musuh.sentinel,Sentinel,Sentinel
+musuh.hound,Scrap Hound,Scrap Hound
+musuh.bulwark,Bulwark,Bulwark
+musuh.weaver,Wire Weaver,Wire Weaver
+musuh.reclaimer,Reclaimer,Reclaimer
+musuh.stalker,Moss Stalker,Moss Stalker
+musuh.grazer,Hollow Grazer,Hollow Grazer
+musuh.sporeling,Sporeling,Sporeling
+musuh.rift,Rift Crawler,Rift Crawler
+musuh.matriarch,Briar Matriarch,Briar Matriarch
+musuh.bloom,FERRUM BLOOM,FERRUM BLOOM
+musuh.maw,MAW UNIT-09,MAW UNIT-09
+musuh.rootbound,ROOTBOUND SENTINEL,ROOTBOUND SENTINEL
+musuh.grafted,THE GRAFTED,THE GRAFTED
+musuh.choir,CHOIR ENGINE,CHOIR ENGINE
+musuh.saint,IRON SAINT,IRON SAINT
+musuh.greenmaw,THE GREEN MAW,THE GREEN MAW
+musuh.motherspore,MOTHER SPORE,MOTHER SPORE
+musuh.avatar,HELIX AVATAR,HELIX AVATAR

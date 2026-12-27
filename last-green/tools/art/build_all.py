@@ -41,13 +41,20 @@ def dump(o, *p):
 
 
 def _char(t):
-    import chars
+    import chars, cast2
     who, an, i, d = t; return t, trim(chars.frame(who, chars.anims(who)[an][i], d))
+
+
+def _set(n):
+    import monsters, robots
+    from functools import lru_cache
+    if not hasattr(robots, "old"): robots.old = lru_cache(None)(robots.sets)
+    return monsters.get(n) if n in monsters.MONSTERS else robots.old()[n]
 
 
 def _robot(t):
     import robots
-    n, an, i, d = t; an_, w, h, ox, oy = robots.sets()[n]; return t, trim(robots.rframe(an_[an][i], d, w, h, ox, oy))
+    n, an, i, d = t; an_, w, h, ox, oy = _set(n); return t, trim(robots.rframe(an_[an][i], d, w, h, ox, oy))
 
 
 def sheet(out, folder, name, size, origin, width):
@@ -57,28 +64,31 @@ def sheet(out, folder, name, size, origin, width):
     dump({"size": size, "origin": origin, "anims": {an: {d: [pos[(an, i, DIRS.index(d))] + list(f[i]) for i in sorted(f)] for d, f in ds.items()} for an, ds in meta.items()}}, HERE, "out", name + ".json")
 
 
-def karakter():
-    import chars
+def karakter(only=None):
+    import chars, cast2
     with Pool() as p:
-        for who, w in (("player", 1536), ("mira", 768), ("raka", 768)):
-            jobs = [(who, an, i, d) for an, ps in chars.anims(who).items() for i in range(len(ps)) for d in (range(8) if an != "climb" else (0, 4)) if not (who != "player" and an in ("work", "guard") and d not in (0, 1, 2, 6, 7))]
+        for who, w in (("player", 1536), ("mira", 768), ("raka", 1024), ("laras", 768), ("ibu", 768), ("jaya", 768)):
+            if only and who not in only: continue
+            jobs = [(who, an, i, d) for an, ps in chars.anims(who).items() for i in range(len(ps)) for d in (range(8) if an != "climb" else (0, 4)) if not (who != "player" and an in ("work", "guard", "brace", "hurt") and d not in (0, 1, 2, 6, 7))]
             sheet(p.map(_char, jobs, 8), "characters", who, [96, 80], [48, 62], w)
 
 
-def robot():
-    import robots
+def robot(only=None):
+    import monsters
+    old = {"drone": 512, "crawler": 640, "sentinel": 1024, "brute": 2048}
     with Pool() as p:
-        for n, (an_, w, h, ox, oy) in robots.sets().items():
-            sheet(p.map(_robot, [(n, an, i, d) for an, ms in an_.items() for i in range(len(ms)) for d in range(8)], 4), "enemies", n, [w, h], [ox, oy], {"drone": 512, "crawler": 640, "sentinel": 1024, "brute": 2048}[n])
+        for n in only or [*old, *monsters.MONSTERS]:
+            an_, w, h, ox, oy = _set(n); dirs = (0,) if n in monsters.ONE_SIDE else range(8)
+            sheet(p.map(_robot, [(n, an, i, d) for an, ms in an_.items() for i in range(len(ms)) for d in dirs], 4), "enemies", n, [w, h], [ox, oy], old.get(n) or monsters.WIDTH.get(n, 2048))
 
 
 def _make(t):
-    import buildings, props
+    import buildings, props, props2
     k, n = t; return t, (buildings if k == "b" else props).make(n)
 
 
 def properti():
-    import buildings, props
+    import buildings, props, props2
     with Pool() as p: R = p.map(_make, [("b", n) for n in buildings.BUILD] + [("p", n) for n in props.PROPS], 1)
     for kind, name, width in (("b", "bangunan", 1024), ("p", "properti", 1024)):
         im = {}; me = {}
@@ -97,12 +107,12 @@ def ubin():
 
 
 def _pot(t):
-    import portraits
+    import portraits, cast2
     return t, portraits.WHO[t[0]](t[1])
 
 
 def potret():
-    import portraits, ui
+    import portraits, cast2, ui
     with Pool() as p: R = p.map(_pot, [(w, e) for w in portraits.WHO for e in portraits.EXPR], 1)
     for w in portraits.WHO: png(np.concatenate([np.asarray(a) for (q, _), a in R if q == w], 1), "characters", "potret_" + w + ".png")
     png(np.concatenate([ui.helix_portrait(0), ui.helix_portrait(1)], 1), "characters", "potret_helix.png")
@@ -133,11 +143,17 @@ def efek():
         for i, a in enumerate(F): t, x, y = trim(a); im[(n, i)] = t; me.setdefault(n, dict(size=[a.shape[1], a.shape[0]], f=[]))["f"].append([x, y])
     atlas, pos = pack(im, 1024); png(atlas, "vfx", "efek.png")
     for n, m in me.items(): m["f"] = [pos[(n, i)] + q for i, q in enumerate(m["f"])]
-    dump(me, HERE, "out", "efek.json")
+    dump(me, HERE, "out", "efek.json"); png(vfx.fog(), "vfx", "kabut.png")
+
+
+def _cg(n):
+    import cg2
+    return n, cg2.make(n)
 
 
 def latar():
-    import backdrops
+    import backdrops, cg2
+    with Pool() as p: [png(a, "ui", "latar", n + ".png") for n, a in p.map(_cg, cg2.CG, 1)]
     for k, a in backdrops.layers().items(): png(a, "ui", "latar", k + ".png")
     a, _, _ = trim(np.asarray(backdrops.tunas_cg())); png(a, "ui", "latar", "cg_tunas.png")
 

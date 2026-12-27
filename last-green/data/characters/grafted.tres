@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="RobotData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/enemies/grafted.tres" id="1_x6b7q"]
+[ext_resource type="Script" path="res://scripts/data/robot_data.gd" id="2_rvrtm"]
+
+[resource]
+script = ExtResource("2_rvrtm")
+id = &"grafted"
+frames = ExtResource("1_x6b7q")
+family = "hibrida"
+health = 140.0
+damage = 14.0
+patrol_speed = 32.0
+chase_speed = 80.0
+body_radius = 11.0
+tall = 62.0
+elite = true
+sight_range = 180.0
+sight_angle = 130.0
+notice_time = 0.5
+lose_time = 6.0
+attack_range = 185.0
+windup = 0.7
+active = 0.4
+recover = 1.0
+knockback_resist = 0.6
+stun_resist = 0.35
+loot = Dictionary[StringName, int]({
+&"kabel": 2,
+&"spesimen": 3
+})
+extra_loot = Dictionary[StringName, float]({
+&"baterai": 0.8
+})

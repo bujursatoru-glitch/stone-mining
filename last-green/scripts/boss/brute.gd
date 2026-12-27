@@ -32,7 +32,7 @@ var _shock_marks: Array[Telegraph] = []
 
 
 func _ready() -> void:
-	max_health = BASE_HP * [0.7, 1.0, 1.25][Game.difficulty]
+	max_health = BASE_HP * [0.7, 1.0, 1.15, 1.25][Game.difficulty]
 	health = max_health
 	sprite.sprite_frames = FRAMES
 	sprite.material = sprite.material.duplicate()

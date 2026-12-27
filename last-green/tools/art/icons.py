@@ -1,5 +1,6 @@
 """Ikon item 24x24 dan ikon antarmuka 16x16, dirender dari model kecil dengan bahan yang sama dengan dunia."""
 from env_kit import *
+from render import MATS
 
 ICONS = {}
 def ic(f): ICONS[f.__name__] = f; return f
@@ -68,6 +69,28 @@ def tunas(m, r): m.add(cyl(), "glass", S(5.6, 5.6, 8)); m.add(cyl(), "soil", T(0
 def benih(m, r): B(m, "cardb", 0, 0, 0, 13, 4, 16); B(m, "green", 0, 2.2, 5, 9, .6, 7); bl(m, "plant", 0, 3, 9, 2.6, .8, 2); B(m, "redC", 0, 0, 13.4, 13.4, 4.4, 3)
 @ic
 def lampu(m, r): m.add(cyl(), "frame", S(5, 5, 3)); m.add(cyl(), "winlit", T(0, 0, 3) @ S(4, 4, 7), m.new_part()); m.add(lathe([(5, 0), (2, 4)], 12), "frame", T(0, 0, 10), m.new_part()); m.add(tube([(np.cos(t) * 4, 0, np.sin(t) * 4 + 14) for t in np.linspace(0, 3.14, 9)], [.7] * 9, 5), "metal")
+
+
+@ic
+def parang_kebun(m, r): X = R("y", 45); tb(m, "wood", [(0, 0, -11), (0, 0, -3)], 2.2, 8, M=X); m.add(box(), "metal", X @ T(0, 0, -3) @ S(4.6, 1.2, 15)); m.add(box(), "metal", X @ T(1.4, 0, 9) @ R("y", 16) @ S(5.4, 1.2, 5)); m.add(box(), "leafB", X @ T(-1.6, .4, 0) @ S(1.4, 1.4, 11))
+@ic
+def suar(m, r): X = R("y", 34); m.add(cyl(), "redC", X @ T(0, 0, -8) @ S(3.4, 3.4, 14)); m.add(cyl(), "yellow", X @ T(0, 0, -2) @ S(3.7, 3.7, 3), m.new_part()); m.add(cyl(), "whiteC", X @ T(0, 0, 6) @ S(2.6, 2.6, 2), m.new_part()); m.add(lathe([(2.4, 0), (3.6, 3), (1.4, 7), (0, 9)], 10), "glowO", X @ T(0, 0, 8), m.new_part())
+@ic
+def masker(m, r): m.add(ball(), "teal", T(0, 0, 8) @ S(8.4, 6, 7)); [m.add(cyl(), "steelD", T(s * 7, 3, 4) @ R("x", -70) @ R("y", s * 24) @ S(4, 4, 5), m.new_part()) for s in (-1, 1)]; [m.add(cyl(), "food3", T(s * 8.6, 7.4, 5.6) @ R("x", -70) @ R("y", s * 24) @ S(3, 3, 1), m.new_part()) for s in (-1, 1)]; m.add(ball(), "carglass", T(0, 4, 11) @ S(6.4, 2.6, 3.2), m.new_part())
+@ic
+def penawar(m, r): m.add(cyl(), "glass", S(4.2, 4.2, 14)); m.add(cyl(), "glow", T(0, 0, .6) @ S(4.4, 4.4, 8), m.new_part()); m.add(cyl(), "metal", T(0, 0, 14) @ S(4.8, 4.8, 3), m.new_part()); m.add(ball(), "plant", T(0, 4.4, 4) @ S(2, .8, 2.6), m.new_part()); tb(m, "metal", [(0, 0, 17), (0, 0, 21)], .7, 6)
+@ic
+def spesimen(m, r): m.add(lathe([(6, 0), (6.6, 3), (6, 12), (0, 13)], 16), "glass"); [bl(m, "leafA", x, 2, z, 3.2, 2, 3.4, lo=True) for x, z in ((-2, 5), (2.4, 7))]; bl(m, "glowO", 0, 5.4, 6, 1.8); m.add(cyl(), "steelD", T(0, 0, 13) @ S(6, 6, 3), m.new_part())
+@ic
+def benih_verdant(m, r): m.add(ball(), "bark", T(0, 0, 7) @ S(6, 5, 8)); [tb(m, "glow", [(x, 4.2, 2), (x * 1.6, 4.8, 7), (x * .6, 3.6, 13)], .8, 6) for x in (-2.2, 0, 2.2)]; [m.add(ball(), "plant", T(x, 0, 16) @ R("y", a) @ S(4.4, 2.4, 1.8), m.new_part()) for x, a in ((-3.6, 26), (3.6, -26))]
+@ic
+def data_verdant(m, r): m.add(box(), "ceramB" if "ceramB" in MATS else "ceram", R("z", 10) @ R("x", 38) @ S(15, 2.4, 15)); m.add(box(), "screenC", R("z", 10) @ R("x", 38) @ T(0, 1.6, 7) @ S(10, .6, 5)); m.add(box(), "metal", R("z", 10) @ R("x", 38) @ T(0, 1.6, 1) @ S(8, .6, 3)); m.add(box(), "plant", R("z", 10) @ R("x", 38) @ T(0, 2, 8.4) @ S(3, .6, 2.6))
+@ic
+def kaset(m, r): m.add(box(), "black", R("z", 6) @ R("x", 38) @ S(19, 2.4, 13)); m.add(box(), "cloth1", R("z", 6) @ R("x", 38) @ T(0, 1.4, 4.4) @ S(15, .6, 6.4)); [m.add(cyl(), "void", R("z", 6) @ R("x", 38) @ T(x, 2, 7.4) @ R("x", -90) @ S(2, 2, .7), m.new_part()) for x in (-4, 4)]; m.add(box(), "redC", R("z", 6) @ R("x", 38) @ T(0, 1.9, 9.6) @ S(15, .5, 1.4))
+@ic
+def kunci_mal(m, r): m.add(tube([(np.cos(t) * 4 - 5, 0, np.sin(t) * 4 + 12) for t in np.linspace(0, 6.283, 13)], [1.3] * 13, 6), "gog"); tb(m, "gog", [(-2, 0, 9), (7, 0, 2)], 1.3, 7); tb(m, "gog", [(5, 0, 3.6), (7.4, 0, 6.4)], 1.1, 6); tb(m, "gog", [(2.4, 0, 5.6), (4.6, 0, 8.2)], 1.1, 6); B(m, "neonP" if "neonP" in MATS else "redC", -9, 1, 2, 7, 1.4, 6)
+@ic
+def pelat(m, r): m.add(box(), "ceram", R("y", 12) @ S(17, 5, 11)); m.add(box(), "steelD", T(1, 2, 6) @ R("y", -14) @ S(14, 4, 9)); [bl(m, "metal", x, 5, 9, 1.1) for x in (-4, 5)]
 
 
 def make(n):

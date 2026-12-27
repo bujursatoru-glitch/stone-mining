@@ -39,10 +39,11 @@ static func dodge(p: Player) -> bool:
 	return true
 
 
-static func heavy(p: Player) -> bool:
-	if not armed(p) or not p.spend(HEAVY_COST):
+## `finisher`: disambung dari kombo, lebih murah dan lebih membuat goyah.
+static func heavy(p: Player, finisher := false) -> bool:
+	if not armed(p) or not p.spend(HEAVY_COST * (0.6 if finisher else 1.0)):
 		return false
-	p.change("heavy")
+	p.change("heavy", {"finisher": finisher})
 	return true
 
 

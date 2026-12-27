@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="RobotData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/enemies/rootbound.tres" id="1_rxo17"]
+[ext_resource type="Script" path="res://scripts/data/robot_data.gd" id="2_iw1kc"]
+
+[resource]
+script = ExtResource("2_iw1kc")
+id = &"rootbound"
+frames = ExtResource("1_rxo17")
+family = "hibrida"
+health = 160.0
+damage = 13.0
+patrol_speed = 20.0
+chase_speed = 40.0
+body_radius = 13.0
+tall = 72.0
+shadow = "l"
+elite = true
+sight_range = 215.0
+sight_angle = 130.0
+notice_time = 0.7
+lose_time = 6.0
+attack_range = 205.0
+windup = 1.05
+active = 0.45
+recover = 1.5
+knockback_resist = 1.0
+stun_resist = 0.4
+loot = Dictionary[StringName, int]({
+&"baterai": 1,
+&"besi": 3,
+&"spesimen": 2
+})
+extra_loot = Dictionary[StringName, float]({
+&"sekring": 0.5
+})

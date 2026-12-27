@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RobotData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/enemies/hound.tres" id="1_lcva0"]
+[ext_resource type="Script" path="res://scripts/data/robot_data.gd" id="2_2dmi8"]
+
+[resource]
+script = ExtResource("2_2dmi8")
+id = &"hound"
+frames = ExtResource("1_lcva0")
+health = 34.0
+damage = 11.0
+patrol_speed = 44.0
+chase_speed = 122.0
+sight_angle = 110.0
+notice_time = 0.45
+lose_time = 5.0
+attack_range = 96.0
+windup = 0.5
+active = 0.34
+recover = 0.95
+loot = Dictionary[StringName, int]({
+&"besi": 1
+})
+extra_loot = Dictionary[StringName, float]({
+&"baterai": 0.3,
+&"kabel": 0.5
+})

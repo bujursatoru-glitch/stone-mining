@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_d7nyi"]
+
+[resource]
+script = ExtResource("1_d7nyi")
+id = &"suar"
+result = &"suar"
+amount = 2
+ingredients = Dictionary[StringName, int]({
+&"baterai": 1,
+&"kain": 1,
+&"kayu": 1
+})
+station = 1
+unlock_flag = &"kenal_raka"

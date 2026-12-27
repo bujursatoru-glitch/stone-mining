@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/suar.tres" id="1_4eqih"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_ld8ux"]
+
+[resource]
+script = ExtResource("2_ld8ux")
+id = &"suar"
+icon = ExtResource("1_4eqih")
+category = 5
+stack_limit = 5
+recipe = &"suar"
+radius = 84.0
+duration = 9.0
