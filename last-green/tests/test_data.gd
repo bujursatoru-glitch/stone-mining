@@ -4,7 +4,23 @@ extends RefCounted
 var t: Variant
 
 
-func _csv() -> Dictionary:
+## Terjemahan hasil kompilasi, yaitu yang benar-benar dipakai game. CSV-nya sendiri tidak ikut ke dalam APK.
+class Shipped:
+	var _langs: Array = [[], []]
+
+	func _init() -> void:
+		for f: String in ["ui", "cerita"]:
+			_langs[0].append(load("res://localization/%s.id.translation" % f))
+			_langs[1].append(load("res://localization/%s.en.translation" % f))
+
+	func has(key: String) -> bool:
+		return _langs.all(func(files: Array) -> bool: return files.any(func(tr_: Translation) -> bool: return tr_.get_message(key) != &""))
+
+
+func _csv() -> Variant:
+	var shipped := Shipped.new()
+	if not FileAccess.file_exists("res://localization/ui.csv"):
+		return shipped
 	var out := {}
 	for f: String in ["ui", "cerita"]:
 		var fa := FileAccess.open("res://localization/%s.csv" % f, FileAccess.READ)
@@ -14,12 +30,13 @@ func _csv() -> Dictionary:
 			if r.size() >= 3:
 				t.ok(not out.has(r[0]), "kunci ganda " + r[0])
 				t.ok(r[1] != "" and r[2] != "", "terjemahan kosong " + r[0])
+				t.ok(shipped.has(r[0]), "terjemahan belum dikompilasi " + r[0])
 				out[r[0]] = r
 	return out
 
 
 func test_barang_dan_resep() -> void:
-	var keys := _csv()
+	var keys: Variant = _csv()
 	t.ok(DB.items.size() >= 25, "jumlah barang")
 	for id: StringName in DB.items:
 		var d := DB.items[id]
@@ -54,7 +71,7 @@ func _check_cond(cond: String, where: String) -> void:
 
 
 func test_misi_dan_dialog() -> void:
-	var keys := _csv()
+	var keys: Variant = _csv()
 	for q: String in DB.quests:
 		t.ok(keys.has("misi." + q) and keys.has("misi.%s.ringkas" % q), "nama misi " + q)
 		for s: Dictionary in DB.quests[q].steps:
@@ -81,14 +98,14 @@ func test_misi_dan_dialog() -> void:
 
 
 func test_kunci_teks_di_kode() -> void:
-	var keys := _csv()
+	var keys: Variant = _csv()
 	var re := RegEx.create_from_string("\"((?:ui|tempat|aksi|saklar|petunjuk|prolog)\\.[a-z0-9_]+)\"")
 	for f in _files("res://scripts") + _files("res://tools/godot"):
 		for m in re.search_all(FileAccess.get_file_as_string(f)):
 			var k := m.get_string(1)
 			if not k.ends_with("_"):
 				t.ok(keys.has(k), "%s memakai kunci %s" % [f.get_file(), k])
-	for i in 4:
+	for i in 8:
 		t.ok(keys.has("ui.saran_%d" % (i + 1)), "saran")
 	for a: String in Settings.REMAPPABLE:
 		t.ok(keys.has("aksi." + a), "aksi " + a)
@@ -121,7 +138,7 @@ func test_bunyi_dan_animasi() -> void:
 
 
 func test_semua_area() -> void:
-	var keys := _csv()
+	var keys: Variant = _csv()
 	var markers := {}
 	for f in ResourceLoader.list_directory("res://scenes/world/levels"):
 		var l: Level = (load("res://scenes/world/levels/" + f) as PackedScene).instantiate()
@@ -169,6 +186,9 @@ func test_semua_area() -> void:
 
 ## Kebuntuan cerita: setiap penanda yang ditunggu pintu, misi, atau dialog harus dinyalakan oleh sesuatu.
 func test_penanda_cerita_tidak_buntu() -> void:
+	if not FileAccess.file_exists("res://scripts/autoload/game.gd"):
+		print("   . dilewati di dalam paket: uji ini membaca kode sumber")
+		return
 	var lit := {}
 	var used := {}
 	var need := func(cond: String, where: String) -> void:

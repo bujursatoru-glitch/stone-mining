@@ -397,6 +397,21 @@ func goto_level(id: String) -> bool:
 	return Game.level_id == id
 
 
+## Mencari bekal tidak boleh membawa bot melewati arena yang bosnya masih hidup.
+func _through_arena(route: PackedVector2Array) -> bool:
+	if world.boss != null:
+		return false
+	for a: BossArena in things("BossArena"):
+		if not Game.test(a.condition):
+			continue
+		var area := Rect2(a.global_position - a.size / 2.0, a.size).grow(12.0)
+		for i in range(1, route.size()):
+			for k in 9:
+				if area.has_point(route[i - 1].lerp(route[i], k / 8.0)):
+					return true
+	return false
+
+
 func loot_nearest(limit_d := INF) -> bool:
 	var best: LootContainer = null
 	var best_d := limit_d
@@ -406,7 +421,7 @@ func loot_nearest(limit_d := INF) -> bool:
 			var d := 0.0
 			for i in range(1, route.size()):
 				d += route[i - 1].distance_to(route[i])
-			if route.size() > 0 and d < best_d:
+			if route.size() > 0 and d < best_d and not _through_arena(route):
 				best_d = d
 				best = c
 	if best == null:
@@ -484,7 +499,11 @@ func boss(limit := 240.0, win := "b07_kalah") -> bool:
 	var arena := func() -> bool: return world.boss != null
 	var was_open := false
 	var hp := Game.health
+	var died := deaths
 	while limit > 0.0 and not Game.flag(win):
+		if deaths - died >= 3:  # jangan mengulang tanpa bekal; pulang dan bersiap dulu seperti pemain
+			fail = "kalah tiga kali berturut-turut"
+			return false
 		if await settle():
 			hp = Game.health
 			continue

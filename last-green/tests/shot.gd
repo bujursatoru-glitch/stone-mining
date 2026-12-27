@@ -21,7 +21,8 @@ func _run(args: PackedStringArray) -> void:
 			await _wait(float(p[1]) if p.size() > 1 else 1.5)
 			await _save(args[0], "%02d_%s" % [i + int(OS.get_environment("OFFSET")), p[0].substr(6).get_file()])
 			continue
-		game.new_game("Sena", 1)
+		var hard := RegEx.create_from_string("sulit=(\\d)").search(args[i])
+		game.new_game("Sena", int(hard.get_string(1)) if hard else 1)
 		game.world_seed = 5
 		var place := p[1]
 		var rest := 2
@@ -38,7 +39,9 @@ func _run(args: PackedStringArray) -> void:
 					var kv := f.substr(4).split("=")
 					root.get_node("Settings").put(kv[0], kv[1] if kv[0] == "language" else float(kv[1]), false)
 				elif f.begins_with("item="):
-					game.give(StringName(f.substr(5)), 3, true)
+					game.give(StringName(f.substr(5)), 3, true, true)
+				elif f.begins_with("sulit="):
+					pass
 				else:
 					game.flags[f] = true
 		change_scene_to_file("res://scenes/world/game.tscn")

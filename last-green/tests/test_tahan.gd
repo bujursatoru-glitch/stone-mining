@@ -14,7 +14,7 @@ func test_tahan() -> void:
 	Game.give(&"tongkat_kejut")
 	Game.give(&"perban", 8)
 	for f: String in ["di_luar", "masuk_minimarket", "daya_minimarket", "mira_bebas", "di_laundry", "kenal_raka", "generator_nyala", "lihat_gerbang", "lihat_metro",
-			"gerbang_terbuka", "b07_bertemu", "b07_kalah", "bab1_tamat", "bab2_mulai", "punya_masker", "di_metro", "bab2_tamat", "di_taman", "masuk_mal", "kunci_kebun", "masuk_rumah_kaca", "mira_ikut", "raka_ikut", "spora_kalah"]:
+			"gerbang_terbuka", "b07_bertemu", "b07_kalah", "bab1_tamat", "bab2_mulai", "punya_masker", "di_metro", "pompa_1", "pompa_2", "lihat_banjir", "spora_bertemu", "pesan_ibu", "bab2_tamat", "di_taman", "masuk_mal", "kunci_kebun", "masuk_rumah_kaca", "mira_ikut", "raka_ikut", "spora_kalah"]:
 		Game.flags[f] = true
 	Game.quests.active.clear()
 	Game.quests.done.append(&"utama")
