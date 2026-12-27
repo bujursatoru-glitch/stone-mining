@@ -26,6 +26,12 @@ func _ready() -> void:
 	Events.quest_advanced.connect(func(_f: StringName) -> void: _retry())
 
 
+## Satu langkah fisika setelah pindah area, badan pemain masih tercatat di koordinat area lama, jadi letaknya diperiksa langsung.
+static func really_inside(zone: Node2D, extent: Vector2) -> bool:
+	var p := Router.world.player if Router.world else null
+	return p != null and Rect2(zone.global_position - extent / 2.0, extent).grow(12.0).has_point(p.global_position)
+
+
 func _retry() -> void:
 	if not is_inside_tree():
 		return
@@ -34,7 +40,7 @@ func _retry() -> void:
 
 
 func _try() -> void:
-	if not is_inside_tree():
+	if not is_inside_tree() or not really_inside(self, size):
 		return
 	if condition != "" and not Game.test(condition):
 		return

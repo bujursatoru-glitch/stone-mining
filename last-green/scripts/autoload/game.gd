@@ -199,7 +199,7 @@ func test(cond: String) -> bool:
 
 # ---------------------------------------------------------------- barang
 ## Memberi barang ke pemain. Mengembalikan jumlah yang tidak muat.
-func give(id: StringName, amount := 1, quiet := false) -> int:
+func give(id: StringName, amount := 1, quiet := false, must := false) -> int:
 	var data := DB.item(id)
 	if data == null:
 		return amount
@@ -207,7 +207,7 @@ func give(id: StringName, amount := 1, quiet := false) -> int:
 		_apply_upgrade(data)
 		Events.item_gained.emit(id, amount)
 		return 0
-	var left := bag.add(id, amount)
+	var left := bag.add(id, amount, must)
 	if left < amount:
 		if id in WEAPONS and (weapon == &"" or (weapon == &"tongkat_mekanik" and data.damage > DB.item(weapon).damage)):
 			weapon = id
@@ -414,11 +414,30 @@ func rest() -> void:
 	if flag("rumah_medis"):
 		give(&"perban", 1)
 		give(&"penawar", 1)
+	_lifeline()
 	# Robot patroli biasa kembali setelah pemain beristirahat.
 	for uid: String in world.keys():
 		if world[uid] is Dictionary and world[uid].has("mati"):
 			world.erase(uid)
 	Events.stats_changed.emit()
+
+
+## Bahan misi wajib yang tidak punya sumber terbarukan. Bila habis terpakai, Mira mencarikannya saat pemain beristirahat,
+## supaya cerita tidak pernah buntu pada kesulitan mana pun.
+const LIFELINES := [["bab2_mulai&!punya_masker", {&"kain": 2, &"plastik": 2}], ["kunci_kebun&!akar_terbakar", {&"suar": 1}], ["bab1_tamat&!pompa_1", {&"kabel": 1}], ["pompa_1&!pompa_2", {&"baterai": 1}],
+	["kenal_raka&!generator_nyala", {&"kabel": 3, &"besi": 4}]]
+
+func _lifeline() -> void:
+	var gave := false
+	for row: Array in LIFELINES:
+		if test(row[0]):
+			for id: StringName in row[1]:
+				var lack: int = row[1][id] - bag.count(id)
+				if lack > 0:
+					give(id, lack, false, true)
+					gave = true
+	if gave:
+		Events.toast.emit(tr("ui.bantuan_mira"), &"i_tas")
 
 
 ## Dipakai saat mencoba lagi setelah kalah: badan pulih, kebutuhan pokok tidak di titik kritis. Isi tas tetap.

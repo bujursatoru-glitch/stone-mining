@@ -28,7 +28,7 @@ func interact(player: Player) -> void:
 		Sound.play("buka_wadah")
 	var left := {}
 	for id: Variant in items:
-		var rest := Game.give(StringName(str(id)), int(items[id]))
+		var rest := Game.give(StringName(str(id)), int(items[id]), false, guaranteed.has(String(id)))
 		if rest > 0:
 			left[String(id)] = rest
 	put_state({"buka": true, "sisa": left})

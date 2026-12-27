@@ -14,6 +14,8 @@ var _stick := false
 var _tap_wait := 0
 var _dodge_wait := 0.0
 var _hp_low := 100.0
+var chapters_seen := 0
+var boss_left := 1.0  ## sisa kesehatan bos saat terakhir dilihat
 var wounds := {}  ## luka menurut jenis penyerang
 
 var world: GameWorld:
@@ -146,6 +148,9 @@ func settle() -> bool:
 				break
 			await frame()
 		deaths += 1
+		if boss_left < 1.0:
+			note("sisa kesehatan bos %d%%" % roundi(boss_left * 100.0))
+			boss_left = 1.0
 		note("kalah ke-%d di %s, luka %s, musuh sekitar %s" % [deaths, Game.level_id, wounds, world.robots.active.values().filter(func(r: Robot) -> bool: return not r.dead and r.global_position.distance_to(player.global_position) < 200.0).map(func(r: Robot) -> String: return "%s/%s" % [r.data.id, r.state_name()])])
 		wounds.clear()
 		await frames(30)
@@ -173,6 +178,7 @@ func settle() -> bool:
 		note("dialog %s" % id)
 		return true
 	if ui.overlay is ChapterEnd:
+		chapters_seen += 1
 		note("layar akhir bab")
 		await snap("akhir_bab")
 		await press(t.root.tr("ui.terus_jelajah"))
@@ -500,6 +506,7 @@ func boss(limit := 240.0, win := "b07_kalah") -> bool:
 		if tough:
 			Game.health = maxf(Game.health, 70.0)
 		hp = Game.health
+		boss_left = b.health / b.max_health
 		seen[b.pattern_name] = true
 		if b.exposed and not was_open:
 			opened += 1
@@ -528,6 +535,7 @@ func boss(limit := 240.0, win := "b07_kalah") -> bool:
 		stick(v)
 		await frame()
 	stick(Vector2.ZERO)
+	boss_left = 1.0
 	return Game.flag(win)
 
 
@@ -627,7 +635,8 @@ func _steer(b: Boss, at: Vector2, goal: Vector2) -> Vector2:
 		var d := Vector2.from_angle(TAU * i / 16.0)
 		var near := at + d * 16.0
 		var q := at + d * 34.0
-		if not g.is_free(near) or not b.arena.grow(-14.0).has_point(q):
+		var inside := b.arena.grow(-14.0)
+		if not g.is_free(near) or not (inside.has_point(q) or (not inside.has_point(at) and q.distance_to(inside.get_center()) < at.distance_to(inside.get_center()))):
 			continue
 		var s := minf(_danger(b, q), _danger(b, near) + 0.2) * 60.0 + q.distance_to(aim)
 		if s < best_s:

@@ -108,6 +108,12 @@ func ambience(id: String) -> void:
 		_amb.play()
 
 
+## Mengubah volume hanya bila terdengar bedanya. Tiap perubahan membuat mesin mengganti data yang sedang dibaca utas audio.
+func loud(p: AudioStreamPlayer, db: float) -> void:
+	if absf(p.volume_db - db) > 0.05:
+		p.volume_db = db
+
+
 ## Meredam musik sementara (dialog, momen penting).
 func duck(on: bool) -> void:
 	_duck = 1.0 if on else 0.0
@@ -116,9 +122,9 @@ func duck(on: bool) -> void:
 func _process(delta: float) -> void:
 	_threat = move_toward(_threat, _threat_goal, delta * (1.6 if _threat_goal > _threat else 0.35))
 	var base := -7.0 - _duck * 5.0
-	_music.volume_db = move_toward(_music.volume_db, base - _threat * 3.0, delta * 30.0)
-	_music_old.volume_db = move_toward(_music_old.volume_db, -60.0, delta * 40.0)
+	loud(_music, move_toward(_music.volume_db, base - _threat * 3.0, delta * 30.0))
+	loud(_music_old, move_toward(_music_old.volume_db, -60.0, delta * 40.0))
 	if _music_old.playing and _music_old.volume_db <= -55.0:
 		_music_old.stop()
 	if _combat.playing:
-		_combat.volume_db = linear_to_db(maxf(_threat, 0.0001)) + base - 1.0
+		loud(_combat, linear_to_db(maxf(_threat, 0.0001)) + base - 1.0)

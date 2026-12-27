@@ -354,6 +354,11 @@
    "t": "d.kaca_butuh_suar.1",
    "who": "player",
    "e": "worried"
+  },
+  {
+   "t": "d.kaca_butuh_suar.2",
+   "who": "player",
+   "e": "neutral"
   }
  ],
  "kaca_akar": [

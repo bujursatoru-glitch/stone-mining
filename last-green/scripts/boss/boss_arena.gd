@@ -49,6 +49,8 @@ func _recheck() -> void:
 func _begin() -> void:
 	if _running or not Game.test(condition) or boss == null or not boss.is_inside_tree():
 		return
+	if not AreaTrigger.really_inside(self, size):
+		return
 	_running = true
 	var w := Router.world
 	var first := not Game.flag(String(met_flag))

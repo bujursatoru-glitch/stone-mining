@@ -3,7 +3,7 @@ extends RefCounted
 ## simpan-muat, dan istirahat. Memeriksa tidak ada kebocoran node atau memori.
 
 const Bot := preload("res://tests/bot.gd")
-const AREAS := ["distrik", "laundry", "minimarket", "distrik", "apotek", "bengkel", "distrik", "rumah2", "rusun"]
+const AREAS := ["distrik", "laundry", "metro", "taman", "mal", "rumah_kaca", "taman", "metro", "distrik", "minimarket", "apotek", "bengkel", "rumah2", "laundry", "rusun", "apt12"]
 
 var t: Variant
 
@@ -13,9 +13,11 @@ func test_tahan() -> void:
 	Game.new_game("Uji", 0)
 	Game.give(&"tongkat_kejut")
 	Game.give(&"perban", 8)
-	for f: String in ["di_luar", "masuk_minimarket", "daya_minimarket", "mira_bebas", "di_laundry", "kenal_raka", "generator_nyala", "lihat_gerbang", "lihat_metro"]:
+	for f: String in ["di_luar", "masuk_minimarket", "daya_minimarket", "mira_bebas", "di_laundry", "kenal_raka", "generator_nyala", "lihat_gerbang", "lihat_metro",
+			"gerbang_terbuka", "b07_bertemu", "b07_kalah", "bab1_tamat", "bab2_mulai", "punya_masker", "di_metro", "bab2_tamat", "di_taman", "masuk_mal", "kunci_kebun", "masuk_rumah_kaca", "mira_ikut", "raka_ikut", "spora_kalah"]:
 		Game.flags[f] = true
-	Game.quests.active[&"utama"] = 10
+	Game.quests.active.clear()
+	Game.quests.done.append(&"utama")
 	await t.enter("laundry", "masuk")
 	seed(int(OS.get_environment("BENIH")) + 1)
 	var b := Bot.new()
@@ -40,7 +42,7 @@ func test_tahan() -> void:
 		while await b.settle():
 			pass
 		b.fail = ""
-		for tab: String in ["bag", "craft", "quest", "map", "system"]:
+		for tab: String in ["bag", "craft", "skill", "quest", "map", "system"]:
 			b.ui.menu.open(tab)
 			b.ui._sync()
 			await b.frames(4)

@@ -235,3 +235,34 @@ func test_a13_simpanan_lama_lanjut_bab2() -> void:
 	await t.enter(Game.level_id, Game.marker)
 	await t.wait(0.3)
 	t.ok(Game.quests.active.has(&"bab2"), "misi Bab 2 aktif: %s" % [Game.quests.active])
+
+
+## A-16: pindah area dari koordinat yang di area baru berada di dalam arena bos atau zona cerita. Tidak boleh ada yang terpicu dari jauh.
+func test_a16_pemicu_dari_area_lama() -> void:
+	Game.new_game("Uji", 1)
+	for f: String in ["di_luar", "gerbang_terbuka", "b07_kalah", "bab1_tamat", "punya_masker", "di_metro", "di_taman", "malam_bersama", "di_helix", "daya_helix", "relai_a", "relai_b", "saint_bertemu"]:
+		Game.flags[f] = true
+	var w: GameWorld = await t.enter("taman", "metro")
+	w.player.global_position = Vector2(1184, 760)  # di helix, titik ini tengah aula Iron Saint
+	await t.wait(0.2)
+	await Router.go_level("helix", "masuk")
+	await t.wait(1.0)
+	t.ok(w.boss == null, "bos tidak mulai selagi pemain di pintu masuk")
+	w.player.global_position = w.level.marker("arena")
+	t.ok(await t.until(func() -> bool: return w.boss != null, 3.0), "bos tetap mulai saat pemain benar-benar masuk")
+	# Zona cerita: titik tengah tiap zona di metro dicoba dari distrik.
+	var zones: Array = []
+	Game.new_game("Uji", 1)
+	w = await t.enter("metro", "masuk")
+	for z in w.level.find_children("*", "AreaTrigger", true, false):
+		zones.append([z.global_position, z.flag, z.size])
+	t.ok(zones.size() >= 2, "ada zona untuk dicoba (%d)" % zones.size())
+	for z: Array in zones:
+		Game.new_game("Uji", 1)
+		Game.flags["pompa_1"] = false
+		w = await t.enter("distrik", "rusun")
+		w.player.global_position = z[0]
+		await t.wait(0.1)
+		await Router.go_level("metro", "taman")
+		await t.wait(0.4)
+		t.ok(not Game.flag(String(z[1])), "zona %s tidak terpicu dari jauh" % z[1])

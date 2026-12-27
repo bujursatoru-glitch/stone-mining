@@ -134,7 +134,7 @@ func _process(delta: float) -> void:
 			s.region_rect = Rect2((cam * (0.9 + i * 0.12) + Vector2(t * (9.0 + 7.0 * i), t * 2.0 * i)).round(), view + Vector2(8, 8))
 			s.modulate.a = _alpha * [0.55, 0.32, 0.22][i]
 	if _rain > 0.01:
-		_sound.volume_db = linear_to_db(_rain * (0.5 if k != Kind.STORM else 0.8)) - 8.0
+		Sound.loud(_sound, linear_to_db(_rain * (0.5 if k != Kind.STORM else 0.8)) - 8.0)
 		if not _sound.playing:
 			_sound.play()
 		global_position = Vector2.ZERO

@@ -180,7 +180,9 @@ func metro() -> void:
 	k.mark("arena", 36.0 * T, 33.0 * T)
 	_put([["jamur3", 29.8, 33.0], ["jamur1", 56.4, 42.6], ["jamur3", 56.0, 38.6], ["jamur1", 29.6, 42.4], ["jamur2", 48.4, 33.2], ["jamur2", 33.2, 41.8]])
 	_marks([["spora1", 40.0, 37.0], ["spora2", 46.4, 38.8], ["akar1", 43.0, 39.6], ["akar2", 38.6, 40.6], ["spora2", 51.0, 40.2], ["akar1", 50.6, 35.4, true]])
-	k.block("dinding_akar", "spora_kalah", [[58.6 * T, 36.9 * T], [58.6 * T, 37.9 * T], [58.6 * T, 38.9 * T]])
+	# Tapak akar hanya setinggi 16 px, jadi barisnya harus serapat itu; celah sekecil apa pun bisa dilewati (A-14).
+	for i in 6:
+		k.block("dinding_akar", "spora_kalah", [[58.5 * T + (i % 2) * 7.0, 36.0 * T + 16.0 * (i + 1)]])
 	k.glow("green", 43.0 * T, 36.0 * T, 0.9, 0.2, false, "!spora_kalah", 2.0)
 	# Ruang sinyal
 	var radio := k.action("radio", 67.0 * T, 32.0 * T, "ui.putar_rekaman", "metro:radio")

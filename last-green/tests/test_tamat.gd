@@ -9,7 +9,7 @@ var t: Variant
 func test_bab1() -> void:
 	Settings.data["show_touch"] = 1
 	Settings.data["language"] = "id"
-	Game.new_game("Uji", 1)
+	Game.new_game("Uji", int(OS.get_environment("SULIT")) if OS.has_environment("SULIT") else 1)
 	await t.enter("rusun", "mulai")
 	var b := Bot.new()
 	b.t = t
@@ -21,6 +21,24 @@ func test_bab1() -> void:
 	var ok := await play(b)
 	t.ok(ok, "Bab 1 tamat (%s)" % b.fail)
 	print("   selesai: waktu %s, robot %d, wadah %d, jatuh %d, sentuhan %d" % [UiKit.time_text(Game.play_time), Game.stats.robot, Game.stats.wadah, b.deaths, b.taps])
+
+
+## Seluruh cerita tanpa berhenti: membuka mata di rusun sampai layar tamat.
+func test_penuh() -> void:
+	Settings.data["show_touch"] = 1
+	Settings.data["language"] = "id"
+	Game.new_game("Uji", int(OS.get_environment("SULIT")) if OS.has_environment("SULIT") else 1)
+	await t.enter("rusun", "mulai")
+	var b := Bot.new()
+	b.t = t
+	b.pick = int(OS.get_environment("PILIH"))
+	seed(int(OS.get_environment("BENIH")) + 7)
+	var ok := await play(b)
+	t.ok(ok, "Bab 1 tamat (%s)" % b.fail)
+	if ok:
+		ok = await play_story(b)
+		t.ok(ok, "cerita tamat (%s)" % b.fail)
+	print("   selesai: sulit %d, waktu %s, robot %d, wadah %d, jatuh %d, sentuhan %d" % [Game.difficulty, UiKit.time_text(Game.play_time), Game.stats.robot, Game.stats.wadah, b.deaths, b.taps])
 
 
 func play(b: Bot) -> bool:
@@ -44,13 +62,12 @@ func play(b: Bot) -> bool:
 			await b.snap(String(s.id))
 		b.fail = ""
 		await step(b, s)
-	while b.ui and b.ui.dialogue.active:
+	for i in 60:
+		if b.chapters_seen > 0:
+			break
 		await b.settle()
-	await b.frames(20)
-	t.ok(b.ui.overlay is ChapterEnd, "layar akhir bab muncul")
-	await b.snap("akhir_bab")
-	await b.press(t.root.tr("ui.terus_jelajah"))
-	await b.frames(10)
+		await b.frames(5)
+	t.ok(b.chapters_seen > 0, "layar akhir bab muncul")
 	t.ok(not t.paused, "permainan berlanjut setelah akhir bab")
 	return Game.flag("bab1_tamat")
 
@@ -124,6 +141,8 @@ func test_cerita() -> void:
 	var from := OS.get_environment("DARI")  # melanjutkan dari simpanan bab tertentu
 	if from != "":
 		Game.from_data(JSON.parse_string(FileAccess.get_file_as_string("%s/%s.json" % [OS.get_environment("SIMPAN"), from])))
+		if OS.has_environment("SULIT"):
+			Game.difficulty = int(OS.get_environment("SULIT")) as Game.Difficulty
 	else:
 		after_bab1()
 	await t.enter(Game.level_id, Game.marker)
@@ -189,6 +208,9 @@ func play_story(b: Bot) -> bool:
 			tries += 1
 			if tries > 6:
 				b.fail = "macet di langkah %s: %s" % [last, b.fail]
+				if OS.has_environment("GAGAL"):  # keadaan saat macet, untuk diperiksa
+					Game.position = b.player.global_position
+					FileAccess.open(OS.get_environment("GAGAL"), FileAccess.WRITE).store_string(JSON.stringify(Game.to_data()))
 				return false
 		else:
 			b.note("== %s (kesehatan %d, jatuh %d, luka bos %d)" % [key, Game.health, b.deaths, b.hurt])
@@ -230,17 +252,25 @@ func story_step(b: Bot, q: StringName, s: Dictionary) -> void:
 		if not needs.is_empty() and not Game.bag.has_all(needs):
 			b.note("mencari %s" % needs)
 			await b.gather(func() -> bool: return Game.bag.has_all(needs), "")
+			if not Game.bag.has_all(needs):
+				b.note("bahan habis: istirahat di laundry")
+				await b.goto_level("laundry")
+				Game.rest()
 			await b.goto_level(s.at[0])
 			n = b.by_flag(s.flag)
 		await b.use(n)
 	elif n is PowerSwitch:
 		await _power(b, n.group, here)
 	elif n is BossArena:
+		if b.deaths > _lost.get(s.flag, b.deaths):
+			await _prepare(b)
+			await b.goto_level(s.at[0])
+		_lost[s.flag] = b.deaths
 		await _rest_up(b)
 		b.hurt = 0.0
 		b.opened = 0
 		var ok := await b.boss(260.0, s.flag)
-		b.note("bos %s: %s, luka %d, celah %d" % [s.flag, "menang" if ok else "belum", b.hurt, b.opened])
+		b.note("bos %s: %s, luka %d, celah %d, senjata %s aus %d%%" % [s.flag, "menang" if ok else "belum", b.hurt, b.opened, Game.weapon, Game.wear.get(String(Game.weapon), 0.0)])
 	else:
 		for npc: Npc in b.things("Npc"):
 			if npc.who == s.at[1] and npc.can_interact():
@@ -260,6 +290,25 @@ func story_step(b: Bot, q: StringName, s: Dictionary) -> void:
 					if ap.can_interact() and ap.global_position.distance_to(b.player.global_position) < 120.0:
 						await b.use(ap)
 						break
+
+
+## Kalah dari bos: pulang, cari obat, dan pakai poin keahlian sebelum mencoba lagi.
+var _lost := {}
+func _prepare(b: Bot) -> void:
+	var medic := func() -> int: return Game.bag.count(&"perban") + 2 * Game.bag.count(&"obat")
+	var bandage := func() -> void:
+		while Crafting.craft(DB.recipes[&"perban"], RecipeData.Station.FIELD):
+			pass
+	for id: String in ["keras_kepala", "tangan_cermat", "perut_baja", "tangan_cermat", "bangkit_lagi", "ayunan_mantap", "langkah_balas", "demi_mereka", "penghancur"]:
+		SkillTree.learn(id)
+	bandage.call()
+	await b.gather(func() -> bool:
+		bandage.call()
+		return medic.call() >= 6)
+	if Game.worn(Game.weapon):  # senjata tumpul: pulang ke meja kerja
+		await b.goto_level("laundry")
+		Game.repair(Game.weapon)
+	b.note("bersiap lagi: perban %d, obat %d, keahlian %s" % [Game.bag.count(&"perban"), Game.bag.count(&"obat"), Game.skills.keys()])
 
 
 ## Sebelum bos: minum dan membalut bila perlu, seperti pemain yang hati-hati.

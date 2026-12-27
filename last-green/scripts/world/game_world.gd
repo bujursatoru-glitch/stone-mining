@@ -27,6 +27,7 @@ func _ready() -> void:
 	robots = RobotManager.new()
 	add_child(robots)
 	add_child(director)
+	add_child(FrameGuard.new())
 	viewport.add_child(Fx.new())
 	viewport.add_child(Drift.new())
 	viewport.add_child(Weather.new())

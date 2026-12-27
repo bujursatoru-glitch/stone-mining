@@ -64,3 +64,114 @@ func test_masuk_keluar_gedung() -> void:
 		if n.uid == "distrik:gerobak":
 			t.ok(n.is_done() and not n.can_interact(), "gerobak tetap kosong setelah kembali")
 	t.eq(Game.bag.count(&"biskuit"), had, "biskuit tidak bertambah")
+
+
+## Penghalang cerita dan pintu arena tidak boleh menyisakan celah. Badan pemain dikecilkan 1 px di tiap sisi lalu "dialirkan" per 2 px
+## dari satu sisi; sisi seberang tidak boleh tercapai. (Kejadian A-14: pemain terjepit keluar dari arena Mother Spore.)
+func test_penghalang_rapat() -> void:
+	for row: Array in [
+		# area, bendera yang sudah ada, bendera pembuka penghalang, arah menyeberang (bawaan atas-bawah)
+		["minimarket", [], "daya_minimarket"],
+		["distrik", ["di_luar"], "gerbang_terbuka"],
+		["metro", ["punya_masker", "di_metro"], "pompa_1&pompa_2"],
+		["metro", ["punya_masker", "di_metro", "pompa_1", "pompa_2"], "spora_kalah", Vector2(62, 0)],
+		["rumah_kaca", ["di_taman", "kunci_kebun"], "akar_terbakar"],
+		["mal", ["di_taman"], "laras_selamat"],
+		["helix", ["di_taman", "malam_bersama"], "relai_a&relai_b"],
+		["helix", ["di_taman", "malam_bersama", "relai_a", "relai_b"], "saint_kalah"],
+	]:
+		Game.new_game("Uji", 1)
+		for f: String in row[1]:
+			Game.flags[f] = true
+		var w: GameWorld = await t.enter(row[0], {"distrik": "rusun", "taman": "metro"}.get(row[0], "masuk"))
+		for i in 3:
+			await t.physics_frame
+		var at := Vector2.ZERO
+		var n := 0
+		for p in w.level.find_children("*", "Prop", true, false):
+			if String(p.get("condition") if "condition" in p else "") == row[2] and p.is_visible_in_tree():
+				at += p.global_position
+				n += 1
+		if not t.ok(n > 0, "%s: penghalang %s ada" % [row[0], row[2]]):
+			continue
+		at /= n
+		_sealed(w, at, row[3] if row.size() > 3 else Vector2(0, 62), "%s, penghalang %s" % [row[0], row[2]])
+
+
+func _sealed(w: GameWorld, at: Vector2, across: Vector2, what: String) -> void:
+	var a := _open_near(w, at + across)
+	var b := _open_near(w, at - across)
+	if t.ok(a != Vector2.INF and b != Vector2.INF, "%s: kedua sisi bisa diinjak" % what):
+		t.ok(_spread(w, a, b, Rect2(at - Vector2(120, 120), Vector2(240, 240))) == Vector2.INF, "%s: rapat (dari %s ke %s)" % [what, a, b])
+
+
+## Selama bos hidup, gerbang yang tertutup di belakang pemain juga harus rapat.
+func test_arena_rapat() -> void:
+	for row: Array in [["distrik", ["di_luar", "gerbang_terbuka", "b07_bertemu"], "rusun"], ["metro", ["punya_masker", "di_metro", "pompa_1", "pompa_2", "spora_bertemu"], "terowongan"],
+			["rumah_kaca", ["di_taman", "kunci_kebun", "akar_terbakar", "maw_bertemu"], "akar"], ["helix", ["di_taman", "malam_bersama", "relai_a", "relai_b", "saint_bertemu"], "aula"],
+			["inti", ["malam_bersama", "raka_gugur", "avatar_bertemu", "di_inti"], "ruang"]]:
+		Game.new_game("Uji", 1)
+		for f: String in row[1]:
+			Game.flags[f] = true
+		var w: GameWorld = await t.enter(row[0], row[2])
+		if await t.until(func() -> bool: return w.ui.dialogue.active, 0.5):
+			w.ui.dialogue.skip()
+		w.player.global_position = w.level.marker("arena")
+		if not t.ok(await t.until(func() -> bool: return w.boss != null and w.boss.awake, 6.0), "%s: bos mulai" % row[0]):
+			continue
+		var arena := w.level.find_children("*", "BossArena", true, false)[0] as BossArena
+		if arena.gate_prop != "":
+			_sealed(w, arena.global_position + arena.gate_at, Vector2(0, 62), "%s, gerbang arena" % row[0])
+
+
+func _query(w: GameWorld) -> PhysicsShapeQueryParameters2D:
+	var own := w.player.find_children("*", "CollisionShape2D", false, false)[0] as CollisionShape2D
+	var q := PhysicsShapeQueryParameters2D.new()
+	var s: Shape2D = own.shape.duplicate()
+	if s is CapsuleShape2D:
+		s.radius -= 1.0
+		s.height -= 2.0
+	elif s is CircleShape2D:
+		s.radius -= 1.0
+	else:
+		(s as RectangleShape2D).size -= Vector2(2, 2)
+	q.shape = s
+	q.transform = own.transform
+	q.collision_mask = 1 | 64
+	q.exclude = [w.player.get_rid()]
+	return q
+
+
+func _open_near(w: GameWorld, p: Vector2) -> Vector2:
+	var q := _query(w)
+	var base := q.transform
+	for r in 6:
+		for i in 8:
+			var at := p + Vector2.from_angle(i * TAU / 8.0) * r * 6.0
+			q.transform = base.translated(at)
+			if w.player.get_world_2d().direct_space_state.intersect_shape(q, 1).is_empty():
+				return at
+	return Vector2.INF
+
+
+func _spread(w: GameWorld, from: Vector2, to: Vector2, box: Rect2) -> Vector2:
+	var q := _query(w)
+	var base := q.transform
+	var space := w.player.get_world_2d().direct_space_state
+	var seen := {Vector2i.ZERO: true}
+	var queue: Array[Vector2i] = [Vector2i.ZERO]
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_back()
+		var at := from + Vector2(c) * 2.0
+		if at.distance_to(to) < 6.0:
+			return at
+		for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var k := c + d
+			var p := from + Vector2(k) * 2.0
+			if seen.has(k) or not box.has_point(p):
+				continue
+			seen[k] = true
+			q.transform = base.translated(p)
+			if space.intersect_shape(q, 1).is_empty():
+				queue.append(k)
+	return Vector2.INF

@@ -29,6 +29,31 @@ func test_tas() -> void:
 	t.eq(Game.bag.capacity, 16, "tas Extinction lebih kecil")
 
 
+## A-15: misi wajib tidak boleh buntu karena tas penuh atau bahan habis, termasuk di Extinction.
+func test_barang_wajib_tidak_buntu() -> void:
+	Game.new_game("Uji", 3)
+	Game.bag.add(&"besi", 9999)
+	t.eq(Game.bag.used(), Game.bag.capacity, "tas penuh")
+	var c := LootContainer.new()
+	c.uid = "uji:rak"
+	c.table = "bengkel"
+	c.guaranteed = {"suar": 1}
+	c.interact(Router.world.player if Router.world else null)
+	t.eq(Game.bag.count(&"suar"), 1, "barang wajib dari wadah tetap masuk saat tas penuh")
+	c.free()
+	for row: Array in Game.LIFELINES:
+		Game.new_game("Uji", 3)
+		for f: String in String(row[0]).split("&"):
+			if not f.begins_with("!"):
+				Game.flags[f] = true
+		Game.bag.add(&"kayu", 9999)
+		Game.rest()
+		t.ok(Game.bag.has_all(row[1]), "istirahat melengkapi bahan %s" % row[0])
+		var before := Game.bag.count(row[1].keys()[0])
+		Game.rest()
+		t.eq(Game.bag.count(row[1].keys()[0]), before, "tidak menumpuk bila sudah cukup")
+
+
 func test_rakit() -> void:
 	Game.new_game("Uji", 1)
 	var r := DB.recipes[&"perban"]

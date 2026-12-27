@@ -17,8 +17,8 @@ func used() -> int:
 	return n
 
 
-## Menambah barang; mengembalikan sisa yang tidak muat.
-func add(id: StringName, amount: int) -> int:
+## Menambah barang; mengembalikan sisa yang tidak muat. Barang wajib (must) selalu masuk walau tas penuh.
+func add(id: StringName, amount: int, must := false) -> int:
 	var data := DB.item(id)
 	if data == null or amount <= 0:
 		return amount
@@ -28,7 +28,7 @@ func add(id: StringName, amount: int) -> int:
 			var put := mini(left, data.stack_limit - int(s.n))
 			s.n += put
 			left -= put
-	while left > 0 and (used() < capacity or data.category == ItemData.Category.STORY):
+	while left > 0 and (must or used() < capacity or data.category == ItemData.Category.STORY):
 		var put := mini(left, data.stack_limit)
 		slots.append({"id": id, "n": put})
 		left -= put

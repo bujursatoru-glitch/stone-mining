@@ -36,7 +36,7 @@ func exit() -> void:
 
 func tick(t: float, delta: float) -> bool:
 	if _hp - b.health > b.max_health * 0.03:
-		b.run("stun", {"time": 2.8})
+		b.run("stun", {"time": 3.6})
 		return false
 	_shots -= delta
 	if _shots <= 0.0:

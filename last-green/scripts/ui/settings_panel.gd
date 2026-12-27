@@ -36,6 +36,7 @@ func _fill() -> void:
 		0:
 			_choice("ui.bahasa", "language", [["id", "Bahasa Indonesia"], ["en", "English"]])
 			_choice("ui.grafik", "graphics", [[0, tr("ui.rendah")], [1, tr("ui.sedang")], [2, tr("ui.tinggi")]])
+			_toggle("ui.grafik_otomatis", "auto_graphics")
 			_choice("ui.fps", "fps", [[30, "30"], [60, "60"]])
 			_toggle("ui.penanda", "quest_marker")
 			_toggle("ui.info_kinerja", "perf_info")

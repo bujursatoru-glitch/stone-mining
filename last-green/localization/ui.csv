@@ -122,6 +122,9 @@ ui.rendah,Rendah,Low
 ui.sedang,Seimbang,Balanced
 ui.tinggi,Tinggi,High
 ui.fps,Batas FPS,FPS limit
+ui.grafik_otomatis,Turunkan grafik bila tersendat,Lower graphics when it stutters
+ui.bantuan_mira,Mira mencarikan bahan yang kamu butuhkan.,Mira found the materials you need.
+ui.grafik_turun,Grafik diturunkan agar tetap lancar. Bisa diubah di menu Sistem.,Graphics lowered to keep the game smooth. You can change it in the System menu.
 ui.penanda,Penanda tujuan misi,Quest marker
 ui.kecepatan_teks,Kecepatan teks,Text speed
 ui.atur_ulang,Kembalikan semua ke awal,Reset everything

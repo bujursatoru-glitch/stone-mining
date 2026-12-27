@@ -48,7 +48,7 @@ func turns() -> Array:
 	var hard := Game.difficulty >= Game.Difficulty.NIGHTMARE
 	match phase:
 		1: return ["grid", "brood", "volley", "grid"]
-		2: return ["blink", "grid", "volley"] + (["pods"] if hard else [])
+		2: return ["blink", "pods", "volley", "blink", "grid"] if hard else ["blink", "grid", "volley"]  # pola tambahan diimbangi celah tambahan
 	return ["grid", "volley", "blink", "grid", "brood"]
 
 

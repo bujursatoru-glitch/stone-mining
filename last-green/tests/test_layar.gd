@@ -147,3 +147,32 @@ func test_tombol_kembali_android() -> void:
 	await t.process_frame
 	t.ok(w.ui.menu.visible and t.paused, "aplikasi ke latar belakang menjeda permainan")
 	w.ui.menu.close()
+
+
+## Perangkat lemah: grafik turun sendiri setelah tersendat lama, tidak karena sendatan sesaat, dan tidak pernah di bawah Rendah.
+func test_grafik_turun_otomatis() -> void:
+	Settings.data["graphics"] = 2
+	Settings.data["auto_graphics"] = true
+	var g := FrameGuard.new()
+	t.root.add_child(g)
+	g.set_process(false)
+	var run := func(sec: float, fps: float) -> void:
+		for i in int(sec * 10.0):
+			g.feed(0.1, fps)
+	run.call(20.0, 58.0)
+	t.eq(Settings.effects(), 2, "lancar: preset tetap")
+	run.call(3.0, 14.0)
+	run.call(10.0, 55.0)
+	run.call(3.0, 14.0)
+	t.eq(Settings.effects(), 2, "sendatan sesaat diabaikan")
+	run.call(9.0, 18.0)
+	t.eq(Settings.effects(), 1, "tersendat lama: turun satu tingkat")
+	run.call(40.0, 18.0)
+	t.eq(Settings.effects(), 0, "berhenti di Rendah")
+	Settings.data["auto_graphics"] = false
+	Settings.data["graphics"] = 2
+	run.call(40.0, 10.0)
+	t.eq(Settings.effects(), 2, "bisa dimatikan")
+	g.queue_free()
+	Settings.data["auto_graphics"] = true
+	Settings.data["graphics"] = 1
