@@ -34,7 +34,7 @@ func langkah(_p: Vector3, dalam: bool) -> void: main("langkah_ubin" if dalam els
 func motor(on: bool) -> void:
 	if on: main("starter", -8); _mot.pitch_scale = .8; _mot.volume_db = -14; _mot.play()
 	else: _mot.stop()
-func motor_laju(k: float, ada: bool) -> void: _mot.pitch_scale = lerpf(_mot.pitch_scale, .8 + k * 1.1 if ada else .5, .08); _mot.volume_db = (-15.0 + k * 6) if ada else -60.0
+func motor_laju(k: float, ada: bool) -> void: _mot.pitch_scale = lerpf(_mot.pitch_scale, .8 + k * 1.1 if ada else .5, .08); _vol(_mot, (-15.0 + k * 6) if ada else -60.0, .2)
 
 func musik(n: String) -> void:
 	if n == _musik: return
@@ -43,11 +43,16 @@ func musik(n: String) -> void:
 
 func suasana(d: Dictionary) -> void: for k: String in _amb: _amb[k][1] = d.get(k, 0.0)
 
+func _vol(p: AudioStreamPlayer, db: float, beda := 0.0) -> void:
+	## Volume hanya ditulis bila berubah. Setiap penulisan membuat mesin mengganti data yang sedang dibaca benang suara,
+	## dan pada kecepatan bingkai sangat tinggi benang itu pernah membaca data yang sudah dibuang (gim tertutup).
+	if absf(p.volume_db - db) > beda: p.volume_db = db
+
 func _process(d: float) -> void:
 	for i in 2:
-		var t := 0.0 if i == _mi and _musik else -60.0; _m[i].volume_db = move_toward(_m[i].volume_db, t, d * (24 if t == 0 else 30))
+		var t := 0.0 if i == _mi and _musik else -60.0; _vol(_m[i], move_toward(_m[i].volume_db, t, d * (24 if t == 0 else 30)))
 		if _m[i].volume_db <= -59 and _m[i].playing: _m[i].stop()
 	for k: String in _amb:
-		var p: AudioStreamPlayer = _amb[k][0]; var v: float = _amb[k][1]; var t := linear_to_db(maxf(v, .001)); p.volume_db = lerpf(p.volume_db, t, 1 - exp(-d * 1.5))
+		var p: AudioStreamPlayer = _amb[k][0]; var v: float = _amb[k][1]; var t := linear_to_db(maxf(v, .001)); if absf(t - p.volume_db) > .1: p.volume_db = lerpf(p.volume_db, t, 1 - exp(-d * 1.5))
 		if v > 0.01 and not p.playing and p.stream: p.play()
 		elif v <= .01 and p.playing and p.volume_db < -50: p.stop()

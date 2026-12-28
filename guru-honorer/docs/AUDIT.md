@@ -1,4 +1,4 @@
-# Audit 0.1.1, peningkatan 0.2.0, dan perbaikan sampai 0.2.2
+# Audit 0.1.1, peningkatan 0.2.0, dan perbaikan sampai 0.2.3
 
 Cadangan sebelum perubahan besar: tag git lokal `cadangan-0.1.1` pada commit 0.1.1 terakhir (`27f4b11`).
 Tidak ada sistem permainan yang dihapus. Simpanan tetap memakai format yang sama.
@@ -82,3 +82,14 @@ Bot baru `tests/pemain.gd` hanya memakai ketukan jari pada tombol yang tampak da
 
 Kepala tokoh yang duduk juga dihitung 30 cm terlalu tinggi, sehingga gelembung murid dan arah pandang meleset. Sekarang
 letaknya dibaca dari tulang kepala.
+
+## Versi Windows 0.2.3
+| Masalah di PC | Perbaikan |
+|---|---|
+| Tidak ada layar penuh | Dibuka dalam layar penuh. F11, Alt+Enter, atau Pengaturan menukarnya |
+| Esc tidak berfungsi di judul, meja, warung, dan saat mengajar | Esc mundur satu layar, sama dengan tombol kembali Android |
+| Tidak ada petunjuk cara turun dari motor | Petunjuk "Turun dari motor" tampil saat motor pelan |
+| Spasi untuk melewati kalimat bisa langsung memilih jawaban pertama | Jawaban baru bisa dipilih sesudah 0,24 detik |
+| Gim tetap berjalan saat pindah jendela, dan menutup jendela membuang kemajuan | Dijeda otomatis dan disimpan otomatis |
+| Petunjuk menyebut "ketuk" | Di PC tertulis "klik" |
+| Volume suara ditulis ulang setiap bingkai. Sekali dari 78 permainan bot, benang suara Godot membaca data yang sudah dibuang dan gim tertutup | Volume hanya ditulis bila berubah. Celahnya ada di mesin, jadi peluangnya mengecil, bukan hilang |

@@ -34,7 +34,28 @@ func akt(c: Node) -> bool: return c.get("solusi") != null and c.get("babak") != 
 func bingkai(n := 1) -> void: for i in n: await process_frame
 
 # ---------- jari ----------
+var pc := false            # pc=1: bermain dengan tetikus dan papan tik, bukan sentuhan
+func _kunci(kode: int, tekan: bool) -> void:
+	var e := InputEventKey.new()
+	e.keycode = kode; e.physical_keycode = kode; e.pressed = tekan
+	Input.parse_input_event(e)
+
+func pencet(aksi: String) -> void:
+	sentuhan += 1; jejak.append("<" + St.nama_kunci(aksi) + ">")
+	_kunci(St.kunci[aksi], true); await bingkai(2); _kunci(St.kunci[aksi], false); await bingkai(2)
+
+func _tikus(p: Vector2, tekan: Variant = null) -> void:
+	var x := root.get_final_transform() * p
+	var g := InputEventMouseMotion.new()
+	g.position = x; g.global_position = x; g.relative = Vector2(1, 0)
+	Input.parse_input_event(g)
+	if tekan == null: return
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT; e.pressed = tekan; e.position = x; e.global_position = x
+	Input.parse_input_event(e)
+
 func _jari(p: Vector2, tekan: bool, i := 0) -> void:
+	if pc: _tikus(p, tekan); return
 	var e := InputEventScreenTouch.new()
 	e.index = i; e.pressed = tekan; e.position = root.get_final_transform() * p
 	Input.parse_input_event(e)
@@ -58,6 +79,14 @@ func tekan(b: Control, nama := "") -> bool:
 	if b is BaseButton:
 		b.pressed.connect(func(): kena[0] = true, CONNECT_ONE_SHOT)
 	var p := b.get_global_rect().get_center()
+	if pc and b is Button and b.focus_mode == Control.FOCUS_ALL and r.randf() < .35:
+		# pemain papan tik: tombol yang berfokus ditekan dengan Enter
+		jejak.append("<Enter> " + teks); sentuhan += 1
+		b.grab_focus(); await bingkai(1)
+		if is_instance_valid(b) and b.has_focus():
+			_kunci(KEY_ENTER, true); await bingkai(2); _kunci(KEY_ENTER, false); await bingkai(2)
+			if is_instance_valid(b) and not kena[0]: catat("[%s] tombol '%s' tidak menanggapi Enter" % [layar()[0], teks])
+			return true
 	if arg.has("jejak"): print("   sentuh '%s' di %s" % [teks, p])
 	jejak.append(teks)
 	if jejak.size() > 14: jejak.pop_front()
@@ -238,7 +267,8 @@ func _jalan() -> void:
 	G.dir = "user://pemain_%s_%s_%s" % [gaya, arg.get("mapel", "0"), arg.get("benih", "1")]
 	DirAccess.make_dir_recursive_absolute(G.dir)
 	for i in 4: G.hapus(i)
-	St.v.sentuh = 1; St.v.teks = float(arg.get("teks", "1.0")); St.v.subtitle = float(arg.get("subtitle", "1.0"))
+	pc = arg.get("pc", "0") == "1"
+	St.v.sentuh = 0 if pc else 1; St.v.teks = float(arg.get("teks", "1.0")); St.v.subtitle = float(arg.get("subtitle", "1.0"))
 	Engine.set_meta("uji", true)
 	var uk: PackedStringArray = arg.get("ukuran", "1600x720").split("x")
 	root.size = Vector2i(int(uk[0]), int(uk[1]))
@@ -327,12 +357,16 @@ func _percakapan() -> void:
 		await lihat("percakapan pilihan", p)
 		var b: Array = tombol(p._ops)
 		if b.is_empty(): await process_frame; return
+		if pc and gaya == "acak" and r.randf() < .4:
+			var nomor := r.randi() % b.size()                 # tombol angka memilih jawaban
+			jejak.append("<%d>" % (nomor + 1)); _kunci(KEY_1 + nomor, true); await bingkai(2); _kunci(KEY_1 + nomor, false); await bingkai(2); return
 		await tekan(b[0] if gaya in ["baik", "lengkap"] else (b[-1] if gaya == "malas" else b[r.randi() % b.size()]))
 	else:
 		if p._teks.text.length() > 90 or r.randf() < .15:
 			await tunggu(func(): return p._penuh or not p.jalan, 20, "teks percakapan selesai mengetik")
 			await lihat("percakapan", p)
-		await sentuh(Vector2(root.get_visible_rect().size.x * .5, 300))
+		if pc and r.randf() < .6: await pencet(["aksi", "lompat"][r.randi() % 2])
+		else: await sentuh(Vector2(root.get_visible_rect().size.x * .5, 300))
 
 func pilih_salah_satu(b: Array) -> Control:
 	return b[r.randi() % b.size()]
@@ -466,7 +500,8 @@ func _menu() -> void:
 	await bingkai(4)
 
 func kembali() -> void:
-	## tombol kembali Android
+	## tombol kembali Android, atau Esc di PC
+	if pc: await pencet("jeda"); return
 	jejak.append("<kembali>")
 	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	await bingkai(3)
@@ -491,6 +526,10 @@ func _ponsel() -> void:
 	if gaya == "nakal" and r.randf() < .4: await kembali()
 
 func ketuk_aksi() -> void:
+	if pc:
+		if layar()[0] != "main": await process_frame; return
+		if not u.hud._aksi.visible and absf(u.pemain.laju) < 2.9: catat("[main] petunjuk tombol aksi tidak tampil: naik motor %s, membawa '%s'" % [u.pemain.naik_motor, u.bawaan.dibawa])
+		await pencet("aksi"); await bingkai(3); return
 	var b: Control = u.hud._tb.aksi
 	if not b.visible:
 		if layar()[0] == "main": catat("[main] tombol aksi tidak muncul: membawa '%s', naik motor %s, jam %s, di %s" % [u.bawaan.dibawa, u.pemain.naik_motor, G.jam_teks(), u.pemain.global_position])
@@ -573,6 +612,10 @@ func _tugas_sampingan() -> void:
 	G.S.jam = minf(G.S.jam + .15, 23.5); await bingkai(10)
 
 func _buka_ponsel() -> void:
+	if pc:
+		await pencet("hp"); await bingkai(4)
+		if layar()[0] == "main": catat("[main] tombol ponsel di papan tik tidak membuka ponsel")
+		return
 	var b: Array = tombol(u.hud._uang.get_parent().get_node("Tombol"))
 	await tekan(b[0], "ponsel"); await bingkai(4)
 	if layar()[0] == "main": catat("[main] ponsel tidak terbuka")
@@ -587,6 +630,13 @@ func _sampingan() -> void:
 func _naik_motor() -> void:
 	await bingkai(4)
 	await lihat("hud motor", u.hud)
+	if pc:
+		var m0: Vector3 = u.pemain.global_position
+		_kunci(St.kunci.maju, true); await bingkai(30); _kunci(St.kunci.maju, false); await bingkai(40)
+		if u.pemain.global_position.distance_to(m0) < .05: catat("[kendali] motor tidak maju dengan papan tik")
+		await ketuk_aksi(); await bingkai(10)
+		if u.pemain.naik_motor: await bingkai(60); await ketuk_aksi()
+		return
 	var gx := root.get_visible_rect().size.x - 200 if St.v.kidal else 200.0
 	_jari(Vector2(gx, 540), true); await bingkai(2); _seret(Vector2(gx, 540), Vector2(gx, 460)); await bingkai(30)
 	_jari(Vector2(gx, 460), false); await bingkai(40)
@@ -597,6 +647,7 @@ func _naik_motor() -> void:
 
 func _uji_kendali() -> void:
 	## joystick, kamera, dan tombol dengan dua jari sekaligus
+	if pc: await _uji_papan(); return
 	var p0: Vector3 = u.pemain.global_position; var y0: float = u.pemain.yaw
 	var L := root.get_visible_rect().size; var kd: bool = St.v.kidal
 	var a := Vector2(L.x - 210 if kd else 210.0, 540)
@@ -619,6 +670,26 @@ func _uji_kendali() -> void:
 	if not u.menu.visible: catat("[kendali] tombol kembali Android tidak membuka jeda")
 	else: await lihat("jeda", u.menu); await kembali(); await bingkai(4)
 	if quit_on_go_back: catat("[android] tombol kembali langsung menutup gim (quit_on_go_back masih aktif)")
+
+func _uji_papan() -> void:
+	## WASD, tetikus, dan setiap pintasan papan tik
+	for a: String in ["maju", "mundur", "kiri", "kanan"]:
+		var q0: Vector3 = u.pemain.global_position
+		_kunci(St.kunci[a], true); await bingkai(16); _kunci(St.kunci[a], false); await bingkai(6)
+		if a in ["maju", "mundur"] and u.pemain.global_position.distance_to(q0) < .05 and u.pemain.arah_input().length() < .1 and a == "mundur": catat("[kendali] %s tidak menggerakkan pemain" % a)
+	if gambar:
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: catat("[kendali] penunjuk tetikus tidak terkunci saat bermain")
+		var y0: float = u.pemain.yaw
+		var g := InputEventMouseMotion.new(); g.relative = Vector2(120, 0); g.position = root.size * .5
+		Input.parse_input_event(g); await bingkai(3)
+		if absf(u.pemain.yaw - y0) < .05: catat("[kendali] tetikus tidak memutar kamera")
+	for x: Array in [["hp", "ponsel"], ["jurnal", "ponsel"], ["peta", "menu"], ["tas", "menu"], ["jeda", "menu"]]:
+		await pencet(x[0]); await bingkai(8)
+		if layar()[0] != x[1]: catat("[kendali] tombol %s tidak membuka %s (layar %s)" % [x[0], x[1], layar()[0]]); continue
+		if gambar and Input.mouse_mode != Input.MOUSE_MODE_VISIBLE: catat("[kendali] penunjuk tetikus hilang di " + x[1])
+		await lihat("papan " + x[0], layar()[1])
+		for i in 3: if layar()[0] != "main": await pencet("jeda"); await bingkai(8)
+		if layar()[0] != "main": catat("[kendali] Esc tidak kembali ke permainan dari " + x[0])
 
 func _muat_sambil(ket: String) -> void:
 	## simpan ke slot 1 lalu muat lagi dari menu jeda

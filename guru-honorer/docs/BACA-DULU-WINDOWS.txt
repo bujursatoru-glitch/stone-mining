@@ -1,0 +1,29 @@
+AKU SEORANG GURU HONORER 0.2.3 (Windows)
+Pengembang: Muhammad Samsuri Al Aziz
+
+CARA MEMBUKA
+1. Klik kanan berkas zip, pilih "Ekstrak Semua".
+2. Buka AkuSeorangGuruHonorer.exe. Tidak perlu dipasang.
+3. Bila muncul "Windows melindungi PC Anda", klik "Info selengkapnya",
+   lalu "Tetap jalankan". Peringatan itu muncul karena gim ini belum
+   punya sertifikat penerbit berbayar.
+4. Pembukaan pertama bisa lebih lama karena gim menyiapkan gambarnya.
+
+KEBUTUHAN
+Windows 10 atau 11 64-bit, RAM 4 GB, ruang kosong 300 MB.
+Kartu grafis dengan Vulkan atau Direct3D 12. Bila tidak ada, gim memakai OpenGL.
+
+KENDALI
+W A S D       berjalan             E         berinteraksi, naik motor
+Tetikus       melihat              Shift     lari
+Spasi         lompat, lanjut       Tab       ponsel
+M / I / J     peta / tas / tugas   Esc       jeda, kembali
+1 2 3 4       memilih jawaban      F11       layar penuh atau jendela
+Tombol bisa diganti di Pengaturan, Kontrol.
+
+SIMPANAN
+%APPDATA%\Godot\app_userdata\Aku Seorang Guru Honorer
+Simpanan HP dan PC terpisah.
+
+BILA TERASA BERAT
+Pengaturan, Grafis dan Performa, pilih preset lebih rendah atau Deteksi Otomatis.

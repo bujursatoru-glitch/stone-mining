@@ -305,9 +305,16 @@ static func tengah(anak: Control, gelap := .55, memudar := true) -> Control:
 	if memudar: muncul(r, Vector2.ZERO, .16)
 	return r
 
-static func fokus(c: Control) -> void:
-	## fokus papan tik pada bingkai berikutnya, bila kendalinya masih ada di layar
-	(func(): if is_instance_valid(c) and c.is_visible_in_tree(): c.grab_focus()).call_deferred()
+static func kata(t: String) -> String:
+	## petunjuk untuk pemain PC memakai "klik", bukan "ketuk"
+	return t if Setelan.sentuh() else t.replace("Ketuk", "Klik").replace("ketuk", "klik")
+
+static func fokus(c: Control, jeda := 0.0) -> void:
+	## fokus papan tik pada bingkai berikutnya, bila kendalinya masih ada di layar.
+	## Dengan jeda, tombol Spasi untuk kalimat sebelumnya tidak ikut memilih jawaban.
+	var f := func(): if is_instance_valid(c) and c.is_visible_in_tree(): c.grab_focus()
+	if jeda > 0: (Engine.get_main_loop() as SceneTree).create_timer(jeda).timeout.connect(f)
+	else: f.call_deferred()
 
 static func bersih(n: Node) -> void:
 	for c in n.get_children():

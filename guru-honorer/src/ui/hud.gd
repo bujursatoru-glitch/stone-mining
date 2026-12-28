@@ -353,10 +353,11 @@ func _process(d: float) -> void:
 	_ukur.bensin[0].visible = u.pemain.naik_motor
 	var main_: bool = u.pemain.aktif
 	var f: Variant = u.pemain.fokus
-	_aksi.visible = main_ and f != null
-	if f != null and f.label != _aksi_lama:
-		_aksi_lama = f.label
-		_aksi_l.text = f.label
+	var ket: String = f.label if f != null else ("Turun dari motor" if u.pemain.naik_motor and absf(u.pemain.laju) < 3 else "")
+	_aksi.visible = main_ and ket != ""
+	if ket != "" and ket != _aksi_lama:
+		_aksi_lama = ket
+		_aksi_l.text = ket
 		_aksi.modulate.a = 0
 		create_tween().tween_property(_aksi, "modulate:a", 1.0, .16)
 	if _tb.has("aksi"):

@@ -4,7 +4,7 @@ extends Node
 signal berubah
 signal grafis_berubah
 const PATH := "user://setelan.cfg"
-const DEF := {"sens": 1.0, "balik_y": false, "fov": 62, "gerak_kamera": true, "tombol": 1.0, "kidal": false, "subtitle": 1.0, "teks": 1.0, "warna": 0, "v_utama": 0.9, "v_musik": 0.7, "v_suasana": 0.8, "v_efek": 0.9, "peta": true, "bantu": true, "sentuh": -1, "tampil_fps": false}
+const DEF := {"sens": 1.0, "balik_y": false, "fov": 62, "gerak_kamera": true, "tombol": 1.0, "kidal": false, "subtitle": 1.0, "teks": 1.0, "warna": 0, "v_utama": 0.9, "v_musik": 0.7, "v_suasana": 0.8, "v_efek": 0.9, "peta": true, "bantu": true, "sentuh": -1, "tampil_fps": false, "penuh": true}
 const AKSI := {"maju": KEY_W, "mundur": KEY_S, "kiri": KEY_A, "kanan": KEY_D, "lari": KEY_SHIFT, "lompat": KEY_SPACE, "aksi": KEY_E, "hp": KEY_TAB, "peta": KEY_M, "tas": KEY_I, "jurnal": KEY_J, "jeda": KEY_ESCAPE}
 const NAMA_AKSI := {"maju": "Maju", "mundur": "Mundur", "kiri": "Kiri", "kanan": "Kanan", "lari": "Lari", "lompat": "Lompat / lewati", "aksi": "Berinteraksi", "hp": "Buka ponsel", "peta": "Peta desa", "tas": "Tas", "jurnal": "Daftar tugas", "jeda": "Jeda"}
 const PRESET := ["Sangat Rendah", "Rendah", "Sedang", "Tinggi", "Ultra"]
@@ -37,7 +37,7 @@ var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 var kunci := AKSI.duplicate()
 
 func _ready() -> void:
-	g = isi_preset(saran()); muat(); _petakan(); terapkan(); _pasang()
+	g = isi_preset(saran()); muat(); _petakan(); terapkan(); _pasang(); _jendela()
 	var a := alat()
 	print("[perangkat] %s, kelas %d, RAM %.1f GB, %d inti, %s, disarankan %s" % [a.gpu, a.kelas, a.ram, a.inti, a.api, PRESET[saran()]])
 
@@ -62,6 +62,27 @@ func simpan() -> void:
 
 func atur(k: String, x) -> void:
 	v[k] = x; terapkan(); simpan(); berubah.emit()
+	if k == "penuh": _jendela()
+
+# ---------- jendela PC ----------
+func pc() -> bool: return OS.has_feature("pc")
+var _penuh_kini := true          # project.godot membuka gim Windows dalam layar penuh
+func _jendela() -> void:
+	## layar penuh atau jendela biasa. Hanya di gim Windows hasil ekspor, supaya uji di editor memakai ukurannya sendiri.
+	if not OS.has_feature("windows") or not OS.has_feature("template") or DisplayServer.get_name() == "headless": return
+	DisplayServer.window_set_min_size(Vector2i(854, 480))
+	if v.penuh == _penuh_kini: return
+	_penuh_kini = v.penuh
+	if v.penuh: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN); return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	# gim dibuka dalam layar penuh, jadi ukuran jendelanya belum pernah ada: 80% layar, di tengah
+	var r := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen()); var u := Vector2i(Vector2(r.size) * .8)
+	DisplayServer.window_set_size(u); DisplayServer.window_set_position(r.position + (r.size - u) / 2)
+
+func _input(e: InputEvent) -> void:
+	# F11 atau Alt+Enter menukar layar penuh dan jendela
+	if e is InputEventKey and e.pressed and not e.echo and pc() and (e.keycode == KEY_F11 or (e.keycode == KEY_ENTER and e.alt_pressed)):
+		get_viewport().set_input_as_handled(); atur("penuh", not v.penuh)
 
 func atur_kunci(a: String, code: int) -> void:
 	for k in kunci: if kunci[k] == code and k != a: kunci[k] = kunci[a]

@@ -35,7 +35,7 @@ peta cahaya, serta semua data cerita, misi, jadwal, dan adegan di `data/`. Kode 
 | Mata pelajaran | 9 mapel bisa dimainkan, 3 topik dan 1 aktivitas utama per mapel | Kurikulum penuh, praktik lapangan |
 | Desa | Jalan desa, warung, musala, rumah warga, kebun, dermaga | Interior rumah warga, wilayah lain |
 | Suara | Musik, suasana, efek; mulut bergerak mengikuti teks | Sulih suara |
-| Platform | APK Android | Windows diuji, iOS |
+| Platform | APK Android, exe Windows | iOS |
 
 ## Sengaja ditunda (bagian 24.2)
 Dunia terbuka besar, puluhan NPC, simpanan awan, sulih suara penuh, dan semua akhir cerita.

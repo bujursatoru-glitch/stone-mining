@@ -99,7 +99,7 @@ func _isi_piring(q: Control, p: Vector2, kan: int, kel: int) -> void:
 
 # ---------- 2 Bahasa Indonesia: susun kalimat ----------
 func _a_susun() -> void:
-	var t: Dictionary = d.susun[(babak + _r.randi() % 1) % d.susun.size()]; var urut: Array = range(t.k.size()); _acak(urut); var pil: Array = []; var salah := [0]; _kepala("Susun paragraf: " + t.judul, "Ketuk kalimat sesuai urutan. Perhatikan kata penghubungnya."); var ks := Ui.kertas(16); _w.add_child(ks); var ls := Ui.vbox(4); ks.add_child(ls); ls.custom_minimum_size.y = 150; var bw := Ui.vbox(7); _w.add_child(bw); var btn := {}
+	var t: Dictionary = d.susun[(babak + _r.randi() % 1) % d.susun.size()]; var urut: Array = range(t.k.size()); _acak(urut); var pil: Array = []; var salah := [0]; _kepala("Susun paragraf: " + t.judul, Ui.kata("Ketuk kalimat sesuai urutan. Perhatikan kata penghubungnya.")); var ks := Ui.kertas(16); _w.add_child(ks); var ls := Ui.vbox(4); ks.add_child(ls); ls.custom_minimum_size.y = 150; var bw := Ui.vbox(7); _w.add_child(bw); var btn := {}
 	for i: int in urut:
 		var b := Ui.opsi(t.k[i], func():
 			if i == pil.size(): pil.append(i); btn[i].queue_free(); btn.erase(i); ls.add_child(Ui.label("%d. %s" % [pil.size(), t.k[i]], 18, Ui.TINTA, "Kalam", true)); Sfx.main("tulis", -10); _kata("Pas. Kalimatnya menyambung.")
@@ -182,17 +182,17 @@ func _a_musyawarah() -> void:
 
 # ---------- 7 PJOK: denyut ----------
 func _a_denyut() -> void:
-	total = 2; var bpm := _r.randi_range(11, 13) * 6 if babak == 0 else _r.randi_range(18, 21) * 6; var pr := 60.0 / bpm; var s := {"t": -1.0, "k": 0, "e": [], "f": 0.0}; _kepala("Hitung denyut nadi " + ("saat istirahat" if babak == 0 else "setelah lari di tempat"), "Ketuk tombol mengikuti denyut selama 10 detik, lalu hitung per menit.")
+	total = 2; var bpm := _r.randi_range(11, 13) * 6 if babak == 0 else _r.randi_range(18, 21) * 6; var pr := 60.0 / bpm; var s := {"t": -1.0, "k": 0, "e": [], "f": 0.0}; _kepala("Hitung denyut nadi " + ("saat istirahat" if babak == 0 else "setelah lari di tempat"), Ui.kata("Ketuk tombol mengikuti denyut selama 10 detik, lalu hitung per menit."))
 	_w.add_child(Gambar.new(func(q: Control):
 		if s.t >= 0 and not _dijeda(): s.t += get_process_delta_time()
 		var ph := fmod(maxf(s.t, 0), pr) / pr; var o := Vector2(q.size.x / 2, 100); var k := exp(-ph * 6.0) if s.t >= 0 else 0.0
 		if s.t >= 0 and int(s.t / pr) != s.get("b", -1): s.b = int(s.t / pr); Sfx.main("denyut", -4)
 		q.draw_circle(o, 52 + k * 20, Color(Ui.merah(), .22 + k * .3), true, -1, true); q.draw_circle(o, 44 + k * 10, Ui.merah(), true, -1, true); _tx(q, o, str(s.k), 34); q.draw_rect(Rect2(20, 188, q.size.x - 40, 6), Color(1, 1, 1, .15)); q.draw_rect(Rect2(20, 188, (q.size.x - 40) * clampf(s.t / 10.0, 0, 1), 6), Ui.KUNYIT)
 		if s.t >= 10.0 and not s.has("u"): s.u = true; _tanya_denyut.call_deferred(s, bpm), Vector2(0, 205)))
-	var b := Ui.tombol("Mulai dan ketuk", func():
+	var b := Ui.tombol(Ui.kata("Mulai dan ketuk"), func():
 		if s.t < 0:
 			s.t = 0.0
-			(get_meta("btn") as Button).text = "Ketuk tiap denyut"
+			(get_meta("btn") as Button).text = Ui.kata("Ketuk tiap denyut")
 		elif s.t < 10: s.k += 1; var off := fmod(s.t, pr); s.e.append(minf(off, pr - off)), true); b.custom_minimum_size.y = 84; _w.add_child(b); set_meta("btn", b)
 	solusi = func():
 		if s.t < 0: b.pressed.emit()
@@ -211,7 +211,7 @@ func _a_simetri() -> void:
 		for x in n:
 			a.append(_r.randi() % 3 if _r.randf() < (.42 if babak == 0 else .55) else -1)
 		kiri.append(a); kn.append([-1, -1, -1, -1])
-	_kepala("Motif cermin", "Lengkapi sisi kanan agar menjadi pantulan sisi kiri. Pilih warna, lalu ketuk petaknya."); var h := Ui.hbox(8); _w.add_child(h)
+	_kepala("Motif cermin", Ui.kata("Lengkapi sisi kanan agar menjadi pantulan sisi kiri. Pilih warna, lalu ketuk petaknya.")); var h := Ui.hbox(8); _w.add_child(h)
 	var grup := ButtonGroup.new()
 	for i in 3:
 		var b := Button.new()

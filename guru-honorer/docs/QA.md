@@ -1,6 +1,6 @@
-# Hasil pengujian 0.2.2
+# Hasil pengujian 0.2.3
 
-Uji dijalankan di Linux tanpa GPU dan di emulator Android. **Belum ada uji di HP fisik**, jadi FPS, panas, baterai, dan rasa
+Uji dijalankan di Linux tanpa GPU, di emulator Android, dan di Wine. **Belum ada uji di HP atau PC Windows fisik**, jadi FPS, panas, baterai, dan rasa
 kendali sentuh belum diketahui. HP dengan RAM 2 GB **tidak dijamin lancar**; preset Sangat Rendah dibuat untuk memberi
 peluang terbaik di kelas itu.
 
@@ -44,6 +44,19 @@ Tiga masalah hanya terlihat di Android dan sudah diperbaiki:
 
 **Untuk mengukur di HP:** Pengaturan, Grafis dan Performa, nyalakan "Tampilkan FPS". Angka FPS, bingkai terlama, dan nama
 preset muncul di kiri bawah.
+
+## Di Windows (Wine 9.0, tanpa GPU)
+Wine menjalankan exe rilis yang sama dengan yang dibagikan, tetapi bukan Windows sungguhan. Suara dan kecepatan tidak dinilai.
+Wine di mesin uji ditambal karena salah menangani `VirtualProtect` dengan argumen kosong; di Windows panggilan itu hanya ditolak.
+
+| Uji | Hasil |
+|---|---|
+| Buka, permainan baru, lewati film, berjalan, melihat, ponsel, jeda, Lanjutkan | Bekerja dengan papan tik dan tetikus |
+| Layar penuh saat dibuka, F11 dan Alt+Enter, pilihan diingat | Bekerja di 1366×768 dan 1920×1080 |
+| Pindah jendela, lalu Alt+F4 | Gim dijeda; simpanan otomatis ditulis |
+| Tanpa Vulkan dan Direct3D 12 | Pindah sendiri ke OpenGL dan tampil |
+| Main penuh dengan papan tik dan tetikus (`tests/pemain.gd pc=1`, versi Linux) | 3 akhir cerita, 0 temuan |
+| Semua menu, 1920×1080 dan 1366×768 (`tests/menu.gd`) | 415 unsur, 69 tombol, 0 gagal |
 
 ## Beban adegan (`tests/ukur.gd`, OpenGL ES 3.0, lima lokasi)
 | Preset | Draw call | Segitiga | Tekstur di GPU | Skala gambar |

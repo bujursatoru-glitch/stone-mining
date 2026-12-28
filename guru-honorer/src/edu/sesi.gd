@@ -48,6 +48,7 @@ func _dekat(id: String, t := .8) -> void: var h := _murid(id).kepala(); _kam(h +
 func _tidur(d: float) -> void: await get_tree().create_timer(d * (.04 if bot else 1.0)).timeout
 var _lewat := false
 func _gui_input(e: InputEvent) -> void: if e is InputEventMouseButton and e.pressed: _lewat = true
+func _unhandled_input(e: InputEvent) -> void: if visible and (e.is_action_pressed("aksi") or e.is_action_pressed("lompat")): _lewat = true
 func _baca(d: float) -> void:
 	## jeda membaca subtitle; ketukan di layar mempercepatnya
 	var t := 0.0; _lewat = false; d *= .04 if bot else 1.0
@@ -106,7 +107,7 @@ func _pilih(j: String, o: Array, acak := false) -> int:
 	Ui.bersih(_isi); var ix: Array = range(o.size()); if acak: for i in range(o.size() - 1, 0, -1): var k := _rng.randi() % (i + 1); var t: int = ix[i]; ix[i] = ix[k]; ix[k] = t
 	var p := Ui.panel(20, Color(.035, .052, .046, .84), 18); p.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT); p.offset_right = -22; p.offset_left = -560; p.grow_vertical = GROW_DIRECTION_BOTH; _isi.add_child(p); var v := Ui.vbox(9); p.add_child(v); v.add_child(Ui.label(Game.isi(j), 21, Ui.KERTAS, "Lora-SemiBold", true)); var bs: Array = []
 	for i: int in ix: var t: String = Game.isi(o[i][0]) + ("\n" + o[i][1] if o[i].size() > 1 and o[i][1] is String else ""); var b := Ui.opsi(t, func(): _p.emit(i)); v.add_child(b); bs.append(b)
-	if not Setelan.sentuh() and bs: Ui.fokus(bs[0])
+	if not Setelan.sentuh() and bs: Ui.fokus(bs[0], .24)
 	var r: int
 	if bot: await get_tree().process_frame; r = u.bot_opsi(o)
 	else: r = await _p
@@ -191,7 +192,7 @@ func _tulis_usai() -> void:
 
 func _kelola(mt: Array) -> void:
 	## waktu nyata: penjelasan berjalan, gelembung muncul di atas murid, pemain memilih tanggapan
-	_sub.visible = true; _subn.visible = false; _subl.text = "Jelaskan materi sambil membaca suasana kelas. Ketuk gelembung di atas murid."; var pg := Ui.bar(0, Ui.KUNYIT, 420, 8); pg.set_anchors_and_offsets_preset(PRESET_CENTER_TOP); pg.offset_left = -210; pg.offset_right = 210; pg.offset_top = 70; pg.offset_bottom = 78; _isi.add_child(pg); var t := 0.0; var dur := 3.0 if bot else 38.0; var nx := 2.0 if not bot else .3; var ditangani := 0; _gel.clear()
+	_sub.visible = true; _subn.visible = false; _subl.text = Ui.kata("Jelaskan materi sambil membaca suasana kelas. Ketuk gelembung di atas murid."); var pg := Ui.bar(0, Ui.KUNYIT, 420, 8); pg.set_anchors_and_offsets_preset(PRESET_CENTER_TOP); pg.offset_left = -210; pg.offset_right = 210; pg.offset_top = 70; pg.offset_bottom = 78; _isi.add_child(pg); var t := 0.0; var dur := 3.0 if bot else 38.0; var nx := 2.0 if not bot else .3; var ditangani := 0; _gel.clear()
 	while t < dur:
 		var d := get_process_delta_time(); await get_tree().process_frame
 		if _gel.has("menu") or u.menu.visible: continue   # waktu berhenti saat memilih tanggapan atau saat dijeda

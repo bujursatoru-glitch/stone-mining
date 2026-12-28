@@ -68,4 +68,4 @@ Isi diberi sidik MD5. Bila berkas rusak, cadangan dimuat.
 ## Pindah ke mesin atau platform lain
 - **UE5**: impor `assets/**/*.glb`, buat `Data Table` dari `data/*.json`, lalu tulis ulang lapisan `src/`.
 - **iOS**: buka proyek di Mac dengan Xcode dan akun pengembang Apple, tambahkan preset iOS, lalu ekspor.
-- **Windows**: gunakan preset `Windows` di `export_presets.cfg`.
+- **Windows**: preset `Windows` di `export_presets.cfg` menghasilkan satu berkas exe 64-bit berisi semua data. Vulkan dipakai lebih dulu, lalu Direct3D 12, lalu OpenGL.

@@ -19,7 +19,7 @@ const BARIS := {
 	"partikel": ["Partikel", ["Mati", "Sedikit", "Penuh"], [0, 1, 2], "Daun gugur, debu cahaya, asap dapur, kunang-kunang, dan percik hujan."],
 	"pasca": ["Efek akhir", ["Mati", "Warna", "Warna dan pendar"], [0, 1, 2], "Penyesuaian warna dan pendar pada cahaya terang."],
 	"adaptif": ["Resolusi adaptif", ["Mati", "Aktif"], [0, 1], "Skala render turun otomatis saat gim melambat, lalu naik lagi saat longgar."],
-	"fps": ["Batas FPS", ["30", "45", "60", "90", "120", "Tanpa batas"], [30, 45, 60, 90, 120, 0], "Batas rendah menghemat baterai dan menjaga ponsel tetap dingin."],
+	"fps": ["Batas FPS", ["30", "45", "60", "90", "120", "Tanpa batas"], [30, 45, 60, 90, 120, 0], "Batas rendah menghemat baterai dan menjaga perangkat tetap dingin."],
 	"vsync": ["V-Sync", ["Mati", "Aktif", "Adaptif"], [0, 1, 2], "Menyamakan gambar dengan layar supaya tidak robek."]}
 const URUT := [["Gambar", ["tekstur", "bayang", "shader", "ao", "pantul", "aa", "pasca"]], ["Dunia", ["veg", "pandang", "lod", "partikel"]], ["Kecepatan", ["skala", "adaptif", "fps", "vsync"]]]
 const ISTILAH := {"tekstur": "tekstur", "bayang": "bayangan", "shader": "shader", "ao": "ambient occlusion", "aa": "anti-aliasing", "pantul": "pantulan", "veg": "vegetasi", "pandang": "jarak pandang", "skala": "skala render"}
@@ -198,6 +198,12 @@ func _indeks(k: String) -> int:
 	return i
 
 func _grafis() -> void:
+	if Setelan.pc():
+		var lp := Ui.Saklar.new(Setelan.v.penuh, func(on: bool): Setelan.atur("penuh", on))
+		var ikut := func(): lp.set_pressed_no_signal(Setelan.v.penuh)          # F11 selagi halaman ini terbuka
+		Setelan.berubah.connect(ikut)
+		lp.tree_exiting.connect(func(): Setelan.berubah.disconnect(ikut), CONNECT_ONE_SHOT)
+		_baris("Layar penuh", "Bisa juga dengan F11 atau Alt+Enter.", lp)
 	_preset = Ui.Langkah.new(Setelan.PRESET + ["Kustom"], Setelan.preset_dari(_d))
 	_preset.custom_minimum_size.x = _lebar()
 	_preset.diubah.connect(_pilih_preset)
@@ -350,8 +356,8 @@ func _kontrol() -> void:
 	_saklar("Balik sumbu vertikal", "balik_y")
 	_geser("Sudut pandang kamera", "fov", 50, 80, 1, "%d°", 1.0, "Lebar pandangan. Sudut besar memperlihatkan lebih banyak, tetapi menambah beban.")
 	_pilih("Tampilan kontrol", "sentuh", [[-1, "Otomatis"], [0, "PC"], [1, "Layar sentuh"]])
-	_geser("Ukuran tombol sentuh", "tombol", .7, 1.5, .1, "%d%%", 100)
-	_saklar("Tata letak tangan kiri", "kidal", "Menukar sisi joystick dan tombol aksi.")
+	if Setelan.sentuh() or not Setelan.pc(): _geser("Ukuran tombol sentuh", "tombol", .7, 1.5, .1, "%d%%", 100)
+	if Setelan.sentuh() or not Setelan.pc(): _saklar("Tata letak tangan kiri", "kidal", "Menukar sisi joystick dan tombol aksi.")
 	_judul_bagian("Papan tik")
 	for a: String in Setelan.AKSI:
 		var t := Ui.tombol("Tekan tombol…" if _rebind == a else Setelan.nama_kunci(a), func(): _rebind = a; _bangun(), _rebind == a)

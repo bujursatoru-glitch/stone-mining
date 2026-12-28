@@ -173,7 +173,7 @@ func _pilihan(ops: Array) -> Dictionary:
 		var b := _tombol_pilihan(i, Game.isi(ops[i].t))
 		_ops.add_child(b)
 		Ui.muncul(b, Vector2(0, 10), .2, .05 * i)
-		if i == 0 and not Setelan.sentuh(): Ui.fokus(b)
+		if i == 0 and not Setelan.sentuh(): Ui.fokus(b, .24)
 	var k: int = await _bot_pilih(ops) if bot else await pilih
 	k = clampi(k, 0, ops.size() - 1); Ui.bersih(_ops); _naik_wajah(0); var o: Dictionary = ops[k]
 	if o.e != "": Game.jalankan(o.e)

@@ -318,6 +318,7 @@ func _ketuk(p: Vector2, tekan: bool) -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if mode != "main" or sibuk > 0:
+		if e.is_action_pressed("jeda") and _mundur(): get_viewport().set_input_as_handled()
 		return
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		pemain.input_kamera(e.relative)
@@ -375,18 +376,32 @@ func _potret() -> void:
 	im.resize(384, 216, Image.INTERPOLATE_BILINEAR)
 	Game.potret = im
 
+func _mundur() -> bool:
+	## tombol kembali Android atau Esc di PC: mundur satu layar
+	if menu == null or mode == "muat": return false
+	if mode == "main" and sibuk == 0: buka_jeda()
+	elif menu.kembali_android(): pass
+	elif ponsel.visible: ponsel.kembali()
+	elif meja.visible: meja.kembali()
+	elif sesi.visible and not percakapan.jalan: menu.jeda_kelas()
+	else: return false
+	return true
+
+func _pindah_jendela() -> void:
+	## Alt+Tab di PC: gim dijeda. Ditunggu sebentar karena berganti ke layar penuh juga melepas fokus sesaat.
+	await get_tree().create_timer(.4).timeout
+	if not DisplayServer.window_is_focused(): buka_jeda()
+
 func _notification(w: int) -> void:
 	# Android: tombol kembali mundur satu layar; dari permainan ia membuka jeda. Gim tidak pernah tertutup tanpa ditanya.
 	if w == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if menu == null or mode == "muat": return
-		if mode == "main" and sibuk == 0: buka_jeda()
-		elif menu.kembali_android(): pass
-		elif ponsel.visible: ponsel.kembali()
-		elif meja.visible: meja.kembali()
-		elif sesi.visible and not percakapan.jalan: menu.jeda_kelas()
+		_mundur()
+	elif w == NOTIFICATION_WM_CLOSE_REQUEST:
+		if mode == "main" and sibuk == 0: simpan_auto()          # tombol X jendela atau Alt+F4
 	elif w == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_jari_tikus = -1          # jari yang terangkat di luar aplikasi tidak pernah dilaporkan
 		_jari_lain = -1
+		if Setelan.pc() and not bot and not Engine.has_meta("uji") and is_inside_tree(): _pindah_jendela()
 	elif w == NOTIFICATION_APPLICATION_PAUSED and mode == "main" and sibuk == 0:
 		simpan_auto()
 
