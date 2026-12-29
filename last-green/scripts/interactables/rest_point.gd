@@ -7,6 +7,7 @@ extends Interactable
 
 
 func _init() -> void:
+	human_only = true
 	prompt = "ui.istirahat"
 
 

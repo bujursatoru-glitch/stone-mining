@@ -33,7 +33,7 @@ func tick(delta: float) -> void:
 		return
 	p.face(v)
 	var run := p.wants_run()
-	var speed := (Player.RUN if run else Player.WALK) * (0.88 if Game.stamina_cap() < 65.0 else 1.0) * (0.5 if p.slow > 0.0 else 1.0)
+	var speed := (Player.RUN if run else Player.WALK) * (0.88 if Game.stamina_cap() < 65.0 else 1.0) * (0.5 if p.slow > 0.0 else 1.0) * p.abyss.speed()
 	p.accelerate(v.normalized() * speed, delta)
 	var now := p.velocity.length()
 	if now > Player.WALK * 1.3:

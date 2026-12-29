@@ -56,6 +56,8 @@ def panels():
 
 
 I16 = dict(
+abyss=["................","..k..k..k..k....",".krkkrkkrkkrk...",".krkkrkkrkkrk...","..krrrrrrrrk....",".krRRRRRRRRrk...","krRRkkkkkkRRrk..","kRRkwwkkwwkRRk..","kRRkwwkkwwkRRk..","krRRkkkkkkRRrk..",".krRRRRRRRRrk...","..krrrrrrrrk....","...kkkkkkkk.....","................","................","................"],
+retak=["................","......kkkk......","....kkRRRRkk....","...kRRRkRRRRk...","..kRRRRkkRRRRk..","..kRRRRRkRRRRk..",".kRRRkkkkRRRRrk.",".kRRkkRRRRRRRrk.",".kRRkRRRkkRRrrk.",".kRRkkRRRkkRrrk.","..kRRkkRRRkrrk..","..kRRRkRRRRrrk..","...kRkkRRrrrk...","....kkrrrrkk....","......kkkk......","................"],
 bintang=[".......kk.......","......kYyk......","......kYyk......",".....kYyyyk.....",".....kYyyyk.....","kkkkkkYyyykkkkkk","kYYyyyyyyyyyyyok",".kYyyyyyyyyyyok.","..kyyyyyyyyyok..","...kyyyyyyyok...","...kYyyyyyyok...","..kYyyyyoyyyok..","..kYyyokkkyyok..",".kYyokk...kkyok.",".kkkk.......kkk.","................"],
 spora=["................",".....kkkkkk.....","...kkGGggggkk...","..kGGgggwwggfk..","..kGgwwgwwgggk..",".kGggwwggggggfk.",".kGgggggggwwgfk.",".kggwwgggwwwwfk.",".kkkkkkkkkkkkkk.","....kCccccdk....","..g.kCcccdk.g...","....kCccccdk....",".g..kCcccdk...g.","....kCccccdk....",".....kkkkkk.....","................"],
 suara=["................","......kk........",".....kCk....k...","....kCck.k..ky..",".kkkkcck.ky..yk.",".kCccccky.yk.ky.",".kCccccky..y..yk",".kccccck.y.yk.yk",".kccccck.y.yk.yk",".kccccdky..y..yk",".kccccdky.yk.ky.",".kkkkcdk.ky..yk.","....kcdk.k..ky..",".....kdk....k...","......kk........","................"],
@@ -115,8 +117,22 @@ def touch(icons):
     def f_aksi(x, y): return ((np.abs(x - .5) < 6.6) & (np.abs(y - 5.5) < 4.6)) | sum(((np.abs(x - q) < 1.1) & (y > t) & (y < 4)) for q, t in ((-5, -5), (-1, -9), (3, -9), (7, -6))).astype(bool) | ((np.abs(y - 5 + (x + 8) * -.9) < 1.6) & (np.abs(x + 8) < 3))
     def f_alat(x, y): d = np.hypot(x, y); return ((d < 11.5) & (d > 9)) | (((np.abs(x - y * -.45 + 0) < 2.1) & (y < 0) & (y > -7)) | ((np.abs(x + y * .45) < 2.1) & (y >= 0) & (y < 7)) | ((np.abs(y) < 1.5) & (np.abs(x) < 4.4)))
     G = {"serang": (shape(f_serang, "#e6eef0", "#ffffff"), "#ff9a8a", "#6e2834"), "kuat": (shape(f_kuat, "#ffd98a", "#fff6d8"), "#f6c445", "#6a4420"), "hindar": (shape(f_hindar, "#d6f0fa", "#ffffff"), "#8fd8ea", "#244a62"), "aksi": (shape(f_aksi, "#f0ffc8", "#ffffff"), GH, "#2c5a36"), "alat": (shape(f_alat, "#a8f5e8", "#ffffff"), "#5fe0dc", "#1f4f58")}
+    def curve(x, y, pts, w):
+        d = np.full(x.shape, 99.0)
+        for (ax, ay), (bx, by) in zip(pts[:-1], pts[1:]):
+            L = (bx - ax) ** 2 + (by - ay) ** 2 + 1e-6; t_ = np.clip(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L, 0, 1); d = np.minimum(d, np.hypot(x - ax - t_ * (bx - ax), y - ay - t_ * (by - ay)))
+        return d < w
+    def f_abyss(x, y): return ((np.abs(y) < 6.4 * (1 - (x / 12) ** 2)) & (np.abs(x) < 12) & ~((np.hypot(x, y) < 4.6) & (np.hypot(x, y) > 3.2)) & ~((np.abs(x) < 1.2) & (np.abs(y) < 3.4))) | curve(x, y, [(-9, -5), (-11, -11)], 1.2) | curve(x, y, [(0, -7), (0, -12)], 1.2) | curve(x, y, [(9, -5), (11, -11)], 1.2)
+    def f_sabet(x, y): d = np.hypot(x + 8, y - 8); d2 = np.hypot(x + 11, y - 5); return (d < 19) & (d2 > 15.4) & (y < 9) | curve(x, y, [(-11, 11), (-6, 6)], 1.6)
+    def f_cambuk(x, y): return curve(x, y, [(-11, 9), (-6, 3), (0, 3), (4, -2), (7, -7)], 1.7) | curve(x, y, [(7, -7), (11, -8), (11, -3)], 1.5) | curve(x, y, [(7, -7), (4, -11), (0, -9)], 1.5)
+    def f_perisai(x, y): r = np.abs(x) / 10 ; b = (y > -10) & (y < 11) & (r < np.clip(1.08 - ((y + 2) / 13).clip(0, 2) ** 2, 0, 1)); return b & ~((np.abs(x) < 1.0) & (y > -7) & (y < 8)) & ~((np.abs(np.abs(x) - 5) < .8) & (y > -6) & (y < 3))
+    def f_rift(x, y): return curve(x, y, [(1, -9), (9, 0), (1, 9)], 2.0) | curve(x, y, [(-6, -7), (1, 0), (-6, 7)], 1.5) | curve(x, y, [(-12, -4), (-8, 0), (-12, 4)], 1.1)
+    def f_indra(x, y): d = np.hypot(x, y); return ((d < 11.4) & (d > 9.6)) | ((d < 7.0) & (d > 5.4)) | (d < 2.8) | ((np.abs(x - y * -.0) < .9) & (y < 0) & (y > -11))
+    def f_ledak(x, y): a = np.arctan2(y, x); d = np.hypot(x, y); return (d < 6.2 + 5.8 * (np.cos(a * 7 + .6) > .25)) & ~((d < 3.4) & (d > 2.0))
+    ab = ("#ff5a4a", "#2a0a12"); G.update({"abyss": (shape(f_abyss, "#ff4a40", "#ffd0b8"), *ab), "sabet": (shape(f_sabet, "#f3e9d2", "#ffffff"), *ab), "cambuk": (shape(f_cambuk, "#d9cbe6", "#ffffff"), "#a98ac8", "#241a34"), "perisai": (shape(f_perisai, "#c9bcd8", "#ffffff"), "#a98ac8", "#241a34"),
+        "rift": (shape(f_rift, "#ffb0a0", "#ffffff"), "#d8505a", "#2a0a12"), "indra": (shape(f_indra, "#ffb0a0", "#ffffff"), "#d8505a", "#2a0a12"), "ledak": (shape(f_ledak, "#ffd04a", "#fff6d8"), "#ff7a3a", "#4a1410")})
     for n, (g, e, f) in G.items():
-        s = 60 if n == "serang" else 48
+        s = 60 if n in ("serang", "sabet") else 48
         o["b_" + n] = put(disc(s, e, f), g); o["b_" + n + "_tekan"] = put(disc(s, "#ffffff", e, press=True), g)
     o["b_kosong"] = disc(48, HI, BG); o["b_kecil"] = disc(36, HI, BG, 190); o["b_kecil_tekan"] = disc(36, CREAM, ED, press=True)
     s = 104; c = cv(s, s); x, y = grid(s, s); d = np.hypot(x - s / 2, y - s / 2); c[d < 51] = C(K, 120); c[(d < 50) & (d > 47.6)] = C(HI, 200); c[d < 47.6] = C(BG, 92)
@@ -150,17 +166,17 @@ def dil(m, k=1):
 
 
 def logo():
-    """Logo judul: LAST pucat retak, GREEN hidup berdaun."""
-    a = text_img("LAST", 20, 0, 1); b = text_img("GREEN", 20, 0, 1); a = upscale(a, 4); b = upscale(b, 4); g = 18; W = a.shape[1] + b.shape[1] + g + 24; H = a.shape[0] + 44; o = cv(W, H); ma = np.zeros((H, W), bool); mb = ma.copy(); y0 = 22
-    ma[y0:y0 + a.shape[0], 10:10 + a.shape[1]] = a; mb[y0:y0 + b.shape[0], 10 + a.shape[1] + g:10 + a.shape[1] + g + b.shape[1]] = b; x, y = grid(W, H); n = fbm(x * .09, y * .09, 0 * x, 4, 3); cr = (np.abs(fbm(x * .05, y * .05, 0 * x + 9, 6, 4) - .5) < .012); ma &= ~cr
-    allm = ma | mb; sh = np.zeros_like(allm); sh[5:, 0:] = allm[:-5]; e = dil(allm | sh, 3); o[e] = C(K); o[dil(sh, 1)] = C("#1c3a34"); o[sh & (x > a.shape[1] + 20)] = C(GD); t = (y - y0) / a.shape[0] + (BAY[y.astype(int) % 4, x.astype(int) % 4] - .5) * .22
-    for m, r in ((ma, ["#fffdf0", "#efe6cc", "#cfc6b0", "#9fa39a"]), (mb, ["#eaffae", "#b6e86a", "#6fc04e", "#3f8a42"])): k = np.clip((t * 4), 0, 3).astype(int); c = np.array([hexc(q) for q in r]); o[m, :3] = c[k[m]]
-    moss = ma & (n > .60) & (t > .45); o[moss] = C(GR); o[moss & (n > .66)] = C(GH)
-    g2 = np.random.default_rng(7)
-    ys, xs = np.where(mb & ~np.roll(mb, 1, 0)); 
-    for i in g2.choice(len(xs), 26, replace=False): draw_leaf(o, xs[i], ys[i], g2.uniform(-2.6, -.5), g2.uniform(6, 12))
-    ys, xs = np.where(ma & ~np.roll(ma, 1, 0))
-    for i in g2.choice(len(xs), 6, replace=False): draw_leaf(o, xs[i], ys[i], g2.uniform(-2.6, -.5), g2.uniform(5, 8))
+    """Logo judul v3: LAST putih tergores, GREEN merah sapuan kuas, tetesan dan retakan; satu tunas kecil di huruf terakhir."""
+    a = upscale(text_img("LAST", 20, 0, 1), 4); b = upscale(text_img("GREEN", 20, 0, 1), 4); g = 18; W = a.shape[1] + b.shape[1] + g + 24; H = a.shape[0] + 44; o = cv(W, H); y0 = 22; x, y = grid(W, H)
+    base = np.zeros((H, W), bool); base[y0:y0 + a.shape[0], 10:10 + a.shape[1]] = a; mb0 = np.zeros((H, W), bool); mb0[y0:y0 + b.shape[0], 10 + a.shape[1] + g:10 + a.shape[1] + g + b.shape[1]] = b
+    def rough(m, s): dx = np.round((fbm(y * .22, x * .02, 0 * x + s, 4, 3) - .5) * 9).astype(int); yi, xi = np.mgrid[0:H, 0:W]; q = m[yi, np.clip(xi + dx, 0, W - 1)]; st = fbm(x * .035, y * .55, 0 * x + s, 6, 3); return q & ~(st > .70)
+    ma, mb = rough(dil(base, 1), 3), rough(dil(mb0, 1), 11); g2 = np.random.default_rng(12)
+    for m in (ma, mb):  # ujung sapuan kuas dan tetesan
+        ys, xs = np.where(m & ~np.roll(m, -1, 0) & (y > y0 + a.shape[0] - 14))
+        for i in g2.choice(len(xs), 13, replace=False): L = int(g2.uniform(3, 15)); w_ = int(g2.integers(1, 4)); m[ys[i]:min(H - 3, ys[i] + L), xs[i]:xs[i] + w_] = True
+    allm = ma | mb; sh = np.zeros_like(allm); sh[4:, 2:] = allm[:-4, :-2]; e = dil(allm, 2); o[sh & ~e] = C("#1a060a"); o[e] = C("#050407"); t = (y - y0) / a.shape[0] + (BAY[y.astype(int) % 4, x.astype(int) % 4] - .5) * .3 + (fbm(x * .05, y * .4, 0 * x, 9, 3) - .5) * .9
+    for m, r in ((ma, ["#ffffff", "#f2ede6", "#d6cfca", "#a39c9e"]), (mb, ["#ff6a58", "#e0303a", "#b01826", "#6e0d1a"])): k = np.clip((t * 4), 0, 3).astype(int); c = np.array([hexc(q) for q in r]); o[m, :3] = c[k[m]]; o[m, 3] = 255
+    sx = int(np.where(mb.any(0))[0].max()) - 16; sy = int(np.where(mb[:, sx])[0].min()); o[sy - 9:sy + 1, sx:sx + 2] = C(GD); [draw_leaf(o, sx + 1, sy - 6, a_, L) for a_, L in ((-2.5, 11), (-.7, 12), (-1.9, 8))]
     return o
 
 
@@ -168,10 +184,22 @@ def draw_leaf(o, x, y, a, L):
     H, W = o.shape[:2]; yy, xx = np.mgrid[0:H, 0:W]; u = ((xx - x) * np.cos(a) + (yy - y) * np.sin(a)) / L; v = (-(xx - x) * np.sin(a) + (yy - y) * np.cos(a)); w = np.sin(np.clip(u, 0, 1) * np.pi) ** .8 * L * .30; m = (u > 0) & (u < 1) & (np.abs(v) < w); o[dil(m) & ~m] = C(K); o[m & (v < 0)] = C(GH); o[m & (v >= 0)] = C(GR); o[m & (np.abs(v) < .5)] = C(GD)
 
 
+def veins():
+    """Urat ABYSS di tepi layar (640x360): hitam bertepi merah, makin jarang ke tengah."""
+    w, h = 640, 360; x, y = grid(w, h); e = np.minimum(np.minimum(x, w - x) / 1.25, np.minimum(y, h - y)); o = cv(w, h); g = np.random.default_rng(31); m = np.zeros((h, w)); q = np.zeros((h, w))
+    for _ in range(74):
+        side = g.integers(0, 4); p = np.array([[g.uniform(0, w), 0], [g.uniform(0, w), h], [0, g.uniform(0, h)], [w, g.uniform(0, h)]][side], float); c = np.array([w / 2, h / 2]) - p; a = np.arctan2(c[1], c[0]) + g.uniform(-.7, .7); L = g.uniform(26, 92); r = g.uniform(1.6, 4.2); n = int(L / 2)
+        for k in range(n):
+            u = k / n; a += g.normal(0, .17); p = p + 2 * np.array([np.cos(a), np.sin(a)]); rr = r * (1 - u) + .4; i0, i1, j0, j1 = int(max(0, p[1] - 8)), int(min(h, p[1] + 9)), int(max(0, p[0] - 8)), int(min(w, p[0] + 9))
+            if i0 >= i1 or j0 >= j1: break
+            d = np.hypot(x[i0:i1, j0:j1] - p[0], y[i0:i1, j0:j1] - p[1]); m[i0:i1, j0:j1] = np.maximum(m[i0:i1, j0:j1], d < rr); q[i0:i1, j0:j1] = np.maximum(q[i0:i1, j0:j1], d < rr + 1.2)
+    v = np.clip(1 - e / 74, 0, 1) ** 2.0 + (BAY[y.astype(int) % 4, x.astype(int) % 4] - .5) * .06; o[..., :3] = hexc("#2a040a"); o[..., 3] = np.clip(v * 215, 0, 235).astype(np.uint8) // 24 * 24
+    f = np.clip(1.25 - e / 96, .25, 1); k = (q > 0); o[k, :3] = hexc("#a3182a"); o[k, 3] = (f * 235)[k]; k = m > 0; o[k, :3] = hexc("#0a060c"); o[k, 3] = (f * 250)[k]; return o
+
+
 def app_icon():
-    """Ikon aplikasi: tunas di stoples di depan matahari sore. Mengembalikan (utuh 108, depan, belakang)."""
-    from backdrops import tunas_cg
-    s = 108; x, y = grid(s, s); bgc = np.array([hexc(q) for q in ("#1c2340", "#454470", "#ab637c", "#f4b07a", "#fbd79a")]); d = np.hypot(x - 54, y - 60); t = y / s * 4.2 + BAY[y.astype(int) % 4, x.astype(int) % 4] * .6 - .2; b = cv(s, s); b[..., 3] = 255; b[..., :3] = bgc[np.clip(t.astype(int), 0, 4)]; b[d < 31] = C("#ffe6b0"); b[(d < 31) & (x < 60) & (d > 27)] = C("#fff6d8")
-    g = np.random.default_rng(4); q = 0
-    while q < s: w = int(g.integers(7, 15)); h = int(g.integers(18, 46)); b[s - h:, q:q + w] = C("#2b2b4c"); q += w + int(g.integers(0, 4))
-    j = tunas_cg(); n = 216; f = cv(n, n); k = j[12:, 220 - n // 2:220 + n // 2]; f[:k.shape[0]] = k; b0 = np.where(f[:, 4, 3] > 0)[0].max(); f[b0 - 1:] = f[b0 - 3:b0 - 2]; c = j[60:165, 220 - 54:220 + 54]; q = cv(s, s); q[s - c.shape[0]:] = c; return b, f, q
+    """Ikon aplikasi: mata ABYSS di balik tudung, bulan darah di belakangnya. Mengembalikan (belakang 108, depan 216, isi 108)."""
+    import portraits
+    s = 108; x, y = grid(s, s); d = np.hypot(x - 54, y - 50); b = cv(s, s); b[..., 3] = 255; bg = np.array([hexc(q) for q in ("#6a1d24", "#3a121b", "#1d0c14", "#0d0910", "#07060b")]); t = d / 20 + BAY[y.astype(int) % 4, x.astype(int) % 4] * .7 - .4; b[..., :3] = bg[np.clip(t.astype(int), 0, 4)]; m = d < 36
+    r = np.array([hexc(q) for q in ("#8a1720", "#b52228", "#d83a32", "#f0604a")]); k = np.clip((fbm(x * .07, y * .07, 0 * x, 5, 4) - .25) * 7, 0, 3).astype(int); b[m, :3] = r[k[m]]
+    p = portraits.abyss("angry"); n = 216; f = cv(n, n); c = p[4:148, 4:148]; q = cv(s, s); f[(n - 144) // 2 + 10:(n - 144) // 2 + 154, (n - 144) // 2:(n + 144) // 2] = c; q[:] = np.asarray(Image.fromarray(f[4:212, 4:212].astype(np.uint8), "RGBA").resize((s, s), Image.NEAREST)); return b, f, q

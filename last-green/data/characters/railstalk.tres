@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="RobotData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/enemies/railstalk.tres" id="1_mj68f"]
+[ext_resource type="Script" path="res://scripts/data/robot_data.gd" id="2_hioax"]
+
+[resource]
+script = ExtResource("2_hioax")
+id = &"railstalk"
+frames = ExtResource("1_mj68f")
+family = "hibrida"
+health = 60.0
+damage = 16.0
+patrol_speed = 52.0
+chase_speed = 128.0
+body_radius = 10.0
+tall = 44.0
+sight_range = 190.0
+sight_angle = 140.0
+notice_time = 0.5
+lose_time = 5.0
+attack_range = 215.0
+windup = 0.72
+active = 0.42
+recover = 1.45
+knockback_resist = 0.3
+stun_resist = 0.15
+loot = Dictionary[StringName, int]({
+&"besi": 2,
+&"kabel": 1
+})
+extra_loot = Dictionary[StringName, float]({
+&"baterai": 0.4,
+&"spesimen": 0.4
+})

@@ -14,7 +14,7 @@ shader_parameter/off = null
 [sub_resource type="CircleShape2D" id="CircleShape2D_xaosj"]
 radius = 26.0
 
-[node name="Avatar" type="CharacterBody2D" unique_id=2064340808]
+[node name="Avatar" type="CharacterBody2D" unique_id=1658491072]
 collision_layer = 4
 motion_mode = 1
 script = ExtResource("1_c4tai")
@@ -26,15 +26,15 @@ phase_at = Array[float]([0.66, 0.33])
 armor = Vector2(0.5, 0.65)
 open_factor = 1.6
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1495949277]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=17012224]
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1876667412]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1316619350]
 material = SubResource("ShaderMaterial_c25em")
 sprite_frames = ExtResource("3_dd5cg")
 animation = &"idle_s"
 centered = false
 offset = Vector2(-68, -118)
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=1023167138]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1666448830]
 position = Vector2(0, -8)
 shape = SubResource("CircleShape2D_xaosj")

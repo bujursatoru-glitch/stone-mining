@@ -7,6 +7,8 @@ const HEAVY_COST := 26.0
 
 
 static func start(p: Player) -> bool:
+	if p.abyss.on:
+		return AbyssActions.start(p)
 	if p.take_press("dodge") and dodge(p):
 		return true
 	if p.take_press("interact") and is_instance_valid(p.target) and p.target.can_interact():

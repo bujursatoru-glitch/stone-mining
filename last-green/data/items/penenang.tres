@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/penenang.tres" id="1_vh4mx"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_xclgs"]
+
+[resource]
+script = ExtResource("2_xclgs")
+id = &"penenang"
+icon = ExtResource("1_vh4mx")
+category = 2
+stack_limit = 4
+recipe = &"penenang"
+calm = 34.0
+effect = &"mual"
+effect_time = 22.0

@@ -262,7 +262,7 @@ func take_hit(info: Dictionary) -> bool:
 		return false
 	var heavy: bool = info.get("heavy", false)
 	var k := open_factor if exposed else (armor.y if heavy else armor.x) * guard()
-	health = maxf(health - float(info.damage) * k * Game.weapon_match(family), 0.0)
+	health = maxf(health - float(info.damage) * k * (1.0 if info.get("abyss", false) else Game.weapon_match(family)), 0.0)
 	if phase <= phase_at.size():  # satu fase tidak bisa dilompati oleh pukulan besar
 		health = maxf(health, max_health * phase_at[phase - 1] - 1.0)
 	_flash = 1.0 if exposed else 0.45
@@ -272,7 +272,7 @@ func take_hit(info: Dictionary) -> bool:
 		Sound.play("kena_kuat" if family == "helix" else "kena_daging%d" % randi_range(1, 2))
 		if family != "helix":
 			Fx.spawn("getah", at)
-		if Game.weapon == &"tongkat_kejut":
+		if Game.weapon == &"tongkat_kejut" and not info.get("abyss", false):
 			Fx.spawn("zap", at)
 	else:
 		Fx.spawn("hit", at)

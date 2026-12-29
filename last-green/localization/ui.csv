@@ -50,11 +50,11 @@ Engine: Godot Engine (MIT license)."
 ui.nama_tokoh,Nama tokoh,Your name
 ui.kesulitan,Tingkat kesulitan,Difficulty
 ui.sulit_0,Cerita,Story
-ui.sulit_1,Normal,Normal
-ui.sulit_2,Penyintas,Survivor
-ui.sulit_info_0,Robot lebih lemah dan kebutuhan turun pelan. Cocok untuk menikmati cerita.,Weaker robots and slower needs. Best for enjoying the story.
-ui.sulit_info_1,"Seimbang antara bertahan hidup, bertarung, dan cerita.","A balance of survival, combat and story."
-ui.sulit_info_2,"Robot lebih waspada, serangan lebih sakit, barang lebih langka.","Sharper robots, harder hits, scarcer loot."
+ui.sulit_1,Sulit,Hard
+ui.sulit_2,Mimpi Buruk,Nightmare
+ui.sulit_info_0,"Musuh lebih lemah, kebutuhan turun pelan, dan Instability naik lambat. Cocok untuk menikmati cerita.","Weaker enemies, slower needs and slower Instability. Best for enjoying the story."
+ui.sulit_info_1,"Seperti yang dirancang: bekal terbatas, musuh saling memanggil, dan ABYSS punya harga.","As intended: scarce supplies, enemies that call each other, and ABYSS has a price."
+ui.sulit_info_2,Musuh lebih waspada dan datang bergelombang saat malam. Bekal lebih langka.,Sharper enemies that come in waves at night. Scarcer supplies.
 ui.mulai,Mulai,Start
 ui.otomatis,Otomatis,Automatic
 ui.slot,Slot %d,Slot %d
@@ -212,8 +212,8 @@ rakit.butuh_1,Hanya di meja kerja,Workbench only
 rakit.butuh_2,Hanya di dapur,Kitchen only
 rakit.butuh_3,Hanya di meja riset,Research table only
 rakit.kurang,Kurang %s,Missing %s
-ui.sulit_3,Kepunahan,Extinction
-ui.sulit_info_3,"Terbuka setelah tamat. Pemburu datang lebih sering, simpan otomatis lebih jarang, dan rumah aman harus dipertahankan.","Unlocked after finishing. Hunters come more often, autosaves are rarer, and the safehouse must be defended."
+ui.sulit_3,Abyss,Abyss
+ui.sulit_info_3,"Terbuka setelah tamat. Pemburu lebih sering, simpan otomatis lebih jarang, dan ABYSS hampir tidak pernah tenang.","Unlocked after finishing. More hunters, rarer autosaves, and ABYSS is almost never calm."
 musuh.drone,Sentry Wisp,Sentry Wisp
 musuh.crawler,Perayap,Crawler
 musuh.sentinel,Sentinel,Sentinel
@@ -251,7 +251,7 @@ ui.belum_waktunya,Belum waktunya. Lanjutkan cerita dulu.,Not yet. Continue the s
 ui.bangun,Bangun,Build
 ui.info_kinerja,Info kinerja,Performance info
 ui.musuh,musuh,enemies
-ui.sulit_kunci,Tingkat Kepunahan terbuka setelah cerita tamat.,Extinction unlocks after you finish the story.
+ui.sulit_kunci,Tingkat Abyss terbuka setelah cerita tamat.,Abyss unlocks after you finish the story.
 ui.nyalakan,Nyalakan,Switch on
 ui.pompa,Pompa menyala,Pumps running
 ui.nyalakan_pompa,Udaranya penuh spora. Nyalakan ketiga pompa.,The air is thick with spores. Start all three pumps.
@@ -368,3 +368,54 @@ ui.bersambung_3,"Berikutnya, Bab 3: Gedung Tanpa Penghuni","Next, Chapter 3: The
 ui.bersambung_4,"Berikutnya, Bab 4: Kebun di Atas Beton","Next, Chapter 4: A Garden on Concrete"
 ui.bersambung_5,"Berikutnya, Bab 5: Jantung HELIX","Next, Chapter 5: The Heart of HELIX"
 ui.kebal_pelindung,Kebal! Hancurkan dulu benda yang melindunginya.,Immune! Destroy what protects it first.
+ui.tenaga_habis,Tenaga ABYSS belum cukup,Not enough ABYSS energy
+ui.jangan_di_sini,Jangan di sini. Mereka tidur di sini.,Not here. They sleep here.
+ui.kembali_dulu,Kembali dulu ke wujud manusia,Return to human form first
+ui.abyss_padam,ABYSS menarik diri. Tubuhmu kosong.,ABYSS withdraws. Your body is empty.
+ui.blackout,BLACKOUT. Ini bukan lagi tanganmu.,BLACKOUT. These are no longer your hands.
+ui.blackout_sadar,Kamu tidak ingat menit-menit terakhir.,You don't remember the last few minutes.
+ui.kendali_kembali,Kendali kembali padamu,You take back control
+ui.lawan,LAWAN DIA!,FIGHT IT!
+ui.mereda,ABYSS mereda,ABYSS settles
+ui.tahap_1,RESONANCE  -  ia ikut mendengar,RESONANCE  -  it is listening too
+ui.tahap_2,HUNGER  -  tenagamu terkuras lebih cepat,HUNGER  -  your energy drains faster
+ui.tahap_3,OVERRIDE  -  ia mencoba merebut tubuhmu,OVERRIDE  -  it is trying to take your body
+ui.tahap_4,BLACKOUT,BLACKOUT
+ui.sisi_retak,Kacanya terlalu tebal. Cari sisi yang berpendar.,The glass is too thick. Find the glowing side.
+ui.tersedot,Tenagamu tersedot,Your energy is drained
+ui.pecahkan_perisai,Ia menunggu dipukul. Pecahkan dengan serangan berat.,It wants you to strike. Break it with a heavy attack.
+ui.putuskan_kapsul,Kapsul-kapsul itu memberinya makan. Putuskan.,Those capsules are feeding her. Cut them off.
+ui.dia_mengenali,"Ia tidak melihatmu, hanya ABYSS. Kembalilah menjadi manusia di dekatnya.","She sees only ABYSS, not you. Turn human again, close to her."
+ui.inang_sam,...Sam? Itu... kamu?,...Sam? Is that... you?
+aksi.abyss,Wujud ABYSS,ABYSS form
+cabang.abyss,ABYSS,ABYSS
+keahlian.inang,Inang Kuat,Strong Host
+keahlian.inang.info,"Tenaga ABYSS terkuras 20% lebih pelan, dan musuh yang tumbang memberi lebih banyak.",ABYSS energy drains 20% slower and fallen enemies restore more.
+keahlian.cakar_dalam,Cakar Dalam,Deep Claws
+keahlian.cakar_dalam.info,Semua kekuatan ABYSS melukai 12% lebih keras.,All ABYSS powers hit 12% harder.
+keahlian.jangkar,Jangkar,Anchor
+keahlian.jangkar.info,Instability naik 15% lebih pelan dan waktu melawan ABYSS lebih panjang.,Instability rises 15% slower and you get longer to fight ABYSS off.
+item.penenang,Serum Penenang,Calming Serum
+item.penenang.d,"Menurunkan Instability, tetapi tenaga ABYSS ikut habis dan badan jadi mual.","Lowers Instability, but drains ABYSS energy and leaves you nauseous."
+item.peti_medis,Peti Medis,Medical Crate
+item.peti_medis.d,Obat untuk Pak Jaya dan catatan Dokter Laras. Ditukar dengan sebuah nyawa.,Medicine for Jaya and Dr. Laras's notes. Traded for a life.
+item.berkas_sam,Berkas Subjek 07,Subject 07 File
+item.berkas_sam.d,Nama di sampulnya dicoret. Fotonya masih ada. Itu kamu.,The name on the cover is crossed out. The photo is still there. It's you.
+musuh.glassback,Glassback,Glassback
+musuh.glassback.info,"Tubuhnya berlapis kaca. Satu sisi selalu retak dan berpendar, dan sisi itu berpindah. Tiga pukulan ke sana membukanya.","Plated in glass. One side is always cracked and glowing, and it moves. Three hits there break it open."
+musuh.pulse,Pulse Eater,Pulse Eater
+musuh.pulse.info,Memakan listrik: lampu padam di dekatnya dan tenaga ABYSS tersedot. EMP membuatnya meluap dan terbuka lama.,Eats electricity: lights die near it and it drains ABYSS energy. An EMP overloads it and leaves it open.
+musuh.railstalk,Rail Stalker,Rail Stalker
+musuh.railstalk.info,"Hanya menyerbu lurus, mendatar atau tegak. Jangan berdiri segaris. Kalau menabrak, ia tersangkut.","Only charges straight, sideways or up and down. Don't stand in line. If it crashes, it gets stuck."
+musuh.mirror,ABYSS MIRROR,ABYSS MIRROR
+musuh.mirror.info,"Salinan dari cara Sam bertarung. Tangkis cambuknya dengan Abyss Guard, dan pecahkan perisainya dengan serangan berat.",A copy of how Sam fights. Block its lash with Abyss Guard and break its shield with a heavy attack.
+musuh.lasthost,THE LAST HOST,THE LAST HOST
+musuh.lasthost.info,"Inang pertama ABYSS. Putuskan kapsulnya, lukai dia dalam wujud ABYSS, lalu biarkan ia melihat wajah aslimu.","The first host of ABYSS. Cut her capsules, hurt her as ABYSS, then let her see your real face."
+petunjuk.abyss,Ketuk tombol mata merah untuk menjadi ABYSS. Tombol yang lain ikut berganti arti. Ketuk lagi untuk kembali.,Tap the red eye to become ABYSS. The other buttons change meaning too. Tap again to return.
+petunjuk.abyss_pc,Tekan %s untuk menjadi ABYSS. Tombol yang lain ikut berganti arti. Tekan lagi untuk kembali.,Press %s to become ABYSS. The other buttons change meaning too. Press again to return.
+petunjuk.retak,"Makin lama kamu menjadi ABYSS, makin tinggi Instability. Kalau penuh, kamu kehilangan kendali.","The longer you stay ABYSS, the higher your Instability. If it fills up, you lose control."
+petunjuk.sebagian,"Dalam wujud manusia, tahan tombol mata merah untuk mencambuk dengan satu lengan.","In human form, hold the red eye to lash out with one arm."
+petunjuk.sebagian_pc,"Dalam wujud manusia, tahan %s untuk mencambuk dengan satu lengan.","In human form, hold %s to lash out with one arm."
+kawan.mira.dilukai,Sam! Ini aku! Ini aku...,Sam! It's me! It's me...
+kawan.raka.dilukai,"Ugh... sadar, Nak! Lihat aku!","Ugh... snap out of it, kid! Look at me!"
+kawan.jaya.dilukai,"Mundur... mundur, Sam. Tolong.","Back... stay back, Sam. Please."

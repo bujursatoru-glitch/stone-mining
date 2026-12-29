@@ -24,6 +24,12 @@ def perban(m, r): m.add(cyl(), "cloth1", T(0, 5, 7) @ R("x", 90) @ S(7, 7, 10));
 @ic
 def obat(m, r): B(m, "whiteC", 0, 0, 0, 18, 9, 13); B(m, "redC", 0, 4.6, 4.6, 8, .7, 3); B(m, "redC", 0, 4.7, 2.2, 3, .7, 8); tb(m, "frame", [(-4, 0, 13), (-3, 0, 16), (3, 0, 16), (4, 0, 13)], 1.0, 6)
 @ic
+def penenang(m, r): X = R("y", 40); m.add(cyl(), "glass", X @ T(0, 0, -6) @ S(3.4, 3.4, 13)); m.add(cyl(), "blueC", X @ T(0, 0, -5) @ S(3.0, 3.0, 8), m.new_part()); m.add(cyl(), "metal", X @ T(0, 0, 7) @ S(2.0, 2.0, 2.4), m.new_part()); tb(m, "metal", [(0, 0, 9), (0, 0, 15)], .5, 6, M=X); tb(m, "whiteC", [(0, 0, -11), (0, 0, -6)], 1.2, 7, M=X); tb(m, "whiteC", [(-3.4, 0, -11.4), (3.4, 0, -11.4)], 1.1, 7, M=X)
+@ic
+def peti_medis(m, r): B(m, "whiteC", 0, 0, 0, 20, 11, 14); B(m, "redC", 0, 5.6, 3, 10, .7, 3.2); B(m, "redC", 0, 5.7, 0, 3.2, .7, 9.6); tb(m, "steelD", [(-5, 0, 14), (-4, 0, 18), (4, 0, 18), (5, 0, 14)], 1.2, 6); B(m, "screenC", 7, 5.6, 9, 3.4, .7, 2.4)
+@ic
+def berkas_sam(m, r): X = R("z", 8) @ R("x", 38); m.add(box(), "cardb", X @ S(16, 1.4, 18)); m.add(box(), "cloth1", X @ T(0, .9, 1.4) @ S(13, .6, 14), m.new_part()); m.add(box(), "redC", X @ T(-3, 1.4, 11) @ S(5, .5, 2.6), m.new_part()); m.add(box(), "black", X @ T(3, 1.4, 4) @ S(5, .5, 5), m.new_part())
+@ic
 def kain(m, r): B(m, "cloth3", 0, 0, 0, 17, 12, 4); B(m, "cloth2", 1, 0, 4, 15, 11, 4); B(m, "cloth1", -1, 0, 8, 13, 10, 3)
 @ic
 def besi(m, r): m.add(box(), "metal", T(-2, 0, 0) @ R("z", 24) @ S(15, 8, 3)); m.add(box(), "rusty", T(2, 1, 3) @ R("z", -32) @ R("y", 8) @ S(13, 6, 3)); m.add(cyl(), "steelD", T(4, 4, 0) @ S(3.4, 3.4, 4), m.new_part()); m.add(cyl(), "void", T(4, 4, 4) @ S(1.4, 1.4, .3), m.new_part())

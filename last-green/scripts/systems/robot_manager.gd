@@ -102,6 +102,65 @@ func may_attack(r: Robot) -> bool:
 	return r.data.elite or attacking() < ATTACKERS[clampi(Game.difficulty, 0, 3)]
 
 
+## Musuh yang sedang memburu, terurut tetap supaya pembagian tempatnya tidak berganti-ganti.
+func pack() -> Array[Robot]:
+	var out: Array[Robot] = []
+	for id: String in active:
+		var r: Robot = active[id]
+		if not r.dead and r.hunting():
+			out.append(r)
+	out.sort_custom(func(a: Robot, b: Robot) -> bool: return a.get_instance_id() < b.get_instance_id())
+	return out
+
+
+func hunters() -> int:
+	return pack().size()
+
+
+## Sudut tempat musuh ini berdiri saat mengepung: pertama di depan pemain, lalu kiri dan kanan, lalu memotong jalan mundur.
+func slot(r: Robot) -> float:
+	var list := pack()
+	var p := Router.world.player
+	var front := p.dir_vector().angle()
+	var at := list.find(r)
+	return front + [0.35, 1.75, -1.75, PI, 2.5, -2.5][maxi(at, 0) % 6]
+
+
+## Arah pencarian yang berbeda untuk tiap musuh.
+func search_turn(r: Robot) -> int:
+	var n := 0
+	for id: String in active:
+		var o: Robot = active[id]
+		if o != r and o.state_name() == "search":
+			n += 1
+	return [0, 1, -1, 2, -2][n % 5]
+
+
+func idle_near(r: Robot, reach: float) -> int:
+	var n := 0
+	for id: String in active:
+		var o: Robot = active[id]
+		if _can_rally(o, r, reach):
+			n += 1
+	return n
+
+
+func _can_rally(o: Robot, r: Robot, reach: float) -> bool:
+	return o != r and not o.dead and not o.hunting() and o.state_name() in ["patrol", "investigate", "return", "search"] and (o.data.family == r.data.family or o.data.family == "hibrida") and o.data.patrol_speed > 0.0 and o.global_position.distance_to(r.global_position) < reach
+
+
+## Panggilan sampai: paling banyak dua kawan mendatangi tempat pemain terakhir terlihat.
+func rally(r: Robot, reach: float) -> void:
+	var n := 0
+	for id: String in active:
+		var o: Robot = active[id]
+		if n < 2 and _can_rally(o, r, reach):
+			n += 1
+			o.senses.last_seen = r.senses.last_seen
+			o.senses.awareness = maxf(o.senses.awareness, 0.7)
+			o.change("investigate", {"at": r.senses.last_seen, "heard": true})
+
+
 func _take(kind: String) -> Robot:
 	var free: Array = _pool.get_or_add(kind, [])
 	if not free.is_empty():

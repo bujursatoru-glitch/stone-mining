@@ -152,7 +152,8 @@ def emotes():
             for i, c in enumerate(r):
                 if c == "#": o[3 + j, 8 - len(r) // 2 + i] = (*hexc("#fffdf0"), 255)
         return o
-    return {"em_alert": [bub(["###", "###", "###", "###", ".#.", "...", "###", "###"], "#d23a45", "#ff8a7a")], "em_tanya": [bub([".###.", "##.##", "...##", "..##.", "..#..", ".....", "..#.."], "#d98a2b", "#ffc868")],
+    return {"em_panggil": [bub(["....#", "..#.#", "#.#.#", "#.#.#", "#.#.#", "..#.#", "....#"], "#7a4a9a", "#c8a0e0")], "em_mundur": [bub(["..#..", ".##..", "#####", ".##.#", "..#.#", "....#", ".###."], "#5a6478", "#a8b4c4")],
+            "em_alert": [bub(["###", "###", "###", "###", ".#.", "...", "###", "###"], "#d23a45", "#ff8a7a")], "em_tanya": [bub([".###.", "##.##", "...##", "..##.", "..#..", ".....", "..#.."], "#d98a2b", "#ffc868")],
             "em_bicara": [bub(["", "", ".........", "#..#..#", "#..#..#"], "#3f7d86", "#86d8d0")], "em_misi": [bub(["..#..", "..#..", "#####", ".###.", "..#..", "..#.."], "#4c9a4a", "#a8dc6a")]}
 
 
@@ -205,9 +206,23 @@ def fog(w=256, h=256):
     v = pnoise(64, 5, w, h, 4) * .6 + pnoise(26, 9, w, h, 3) * .4; v = np.clip((v - .34) * 2.3, 0, 1); b = BAY[np.arange(h)[:, None] % 4, np.arange(w)[None] % 4]; k = np.floor(v * 6 + b * .9) / 6; o = cv(w, h); o[..., :3] = 255; o[..., 3] = np.clip(k * 215, 0, 255); return o
 
 
+def tendrils(n=8, s=128, seed=21):
+    """Ledakan sulur hitam bertepi merah: dipakai saat berubah wujud."""
+    g = np.random.default_rng(seed); x, y = grid(s, s); x = x - s / 2; y = (y - s / 2) * 1.25; d = np.hypot(x, y); a = np.arctan2(y, x); K_ = 13; A0 = np.linspace(0, 6.283, K_, endpoint=False) + g.uniform(-.2, .2, K_); L = g.uniform(.6, 1, K_) * s * .46; F = []
+    for i in range(n):
+        t = i / (n - 1); o = cv(s, s); body = np.zeros((s, s), bool); edge = body.copy(); r1 = min(1, .3 + t * 1.5); r0 = max(0, t * 1.7 - .75)
+        for q, l in zip(A0, L):
+            da = np.angle(np.exp(1j * (a - q - np.sin(d * .09 + q * 3) * .26))) * d; w = 5.6 * (1 - d / l).clip(0, 1) * (1 - t * .5) + .3; m = (d < l * r1) & (d > l * r0); body |= m & (np.abs(da) < w); edge |= m & (np.abs(da) < w + 1.6)
+        core = d < (s * .17) * max(0, 1 - t * 1.6); o[edge | (d < (s * .17 + 2) * max(0, 1 - t * 1.6))] = (*[int(c) for c in hexc("#c21f2c")], int(255 * (1 - t * .45))); o[body | core] = (*[int(c) for c in hexc("#0a080f")], 255); F.append(o)
+    return F
+
+
 def build():
     A = {"slash1": slash(), "slash2": slash(flip=True), "thrust": thrust(), "slam": ring(7, 128, ["#5c5560", "#9a8f86", "#dccfae", "#fffdf0"], 1.7, 15), "crack": cracks(), "hit": spark(), "hit_big": spark(6, 64, FI, 11, 7), "zap": spark(5, 40, CY, 8, 4), "stun": arcs(), "dust": puff(), "dust_s": puff(5, 26, cnt=4, seed=8, rise=3),
          "smoke": puff(8, 48, ("#2b2733", "#4a4450", "#6f6870", "#948a8c"), 12, 18, 6, .6), "boom": boom(), "emp": ring(), "shock": ring(7, 224, ["#7a2434", "#e2433f", "#ff9a6a", "#fff3e0"], 1.55, 15, 8), "ping": ring(6, 96, ["#7a4a12", "#e09a2a", "#ffe08a", "#fffdf0"], 1.5, 8, 6), "bolt": bolt(), "glint": twinkle(), "sparkle_g": twinkle(6, 17, ("#5aa84a", "#a8dc6a", "#f0ffc8")), "heal": heal(),
          "shadow_s": ellipse(18, 7), "shadow_m": ellipse(26, 10), "shadow_l": ellipse(62, 26), "glow_warm": glow(128, 150, "#ffc878"), "glow_cyan": glow(96, 150, "#5fe0dc"), "glow_red": glow(96, 160, "#ff5a5a"), "glow_green": glow(96, 150, "#a8ec7a"), "leaf": leaf(),
          "spora": spores(), "getah": splat(), "akar": rootspike(), "leaf_burst": leafburst()}
+    AB = ("#1c0610", "#6e0f1e", "#d8303a", "#ffc4b0"); BK = ("#07060a", "#120f18", "#241d30", "#4a3a56")
+    A.update({"abs_slash1": slash(5, 128, 214, 26, 62, AB), "abs_slash2": slash(5, 128, 214, 26, 62, AB, True), "abs_thrust": slash(5, 144, 120, 30, 70, AB), "abs_ubah": tendrils(), "abs_jejak": puff(6, 44, BK, 15, 4, 7, .8), "abs_kena": spark(6, 64, AB, 12, 17),
+              "abs_guard": ring(6, 112, list(AB), 1.35, 10, 14), "abs_indra": ring(9, 288, list(AB), 1.5, 9, 16), "abs_ledak": ring(8, 224, ["#1c0610", "#a3182a", "#ff6a3a", "#ffe6c0"], 1.5, 22, 18)})
     A.update(emotes()); return A

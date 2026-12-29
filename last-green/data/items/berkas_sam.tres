@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ikon_item/berkas_sam.tres" id="1_vhg5u"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_y3ti4"]
+
+[resource]
+script = ExtResource("2_y3ti4")
+id = &"berkas_sam"
+icon = ExtResource("1_vhg5u")
+category = 7
+stack_limit = 1

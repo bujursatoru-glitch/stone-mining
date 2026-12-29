@@ -17,6 +17,8 @@ enum Category { MATERIAL, FOOD, MEDICINE, TOOL, WEAPON, GADGET, UPGRADE, STORY }
 @export var stamina := 0.0
 ## Mengurangi paparan spora.
 @export var cleanse := 0.0
+## Menurunkan Instability.
+@export var calm := 0.0
 ## Efek sementara: "hangat" (stamina pulih lebih cepat) atau "mual".
 @export var effect: StringName
 @export var effect_time := 0.0

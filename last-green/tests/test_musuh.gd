@@ -1,7 +1,7 @@
 extends RefCounted
 ## Tiap jenis musuh: gambar lengkap, benar-benar menyerang, punya kelemahan yang bekerja, dan mati dengan bersih.
 
-const ALL := ["drone", "crawler", "sentinel", "hound", "bulwark", "weaver", "reclaimer", "stalker", "grazer", "sporeling", "rift", "matriarch", "bloom", "maw", "rootbound", "grafted", "choir"]
+const ALL := ["drone", "crawler", "sentinel", "hound", "bulwark", "weaver", "reclaimer", "stalker", "grazer", "sporeling", "rift", "matriarch", "bloom", "maw", "rootbound", "grafted", "choir", "glassback", "pulse", "railstalk"]
 const NEEDED := ["idle", "hurt", "disabled"]
 
 var t: Variant
@@ -237,6 +237,121 @@ func test_kelemahan_hibrida() -> void:
 	for n: Anchor in (c.attack_kit.get("relays") as Array).duplicate():
 		n.take_hit({"damage": 99.0, "from": w.player.global_position, "knockback": 0.0})
 	t.eq(c.state_name(), "disabled", "relai habis: choir terbuka")
+
+
+func test_kelemahan_abyss() -> void:
+	# Glassback: sisi kuat memantul, sisi retak tembus, tiga pukulan membukanya.
+	var w := await _arena()
+	var g := _bot(w, "glassback", Vector2(90, 0))
+	_hunt(g)
+	await t.physics_frame
+	var side: Vector2 = g.attack_kit.weak_dir()
+	t.ok(_hit(g, 20.0, g.global_position - side * 20.0) < 4.0, "glassback memantulkan pukulan di sisi kuat")
+	for i in 3:
+		g.attack_kit.set("_clock", 9.0)
+		side = g.attack_kit.weak_dir()
+		t.ok(_hit(g, 10.0, g.global_position + side * 20.0) > 12.0, "sisi retak tembus")
+	t.eq(g.state_name(), "disabled", "tiga pukulan memecahkan lempengnya")
+	var was := int(g.attack_kit.get("_side"))
+	g.change("chase")
+	g.attack_kit.set("_open", 0.0)
+	g.attack_kit.set("_clock", 0.01)
+	await t.frames(3)
+	t.ok(int(g.attack_kit.get("_side")) != was, "sisi retak berpindah")
+	w.robots.release(g, false)
+	# Pulse Eater: memadamkan lampu, menyedot tenaga, dan menyalakannya lagi saat mati.
+	Game.flags["punya_abyss"] = true
+	Game.energy = 80.0
+	var lamp := Glow.new()
+	lamp.position = w.player.global_position + Vector2(100, 0)
+	w.level.objects.add_child(lamp)
+	var p := _bot(w, "pulse", Vector2(70, 0))
+	_hunt(p)
+	await t.frames(70)
+	t.ok(not lamp.lit(), "lampu di dekat pulse eater padam")
+	t.ok(Game.energy < 79.0, "tenaga ABYSS tersedot (%.0f)" % Game.energy)
+	p.stun_with_emp(4.0) if p.has_method("stun_with_emp") else p.change("disabled", {"time": 4.0})
+	t.ok(p.attack_kit.hit_factor({}) >= 2.0, "rapuh saat meluap")
+	p.take_hit({"damage": 500.0, "stun": 0.0, "knockback": 0.0, "from": w.player.global_position, "heavy": true})
+	await t.frames(3)
+	t.ok(lamp.lit(), "lampu menyala lagi setelah ia mati")
+	lamp.queue_free()
+	# Rail Stalker: hanya menyerbu mendatar atau tegak, dan tersangkut di dinding.
+	Game.health = 100.0
+	var r := _bot(w, "railstalk", Vector2(150, 70))
+	_hunt(r)
+	var charged: bool = await t.until(func() -> bool:
+		Game.health = 100.0
+		return r.state_name() == "attack", 9.0)
+	var d: Vector2 = r.attack_kit.get("_dir")
+	t.ok(charged and (d.x == 0.0 or d.y == 0.0), "rail stalker menyerbu lurus (%s)" % d)
+
+
+func test_kawanan() -> void:
+	# Mengepung: yang tidak mendapat giliran menyebar di sekeliling pemain, bukan menumpuk.
+	var w := await _arena()
+	var pack: Array[Robot] = []
+	for i in 4:
+		pack.append(_bot(w, "hound", Vector2(120 + i * 14, -30 + i * 20)))
+		_hunt(pack[i])
+	var states := {}
+	var spread := 0.0
+	for i in 420:
+		Game.health = 100.0
+		w.player.velocity = Vector2.ZERO
+		for r in pack:
+			states[r.state_name()] = true
+		var a := []
+		for r in pack:
+			a.append((r.global_position - w.player.global_position).angle())
+		var widest := 0.0
+		for x: float in a:
+			for y: float in a:
+				widest = maxf(widest, absf(angle_difference(x, y)))
+		spread = maxf(spread, widest)
+		await t.physics_frame
+	t.ok(states.has("surround") and states.has("attack"), "mengepung dan menyerang bergantian %s" % [states.keys()])
+	t.ok(spread > deg_to_rad(120.0), "datang dari berbagai arah (%.0f derajat)" % rad_to_deg(spread))
+	for r in pack:
+		w.robots.release(r, false)
+	# Memanggil kawan.
+	var a := _bot(w, "hound", Vector2(200, 0))
+	var b := _bot(w, "hound", Vector2(420, 60))
+	a.set("_called", 0.0)
+	_hunt(a)
+	var called: bool = await t.until(func() -> bool: return a.state_name() == "call", 4.0)
+	t.ok(called, "yang sendirian memanggil kawan")
+	var came: bool = await t.until(func() -> bool: return b.state_name() in ["investigate", "alert", "chase", "surround", "attack"], 4.0)
+	t.ok(came, "kawannya datang (%s)" % b.state_name())
+	# Mundur saat terluka parah.
+	a.change("chase")
+	a.health = a.data.health * 0.35
+	a.take_hit({"damage": a.data.health * 0.1, "stun": 0.0, "knockback": 0.0, "from": w.player.global_position, "heavy": false})
+	t.eq(a.state_name(), "retreat", "yang terluka parah mundur")
+	var back: bool = await t.until(func() -> bool:
+		Game.health = 100.0
+		return a.state_name() != "retreat", 8.0)
+	t.ok(back and not a.dead, "lalu kembali (%s)" % a.state_name())
+
+
+func test_mencari_jejak() -> void:
+	var w := await _arena()
+	var r := _bot(w, "hound", Vector2(120, 0))
+	r.senses.last_seen = w.player.global_position
+	r.change("search")
+	w.player.global_position = Vector2(20, 53.6) * 32.0
+	var from := r.global_position
+	await t.frames(150)
+	t.ok(r.state_name() == "search" and r.global_position.distance_to(from) > 40.0, "mencari di sekitar tempat terakhir")
+	var home: bool = await t.until(func() -> bool: return r.state_name() == "patrol", 28.0)
+	t.ok(home, "menyerah lalu pulang (%s)" % r.state_name())
+	# Pintu dan lampu mengundang perhatian.
+	var c := _bot(w, "crawler", w.player.global_position * 0.0 + Vector2(100, 0))
+	c.state.set("_wait", 99.0)
+	c.face(Vector2.RIGHT)
+	Events.noise.emit(c.global_position + Vector2(60, 0), 110.0, &"pintu")
+	await t.frames(3)
+	t.eq(c.state_name(), "investigate", "bunyi pintu diselidiki")
 
 
 func test_kesulitan_mengubah_perilaku() -> void:

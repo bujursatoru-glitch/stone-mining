@@ -11,16 +11,24 @@ const PLAYER := {
 	"attack1": [17, false, [1.1, 0.7, 0.7, 1.0, 1.0, 1.2]], "attack2": [17, false, [1.1, 0.7, 0.7, 1.0, 1.0, 1.2]], "attack3": [16, false, [1.7, 0.7, 1.0, 1.1, 1.2, 1.4]],
 	"heavy": [14, false, [1.3, 1.2, 1.7, 0.6, 1.0, 1.7, 1.2, 1.0]], "dodge": [16, false], "hurt": [10, false], "defeat": [8, false, [1, 1, 1.4, 1, 1, 1]],
 	"climb": [8, true], "interact": [9, false], "use": [7, false, [1, 1.6, 1.4, 1]], "work": [6, true], "talk": [4, true, [2.0, 1.0, 1.0, 1.0]], "guard": [1.2, true], "sit": [1.4, true], "brace": [5, true],
+	"transform": [10, false, [1.0, 1.5, 1.1, 0.8, 0.9, 1.3]], "partial": [15, false, [1.2, 0.8, 1.2, 1.2, 1.0]], "exhaust": [5, true],
+}
+## Wujud ABYSS milik Sam.
+const ABYSS := {
+	"idle": [7, true], "walk": [11, true], "run": [15, true], "turn": [16, false],
+	"attack1": [20, false, [1.0, 0.7, 0.7, 1.0, 1.0, 1.1]], "attack2": [20, false, [0.9, 0.7, 0.7, 1.0, 1.0, 1.1]], "attack3": [17, false, [1.7, 0.7, 1.1, 1.2, 1.2, 1.2]],
+	"lash": [15, false, [1.6, 0.7, 1.0, 1.4, 1.4, 1.0]], "guard": [16, false], "dodge": [18, false], "hurt": [11, false], "roar": [8, false, [1.6, 0.8, 1.0, 1.0, 1.0]], "interact": [10, false], "fall": [8, false],
 }
 const ROBOT := {
 	"idle": [6, true], "move": [10, true], "windup": [7, false], "attack": [14, false], "hurt": [10, false], "disabled": [8, false], "crouch": [5, false], "charge": [14, true], "stun": [6, true], "hide": [5, false],
+	"lash": [13, false], "dodge": [16, false], "attack3": [15, false],
 }
 const MOVE_FPS := {"drone": 9, "crawler": 15, "sentinel": 10, "brute": 8, "hound": 15, "bulwark": 8, "weaver": 13, "reclaimer": 7, "stalker": 13, "grazer": 7, "sporeling": 11, "rift": 13,
-	"bloom": 8, "maw": 10, "rootbound": 7, "grafted": 10, "saint": 8}
+	"bloom": 8, "maw": 10, "rootbound": 7, "grafted": 10, "saint": 8, "glassback": 9, "pulse": 8, "railstalk": 14, "mirror": 11}
 const ENEMIES := ["drone", "crawler", "sentinel", "brute", "hound", "bulwark", "weaver", "reclaimer", "stalker", "grazer", "sporeling", "rift", "matriarch", "bloom", "maw", "rootbound", "grafted", "choir",
-	"saint", "greenmaw", "motherspore", "avatar"]
+	"saint", "greenmaw", "motherspore", "avatar", "glassback", "pulse", "railstalk", "lasthost", "mirror"]
 ## Animasi yang harus berulang pada musuh tertentu (kelopak tertutup, geraman peringatan).
-const LOOP_CROUCH := ["bloom", "grazer", "motherspore", "avatar"]
+const LOOP_CROUCH := ["bloom", "grazer", "motherspore", "avatar", "lasthost"]
 const LOOPED_FX := ["stun", "bolt", "leaf"]
 
 
@@ -29,6 +37,7 @@ func run(_args: PackedStringArray) -> void:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(d))
 	for who: String in ["player", "mira", "raka", "laras", "ibu", "jaya"]:
 		_frames("characters", who, PLAYER)
+	_frames("characters", "abyss", ABYSS)
 	for bot: String in ENEMIES:
 		_frames("enemies", bot, ROBOT)
 	_fx()
@@ -61,7 +70,7 @@ func _atlas(tex: Texture2D, f: Array, size: Vector2) -> AtlasTexture:
 
 func _frames(folder: String, id: String, spec: Dictionary) -> void:
 	var d := _json(SRC % id)
-	var tex: Texture2D = load("res://assets/%s/%s.png" % [folder, id])
+	var tex: Texture2D = load("res://assets/%s/%s.png" % ([folder, id] if id != "mirror" else ["characters", "abyss"]))
 	var size := Vector2(d.size[0], d.size[1])
 	var sf := SpriteFrames.new()
 	sf.remove_animation("default")
@@ -83,7 +92,8 @@ func _frames(folder: String, id: String, spec: Dictionary) -> void:
 func _fx() -> void:
 	var d := _json(SRC % "efek")
 	var tex: Texture2D = load("res://assets/vfx/efek.png")
-	var speeds := {"slash1": 24, "slash2": 24, "thrust": 26, "slam": 20, "hit": 24, "hit_big": 22, "zap": 22, "dust": 14, "dust_s": 16, "smoke": 11, "boom": 15, "emp": 17, "shock": 15, "ping": 12, "glint": 10, "sparkle_g": 10, "heal": 9, "stun": 14, "bolt": 12, "leaf": 6, "spora": 9, "getah": 20, "akar": 13, "leaf_burst": 13}
+	var speeds := {"slash1": 24, "slash2": 24, "thrust": 26, "slam": 20, "hit": 24, "hit_big": 22, "zap": 22, "dust": 14, "dust_s": 16, "smoke": 11, "boom": 15, "emp": 17, "shock": 15, "ping": 12, "glint": 10, "sparkle_g": 10, "heal": 9, "stun": 14, "bolt": 12, "leaf": 6, "spora": 9, "getah": 20, "akar": 13, "leaf_burst": 13,
+		"abs_slash1": 26, "abs_slash2": 26, "abs_thrust": 24, "abs_ubah": 15, "abs_jejak": 13, "abs_kena": 24, "abs_guard": 20, "abs_indra": 12, "abs_ledak": 16}
 	var sf := SpriteFrames.new()
 	sf.remove_animation("default")
 	for n: String in d:

@@ -5,14 +5,19 @@ enum Difficulty { STORY, SURVIVOR, NIGHTMARE, EXTINCTION }
 
 const BASE_SLOTS: Array[int] = [24, 24, 20, 16]  # tas awal per tingkat kesulitan
 const WEAPONS: Array[StringName] = [&"tongkat_mekanik", &"tongkat_kejut", &"parang_kebun"]
+const NAME := "Sam"
 const HP_MAX := 100.0
 const STAMINA_MAX := 100.0
+const ENERGY_MAX := 100.0
+## Ambang tahap Instability: Resonance, Hunger, Override, Blackout.
+const STAGES: Array[float] = [25.0, 50.0, 75.0, 100.0]
 
 const XP := {"drone": 10, "crawler": 12, "sentinel": 20, "hound": 14, "bulwark": 30, "weaver": 22, "reclaimer": 18, "stalker": 24, "grazer": 34, "sporeling": 6, "rift": 24,
+	"glassback": 34, "pulse": 26, "railstalk": 28,
 	"matriarch": 70, "bloom": 40, "maw": 45, "rootbound": 55, "grafted": 50, "choir": 60}
 
 var running := false
-var player_name := "Sena"
+var player_name := NAME
 var difficulty := Difficulty.SURVIVOR
 var world_seed := 0
 var play_time := 0.0
@@ -34,6 +39,8 @@ var points := 0  ## poin keahlian yang belum dipakai
 var skills: Dictionary = {}
 var noise := 0.0  ## 0..1, seberapa berisik pemain barusan (untuk meter suara)
 var breath := 1  ## sisa "bangkit lagi" sampai istirahat berikutnya
+var energy := ENERGY_MAX  ## tenaga ABYSS 0..100
+var instability := 0.0  ## Instability 0..100; lihat stage()
 
 var bag := Inventory.new()
 var weapon: StringName
@@ -51,7 +58,7 @@ var level_id := "rusun"
 var marker := "mulai"
 var position := Vector2.INF
 var facing := 0
-var stats := {"robot": 0, "wadah": 0, "rakit": 0, "jatuh": 0}
+var stats := {"robot": 0, "wadah": 0, "rakit": 0, "jatuh": 0, "wujud": 0, "blackout": 0}
 
 
 func _ready() -> void:
@@ -65,7 +72,7 @@ func _ready() -> void:
 
 
 func new_game(name_: String, diff: int) -> void:
-	player_name = name_ if name_.strip_edges() != "" else "Sena"
+	player_name = name_ if name_.strip_edges() != "" else NAME
 	difficulty = diff as Difficulty
 	world_seed = randi()
 	play_time = 0.0
@@ -85,6 +92,8 @@ func new_game(name_: String, diff: int) -> void:
 	skills = {}
 	noise = 0.0
 	breath = 1
+	energy = ENERGY_MAX
+	instability = 0.0
 	bag.capacity = base_slots()
 	bag.slots.clear()
 	weapon = &""
@@ -101,7 +110,7 @@ func new_game(name_: String, diff: int) -> void:
 	marker = "mulai"
 	position = Vector2.INF
 	facing = 0
-	stats = {"robot": 0, "wadah": 0, "rakit": 0, "jatuh": 0}
+	stats = {"robot": 0, "wadah": 0, "rakit": 0, "jatuh": 0, "wujud": 0, "blackout": 0}
 	running = true
 	quests.start(&"utama")
 
@@ -127,6 +136,43 @@ func loot_factor() -> float:
 ## Jeda antar kiriman pemburu dari EncounterDirector.
 func pressure() -> float:
 	return [0.0, 0.55, 1.0, 1.5][difficulty]
+
+
+# ---------------------------------------------------------------- ABYSS
+## Tahap Instability: 0 tenang, 1 Resonance, 2 Hunger, 3 Override, 4 Blackout.
+func stage() -> int:
+	var n := 0
+	for s in STAGES:
+		if instability >= s:
+			n += 1
+	return n
+
+
+func has_abyss() -> bool:
+	return flag("punya_abyss")
+
+
+## Menambah (atau mengurangi) Instability. Kenaikan mengikuti kesulitan dan keahlian; perpindahan tahap selalu diberitahukan.
+func destabilize(amount: float) -> void:
+	if not has_abyss():
+		return
+	var before := stage()
+	if amount > 0.0:
+		amount *= [0.65, 1.0, 1.15, 1.3][difficulty] * (0.85 if skill("jangkar") else 1.0)
+	instability = clampf(instability + amount, 0.0, 100.0)
+	if stage() != before:
+		Events.abyss_stage.emit(stage(), before)
+
+
+## Dalam wujud manusia ABYSS mengendap pelan, tetapi tidak pernah turun ke tahap sebelumnya dengan sendirinya.
+func settle(delta: float) -> void:
+	var n := stage()
+	var bottom := STAGES[n - 1] if n > 0 else 0.0
+	instability = maxf(instability - 0.22 * delta, minf(bottom, instability))
+
+
+func abyss_damage() -> float:
+	return (17.0 + mini(level, 12) * 0.7) * [1.0, 1.1, 1.2, 1.25, 1.25][stage()] * (1.12 if skill("cakar_dalam") else 1.0)
 
 
 # ---------------------------------------------------------------- keahlian
@@ -169,7 +215,7 @@ func set_flag(name_: StringName, v: Variant = true) -> void:
 	quests.check()
 
 
-## Syarat sederhana: "bendera", "!bendera", "item:id", "quest:id", "step:quest/langkah", "done:quest"; beberapa syarat dipisah "&".
+## Syarat sederhana: "bendera", "!bendera", "item:id", "quest:id", "malam", "step:quest/langkah", "done:quest"; beberapa syarat dipisah "&".
 func test(cond: String) -> bool:
 	for part in cond.split("&", false):
 		var c := part.strip_edges()
@@ -180,6 +226,8 @@ func test(cond: String) -> bool:
 		var ok := false
 		if c.begins_with("item:"):
 			ok = bag.count(StringName(c.substr(5))) > 0
+		elif c == "malam":
+			ok = Router.world != null and Router.world.level != null and Router.world.level.night > 0.5
 		elif c.begins_with("quest:"):
 			ok = quests.active.has(StringName(c.substr(6)))
 		elif c.begins_with("done:"):
@@ -256,7 +304,7 @@ func can_use(id: StringName) -> bool:
 	var d := DB.item(id)
 	if d == null or not d.is_usable() or bag.count(id) == 0:
 		return false
-	return (d.health > 0.0 and health < HP_MAX) or (d.hunger > 0.0 and hunger < 99.0) or (d.thirst > 0.0 and thirst < 99.0) or d.effect != &"" or (d.cleanse > 0.0 and exposure > 1.0)
+	return (d.health > 0.0 and health < HP_MAX) or (d.hunger > 0.0 and hunger < 99.0) or (d.thirst > 0.0 and thirst < 99.0) or d.effect != &"" or (d.cleanse > 0.0 and exposure > 1.0) or (d.calm > 0.0 and instability > 1.0)
 
 
 ## Memakai makanan atau obat. Dipanggil saat animasi pemain mencapai bagian minum/makan.
@@ -268,6 +316,9 @@ func use_item(id: StringName) -> bool:
 	var k := 1.3 if skill("tangan_cermat") and d.category == ItemData.Category.MEDICINE else 1.0
 	health = clampf(health + d.health * k, 1.0, HP_MAX)
 	exposure = maxf(exposure - d.cleanse, 0.0)
+	if d.calm > 0.0:  # obat penenang menekan ABYSS, dan tenaganya ikut habis
+		destabilize(-d.calm)
+		energy = maxf(energy - 45.0, 0.0)
 	hunger = clampf(hunger + d.hunger, 0.0, 100.0)
 	thirst = clampf(thirst + d.thirst, 0.0, 100.0)
 	stamina = clampf(stamina + d.stamina, 0.0, stamina_cap())
@@ -412,6 +463,10 @@ func rest() -> void:
 	thirst = maxf(thirst - 12.0, 10.0)
 	stamina = stamina_cap()
 	effects["hangat"] = 180.0
+	energy = ENERGY_MAX
+	if instability > 0.0:  # tidur menenangkan ABYSS, tetapi tubuh yang membayar
+		hunger = maxf(hunger - 6.0, 10.0)
+		destabilize(-(24.0 if flag("rumah_jatuh") else 32.0))
 	if flag("rumah_medis"):
 		give(&"perban", 1)
 		give(&"penawar", 1)
@@ -446,6 +501,8 @@ func _lifeline() -> void:
 func recover() -> void:
 	health = HP_MAX
 	exposure = 0.0
+	energy = maxf(energy, 60.0)
+	instability = minf(instability, 74.0)
 	breath = 1
 	hunger = maxf(hunger, 40.0)
 	thirst = maxf(thirst, 40.0)
@@ -464,12 +521,12 @@ func to_data() -> Dictionary:
 		"equip": [String(weapon), String(armor), String(grip), String(gadget)], "quick": quick.map(func(q: StringName) -> String: return String(q)),
 		"flags": flags.duplicate(true), "quests": quests.to_data(), "world": world.duplicate(true), "fog": fog_out, "places": places.duplicate(),
 		"level": level_id, "marker": marker, "pos": [position.x, position.y] if position.is_finite() else [], "facing": facing, "count": stats.duplicate(),
-		"exposure": exposure, "wear": wear.duplicate(), "xp": [xp, level, points, breath], "skills": skills.keys(), "weather": Weather.to_data(), "talk": talk.duplicate(),
+		"exposure": exposure, "wear": wear.duplicate(), "xp": [xp, level, points, breath], "skills": skills.keys(), "weather": Weather.to_data(), "talk": talk.duplicate(), "abyss": [energy, instability],
 	}
 
 
 func from_data(d: Dictionary) -> void:
-	new_game(str(d.get("name", "Sena")), clampi(int(d.get("difficulty", 1)), 0, 3))
+	new_game(NAME, clampi(int(d.get("difficulty", 1)), 0, 3))
 	world_seed = int(d.get("seed", 0))
 	play_time = float(d.get("time", 0.0))
 	day = int(d.get("day", 1))
@@ -522,5 +579,9 @@ func from_data(d: Dictionary) -> void:
 	for k: Variant in d.get("skills", []):
 		skills[str(k)] = true
 	Weather.from_data(d.get("weather", {}))
+	var ab: Array = d.get("abyss", [])
+	if ab.size() == 2:
+		energy = clampf(float(ab[0]), 0.0, ENERGY_MAX)
+		instability = clampf(float(ab[1]), 0.0, 99.0)
 	var tk: Array = d.get("talk", [])
 	talk = [str(tk[0]), int(tk[1])] if tk.size() == 2 else []

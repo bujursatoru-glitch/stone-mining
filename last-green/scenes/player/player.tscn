@@ -12,6 +12,13 @@
 [ext_resource type="Script" path="res://scripts/player/states/use.gd" id="use"]
 [ext_resource type="Script" path="res://scripts/player/states/gadget.gd" id="gadget"]
 [ext_resource type="Script" path="res://scripts/player/states/dead.gd" id="dead"]
+[ext_resource type="Script" path="res://scripts/player/states/shift.gd" id="shift"]
+[ext_resource type="Script" path="res://scripts/player/states/rend.gd" id="rend"]
+[ext_resource type="Script" path="res://scripts/player/states/lash.gd" id="lash"]
+[ext_resource type="Script" path="res://scripts/player/states/rift.gd" id="rift"]
+[ext_resource type="Script" path="res://scripts/player/states/ward.gd" id="ward"]
+[ext_resource type="Script" path="res://scripts/player/states/surge.gd" id="surge"]
+[ext_resource type="Script" path="res://scripts/player/states/frenzy.gd" id="frenzy"]
 
 [sub_resource type="CircleShape2D" id="kaki"]
 radius = 7.0
@@ -78,3 +85,24 @@ script = ExtResource("gadget")
 
 [node name="Dead" type="Node" parent="States"]
 script = ExtResource("dead")
+
+[node name="Shift" type="Node" parent="States"]
+script = ExtResource("shift")
+
+[node name="Rend" type="Node" parent="States"]
+script = ExtResource("rend")
+
+[node name="Lash" type="Node" parent="States"]
+script = ExtResource("lash")
+
+[node name="Rift" type="Node" parent="States"]
+script = ExtResource("rift")
+
+[node name="Ward" type="Node" parent="States"]
+script = ExtResource("ward")
+
+[node name="Surge" type="Node" parent="States"]
+script = ExtResource("surge")
+
+[node name="Frenzy" type="Node" parent="States"]
+script = ExtResource("frenzy")

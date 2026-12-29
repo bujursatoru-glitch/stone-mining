@@ -18,6 +18,7 @@ var _t := 0.0
 
 
 func _init() -> void:
+	human_only = true
 	prompt = "ui.bicara"
 	rank = 1.0
 	reach = 18.0

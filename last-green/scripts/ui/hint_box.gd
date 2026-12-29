@@ -28,6 +28,13 @@ func _ready_hint() -> String:
 	var danger := w.robots.threat()
 	if not _seen("gerak"):
 		return "gerak"
+	if Game.has_abyss():
+		if not _seen("abyss"):
+			return "abyss"
+		if p.abyss.on and not _seen("retak"):
+			return "retak"
+		if not p.abyss.on and Game.stats.wujud > 0 and not _seen("sebagian"):
+			return "sebagian"
 	if danger >= 1.0 and not _seen("hindar"):
 		return "hindar"
 	if Game.weapon != &"" and not _seen("serang"):
@@ -77,6 +84,7 @@ func _text(id: String) -> String:
 		return tr(key)
 	match id:
 		"gerak": return tr(key + "_pc")
+		"abyss", "sebagian": return tr(key + "_pc") % Settings.key_name("abyss")
 		"aksi": return tr(key + "_pc") % Settings.key_name("interact")
 		"hindar": return tr(key + "_pc") % Settings.key_name("dodge")
 		"serang": return tr(key + "_pc") % [Settings.key_name("attack"), Settings.key_name("heavy")]

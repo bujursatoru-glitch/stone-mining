@@ -41,8 +41,10 @@ def dump(o, *p):
 
 
 def _char(t):
-    import chars, cast2
-    who, an, i, d = t; return t, trim(chars.frame(who, chars.anims(who)[an][i], d))
+    import chars, cast2, abyss
+    who, an, i, d = t
+    if who == "abyss": return t, trim(abyss.frame(who, abyss.anims()[an][i], d))
+    return t, trim(chars.frame(who, chars.anims(who)[an][i], d))
 
 
 def _set(n):
@@ -71,6 +73,15 @@ def karakter(only=None):
             if only and who not in only: continue
             jobs = [(who, an, i, d) for an, ps in chars.anims(who).items() for i in range(len(ps)) for d in (range(8) if an != "climb" else (0, 4)) if not (who != "player" and an in ("work", "guard", "brace", "hurt") and d not in (0, 1, 2, 6, 7))]
             sheet(p.map(_char, jobs, 8), "characters", who, [96, 80], [48, 62], w)
+        if not only or "abyss" in only:
+            import abyss
+            sheet(p.map(_char, [("abyss", an, i, d) for an, ps in abyss.anims().items() for i in range(len(ps)) for d in range(8)], 8), "characters", "abyss", [abyss.W, abyss.H], [abyss.OX, abyss.OY], 1536); mirror()
+
+
+def mirror():
+    """ABYSS Mirror memakai lembar gambar yang sama dengan wujud Sam (warnanya dibalik oleh shader), hanya nama animasinya yang dipetakan."""
+    o = json.load(open(os.path.join(HERE, "out", "abyss.json"))); M = dict(idle="idle", move="walk", charge="run", windup="roar", attack="attack2", crouch="guard", hurt="hurt", stun="fall", disabled="fall", lash="lash", dodge="dodge", attack3="attack3")
+    o["anims"] = {k: {d: (f[1:2] * 2 if k == "stun" else f) for d, f in o["anims"][v].items()} for k, v in M.items()}; dump(o, HERE, "out", "mirror.json")
 
 
 def robot(only=None):
@@ -130,7 +141,7 @@ def ui():
     I = U.icons16(); P = U.panels(); T_ = U.touch(I)
     for k, a in P.items(): png(a, "ui", "panel", k + ".png")
     atlas, pos = pack({**I, **T_}, 512); png(atlas, "ui", "ikon_ui.png"); dump(pos, HERE, "out", "ikon_ui.json")
-    png(U.logo(), "ui", "logo.png"); b, f, q = U.app_icon()
+    png(U.veins(), "ui", "urat.png"); png(U.logo(), "ui", "logo.png"); b, f, q = U.app_icon()
     up = lambda a, k: np.repeat(np.repeat(a, k, 0), k, 1); png(up(b, 4), "ui", "ikon_app_belakang.png")
     png(up(f, 2), "ui", "ikon_app_depan.png")
     c = np.asarray(Image.alpha_composite(Image.fromarray(b, "RGBA"), Image.fromarray(q, "RGBA")))[6:102, 6:102]; png(up(c, 2), "ui", "ikon_app.png")

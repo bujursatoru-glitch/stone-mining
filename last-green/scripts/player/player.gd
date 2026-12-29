@@ -22,6 +22,7 @@ var target: Interactable
 var regen_wait := 0.0
 var slow := 0.0  ## sisa detik kaki terjerat
 var counter := 0.0  ## sisa detik balasan setelah menghindar sempurna
+var abyss: Abyss
 var _states: Dictionary = {}
 var _buffer: Dictionary = {}
 var _step_frame := -1
@@ -32,6 +33,9 @@ var _look_time := 0.0
 
 
 func _ready() -> void:
+	abyss = Abyss.new()
+	abyss.p = self
+	add_child(abyss)
 	for n: PlayerState in $States.get_children():
 		n.p = self
 		_states[String(n.name).to_lower()] = n
@@ -68,6 +72,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Dipakai tombol sentuh dan keyboard. Tekanan disimpan sebentar supaya tetap terbaca di ujung animasi.
 func press(action: String) -> void:
+	if abyss.resist(action):
+		return
 	_buffer[action] = BUFFER
 
 
@@ -104,6 +110,8 @@ func dir_vector() -> Vector2:
 
 func play(anim: String, speed := 1.0, from_start := true) -> void:
 	var full := "%s_%s" % [anim, DIRS[facing]]
+	if not sprite.sprite_frames.has_animation(full):  # wujud ABYSS tidak punya semua gerakan manusia
+		full = "idle_%s" % DIRS[facing]
 	if sprite.animation == full and not from_start:
 		sprite.speed_scale = speed
 		if not sprite.is_playing():
@@ -143,6 +151,7 @@ func _physics_process(delta: float) -> void:
 	Game.tick_survival(delta, fast)
 	if regen_wait <= 0.0:
 		Game.stamina = minf(Game.stamina + Game.stamina_regen() * delta, Game.stamina_cap())
+	abyss.tick(delta)
 	state.tick(delta)
 	move_and_slide()
 	_steps()
@@ -150,7 +159,7 @@ func _physics_process(delta: float) -> void:
 	if _look_time <= 0.0:
 		_look_time = 0.1
 		_find_target()
-	sprite.self_modulate.a = 1.0 if invulnerable <= 0.0 or state_name() == "dodge" or fmod(invulnerable, 0.14) > 0.05 else 0.45
+	sprite.self_modulate.a = 1.0 if invulnerable <= 0.0 or state_name() in ["dodge", "rift", "shift", "surge", "frenzy"] or fmod(invulnerable, 0.14) > 0.05 else 0.45
 
 
 func _steps() -> void:
@@ -195,12 +204,19 @@ func _find_target() -> void:
 
 
 func use_quick(i: int) -> void:
-	if control and state_name() in ["idle", "move"]:
+	if not control:
+		return
+	if abyss.on:
+		AbyssActions.quick(self, i)
+	elif state_name() in ["idle", "move"]:
 		use_item(Game.quick[i])
 
 
 func use_item(id: StringName) -> void:
 	if id == &"":
+		return
+	if abyss.on:
+		Events.toast.emit(tr("ui.kembali_dulu"), &"i_abyss")
 		return
 	if DB.item(id).category == ItemData.Category.GADGET:
 		Game.gadget = id
@@ -232,14 +248,20 @@ func take_hit(info: Dictionary) -> bool:
 		Settings.vibrate(25, 0.4)
 	if invulnerable > 0.0 or state_name() == "dead" or not control:
 		return false
-	var dealt := Game.hurt(info.damage)
+	var k := abyss.absorb(info)
+	if k <= 0.0:
+		return false
+	var dealt := Game.hurt(float(info.damage) * k)
 	Sound.play("pemain_kena")
 	Settings.vibrate(60)
 	Events.shake.emit(0.42 if info.get("heavy", false) else 0.28)
 	Events.flash.emit(Color(0.85, 0.16, 0.2, 0.2))
 	Fx.spawn("hit", global_position + Vector2(0, -18))
 	if Game.health <= 0.0:
+		abyss.put(false)
 		change("dead", info)
+	elif state_name() == "frenzy" or (abyss.on and not info.get("heavy", false) and state_name() in ["rend", "lash", "surge"]):
+		invulnerable = 0.45  # zirah ABYSS: pukulan ringan tidak memutus serangan
 	else:
 		change("hurt", info)
 	return dealt > 0.0
@@ -251,6 +273,11 @@ func _on_landed(h: Hurtbox) -> void:
 	Events.shake.emit(0.34 if heavy else 0.16)
 	Settings.vibrate(35 if heavy else 18, 0.35)
 	make_noise(h.global_position, 150.0, &"pukul")
+	if hitbox.info.get("abyss", false):
+		Fx.spawn("abs_kena", h.global_position + Vector2(0, -14))
+		Sound.play("abs_kena", -3.0)
+		Game.energy = minf(Game.energy + 1.2, Game.ENERGY_MAX)
+		return
 	Game.use_weapon(0.9 if heavy else 0.5)
 	if Game.skill("arus_balik") and h.receiver is Robot and (h.receiver as Robot).state_name() == "disabled":
 		Game.stamina = minf(Game.stamina + 6.0, Game.stamina_cap())

@@ -23,6 +23,7 @@ const OUTLINE := preload("res://shaders/outline.gdshader")
 @export var gesture_speed := 1.5
 
 var prop: Prop
+var human_only := false  ## tidak bisa dipakai dalam wujud ABYSS
 var _shape: CollisionShape2D
 var _focused := false
 

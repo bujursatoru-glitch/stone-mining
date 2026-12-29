@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/boss/last_host.gd" id="1_alafp"]
+[ext_resource type="Shader" path="res://shaders/robot.gdshader" id="2_1b7si"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/lasthost.tres" id="3_qixch"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_s52ny"]
+shader = ExtResource("2_1b7si")
+shader_parameter/eye = null
+shader_parameter/swap = null
+shader_parameter/flash = null
+shader_parameter/off = null
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_b4175"]
+radius = 34.0
+
+[node name="Lasthost" type="CharacterBody2D" unique_id=929661799]
+collision_layer = 4
+motion_mode = 1
+script = ExtResource("1_alafp")
+kind = "lasthost"
+base_hp = 1700.0
+one_side = true
+body = 34.0
+phase_at = Array[float]([0.66, 0.33])
+armor = Vector2(0.75, 0.9)
+open_factor = 1.7
+family = "mutan"
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=104876789]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1000612035]
+material = SubResource("ShaderMaterial_s52ny")
+sprite_frames = ExtResource("3_qixch")
+animation = &"idle_s"
+centered = false
+offset = Vector2(-88, -134)
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=116543833]
+position = Vector2(0, -8)
+shape = SubResource("CircleShape2D_b4175")

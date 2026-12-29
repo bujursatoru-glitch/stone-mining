@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_c74v1"]
+
+[resource]
+script = ExtResource("1_c74v1")
+id = &"penenang"
+result = &"penenang"
+ingredients = Dictionary[StringName, int]({
+&"daun_obat": 2,
+&"teh_herbal": 1
+})
+station = 2
+unlock_flag = &"punya_abyss"

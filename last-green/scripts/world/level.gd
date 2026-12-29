@@ -54,6 +54,11 @@ var _fade_time := 0.0
 @onready var markers: Node2D = $Markers
 
 
+## Tempat orang tinggal: ABYSS tidak dilepas di sini.
+func is_safe() -> bool:
+	return level_id == "laundry"
+
+
 func bounds() -> Rect2:
 	return Rect2(Vector2.ZERO, Vector2(size_tiles) * TILE)
 

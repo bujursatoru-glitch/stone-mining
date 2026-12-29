@@ -17,7 +17,7 @@ func enter(arg := {}) -> void:
 func tick(delta: float) -> void:
 	_t -= delta
 	p.accelerate(Vector2.ZERO, delta * 0.6)
-	if _t < 0.12 and p.take_press("dodge") and PlayerActions.dodge(p):
+	if _t < 0.12 and p.take_press("dodge") and (AbyssActions.rift(p) if p.abyss.on else PlayerActions.dodge(p)):
 		return
 	if _t <= 0.0:
 		p.change("idle")

@@ -48,6 +48,13 @@ func _physics_process(delta: float) -> void:
 			_collect()
 
 
+## Tersambar sulur ABYSS: terbang ke tangan Sam.
+func yank(p: Player) -> void:
+	_wait = 0.0
+	var t := create_tween()
+	t.tween_property(self, "global_position", p.global_position, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
 func _collect() -> void:
 	var left := Game.give(item, amount)
 	Sound.play("ambil_penting" if DB.item(item).category in [ItemData.Category.STORY, ItemData.Category.UPGRADE, ItemData.Category.WEAPON] else "ambil", -4.0)

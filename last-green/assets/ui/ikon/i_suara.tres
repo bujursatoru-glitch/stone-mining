@@ -4,4 +4,4 @@
 
 [resource]
 atlas = ExtResource("1_liphu")
-region = Rect2(352, 106, 16, 16)
+region = Rect2(106, 204, 16, 16)

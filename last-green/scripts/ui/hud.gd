@@ -29,6 +29,8 @@ var _noise: NoiseMeter
 var _spore: HBoxContainer
 var _sky: TextureRect
 var _recent: Dictionary = {}
+var _abyss_row: HBoxContainer
+var _stage: Label
 
 
 func _ready() -> void:
@@ -42,6 +44,7 @@ func _ready() -> void:
 	_flash.mouse_filter = MOUSE_FILTER_IGNORE
 	_flash.color = Color(0, 0, 0, 0)
 	add_child(_flash)
+	add_child(AbyssView.new())
 	_build_status()
 	_build_quest()
 	_build_misc()
@@ -97,6 +100,18 @@ func _build_status() -> void:
 		h.add_child(b)
 		v.add_child(h)
 		_needs[row[1]] = b
+	_abyss_row = UiKit.hbox(3)
+	_abyss_row.add_child(UiKit.icon(DB.ui_icon(&"i_abyss"), 16))
+	for row: Array in [["tenaga", Color("ff5a50"), 44.0], ["retak", Color("b98ae0"), 44.0]]:
+		if row[0] == "retak":
+			_abyss_row.add_child(UiKit.icon(DB.ui_icon(&"i_retak"), 14))
+		var b := StatusBar.new("putih", row[2] - 14.0 if row[0] == "retak" else row[2], row[1])
+		b.size_flags_vertical = SIZE_SHRINK_CENTER
+		_abyss_row.add_child(b)
+		_needs[row[0]] = b
+	_stage = UiKit.outlined(UiKit.label("", 10, Color("ff8a7a")))
+	_abyss_row.add_child(_stage)
+	v.add_child(_abyss_row)
 	var n := UiKit.hbox(4)
 	v.add_child(n)
 	for row: Array in [["i_makan", "jingga"], ["i_air", "biru"], ["i_lelah", "putih"]]:
@@ -181,6 +196,12 @@ func _process(delta: float) -> void:
 	(_needs["biru"] as StatusBar).put(Game.thirst, 100.0)
 	(_needs["putih"] as StatusBar).put(100.0 - Game.tired, 100.0)
 	_noise.put(Game.noise)
+	_abyss_row.visible = Game.has_abyss()
+	if _abyss_row.visible:
+		(_needs["tenaga"] as StatusBar).put(Game.energy, Game.ENERGY_MAX)
+		(_needs["retak"] as StatusBar).put(Game.instability, 100.0)
+		var st := Game.stage()
+		_stage.text = "" if st == 0 else ["", "Resonance", "Hunger", "Override", "Blackout"][st]
 	_spore.visible = Game.exposure > 0.5
 	if _spore.visible:
 		(_needs["spora"] as StatusBar).put(Game.exposure, 100.0)

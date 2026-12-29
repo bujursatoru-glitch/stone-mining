@@ -185,4 +185,43 @@ def akhir():
     p = "C5:1 F5:1 A5:1.5 G5:.5 F5:2 E5:2 D5:1 F5:1 A5:1.5 C6:.5 Bb5:4 "; e = mel(m, piano, p + "C5:1 F5:1 A5:2 G5:2 E5:2 F5:3 D5:1 E5:4 ", b, v=.58, send=.7); e = mel(m, strings, "D5:1 F5:1 A5:1.5 G5:.5 F5:2 D5:2 C5:1 F5:1 A5:2 G5:4 Bb5:2 A5:1 G5:1 F5:2 Db5:2 C5:4 E5:4 ", b, e, v=.5, send=.7); mel(m, piano, "D5:2 F5:2 Db5:2 F5:2 A4:1 C5:1 F5:5", b, e, v=.42, send=.9); return m.out(3.6, .9)
 
 
-ALL = {"musik_eksplorasi": eksplorasi, "musik_tempur": tempur, "musik_judul": judul, "musik_cerita": cerita, "musik_rumah": rumah, "musik_bos": bos, "musik_metro": metro, "musik_taman": taman, "musik_helix": helix, "musik_bos_mutan": bos_mutan, "musik_avatar": avatar, "musik_duka": duka, "musik_akhir": akhir}
+def judul_abyss():
+    """Bulan darah: tema 'tunas' yang sama, minor dan pecah, di atas dengung rendah dan detak jantung."""
+    b = 60 / 58; m = Mix(56 * b); seq = ["Dm9", "Bbmaj7", "Gm7", "A7", "Dm9", "Bb", "Gm7", "Bbm6", "Dm9", "Bbmaj7", "Gm7", "A7", "Bb", "Bbm6"]
+    for i, c in enumerate(seq):
+        t = i * 4 * b; n = CH[c]; m.add(strings(hz(26), 4 * b, .5, 320), t, 0, .3); [m.add(pad(hz(q) / 2, 4 * b, .34, 520 + i * 26), t, (k - 1.5) * .45, .7) for k, q in enumerate(n[:4])]
+        m.add(tom(44, .55), t, 0, .5); m.add(tom(40, .4), t + .3, 0, .5)
+        if i % 4 == 3: m.add(metal(.22, 92, 2.6), t + 2 * b, .3, .95)
+        if i >= 6: [m.add(choir(hz(n[k]) * 2, 4 * b, .5), t, (k - 2.5) * .6, .95) for k in (2, 3)]
+    p = "D5:1 F5:1 A5:2 G5:1 F5:3 -:2 C5:1 F5:1 A5:1.5 Bb5:.5 A5:4 -:4 "; e = mel(m, piano, p, b, v=.62, send=.85, pan=.1); e = mel(m, piano, "D5:1 F5:1 A5:2 G#5:4 F5:2 E5:2 Db5:4 ", b, e, v=.5, send=.9); mel(m, strings, p, b, e, v=.36, send=.8, pan=-.15); mel(m, piano, "D6:1 F6:1 A6:2 G#6:4 -:4 D6:4", b, e + 2 * b, v=.24, send=.95, pan=.35); return m.out(4.0, .75)
+
+
+def runtuh():
+    """Rumah yang hilang: kotak musik yang nadanya tertinggal, angin, dan nada rendah yang tidak selesai."""
+    b = 60 / 50; m = Mix(40 * b); seq = ["Dm7", "Bb", "Gm7", "Dm/F", "Bbm6", "F", "Gm7", "Dm7", "Bb", "Bbm6"]
+    for i, c in enumerate(seq): t = i * 4 * b; n = CH[c]; m.add(pad(hz(n[0]) / 2, 4 * b, .34, 380), t, -.2, .8); m.add(pad(hz(n[2]) / 2, 4 * b, .2, 380), t, .3, .8)
+    mel(m, kalimba, "D6:1.1 F6:1.2 A6:2.7 -:3 C6:1 F6:1.2 E6:3.8 -:2 D6:1.2 F6:1.4 G6:3.4 -:4 A5:1.3 D6:3.7 -:4 F6:1.4 Db6:4 -:4", b, b, v=.5, send=.95, pan=.2); mel(m, piano, "D4:4 -:4 C4:4 -:4 Bb3:4 -:4 A3:4", b, 8 * b, v=.3, send=.9); return m.out(4.2, .5)
+
+
+def abyss():
+    """Inang Pertama: 5/4 berat, senar rendah merayap, paduan suara yang menyebut tema 'tunas' terbalik."""
+    b = 60 / 96; m = Mix(100 * b); A = {"Dm": (38, [50, 53, 57, 62]), "Eb": (39, [51, 55, 58, 63]), "Bb": (34, [50, 53, 58, 62]), "A": (33, [49, 52, 57, 61]), "Gm": (31, [50, 55, 58, 62]), "Ab": (32, [48, 51, 56, 60])}
+    for i, c in enumerate(["Dm", "Dm", "Eb", "Dm", "Bb", "Ab", "Gm", "A", "Dm", "Eb", "Dm", "Ab", "Gm", "Eb", "Bb", "A", "Dm", "Eb", "Gm", "A"]):
+        t = i * 5 * b; r, n = A[c]
+        for s, f, v in ((0, 62, 1.1), (1.5, 80, .7), (3, 62, 1), (4, 96, .7), (4.5, 110, .6)): m.add(tom(f, v), t + s * b, (-.2, .25)[int(s) % 2], .35)
+        for s in (0, 3): m.add(kick(1.0), t + s * b, 0, .08)
+        if i >= 4: m.add(metal(.34, 140, 1.4), t + 4 * b, .2, .7); m.add(snare(.45), t + 3 * b, 0, .5)
+        for s in range(10): m.add(strings(hz(n[(0, 0, 1, 0, 2, 0, 1, 3, 2, 1)[s]] - 12), b * .42, .5, 1500), t + s * b / 2, -.35 if s % 2 else .35, .3)
+        m.add(bass(hz(r + (12 if r < 33 else 0)), 5 * b, .8), t, 0, .05)
+        if i >= 8: [m.add(choir(hz(q + 12), 5 * b, .5), t, (k - 1) * .5, .75) for k, q in enumerate(n[1:])]
+    e = mel(m, brass, "F4:2 G4:.5 A4:2.5 F4:1 D4:4 Eb4:2 G4:3 F4:5 D4:2 Bb3:3 C4:5 Bb3:2 D4:3 C#4:5 ", b, v=.55, send=.45); mel(m, choir, "F5:2 G5:.5 A5:2.5 G5:5 F5:5 Eb5:5 D5:5 Eb5:5 F5:5 E5:5 A5:5 Bb5:5 D5:5 C#5:5", b, e, v=.6, send=.8); mel(m, brass, "D5:2 A4:3 Bb4:5 A4:2 F4:3 Eb4:5 G4:2 Bb4:3 G4:5 F4:5 E4:5 D5:5 Eb5:5 G4:5 A4:5", b, e, v=.42, send=.5); return m.out(2.2, .6, drive=.95)
+
+
+def karantina():
+    """Rumah sakit: dengung lampu, nada piano jauh yang salah satu setengah laras."""
+    b = 60 / 52; m = Mix(48 * b)
+    for i, (r, q) in enumerate([(38, 45), (38, 46), (36, 43), (38, 45), (34, 41), (33, 40), (38, 45), (37, 44), (38, 46), (34, 41), (33, 40), (38, 45)]): t = i * 4 * b; m.add(pad(hz(r), 4 * b, .46, 300), t, -.3, .7); m.add(pad(hz(q), 4 * b, .3, 420), t, .3, .7); m.add(pad(hz(q + 18), 4 * b, .06, 1500), t, 0, .9)
+    mel(m, piano, "D5:3 Eb5:5 -:4 A5:2 G#5:6 -:6 D5:2 F5:2 E5:4 -:6 Bb4:3 A4:5", b, 2 * b, v=.34, send=.95, pan=.3); mel(m, kalimba, "D6:.5 -:7.5 G#5:.5 -:11.5 Eb6:.5 -:9.5 D6:.5 -:9 A5:.5", b, 4 * b, v=.26, send=.95, pan=-.4); [m.add(metal(.13, f, 2.4), t * b, p, .95) for t, f, p in ((9, 120, -.5), (21, 98, .5), (33, 131, -.3), (43, 110, .4))]; return m.out(3.6, .6)
+
+
+ALL = {"musik_abyss": abyss, "musik_runtuh": runtuh, "musik_karantina": karantina, "musik_eksplorasi": eksplorasi, "musik_tempur": tempur, "musik_judul": judul_abyss, "musik_cerita": cerita, "musik_rumah": rumah, "musik_bos": bos, "musik_metro": metro, "musik_taman": taman, "musik_helix": helix, "musik_bos_mutan": bos_mutan, "musik_avatar": avatar, "musik_duka": duka, "musik_akhir": akhir}

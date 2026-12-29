@@ -10,14 +10,14 @@ const DEFAULTS := {
 ## Tombol bawaan. Bisa diganti lewat menu Kontrol.
 const ACTIONS := {
 	"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT], "move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN],
-	"walk": [KEY_SHIFT, KEY_CTRL], "attack": [KEY_J], "heavy": [KEY_K], "dodge": [KEY_SPACE], "interact": [KEY_E], "gadget": [KEY_Q],
+	"walk": [KEY_SHIFT, KEY_CTRL], "attack": [KEY_J], "heavy": [KEY_K], "dodge": [KEY_SPACE], "interact": [KEY_E], "gadget": [KEY_Q], "abyss": [KEY_R],
 	"quick_1": [KEY_1], "quick_2": [KEY_2], "quick_3": [KEY_3], "bag": [KEY_TAB, KEY_I], "map": [KEY_M], "pause": [KEY_ESCAPE, KEY_P],
 }
 const PADS := {
-	"attack": JOY_BUTTON_X, "heavy": JOY_BUTTON_Y, "dodge": JOY_BUTTON_B, "interact": JOY_BUTTON_A, "gadget": JOY_BUTTON_RIGHT_SHOULDER,
+	"attack": JOY_BUTTON_X, "heavy": JOY_BUTTON_Y, "dodge": JOY_BUTTON_B, "interact": JOY_BUTTON_A, "gadget": JOY_BUTTON_RIGHT_SHOULDER, "abyss": JOY_BUTTON_LEFT_SHOULDER,
 	"quick_1": JOY_BUTTON_DPAD_LEFT, "quick_2": JOY_BUTTON_DPAD_UP, "quick_3": JOY_BUTTON_DPAD_RIGHT, "bag": JOY_BUTTON_BACK, "map": JOY_BUTTON_DPAD_DOWN, "pause": JOY_BUTTON_START,
 }
-const REMAPPABLE: Array[String] = ["attack", "heavy", "dodge", "interact", "gadget", "quick_1", "quick_2", "quick_3", "bag", "map"]
+const REMAPPABLE: Array[String] = ["attack", "heavy", "dodge", "interact", "gadget", "abyss", "quick_1", "quick_2", "quick_3", "bag", "map"]
 
 enum Graphics { LOW, BALANCED, HIGH }
 

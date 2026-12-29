@@ -32,4 +32,5 @@ func interact(_player: Player) -> void:
 		put_state({"terbuka": true})
 		Sound.play("saklar")
 	Sound.play("pintu")
+	Events.noise.emit(global_position, 110.0, &"pintu")
 	Router.go_level(to_level, to_marker)

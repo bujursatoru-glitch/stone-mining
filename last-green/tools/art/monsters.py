@@ -414,6 +414,107 @@ def avatar(p):
     return m
 
 
+# ---------------------------------------------------------------- v3: Glassback, Pulse Eater, Rail Stalker, The Last Host
+mat("glassC", ["#1d3340", "#356072", "#63a0a8", "#a9dcd6", "#effffb"], spec=.8, line="#0e1b26", bias=.04)
+mat("glassD", ["#1a2230", "#2c4253", "#476a78", "#74a0a4", "#b4d8d2"], spec=.7, line="#0c121c")
+mat("abyss", ["#050509", "#0c0b12", "#15131d", "#242030", "#4b4358"], spec=.55, noise=.10, line="#040408", gain=.92)
+mat("abyssP", ["#0b0a11", "#171420", "#262130", "#3d3649", "#6d6379"], spec=.45, noise=.12, line="#07060c")
+mat("fang", ["#6b5a62", "#a9988f", "#d9cbb6", "#f3e9d2", "#fffaea"], line="#1d141c", spec=.1)
+mat("vein", ["#5a0a18", "#96121f", "#d1252c", "#ff5444"], emit=True, line="#1c0409")
+mat("labcoat", ["#3c3844", "#6c6670", "#a39b9c", "#d5ccc2", "#f4ecdf"], line="#1a1620", noise=.10)
+mat("pale", ["#54414e", "#8b7078", "#c0a29d", "#e6cdbd", "#fbeadb"], line="#22151f", soft=1)
+
+
+def shard(m, M, h, r, mt="glassC", tw=0):
+    """Lempeng kristal bersisi: prisma lancip."""
+    rows = [[(C(a + tw) * r * q, Sn(a + tw) * r * .55 * q, z) for a in np.linspace(0, PI2, 6)] for z, q in ((0, .8), (h * .45, 1.0), (h, .06))]
+    m.add(sheet(rows), mt, M, m.new_part())
+
+
+def glassback(p):
+    m = Mesh(); z = 9 + p.get("z", 0); dy = p.get("dy", 0); B = T(0, dy, z) @ R("x", -p.get("tilt", 0)) @ R("y", p.get("roll", 0)); op = p.get("op", 0)
+    m.add(ball(), "fleshD", B @ T(0, -1, 0) @ S(9.4, 12.4, 5.6), m.new_part()); m.add(ball(), "flesh", B @ T(0, -1, -2.4) @ S(7.8, 10.6, 3.6), m.new_part())
+    for r, y, z_, n in ((9.6, -1, 1.6, 9), (6.2, -2, 4.6, 6), (2.4, -2.4, 6.6, 3)):
+        for k in range(n):
+            a = k / n * PI2 + r; q = r * (1 + op * .25); shard(m, B @ T(C(a) * q, y + Sn(a) * q * 1.18, z_) @ R("z", np.degrees(a)) @ R("y", 48 - r * 2.4 + op * 18), 9.5 + (k % 3) * 1.8, 3.6 + (k % 2) * .8, "glassC" if (k + n) % 3 else "glassD", k)
+    hd = B @ T(0, 12.4, .2) @ R("x", p.get("hx", 0)); m.add(tube([(0, -4, 0), (0, 0, .4), (0, 4.6, -.8)], [3.4, 3.6, 1.9], 10), "fleshD", hd, m.new_part()); m.add(ball(), "glassD", hd @ T(0, -.4, 2.0) @ S(3.4, 3.6, 2.0), m.new_part())
+    j = p.get("jaw", 0)
+    for sx in (-1, 1):
+        m.add(ball(), "glow", hd @ T(sx * 2.4, 2.4, .8) @ S(1.0, 1.0, .8), m.new_part()); m.add(tube([(sx * 1.8, 3.4, -1), (sx * (3.6 + j * 2), 7, -1.2), (sx * (.8 + j * 2.4), 9.6, -1.4)], [1.1, 1.0, .2], 6), "boneM", hd, m.new_part())
+    ph, amp = p.get("ph", 0), p.get("amp", 0)
+    for k in range(6):
+        sx = -1 if k % 2 else 1; y = 7 - (k // 2) * 7.4; t = ph + (0 if (k // 2 + k) % 2 else np.pi); st = Sn(t) * 3.4 * amp; up = max(0, C(t)) * 3 * amp; sp = p.get("spl", 0)
+        leg2(m, T(0, dy, 0), (sx * 7, y, z - 1), (sx * (13 + sp), y + st * .5, z + 2.4 + up * .5 - sp), (sx * (15.4 + sp), y + st + 1, .8 + up), 1.7, ("fleshD", "boneM"))
+    return m
+
+
+def pulse(p):
+    m = Mesh(); z = 20 + p.get("z", 0); B = T(0, p.get("dy", 0), z) @ R("x", -p.get("tilt", 0)) @ R("y", p.get("roll", 0)); g = p.get("chg", .5); op = p.get("op", 0)
+    m.add(ball(), "glow", B @ S(3.4 + g * 2.2), m.new_part())  # jantung listrik di dalam sangkar tulang dan kabel
+    for k in range(7):
+        a = k / 7 * PI2; r = 6.6 + op * 2.6
+        m.add(tube([(0, 0, 8.4), (C(a) * r, Sn(a) * r, 4.2), (C(a) * (r + 1), Sn(a) * (r + 1), -2), (C(a) * 2.0, Sn(a) * 2.0, -8.4)], [1.2, 1.5, 1.5, .8], 7), "boneM" if k % 2 else "steelM", B, m.new_part())
+    m.add(ball(), "ceram", B @ T(0, 0, 8.0) @ S(5.4, 5.4, 2.8), m.new_part()); m.add(ball(), "fleshD", B @ T(0, 0, -8.0) @ S(4.2, 4.2, 3.0), m.new_part())
+    m.add(tube([(0, -1, 10), (0, -2, 16)], [.7, .4], 6), "joint", B); m.add(ball(), "glow", B @ T(0, -2, 16.6) @ S(1.2), m.new_part())
+    ph, amp = p.get("ph", 0), p.get("amp", 1)
+    for k in range(6):  # kabel pengisap: menjuntai, terangkat saat mengisap daya
+        a = k / 6 * PI2 + .4; w = Sn(ph + k * 1.4) * 2.6 * amp; L = p.get("reach", 0)
+        e = np.array([C(a) * (9 + 5 * L), Sn(a) * (9 + 5 * L), -17 + 12 * L]); e[1] += L * 9
+        m.add(tube([(C(a) * 2.4, Sn(a) * 2.4, -8), (C(a) * 7 + w * .5, Sn(a) * 7, -9 + 3 * L), (e[0] + w, e[1], e[2] + abs(w) * .4)], [1.3, 1.0, .6], 7), "cable" if k % 2 else "root", B, m.new_part()); m.add(ball(8, 10), "glow", B @ T(e[0] + w, e[1], e[2] + abs(w) * .4) @ S(1.0 + g * .5), m.new_part())
+    return m
+
+
+def railstalk(p):
+    m = Mesh(); z = 6.5 + p.get("z", 0); dy = p.get("dy", 0); w = p.get("w", 0); ph = p.get("ph", 0); cr = p.get("curl", 0)
+    seg = [(Sn(ph + i * .8) * w * i * .5, 13 - i * 6.4, z + 1.2 * Sn(ph * 1 + i) * p.get("amp", 0) + cr * max(0, 3 - i) * 4) for i in range(6)]
+    B = T(0, dy, 0) @ R("x", -p.get("tilt", 0)) @ R("y", p.get("roll", 0)); m.add(tube(seg, [3.2, 3.6, 3.6, 3.2, 2.6, 1.6], 9), "fleshD", B)
+    for i, (x, y, q) in enumerate(seg):
+        k = 1 - i * .09; m.add(ball(), "ceram" if i % 2 == 0 else "steelM", B @ T(x, y, q + 2.0) @ S(5.6 * k, 4.0 * k, 3.2 * k), m.new_part())
+        if i < 5: m.add(tube([(x, y - 1, q + 4 * k), (x, y - 4, q + 8.4 * k)], [1.2, .15], 6), "boneM", B, m.new_part())
+        if i in (0, 2, 4):
+            for sx in (-1, 1):  # sepatu rel: roda bermagnet yang menjepit rel
+                m.add(tube([(x + sx * 3, y, q), (x + sx * 8.4 * k, y + .6, q - 1.4), (x + sx * 9.0 * k, y + 1, 2.4)], [1.3, 1.2, 1.0], 7), "joint", B, m.new_part()); m.add(cyl(), "steelD", B @ T(x + sx * 9.4 * k, y + 1, 2.2) @ R("y", 90) @ S(2.6, 2.6, 1.6), m.new_part())
+                if p.get("spark"): m.add(ball(8, 10), "glow", B @ T(x + sx * 9.6 * k, y - 2.4, 1.0) @ S(1.1), m.new_part())
+    x, y, q = seg[0]; hd = B @ T(x, y + 4.4, q + 1.0) @ R("x", p.get("hx", 0)); m.add(tube([(0, -2, 1.0), (0, 3, .6), (0, 7.6, -1)], [3.6, 3.0, 1.0], 10), "ceram", hd, m.new_part()); j = p.get("jaw", 0)
+    m.add(box(), "glow", hd @ T(0, 3.4, 2.6) @ S(5.4, 1.4, 1.2), m.new_part())
+    for sx in (-1, 1): m.add(tube([(sx * 2.4, 2, -1.4), (sx * (4.6 + j * 3), 7, -1.6), (sx * (1.0 + j * 3.4), 12, -1.8)], [1.3, 1.2, .2], 7), "metal", hd, m.new_part())
+    return m
+
+
+def lasthost(p):
+    """Inang pertama ABYSS: gunungan jaringan hitam memenuhi reaktor; di dadanya masih ada seorang perempuan berjas laboratorium."""
+    m = Mesh(); z = 34 + p.get("z", 0); sw = p.get("sw", 0); jaw = p.get("jaw", .15); op = p.get("op", 0); ph = p.get("ph", 0); B = T(0, p.get("dy", 0), z) @ R("y", sw * 1.6) @ R("x", -p.get("tilt", 0))
+    m.add(lathe([(0, -34), (30, -33), (27, -24), (19, -10), (17, 4), (20, 18), (15, 30), (0, 36)], 18, .62), "abyss", B, m.new_part())
+    for k in range(15):  # akar jaringan mencengkeram lantai
+        a = np.radians(-12 + k * 14.6); r = 38 + (k % 3) * 7; vine(m, T(0, 0, 0), [(C(a) * 16, Sn(a) * 10, 16), (C(a) * 26, Sn(a) * 17, 8), (C(a) * r, Sn(a) * r * .5 + 4, 1.4 + Sn(ph + k) * .8)], 4.4, .8, "abyss" if k % 2 else "abyssP")
+    for k in range(7):  # pelat rusuk besar terbuka seperti pintu
+        zz = -16 + k * 6.4
+        for sx in (-1, 1): m.add(tube([(sx * 17, 1, zz + 3), (sx * (13 + op * 5), 10.5, zz + 1), (sx * (5.2 + op * 7), 13.5 - op * 2, zz - 1.4)], [1.3, 2.3, .5], 7), "abyssP", B, m.new_part())
+    # perempuan di dalamnya
+    F = B @ T(0, 9.6 + op * 3, 2); m.add(lathe([(0, -17), (5.2, -16), (4.4, -6), (4.0, 2), (5.0, 8), (3.4, 11), (0, 12)], 14, .66), "labcoat", F, m.new_part()); m.add(ball(), "pale", F @ T(0, 1.0, 15.6) @ R("x", -p.get("bow", 18)) @ S(4.2, 4.0, 4.8), m.new_part())
+    hr = m.new_part(); m.add(ball(), "abyss", F @ T(0, -.9, 17.8) @ S(5.3, 4.8, 5.0), hr)
+    for sx in (-1, 1): m.add(tube([(sx * 3.6, 1.6, 17), (sx * 4.8, 2.0, 12), (sx * 4.4, 2.0, 4)], [1.5, 1.4, .3], 7), "abyss", F, hr); m.add(tube([(sx * 4.6, 0, 8), (sx * 9, 1, 10 + op * 3), (sx * 14, 0, 13 + op * 5)], [1.7, 1.4, 1.0], 8), "labcoat", F, m.new_part())
+    m.add(ball(), "glow", F @ T(0, 3.8, 6) @ S(1.6 + op * 1.4, 1.0, 1.9 + op * 1.4), m.new_part())
+    for sx in (-1, 1):
+        for k in range(3): m.add(tube([(sx * 1.4, 4.2, 6 - k), (sx * (7 + k * 2), 5, 9 - k * 7), (sx * 14, 3, 12 - k * 12)], [.6, .55, .3], 5), "vein", F, m.new_part())
+    # kepala ABYSS: rahang tegak di atasnya
+    hd = B @ T(0, 7, 34) @ R("x", -p.get("hx", 0)) @ R("z", p.get("hz", 0)); m.add(ball(16, 20), "abyss", hd @ T(0, -2, 6) @ S(13, 11, 11), m.new_part())
+    for i in range(9):
+        a = np.radians(-12 + i * 25.5); L = 1.35 if i in (1, 3, 5, 7) else .9; m.add(tube([(C(a) * 11, 6, 6 + Sn(a) * 9), (C(a) * 15, 0, 7 + Sn(a) * 13), (C(a) * 25 * L, -9, 8 + Sn(a) * 21 * L)], [2.6, 4.4, .4], 8, .7), "abyssP" if i % 2 else "abyss", hd, m.new_part())
+    m.add(tube([(-9, 4, 1 - jaw * 7), (0, 11, -3 - jaw * 9), (9, 4, 1 - jaw * 7)], [2.6, 3.4, 2.6], 9), "abyss", hd, m.new_part())
+    for i in range(9): a = (i - 4) * .3; m.add(tube([(Sn(a) * 11, 9 * C(a), 3.4), (Sn(a) * 10.6, 9.8 * C(a), -2.2 + abs(i - 4) * .5)], [1.3, .1], 5), "fang", hd, m.new_part()); m.add(tube([(Sn(a) * 9.6, 9.4 * C(a), -2 - jaw * 8), (Sn(a) * 9.4, 10 * C(a), 2.6 - jaw * 7)], [1.2, .1], 5), "fang", hd, m.new_part())
+    for sx in (-1, 1):
+        for k, (x, z_, r) in enumerate(((4.6, 9.4, 2.7), (8.4, 11.6, 1.6), (3.4, 14.2, 1.3))): m.add(ball(), "glow", hd @ T(sx * x, 8.6 - k * 1.0, z_) @ R("y", sx * 24) @ S(r, 1.0, r * .56), m.new_part())
+    # lengan tentakel
+    for sx in (-1, 1):
+        for k in range(4):
+            u = p.get("armL" if sx < 0 else "armR", .1); a = np.radians(-28 + k * 32); s_ = np.linspace(0, 1, 9); r = 40 + 8 * (k % 2)
+            e = np.array([sx * C(a) * r * (1 - u * .25), -4 + u * 16, 14 + Sn(a) * 34 + u * (26 - k * 6)]); b = np.array([sx * 13, -3, 6 + k * 7.0]); mid = (b + e) / 2 + np.array([sx * 6, -4, 13])
+            pt = (1 - s_)[:, None] ** 2 * b + 2 * (s_ * (1 - s_))[:, None] * mid + s_[:, None] ** 2 * e; pt[:, 0] += Sn(ph + k * 1.7 + s_ * 4) * 3.6 * s_; pt[:, 2] += C(ph + k + s_ * 3) * 3 * s_
+            m.add(tube(pt, list(4.0 * (1 - s_ * .66)), 9), "abyss" if k % 2 else "abyssP", B, m.new_part()); d = pt[-1] - pt[-3]; d = d / np.linalg.norm(d); m.add(tube([pt[-1] - d, pt[-1] + d * 5, pt[-1] + d * 13 + np.array([0, 0, -3])], [2.0, 2.0, .15], 7, .55), "fang", B, m.new_part())
+    return m
+
+
 # ---------------------------------------------------------------- set animasi
 def wave(n, f): return [f(PI2 * i / n) for i in range(n)]
 
@@ -536,10 +637,35 @@ def _avatar():
                 disabled=[avatar(dict(z=-4, op=1, hx=-20, armL=.8, armR=.8)), avatar(dict(z=-10, op=1, hx=10, sw=2)), avatar(dict(z=-16, op=.8, hx=26, sw=3, tilt=8)), avatar(dict(z=-20, op=.5, hx=32, sw=4, tilt=12)), avatar(dict(z=-21, op=.2, hx=34, sw=4, tilt=14))]), 136, 144, 68, 118
 
 
+def _glassback():
+    return dict(idle=wave(4, lambda a: glassback(dict(z=.6 * Sn(a), hx=5 * Sn(a)))), move=wave(6, lambda a: glassback(dict(ph=a, amp=1, z=.7 * abs(Sn(a)), roll=2 * Sn(a)))), windup=[glassback(dict(tilt=-10 * t, z=3 * t, jaw=t, op=t)) for t in (.4, .8, 1)],
+                attack=[glassback(dict(tilt=10, z=-2, jaw=1, op=1.2, dy=4)), glassback(dict(tilt=6, z=-2.5, jaw=.2, op=.8, dy=3)), glassback(dict(op=.3, z=-1))], hurt=[glassback(dict(tilt=-10, roll=8, dy=-2, op=.5)), glassback(dict(tilt=-4, op=.2))],
+                stun=wave(4, lambda a: glassback(dict(z=-3, roll=6 * Sn(a), op=1.1, spl=2, hx=-12))), disabled=[glassback(dict(z=-2, roll=12, op=.8, spl=2)), glassback(dict(z=-4, roll=20, op=1.3, spl=4)), glassback(dict(z=-5.4, roll=14, op=1.8, spl=6, hx=-20))]), 96, 80, 48, 54
+
+
+def _pulse():
+    return dict(idle=wave(6, lambda a: pulse(dict(z=1.6 * Sn(a), ph=a, chg=.5 + .3 * Sn(a)))), move=wave(6, lambda a: pulse(dict(z=1.6 * Sn(a), ph=a, amp=1.6, tilt=9, chg=.6))), windup=[pulse(dict(z=2 * t, reach=t, chg=.5 + t * .8, op=t, ph=t * 3)) for t in (.4, .8, 1)],
+                attack=[pulse(dict(op=1.4, chg=1.6, z=3, ph=1)), pulse(dict(op=1.0, chg=1.2, z=2, ph=2)), pulse(dict(op=.4, chg=.4, ph=3))], hurt=[pulse(dict(tilt=-18, roll=10, z=-2, chg=.1)), pulse(dict(tilt=-6, chg=.3))],
+                stun=wave(4, lambda a: pulse(dict(z=-7 + Sn(a), roll=10 * Sn(a), chg=.05, op=1, amp=.3, ph=a))), disabled=[pulse(dict(z=-5, roll=16, op=1, chg=.4)), pulse(dict(z=-11, roll=30, op=1.4, chg=.1, amp=.2)), pulse(dict(z=-12.6, roll=40, op=1.8, chg=0, amp=.1))]), 72, 72, 36, 54
+
+
+def _railstalk():
+    return dict(idle=wave(4, lambda a: railstalk(dict(ph=a, w=1.2, z=.4 * Sn(a), hx=4 * Sn(a)))), move=wave(6, lambda a: railstalk(dict(ph=a, w=2.0, amp=.6, spark=1 if a > 3 else 0))), windup=[railstalk(dict(curl=t, z=1.5 * t, jaw=t, tilt=-8 * t, ph=t, spark=t > .6)) for t in (.4, .8, 1)],
+                attack=[railstalk(dict(jaw=1, dy=6, spark=1, z=-1)), railstalk(dict(jaw=.7, dy=8, spark=1, z=-1, ph=1, w=.6)), railstalk(dict(jaw=.1, dy=5, w=.8, ph=2))], hurt=[railstalk(dict(roll=14, tilt=-8, jaw=.6, w=2, ph=1)), railstalk(dict(roll=5, w=1.4))],
+                stun=wave(4, lambda a: railstalk(dict(roll=70 + 6 * Sn(a), z=4, w=3, ph=a, jaw=.5))), disabled=[railstalk(dict(roll=30, z=2, w=3, ph=1, jaw=.6)), railstalk(dict(roll=100, z=3, w=4, ph=2, jaw=.8)), railstalk(dict(roll=150, z=3, w=5, ph=3, jaw=.3))]), 88, 80, 44, 50
+
+
+def _lasthost():
+    return dict(idle=wave(6, lambda a: lasthost(dict(ph=a, sw=1.0 * Sn(a), jaw=.12 + .1 * Sn(a), hz=4 * Sn(a), armL=.08 + .05 * Sn(a), armR=.08 - .05 * Sn(a)))), windup=[lasthost(dict(ph=t * 2, armL=t, armR=t, jaw=.2 + .6 * t, tilt=-8 * t, hx=-8 * t)) for t in (.35, .7, 1)],
+                attack=[lasthost(dict(ph=2.4, armL=.5, armR=.5, jaw=1, tilt=10, hx=10)), lasthost(dict(ph=3, armL=0, armR=0, jaw=.9, tilt=16, hx=16)), lasthost(dict(ph=3.4, jaw=.5, tilt=10, hx=8)), lasthost(dict(ph=4, jaw=.2, tilt=3))], crouch=wave(4, lambda a: lasthost(dict(ph=a, armL=1, armR=1, jaw=.8 + .2 * Sn(a), hx=-14))),
+                hurt=[lasthost(dict(ph=1, sw=-3, jaw=.9, tilt=-10, hx=-16, op=.5)), lasthost(dict(ph=1.6, sw=-1, jaw=.4, op=.2))], stun=wave(4, lambda a: lasthost(dict(ph=a * 1, op=1, jaw=.6, sw=2 * Sn(a), hx=22, tilt=6, bow=2, z=-4))),
+                disabled=[lasthost(dict(ph=1, op=1, jaw=1, hx=-20, armL=.9, armR=.9, bow=0)), lasthost(dict(ph=2, op=1.2, jaw=.8, hx=20, tilt=8, z=-6, bow=0)), lasthost(dict(ph=3, op=1.4, jaw=.5, hx=36, tilt=14, z=-13, sw=2, bow=4)), lasthost(dict(ph=4, op=1.6, jaw=.3, hx=46, tilt=18, z=-19, sw=3, bow=10))]), 176, 168, 88, 134
+
+
 MONSTERS = dict(hound=_hound, bulwark=_bulwark, weaver=_weaver, reclaimer=_reclaimer, stalker=_stalker, grazer=_grazer, sporeling=_sporeling, rift=_rift, matriarch=_matriarch, bloom=_bloom, maw=_maw, rootbound=_rootbound, grafted=_grafted, choir=_choir,
-                saint=_saint, greenmaw=_greenmaw, motherspore=_motherspore, avatar=_avatar)
-ONE_SIDE = {"matriarch", "choir", "greenmaw", "motherspore", "avatar"}
-WIDTH = dict(sporeling=512, hound=1024, reclaimer=768, matriarch=1024, choir=1024, weaver=1024, rift=1024, stalker=1024, avatar=1024, motherspore=1024, greenmaw=1024)
+                saint=_saint, greenmaw=_greenmaw, motherspore=_motherspore, avatar=_avatar, glassback=_glassback, pulse=_pulse, railstalk=_railstalk, lasthost=_lasthost)
+ONE_SIDE = {"matriarch", "choir", "greenmaw", "motherspore", "avatar", "lasthost"}
+WIDTH = dict(sporeling=512, hound=1024, reclaimer=768, matriarch=1024, choir=1024, weaver=1024, rift=1024, stalker=1024, avatar=1024, motherspore=1024, greenmaw=1024, glassback=1024, pulse=768, railstalk=1024, lasthost=1024)
 
 
 @lru_cache(None)

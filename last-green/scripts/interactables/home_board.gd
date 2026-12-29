@@ -5,6 +5,7 @@ extends Interactable
 
 
 func _init() -> void:
+	human_only = true
 	prompt = "ui.rumah_aman"
 
 

@@ -17,6 +17,7 @@ const ITEMS := {
 	"kartu_akses": [C.STORY, 1, {}], "inti_daya": [C.STORY, 1, {}], "foto": [C.STORY, 5, {}], "benih": [C.STORY, 1, {}],
 	"spesimen": [C.MATERIAL, 12, {}], "penawar": [C.MEDICINE, 5, {"health": 6.0, "cleanse": 65.0}], "parang_kebun": [C.WEAPON, 1, {"damage": 16.0, "stun": 0.05}],
 	"suar": [C.GADGET, 5, {"radius": 84.0, "duration": 9.0}], "masker": [C.UPGRADE, 1, {}], "pelat": [C.UPGRADE, 1, {"armor": 0.34}],
+	"penenang": [C.MEDICINE, 4, {"calm": 34.0, "effect": &"mual", "effect_time": 22.0}], "peti_medis": [C.STORY, 1, {}], "berkas_sam": [C.STORY, 1, {}],
 	"kaset": [C.STORY, 1, {}], "kunci_mal": [C.STORY, 1, {}], "data_verdant": [C.STORY, 5, {}], "benih_verdant": [C.STORY, 5, {}],
 }
 ## id -> [hasil, jumlah, tempat, bahan, penanda pembuka]
@@ -35,6 +36,8 @@ const RECIPES := {
 	"suar": ["suar", 2, S.WORKBENCH, {"kayu": 1, "kain": 1, "baterai": 1}, "kenal_raka"],
 	"parang_kebun": ["parang_kebun", 1, S.WORKBENCH, {"besi": 4, "kayu": 2, "kain": 1}, "bab2_mulai"],
 	"penawar": ["penawar", 1, S.KITCHEN, {"daun_obat": 1, "air_bersih": 1}, "bab2_mulai"],
+	"penenang": ["penenang", 1, S.KITCHEN, {"daun_obat": 2, "teh_herbal": 1}, "punya_abyss"],
+	"penenang_riset": ["penenang", 2, S.RESEARCH, {"spesimen": 3, "obat": 1}, "rumah_riset"],
 	"penawar_riset": ["penawar", 3, S.RESEARCH, {"spesimen": 2, "daun_obat": 1}, "rumah_riset"],
 	"pelat": ["pelat", 1, S.RESEARCH, {"besi": 6, "spesimen": 3, "kain": 2}, "rumah_riset"],
 	"obat_riset": ["obat", 2, S.RESEARCH, {"spesimen": 2, "daun_obat": 2}, "resep_riset"],
@@ -66,7 +69,13 @@ const ROBOTS := {
 		"attack_range": 46.0, "windup": 0.95, "active": 0.3, "recover": 1.0, "loot": {"spesimen": 1}, "extra_loot": {"kain": 0.4}},
 	"matriarch": {"family": "mutan", "health": 150.0, "tall": 76.0, "shadow": "l", "one_side": true, "elite": true, "damage": 16.0, "patrol_speed": 0.0, "chase_speed": 0.0, "body_radius": 18.0, "sight_range": 190.0, "sight_angle": 360.0, "notice_time": 0.8, "lose_time": 5.0,
 		"attack_range": 200.0, "windup": 0.85, "active": 0.4, "recover": 1.5, "knockback_resist": 1.0, "stun_resist": 1.0, "loot": {"spesimen": 4, "daun_obat": 2}, "extra_loot": {}},
+	"glassback": {"family": "mutan", "health": 118.0, "tall": 58.0, "shadow": "l", "damage": 17.0, "patrol_speed": 23.0, "chase_speed": 58.0, "body_radius": 13.0, "sight_range": 135.0, "sight_angle": 160.0, "notice_time": 0.7, "lose_time": 5.0,
+		"attack_range": 70.0, "windup": 0.9, "active": 0.35, "recover": 1.4, "knockback_resist": 0.85, "stun_resist": 0.6, "loot": {"spesimen": 2}, "extra_loot": {"plastik": 0.6, "daun_obat": 0.4}},
 	# --- hibrida
+	"pulse": {"family": "hibrida", "health": 52.0, "tall": 50.0, "damage": 9.0, "patrol_speed": 26.0, "chase_speed": 66.0, "body_radius": 10.0, "sight_range": 140.0, "sight_angle": 300.0, "notice_time": 0.6, "lose_time": 5.0,
+		"attack_range": 72.0, "windup": 0.95, "active": 0.3, "recover": 1.5, "loot": {"baterai": 2}, "extra_loot": {"spesimen": 0.5, "sekring": 0.25}},
+	"railstalk": {"family": "hibrida", "health": 60.0, "tall": 44.0, "damage": 16.0, "patrol_speed": 52.0, "chase_speed": 128.0, "body_radius": 10.0, "sight_range": 190.0, "sight_angle": 140.0, "notice_time": 0.5, "lose_time": 5.0,
+		"attack_range": 215.0, "windup": 0.72, "active": 0.42, "recover": 1.45, "knockback_resist": 0.3, "stun_resist": 0.15, "loot": {"besi": 2, "kabel": 1}, "extra_loot": {"spesimen": 0.4, "baterai": 0.4}},
 	"bloom": {"family": "hibrida", "health": 120.0, "tall": 52.0, "shadow": "l", "elite": true, "damage": 14.0, "patrol_speed": 26.0, "chase_speed": 60.0, "body_radius": 12.0, "sight_range": 165.0, "sight_angle": 130.0, "notice_time": 0.6, "lose_time": 5.0,
 		"attack_range": 92.0, "windup": 0.8, "active": 0.35, "recover": 1.4, "knockback_resist": 0.7, "stun_resist": 0.3, "loot": {"spesimen": 2, "besi": 2}, "extra_loot": {"baterai": 0.6}},
 	"maw": {"family": "hibrida", "health": 130.0, "tall": 56.0, "shadow": "l", "elite": true, "damage": 24.0, "patrol_speed": 30.0, "chase_speed": 86.0, "body_radius": 14.0, "sight_range": 1.0, "sight_angle": 10.0, "hearing": 1.8, "notice_time": 9.0, "lose_time": 4.0,

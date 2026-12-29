@@ -86,6 +86,17 @@ func _physics_process(delta: float) -> void:
 		_play("idle")
 
 
+## Terkena amukan ABYSS saat Sam kehilangan kendali. Tidak mati, tetapi tidak akan lupa.
+func struck(from: Vector2) -> void:
+	_hold = 2.4
+	_help = 60.0
+	global_position += (global_position - from).normalized() * 16.0
+	_play("defeat" if _sprite.sprite_frames.has_animation("defeat_s") else "hurt")
+	Fx.spawn("hit", global_position + Vector2(0, -18))
+	Sound.play("pemain_kena")
+	say("kawan.%s.dilukai" % who)
+
+
 func _assist() -> bool:
 	var p := Router.world.player
 	if who == "mira":

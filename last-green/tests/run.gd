@@ -80,6 +80,11 @@ func wait(sec: float) -> void:
 	await create_timer(sec, true, true).timeout
 
 
+func frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
 ## Masuk ke dunia tanpa transisi layar.
 func enter(level: String, marker := "masuk") -> Node:
 	var game := root.get_node("Game")

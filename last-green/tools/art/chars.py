@@ -30,8 +30,21 @@ mat("grey", ["#343543", "#55586a", "#7d8293", "#a8aeb8", "#d3d8da"])
 mat("gog", ["#7a4a1c", "#c98a2e", "#ffd86b", "#fff6c8"], spec=.8, bias=.1)
 mat("dark", ["#0f0f18", "#1a1b27", "#292b3a", "#3d4152", "#585e70"], line="#0b0a12")
 
+# --- SAM: mantel hitam bertudung, tali merah, kulit pucat; ABYSS: jaringan hitam bertulang pucat
+mat("skinS", ["#6d4450", "#a5756f", "#d3a596", "#efcdb8", "#fff0e0"], line="#2a1622", bias=.10, soft=1)
+mat("hairS", ["#0b0b13", "#15151f", "#22222f", "#383848", "#6d6c80"], spec=.34, line="#07070c", gain=.86, bias=-.03)
+mat("samcoat", ["#101019", "#1b1b27", "#2a2a39", "#3f3e50", "#5c5a6c"], line="#08080e")
+mat("samcoatD", ["#0b0b12", "#13131c", "#1e1e2a", "#2f2e3d", "#474556"], line="#07070b")
+mat("strap", ["#430c17", "#7a1521", "#b42630", "#dc4a44", "#f98a72"], line="#23070e")
+mat("shirtS", ["#1c1a22", "#2c2a34", "#44414c", "#625e69", "#878390"])
+mat("abyss", ["#050509", "#0c0b12", "#15131d", "#242030", "#4b4358"], spec=.55, noise=.10, line="#040408", gain=.92)
+mat("abyssP", ["#0b0a11", "#171420", "#262130", "#3d3649", "#6d6379"], spec=.45, noise=.12, line="#07060c")
+mat("fang", ["#6b5a62", "#a9988f", "#d9cbb6", "#f3e9d2", "#fffaea"], line="#1d141c", spec=.1)
+mat("redE", ["#a3081e", "#ee1f30", "#ff5a4a", "#ffd9c0"], emit=True, line="#2c040c")
+mat("vein", ["#5a0a18", "#96121f", "#d1252c", "#ff5444"], emit=True, line="#1c0409")
+
 CHAR = {
-    "player": dict(skin="skin", hair="hairA", eye=("#3a1b14", "#c9742a", "#ffd36b"), h=1.0, w=1.0, leg=1.0),
+    "player": dict(skin="skinS", hair="hairS", eye=("#1b0a10", "#d3202c", "#ff8a6a"), h=1.0, w=.97, leg=1.02),
     "mira": dict(skin="skin", hair="hairM", eye=("#12302c", "#2f9a78", "#9df0b5"), h=.96, w=.93, leg=.98),
     "raka": dict(skin="skin2", hair="hairR", eye=("#17131c", "#5b4636", "#b59468"), h=1.12, w=1.24, leg=1.08),
 }
@@ -61,7 +74,7 @@ def build(who, p):
     zl = leg_pts(-1, p["hipL"], p["splL"], p["kneeL"])[2]; zr = leg_pts(1, p["hipR"], p["splR"], p["kneeR"])[2]
     hipz = (-min(zl, zr) + 2.0) if p["ground"] else thigh + shin + 2.0
     root = R("z", p["yaw"]) @ T(p["dx"], p["dy"], hipz + p["dz"] + p["lift"]) @ R("y", p["side"]) @ R("x", -p["lean"] * .35)
-    boots = "boots" if who != "raka" else "dark"; pants = {"player": "pants", "mira": "teal", "raka": "pants"}[who]
+    boots = {"player": "samcoatD", "mira": "boots", "raka": "dark"}[who]; pants = {"player": "pants", "mira": "teal", "raka": "pants"}[who]
     # --- kaki
     for side, hip, spl, knee, ft in ((-1, p["hipL"], p["splL"], p["kneeL"], p["footL"]), (1, p["hipR"], p["splR"], p["kneeR"], p["footR"])):
         A = root @ T(side * 2.7 * W, 0, 0) @ R("x", hip) @ R("y", -side * spl); pt = m.new_part()
@@ -70,28 +83,24 @@ def build(who, p):
         m.add(limb(2.4 * W, 2.1 * W, shin * .62), pants, B, pt)
         bp = m.new_part(); m.add(limb(2.55 * W, 2.5 * W, shin * .5), boots, B @ T(0, 0, -shin * .5), bp)
         m.add(ball(), boots, B @ T(0, 1.5, -shin - .1) @ R("x", hip * -.45 + knee * .55 + ft) @ S(2.5 * W, 3.9 * W, 2.0), bp)
-        if who != "raka": m.add(tube([(0, 0, .5), (0, 0, -.9)], [3.0 * W, 3.0 * W], 12), "leather" if who == "player" else "cream", B @ T(0, 0, -shin * .46), bp)
+        if who != "raka": m.add(tube([(0, 0, .5), (0, 0, -.9)], [3.0 * W, 3.0 * W], 12), "strap" if who == "player" else "cream", B @ T(0, 0, -shin * .46), bp)
     # --- badan
     spine = root @ T(0, 0, 1) @ R("x", -p["lean"] * .65) @ R("z", p["twist"]); br = 1 + p["breath"] * .035; tp = m.new_part()
     th = 11.5 * H
     if who == "player":
-        m.add(lathe([(0, -1.5), (3.9, -1.2), (4.3, 1.5), (4.4, 5), (4.9, 8.5), (4.0, 11.2), (0, 12)], 16, .72), "shirtN", spine @ S(W * br, br, H), tp)
-        jp = m.new_part()  # jaket terbuka di depan
-        a = np.radians(np.linspace(118, 422, 17)); rows = []
-        for z, r, off in ((11.3, 4.4, 0), (9.0, 5.5, 0), (5.0, 5.5, .1), (1.5, 5.9, .2), (-2.6, 6.6 + abs(p["swing"]) * .5, .5)):
-            rows.append([(np.cos(t) * r, np.sin(t) * r * .78 - (off + p["swing"] * (.9 if z < 0 else .2)) * (np.sin(t) < 0), z) for t in a])
-        m.add(sheet(rows), "jacket", spine @ S(W * br, br, H), jp)
-        m.add(tube([(np.cos(t) * 6.6, np.sin(t) * 5.2 - (.5 + p["swing"] * .9) * (np.sin(t) < 0), -2.5) for t in a], [.7] * 17, 6), "jacketD", spine @ S(W * br, br, H), jp)
-        m.add(tube([(-3.9, 1.8, 0), (0, 3.6, -.2), (3.9, 1.8, 0)], [.9] * 3, 6), "leather", spine, tp)
+        m.add(lathe([(0, -1.5), (3.9, -1.2), (4.3, 1.5), (4.4, 5), (4.9, 8.5), (4.0, 11.2), (0, 12)], 16, .72), "shirtS", spine @ S(W * br, br, H), tp)
+        jp = m.new_part()  # mantel panjang terbuka di depan
+        a = np.radians(np.linspace(116, 424, 17)); rows = []; sw_ = p["swing"]
+        for z, r, off in ((11.3, 4.4, 0), (9.0, 5.6, 0), (5.0, 5.4, .1), (1.5, 5.7, .2), (-2.6, 6.4 + abs(sw_) * .5, .5), (-7.6, 7.3 + abs(sw_) * .9, 1.0 + p["scarf"] * 3.6)):
+            rows.append([(np.cos(t) * r, np.sin(t) * r * .8 - (off + sw_ * (1.4 if z < 0 else .2)) * (np.sin(t) < 0), z + (p["scarf"] * 2.4 if z < -5 and np.sin(t) < 0 else 0)) for t in a])
+        m.add(sheet(rows), "samcoat", spine @ S(W * br, br, H), jp)
+        for sx in (-1, 1): m.add(tube([(sx * 2.4, 4.6, 11), (sx * 2.8, 5.2, 6), (sx * 2.9, 5.0, 1), (sx * 3.2, 5.2, -4.6)], [.55] * 4, 6), "strap", spine @ S(W * br, br, H), m.new_part())
+        m.add(lathe([(4.7, .2), (4.9, 1.1), (4.7, 1.9)], 16, .8), "samcoatD", spine @ T(0, 0, -1.4), m.new_part()); m.add(box(), "metal", spine @ T(0, 4.2, -.4) @ S(2.0, .9, 1.6), m.new_part())
         hp = m.new_part()  # tudung di punggung
-        m.add(ball(), "jacketD", spine @ T(0, -3.6, 10.2 * H) @ R("x", 20) @ S(4.8, 2.6, 2.6), hp)
-        # tas ransel dan tunas dalam stoples
-        bp = m.new_part(); bk = spine @ T(0, -6.3, 5.2) @ R("x", p["swing"] * -3)
-        m.add(ball(), "pack", bk @ S(4.6, 2.7, 5.2), bp); m.add(ball(), "pack", bk @ T(0, -2.0, -1.4) @ S(3.4, 1.7, 2.6), m.new_part())
-        m.add(tube([(-4.8, 0, 0), (4.8, 0, 0)], [1.7, 1.7], 10), "scarf", bk @ T(0, .2, 5.6), m.new_part())
-        for sx in (-1, 1): m.add(tube([(sx * 3.0, -3.4, 10), (sx * 3.7, 0, 11.7), (sx * 3.7, 3.6, 9), (sx * 4.2, 3.7, 4), (sx * 4.6, 0, 1.6)], [.75] * 5, 6), "leather", spine, m.new_part())
-        j = bk @ T(-4.9, -1.2, -.6); m.add(cyl(), "glass", j @ S(1.7, 1.7, 3.0), m.new_part())
-        for ax, ay, az in ((0, 0, 3.2), (-1.7, .3, 2.6), (1.7, -.2, 2.7)): m.add(ball(), "plant", j @ T(ax * .8, ay, 2.6 + az) @ S(1.35, 1.2, 1.5), m.new_part())
+        m.add(ball(), "samcoatD", spine @ T(0, -3.4, 10.6 * H) @ R("x", 20) @ S(5.6, 3.2, 3.2), hp)
+        bp = m.new_part(); bk = spine @ T(0, -6.0, 4.6) @ R("x", sw_ * -3)  # tas kecil gelap
+        m.add(ball(), "samcoatD", bk @ S(3.9, 2.2, 4.2), bp); m.add(box(), "strap", bk @ T(0, -2.1, .6) @ S(5.6, .7, 1.0), m.new_part())
+        for sx in (-1, 1): m.add(tube([(sx * 3.0, -3.4, 10), (sx * 3.7, 0, 11.7), (sx * 3.7, 3.8, 9), (sx * 4.2, 3.9, 4), (sx * 4.6, 0, 1.6)], [.7] * 5, 6), "strap", spine, m.new_part())
     elif who == "mira":
         m.add(lathe([(0, 4), (3.7, 4.2), (4.2, 7), (4.4, 8.8), (3.5, 11.2), (0, 12)], 16, .74), "cream", spine @ S(W * br, br, H), tp)
         m.add(lathe([(0, -1.8), (4.4, -1.4), (4.5, 1.2), (3.7, 4.4), (0, 4.6)], 16, .76), "teal", spine @ S(W, 1, H), m.new_part())
@@ -108,7 +117,7 @@ def build(who, p):
         for sx, z in ((-1, 3.0), (1, 3.0), (-1, 7.0), (1, 7.0)): m.add(ball(), "olive", spine @ T(sx * 3.4 * W, 4.2, z) @ S(1.9, 1.1, 1.6), m.new_part())
         m.add(lathe([(5.0, .2), (5.3, 1.1), (5.0, 2.0)], 16, .8), "leather", spine @ T(0, 0, -1.2) @ S(W, 1, 1), m.new_part())
     # --- lengan
-    sleeve, fore, hand = {"player": ("jacket", "jacket", "leather"), "mira": ("cream", sk, "leather"), "raka": ("grey", "skin2", "dark")}[who]
+    sleeve, fore, hand = {"player": ("samcoat", "samcoat", "dark"), "mira": ("cream", sk, "leather"), "raka": ("grey", "skin2", "dark")}[who]
     wrist = None
     for side, sh, ro, el in ((-1, p["shL"], p["rolL"], p["elL"]), (1, p["shR"], p["rolR"], p["elR"])):
         A = spine @ T(side * (5.1 if who != "raka" else 5.6) * W, 0, 9.4 * H) @ R("x", sh) @ R("y", -side * ro); pt = m.new_part()
@@ -116,9 +125,10 @@ def build(who, p):
         m.add(limb(2.35 * W, 1.95 * W, lu), sleeve, A, pt)
         B = A @ T(0, 0, -lu) @ R("x", el)
         m.add(limb(1.95 * W, 1.65 * W, lf), fore, B, pt)
-        if who == "player": m.add(tube([(0, 0, -lf + .9), (0, 0, -lf - .3)], [2.15, 2.15], 10), "jacketD", B, m.new_part())
+        if who == "player": m.add(tube([(0, 0, -lf + 1.6), (0, 0, -lf + .7)], [2.05, 2.05], 10), "strap", B, m.new_part())
         hp = m.new_part(); m.add(ball(), hand, B @ T(0, .1, -lf - 1.2) @ S(1.85 * W, 1.85 * W, 2.0), hp)
         if side == 1: wrist = B @ T(0, .2, -lf - 1.4) @ R("x", p["wristR"])
+        if who == "player" and p.get("ab") and (side == 1 or p["ab"] > .5): infect(m, A, B, lu, lf, p["ab"], p["bob"] + side, m.new_part)
     if p["wpn"] == "staff":
         k = wrist @ R("x", 180 + p["wa"]) @ R("y", p["wb"]); wp = m.new_part()
         m.add(tube([(0, 0, -9), (0, 0, 15)], [.85, .85], 8), "steelD", k, wp)
@@ -146,15 +156,23 @@ def build(who, p):
     # --- syal
     if who == "player":
         sp = m.new_part(); rng = np.linspace(0, 2 * np.pi, 15)
-        m.add(tube([(np.cos(t) * 4.7, np.sin(t) * 3.9 + .3, 0.2 + .5 * np.sin(t)) for t in rng], [2.05] * 15, 9, cap=False), "scarf", neck @ T(0, 0, .3), sp)
-        sw = p["scarf"]
-        for off, ln, ph in ((-1.6, 1.0, 0), (1.2, .82, .9)):
-            rows = []
-            for i in range(8):
-                s = i / 7; back = -4.4 - s * (4.5 + sw * 9) * ln; z = -.2 - s * (8.5 - sw * 6.5) * ln + np.sin(s * 5 + ph + p["bob"]) * (.4 + sw * 1.5) * s; x = off + np.sin(s * 4 + p["bob"] * 1.3 + ph) * (.5 + sw) * s
-                rows.append([(x - 1.6 + .3 * s, back, z), (x, back - .35, z), (x + 1.6 - .3 * s, back, z)])
-            m.add(sheet(rows), "scarf", neck, m.new_part())
+        m.add(tube([(np.cos(t) * 4.7, np.sin(t) * 3.9 + .3, 0.2 + .5 * np.sin(t)) for t in rng], [2.05] * 15, 9, cap=False), "samcoatD", neck @ T(0, 0, .3), sp)
     return m, head, fp
+
+
+def infect(m, A, B, lu, lf, k, ph, part):
+    """Transformasi sebagian: jaringan hitam membungkus lengan, sulur menjulur dari pergelangan."""
+    m.add(limb(2.9, 2.5, lu), "abyss", A, part()); q = part(); m.add(limb(2.6, 3.0, lf + 1), "abyss", B, q)
+    for i in range(3): a = ph + i * 2.1; m.add(tube([(np.cos(a) * 2.4, np.sin(a) * 2.4, -1), (np.cos(a + 1) * 2.7, np.sin(a + 1) * 2.7, -lf * .5), (np.cos(a + 2) * 2.6, np.sin(a + 2) * 2.6, -lf)], [.35, .45, .3], 6), "vein", B, part())
+    for i in range(3): a = i * 2.1 + ph; L = (5 + 5 * k); m.add(tube([(0, 0, -lf - 1), (np.cos(a) * 2, np.sin(a) * 2, -lf - 1 - L * .5), (np.cos(a + .9) * 1.4, np.sin(a + .9) * 1.4, -lf - 1 - L)], [1.2, .9, .2], 7), "abyss", B, part())
+
+
+def burst(m, M, k, ph=0):
+    """Sulur yang meledak keluar dari punggung saat berubah wujud. k = 0..1."""
+    for i in range(9):
+        a = i / 9 * 2 * np.pi + ph; r = 6 + 17 * k; z = 10 + 9 * np.sin(i * 2.3 + ph) * k
+        m.add(tube([(0, -1, 7), (np.cos(a) * r * .5, np.sin(a) * r * .4 - 1, z * .8 + 5 * k), (np.cos(a + .35) * r, np.sin(a + .35) * r * .8, z + 4 * k * np.cos(i))], [1.9, 1.5, .25], 8), "abyss", M, m.new_part())
+    for i in range(4): a = i * 1.6 + ph; m.add(tube([(np.cos(a) * 4.5, np.sin(a) * 3.8, 1), (np.cos(a + .8) * 5.2, np.sin(a + .8) * 4.4, 6), (np.cos(a + 1.5) * 4.6, np.sin(a + 1.5) * 3.8, 11)], [.4, .6, .3], 6), "vein", M, m.new_part())
 
 
 def hair(who, m, head, hr, p):
@@ -166,6 +184,8 @@ def hair(who, m, head, hr, p):
         up = [((-3, -1, 7.6), (-6, -1, 11.0), (-10.8, -2.2, 8.8), 3.2), ((0, -1.5, 7.6), (-1.5, -2, 12.4), (-6.4, -4.5, 12.2), 3.6), ((3, -1, 7.6), (4, -1, 12.0), (8.8, -2.6, 11.0), 3.5), ((5, -2, 6), (10, -2, 8), (12.2, -3.4, 5.0), 2.7),
               ((-5, -2, 6), (-10, -2, 7), (-12.0, -3.4, 3.6), 2.7), ((0, -5, 6), (0, -11, 7.6), (1.4, -13, 3.4), 3.4), ((-4, -5, 3), (-7, -10, 2), (-7.4, -10.4, -4.6), 3.2), ((4, -5, 3), (7, -10, 2), (7.6, -10.2, -4.2), 3.2),
               ((0, -6, 0), (0, -10.5, -2), (-.6, -9.4, -8.0), 3.4), ((-3.5, -5, -1), (-5.5, -8.4, -4), (-5.4, -7.2, -8.6), 2.6), ((3.5, -5, -1), (5.5, -8.4, -4), (5.2, -7.2, -8.8), 2.6)]
+        sp += [((0, 5, 7.6), (1.0, 11.4, 5.0), (.2, 9.8, -2.4), 1.9), ((-4, 3, 7), (-8.6, 8.4, 5), (-8.4, 6.0, -3.2), 2.2)]
+        up += [((2, 0, 8), (5, 2, 12.6), (3.6, 4.6, 13.0), 2.2), ((-2, 1, 8), (-5, 3, 12.6), (-8.2, 4.2, 11.6), 2.2), ((-2, -6, 1), (-4, -11, -3), (-2.4, -10.4, -9.4), 2.8)]
         w = p["scarf"] * 1.2
         for a, b, c, r in sp: hair_spike(m, head, hr, m.new_part(), a, b, c, r)
         for a, b, c, r in up: hair_spike(m, head, hr, cap, a, b, (c[0], c[1] - w, c[2]), r)
@@ -326,6 +346,19 @@ def anims(who):
         f1 = pose(lean=20, hx=22, kneeL=104, kneeR=100, hipL=26, hipR=22, shL=16, shR=16, elL=20, elR=20, wpn=W, blink=True, scarf=.1)
         A["defeat"] = [A["hurt"][0], f0, f1, dict(f1, lean=34, hx=26), dict(f1, fall=.45, lean=30), dict(f1, fall=1.0, lean=6, hipL=8, hipR=14, kneeL=10, kneeR=24, hx=0, shL=120, shR=30, elL=30)]
         A["climb"] = [pose(hipL=62 if i % 2 else 16, hipR=16 if i % 2 else 62, kneeL=78 if i % 2 else 24, kneeR=24 if i % 2 else 78, shL=(150, 128, 104, 128)[i], shR=(104, 128, 150, 128)[i], elL=26, elR=26, lean=4, wpn=W, scarf=.05, side=(-3, 0, 3, 0)[i], ground=False, dz=(0, 1, 0, 1)[i] - 1) for i in range(4)]
+    if who == "player":
+        # ubah wujud: mencengkeram dada, lengan berubah dulu (sebagian), lalu sulur meledak menutupi badan
+        c0 = pose(wpn=W, lean=10, hx=12, shL=46, shR=52, elL=104, elR=108, rolL=-18, rolR=-20, kneeL=26, kneeR=22, hipL=20, hipR=10, blink=True, scarf=.2)
+        c1 = dict(c0, lean=22, hx=20, kneeL=62, kneeR=56, hipL=42, hipR=30, ab=.4)
+        c2 = pose(wpn=W, lean=-10, hx=-24, shL=-30, shR=-34, elL=30, elR=30, rolL=54, rolR=56, kneeL=30, kneeR=26, hipL=18, hipR=4, ab=1.0, bs=.55, mouth=1, scarf=.7, splL=9, splR=9)
+        A["transform"] = [c0, c1, dict(c1, ab=.8, bs=.2, bob=1), dict(c2, bob=1.6), dict(c2, bs=.8, bob=2.4), dict(c2, bs=1.0, bob=3.2, lift=1)]
+        # lengan ABYSS dalam wujud manusia
+        l0 = pose(wpn=W, twist=-34, shR=30, rolR=60, elR=70, shL=30, elL=60, lean=0, hipL=14, hipR=-10, kneeL=14, kneeR=12, hz=28, ab=.45, splL=8, splR=8)
+        l1 = pose(wpn=W, twist=24, shR=88, rolR=4, elR=4, shL=-24, elL=50, lean=14, hipL=36, hipR=-24, kneeL=36, kneeR=10, hz=-20, ab=.5, dy=3, scarf=.6, splL=8, splR=8)
+        A["partial"] = [l0, lerp_pose(l0, l1, .6), l1, dict(l1, bob=1), lerp_pose(l1, l0, .5)]
+        # kelelahan: berlutut, bahu naik turun
+        e0 = pose(wpn=W, lean=30, hx=22, hipL=78, hipR=8, kneeL=92, kneeR=96, shL=40, elL=30, rolL=6, shR=54, elR=20, rolR=2, scarf=.1, blink=True, mouth=1)
+        A["exhaust"] = [dict(e0, breath=.5 + .5 * s(pi2 * i / 6), hx=22 + 6 * s(pi2 * i / 6), lean=30 + 2 * s(pi2 * i / 6), blink=i % 3 != 0) for i in range(6)]
     n0 = A["idle"][0]
     it = pose(shR=62, elR=46, rolR=2, shL=8, elL=30, lean=13, hx=8, hipL=12, hipR=-6, kneeL=22, kneeR=18, wpn=W, scarf=.15)
     A["interact"] = [lerp_pose(n0, it, .5), it, dict(it, shR=54, elR=62, lean=15), lerp_pose(it, n0, .6)]
@@ -350,6 +383,7 @@ _build0 = build
 def build(who, p):  # noqa: F811
     m, head, fp = _build0(who, dict(p, yaw=0)); X = np.eye(4)
     if p.get("roll"): X = T(0, 0, 13.5) @ R("x", -p["roll"]) @ T(0, -3, -23)
+    if p.get("bs"): burst(m, T(0, 0, 16), p["bs"], p["bob"])
     if p.get("fall"): f = p["fall"]; X = T(0, -16 * f, 4.5 * f) @ R("x", -84 * f)
     X = R("z", p["yaw"]) @ X
     for i in range(len(m.v)):

@@ -19,6 +19,7 @@ const TEX := {"warm": "glow_warm", "cyan": "glow_cyan", "red": "glow_red", "gree
 var _t := randf() * 10.0
 var _night := 1.0
 var _on := true
+var _out := 0.0  ## sisa detik padam karena dayanya dimakan
 
 
 func _ready() -> void:
@@ -38,8 +39,8 @@ func _refresh() -> void:
 	if not is_inside_tree():
 		return
 	_on = condition == "" or Game.test(condition)
-	visible = _on
-	set_process(_on and flicker > 0.0)
+	visible = _on and _out <= 0.0
+	set_process((_on and flicker > 0.0) or _out > 0.0)
 	_paint(1.0)
 
 
@@ -60,7 +61,28 @@ func _paint(k: float) -> void:
 	modulate.a = strength * k * (_night if night_only else lerpf(0.55, 1.0, _night))
 
 
+func lit() -> bool:
+	return visible and _out <= 0.0 and modulate.a > 0.08
+
+
+## Lampu padam sementara. Kegelapan mendadak menarik perhatian yang berjaga di dekatnya.
+func put_out(time: float) -> void:
+	_out = time
+	_refresh()
+	Events.noise.emit(global_position, 120.0, &"lampu")
+
+
+func relight() -> void:
+	_out = 0.0
+	_refresh()
+
+
 func _process(delta: float) -> void:
+	if _out > 0.0:
+		_out -= delta
+		if _out <= 0.0:
+			relight()
+		return
 	_t += delta * 7.0
 	var n := sin(_t) * 0.5 + sin(_t * 2.7) * 0.3 + sin(_t * 6.1) * 0.2
 	_paint(1.0 - flicker * (0.5 + 0.5 * n))

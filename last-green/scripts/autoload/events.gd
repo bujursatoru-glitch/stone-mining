@@ -20,6 +20,10 @@ signal robot_destroyed(kind: StringName, at: Vector2)
 signal threat_changed(level: float)
 signal shake(strength: float)
 signal flash(color: Color)
+signal abyss_stage(now: int, before: int)  ## tahap Instability berubah
+signal abyss_changed(on: bool)  ## Sam berubah wujud
+signal abyss_challenge(action: String, time: float)  ## ABYSS mencoba mengambil alih; "" = selesai
+signal darken(amount: float, time: float)  ## layar menggelap (Blackout)
 signal boss_started(boss: Node2D)
 signal boss_health(ratio: float, phase: int)
 signal boss_ended(victory: bool)

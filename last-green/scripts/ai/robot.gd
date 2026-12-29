@@ -41,6 +41,8 @@ var _tries := 0
 var _far := 0.0
 var _jolt := 0.0  ## reaksi kena pukul: badan tersentak sesaat
 var _emote_tween: Tween
+var _fled := false  ## sudah pernah mundur
+var _called := 0.0  ## jeda sebelum boleh memanggil lagi
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var shadow: Sprite2D = $Shadow
@@ -84,6 +86,8 @@ func deploy(at: Vector2, points: PackedVector2Array, id: String) -> void:
 	velocity = Vector2.ZERO
 	veiled = false
 	slow = 0.0
+	_fled = false
+	_called = randf_range(0.0, 5.0)
 	_bar = 0.0
 	_reset_path()
 	visible = true
@@ -117,7 +121,7 @@ func change(to: String, arg: Dictionary = {}) -> void:
 	_reset_path()
 	state.enter(arg)
 	_shader("swap", 1.0)
-	_shader("eye", EYES["hunt"] if hunting() else (EYES["warn"] if to in ["investigate", "alert"] else CALM[data.family]))
+	_shader("eye", EYES["hunt"] if hunting() else (EYES["warn"] if to in ["investigate", "alert", "search", "retreat"] else CALM[data.family]))
 
 
 func state_name() -> String:
@@ -126,7 +130,7 @@ func state_name() -> String:
 
 ## Sedang memburu pemain?
 func hunting() -> bool:
-	return state_name() in ["alert", "chase", "attack", "recover"]
+	return state_name() in ["alert", "chase", "attack", "recover", "surround", "call"]
 
 
 func is_targetable() -> bool:
@@ -149,7 +153,7 @@ func near_player(d: float) -> bool:
 func threat() -> float:
 	if dead or not visible or veiled:
 		return 0.0
-	return 1.0 if hunting() else (0.35 if state_name() == "investigate" else 0.0)
+	return 1.0 if hunting() else (0.35 if state_name() in ["investigate", "search", "retreat"] else 0.0)
 
 
 # ---------------------------------------------------------------- gambar
@@ -294,6 +298,7 @@ func _physics_process(delta: float) -> void:
 		delta = _far
 	_far = 0.0
 	stun = maxf(stun - delta * 0.16, 0.0)
+	_called = maxf(_called - delta, 0.0)
 	slow = maxf(slow - delta, 0.0)
 	if not dead:
 		senses.tick(delta)
@@ -347,14 +352,15 @@ func take_hit(info: Dictionary) -> bool:
 	if factor < 0.2:
 		_deflect(info, factor)
 		return false
-	dmg *= factor * Game.weapon_match(data.family)
+	var fit: float = 1.0 if info.get("abyss", false) else Game.weapon_match(data.family)
+	dmg *= factor * fit
 	var sneak := not hunting() and state_name() != "disabled"
 	if sneak:
 		dmg *= 2.0
 	elif state_name() == "disabled":
 		dmg *= 1.35
 	health -= dmg
-	stun += float(info.get("stun", 0.0)) * (1.0 - data.stun_resist) * Game.weapon_match(data.family)
+	stun += float(info.get("stun", 0.0)) * (1.0 - data.stun_resist) * fit
 	_flash = 1.0
 	_bar = 3.0
 	_jolt = 0.2
@@ -369,7 +375,7 @@ func take_hit(info: Dictionary) -> bool:
 		Sound.play("kena_daging%d" % randi_range(1, 2), 2.0 if heavy else 0.0)
 		Fx.spawn("getah", at)
 	attack_kit.on_hit(info)
-	if Game.weapon == &"tongkat_kejut":
+	if Game.weapon == &"tongkat_kejut" and not info.get("abyss", false):
 		Fx.spawn("zap", at)
 		Sound.play("setrum", -8.0)
 	if sneak:
@@ -379,13 +385,32 @@ func take_hit(info: Dictionary) -> bool:
 	elif stun >= 1.0:
 		stun = 0.0
 		change("disabled", {"time": 1.7})
-	elif state_name() in ["patrol", "investigate", "return"]:
+	elif state_name() in ["patrol", "investigate", "return", "search"]:
 		senses.awareness = 1.0
 		senses.last_seen = from
 		change("alert", {"quick": true})
+	elif state_name() == "call":
+		change("recover", {"time": 0.5})
+	elif _should_flee():
+		_fled = true
+		change("retreat")
 	elif heavy and state_name() == "attack" and not attack_kit.committed:
 		change("recover", {"time": 0.5})
 	return true
+
+
+## Musuh biasa yang terluka parah mundur sekali. Yang besar dan yang tidak bisa bergerak tidak.
+func _should_flee() -> bool:
+	return not _fled and not data.elite and data.patrol_speed > 0.0 and health < data.health * 0.3 and data.health > 25.0 and state_name() in ["chase", "surround", "recover"] and Game.difficulty > Game.Difficulty.STORY
+
+
+## Boleh memanggil kawan: sendirian, baru melihat pemain, dan ada kawan yang belum tahu.
+func may_call() -> bool:
+	return _called <= 0.0 and data.patrol_speed > 0.0 and not data.elite and data.health > 20.0 and not near_player(80.0) and Router.world.robots.idle_near(self, 430.0) > 0 and Router.world.robots.hunters() <= 1
+
+
+func called() -> void:
+	_called = 16.0
 
 
 ## Pukulan mengenai perisai atau zirah.
@@ -399,7 +424,7 @@ func _deflect(info: Dictionary, factor: float) -> void:
 		_told = true
 		Events.toast.emit(tr("ui.kebal_pelindung"), &"i_perisai")
 	attack_kit.on_hit(info)
-	if state_name() in ["patrol", "investigate", "return"]:
+	if state_name() in ["patrol", "investigate", "return", "search"]:
 		senses.awareness = 1.0
 		senses.last_seen = info.from
 		change("alert", {"quick": true})

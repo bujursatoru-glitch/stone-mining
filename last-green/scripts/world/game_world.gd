@@ -17,6 +17,7 @@ var safe_spot := Vector2.INF  ## bila terisi, simpanan memakai titik ini, bukan 
 var _shots: Array[Projectile] = []
 var _tick := 0.0
 var _drop_n := 0
+var scent: Array[Vector2] = []  ## jejak langkah pemain, yang terbaru di belakang
 
 @onready var viewport: SubViewport = %World
 @onready var ui: GameUI = %UI
@@ -62,6 +63,7 @@ func load_level(id: String, marker: String) -> void:
 		level.queue_free()
 		viewport.remove_child(level)
 	_shots.clear()
+	scent.clear()
 	boss = null
 	Game.level_id = id
 	Game.marker = marker
@@ -106,6 +108,10 @@ func _physics_process(delta: float) -> void:
 		return
 	_tick = 0.2
 	fog.reveal(player.global_position)
+	if scent.is_empty() or scent[-1].distance_to(player.global_position) > 34.0:
+		scent.append(player.global_position)
+		if scent.size() > (26 if Weather.now() == Weather.Kind.CLEAR else 12):  # hujan menghapus jejak lebih cepat
+			scent.pop_front()
 	director.tick(0.2)
 	Events.threat_changed.emit(1.0 if boss else robots.threat())
 
@@ -122,6 +128,21 @@ func _bring_friend() -> void:
 	companion.who = who
 	companion.position = level.grid._grid.get_point_position(level.grid.nearest_free(player.position + Vector2(26, 8)))
 	level.objects.add_child(companion)
+
+
+## Titik-titik jejak setelah tempat tertentu; dipakai mutan untuk mengendus.
+func scent_after(at: Vector2, n: int) -> Array[Vector2]:
+	var best := -1
+	var best_d := 90.0
+	for i in scent.size():
+		if scent[i].distance_to(at) < best_d:
+			best_d = scent[i].distance_to(at)
+			best = i
+	var out: Array[Vector2] = []
+	if best >= 0:
+		for i in range(best + 1, mini(best + 1 + n * 2, scent.size()), 2):
+			out.append(scent[i])
+	return out
 
 
 func in_danger() -> bool:

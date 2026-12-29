@@ -1,77 +1,93 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ai/robot.gd" id="1_3r8dc"]
-[ext_resource type="Resource" path="res://data/characters/bulwark.tres" id="2_cg04f"]
-[ext_resource type="Shader" path="res://shaders/robot.gdshader" id="3_2jnuj"]
-[ext_resource type="SpriteFrames" path="res://assets/enemies/bulwark.tres" id="4_dy7wa"]
-[ext_resource type="Script" path="res://scripts/ai/states/patrol.gd" id="5_65iab"]
-[ext_resource type="Script" path="res://scripts/ai/states/investigate.gd" id="6_6io2h"]
-[ext_resource type="Script" path="res://scripts/ai/states/alert.gd" id="7_vhvva"]
-[ext_resource type="Script" path="res://scripts/ai/states/chase.gd" id="8_esdnr"]
-[ext_resource type="Script" path="res://scripts/ai/states/attack.gd" id="9_qxhap"]
-[ext_resource type="Script" path="res://scripts/ai/states/recover.gd" id="10_u27sv"]
-[ext_resource type="Script" path="res://scripts/ai/states/return.gd" id="11_yhs35"]
-[ext_resource type="Script" path="res://scripts/ai/states/disabled.gd" id="12_qhcu4"]
-[ext_resource type="Script" path="res://scripts/ai/states/lurk.gd" id="13_clx0q"]
+[ext_resource type="Script" path="res://scripts/ai/robot.gd" id="1_65iab"]
+[ext_resource type="Resource" path="res://data/characters/bulwark.tres" id="2_6io2h"]
+[ext_resource type="Shader" path="res://shaders/robot.gdshader" id="3_vhvva"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/bulwark.tres" id="4_esdnr"]
+[ext_resource type="Script" path="res://scripts/ai/states/patrol.gd" id="5_qxhap"]
+[ext_resource type="Script" path="res://scripts/ai/states/investigate.gd" id="6_u27sv"]
+[ext_resource type="Script" path="res://scripts/ai/states/alert.gd" id="7_yhs35"]
+[ext_resource type="Script" path="res://scripts/ai/states/chase.gd" id="8_qhcu4"]
+[ext_resource type="Script" path="res://scripts/ai/states/attack.gd" id="9_clx0q"]
+[ext_resource type="Script" path="res://scripts/ai/states/recover.gd" id="10_qyrks"]
+[ext_resource type="Script" path="res://scripts/ai/states/return.gd" id="11_wfea0"]
+[ext_resource type="Script" path="res://scripts/ai/states/disabled.gd" id="12_sx71b"]
+[ext_resource type="Script" path="res://scripts/ai/states/lurk.gd" id="13_sws05"]
+[ext_resource type="Script" path="res://scripts/ai/states/surround.gd" id="14_rthro"]
+[ext_resource type="Script" path="res://scripts/ai/states/retreat.gd" id="15_vjqq8"]
+[ext_resource type="Script" path="res://scripts/ai/states/call.gd" id="16_t4g6k"]
+[ext_resource type="Script" path="res://scripts/ai/states/search.gd" id="17_bgilx"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_qyrks"]
-shader = ExtResource("3_2jnuj")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7hf7u"]
+shader = ExtResource("3_vhvva")
 shader_parameter/eye = null
 shader_parameter/swap = null
 shader_parameter/flash = null
 shader_parameter/off = null
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_wfea0"]
+[sub_resource type="CircleShape2D" id="CircleShape2D_euqye"]
 resource_local_to_scene = true
 radius = 9.0
 
-[node name="Bulwark" type="CharacterBody2D" unique_id=1451300614]
+[node name="Bulwark" type="CharacterBody2D" unique_id=75030137]
 collision_layer = 4
 motion_mode = 1
-script = ExtResource("1_3r8dc")
-data = ExtResource("2_cg04f")
+script = ExtResource("1_65iab")
+data = ExtResource("2_6io2h")
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=277434884]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1386819839]
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=322475203]
-material = SubResource("ShaderMaterial_qyrks")
-sprite_frames = ExtResource("4_dy7wa")
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=267335423]
+material = SubResource("ShaderMaterial_7hf7u")
+sprite_frames = ExtResource("4_esdnr")
 animation = &"idle_s"
 centered = false
 offset = Vector2(-48, -64)
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=540277410]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=542736066]
 position = Vector2(0, -4)
-shape = SubResource("CircleShape2D_wfea0")
+shape = SubResource("CircleShape2D_euqye")
 
-[node name="Emote" type="Sprite2D" parent="." unique_id=1704718080]
+[node name="Emote" type="Sprite2D" parent="." unique_id=2079030895]
 visible = false
 
-[node name="States" type="Node" parent="." unique_id=1085706108]
+[node name="States" type="Node" parent="." unique_id=431330675]
 
-[node name="Patrol" type="Node" parent="States" unique_id=2030312586]
-script = ExtResource("5_65iab")
+[node name="Patrol" type="Node" parent="States" unique_id=1289821002]
+script = ExtResource("5_qxhap")
 
-[node name="Investigate" type="Node" parent="States" unique_id=345817830]
-script = ExtResource("6_6io2h")
+[node name="Investigate" type="Node" parent="States" unique_id=1422479359]
+script = ExtResource("6_u27sv")
 
-[node name="Alert" type="Node" parent="States" unique_id=284036193]
-script = ExtResource("7_vhvva")
+[node name="Alert" type="Node" parent="States" unique_id=1268163040]
+script = ExtResource("7_yhs35")
 
-[node name="Chase" type="Node" parent="States" unique_id=1578997622]
-script = ExtResource("8_esdnr")
+[node name="Chase" type="Node" parent="States" unique_id=850226725]
+script = ExtResource("8_qhcu4")
 
-[node name="Attack" type="Node" parent="States" unique_id=1586274331]
-script = ExtResource("9_qxhap")
+[node name="Attack" type="Node" parent="States" unique_id=895610838]
+script = ExtResource("9_clx0q")
 
-[node name="Recover" type="Node" parent="States" unique_id=1901315193]
-script = ExtResource("10_u27sv")
+[node name="Recover" type="Node" parent="States" unique_id=1239166901]
+script = ExtResource("10_qyrks")
 
-[node name="Return" type="Node" parent="States" unique_id=1897791968]
-script = ExtResource("11_yhs35")
+[node name="Return" type="Node" parent="States" unique_id=953339884]
+script = ExtResource("11_wfea0")
 
-[node name="Disabled" type="Node" parent="States" unique_id=1040854758]
-script = ExtResource("12_qhcu4")
+[node name="Disabled" type="Node" parent="States" unique_id=768559821]
+script = ExtResource("12_sx71b")
 
-[node name="Lurk" type="Node" parent="States" unique_id=259351463]
-script = ExtResource("13_clx0q")
+[node name="Lurk" type="Node" parent="States" unique_id=847701068]
+script = ExtResource("13_sws05")
+
+[node name="Surround" type="Node" parent="States" unique_id=175607512]
+script = ExtResource("14_rthro")
+
+[node name="Retreat" type="Node" parent="States" unique_id=271098794]
+script = ExtResource("15_vjqq8")
+
+[node name="Call" type="Node" parent="States" unique_id=1235968014]
+script = ExtResource("16_t4g6k")
+
+[node name="Search" type="Node" parent="States" unique_id=1207627193]
+script = ExtResource("17_bgilx")

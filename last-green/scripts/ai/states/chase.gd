@@ -1,16 +1,14 @@
 extends RobotState
 ## Mengejar sampai cukup dekat untuk menyerang; kehilangan jejak bila pemain lama tak terlihat.
-## Hanya beberapa musuh yang boleh menyerang bersamaan; sisanya mengitari pemain dan menunggu giliran.
+## Hanya beberapa musuh yang boleh menyerang bersamaan; sisanya mengepung (lihat surround) dan menunggu giliran.
 
 const BLOCKED_LIMIT := 2.6
 
 var _blocked := 0.0
-var _side := 1.0
 
 
 func enter(_arg := {}) -> void:
 	_blocked = 0.0
-	_side = 1.0 if r.get_instance_id() % 2 == 0 else -1.0
 
 
 func tick(delta: float) -> void:
@@ -21,7 +19,7 @@ func tick(delta: float) -> void:
 	if r.senses.since_seen > r.data.lose_time or _blocked > BLOCKED_LIMIT:
 		r.senses.awareness = 0.3
 		Sound.play_at("hilang_target", r.global_position)
-		r.change("investigate", {"at": r.senses.last_seen, "lost": true})
+		r.change("search")
 		return
 	var seen := r.senses.sees
 	var goal := p.global_position if seen else r.senses.guess()
@@ -30,7 +28,11 @@ func tick(delta: float) -> void:
 		if Router.world.robots.may_attack(r):
 			r.change("attack")
 			return
-		_circle(goal, delta)
+		r.change("surround")
+		return
+	if seen and d > 90.0 and r.may_call():
+		r.called()
+		r.change("call")
 		return
 	if r.attack_kit.chase(delta, d):
 		return
@@ -44,14 +46,6 @@ func tick(delta: float) -> void:
 		_blocked += delta  # tidak ada jalan ke pemain: jangan mendorong tembok selamanya
 	else:
 		_blocked = maxf(_blocked - delta, 0.0)
-	_walk_anim()
-
-
-func _circle(goal: Vector2, delta: float) -> void:
-	var from := (r.global_position - goal).normalized()
-	var ring := maxf(r.data.attack_range * 0.95, 46.0)
-	r.go_to(goal + from.rotated(0.55 * _side) * ring, r.data.chase_speed * 0.6, delta, 6.0)
-	r.face(goal - r.global_position)
 	_walk_anim()
 
 

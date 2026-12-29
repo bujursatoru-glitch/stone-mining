@@ -40,6 +40,10 @@ func see_now() -> bool:
 		return false
 	var to := p.global_position - r.global_position
 	var reach := r.data.sight_range * Game.enemy_sense_factor() * Weather.sight_factor()
+	if Router.world.level.night > 0.5:  # gelap menyulitkan kamera mesin, tidak bagi mutan
+		reach *= 0.85 if r.data.family == "helix" else 1.08
+	if p.abyss.on:  # wujud ABYSS besar dan mencolok
+		reach *= 1.15
 	if r.hunting():
 		reach *= 1.5
 	var d := to.length()

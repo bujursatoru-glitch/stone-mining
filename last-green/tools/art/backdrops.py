@@ -79,14 +79,50 @@ def over(*ls):
 def haze(l, col, a): o = l.copy(); m = o[..., 3] > 0; o[m, :3] = o[m, :3] * (1 - a) + hexc(col) * a; return o
 
 
+def moon(o, mx, my, r):
+    """Bulan darah: kawah gelap, tepi menyala, cahaya membakar kabut di sekitarnya."""
+    d = np.hypot(xx - mx, yy - my); g = np.clip(1 - (d - r) / 230, 0, 1) ** 2.2; g = np.floor(g * 9 + BAYER[yy % 4, xx % 4] * .9) / 9; o[..., :3] = np.clip(o[..., :3] + g[..., None] * np.array([118, 22, 26]), 0, 255); m = d < r
+    n = fbm(xx * .028, yy * .028, 0 * xx, 77, 5); t = np.clip((n - .30) * 2.0 + .20 * (1 - d / r) + .12 * (my - yy) / r + (BAYER[yy % 4, xx % 4] - .5) * .12, 0, .999); ramp = np.array([hexc(c) for c in ("#5c0e18", "#8a1720", "#b52228", "#d83a32", "#f0604a")]); o[m, :3] = ramp[(t[m] * 5).astype(int)]; e = m & (d > r - 1.6); o[e, :3] = hexc("#ff8a68"); return o
+
+
+def mist(seed, y, h, col, a):
+    """Pita kabut tipis yang bisa digeser menyambung (pola berulang tiap 800 px)."""
+    t = xx / W * 2 * np.pi; n = fbm(np.cos(t) * 2.2 + 9, np.sin(t) * 2.2 + 9, yy * .035, seed, 4); k = np.clip((n - .40) * 3.2, 0, 1) * np.clip(1 - abs(yy - y) / h, 0, 1); k = np.floor(k * 6 + BAYER[yy % 4, xx % 4] * .9) / 6; o = np.zeros((H, W, 4), np.float32); o[..., :3] = hexc(col); o[..., 3] = np.clip(k, 0, 1) * a; return o
+
+
+def stick(img, o, x, y, ax, ay):
+    h, w = img.shape[:2]; x0, y0 = int(x - ax), int(y - ay); X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(W, x0 + w), min(H, y0 + h); s = img[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0].astype(np.float32); a = s[..., 3:4] / 255
+    o[Y0:Y1, X0:X1, :3] = o[Y0:Y1, X0:X1, :3] * (1 - a) + s[..., :3] * a; o[Y0:Y1, X0:X1, 3] = np.maximum(o[Y0:Y1, X0:X1, 3], s[..., 3]); return o
+
+
+def giant(x, y, K, tint, a, rim="#ff5a48", pose_=None):
+    """Raksasa tentakel di kejauhan: rig The Last Host diperbesar, ditelan kabut, hanya matanya yang menyala."""
+    import monsters
+    m0 = monsters.lasthost(pose_ or dict(ph=2.2, jaw=.5, armL=.05, armR=.12, hz=-6, sw=-1.2)); m = Mesh(); m.merge(m0, S(K)); w, h = int(190 * K), int(180 * K); im, info = render(m, w, h, w // 2, int(h * .80), "char", ambient=.30, min_cov=8, inner=2.0, soft=1.4, return_info=True); im = im.astype(np.float32); k = im[..., 3] > 0
+    hot = np.isin(info["M"], [MATS["glow"]["id"]]) if "id" in MATS["glow"] else (im[..., 2] > 150) & (im[..., 1] > im[..., 0] + 20); im[k, :3] = im[k, :3] * (1 - a) + hexc(tint) * a; im[hot & k, :3] = np.array([255, 74, 58]); q = k & ~np.roll(k, 2, 0); im[q, :3] = im[q, :3] * .5 + hexc(rim) * .5
+    o = np.zeros((H, W, 4), np.float32); return stick(im, o, x, y, w // 2, int(h * .80))
+
+
+def roof(o):
+    """Atap datar di kanan bawah; Sam berdiri membelakangi kita dengan tentakel mulai keluar."""
+    import chars
+    o[318:, 470:, :3] = hexc("#0a070b"); o[318:, 470:, 3] = 255; o[316:319, 466:, :3] = hexc("#5a1a22"); o[316:319, 466:, 3] = 255
+    for k in range(5): x = 700 + k * 9; o[250 + k * 3:318, x:x + 2] = (*hexc("#0f0a0f"), 255)
+    p = chars.pose(wpn=None, scarf=.75, swing=.6, hx=-6, hz=14, splL=9, splR=9, shL=-6, shR=-6, rolL=24, rolR=24, ab=1.0, bs=.42, bob=1.0, yaw=-180 - 20); m0 = chars.build("player", p)[0]; K = 1.9; m = Mesh(); m.merge(m0, S(K)); w, h = int(100 * K), int(80 * K)
+    im = render(m, w, h, w // 2, int(h * .82), "char", ambient=.32, min_cov=8, inner=2.0, soft=1.4).astype(np.float32); k = im[..., 3] > 0; im[k, :3] = im[k, :3] * .72 + hexc("#120a10") * .28; q = k & ~(np.roll(k, 2, 0) & np.roll(k, -2, 1)); im[q, :3] = im[q, :3] * .3 + hexc("#ff5a48") * .7
+    stick(im, o, 508, 321, w // 2, int(h * .82))
+
+
 def layers():
     L = {}
-    dusk = ["#1c2340", "#2a3258", "#454470", "#74527e", "#ab637c", "#dc8470", "#f4b07a", "#fbd79a"]
-    L["judul_0"] = sky(dusk, 3, 70, (560, 214, 46, "#ffe6b0"), 4.2)
-    L["judul_1"] = haze(over(skyline(11, 330, 60, 150, 26, 60, "#7d5a7e", "#a87688", ruin=.35), tower(300, 330, 236, "#5f4a74", "#8a6486", "#ff8a78")), "#dc8470", .22)
-    L["judul_2"] = skyline(12, 350, 70, 190, 38, 84, "#3d3a62", "#6b5678", (["#ffcf8a"], "#322f54"), .03, .55, (["#3a5a52", "#4d7058"], .35), 26)
-    L["judul_3"] = skyline(14, 372, 50, 130, 60, 120, "#232643", "#3f3c5e", (["#ffcf8a"], "#1b1d36"), .0, .6, (["#24463c", "#386048", "#548050"], .8), 60)
-    L["judul_4"] = foliage(5, 330, 46, ["#101b28", "#152b30", "#1f4238", "#2f5f40", "#4f8a4c"], 1500)
+    # Judul v3: bulan darah di atas kota mati, raksasa hitam mengintai di balik kabut, Sam berdiri di atap.
+    red = ["#07060b", "#0d0910", "#170c14", "#260f18", "#3a121b", "#511720", "#6a1d24"]
+    a = sky(red, 3, 40, None, 3.4); a = moon(a, 596, 128, 84)
+    L["judul_0"] = over(a, haze(skyline(11, 330, 60, 150, 26, 60, "#2a141c", "#421a22", ruin=.55), "#511720", .25), tower(150, 330, 236, "#1b0f17", "#35161e", "#ff3b3f"), giant(612, 408, 2.35, "#2a0f17", .50))
+    L["judul_1"] = haze(skyline(12, 344, 50, 120, 38, 84, "#170d14", "#33151d", (["#ff5a4a"], "#110a10"), .015, .7), "#3a121b", .16)
+    L["judul_2"] = mist(17, 262, 70, "#4a1a22", 96)
+    q = np.zeros((H, W, 4), np.float32); q = over(q, skyline(14, 372, 40, 84, 70, 130, "#0b080d", "#241017", None, 0, .8, (["#15241c", "#1f3a28"], .5), 40)); roof(q); L["judul_3"] = q
+    L["judul_4"] = mist(23, 318, 60, "#1b0f16", 170)
     day = ["#3d7fb0", "#5a9cc4", "#7db8d2", "#a5d2dc", "#cde6e0", "#ecf2df"]
     L["cg_kota"] = over(sky(day, 8, 0, (640, 70, 24, "#fffbe0"), 5.0), haze(skyline(21, 330, 90, 190, 24, 54, "#7fa9c0", "#b4d2da"), "#cde6e0", .25), tower(400, 340, 280, "#b7cbd6", "#f0f8f4", "#3fd0d8"), skyline(22, 352, 70, 170, 36, 76, "#55789a", "#a9cadb", (["#e8fbf4", "#bfe6ea"], "#3f5f82"), .55, 0, (["#5fa04e", "#86c060"], .10), 14), skyline(23, 372, 40, 96, 50, 100, "#33496e", "#6f92b0", (["#ffe9b0", "#e8fbf4"], "#263858"), .5, 0, (["#3f8048", "#64a854"], .25), 20))
     night = ["#0b0d1e", "#11142b", "#1a1a38", "#2c1c40", "#4a1f44", "#6e2640"]

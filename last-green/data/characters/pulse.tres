@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="RobotData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/enemies/pulse.tres" id="1_m35hu"]
+[ext_resource type="Script" path="res://scripts/data/robot_data.gd" id="2_ovvcx"]
+
+[resource]
+script = ExtResource("2_ovvcx")
+id = &"pulse"
+frames = ExtResource("1_m35hu")
+family = "hibrida"
+health = 52.0
+damage = 9.0
+patrol_speed = 26.0
+chase_speed = 66.0
+body_radius = 10.0
+tall = 50.0
+sight_range = 140.0
+sight_angle = 300.0
+lose_time = 5.0
+attack_range = 72.0
+windup = 0.95
+active = 0.3
+recover = 1.5
+loot = Dictionary[StringName, int]({
+&"baterai": 2
+})
+extra_loot = Dictionary[StringName, float]({
+&"sekring": 0.25,
+&"spesimen": 0.5
+})

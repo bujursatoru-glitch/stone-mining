@@ -174,6 +174,52 @@ def bicara_ibu(): t = tt(.10); return (np.sin(2 * np.pi * 392 * t) + .35 * np.si
 def detak(): t = tt(.18); return seq((0, np.sin(2 * np.pi * 55 * t) * E(t, 22)), (.24, np.sin(2 * np.pi * 48 * t) * E(t, 20) * .8))
 
 
+# ---------------------------------------------------------------- v3: ABYSS dan penghuni baru
+def wet(d, lo, hi, k, dens=.35): t = tt(d); g = filt(noise(d), lo, hi) * E(t, k); return g * (.4 + .6 * (np.sin(2 * np.pi * (17 + 26 * t / d) * t) > dens - .5)) * np.minimum(1, t / .01)
+@fx(.85)
+def abs_ubah(): return np.tanh(add(growl(.95, 46, 92, .7, 1.6), wet(.75, 200, 2600, 4) * 1.6, seq((.42, sw(tt(.6), 150, 30, .5) * E(tt(.6), 5) * 1.6), (.42, crunch(.35, 12, 300, 5000) * 1.2))) * 1.2)
+@fx(.6)
+def abs_kembali(): d = .7; t = tt(d); return add((wet(d, 200, 1800, 3) * 1.2)[::-1], sw(t, 90, 210, 1.6) * np.sin(np.pi * t / d) * .5, seq((.5, filt(noise(.35), 300, 900) * np.sin(np.pi * tt(.35) / .35) * .5)))
+@fx(.62)
+def abs_sabet1(): return add(_whoosh(.24, 380, 2400, .6) * 1.1, wet(.2, 700, 5200, 13) * .5, np.sin(2 * np.pi * 70 * tt(.2)) * E(tt(.2), 18) * .4)
+@fx(.62)
+def abs_sabet2(): return add(_whoosh(.26, 300, 2000, .6) * 1.1, wet(.22, 600, 4600, 12) * .5, np.sin(2 * np.pi * 62 * tt(.22)) * E(tt(.22), 16) * .4)
+@fx(.6)
+def abs_cambuk(): return seq((0, _whoosh(.2, 240, 1500, .7)), (.13, crunch(.12, 34, 1200, 9000) * 1.1), (.14, wet(.22, 300, 2200, 9) * .7))
+@fx(.78)
+def abs_kena(): t = tt(.3); return np.tanh((sw(t, 170, 46, .5) * E(t, 11) * 1.3 + wet(.3, 250, 3600, 10) * 1.3 + crunch(.3, 30, 900, 7000) * .7) * 1.4)
+@fx(.6)
+def abs_rift(): d = .42; t = tt(d); return _whoosh(d, 1800, 180, .5) + sw(t, 260, 60, .4) * E(t, 7) * .6 + (wet(d, 500, 3000, 6) * .5)[::-1]
+@fx(.5)
+def abs_perisai(): return add(wet(.34, 180, 1400, 7) * 1.2, sw(tt(.34), 70, 130) * np.sin(np.pi * tt(.34) / .34) * .7)
+@fx(.7)
+def abs_tahan(): t = tt(.5); return add(_clang(210, .5, 9) * .6, sw(t, 120, 52, .5) * E(t, 7), wet(.3, 200, 1500, 9) * .8)
+@fx(.6)
+def abs_indra(): d = 1.3; t = tt(d); return sw(t, 58, 44) * np.sin(np.pi * np.minimum(1, t / .5) / 2) * E(t, 1.8) + np.sin(2 * np.pi * np.cumsum(520 + 240 * np.sin(2 * np.pi * 3.1 * t)) / SR) * E(t, 3.4) * .22 + growl(d, 40, 34, .5, 2, .5)
+@fx(.95)
+def abs_ledak(): d = 1.4; return np.tanh(add(growl(d, 74, 38, .85, 1.7, 1.5), sw(tt(.8), 170, 26, .4) * E(tt(.8), 4) * 1.6, crunch(.6, 7, 80, 3200) * 1.1) * 1.5)
+@fx(.34)
+def abs_bisik(): d = 1.7; t = tt(d); v = filt(noise(d), 1700, 4200) * (np.sin(2 * np.pi * 5.3 * t + 2 * np.sin(2 * np.pi * 1.7 * t)) > .1) + filt(noise(d), 700, 1300) * .6; return v * np.sin(np.pi * t / d) ** 1.5
+@fx(.8)
+def abs_detak(): b = lambda f: np.tanh(sw(tt(.22), f, 38, .4) * E(tt(.22), 13) * 2); return seq((0, b(96)), (.24, b(80) * .8), (.72, b(100)), (.95, b(84) * .8))
+@fx(.55)
+def abs_tahap(): d = 1.6; t = tt(d); return (np.sin(2 * np.pi * 73.4 * t) + np.sin(2 * np.pi * 77.8 * t) + .5 * np.sin(2 * np.pi * 311 * t) * E(t, 4)) * np.minimum(1, t / .05) * E(t, 1.8) * .5 + (wet(d, 400, 2400, 3) * .3)[::-1]
+@fx(.5)
+def bicara_abyss(): t = tt(.12); return np.tanh((2 * ((t * 74) % 1) - 1) * 1.4 + filt(noise(.12), 300, 1200) * .6) * np.sin(np.pi * t / .12)
+@fx(.6)
+def kaca_retak(): return add(*[seq((k * .035, bell(f, .4, .4, 17))) for k, f in enumerate((2100, 3300, 2700, 4100, 1700))], crunch(.3, 16, 2500, 11000, .25) * 1.2)
+@fx(.6)
+def kaca_geser(): d = .6; t = tt(d); return (np.sin(2 * np.pi * np.cumsum(880 + 260 * np.sin(2 * np.pi * 9 * t)) / SR) * .4 + filt(noise(d), 2400, 5200) * .5) * np.sin(np.pi * t / d)
+@fx(.7)
+def isap_daya(): d = 1.1; t = tt(d); return (np.sign(np.sin(2 * np.pi * np.cumsum(160 - 120 * t / d) / SR)) * .3 + sw(t, 900, 60, .5) * .5) * np.sin(np.pi * t / d) + crunch(d, 3, 2500, 9000, .03) * 1.4
+@fx(.75)
+def rel_jerit(): d = .9; t = tt(d); return np.tanh((np.sin(2 * np.pi * np.cumsum(1500 + 320 * np.sin(2 * np.pi * 13 * t) + 500 * t) / SR) * .5 + filt(noise(d), 1800, 7000) * .8) * np.sin(np.pi * np.minimum(1, t / d) ** .5) * 1.3)
+@fx(.95)
+def inang_raung(): d = 2.4; t = tt(d); return np.tanh((growl(d, 58, 30, .8, 1.2, 1.3) + filt(saws(311, t, (-.2, 0, .24), 3000), 500, 2600) * np.sin(np.pi * t / d) ** 2 * .7 + filt(saws(233, t, (-.2, .2), 2200), 300, 1500) * np.sin(np.pi * t / d) * .5) * 1.3)
+@fx(.95)
+def runtuh(): d = 2.8; t = tt(d); return np.tanh(filt(noise(d), 24, 420) * E(t, 1.4) * 2.4 + pad0(seq(*[(q, crunch(.5, 9, 60, 2200) * v) for q, v in ((0, 1.6), (.25, 1.1), (.55, 1.3), (1.0, .8), (1.5, .6))]), d))
+
+
 def suasana():
     """Angin kota, derit kabel, burung jauh; dengung ruangan; terowongan metro. Stereo berulang."""
     d = 32.6; t = tt(d); R = {}
