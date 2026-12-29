@@ -27,8 +27,8 @@ function Panel.mount(gui: ScreenGui)
 	overlay = make("TextButton", {
 		Name = "Latar",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Theme.Ink,
-		BackgroundTransparency = 0.45,
+		BackgroundColor3 = Theme.HudTrack,
+		BackgroundTransparency = 0.4,
 		AutoButtonColor = false,
 		Text = "",
 		Visible = false,
@@ -44,16 +44,18 @@ function Panel.create(name: string, titleKey: string, width: number, headerSpace
 		Position = UDim2.fromOffset(16, 8),
 		Size = UDim2.new(0, headerSpace, 0, 32),
 		Font = Theme.Display,
-		TextSize = 26,
-		TextColor3 = Theme.Paper,
+		TextSize = 27,
+		TextColor3 = Theme.Gold,
 	})
+	Kit.outline(Theme.HudTrack, 2).Parent = title
 	local header = make("Frame", {
 		Name = "Kepala",
 		Size = UDim2.new(1, 0, 0, 50),
 		BackgroundColor3 = Theme.Leaf,
 	}, {
-		Kit.corner(12),
-		make("Frame", { Name = "Sudut", Position = UDim2.new(0, 0, 1, -12), Size = UDim2.new(1, 0, 0, 12), BackgroundColor3 = Theme.Leaf }),
+		Kit.corner(14),
+		make("Frame", { Name = "Sudut", Position = UDim2.new(0, 0, 1, -14), Size = UDim2.new(1, 0, 0, 14), BackgroundColor3 = Theme.Leaf }),
+		make("Frame", { Name = "Lis", Position = UDim2.new(0, 0, 1, 0), Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = Theme.Gold }),
 		title,
 	})
 	Kit.button({
@@ -69,8 +71,8 @@ function Panel.create(name: string, titleKey: string, width: number, headerSpace
 	})
 	local body = make("ScrollingFrame", {
 		Name = "Isi",
-		Position = UDim2.fromOffset(0, 52),
-		Size = UDim2.new(1, 0, 1, -56),
+		Position = UDim2.fromOffset(0, 55),
+		Size = UDim2.new(1, 0, 1, -59),
 		BackgroundTransparency = 1,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -91,7 +93,7 @@ function Panel.create(name: string, titleKey: string, width: number, headerSpace
 		Visible = false,
 		ZIndex = 21,
 		Parent = overlay,
-	}, { Kit.corner(12), header, body })
+	}, { Kit.corner(14), Kit.stroke(Theme.Ink, 4), header, body })
 	Kit.scaled(frame)
 	Kit.onResize(function(viewport, scale)
 		frame.Size = UDim2.fromOffset(math.min(width, viewport.X / scale - 20), math.min(430, viewport.Y / scale - 12))

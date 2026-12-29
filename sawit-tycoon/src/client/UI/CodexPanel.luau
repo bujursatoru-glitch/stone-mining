@@ -21,8 +21,7 @@ local shownKey = ""
 local function pityRow(pity: number)
 	local bar = Kit.bar({ Position = UDim2.fromOffset(12, 34), Size = UDim2.new(1, -24, 0, 12) }, Theme.Purple, Theme.Paper)
 	bar.set(pity / Economy.PityLimit)
-	make("Frame", { LayoutOrder = 0, Size = UDim2.new(1, 0, 0, 74), BackgroundColor3 = Theme.PaperDim, Parent = panel.Body }, {
-		Kit.corner(10),
+	Kit.card({ LayoutOrder = 0, Size = UDim2.new(1, 0, 0, 74), Parent = panel.Body }, {
 		Kit.text({ Text = Store.text("pityTitle"), Font = Theme.Display, TextSize = 18, Position = UDim2.fromOffset(12, 7), Size = UDim2.new(0.7, 0, 0, 22) }),
 		Kit.text({
 			Text = `{pity}/{Economy.PityLimit}`,
@@ -49,8 +48,7 @@ local function mutationRow(order: number, id: string, count: number, rewards: nu
 			then Store.text("codexNext", { amount = milestone - count, price = Store.money(Economy.CodexReward[id][rewards + 1]) })
 			else Store.text("codexDone")
 	end
-	make("Frame", { LayoutOrder = order, Size = UDim2.new(1, 0, 0, 88), BackgroundColor3 = Theme.PaperDim, Parent = panel.Body }, {
-		Kit.corner(10),
+	Kit.card({ LayoutOrder = order, Size = UDim2.new(1, 0, 0, 88), Parent = panel.Body }, {
 		make("Frame", {
 			Position = UDim2.fromOffset(8, 8),
 			Size = UDim2.fromOffset(72, 72),

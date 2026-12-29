@@ -43,14 +43,12 @@ local function row(order: number, icon: ViewportFrame): (Frame, Frame)
 		Size = UDim2.new(1, -86 - 200, 1, -16),
 		BackgroundTransparency = 1,
 	}, { Kit.list(Enum.FillDirection.Vertical, 1, { VerticalAlignment = Enum.VerticalAlignment.Center }) })
-	local frame = make("Frame", {
+	local frame = Kit.card({
 		Name = "Baris",
 		LayoutOrder = order,
 		Size = UDim2.new(1, 0, 0, 84),
-		BackgroundColor3 = Theme.PaperDim,
 		Parent = panel.Body,
 	}, {
-		Kit.corner(10),
 		make("Frame", {
 			Name = "Bingkai",
 			Position = UDim2.fromOffset(8, 8),
@@ -147,7 +145,7 @@ local function upgradeRow(order: number, id: string)
 		Anchor = Vector2.new(1, 0.5),
 		Text = "",
 		TextSize = 19,
-		Color = Theme.Fruit,
+		Color = Theme.LeafLight,
 		Parent = frame,
 		OnClick = function()
 			Store.send("BuyUpgrade", id)

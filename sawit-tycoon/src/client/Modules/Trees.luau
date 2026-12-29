@@ -153,7 +153,7 @@ local function badge(view: View, key: string)
 	else
 		local mutation = Mutations[key]
 		gui.Size = UDim2.fromOffset(96, 24)
-		gui.StudsOffsetWorldSpace = Vector3.new(0, 11.5, 0)
+		gui.StudsOffsetWorldSpace = Vector3.new(0, 15, 0)
 		local tag = Instance.new("TextLabel")
 		tag.AnchorPoint = Vector2.new(0.5, 0.5)
 		tag.Position = UDim2.fromScale(0.5, 0.5)

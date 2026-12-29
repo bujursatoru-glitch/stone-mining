@@ -43,10 +43,11 @@ local function toast(text: string, color: Color3?)
 		LayoutOrder = math.floor(os.clock() * 100),
 		Size = UDim2.fromOffset(0, 30),
 		AutomaticSize = Enum.AutomaticSize.X,
-		BackgroundColor3 = Theme.Ink,
+		BackgroundColor3 = Theme.Hud,
 		Parent = toastHolder,
 	}, {
-		Kit.corner(8),
+		Kit.corner(12),
+		Kit.stroke(Theme.HudTrack, 2),
 		Kit.padding(12, 0),
 		make("Frame", { Name = "Tanda", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromOffset(8, 8), BackgroundColor3 = color or Theme.Gold }, { Kit.corner(4) }),
 		make("TextLabel", {

@@ -38,8 +38,7 @@ local function row(order: number, name: string): Frame
 		Size = UDim2.new(0.68, 0, 0, 42),
 		BackgroundTransparency = 1,
 	}, { Kit.list(Enum.FillDirection.Horizontal, 6, { HorizontalAlignment = Enum.HorizontalAlignment.Right }) })
-	make("Frame", { LayoutOrder = order, Size = UDim2.new(1, 0, 0, 54), BackgroundColor3 = Theme.PaperDim, Parent = panel.Body }, {
-		Kit.corner(10),
+	Kit.card({ LayoutOrder = order, Size = UDim2.new(1, 0, 0, 54), Parent = panel.Body }, {
 		Kit.text({ Text = name, Font = Theme.Bold, TextSize = 18, Position = UDim2.fromOffset(12, 0), Size = UDim2.new(0.32, -16, 1, 0) }),
 		holder,
 	})

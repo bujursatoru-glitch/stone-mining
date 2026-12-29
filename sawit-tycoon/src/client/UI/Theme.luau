@@ -1,18 +1,22 @@
 --!strict
--- Warna dan huruf. Papan toko tani: kayu gelap, kertas krem, merah buah sawit.
+-- Warna dan huruf. Pasar tropis: hijau lagun tua, kertas krem, emas, dan merah buah sawit.
 
 local Theme = {
 	Ink = Color3.fromRGB(36, 26, 22),
 	InkSoft = Color3.fromRGB(112, 90, 70),
-	Paper = Color3.fromRGB(255, 246, 224),
-	PaperDim = Color3.fromRGB(243, 227, 192),
-	Line = Color3.fromRGB(222, 200, 158),
-	Leaf = Color3.fromRGB(30, 84, 52),
-	LeafLight = Color3.fromRGB(64, 142, 70),
-	Fruit = Color3.fromRGB(214, 70, 28),
-	Gold = Color3.fromRGB(247, 186, 44),
-	Water = Color3.fromRGB(38, 124, 186),
-	Purple = Color3.fromRGB(126, 72, 184),
+	Hud = Color3.fromRGB(12, 66, 68), -- dasar pil HUD
+	HudTrack = Color3.fromRGB(6, 40, 44), -- alur bilah di HUD
+	Paper = Color3.fromRGB(255, 247, 226),
+	PaperDim = Color3.fromRGB(250, 232, 192),
+	Line = Color3.fromRGB(226, 200, 150),
+	Leaf = Color3.fromRGB(8, 104, 84),
+	LeafLight = Color3.fromRGB(44, 164, 72),
+	Fruit = Color3.fromRGB(232, 72, 36),
+	Gold = Color3.fromRGB(255, 194, 40),
+	Water = Color3.fromRGB(24, 136, 214),
+	Purple = Color3.fromRGB(134, 72, 208),
+	Orange = Color3.fromRGB(242, 128, 28),
+	Slate = Color3.fromRGB(84, 110, 140),
 	Disabled = Color3.fromRGB(150, 136, 118),
 	White = Color3.new(1, 1, 1),
 

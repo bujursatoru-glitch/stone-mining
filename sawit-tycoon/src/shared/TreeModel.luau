@@ -303,7 +303,7 @@ function TreeModel.build(options: Options): Model
 	if ripe and look.Extra then
 		local color = look.FruitColor or seed.FruitColor
 		if look.Extra == "Halo" then
-			halo(model, crown * CFrame.new(0, 3.9 * scale, 0), 1.9 * scale, color)
+			halo(model, crown * CFrame.new(0, 7.2 * scale, 0), 2.3 * scale, color)
 		elseif look.Extra == "Shards" then
 			for index = 1, 6 do
 				local angle = index / 6 * math.pi * 2

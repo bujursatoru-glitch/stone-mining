@@ -39,6 +39,33 @@ function Kit.stroke(color: Color3, thickness: number): UIStroke
 	return make("UIStroke", { Color = color, Thickness = thickness, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
 end
 
+-- Terang di atas, sedikit gelap di bawah: memberi volume pada bidang datar.
+function Kit.shade(amount: number?): UIGradient
+	local low = 1 - (amount or 0.18)
+	return make("UIGradient", {
+		Rotation = 90,
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(low, low, low)),
+	})
+end
+
+-- Garis tepi huruf supaya teks terang terbaca di atas warna apa pun.
+function Kit.outline(color: Color3, thickness: number?): UIStroke
+	return make("UIStroke", { Color = color, Thickness = thickness or 1.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual })
+end
+
+-- Kartu isi panel.
+function Kit.card(props: { [string]: any }, children: { Instance }): Frame
+	local defaults: { [string]: any } = { BackgroundColor3 = Theme.PaperDim }
+	for key, value in props do
+		defaults[key] = value
+	end
+	local list: { Instance } = { Kit.corner(12), Kit.stroke(Theme.Line, 2) }
+	for _, child in children do
+		table.insert(list, child)
+	end
+	return make("Frame", defaults, list)
+end
+
 function Kit.padding(x: number, y: number): UIPadding
 	return make("UIPadding", {
 		PaddingLeft = UDim.new(0, x),
@@ -169,11 +196,24 @@ function Kit.button(options: ButtonOptions): Button
 		TextXAlignment = Enum.TextXAlignment.Center,
 		Text = options.Text,
 	})
+	local textStroke = Kit.outline(color)
+	textStroke.Parent = label
 	local face = make("Frame", {
 		Name = "Muka",
 		Size = UDim2.new(1, 0, 1, -depth),
 		BackgroundColor3 = color,
-	}, { Kit.corner(9), label })
+	}, {
+		Kit.corner(12),
+		Kit.shade(0.2),
+		make("Frame", {
+			Name = "Kilap",
+			Position = UDim2.new(0, 5, 0, 3),
+			Size = UDim2.new(1, -10, 0.36, 0),
+			BackgroundColor3 = Theme.White,
+			BackgroundTransparency = 0.8,
+		}, { Kit.corner(9) }),
+		label,
+	})
 	local root = make("TextButton", {
 		Name = "Tombol",
 		AutoButtonColor = false,
@@ -183,7 +223,15 @@ function Kit.button(options: ButtonOptions): Button
 		AnchorPoint = options.Anchor or Vector2.zero,
 		LayoutOrder = options.Order or 0,
 		BackgroundColor3 = color:Lerp(Color3.new(0, 0, 0), 0.38),
-	}, { Kit.corner(9), face })
+	}, { Kit.corner(12), Kit.stroke(Theme.Ink, 2), face })
+	-- Teks gelap tidak perlu garis tepi
+	local function outline()
+		local shown = face.BackgroundColor3 :: Color3
+		textStroke.Color = shown:Lerp(Theme.Ink, 0.62)
+		textStroke.Enabled = label.TextColor3 ~= Theme.Ink
+	end
+	label:GetPropertyChangedSignal("TextColor3"):Connect(outline)
+	outline()
 	local enabled = true
 	local button: Button
 
@@ -218,6 +266,7 @@ function Kit.button(options: ButtonOptions): Button
 			if enabled then
 				face.BackgroundColor3 = value
 				root.BackgroundColor3 = value:Lerp(Color3.new(0, 0, 0), 0.38)
+				outline()
 			end
 		end,
 		setText = function(value: string)
@@ -229,6 +278,7 @@ function Kit.button(options: ButtonOptions): Button
 			local shown = if value then color else Theme.Disabled
 			face.BackgroundColor3 = shown
 			root.BackgroundColor3 = shown:Lerp(Color3.new(0, 0, 0), 0.38)
+			outline()
 		end,
 	}
 	if options.Parent then
@@ -240,7 +290,7 @@ end
 export type Bar = { Root: Frame, set: (number, Color3?) -> () }
 
 function Kit.bar(props: { [string]: any }, color: Color3, back: Color3?): Bar
-	local fill = make("Frame", { Name = "Isi", Size = UDim2.fromScale(0, 1), BackgroundColor3 = color }, { Kit.corner(4) })
+	local fill = make("Frame", { Name = "Isi", Size = UDim2.fromScale(0, 1), BackgroundColor3 = color }, { Kit.corner(4), Kit.shade(0.22) })
 	local defaults: { [string]: any } = {
 		Name = "Bilah",
 		BackgroundColor3 = back or Theme.Line,

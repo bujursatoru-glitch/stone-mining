@@ -33,8 +33,7 @@ local function heading(order: number, left: string, right: string?)
 end
 
 local function item(order: number, icon: ViewportFrame, name: string, detail: string, right: string, color: Color3?)
-	make("Frame", { LayoutOrder = order, Size = UDim2.new(1, 0, 0, 52), BackgroundColor3 = Theme.PaperDim, Parent = panel.Body }, {
-		Kit.corner(9),
+	Kit.card({ LayoutOrder = order, Size = UDim2.new(1, 0, 0, 52), Parent = panel.Body }, {
 		icon,
 		Kit.text({ Text = name, Font = Theme.Bold, TextSize = 17, TextColor3 = color or Theme.Ink, Position = UDim2.fromOffset(60, 6), Size = UDim2.new(0.6, -60, 0, 21) }),
 		Kit.text({ Text = detail, TextSize = 14, TextColor3 = Theme.InkSoft, Position = UDim2.fromOffset(60, 27), Size = UDim2.new(0.6, -60, 0, 18) }),

@@ -69,7 +69,18 @@ local function resolve(object, area, scale, result, clip, depth, order)
 		radius = if corner then math.min(corner.CornerRadius.Offset * own + corner.CornerRadius.Scale * math.min(width, height), math.min(width, height) / 2) else 0,
 		stroke = if stroke then { color = color(stroke.Color), size = stroke.Thickness } else nil,
 	}
+	local gradient = child(object, "UIGradient")
+	if gradient then
+		local keys = gradient.Color.Keypoints
+		entry.gradient = { color(keys[1].Value), color(keys[#keys].Value) }
+	end
 	if object:IsA("TextLabel") then
+		if stroke then
+			entry.stroke = nil
+			if stroke.Enabled then
+				entry.outline = { color = color(stroke.Color), size = stroke.Thickness }
+			end
+		end
 		local limit = child(object, "UITextSizeConstraint")
 		entry.text = object.Text
 		entry.textSize = (if limit then limit.MaxTextSize else object.TextSize) * own

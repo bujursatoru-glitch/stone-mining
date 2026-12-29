@@ -33,7 +33,7 @@ function Actions.start(gui: ScreenGui)
 		Size = UDim2.fromOffset(150, 70),
 		Text = "",
 		Font = Theme.Display,
-		TextSize = 27,
+		TextSize = 30,
 		Color = Theme.Fruit,
 		Order = 3,
 	})
@@ -48,6 +48,9 @@ function Actions.start(gui: ScreenGui)
 		Size = UDim2.new(1, -12, 0, 19),
 		Parent = primary.Face,
 	})
+	local subStroke = Kit.outline(Theme.Ink, 1.4)
+	subStroke.Transparency = 0.35
+	subStroke.Parent = sub
 	primary.Root.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
 			Interact.setHolding(true)
@@ -85,16 +88,16 @@ function Actions.start(gui: ScreenGui)
 	-- Kartu pohon
 	local cardTitle = Kit.text({ Font = Theme.Display, TextSize = 18, TextColor3 = Theme.Paper, Position = UDim2.fromOffset(12, 6), Size = UDim2.new(1, -78, 0, 21) })
 	local cardStatus = Kit.text({ Font = Theme.Bold, TextSize = 15, TextColor3 = Theme.Gold, Position = UDim2.fromOffset(12, 27), Size = UDim2.new(1, -78, 0, 18) })
-	local growth = Kit.bar({ Position = UDim2.fromOffset(12, 49), Size = UDim2.new(1, -78, 0, 6) }, Theme.Gold, Color3.fromRGB(84, 66, 56))
-	local healthBar = Kit.bar({ Position = UDim2.fromOffset(12, 59), Size = UDim2.new(1, -78, 0, 6) }, Theme.Water, Color3.fromRGB(84, 66, 56))
+	local growth = Kit.bar({ Position = UDim2.fromOffset(12, 49), Size = UDim2.new(1, -78, 0, 6) }, Theme.Gold, Theme.HudTrack)
+	local healthBar = Kit.bar({ Position = UDim2.fromOffset(12, 59), Size = UDim2.new(1, -78, 0, 6) }, Theme.Water, Theme.HudTrack)
 	local card = make("Frame", {
 		Name = "KartuPohon",
 		AnchorPoint = Vector2.new(1, 1),
 		Size = UDim2.fromOffset(262, 72),
-		BackgroundColor3 = Theme.Ink,
+		BackgroundColor3 = Theme.Hud,
 		Visible = false,
 		Parent = gui,
-	}, { Kit.corner(10), cardTitle, cardStatus, growth.Root, healthBar.Root })
+	}, { Kit.corner(14), Kit.stroke(Theme.HudTrack, 2), Kit.shade(0.3), cardTitle, cardStatus, growth.Root, healthBar.Root })
 	Kit.scaled(card)
 
 	-- Tebang butuh dua ketukan supaya tidak terpencet

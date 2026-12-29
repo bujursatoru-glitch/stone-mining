@@ -21,11 +21,11 @@ local MapBuilder = {}
 MapBuilder.NAME = "PetaKampungSawit"
 
 local COLOR = {
-	Grass = Color3.fromRGB(112, 190, 74),
+	Grass = Color3.fromRGB(98, 172, 72),
 	GrassDark = Color3.fromRGB(62, 150, 66),
-	GrassLight = Color3.fromRGB(158, 214, 88),
-	Field = Color3.fromRGB(134, 200, 78),
-	FieldLight = Color3.fromRGB(154, 212, 90),
+	GrassLight = Color3.fromRGB(146, 198, 84),
+	Field = Color3.fromRGB(116, 180, 74),
+	FieldLight = Color3.fromRGB(134, 194, 84),
 	Sand = Color3.fromRGB(250, 226, 164),
 	SandWet = Color3.fromRGB(222, 186, 124),
 	Foam = Color3.fromRGB(240, 252, 250),
@@ -241,7 +241,7 @@ local function buildIsland(map: Instance)
 	}
 	local function layer(name: string, grow: number, top: number, color: Color3, solid: boolean)
 		for index, lobe in lobes do
-			local disc = cylinder(ground, name, 0.3, (lobe[3] + grow) * 2, CFrame.new(lobe[1], top - 0.3 - index * 0.012, lobe[2]), color, nil, solid)
+			local disc = cylinder(ground, name, 0.3, (lobe[3] + grow) * 2, CFrame.new(lobe[1], top - 0.3 - index * 0.002, lobe[2]), color, nil, solid)
 			disc.CastShadow = false
 			if name == "Buih" then
 				tag(disc, "SawitBuih")
@@ -1022,7 +1022,7 @@ end
 local function applyLighting()
 	Lighting.ClockTime = 15.8
 	Lighting.GeographicLatitude = 12
-	Lighting.Brightness = 2.8
+	Lighting.Brightness = 2.2
 	Lighting.Ambient = Color3.fromRGB(120, 116, 132)
 	Lighting.OutdoorAmbient = Color3.fromRGB(150, 154, 172)
 	Lighting.ColorShift_Top = Color3.fromRGB(44, 30, 8)
