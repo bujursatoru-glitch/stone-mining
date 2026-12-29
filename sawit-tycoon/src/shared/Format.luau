@@ -59,12 +59,17 @@ function Format.percent(chance: number, language: string?): string
 	return text .. "%"
 end
 
-function Format.multiplier(value: number, language: string?): string
+-- 2.5 -> "2,5"
+function Format.decimal(value: number, language: string?): string
 	local text = string.gsub(string.gsub(string.format("%.2f", value), "0+$", ""), "%.$", "")
 	if language ~= "en" then
 		text = string.gsub(text, "%.", ",")
 	end
-	return "x" .. text
+	return text
+end
+
+function Format.multiplier(value: number, language: string?): string
+	return "x" .. Format.decimal(value, language)
 end
 
 function Format.time(seconds: number): string

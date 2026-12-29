@@ -180,7 +180,7 @@ function Formula.receipt(bag: { [string]: number }): ({ ReceiptLine }, number)
 			})
 		end
 	end
-	table.sort(lines, function(a, b)
+	table.sort(lines, function(a: ReceiptLine, b: ReceiptLine)
 		if a.Price ~= b.Price then
 			return a.Price > b.Price
 		end

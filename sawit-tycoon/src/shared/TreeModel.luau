@@ -3,6 +3,8 @@
 -- Tampilan mutasi dibaca dari Config.Mutations.Look, jadi varian baru tidak butuh kode baru
 -- selama memakai Shape / Extra yang sudah ada.
 --
+-- Semua bagian sengaja buram: bagian transparan mahal di ponsel.
+--
 -- Titik asal model = permukaan tanah di tengah petak.
 
 local Config = script.Parent.Config
@@ -17,6 +19,7 @@ export type Options = {
 	Prime: boolean?, -- Pohon Unggul (level 5)
 	Quality: string?, -- "Rendah" | "Sedang" | "Tinggi"
 	Variation: number?, -- angka acak tetap per petak supaya pohon tidak kembar
+	NoFruit: boolean?, -- pohon hiasan peta
 }
 
 local TreeModel = {}
@@ -29,7 +32,7 @@ local SHAPE: { [string]: { Trunk: number, Radius: number, Fronds: number, Length
 	Bibit = { Trunk = 0.3, Radius = 0.35, Fronds = 4, Length = 2.0, Width = 0.7, Lift = 62 },
 	Tunas = { Trunk = 1.0, Radius = 0.7, Fronds = 6, Length = 3.6, Width = 1.0, Lift = 54 },
 	Remaja = { Trunk = 2.6, Radius = 1.0, Fronds = 8, Length = 5.2, Width = 1.4, Lift = 46 },
-	Produktif = { Trunk = 5.4, Radius = 1.15, Fronds = 10, Length = 6.4, Width = 1.7, Lift = 40 },
+	Produktif = { Trunk = 5.6, Radius = 1.1, Fronds = 10, Length = 6.6, Width = 1.7, Lift = 46 },
 }
 
 local function newPart(parent: Instance, name: string, size: Vector3, cframe: CFrame, color: Color3, material: Enum.Material): Part
@@ -111,7 +114,7 @@ local function bunch(parent: Instance, origin: CFrame, scale: number, shape: str
 				origin * CFrame.Angles(math.sin(angle) * 0.75, angle, math.cos(angle) * 0.75) * CFrame.new(0, height * 0.3, 0),
 				if index % 2 == 0 then color2 else color,
 				material
-			).Transparency = 0.12
+			)
 		end
 		return
 	end
@@ -139,7 +142,7 @@ local function halo(parent: Instance, center: CFrame, radius: number, color: Col
 		newPart(
 			parent,
 			"Halo",
-			Vector3.new(radius * 0.66, 0.16, 0.3),
+			Vector3.new(radius * 0.68, 0.34, 0.5),
 			center * CFrame.Angles(0, angle, 0) * CFrame.new(0, 0, -radius),
 			color,
 			Enum.Material.Neon
@@ -189,7 +192,7 @@ function TreeModel.build(options: Options): Model
 		count = 7
 	end
 	local segments = if quality == "Rendah" or stage == "Bibit" then 2 else 3
-	local folded = quality ~= "Rendah"
+	local folded = quality == "Tinggi"
 	for index = 1, count do
 		local layer = index % 2
 		local lift = shape.Lift + (if layer == 0 then 16 else -12) + math.sin(index * 3.1 + variation) * 5
@@ -209,7 +212,7 @@ function TreeModel.build(options: Options): Model
 	end
 
 	-- Buah
-	if stage == "Produktif" then
+	if stage == "Produktif" and not options.NoFruit then
 		local detail = if quality == "Tinggi" then 5 elseif quality == "Sedang" then 3 else 1
 		local bunches = (if options.Prime then 4 else 3)
 		for index = 1, bunches do
@@ -236,7 +239,7 @@ function TreeModel.build(options: Options): Model
 	if ripe and look.Extra then
 		local color = look.FruitColor or seed.FruitColor
 		if look.Extra == "Halo" then
-			halo(model, crown * CFrame.new(0, 4.6 * scale, 0), 2.1 * scale, color)
+			halo(model, crown * CFrame.new(0, 3.9 * scale, 0), 1.9 * scale, color)
 		elseif look.Extra == "Shards" then
 			for index = 1, 6 do
 				local angle = index / 6 * math.pi * 2
@@ -248,7 +251,7 @@ function TreeModel.build(options: Options): Model
 					base * CFrame.Angles(0, angle, 0) * CFrame.new(0, size * 0.3, -radius * 1.5) * CFrame.Angles(math.rad(-28), 0.6, 0),
 					if index % 2 == 0 then color else look.FruitColor2 or color,
 					look.FruitMaterial
-				).Transparency = 0.12
+				)
 			end
 		elseif look.Extra == "Bara" then
 			for index = 1, 7 do
@@ -273,8 +276,8 @@ function TreeModel.build(options: Options): Model
 					size,
 					base * CFrame.Angles(0, angle, 0) * CFrame.new(0, 0.42 + index * 0.02, -(0.6 + index * 0.35)),
 					if index % 2 == 0 then color else look.FruitColor2 or color,
-					Enum.Material.Neon
-				).Transparency = 0.25
+					Enum.Material.SmoothPlastic
+				)
 			end
 		end
 	end
