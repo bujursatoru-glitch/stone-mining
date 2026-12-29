@@ -148,7 +148,7 @@ ibu/neutral: Jaringannya bisa diputus dari ruang ini, tapi pintunya hanya terkun
 ibu/neutral: Atau cabut akarnya: ABYSS. Semua yang tumbuh dari VERDANT akan mati bersamanya. Termasuk yang membuat jantungmu berdetak. || Or tear out the root: ABYSS. Everything grown from VERDANT dies with it. Including what keeps your heart beating.
 abyss/neutral: Atau aku memakan mesin itu. Aku bisa. Tapi untuk itu aku butuh seluruh dirimu. || Or I eat the machine. I can. But for that I need all of you.
 player/sad: Tidak ada cara yang keempat? || Is there no fourth way?
-ibu/happy: Kamu selalu tanya begitu waktu disuruh tidur. || You always asked that at bedtime.
+ibu/sad: Kamu selalu tanya begitu waktu disuruh tidur. || You always asked that at bedtime.
 -: Tangannya hangat. Lalu berhenti menggenggam. || Her hand is warm. Then it stops holding yours.
 * Kunci pintunya dari dalam. (Hentikan HELIX.) || Lock the door from inside. (Stop HELIX.) -> tutup {pilih_tutup}
 * Cabut ABYSS sampai akarnya. (Hancurkan sumber mutasi.) || Tear out ABYSS by the root. (Destroy the source.) -> sumber {pilih_sumber}

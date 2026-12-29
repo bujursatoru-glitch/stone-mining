@@ -43,6 +43,8 @@ func _write(id: String, d: RobotData, origin: Vector2) -> void:
 	spr.name = "Sprite"
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/robot.gdshader")
+	if id == "lasthost":
+		m.set_shader_parameter("rim", Color(0.86, 0.16, 0.26, 0.75))
 	spr.material = m
 	spr.sprite_frames = d.frames
 	spr.animation = &"idle_s"

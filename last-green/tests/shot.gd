@@ -88,6 +88,18 @@ func _act(what: String, router: Node) -> void:
 			for i in c[1].split("+").size():
 				var kind := c[1].split("+")[i]
 				router.world.robots.summon(kind, at + [Vector2(110, 0), Vector2(-110, 10), Vector2(0, -80), Vector2(20, 90), Vector2(-90, -70), Vector2(110, 80)][i], "bala:potret:%d" % i)
+		"abyss":  # abyss=rend+hound+maw=0.2=60 : wujud ABYSS sedang memakai jurus; angka terakhir Instability
+			var p: Node2D = router.world.player
+			var part := c[1].split("+")
+			router.world.robots._spawns.clear()
+			root.get_node("Game").instability = float(c[3]) if c.size() > 3 else 20.0
+			p.abyss.put(true)
+			for i in range(1, part.size()):
+				router.world.robots.summon(part[i], p.global_position + [Vector2(86, 6), Vector2(-120, -30), Vector2(30, 90)][i - 1], "bala:potret:%d" % i)
+			await _wait(0.4)
+			p.facing = 2
+			if part[0] != "idle":
+				p.change(part[0])
 	ui._sync()
 	await _wait(float(c[2]) if c.size() > 2 else 1.0)
 

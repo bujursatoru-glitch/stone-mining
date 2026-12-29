@@ -1,10 +1,10 @@
 # LAST GREEN
 
-RPG bertahan hidup 2D pixel art. Kamu Sena, pulang ke Blok C setelah kota diambil alih mesin penjaga. Cari ibumu, temukan
-penyintas lain, dan jaga tunas terakhir. Offline, satu pemain, bahasa Indonesia dan Inggris.
+RPG horor bertahan hidup 2D pixel art. Kamu Sam, pulang ke Blok C setelah kota diambil alih mesin dan mutasi. Di dalam tubuhmu ada
+ABYSS: ia membuatmu cukup kuat untuk bertahan, dan pelan-pelan mengambil alih. Offline, satu pemain, bahasa Indonesia dan Inggris.
 
-Versi 2.0.0 "Hardcore Mutation" berisi **cerita lengkap** dari Bab 1 sampai epilog, tiga keluarga monster, dan lima bos.
-Daftar bug yang ditemukan, sebabnya, dan uji pengulangannya ada di [docs/AUDIT_v2.md](docs/AUDIT_v2.md).
+Versi 3.0.0 "Sam: Abyss" berisi **cerita lima bab dengan tiga akhir**, wujud ABYSS, 20 jenis musuh, dan tujuh bos.
+Yang berubah, hasil uji, dan yang belum terbukti ada di [docs/AUDIT_v3.md](docs/AUDIT_v3.md); audit sebelumnya di [docs/AUDIT_v2.md](docs/AUDIT_v2.md).
 
 - Mesin: **Godot 4.7.2-stable**, GDScript, renderer Compatibility (OpenGL ES 3.0)
 - Target: Android 7.0 (API 24) ke atas, arm64-v8a dan armeabi-v7a, lanskap
@@ -25,20 +25,26 @@ Lewat terminal: `godot --headless --path . --import` lalu `godot --path .`
 | Menghindar | tombol biru | Spasi | B |
 | Interaksi | tombol tangan | E | A |
 | Alat (EMP, umpan) | tombol kiri atas gugus kanan | Q | RB |
+| Berubah menjadi ABYSS / cambuk sebagian | ketuk / tahan tombol mata merah | R | LB |
 | Slot cepat | tiga tombol bawah | 1 2 3 | D-pad |
 | Tas, peta, jeda | tombol kanan atas | Tab, M, Esc | Back, D-pad bawah, Start |
 
 Letak dan ukuran tombol sentuh serta tombol papan ketik bisa diubah di Sistem > Kontrol dan Kenyamanan.
 
+Dalam wujud ABYSS, tombol yang sama berubah arti: serang = Tendril Blade, kuat = Hook Lash, menghindar = Rift Step, alat = Abyss Guard.
+
 ## Isi versi ini
-- **14 area**: distrik perumahan, metro terendam, taman, mal, rumah kaca, HELIX, dan inti, ditambah tujuh interior yang bisa dimasuki.
-- **Cerita**: 6 misi utama berurutan (46 langkah), 9 misi sampingan, adegan pixel art, pilihan akhir, dan epilog.
-- **17 musuh biasa dan elite** dari tiga keluarga (robot HELIX, mutan organik, hibrida) serta **5 bos** bertahap. Tiap musuh punya gambar, pola,
-  tanda serangan, suara, dan kelemahan sendiri.
-- **4 kesulitan**: Story, Survivor, Nightmare, dan Extinction. Yang berubah bukan hanya angka: kerja sama musuh, kelangkaan bahan, ukuran tas, pola bos.
-- **Bertahan hidup**: lapar, haus, stamina, spora, kebisingan, cuaca (cerah, kabut, hujan, badai), senjata aus, 16 resep, 37 barang,
-  pohon keahlian, perabot rumah aman, dan malam pertahanan.
-- Simpan otomatis dan 3 slot manual. Simpanan versi 0.1.0 tetap bisa dilanjutkan.
+- **Wujud ABYSS**: berubah kapan saja selama ada tenaga. Tendril Blade, Hook Lash, Abyss Guard, Rift Step, Predator Sense, dan Overdrive.
+- **Instability** naik selama berubah: Resonance, Hunger, Override (tantangan kendali singkat), lalu Blackout. Tiap tahap punya tanda layar, suara, dan peringatan.
+  Turun dengan istirahat, obat penenang yang langka, atau pilihan cerita.
+- **Cerita lima bab**: Kota yang Tidak Menjawab, Suara dari Dinding, Rumah yang Hilang, Nama di Dalam Mesin, Jangan Biarkan Aku Berubah.
+  Rumah aman benar-benar hilang di Bab 3: orang, perabot, dan sebagian misinya ikut hilang, dan kamp di taman menggantikannya. Ada tiga akhir.
+- **16 area**: distrik, metro terendam, taman, mal, rumah kaca, RS Karantina, menara HELIX, inti, dasar reaktor, dan tujuh interior.
+- **20 jenis musuh** dari tiga keluarga dan **7 bos** bertahap. AI-nya berpatroli, menyelidik, menguntit, mengejar, mengepung, menyerang, mundur,
+  memanggil bantuan, dan mencari jejak terakhir; mereka bereaksi pada suara, cahaya, pintu, jejak, dan satu sama lain.
+- **4 kesulitan**: Cerita, Sulit, Mimpi Buruk, Abyss (terbuka setelah tamat). Yang berubah bukan hanya angka.
+- **Bertahan hidup**: lapar, haus, stamina, spora, kebisingan, cuaca, senjata aus, rakitan, keahlian, dan malam pertahanan.
+- Simpan otomatis dan 3 slot manual. Simpanan versi 0.1.0 dan 2.0.0 tetap bisa dilanjutkan.
 - Grafis Rendah/Seimbang/Tinggi, dan grafis turun sendiri bila ponsel tersendat (bisa dimatikan).
 
 ## Struktur folder
@@ -50,9 +56,9 @@ scenes/        boot, menu, dialog, pemain, musuh, bos, dunia (world/levels = tia
 scripts/
   autoload/    Events, Settings, DB, Game, SaveGame, Sound, Router
   player/      pemain dan tiap keadaannya     ai/      robot, indra, keadaan
-  boss/        arena, 5 bos, pola serangan    systems/ tas, rakit, misi, efek, serangan, pengatur ancaman
+  boss/        arena, 7 bos, pola serangan    systems/ tas, rakit, misi, efek, serangan, pengatur ancaman
   world/       area, kamera, jalur, properti  ui/      semua layar
-shaders/       garis tepi, kilat robot, goyangan daun
+shaders/       garis tepi, kilat robot, goyangan daun, warna dunia, Mirror
 tests/         uji otomatis dan bot pemain lewat sentuhan
 tools/         pembuat aset, data, area, dan naskah
 export/        skrip ekspor dan kunci uji
@@ -75,10 +81,13 @@ MENIT=30 godot --headless --fixed-fps 60 --path . -s tests/run.gd -- tahan   # k
 GRAFIK=0 godot --headless --fixed-fps 60 --path . -s tests/run.gd -- kinerja # biaya tiap area
 ```
 `data` data dan terjemahan · `aturan` tas, rakit, misi, simpanan · `area` jangkauan, pintu, dan penghalang · `robot` perilaku robot ·
-`musuh` pola tiap musuh · `bos` lima bos · `regresi` bug yang pernah ada · `layar` alur judul sampai muat simpanan ·
+`musuh` pola tiap musuh · `bos` tujuh bos · `abyss` wujud ABYSS dan Instability · `regresi` bug yang pernah ada · `layar` alur judul sampai muat simpanan ·
 `tamat` cerita penuh · `tahan` memori dan stabilitas · `kinerja` waktu muat, waktu bingkai, panggilan gambar.
 
 Galat skrip di tengah uji dihitung sebagai gagal.
+
+**Ruang uji yang bisa dimainkan**: buka `tests/ruang_uji.tscn` di editor lalu tekan F6. Panelnya memanggil musuh apa pun, memulai tiap bos, mengatur
+tenaga dan Instability, serta membuka adegan cerita penting. Simpanan pemain tidak tersentuh, dan ruang ini tidak ikut masuk APK.
 
 ## Ekspor APK
 Sekali saja:
@@ -99,9 +108,10 @@ nama paket tidak bisa diganti setelah terbit di Play Store. Play Store juga memi
 ## Batasan yang diketahui
 - **Belum pernah dijalankan di Android.** Tidak ada ponsel untuk menguji, dan emulator tidak bisa menyala di mesin pengembangan ini (tanpa KVM).
   Pemasangan, laju gambar, panas, dan baterai di ponsel belum terukur.
-- Keseimbangan pertarungan baru diuji oleh bot, belum oleh pemain. Bot sering kalah berkali-kali dari bos di Extinction.
+- Keseimbangan pertarungan baru diuji oleh bot, belum oleh pemain. Bot kalah 0 kali di Cerita dan 7 sampai 9 kali di dua tingkat tersulit sebelum tamat.
 - Musik dan efek suara dibuat dengan program dan belum pernah didengarkan manusia.
 - Satu crash di utas audio mesin pernah terlihat sekali dan sebabnya belum terbukti (C-01 di dokumen audit).
+- PRD v3 menyebut area pabrik dan siklus siang-malam yang berjalan sendiri. Area pabrik belum ada, dan siang-malam di sini mengikuti cerita.
 - Belum ada AAB, kunci rilis, dan ikon khusus toko untuk Play Store.
 
 ## Lisensi pihak ketiga

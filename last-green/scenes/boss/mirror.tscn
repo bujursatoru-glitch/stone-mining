@@ -14,7 +14,7 @@ shader_parameter/off = null
 [sub_resource type="CircleShape2D" id="CircleShape2D_g7s6t"]
 radius = 20.0
 
-[node name="Mirror" type="CharacterBody2D" unique_id=20364595]
+[node name="Mirror" type="CharacterBody2D" unique_id=932660398]
 collision_layer = 4
 motion_mode = 1
 script = ExtResource("1_sw1ye")
@@ -26,15 +26,15 @@ armor = Vector2(0.8, 1)
 open_factor = 1.6
 family = "hibrida"
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1791781811]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=700161166]
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1011546599]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=134007381]
 material = SubResource("ShaderMaterial_hxsrl")
 sprite_frames = ExtResource("3_4pi13")
 animation = &"idle_s"
 centered = false
 offset = Vector2(-64, -84)
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=1083899625]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=885918585]
 position = Vector2(0, -8)
 shape = SubResource("CircleShape2D_g7s6t")

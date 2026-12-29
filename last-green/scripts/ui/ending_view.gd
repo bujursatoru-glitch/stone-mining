@@ -5,6 +5,7 @@ extends Control
 var _t := 0.0
 var _bg: TextureRect
 var _text: Label
+var _shade: TextureRect
 var _lines: Array = []
 var _i := -1
 var _hold := 0.0
@@ -60,12 +61,24 @@ func _ready() -> void:
 	_bg.modulate = Color(0.0, 0.0, 0.0)
 	add_child(_bg)
 	create_tween().tween_property(_bg, "modulate", Color(0.72, 0.68, 0.74), 3.0)
+	# Kalimat di bagian bawah, di atas bayangan, supaya tokoh di gambar tidak tertutup.
+	var shade := GradientTexture2D.new()
+	shade.gradient = Gradient.new()
+	shade.gradient.colors = PackedColorArray([Color(0.02, 0.01, 0.03, 0.0), Color(0.02, 0.01, 0.03, 0.88)])
+	shade.fill_to = Vector2(0, 1)
+	_shade = TextureRect.new()
+	_shade.texture = shade
+	_shade.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
+	_shade.offset_top = -132
+	_shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	add_child(_shade)
 	_text = UiKit.outlined(UiKit.label("", 15, UiKit.CREAM, true), 6)
 	_text.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_text.offset_left = 90
 	_text.offset_right = -90
 	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_text.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_text.offset_bottom = -30
 	_text.modulate.a = 0.0
 	add_child(_text)
 	_lines = pages()

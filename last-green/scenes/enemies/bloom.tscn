@@ -24,70 +24,71 @@ shader_parameter/eye = null
 shader_parameter/swap = null
 shader_parameter/flash = null
 shader_parameter/off = null
+shader_parameter/rim = null
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_3vs38"]
 resource_local_to_scene = true
 radius = 9.0
 
-[node name="Bloom" type="CharacterBody2D" unique_id=65640035]
+[node name="Bloom" type="CharacterBody2D" unique_id=712787085]
 collision_layer = 4
 motion_mode = 1
 script = ExtResource("1_c50ry")
 data = ExtResource("2_olvo8")
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=244839]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1322494239]
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1177940442]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1003501786]
 material = SubResource("ShaderMaterial_a2u7k")
 sprite_frames = ExtResource("4_x1ufg")
 animation = &"idle_s"
 centered = false
 offset = Vector2(-48, -62)
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=637416627]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=898354312]
 position = Vector2(0, -4)
 shape = SubResource("CircleShape2D_3vs38")
 
-[node name="Emote" type="Sprite2D" parent="." unique_id=527262927]
+[node name="Emote" type="Sprite2D" parent="." unique_id=1883754770]
 visible = false
 
-[node name="States" type="Node" parent="." unique_id=115307430]
+[node name="States" type="Node" parent="." unique_id=535746701]
 
-[node name="Patrol" type="Node" parent="States" unique_id=2120233764]
+[node name="Patrol" type="Node" parent="States" unique_id=1423882698]
 script = ExtResource("5_1ea7n")
 
-[node name="Investigate" type="Node" parent="States" unique_id=1225959492]
+[node name="Investigate" type="Node" parent="States" unique_id=1158012453]
 script = ExtResource("6_74wbg")
 
-[node name="Alert" type="Node" parent="States" unique_id=1342641682]
+[node name="Alert" type="Node" parent="States" unique_id=860975197]
 script = ExtResource("7_nnvgc")
 
-[node name="Chase" type="Node" parent="States" unique_id=848635946]
+[node name="Chase" type="Node" parent="States" unique_id=769183139]
 script = ExtResource("8_07jno")
 
-[node name="Attack" type="Node" parent="States" unique_id=1108841278]
+[node name="Attack" type="Node" parent="States" unique_id=1560515674]
 script = ExtResource("9_nosx3")
 
-[node name="Recover" type="Node" parent="States" unique_id=510025651]
+[node name="Recover" type="Node" parent="States" unique_id=359579089]
 script = ExtResource("10_3bmps")
 
-[node name="Return" type="Node" parent="States" unique_id=1677295854]
+[node name="Return" type="Node" parent="States" unique_id=910273780]
 script = ExtResource("11_okh24")
 
-[node name="Disabled" type="Node" parent="States" unique_id=997424902]
+[node name="Disabled" type="Node" parent="States" unique_id=1858390135]
 script = ExtResource("12_4o5ep")
 
-[node name="Lurk" type="Node" parent="States" unique_id=133972297]
+[node name="Lurk" type="Node" parent="States" unique_id=1165669448]
 script = ExtResource("13_qcvfj")
 
-[node name="Surround" type="Node" parent="States" unique_id=919344271]
+[node name="Surround" type="Node" parent="States" unique_id=21325892]
 script = ExtResource("14_8no6h")
 
-[node name="Retreat" type="Node" parent="States" unique_id=584136386]
+[node name="Retreat" type="Node" parent="States" unique_id=1714381100]
 script = ExtResource("15_6qhqh")
 
-[node name="Call" type="Node" parent="States" unique_id=2049613518]
+[node name="Call" type="Node" parent="States" unique_id=1063578521]
 script = ExtResource("16_xbwvj")
 
-[node name="Search" type="Node" parent="States" unique_id=75955812]
+[node name="Search" type="Node" parent="States" unique_id=726552298]
 script = ExtResource("17_sky0g")

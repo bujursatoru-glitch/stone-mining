@@ -366,7 +366,12 @@ func _ending(b: Bot) -> bool:
 	await b.frames(60)
 	await b.snap("tamat_ringkasan")
 	b.note("tamat; misi selesai: %s" % [Game.quests.done])
-	return Game.flag("tamat")
+	var done := Game.flag("tamat")
+	# Keputusan bisa diulang dari simpanan tepat sebelum percakapan terakhir.
+	await b.press(t.root.tr("ui.ulang_pilihan"))
+	t.ok(await t.until(func() -> bool: return not Router.busy and Router.world != null and not Game.flag("keputusan"), 6.0), "kembali ke sebelum keputusan")
+	t.ok(Game.flag("inang_kalah") and Game.quests.step(&"bab5").get("id", "") == "ibu", "Ibu menunggu di sana")
+	return done
 
 
 ## Tiga misi sampingan, dari percakapan pertama sampai hadiah.

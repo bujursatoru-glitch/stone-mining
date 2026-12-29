@@ -3,6 +3,7 @@ extends Node
 ## Wujud ABYSS milik Sam: tenaga, Instability, tantangan kendali (Override), kehilangan kendali (Blackout), dan indra pemangsa.
 ## Gerakannya sendiri ada di scripts/player/states/ (shift, rend, lash, rift, ward, surge, frenzy).
 
+const RIM := preload("res://shaders/abyss.gdshader")
 const HUMAN := preload("res://assets/characters/player.tres")
 const BEAST := preload("res://assets/characters/abyss.tres")
 const HUMAN_AT := Vector2(-48, -62)
@@ -14,6 +15,7 @@ const STRAIN := {"rend": 0.3, "lash": 1.3, "rift": 1.0, "ward": 0.7, "sense": 1.
 const CHALLENGE := ["attack", "dodge", "interact"]
 const CHALLENGE_TIME := [3.2, 2.6, 2.2, 1.9]
 
+var _rim := ShaderMaterial.new()
 var p: Player
 var on := false
 var sense := 0.0  ## sisa detik Predator Sense
@@ -48,7 +50,9 @@ func put(beast: bool) -> void:
 	if beast == on:
 		return
 	on = beast
+	_rim.shader = RIM
 	p.sprite.sprite_frames = BEAST if on else HUMAN
+	p.sprite.material = _rim if on else null
 	p.sprite.offset = BEAST_AT if on else HUMAN_AT
 	p.sprite.self_modulate = Color.WHITE
 	p.shadow.texture = Fx.FRAMES.get_frame_texture("shadow_l" if on else "shadow_m", 0)

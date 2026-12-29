@@ -10,11 +10,12 @@ shader_parameter/eye = null
 shader_parameter/swap = null
 shader_parameter/flash = null
 shader_parameter/off = null
+shader_parameter/rim = null
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1ibom"]
 radius = 27.0
 
-[node name="Saint" type="CharacterBody2D" unique_id=1028190982]
+[node name="Saint" type="CharacterBody2D" unique_id=413859920]
 collision_layer = 4
 motion_mode = 1
 script = ExtResource("1_fbqcp")
@@ -24,15 +25,15 @@ body = 27.0
 phase_at = Array[float]([0.62, 0.3])
 armor = Vector2(0.4, 0.6)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=806348605]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1143640607]
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=711716992]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1819650465]
 material = SubResource("ShaderMaterial_5t2q5")
 sprite_frames = ExtResource("3_8t2qa")
 animation = &"idle_s"
 centered = false
 offset = Vector2(-80, -122)
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=1762186919]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1470988478]
 position = Vector2(0, -8)
 shape = SubResource("CircleShape2D_1ibom")

@@ -2,6 +2,13 @@ shader_type canvas_item;
 // Garis terang di sekeliling benda yang bisa dipakai.
 uniform vec4 line : source_color = vec4(1.0, 0.93, 0.66, 1.0);
 
+// Lihat robot.gdshader: COLOR di fragment() sudah berisi warna gambar.
+varying vec4 tint;
+
+void vertex() {
+	tint = COLOR;
+}
+
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	if (c.a < 0.5) {
@@ -11,5 +18,5 @@ void fragment() {
 	} else {
 		c.rgb *= 1.08;
 	}
-	COLOR = c * COLOR;
+	COLOR = c * tint;
 }

@@ -318,3 +318,22 @@ func test_simpanan_v2_ke_v3() -> void:
 			t.ok(ResourceLoader.exists("res://scenes/world/levels/%s.tscn" % s.at[0]), what + ": tujuan ada")
 			t.ok(s.at[0] == w.level.level_id or WorldMap.next_step(w.level.level_id, s.at[0]) != "", "%s: jalan ke %s" % [what, s.at[0]])
 		t.eq(Game.flag("rumah_jatuh"), row[0] != "bab2", what + ": keadaan rumah")
+
+
+## D-02: musuh yang tersangkut jauh dari pintu tidak boleh menahan malam rumah jatuh selamanya.
+func test_d02_malam_tidak_macet() -> void:
+	Game.new_game("Uji", 1)
+	for f: String in ["di_luar", "gerbang_terbuka", "b07_kalah", "bab1_tamat", "bab2_tamat", "punya_abyss", "kenal_raka", "mira_bebas", "malam_bersama"]:
+		Game.flags[f] = true
+	var w: GameWorld = await t.enter("distrik", "laundry")
+	var siege := w.level.find_children("*", "Siege", true, false)[0] as Siege
+	t.ok(await t.until(func() -> bool: return siege._on, 4.0), "malam itu dimulai")
+	var froze := func() -> bool:
+		Game.health = 100.0
+		for r: Robot in w.robots.active.values():
+			if String(r.uid).begins_with("bala:rumah"):
+				r.set_physics_process(false)
+				r.global_position = w.level.marker("arena")
+		return w.ui.dialogue.active
+	t.ok(await t.until(froze, 130.0), "berlanjut walau semua musuh tersangkut")
+	t.eq(w.ui.dialogue._id, "rumah_jatuh", "dialog rumah jatuh")
