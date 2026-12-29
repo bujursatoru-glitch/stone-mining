@@ -1,0 +1,34 @@
+{
+  "name": "MutasiMonster",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" },
+      "ModelMonster": { "$path": "assets/ModelMonster.rbxm" },
+      "Remotes": {
+        "$className": "Folder",
+        "Aksi": { "$className": "RemoteEvent" },
+        "Fx": { "$className": "RemoteEvent" }
+      }
+    },
+    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "StarterPlayer": {
+      "$properties": { "EnableMouseLockOption": false, "CameraMaxZoomDistance": 40, "CameraMinZoomDistance": 6 },
+      "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
+    },
+    "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false },
+      "Arena": { "$path": "assets/Arena.rbxm" }
+    },
+    "Lighting": {
+      "$properties": {
+        "Ambient": [0.3, 0.28, 0.34], "OutdoorAmbient": [0.4, 0.38, 0.46], "Brightness": 2.2,
+        "ClockTime": 17.6, "GeographicLatitude": 30, "ExposureCompensation": 0.2, "GlobalShadows": true
+      },
+      "Atmosphere": { "$className": "Atmosphere", "$properties": { "Density": 0.34, "Offset": 0.1, "Color": [0.62, 0.52, 0.5], "Decay": [0.34, 0.2, 0.2], "Glare": 0.2, "Haze": 1.8 } },
+      "Bloom": { "$className": "BloomEffect", "$properties": { "Intensity": 0.6, "Size": 24, "Threshold": 1.5 } },
+      "Warna": { "$className": "ColorCorrectionEffect", "$properties": { "Contrast": 0.14, "Saturation": -0.04 } }
+    }
+  }
+}
