@@ -4,7 +4,7 @@ extends RefCounted
 ##   AREA=metro,mal  GRAFIK=0|1|2
 
 const Bot := preload("res://tests/bot.gd")
-const AREAS := ["rusun", "distrik", "minimarket", "laundry", "apotek", "rumah2", "bengkel", "apt12", "metro", "taman", "mal", "rumah_kaca", "helix", "inti"]
+const AREAS := ["rusun", "distrik", "minimarket", "laundry", "apotek", "rumah2", "bengkel", "apt12", "metro", "taman", "mal", "rumah_kaca", "helix", "inti", "reaktor", "rumah_sakit"]
 const FLAGS := ["di_luar", "masuk_minimarket", "daya_minimarket", "mira_bebas", "di_laundry", "kenal_raka", "generator_nyala", "lihat_gerbang", "gerbang_terbuka", "b07_bertemu", "b07_kalah", "bab1_tamat",
 	"punya_masker", "di_metro", "di_taman", "masuk_mal", "kunci_kebun", "masuk_rumah_kaca", "lihat_metro"]
 

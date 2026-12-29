@@ -28,15 +28,15 @@ func guard() -> float:
 func turns() -> Array:
 	match phase:
 		1: return ["claw", "snare", "claw", "phase"]
-		2: return ["claw", "phase", "snare", "mimic", "claw", "nova"]
-	return ["phase", "claw", "snare", "nova", "phase", "claw", "mimic"]
+		2: return ["mimic", "claw", "phase", "snare", "nova", "claw"]
+	return ["nova", "phase", "claw", "mimic", "snare", "phase", "claw"]
 
 
 func choose(want: String) -> String:
 	var far := global_position.distance_to(prey().global_position) > 150.0
 	if want == "claw" and (far or habit.jauh > habit.dekat + 3.0):
 		return "snare"
-	if want == "snare" and not far and habit.dekat > habit.jauh + 3.0:
+	if want == "snare" and phase > 1 and not far and habit.dekat > habit.jauh + 3.0:
 		return "claw"
 	return want
 

@@ -43,7 +43,7 @@ func tick(_t: float, delta: float) -> bool:
 		b.sprite.visible = true
 		b.face(b.prey().global_position - _at)
 		b.play("attack3", 1.4, true)
-		b.blast(_at, 46.0, 17.0, 230.0, true)
+		b.blast(_at, 46.0, 15.0, 230.0, true)
 		Fx.spawn("abs_ledak", _at, 0.0, true, Color(0.6, 0.9, 1.5), 0.6)
 		Fx.spawn("abs_ubah", _at + Vector2(0, -18), 0.0, false, Color(0.7, 0.95, 1.5))
 		Sound.play("abs_ledak", -5.0)

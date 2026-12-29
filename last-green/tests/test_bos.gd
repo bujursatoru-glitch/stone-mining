@@ -49,8 +49,9 @@ func _fight(level: String, mark: String, flags: Array, win: String, want: Array,
 	var t0 := Game.play_time
 	var ok := await b.boss(260.0, win)
 	var time := Game.play_time - t0
-	print("   %s: %.0f detik, luka %.0f, celah %d, jatuh %d, ABYSS %d kali %.0f dtk, Instability %.0f, Blackout %d, pola %s" % [level, time, b.hurt, b.opened, b.deaths, b.shifts, b.beast_time, Game.instability, Game.stats.blackout, b.seen.keys()])
-	var boss := w.boss as Boss if is_instance_valid(w) else null
+	print("   %s: %.0f detik, luka %.0f, celah %d, jatuh %d, ABYSS %d kali %.0f dtk, Instability %.0f, Blackout %d, pola %s, luka per pola %s" % [level, time, b.hurt, b.opened, b.deaths, b.shifts, b.beast_time, Game.instability, Game.stats.blackout, b.seen.keys(), b.source])
+	w = Router.world  # berganti bila sempat kalah dan mencoba lagi
+	var boss := w.boss as Boss if is_instance_valid(w.boss) else null
 	if not t.ok(ok, "bos kalah (%s) sisa %s fase %s pola %s" % [b.fail, boss.health if boss else 0.0, boss.phase if boss else 0, boss.pattern_name if boss else ""]):
 		return
 	for p: String in want:

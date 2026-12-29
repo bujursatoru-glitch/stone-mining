@@ -70,6 +70,8 @@ func _ready() -> void:
 	Events.flag_changed.connect(func(f: StringName, v: Variant) -> void:
 		if f == &"rumah_jatuh" and v:  # yang hanya bisa diselesaikan di rumah itu ikut hilang
 			quests.lose([&"s_kursi", &"s_taman"] as Array[StringName])
+			for id: String in HomeUpgrades.TABLE:  # semua yang dibangun di sana hilang
+				flags.erase(id)
 			if flag("raka_gugur"):
 				quests.lose([&"s_obat"] as Array[StringName]))
 	Events.quest_completed.connect(func(_id: StringName) -> void: gain_xp(90 if flag("rumah_papan") else 60))

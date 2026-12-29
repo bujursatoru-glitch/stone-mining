@@ -14,7 +14,7 @@ shader_parameter/off = null
 [sub_resource type="CircleShape2D" id="CircleShape2D_b4175"]
 radius = 34.0
 
-[node name="Lasthost" type="CharacterBody2D" unique_id=342836304]
+[node name="Lasthost" type="CharacterBody2D" unique_id=114277089]
 collision_layer = 4
 motion_mode = 1
 script = ExtResource("1_alafp")
@@ -27,15 +27,15 @@ armor = Vector2(0.75, 0.9)
 open_factor = 1.7
 family = "mutan"
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1224373395]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=675164067]
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1882730454]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1104315446]
 material = SubResource("ShaderMaterial_s52ny")
 sprite_frames = ExtResource("3_qixch")
 animation = &"idle_s"
 centered = false
 offset = Vector2(-88, -134)
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=816406520]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1984527515]
 position = Vector2(0, -8)
 shape = SubResource("CircleShape2D_b4175")

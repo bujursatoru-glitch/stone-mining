@@ -22,7 +22,7 @@ func _run(args: PackedStringArray) -> void:
 			await _save(args[0], "%02d_%s" % [i + int(OS.get_environment("OFFSET")), p[0].substr(6).get_file()])
 			continue
 		var hard := RegEx.create_from_string("sulit=(\\d)").search(args[i])
-		game.new_game("Sena", int(hard.get_string(1)) if hard else 1)
+		game.new_game("Sam", int(hard.get_string(1)) if hard else 1)
 		game.world_seed = 5
 		var place := p[1]
 		var rest := 2

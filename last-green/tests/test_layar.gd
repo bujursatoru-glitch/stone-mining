@@ -176,3 +176,21 @@ func test_grafik_turun_otomatis() -> void:
 	g.queue_free()
 	Settings.data["auto_graphics"] = true
 	Settings.data["graphics"] = 1
+
+
+## Ruang uji (tests/ruang_uji.tscn): tiap pilihan cerita dan bos membuka area yang benar.
+func test_ruang_uji() -> void:
+	var folder := SaveGame.folder
+	var room: Node = (load("res://tests/ruang_uji.tscn") as PackedScene).instantiate()
+	t.root.add_child(room)
+	await t.scene_changed
+	for table: Dictionary in [room.BOSSES, room.STORY]:
+		for k: String in table:
+			room._go(table[k][0], table[k][1], table[k][2], table[k][3] if table[k].size() > 3 else "")
+			await t.scene_changed
+			await t.frames(20)
+			t.eq(Router.world.level.level_id, table[k][0], "ruang uji: " + k)
+			if table[k].size() > 3:
+				t.ok(not Game.flag(table[k][3]) and not Router.world.level.find_children("*", "BossArena", true, false).is_empty(), k + " siap dilawan")
+	room.queue_free()
+	SaveGame.folder = folder

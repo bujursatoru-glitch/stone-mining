@@ -316,6 +316,20 @@ func taman() -> void:
 	var rest := RestPoint.new()
 	rest.condition = "kenal_kamp"
 	k.thing(rest, "matras", 11.6 * T, 44.6 * T, "taman:matras")
+	# Setelah rumah jatuh, kamp menggantikan laundry: alat yang sempat diselamatkan Mira, tanpa peningkatan rumah aman
+	for row: Array in [[RecipeData.Station.WORKBENCH, "ui.pakai_meja", "workbench", 6.6, 50.8, "meja"], [RecipeData.Station.KITCHEN, "ui.pakai_dapur", "kompor", 13.0, 51.0, "dapur"], [RecipeData.Station.RESEARCH, "ui.meja_riset", "meja_riset", 16.4, 51.2, "riset"]]:
+		var st := Station.new()
+		st.station = row[0]
+		st.prompt = row[1]
+		st.condition = "rumah_jatuh"
+		st.hide_when_false = true
+		k.thing(st, row[2], row[3] * T, row[4] * T, "taman:" + row[5])
+	var hiss := k.action("radio", 9.8 * T, 51.0 * T, "ui.dengarkan", "taman:radio")
+	hiss.condition = "rumah_jatuh&!quest:s_apt12&!done:s_apt12"
+	hiss.hide_when_false = true
+	hiss.flag = &"sinyal_apt"
+	hiss.dialogue = "radio_apt"
+	hiss.sound = "radio"
 	# Kebun kota (timur): bedeng yang bisa dihidupkan lagi
 	for i in 3:
 		var bed := k.action("bedeng_mati", (59.6 + i * 4.4) * T, 38.6 * T, "ui.tanam_benih", "taman:bedeng%d" % i)

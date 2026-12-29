@@ -15,6 +15,7 @@ var _tap_wait := 0
 var _shift_wait := 0.0
 var shifts := 0  ## berapa kali berubah menjadi ABYSS
 var beast_time := 0.0
+var source := {}  ## luka dari bos menurut pola
 var _dodge_wait := 0.0
 var _hp_low := 100.0
 var chapters_seen := 0
@@ -560,6 +561,7 @@ func boss(limit := 240.0, win := "b07_kalah") -> bool:
 			continue
 		if Game.health < hp:
 			hurt += hp - Game.health
+			source[b.pattern_name] = source.get(b.pattern_name, 0.0) + roundf(hp - Game.health)
 		if tough:
 			Game.health = maxf(Game.health, 70.0)
 		hp = Game.health

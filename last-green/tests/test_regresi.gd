@@ -136,8 +136,8 @@ func test_a08_musik_area() -> void:
 	for f in ResourceLoader.list_directory("res://scenes/world/levels"):
 		var l: Level = (load("res://scenes/world/levels/" + f) as PackedScene).instantiate()
 		for m: String in [l.music, l.combat_music]:
-			if m == "" and l.level_id == "inti":
-				continue  # inti sengaja hening sampai HELIX bangun
+			if m == "" and l.level_id in ["inti", "reaktor"]:
+				continue  # sengaja hening: inti sampai HELIX bangun, reaktor sampai inangnya bangun
 			t.ok(m != "" and ResourceLoader.exists("res://assets/audio/musik/%s.ogg" % m), "%s: musik '%s'" % [l.level_id, m])
 		l.free()
 
@@ -240,7 +240,7 @@ func test_a13_simpanan_lama_lanjut_bab2() -> void:
 ## A-16: pindah area dari koordinat yang di area baru berada di dalam arena bos atau zona cerita. Tidak boleh ada yang terpicu dari jauh.
 func test_a16_pemicu_dari_area_lama() -> void:
 	Game.new_game("Uji", 1)
-	for f: String in ["di_luar", "gerbang_terbuka", "b07_kalah", "bab1_tamat", "punya_masker", "di_metro", "di_taman", "malam_bersama", "di_helix", "daya_helix", "relai_a", "relai_b", "saint_bertemu"]:
+	for f: String in ["di_luar", "gerbang_terbuka", "b07_kalah", "bab1_tamat", "punya_masker", "di_metro", "di_taman", "rumah_jatuh", "bab4_tamat", "di_helix", "daya_helix", "relai_a", "relai_b", "saint_bertemu"]:
 		Game.flags[f] = true
 	var w: GameWorld = await t.enter("taman", "metro")
 	w.player.global_position = Vector2(1184, 760)  # di helix, titik ini tengah aula Iron Saint
@@ -288,3 +288,33 @@ func test_muat_simpanan_posisi_tidak_tertimpa() -> void:
 	t.ok(Router.world.player.global_position.distance_to(spot) < 6.0, "posisi dari simpanan (%s, seharusnya %s)" % [Router.world.player.global_position, spot])
 	SaveGame.erase(2)
 
+
+
+## Simpanan v2.0.0 dari tiap bab bisa dilanjutkan dalam cerita v3 dan tidak buntu.
+func test_simpanan_v2_ke_v3() -> void:
+	var early := ["di_luar", "gerbang_terbuka", "b07_kalah", "mira_bebas", "kenal_raka", "generator_nyala", "bab1_tamat"]
+	var mid := early + ["punya_masker", "di_metro", "spora_kalah", "pesan_ibu", "bab2_tamat", "di_taman", "laras_selamat", "kenal_kamp"]
+	for row: Array in [["bab2", "rapat", early, "laundry"], ["bab4", "kaca", mid + ["bab3_tamat", "janji_kamp", "kunci_kebun"], "laundry"], ["bab4", "malam", mid + ["bab3_tamat", "janji_kamp", "kunci_kebun", "maw_kalah", "benih_verdant"], "laundry"],
+			["bab5", "masuk", mid + ["bab3_tamat", "janji_kamp", "maw_kalah", "benih_verdant", "malam_bersama", "bab4_tamat"], "taman"], ["bab5", "avatar", mid + ["bab3_tamat", "janji_kamp", "maw_kalah", "benih_verdant", "malam_bersama", "bab4_tamat", "di_helix", "relai_a", "relai_b", "saint_kalah", "raka_gugur"], "inti"]]:
+		Game.new_game("Sena", 1)
+		for f: String in row[2]:
+			Game.flags[f] = true
+		Game.level_id = row[3]
+		Game.marker = "masuk" if row[3] != "taman" else "metro"
+		var d := Game.to_data()
+		d.erase("abyss")
+		d.quests = {"active": {row[0]: row[1]}, "index": {}, "done": ["utama"], "tracked": row[0]}
+		Game.from_data(JSON.parse_string(JSON.stringify(d)))
+		var what := "%s/%s" % [row[0], row[1]]
+		t.ok(Game.has_abyss(), what + ": ABYSS ikut bangun")
+		t.eq(Game.player_name, Game.NAME, what + ": nama tokoh")
+		var w: GameWorld = await t.enter(Game.level_id, Game.marker)
+		await t.wait(0.3)
+		if w.ui.dialogue.active:
+			w.ui.dialogue.skip()
+		var s := Game.quests.step(StringName(row[0]))
+		t.ok(not s.is_empty(), what + ": misi masih berjalan")
+		if s.has("at"):
+			t.ok(ResourceLoader.exists("res://scenes/world/levels/%s.tscn" % s.at[0]), what + ": tujuan ada")
+			t.ok(s.at[0] == w.level.level_id or WorldMap.next_step(w.level.level_id, s.at[0]) != "", "%s: jalan ke %s" % [what, s.at[0]])
+		t.eq(Game.flag("rumah_jatuh"), row[0] != "bab2", what + ": keadaan rumah")

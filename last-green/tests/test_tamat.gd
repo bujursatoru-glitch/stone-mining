@@ -243,6 +243,12 @@ func story_step(b: Bot, q: StringName, s: Dictionary) -> void:
 		return
 	if here.call():
 		return
+	if s.id == "tahan":  # malam rumah jatuh: berdiri di depan pintu laundry sampai semuanya selesai
+		var siege := b.world.level.find_children("*", "Siege", true, false)[0] as Siege
+		await b.walk(siege.global_position + Vector2(0, 40), 20.0, 40.0, func() -> bool: return siege._on)
+		if await t.until(func() -> bool: return siege._on, 4.0):
+			b.note("malam itu: %d gelombang, pintu %.0f" % [await _hold(b, siege), siege.hp if is_instance_valid(siege) else 0.0])
+		return
 	if s.id == "bebaskan":
 		await _free_laras(b, here)
 		return
@@ -253,8 +259,8 @@ func story_step(b: Bot, q: StringName, s: Dictionary) -> void:
 			b.note("mencari %s" % needs)
 			await b.gather(func() -> bool: return Game.bag.has_all(needs), "")
 			if not Game.bag.has_all(needs):
-				b.note("bahan habis: istirahat di laundry")
-				await b.goto_level("laundry")
+				b.note("bahan habis: istirahat dulu")
+				await b.goto_level("taman" if Game.flag("rumah_jatuh") else "laundry")
 				Game.rest()
 			await b.goto_level(s.at[0])
 			n = b.by_flag(s.flag)
@@ -306,7 +312,7 @@ func _prepare(b: Bot) -> void:
 		bandage.call()
 		return medic.call() >= 6)
 	if Game.worn(Game.weapon):  # senjata tumpul: pulang ke meja kerja
-		await b.goto_level("laundry")
+		await b.goto_level("taman" if Game.flag("rumah_jatuh") else "laundry")
 		Game.repair(Game.weapon)
 	b.note("bersiap lagi: perban %d, obat %d, keahlian %s" % [Game.bag.count(&"perban"), Game.bag.count(&"obat"), Game.skills.keys()])
 
@@ -355,7 +361,8 @@ func _ending(b: Bot) -> bool:
 		await b.tap(Vector2(320, 180))
 		await b.frames(40)
 	t.ok(v._done, "ringkasan akhir muncul")
-	t.ok(Settings.get("data").get("finished", false), "tingkat Kepunahan terbuka")
+	t.ok(Settings.get("data").get("finished", false), "tingkat Abyss terbuka")
+	t.ok((Settings.value("endings") as Array).has(EndingView.choice()), "akhir %s tercatat" % EndingView.choice())
 	await b.frames(60)
 	await b.snap("tamat_ringkasan")
 	b.note("tamat; misi selesai: %s" % [Game.quests.done])
@@ -416,11 +423,11 @@ func test_sampingan2() -> void:
 	Game.new_game("Uji", 1)
 	after_bab1()
 	for f: String in ["bab2_mulai", "punya_masker", "di_metro", "tahu_warga", "pompa_1", "pompa_2", "lihat_banjir", "spora_kalah", "spora_bertemu", "pesan_ibu", "bab2_tamat",
-			"di_taman", "masuk_mal", "dengar_laras", "daya_mal", "laras_selamat", "kenal_kamp", "bab3_tamat", "janji_kamp", "kunci_kebun", "masuk_rumah_kaca", "akar_terbakar", "maw_kalah", "maw_bertemu"]:
+			"di_taman", "masuk_mal", "dengar_laras", "daya_mal", "laras_selamat", "punya_abyss"]:
 		Game.flags[f] = true
 	Game.quests.active.clear()
-	Game.quests.done.append_array([&"bab2", &"bab3"] as Array[StringName])
-	Game.quests.active[&"bab4"] = 4
+	Game.quests.done.append(&"bab2")
+	Game.quests.active[&"bab3"] = 4
 	Game.give(&"kayu", 4)
 	Game.give(&"besi", 4)
 	Game.give(&"perban", 4)
@@ -438,6 +445,14 @@ func test_sampingan2() -> void:
 	# Radio lalu Apartemen 12
 	await b.use(b.by_uid("laundry:radio"))
 	t.ok(Game.quests.active.has(&"s_apt12"), "sinyal Apartemen 12 (%s)" % b.fail)
+	# Rumah jatuh: tujuan yang tersisa pindah ke kamp, dan tidak ada misi yang buntu
+	Game.quests.active[&"s_taman"] = 0
+	Game.flags["rumah_medis"] = true
+	for f: String in ["malam_bersama", "pilih_raka", "rumah_jatuh", "bab3_tamat", "janji_kamp", "kunci_kebun", "masuk_rumah_kaca", "akar_terbakar", "maw_kalah", "maw_bertemu"]:
+		Game.set_flag(StringName(f))
+	t.ok(Game.quests.lost.has(&"s_taman") and not Game.quests.active.has(&"s_taman"), "misi kebun laundry hilang bersama rumahnya")
+	t.ok(not Game.flag("rumah_medis"), "peningkatan rumah ikut hilang")
+	t.ok(Game.test("done:s_kursi") and not Game.quests.lost.has(&"s_kursi"), "misi kursi yang sudah selesai tetap selesai")
 	await b.goto_level("apt12")
 	await b.use(b.by_uid("apt12:radio"))
 	t.ok(Game.bag.count(&"kaset") == 1, "kaset diambil (%s)" % b.fail)
@@ -454,13 +469,40 @@ func test_sampingan2() -> void:
 	for i in 3:
 		await b.use(b.by_flag("bedeng_%d" % (i + 1)))
 	t.ok(Game.flag("kebun_tumbuh") and Game.test("done:s_kebun"), "kebun ditanami (%s)" % b.fail)
-	await b.goto_level("laundry")
+	t.eq(Game.quests.step(&"s_protokol").get("at", []), ["taman", "mira"], "tujuan misi pindah ke kamp")
 	for i in 3:
 		await _talk(b, "mira")
 	t.ok(Game.test("done:s_apt12"), "kaset diserahkan (%s)" % b.fail)
 	t.ok(Game.flag("resep_riset") and Game.test("done:s_protokol"), "protokol dipecahkan (%s)" % b.fail)
 	t.eq([Game.bag.count(&"kaset"), Game.bag.count(&"data_verdant"), Game.bag.count(&"benih_verdant")], [0, 0, 0], "barang misi diserahkan")
 	print("   jatuh %d, waktu %s" % [b.deaths, UiKit.time_text(Game.play_time)])
+
+
+## Bertarung di depan pintu sampai serangan selesai. Mengembalikan jumlah gelombang yang datang.
+func _hold(b: Bot, siege: Siege) -> int:
+	var waves := 0
+	var limit := 200.0
+	while is_instance_valid(siege) and siege._on and limit > 0.0:
+		waves = maxi(waves, siege.wave + 1)
+		Game.health = maxf(Game.health, 60.0)
+		if await b.settle():
+			continue
+		var foe: Robot = null
+		for r: Robot in Router.world.robots.active.values():
+			if not r.dead and String(r.uid).begins_with("bala:rumah") and (foe == null or r.global_position.distance_to(b.player.global_position) < foe.global_position.distance_to(b.player.global_position)):
+				foe = r
+		if foe and foe.global_position.distance_to(b.player.global_position) < 90.0:
+			await b._fight(foe)
+		elif foe and is_instance_valid(siege) and foe.global_position.distance_to(siege.global_position) < 260.0:
+			await b.walk(foe.global_position, 60.0, 0.4)
+		elif b.player.global_position.distance_to(siege.global_position) > 60.0:
+			await b.walk(siege.global_position + Vector2(0, 40), 20.0, 0.5)
+		else:
+			b.stick(Vector2.ZERO)
+		limit -= 1.0 / 60.0
+		await b.frame()
+	b.stick(Vector2.ZERO)
+	return waves
 
 
 ## Serangan ke rumah aman pada tingkat Mimpi Buruk: tiga gelombang, pintu bertahan atau rusak lalu diperbaiki.
@@ -481,29 +523,9 @@ func test_serangan() -> void:
 	var siege := Router.world.level.find_children("*", "Siege", true, false)[0] as Siege
 	t.ok(await t.until(func() -> bool: return siege._on, 8.0), "serangan dimulai")
 	t.ok(Game.quests.active.has(&"s_bertahan"), "misi bertahan muncul")
-	var waves := 0
-	var limit := 200.0
-	while siege._on and limit > 0.0:
-		waves = maxi(waves, siege.wave + 1)
-		Game.health = maxf(Game.health, 60.0)
-		if await b.settle():
-			continue
-		var foe: Robot = null
-		for r: Robot in Router.world.robots.active.values():
-			if not r.dead and String(r.uid).begins_with("bala:rumah") and (foe == null or r.global_position.distance_to(b.player.global_position) < foe.global_position.distance_to(b.player.global_position)):
-				foe = r
-		if foe and foe.global_position.distance_to(b.player.global_position) < 90.0:
-			await b._fight(foe)
-		elif foe and is_instance_valid(siege) and foe.global_position.distance_to(siege.global_position) < 260.0:
-			await b.walk(foe.global_position, 60.0, 0.4)
-		elif b.player.global_position.distance_to(siege.global_position) > 60.0:
-			await b.walk(siege.global_position + Vector2(0, 40), 20.0, 0.5)
-		else:
-			b.stick(Vector2.ZERO)
-		limit -= 1.0 / 60.0
-		await b.frame()
+	var waves := await _hold(b, siege)
 	b.stick(Vector2.ZERO)
-	print("   gelombang %d, pintu %.0f/%.0f, sisa waktu %.0f" % [waves, siege.hp, siege.hp_max, limit])
+	print("   gelombang %d, pintu %.0f/%.0f" % [waves, siege.hp, siege.hp_max])
 	t.eq(waves, 3, "tiga gelombang")
 	t.ok(Game.flag("serangan_ditahan") or Game.flag("pintu_rusak"), "serangan berakhir")
 	t.ok(not Game.flag("serangan"), "serangan tidak terulang sendiri")

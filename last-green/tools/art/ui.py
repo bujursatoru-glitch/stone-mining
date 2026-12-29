@@ -5,7 +5,7 @@ from render import hexc, fbm, render, Mesh, T, R, S, ball, tube, lathe, cyl, box
 from vfx import cv, grid, glyph, BAY
 import numpy as np
 
-K = "#12141d"; BG = "#1b2630"; BG2 = "#22323c"; ED = "#3f5a5e"; HI = "#6f9a92"; GR = "#5aa84a"; GH = "#a8dc6a"; GD = "#2f6b3a"; CREAM = "#f3ead2"; AMB = "#f0a93a"; RED = "#d23a45"
+K = "#12141d"; BG = "#16141c"; BG2 = "#201c27"; ED = "#4b3c49"; HI = "#8c6f7a"; AC = "#b52a36"; AH = "#f0705e"; AD = "#64141f"; GR = "#5aa84a"; GH = "#a8dc6a"; GD = "#2f6b3a"; CREAM = "#f3ead2"; AMB = "#f0a93a"; RED = "#d23a45"
 FONT = os.path.join(os.path.dirname(__file__), "Jersey10-Regular.ttf")
 C = lambda h, a=255: (*hexc(h).astype(int), a)
 
@@ -33,19 +33,19 @@ def panels():
     for sx, sy in ((3, 3), (41, 3), (3, 41), (41, 41)): p[sy + 1:sy + 3, sx + 1:sx + 3] = C(AMB)
     P["panel"] = p
     p = frame9(48, 48, 5, [(0, K), (1, ED), (2, K), (3, BG)], 236); P["panel_tipis"] = p
-    p = frame9(48, 48, 5, [(0, K), (1, "#2c4048"), (2, BG2)], 255); P["kartu"] = p
-    p = frame9(48, 48, 5, [(0, K), (1, GH), (2, GR), (3, "#26413a")], 255); P["kartu_pilih"] = p
-    p = frame9(64, 48, 7, [(0, K), (1, HI), (2, ED), (3, K), (4, "#17222c")], 248); sprout(p, 3, 1); sprout(p, 54, 1, -1); P["dialog"] = p
-    p = frame9(48, 24, 9, [(0, K), (1, GH), (2, GD)]); p[12:22, 3:45][p[12:22, 3:45, 1] == int(hexc(GD)[1])] = C("#275a34"); P["nama"] = p
-    for n, e, t, b in (("normal", HI, "#2f4a50", "#263c44"), ("hover", CREAM, "#3b5f62", "#2f4c52"), ("tekan", GH, "#234a3a", "#2a5a40"), ("mati", "#36474c", "#222d35", "#1f2930"), ("utama", GH, "#4c9a4a", "#397a3e"), ("utama_tekan", CREAM, "#2f6b3a", "#397a3e")):
-        o = frame9(32, 24, 5, [(0, K), (1, e), (2, t)]); d = rr(32, 24, 5); m = (d > 2) & (grid(32, 24)[1] > 13); o[m] = C(b); m = (d > 1) & (d <= 2.2) & (grid(32, 24)[1] > 20); o[m] = C(ED if n not in ("utama", "tekan") else GD); P["tombol_" + n] = o
+    p = frame9(48, 48, 5, [(0, K), (1, "#3a2f3c"), (2, BG2)], 255); P["kartu"] = p
+    p = frame9(48, 48, 5, [(0, K), (1, AH), (2, AC), (3, "#3a1a24")], 255); P["kartu_pilih"] = p
+    p = frame9(64, 48, 7, [(0, K), (1, HI), (2, ED), (3, K), (4, "#121018")], 248); sprout(p, 3, 1); sprout(p, 54, 1, -1); P["dialog"] = p
+    p = frame9(48, 24, 9, [(0, K), (1, AH), (2, AD)]); p[12:22, 3:45][p[12:22, 3:45, 1] == int(hexc(AD)[1])] = C("#5a1420"); P["nama"] = p
+    for n, e, t, b in (("normal", HI, "#332a38", "#282130"), ("hover", CREAM, "#4a3a4a", "#3a2d3c"), ("tekan", AH, "#5a1822", "#6e1e2a"), ("mati", "#332c36", "#1c1922", "#18161e"), ("utama", AH, "#9c2430", "#7a1a26"), ("utama_tekan", CREAM, "#5a121c", "#7a1a26")):
+        o = frame9(32, 24, 5, [(0, K), (1, e), (2, t)]); d = rr(32, 24, 5); m = (d > 2) & (grid(32, 24)[1] > 13); o[m] = C(b); m = (d > 1) & (d <= 2.2) & (grid(32, 24)[1] > 20); o[m] = C(ED if n not in ("utama", "tekan") else AD); P["tombol_" + n] = o
     P["fokus"] = frame9(32, 24, 5, [(0, AMB), (1, K)]); d = rr(32, 24, 5); P["fokus"][d > 2] = 0
-    for n, e, t in (("slot", "#3a5056", "#17212a"), ("slot_pilih", GH, "#24402f"), ("slot_kosong", "#2a3940", "#151d25")): o = frame9(32, 32, 4, [(0, K), (1, e), (2, t)]); d = rr(32, 32, 4); m = (d > 2) & (d < 3.2) & (grid(32, 32)[1] < 16); o[m] = C("#0e151c"); P[n] = o
+    for n, e, t in (("slot", "#43374a", "#141119"), ("slot_pilih", AH, "#3a1620"), ("slot_kosong", "#2a2430", "#110f16")): o = frame9(32, 32, 4, [(0, K), (1, e), (2, t)]); d = rr(32, 32, 4); m = (d > 2) & (d < 3.2) & (grid(32, 32)[1] < 16); o[m] = C("#0b0a10"); P[n] = o
     # bar
-    P["bar"] = frame9(24, 10, 3, [(0, K), (1, "#0d1218")]); o = P["bar"]; o[1, 3:21] = C("#2a3940")
+    P["bar"] = frame9(24, 10, 3, [(0, K), (1, "#0c0a10")]); o = P["bar"]; o[1, 3:21] = C("#2a2430")
     for n, a, b, c in (("merah", "#ff8a7a", "#e2433f", "#9c2438"), ("hijau", "#d6f58a", "#7cc24a", "#3f8a42"), ("jingga", "#ffd98a", "#f0a93a", "#b8652a"), ("biru", "#a8ecf5", "#4fb4d8", "#2f6fa8"), ("putih", "#ffffff", "#f3ead2", "#c8bfae")): o = cv(8, 6); o[0:1] = C(a); o[1:4] = C(b); o[4:] = C(c); P["isi_" + n] = o
-    P["geser"] = frame9(24, 8, 3, [(0, K), (1, "#0d1218")]); P["geser_isi"] = frame9(24, 8, 3, [(0, K), (1, GR)]); P["geser_knob"] = frame9(12, 16, 3, [(0, K), (1, CREAM), (2, "#c8bfae")]); P["geser_knob"][3:13, 5:7] = C(ED)
-    P["cek_off"] = frame9(16, 16, 3, [(0, K), (1, ED), (2, "#17212a")]); o = frame9(16, 16, 3, [(0, K), (1, GH), (2, GD)])
+    P["geser"] = frame9(24, 8, 3, [(0, K), (1, "#0c0a10")]); P["geser_isi"] = frame9(24, 8, 3, [(0, K), (1, AC)]); P["geser_knob"] = frame9(12, 16, 3, [(0, K), (1, CREAM), (2, "#c8bfae")]); P["geser_knob"][3:13, 5:7] = C(ED)
+    P["cek_off"] = frame9(16, 16, 3, [(0, K), (1, ED), (2, "#141119")]); o = frame9(16, 16, 3, [(0, K), (1, GH), (2, GD)])
     for x, y in ((4, 8), (5, 9), (6, 10), (7, 9), (8, 8), (9, 7), (10, 6), (11, 5)): o[y:y + 2, x] = C(CREAM)
     P["cek_on"] = o; o = cv(9, 9); [o.__setitem__((slice(k, 9 - k), k + 2), C(CREAM)) for k in range(5)]; P["panah"] = o; o2 = cv(9, 9); [o2.__setitem__((k + 2, slice(k, 9 - k)), C(CREAM)) for k in range(5)]; P["lanjut"] = o2
     # penanda tujuan di dunia & layar
@@ -137,7 +137,7 @@ def touch(icons):
     o["b_kosong"] = disc(48, HI, BG); o["b_kecil"] = disc(36, HI, BG, 190); o["b_kecil_tekan"] = disc(36, CREAM, ED, press=True)
     s = 104; c = cv(s, s); x, y = grid(s, s); d = np.hypot(x - s / 2, y - s / 2); c[d < 51] = C(K, 120); c[(d < 50) & (d > 47.6)] = C(HI, 200); c[d < 47.6] = C(BG, 92)
     for a in range(4): u, v = rot(x - s / 2, y - s / 2, a * np.pi / 2); c[(u > 36) & (u < 43) & (np.abs(v) < (43 - u) * .9)] = C(CREAM, 170)
-    o["stik"] = c; c = disc(46, GH, "#2c5a36", 225); d = np.hypot(*(q - 23 for q in grid(46, 46))); c[(d < 11) & (d > 9)] = C(GH, 150); o["stik_knob"] = c
+    o["stik"] = c; c = disc(46, AH, "#4a141e", 225); d = np.hypot(*(q - 23 for q in grid(46, 46))); c[(d < 11) & (d > 9)] = C(AH, 150); o["stik_knob"] = c
     return o
 
 

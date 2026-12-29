@@ -9,7 +9,7 @@ class ErrorCatcher extends Logger:
 	var _lock := Mutex.new()
 
 	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor: bool, type: int, _trace: Array[ScriptBacktrace]) -> void:
-		if type != ERROR_TYPE_SCRIPT:
+		if type != ERROR_TYPE_SCRIPT and not "flushing queries" in code + rationale:  # galat mesin biasa dilewati, kecuali mengubah badan di tengah hitungan fisika
 			return
 		_lock.lock()
 		list.append("%s (%s, %s:%d)" % [rationale if rationale != "" else code, function, file, line])

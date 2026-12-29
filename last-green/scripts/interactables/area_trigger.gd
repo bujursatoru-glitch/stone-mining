@@ -21,7 +21,7 @@ func _ready() -> void:
 	add_child(c)
 	if place != "" and place in Game.places:
 		place = ""
-	body_entered.connect(func(_b: Node2D) -> void: _try())
+	body_entered.connect(func(_b: Node2D) -> void: _try.call_deferred())  # penanda bisa mengubah badan benda, dan itu dilarang di tengah hitungan fisika
 	Events.flag_changed.connect(func(_f: StringName, _v: Variant) -> void: _retry())
 	Events.quest_advanced.connect(func(_f: StringName) -> void: _retry())
 

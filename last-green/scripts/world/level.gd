@@ -61,7 +61,7 @@ var _fade_time := 0.0
 
 ## Tempat orang tinggal: ABYSS tidak dilepas di sini.
 func is_safe() -> bool:
-	return level_id == "laundry"
+	return level_id == "laundry" and not ruined()
 
 
 func ruined() -> bool:
