@@ -5,8 +5,8 @@ extends Control
 const CARDS := {
 	"bab1": ["cg_metro", "ui.bab1_tamat", "ui.bab1_sub", "ui.bersambung"],
 	"bab2": ["cg_ibu", "ui.bab2_tamat", "ui.bab2_sub", "ui.bersambung_3"],
-	"bab3": ["cg_hijau", "ui.bab3_tamat", "ui.bab3_sub", "ui.bersambung_4"],
-	"bab4": ["cg_malam", "ui.bab4_tamat", "ui.bab4_sub", "ui.bersambung_5"],
+	"bab3": ["cg_runtuh", "ui.bab3_tamat", "ui.bab3_sub", "ui.bersambung_4"],
+	"bab4": ["cg_kapsul", "ui.bab4_tamat", "ui.bab4_sub", "ui.bersambung_5"],
 }
 
 var _id := "bab1"

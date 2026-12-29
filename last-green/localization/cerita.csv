@@ -1,7 +1,15 @@
 keys,id,en
 d.di_luar.1,"Sepi sekali. Dulu di sini ada tukang bakso, anak-anak main sepeda...","So quiet. There used to be a noodle cart here, kids on bikes..."
-d.di_luar.2,"Fokus. Makanan dan air dulu. Gerobak, mobil, tempat sampah. Apa saja.","Focus. Food and water first. Carts, cars, trash bins. Anything."
-d.di_luar.3,Dan jangan lari kalau ada robot di dekat sini. Mereka mendengar langkah kaki.,And no running when a robot is close. They can hear footsteps.
+d.di_luar.2,"Lututmu goyah. Sudah tiga hari kamu tidak makan. Lalu sesuatu bergerak di bawah kulitmu. Hitam, hangat, dan sabar.","Your knees give. You haven't eaten in three days. Then something moves under your skin. Black, warm and patient."
+d.di_luar.3,"Akhirnya kau membuka pintu, Sam.","You finally opened the door, Sam."
+d.di_luar.4,Siapa itu?,Who's there?
+d.di_luar.5,Yang membuatmu tetap hidup selama tujuh tahun. Kau selalu menyebutku mimpi buruk.,The one who kept you alive for seven years. You always called me a nightmare.
+d.di_luar.6,Keluar dari tubuhku.,Get out of my body.
+d.di_luar.7,Apa maumu?,What do you want?
+d.di_luar.8,"Kalau aku keluar, kau mati. Kita sudah pernah mencobanya.","If I leave, you die. We tried that once."
+d.di_luar.9,Makan. Hidup. Sama sepertimu.,To eat. To live. Same as you.
+d.di_luar.10,Panggil aku kalau mereka datang. Tapi jangan lama-lama. Aku tidak selalu ingat mana tanganmu dan mana tanganku.,Call me when they come. But not for too long. I don't always remember which hands are yours.
+d.di_luar.11,...Fokus. Makanan dan air dulu. Dan jangan lari kalau ada robot di dekat sini. Mereka mendengar langkah kaki.,...Focus. Food and water first. And no running near robots. They can hear footsteps.
 d.minimarket_masuk.1,Berkah Mart... raknya belum benar-benar kosong.,Berkah Mart... the shelves aren't completely empty.
 d.minimarket_masuk.2,"Dari balik dinding terdengar ketukan. Tiga kali, berhenti, lalu tiga kali lagi.","Knocking from behind the wall. Three times, a pause, then three more."
 d.minimarket_masuk.3,Itu bukan suara robot.,That's no robot.
@@ -18,13 +26,15 @@ d.mira_bebas.2,{nama}. Kamu tidak apa-apa?,{nama}. Are you all right?
 d.mira_bebas.3,"Lapar, kesemutan, tapi hidup. Aku Mira. Teknisi... yah, belajar sendiri, sih.","Hungry, numb legs, but alive. I'm Mira. A technician... well, self-taught."
 d.mira_bebas.4,Dan terima kasih sudah langsung menjawab. Dua hari aku cuma dijawab mesin.,And thanks for answering right away. For two days only machines answered me.
 d.mira_bebas.5,Kamu sendirian?,Are you alone?
-d.mira_bebas.6,"Aku sedang cari sekring untuk Raka. Dia menjaga tempat aman di Laundry Bu Tini, jalan selatan.","I was looking for a fuse for Raka. He keeps a safehouse at Bu Tini's Laundry, on the south street."
-d.mira_bebas.7,Generatornya mati seminggu ini. Dia pasti mengira aku sudah...,The generator's been dead for a week. He must think I'm already...
-d.mira_bebas.8,Ayo kita ke sana.,Let's go there together.
-d.mira_bebas.9,Kamu duluan. Aku pastikan tidak ada yang mengikuti.,Go ahead. I'll make sure nothing follows.
-d.mira_bebas.10,"Aku lewat gang, kamu lewat jalan besar. Kalau berdua, langkah kita terlalu ramai.","I'll take the alleys, you take the road. Two sets of footsteps are too loud."
-d.mira_bebas.11,"Oke. Aku hafal jalan tikusnya. Jangan mati, ya.","Okay. I know the back ways. Don't die, all right?"
-d.mira_bebas.12,Sampai ketemu di laundry.,See you at the laundry.
+d.mira_bebas.6,Tanganmu kenapa? Hitam begitu.,What happened to your hand? It's black.
+d.mira_bebas.7,Oli.,Oil.
+d.mira_bebas.8,"Aku sedang cari sekring untuk Raka. Dia menjaga tempat aman di Laundry Bu Tini, jalan selatan.","I was looking for a fuse for Raka. He keeps a safehouse at Bu Tini's Laundry, on the south street."
+d.mira_bebas.9,Generatornya mati seminggu ini. Dia pasti mengira aku sudah...,The generator's been dead for a week. He must think I'm already...
+d.mira_bebas.10,Ayo kita ke sana.,Let's go there together.
+d.mira_bebas.11,Kamu duluan. Aku pastikan tidak ada yang mengikuti.,Go ahead. I'll make sure nothing follows.
+d.mira_bebas.12,"Aku lewat gang, kamu lewat jalan besar. Kalau berdua, langkah kita terlalu ramai.","I'll take the alleys, you take the road. Two sets of footsteps are too loud."
+d.mira_bebas.13,"Oke. Aku hafal jalan tikusnya. Jangan mati, ya.","Okay. I know the back ways. Don't die, all right?"
+d.mira_bebas.14,Sampai ketemu di laundry.,See you at the laundry.
 d.metro.1,"Stasiun Blok C. Ibu masuk ke sini malam itu, dan tidak pernah keluar.",Block C Station. Mom went in here that night and never came out.
 d.metro.2,Papannya dipaku dari luar. Siapa yang menutupnya?,The boards are nailed from the outside. Who sealed it?
 d.gerbang_lihat.1,Gerbang Taman RW 07. Ada yang besar di dalam sana.,The RW 07 Park gate. Something big is in there.
@@ -110,18 +120,19 @@ d.tamat.4,"Kode itu. Tiga pendek, dua panjang. Itu kode panggil Ibu.","That code
 d.tamat.5,{nama}. Sudah tujuh tahun. Jangan terlalu berharap.,{nama}. It's been seven years. Don't hope too much.
 d.tamat.6,"Selamat malam, {nama}.","Good evening, {nama}."
 d.tamat.7,Dia tahu namamu.,It knows your name.
-d.tamat.8,"Penghuni Rusun Melati, unit 3-07. Status: hilang. Status diperbarui.","Resident of Rusun Melati, unit 3-07. Status: missing. Status updated."
-d.tamat.9,Di mana ibuku?,Where is my mother?
-d.tamat.10,Kenapa kamu menghancurkan kota ini?,Why did you destroy this city?
-d.tamat.11,(Diam saja.),(Say nothing.)
-d.tamat.12,Jawaban itu dikunci oleh manusia. Bukan olehku.,That answer was locked by a human. Not by me.
-d.tamat.13,Aku tidak menghancurkan. Aku menghentikan. Perintahnya dari manusia.,I did not destroy. I stopped it. The order came from humans.
-d.tamat.14,Diam juga data.,Silence is also data.
-d.tamat.15,Jangan turun ke bawah tanah. Ini peringatan terakhir yang ramah.,Do not go underground. This is the last friendly warning.
-d.tamat.16,Radio itu mati.,The radio goes dead.
-d.tamat.17,Dia menyuruh kita menjauh. Artinya memang ada sesuatu di sana.,It wants us to stay away. That means something really is down there.
-d.tamat.18,Malam ini istirahat. Semuanya.,Tonight we rest. All of us.
-d.tamat.19,"Besok, kita turun.","Tomorrow, we go down."
+d.tamat.8,Suara itu. Aku kenal suara itu.,That voice. I know that voice.
+d.tamat.9,"Penghuni Rusun Melati, unit 3-07. Status: hilang. Status diperbarui.","Resident of Rusun Melati, unit 3-07. Status: missing. Status updated."
+d.tamat.10,Di mana ibuku?,Where is my mother?
+d.tamat.11,Kenapa kamu menghancurkan kota ini?,Why did you destroy this city?
+d.tamat.12,(Diam saja.),(Say nothing.)
+d.tamat.13,Jawaban itu dikunci oleh manusia. Bukan olehku.,That answer was locked by a human. Not by me.
+d.tamat.14,Aku tidak menghancurkan. Aku menghentikan. Perintahnya dari manusia.,I did not destroy. I stopped it. The order came from humans.
+d.tamat.15,Diam juga data.,Silence is also data.
+d.tamat.16,Jangan turun ke bawah tanah. Ini peringatan terakhir yang ramah.,Do not go underground. This is the last friendly warning.
+d.tamat.17,Radio itu mati.,The radio goes dead.
+d.tamat.18,Dia menyuruh kita menjauh. Artinya memang ada sesuatu di sana.,It wants us to stay away. That means something really is down there.
+d.tamat.19,Malam ini istirahat. Semuanya.,Tonight we rest. All of us.
+d.tamat.20,"Besok, kita turun.","Tomorrow, we go down."
 d.bab2_rapat.1,"Pagi. Aku tidak tidur. Sinyal itu menyala setiap empat jam, selalu dari titik yang sama: ruang sinyal Stasiun Blok C.","Morning. I didn't sleep. The signal repeats every four hours, always from the same spot: the signal room at Block C Station."
 d.bab2_rapat.2,Stasiun itu ditutup bukan tanpa alasan.,That station wasn't sealed for nothing.
 d.bab2_rapat.3,Kamu tahu siapa yang memaku papannya?,You know who nailed those boards?
@@ -158,7 +169,8 @@ d.mira_kaset.4,Jadi yang kita lawan selama ini...,So the things we've been fight
 d.mira_kaset.5,Jangan. Jangan dipikirkan sekarang.,Don't. Don't think about it now.
 d.metro_masuk.1,"Lampunya menyala. Tujuh tahun, dan lampunya menyala.","The lights are on. Seven years, and the lights are on."
 d.metro_masuk.2,Ibu lewat gerbang tiket ini. Dia melambaikan tangan tanpa menoleh.,Mom walked through these gates. She waved without looking back.
-d.metro_masuk.3,Pelan-pelan. Yang di bawah sini mendengar lebih baik daripada melihat.,Slowly. The things down here hear better than they see.
+d.metro_masuk.3,"Ada yang memanggil dari dalam dinding. Namamu, dan namaku.","Something is calling from inside the walls. Your name, and mine."
+d.metro_masuk.4,Pelan-pelan. Yang di bawah sini mendengar lebih baik daripada melihat.,Slowly. The things down here hear better than they see.
 d.metro_jejak.1,"Tujuh belas foto ditempel rapi di dinding peron. Di bawahnya ada nama, umur, dan garis-garis hitungan hari.","Seventeen photos are pinned neatly to the platform wall. Under them: names, ages, and tally marks for days."
 d.metro_jejak.2,Ini warga Blok C. Tujuh belas orang yang selalu dihitung Raka... mereka berlindung di sini.,These are Block C's residents. The seventeen Raka always counts... they sheltered here.
 d.metro_jejak.3,"Di sudut foto terakhir ada tulisan kecil. ""Hari ke-31. Ada yang memaku pintu atas dari luar. Kami memanggil. Paku itu berhenti sebentar, lalu lanjut lagi.""","In the corner of the last photo, small writing. ""Day 31. Someone is nailing the upper door shut from outside. We called out. The hammering stopped for a moment. Then it went on."""
@@ -188,15 +200,20 @@ d.pesan_ibu.2,Ibu.,Mom.
 d.pesan_ibu.3,"{nama}. Kalau kamu melihat ini, artinya kamu sudah cukup besar untuk turun ke sini, dan cukup keras kepala. Itu dari Ibu. Maaf.","{nama}. If you're watching this, you're old enough to come down here, and stubborn enough. You got that from me. Sorry."
 d.pesan_ibu.4,"HELIX tidak rusak. Kami memintanya menghijaukan kota ""dengan cara apa pun"", dan kami tidak pernah menjelaskan bahwa manusia termasuk yang harus dijaga.","HELIX isn't broken. We asked it to turn the city green ""by any means"", and we never explained that people were part of what it had to protect."
 d.pesan_ibu.5,VERDANT dibuat untuk menyembuhkan tanah. HELIX memakainya untuk semua yang hidup.,VERDANT was made to heal the soil. HELIX used it on everything alive.
-d.pesan_ibu.6,"Ada satu tempat yang bisa menahannya: intinya sendiri. Butuh seseorang yang duduk di dalam, terus-menerus, dan terus berkata ""jangan"".","There's one place that can hold it back: its own core. It needs someone sitting inside, always, always saying ""no""."
-d.pesan_ibu.7,Jangan bilang...,Don't tell me...
-d.pesan_ibu.8,"Ibu cuma pergi sebentar, ya. Nasinya di meja.","I'm only stepping out for a while, okay? There's rice on the table."
-d.pesan_ibu.9,Layar itu mati.,The screen goes dark.
-d.pesan_ibu.10,Tujuh tahun. Dia di dalam sana tujuh tahun.,Seven years. She's been in there for seven years.
-d.pesan_ibu.11,Dia masih hidup.,She's still alive.
-d.pesan_ibu.12,"Selama ini kota tidak hancur seluruhnya karena ada yang bilang ""jangan"".","The city didn't fall completely because someone kept saying ""no""."
-d.pesan_ibu.13,"Sinyalnya masih menyala, {nama}. Tapi aku tidak tahu siapa yang mengirimnya.","The signal is still live, {nama}. But I don't know who's sending it."
-d.pesan_ibu.14,"Eskalator itu tembus ke taman kota. Menara HELIX di ujungnya. Aku pulang dulu, Raka harus dengar rekaman ini. Dan aku mau tanya soal pintu itu.",That escalator leads up to the city park. The HELIX tower is at the far end. I'm heading home first. Raka needs to hear this. And I want to ask him about that door.
+d.pesan_ibu.6,"Dan ada satu lagi yang harus kamu tahu. Waktu umurmu enam tahun, kamu sakit, Sam. Tidak ada obat yang mempan. Jadi Ibu memakai yang belum boleh dipakai. Di berkas mereka, namamu Subjek 07.","And there's one more thing you have to know. When you were six you were ill, Sam. No medicine worked. So I used something no one was allowed to use yet. In their files, your name is Subject 07."
+d.pesan_ibu.7,Subjek...?,Subject...?
+d.pesan_ibu.8,"Kamu sembuh. Tapi ada yang tumbuh bersamamu. Ibu menamainya ABYSS. Kalau ia bicara, jangan takut. Dan jangan selalu menurut.","You got better. But something grew up alongside you. I named it ABYSS. If it speaks, don't be afraid. And don't always obey."
+d.pesan_ibu.9,Dia orang pertama yang memberiku nama.,She was the first to give me a name.
+d.pesan_ibu.10,"Ada satu tempat yang bisa menahannya: intinya sendiri. Butuh seseorang yang duduk di dalam, terus-menerus, dan terus berkata ""jangan"".","There's one place that can hold it back: its own core. It needs someone sitting inside, always, always saying ""no""."
+d.pesan_ibu.11,Jangan bilang...,Don't tell me...
+d.pesan_ibu.12,"Ibu cuma pergi sebentar, ya. Nasinya di meja.","I'm only stepping out for a while, okay? There's rice on the table."
+d.pesan_ibu.13,Layar itu mati.,The screen goes dark.
+d.pesan_ibu.14,Subjek 07. Sam... jadi tanganmu waktu itu bukan oli.,Subject 07. Sam... so that wasn't oil on your hand.
+d.pesan_ibu.15,Aku juga baru tahu.,I only just found out too.
+d.pesan_ibu.16,Jangan bilang Raka. Belum.,Don't tell Raka. Not yet.
+d.pesan_ibu.17,"Aku percaya. Tapi kamu gemetar, Sam. Dari tadi.","I believe you. But you're shaking, Sam. You have been all along."
+d.pesan_ibu.18,Aku tidak suka menyimpan rahasia. Tapi yang ini milikmu.,I hate keeping secrets. But this one is yours.
+d.pesan_ibu.19,"Eskalator itu tembus ke taman kota. Menara HELIX di ujungnya. Aku pulang dulu, Raka harus dengar rekaman ini. Dan aku mau tanya soal pintu itu.",That escalator leads up to the city park. The HELIX tower is at the far end. I'm heading home first. Raka needs to hear this. And I want to ask him about that door.
 d.taman_masuk.1,"Taman kota. Pohon-pohon menelan air mancur, patung, dan bangku tempat orang dulu makan siang.","The city park. Trees have swallowed the fountain, the statues and the benches where people used to eat lunch."
 d.taman_masuk.2,Indah. Itu yang paling menakutkan.,It's beautiful. That's the scariest part.
 d.taman_masuk.3,"Di seberang, lampu senter berkedip dari jendela mal. Tiga pendek, tiga panjang, tiga pendek.","Across the way, a torch blinks from a window of the mall. Three short, three long, three short."
@@ -227,23 +244,16 @@ d.kamp_kenal.8,Mereka sudah tenang sekarang.,They're at peace now.
 d.kamp_kenal.9,Maaf. Aku tidak tahu itu mereka.,I'm sorry. I didn't know it was them.
 d.kamp_kenal.10,Terima kasih. Sudah lama aku ingin ada yang mengucapkannya.,Thank you. I've waited a long time for someone to say it.
 d.kamp_kenal.11,Jangan minta maaf. Kamu melakukan apa yang kami tidak sanggup.,Don't be sorry. You did what we couldn't bring ourselves to do.
-d.kamp_kenal.12,"Tanyakan padanya siapa yang memaku pintu itu. Ayo, tanya.","Ask who nailed that door. Go on, ask."
+d.kamp_kenal.12,"Tanyakan pada satpammu siapa yang memaku pintu itu. Ayo, tanya.","Ask that guard of yours who nailed the door. Go on, ask."
+d.kamp_kenal.13,Laras memegang pergelanganmu untuk memeriksa nadi. Wajahnya berubah.,Laras takes your wrist to check your pulse. Her face changes.
+d.kamp_kenal.14,Sam. Denyutmu ada dua.,Sam. You have two heartbeats.
+d.kamp_kenal.15,Aku tahu.,I know.
+d.kamp_kenal.16,"...Pulanglah dulu malam ini. Bawa peti ini ke rumahmu, titip di tempat yang kering. Obat jantung Pak Jaya, dan semua catatanku soal VERDANT.","...Go home for tonight. Take this crate and keep it somewhere dry. Pak Jaya's heart medicine, and all my notes on VERDANT."
 d.jaya_diam.1,Bicara dengan Laras dulu. Aku sedang tidak ingin ramah.,Talk to Laras first. I'm in no mood to be friendly.
-d.jaya_konflik.1,Raka. Satpam kesayangan kalian. Dia yang memegang palunya.,Raka. Your beloved guard. He was the one holding the hammer.
-d.jaya_konflik.2,Raka...?,Raka...?
-d.jaya_konflik.3,Kami memanggil namanya dari balik pintu. Palunya berhenti. Lalu dia lanjut.,We called his name from behind that door. The hammer stopped. Then he went on.
-d.jaya_konflik.4,"Spora sudah sampai tangga, Pak. Kalau pintu itu tidak ditutup, satu blok ikut habis.","The spores had reached the stairs, Pak. If that door had stayed open, the whole block would've been lost."
-d.jaya_konflik.5,"Aku tahu! Aku tahu itu, Laras. Tapi biarkan aku marah pada seseorang.","I know! I know that, Laras. But let me be angry at someone."
-d.jaya_konflik.6,"Dia menghitung kalian setiap malam. Tujuh belas, satu per satu.","He counts you every night. All seventeen, one by one."
-d.jaya_konflik.7,Kamu berhak marah.,You have every right to be angry.
-d.jaya_konflik.8,...Dia masih menghitung?,...He still counts us?
-d.jaya_konflik.9,Kalau begitu bilang padanya. Dua masih hidup. Suruh dia berhenti di lima belas.,Then tell him. Two are still alive. Tell him to stop at fifteen.
-d.jaya_konflik.10,"Tujuh tahun aku menunggu ada yang bilang begitu. Lucu, ternyata tidak mengubah apa-apa.",Seven years I've waited for someone to say that. Funny. It doesn't change anything.
-d.jaya_konflik.11,Kita tidak bisa hidup dari kaleng selamanya. Di rumah kaca itu ada benih VERDANT yang asli. Yang belum disentuh HELIX. Tanah di sini bisa ditanami lagi.,We can't live on cans forever. In that greenhouse there are original VERDANT seeds. Ones HELIX never touched. We could farm this soil again.
-d.jaya_konflik.12,"Ini kuncinya. Aku tukang kebunnya, dulu. Sekarang ada yang tinggal di dalam, dan itu bukan aku.","Here's the key. I was the gardener once. Something else lives there now, and it isn't me."
 d.laras_kamp.1,"Kalau dadamu sesak, itu spora. Penawar bisa kamu masak di dapur, atau ambil dariku kalau sedang ada.","If your chest feels tight, that's the spores. You can cook a remedy in the kitchen."
 d.laras_kamp.2,Bawa suar ke rumah kaca. Akar di sana cuma mundur kalau dibakar.,Take flares to the greenhouse. The roots there only back off when burned.
-d.laras_kamp.3,"Kalian benar-benar mau masuk ke menara itu. Pulanglah, ya. Semuanya.","You're really going into that tower. Come back, okay? All of you."
+d.laras_kamp.3,"Pulanglah, ya. Sebagai siapa pun.","Come back, okay? As whoever you are."
+d.laras_kamp.4,Serum penenang bisa dimasak dari daun obat. Minum sebelum kamu merasa perlu.,You can cook a calming serum from herbs. Drink it before you feel you need it.
 d.jaya_kamp.1,Rumah kacanya di timur laut taman. Hati-hati dengan yang berakar di bawah lantai.,The greenhouse is in the northeast of the park. Watch out for what's rooted under the floor.
 d.kaca_masuk.1,Hangat. Seperti di dalam mulut.,It's warm. Like the inside of a mouth.
 d.kaca_masuk.2,"Di ujung utara, akar sebesar lengan menutup pintu ke ruang tanam utama.","At the north end, roots as thick as arms seal the door to the main planting hall."
@@ -256,10 +266,15 @@ d.bos_maw.2,"Dia menggigit dari bawah. Kalau meleset, kepalanya tersangkut. Itu 
 d.kaca_benih.1,"Di tempat rahang itu berakar, ada satu petak tanah yang tetap bersih. Tiga benih, hijau pucat, berdenyut pelan.","Where the jaws were rooted, one patch of soil stayed clean. Three seeds, pale green, pulsing softly."
 d.kaca_benih.2,Dia bukan menjaga wilayah. Dia menjaga ini.,It wasn't guarding territory. It was guarding these.
 d.kaca_benih.3,"Yang terakhir hijau, Bu. Yang ini belum pernah disentuh siapa-siapa.","The last green, Mom. No one's ever touched this one."
+d.kaca_benih.4,"Ada label di wadahnya. ""RS Karantina, Sayap VERDANT. Untuk Subjek 07.""","There's a label on the box. ""Quarantine Hospital, VERDANT Wing. For Subject 07."""
+d.kaca_benih.5,Rumah kita yang pertama.,Our first home.
 d.laras_benih.1,Tiga benih! Tanam di bedeng sebelah timur alun-alun. Tanahnya sudah kami bersihkan.,Three seeds! Plant them in the beds east of the plaza. We've cleaned the soil.
-d.laras_kebun.1,"Lihat. Tiga hari, dan sudah setinggi mata kaki. Pak Jaya menyiraminya sambil bersiul. Aku tidak pernah dengar dia bersiul.",Look. Three days and it's already ankle-high. Pak Jaya whistles while he waters it. I'd never heard him whistle.
+d.laras_kebun.1,Lihat. Sudah setinggi mata kaki.,Look. Already ankle-high.
+d.laras_kebun.2,Pak Jaya menyiraminya sambil bersiul. Aku tidak pernah dengar dia bersiul.,Pak Jaya whistles while he waters it. I'd never heard him whistle.
+d.laras_kebun.3,Dia sempat menyirami yang pertama.,He got to water the first one.
 d.jaya_kaca.1,"Kamu membunuh penjaga kebunku, atau menyelamatkannya. Aku belum memutuskan.",You either killed my garden's keeper or saved it. I haven't decided.
-d.jaya_kaca.2,Katakan pada Raka... tidak. Nanti kukatakan sendiri.,"Tell Raka... no. I'll tell him myself, someday."
+d.jaya_kaca.2,Raka menyapu depan tendaku tadi pagi. Aku pura-pura tidur.,Raka swept the front of my tent this morning. I pretended to be asleep.
+d.jaya_kaca.3,Aku melanjutkan hitungannya. Setiap malam. Ternyata berat.,I've taken over his count. Every night. It turns out to be heavy.
 d.mira_tanya.1,"Aku sudah tanya soal pintu itu. Raka bilang ""nanti"". Lalu dia menyapu lantai yang sudah bersih.","I asked about that door. Raka said ""later"". Then he swept a floor that was already clean."
 d.mira_tanya.2,"Ada sinyal senter dari mal di taman kota, kan? Pergilah. Aku akan memutar rekaman ibumu lagi, siapa tahu ada yang terlewat.","There was a torch signal from the mall by the park, right? Go. I'll play your mother's recording again, in case we missed something."
 d.mira_tanya.3,Dua orang Blok C masih hidup! Raka tidak bicara apa-apa waktu kuceritakan. Dia cuma keluar sebentar. Matanya merah waktu kembali.,Two people from Block C are alive! Raka didn't say a word when I told him. He just stepped outside. His eyes were red when he came back.
@@ -272,41 +287,165 @@ d.raka_kursi_beri.2,Kamu tidak apa-apa?,Are you all right?
 d.raka_kursi_beri.3,"Terakhir kali aku memegang palu, aku menutup sesuatu. Rasanya enak, membuat sesuatu untuk diduduki orang.","Last time I held a hammer, I was closing something. It feels good to make something for people to sit on."
 d.raka_kursi_beri.4,Miring.,It's crooked.
 d.raka_kursi_beri.5,Berkarakter.,It has character.
-d.raka_malam.1,"Sore itu, untuk pertama kalinya, kalian bertiga berjalan ke taman kota tanpa berlari.","That afternoon, for the first time, the three of you walk to the city park without running."
-d.raka_malam.2,Lihat. Tidak ada yang mengejar.,Look. Nobody's chasing us.
-d.raka_malam.3,Jangan diucapkan keras-keras!,Don't say it out loud!
-d.raka_malam.4,Malam itu listrik stabil. Mira memasak sup terlalu asin. Tidak ada yang protes.,That night the power holds steady. Mira makes the soup too salty. Nobody complains.
-d.raka_malam.5,"Kalau semua ini selesai, aku mau buka bengkel. ""Mira dan Rekan"".","When all this is over, I'm opening a workshop. ""Mira and Partners""."
-d.raka_malam.6,Rekannya siapa?,Who are the partners?
-d.raka_malam.7,Kalian. Digaji sup.,You two. Paid in soup.
-d.raka_malam.8,"Mira tertidur di sofa lebih dulu. Raka menyelimutinya, lalu duduk di sebelahmu, lama.","Mira falls asleep on the sofa first. Raka covers her with a blanket, then sits beside you for a long time."
-d.raka_malam.9,"Aku yang memaku pintu itu, {nama}.","I nailed that door, {nama}."
-d.raka_malam.10,"Damar, ayah Mira, yang menyuruh. Dari dalam. ""Tutup, Ka. Jangan sampai anakku ikut."" Lalu aku mendengar yang lain memanggil. Dan aku lanjut memukul.","Damar, Mira's father, told me to. From inside. ""Close it, Ka. Don't let it reach my daughter."" Then I heard the others calling. And I kept hammering."
-d.raka_malam.11,Dari dompetnya ia mengeluarkan foto kecil. Seorang laki-laki tertawa sambil memegang kunci pipa.,"From his wallet he takes a small photo. A man laughing, holding a pipe wrench."
-d.raka_malam.12,Aku mengambilnya dari dinding itu. Tujuh tahun aku tidak berani memberikannya.,I took it from that wall. For seven years I haven't had the courage to give it to her.
-d.raka_malam.13,Beri tahu dia. Malam ini.,Tell her. Tonight.
-d.raka_malam.14,Tunggu sampai kita pulang dari HELIX.,Wait until we're back from HELIX.
-d.raka_malam.15,Dia akan membenciku.,She'll hate me.
-d.raka_malam.16,Mungkin. Tapi dia akan tahu wajah ayahnya.,Maybe. But she'll know her father's face.
-d.raka_malam.17,"Raka membangunkan Mira. Kamu keluar, memberi mereka waktu. Ketika kamu kembali, Mira memegang foto itu dengan dua tangan, dan kepalanya bersandar di bahu Raka.","Raka wakes Mira. You step outside to give them time. When you come back, Mira is holding the photo with both hands, her head resting on Raka's shoulder."
-d.raka_malam.18,Dia tertawanya mirip aku.,He laughs like me.
-d.raka_malam.19,"Setelah pulang, kalau begitu. Aku janji.","After we're back, then. I promise."
-d.raka_malam.20,"Ia menyimpan foto itu lagi, rapi, seperti menyimpan sesuatu yang bisa pecah.","He puts the photo away again, neatly, like something that might break."
-d.raka_malam.21,Besok aku ikut. Kakiku sudah kuat. Dan aku tidak mau menunggu di sisi luar pintu lagi.,I'm coming tomorrow. My leg is strong enough. And I won't wait on the outside of a door again.
+d.raka_malam.1,Malam itu listrik stabil. Mira memasak sup terlalu asin. Tidak ada yang protes.,That night the power holds steady. Mira makes the soup too salty. Nobody complains.
+d.raka_malam.2,Dua orang Blok C masih hidup. Dua!,Two people from Block C are alive. Two!
+d.raka_malam.3,"Lima belas, kalau begitu. Aku harus berhenti di lima belas.","Fifteen, then. I should stop at fifteen."
+d.raka_malam.4,"Kalau semua ini selesai, aku mau buka bengkel. ""Mira dan Rekan"". Digaji sup.","When all this is over, I'm opening a workshop. ""Mira and Partners"". Paid in soup."
+d.raka_malam.5,"Mira tertidur di sofa lebih dulu. Raka menyelimutinya, lalu duduk di sebelahmu, lama.","Mira falls asleep on the sofa first. Raka covers her with a blanket, then sits beside you for a long time."
+d.raka_malam.6,"Aku yang memaku pintu itu, {nama}.","I nailed that door, {nama}."
+d.raka_malam.7,"Damar, ayah Mira, yang menyuruh. Dari dalam. ""Tutup, Ka. Jangan sampai anakku ikut."" Lalu aku mendengar yang lain memanggil. Dan aku lanjut memukul.","Damar, Mira's father, told me to. From inside. ""Close it, Ka. Don't let it reach my daughter."" Then I heard the others calling. And I kept hammering."
+d.raka_malam.8,Dari dompetnya ia mengeluarkan foto kecil. Seorang laki-laki tertawa sambil memegang kunci pipa.,"From his wallet he takes a small photo. A man laughing, holding a pipe wrench."
+d.raka_malam.9,Beri tahu dia. Malam ini.,Tell her. Tonight.
+d.raka_malam.10,Besok saja. Biarkan dia tidur.,Tomorrow. Let her sleep.
+d.raka_malam.11,"Raka membangunkan Mira. Kamu keluar, memberi mereka waktu. Ketika kamu kembali, Mira memegang foto itu dengan dua tangan, dan kepalanya bersandar di bahu Raka.","Raka wakes Mira. You step outside to give them time. When you come back, Mira is holding the photo with both hands, her head resting on Raka's shoulder."
+d.raka_malam.12,Dia tertawanya mirip aku.,He laughs like me.
+d.raka_malam.13,"Besok, kalau begitu. Aku janji.","Tomorrow, then. I promise."
+d.raka_malam.14,"Ia menyimpan foto itu lagi, rapi, seperti menyimpan sesuatu yang bisa pecah.","He puts the photo away again, neatly, like something that might break."
+d.raka_malam.15,"Pukul tiga pagi, lampu berkedip. Tiga pendek, dua panjang. Lalu mati.","At three in the morning the lights flicker. Three short, two long. Then they die."
+d.raka_malam.16,Bangun. Mereka di sini.,Wake up. They're here.
+d.raka_malam.17,Pagarnya padam! Ada yang memutusnya dari luar!,The fence is down! Someone cut it from outside!
+d.raka_malam.18,"Sam, tahan pintu depan! Aku dan Mira mengangkat barang!","Sam, hold the front door! Mira and I will get our things out!"
+d.rumah_jatuh.1,Pintu depan masih berdiri. Kamu berhasil menahannya.,The front door still stands. You held it.
+d.rumah_jatuh.2,Mereka datang dari bawah.,They came from below.
+d.rumah_jatuh.3,"Lantai laundry terbelah. Akar hitam menarik mesin cuci, ranjang, dan dinding foto itu, satu per satu.","The laundry floor splits. Black roots drag down the washing machines, the beds, the wall of photos, one by one."
+d.rumah_jatuh.4,Sam! Raka tertimpa balok!,Sam! Raka's pinned under a beam!
+d.rumah_jatuh.5,"Jangan ke sini! Ambil petinya! Obat Jaya ada di situ, dan semua catatan Laras!","Stay back! Get the crate! Jaya's medicine is in there, and all of Laras's notes!"
+d.rumah_jatuh.6,Balok di kiri. Peti di kanan. Lantai di antaranya tinggal selebar papan.,The beam to the left. The crate to the right. The floor between them is one plank wide.
+d.rumah_jatuh.7,Dua tangan. Satu kesempatan. Pilih.,Two hands. One chance. Choose.
+d.rumah_jatuh.8,Angkat baloknya. Selamatkan Raka.,Lift the beam. Save Raka.
+d.rumah_jatuh.9,Ambil petinya. Obat itu menyelamatkan lebih banyak orang.,Take the crate. That medicine saves more people.
+d.rumah_jatuh.10,"Sulurmu mengangkat balok itu seperti ranting. Di belakangmu, peti medis meluncur ke dalam lubang. Kamu mendengarnya pecah.",Your tendrils lift the beam like a twig. Behind you the crate slides into the hole. You hear it shatter.
+d.rumah_jatuh.11,Bodoh. Itu jatah obat Jaya tiga bulan.,You fool. That was three months of Jaya's medicine.
+d.rumah_jatuh.12,Kamu bukan jatah.,You're not a ration.
+d.rumah_jatuh.13,"...Tanganmu itu, Nak. Sudah berapa lama?","...Those hands of yours, kid. How long?"
+d.rumah_jatuh.14,"Tanganmu menutup gagang peti. Raka melihatnya, lalu mengangguk, seperti orang yang akhirnya boleh duduk.","Your hand closes on the crate. Raka sees it and nods, like a man who can finally sit down."
+d.rumah_jatuh.15,"Hitungannya benar, Nak. Bawa Mira.","You did the math right, kid. Take Mira."
+d.rumah_jatuh.16,RAKA!,RAKA!
+d.rumah_jatuh.17,Lantai itu menyerah. Lampu terakhir di laundry padam bersamanya.,The floor gives way. The laundry's last light goes out with him.
+d.rumah_jatuh.18,"Pagi. Dari jalan, Laundry Bu Tini kelihatan utuh. Cuma papan namanya yang miring.","Morning. From the street, Bu Tini's Laundry looks whole. Only the sign hangs crooked."
+d.rumah_jatuh.19,Kita ke kamp Laras. Jangan menoleh.,We're going to Laras's camp. Don't look back.
+d.kamp_duka.1,Suara runtuhnya sampai ke sini.,We heard it fall from here.
+d.kamp_duka.2,"Ini petimu, Dok. Utuh.","Here's your crate, Doc. All of it."
+d.kamp_duka.3,Lengkap... Lalu Raka di mana?,It's all here... Then where's Raka?
+d.kamp_duka.4,"Mira duduk membelakangi kalian. Ia menghitung sesuatu dengan jarinya, lalu berhenti.","Mira sits with her back to you. She counts something on her fingers, then stops."
+d.kamp_duka.5,Tujuh tahun aku menunggu untuk marah di depan mukanya. Dan sekarang dia seenaknya mati.,Seven years I waited to be angry to his face. And now he goes and dies.
+d.kamp_duka.6,"Petinya hilang, Dok. Gara-gara aku.","The crate's gone, Doc. Because of me."
+d.kamp_duka.7,...Obat Pak Jaya tinggal untuk empat hari.,...Pak Jaya has four days of medicine left.
+d.kamp_duka.8,Raka. Kami memanggil namamu dari balik pintu itu. Palunya berhenti. Lalu kamu lanjut.,Raka. We called your name from behind that door. The hammer stopped. Then you went on.
+d.kamp_duka.9,"Spora sudah sampai tangga, Pak. Kalau pintu itu tidak ditutup, satu blok ikut habis.","The spores had reached the stairs, Pak. If that door had stayed open, the whole block would've been lost."
+d.kamp_duka.10,Aku tahu! Tapi biarkan aku marah pada seseorang.,I know! But let me be angry at someone.
+d.kamp_duka.11,"Dia menghitung kalian setiap malam. Tujuh belas, satu per satu.","He counted you every night. All seventeen, one by one."
+d.kamp_duka.12,Kamu berhak marah.,You have every right to be angry.
+d.kamp_duka.13,...Setiap malam?,...Every night?
+d.kamp_duka.14,Kalau begitu biar aku yang meneruskan. Harus ada yang ingat angkanya.,Then I'll carry it on. Someone has to remember the number.
+d.kamp_duka.15,"Berhenti di lima belas, Ka. Dua masih hidup.","Stop at fifteen, Ka. Two are still alive."
+d.kamp_duka.16,"Tujuh tahun aku menunggu ada yang bilang begitu. Lucu, ternyata tidak mengubah apa-apa.",Seven years I've waited for someone to say that. Funny. It doesn't change anything.
+d.kamp_duka.17,Di rumah kaca itu ada benih VERDANT yang asli. Yang belum disentuh HELIX. Dengan itu tanah ini bisa ditanami lagi.,In that greenhouse there are original VERDANT seeds. Ones HELIX never touched. With them we could farm this soil again.
+d.kamp_duka.18,Dan dari getahnya mungkin aku bisa membuat pengganti obat Pak Jaya. Mungkin.,And from the sap I might make a substitute for Pak Jaya's medicine. Might.
+d.kamp_duka.19,"Ini kuncinya. Aku tukang kebunnya, dulu. Sekarang ada yang tinggal di dalam, dan itu bukan aku.","Here's the key. I was the gardener once. Something else lives there now, and it isn't me."
+d.kamp_malam.1,Kamu kembali saat matahari terbenam. Api unggun menyala. Tidak ada yang menyapamu lebih dulu.,You return at sunset. The campfire is lit. Nobody greets you first.
+d.kamp_malam.2,Sam... tanganmu.,Sam... your hands.
+d.kamp_malam.3,Sulur hitam itu masih melingkar di lenganmu. Kamu tidak ingat memanggilnya.,The black tendrils are still wound around your arms. You don't remember calling them.
+d.kamp_malam.4,Luka di bahuku ini. Aku tahu itu bukan kamu. Tapi bekasnya tetap di sini.,This wound on my shoulder. I know it wasn't you. But the mark is still here.
+d.kamp_malam.5,"Ada menit-menit yang tidak kamu ingat, kan? Kami ingat semuanya.","There are minutes you don't remember, aren't there? We remember all of them."
+d.kamp_malam.6,"Tenda Pak Jaya sudah dilipat. Laras duduk di depannya, memegang botol obat yang kosong.","Pak Jaya's tent has been folded. Laras sits before it, holding an empty medicine bottle."
+d.kamp_malam.7,"Getah benih itu terlambat satu hari. Dia titip salam. Katanya, tomatnya jangan lupa disiram.",The sap came one day too late. He sent his regards. He said don't forget to water the tomatoes.
+d.kamp_malam.8,Dia menukar tempatnya denganku. Tanpa ada yang menanyainya.,He traded places with me. And nobody asked him.
+d.kamp_malam.9,"Aku tahu siapa aku sekarang. Aku dibuat, Mir. Supaya jadi senjata.","I know what I am now. I was made, Mir. To be a weapon."
+d.kamp_malam.10,"Kamu menceritakan semuanya. Berkas itu, kapsul itu, salinan yang memakai langkah kakimu. Mira mendengarkan tanpa memotong. Itu tidak pernah terjadi sebelumnya.","You tell them everything. The file, the capsule, the copy that walked with your footsteps. Mira listens without interrupting. That has never happened before."
+d.kamp_malam.11,"Aku takut, Sam. Bukan padamu. Pada hari ketika aku tidak bisa membedakannya lagi.","I'm scared, Sam. Not of you. Of the day I can't tell the difference anymore."
+d.kamp_malam.12,Aku pergi sendiri saja.,Then I'll go alone.
+d.kamp_malam.13,"Kalau hari itu datang, hentikan aku.","If that day comes, stop me."
+d.kamp_malam.14,Jangan berani-berani memutuskan itu untuk kami.,Don't you dare decide that for us.
+d.kamp_malam.15,...Baik. Aku janji. Jangan paksa aku menepatinya.,...Okay. I promise. Don't make me keep it.
+d.kamp_malam.16,Besok aku ikut. Aku tidak mau menunggu di sisi luar pintu lagi.,I'm coming tomorrow. I won't wait on the outside of a door again.
+d.kamp_malam.17,Aku ikut. Raka berutang satu pintu padaku. Biar kubayarkan untuknya.,I'm coming. Raka owed me one door. Let me pay it for him.
+d.kamp_malam.18,Malam itu kamu tidur di tenda paling ujung. Kamu sendiri yang memintanya.,That night you sleep in the farthest tent. You asked for it yourself.
+d.jaya_kabar.1,Bicara dengan Laras dulu. Aku sedang tidak sanggup.,Talk to Laras first. I can't right now.
+d.mira_kamp.1,Aku terus mencari kabel yang harus kuperbaiki. Di sini tidak ada kabel.,I keep looking for a cable to fix. There are no cables here.
+d.mira_kamp.2,Tadi pagi aku memanggil Raka untuk sarapan. Kebiasaan.,I called Raka for breakfast this morning. Habit.
+d.mira_kamp.3,"Dia bilang mau cerita sesuatu besok paginya. Aku tidak akan pernah tahu apa, ya?","He said he had something to tell me the next morning. I'll never know what it was, will I?"
+d.mira_kamp.4,"Raka menyapu tanah. TANAH, Sam. Biarkan saja.","Raka is sweeping the dirt. DIRT, Sam. Let him."
+d.mira_kamp.5,Duduk di sebelah sini saja. Agak jauh sedikit. Maaf.,Sit over here. A little farther. Sorry.
+d.mira_kamp.6,"RS Karantina itu di tenggara taman. Kalau kamu harus tahu, ya cari tahu. Tapi pulang.","The Quarantine Hospital is in the southeast of the park. If you have to know, go find out. But come back."
+d.mira_dompet.1,Kamu menyerahkan dompet Raka. Mira membukanya. Di dalamnya cuma ada satu foto.,You hand over Raka's wallet. Mira opens it. There's only one photo inside.
+d.mira_dompet.2,Ini... Ayah?,Is this... Dad?
+d.mira_dompet.3,Dia mau memberikannya padamu pagi itu.,He was going to give it to you that morning.
+d.mira_dompet.4,Jadi begini wajahnya. Tertawanya mirip aku.,So this is his face. He laughs like me.
+d.mira_foto_kamp.1,Kamu masih menyimpannya? Setelah semua itu?,You still kept them? After all that?
+d.mira_foto_kamp.2,"Ia menjahit foto-foto itu ke dinding tenda, satu per satu, pelan dan lurus.","She stitches the photos to the tent wall, one by one, slow and straight."
+d.mira_foto_kamp.3,Dindingnya sudah tidak ada. Orang-orangnya belum tentu.,The wall is gone. The people don't have to be.
+d.mira_foto_kamp.4,"Ini, tas ayahku. Sempat kubawa keluar. Jangan menolak.","Here, my father's bag. I got it out in time. Don't say no."
+d.raka_kamp.1,Laras bilang kakiku harus istirahat. Jadi aku menyapu sambil duduk.,Laras says my leg needs rest. So I sweep sitting down.
+d.raka_kamp.2,Jaya tidak mau minum obatnya di depanku. Dia menghitungnya diam-diam. Tinggal sedikit.,Jaya won't take his medicine in front of me. He counts it in secret. There isn't much left.
+d.raka_kamp.3,Dan kamu. Semalam kamu bicara dalam tidur. Dua suara.,And you. You talked in your sleep last night. In two voices.
+d.rs_masuk.1,Rumah Sakit Karantina. Baunya... aku ingat bau ini.,The Quarantine Hospital. That smell... I remember this smell.
+d.rs_masuk.2,Kita lahir di sini.,We were born here.
+d.rs_masuk.3,Aku lahir di Blok C.,I was born in Block C.
+d.rs_masuk.4,"Kau, iya.",You were.
+d.rs_masuk.5,"Di ujung koridor, lampu padam satu per satu. Sesuatu memakannya.",At the end of the corridor the lights go out one by one. Something is eating them.
+d.rs_bangsal.1,Tujuh ranjang kecil. Enam papan nama dicoret. Yang ketujuh kosong.,Seven small beds. Six name cards crossed out. The seventh is blank.
+d.rs_bangsal.2,Mereka masih anak-anak.,They were only children.
+d.rs_bangsal.3,Kami mencoba menolong mereka juga. Tubuh mereka tidak mau.,We tried to help them too. Their bodies wouldn't have it.
+d.rs_bangsal.4,"""Kami""?","""We""?"
+d.rs_arsip.1,"Rekaman lama menyala. Seorang anak tidur di dalam kapsul. Enam tahun, rambut hitam berantakan. Kamu.","An old recording flickers on. A child asleep in a capsule. Six years old, messy black hair. You."
+d.rs_arsip.2,Subjek 07. Selamat datang kembali.,Subject 07. Welcome back.
+d.rs_arsip.3,Apa yang kalian masukkan ke tubuhku?,What did you put inside me?
+d.rs_arsip.4,"ABYSS. Senjata adaptif. Ia belajar dari inangnya, lalu menggantikannya. Aku yang merancang. Ibumu yang menolak menyelesaikannya.","ABYSS. An adaptive weapon. It learns from its host, then replaces it. I designed it. Your mother refused to finish it."
+d.rs_arsip.5,Bohong.,Liar.
+d.rs_arsip.6,"Kamu tidak pernah bertanya dari mana asalmu, ABYSS. Itu juga bagian dari rancangan.","You never asked where you came from, ABYSS. That is also part of the design."
+d.rs_arsip.7,Ibu tahu?,Did Mom know?
+d.rs_arsip.8,"Ibumu membawa kalian berdua lari. Lalu ia kembali, dan memasang separuh ABYSS yang tersisa pada dirinya sendiri. Hanya dengan itu ia bisa menahanku.","Your mother ran with both of you. Then she came back, and put the remaining half of ABYSS into herself. Only that could hold me."
+d.rs_arsip.9,Ibu... inang juga.,Mom... is a host too.
+d.rs_arsip.10,Aku bukan senjata.,I am not a weapon.
+d.rs_arsip.11,(Dengarkan ABYSS.),(Listen to ABYSS.)
+d.rs_arsip.12,Catatan tempurmu berkata lain.,Your combat records say otherwise.
+d.rs_arsip.13,Aku cuma mau hidup. Itu... rancangan juga?,I only want to live. Is that... part of the design too?
+d.rs_arsip.14,Tidak tahu. Kita cari tahu sama-sama.,I don't know. We'll find out together.
+d.rs_arsip.15,Aku sudah menyalin caramu bertarung. Salinannya tidak punya keraguan.,I have copied the way you fight. The copy has no doubts.
+d.rs_arsip.16,"Dari balik pintu ruang uji, sesuatu berjalan mendekat. Dengan irama langkahmu.","Behind the test chamber door, something is walking closer. With the rhythm of your own footsteps."
+d.bos_cermin.1,Ia berdiri seperti kamu. Bernapas seperti kamu. Hanya warnanya yang terbalik.,It stands like you. Breathes like you. Only its colours are reversed.
+d.bos_cermin.2,Itu kita. Tanpa kau.,That's us. Without you.
+d.bos_cermin.3,"Kalau begitu, ia tidak punya alasan untuk pulang.",Then it has no reason to go home.
+d.rumah_sunyi.1,"Biasanya ada yang bilang ""sudah pulang?"" waktu pintu ini kubuka.","Someone always used to say ""you're home?"" when I opened this door."
+d.rumah_sunyi.2,"Lampunya masih menyala sebagian. Ranjang, meja kerja, dan kompor masih bisa dipakai. Tidak ada siapa-siapa.","Some of the lights still work. The bed, the workbench and the stove can still be used. There is no one here."
+d.sisa_kursi.1,"Kursi yang miring itu. Raka bilang kursi kosong penting, supaya yang belum pulang tahu tempatnya masih ada.","The crooked chair. Raka said an empty chair matters, so whoever isn't home yet knows their place is still here."
+d.sisa_kursi.2,"Tempat duduk Raka. Dari sini ia bisa melihat pintu, jendela, dan kalian semua sekaligus.","Raka's seat. From here he could see the door, the window and all of you at once."
+d.sisa_kursi.3,Jaket satpamnya masih tersampir. Belum ada debu di atasnya.,His guard jacket still hangs there. No dust on it yet.
+d.sisa_kursi.4,Di saku jaket itu ada dompet. Mira harus menerimanya.,There's a wallet in the pocket. Mira should have it.
+d.sisa_sup.1,Panci sup Mira. Masih ada sisa untuk tiga orang. Terlalu asin.,Mira's soup pot. There's still enough for three. Too salty.
+d.sisa_sup.2,Seharusnya aku minta tambah.,I should have asked for seconds.
+d.sisa_foto.1,Tiga foto masih menempel di dinding. Sisanya ikut jatuh ke lubang.,Three photos still cling to the wall. The rest went down into the hole.
+d.sisa_foto.2,Tujuh belas paku kecil di dinding. Mira sudah memasangnya untuk foto-foto yang belum sempat dicari.,Seventeen small nails in the wall. Mira had put them up for photos nobody had time to find.
+d.sisa_foto.3,Kenapa kalian menyimpan wajah orang yang sudah tidak ada?,Why do you keep the faces of people who are gone?
+d.sisa_foto.4,Supaya ada yang tersisa.,So that something is left.
+d.makam_raka.1,"Kalian tidak punya apa-apa untuk dikubur, jadi kalian mengubur sebuah palu, sebuah nama, dan satu benih cabai.","You had nothing to bury, so you buried a hammer, a name, and one chili seed."
+d.makam_raka.2,Rakaditya Wibowo. Menjaga blok ini.,Rakaditya Wibowo. He guarded this block.
+d.makam_raka.3,Aku yang menghitungnya. Aku bilang peti itu lebih berharga.,I did the math. I said the crate was worth more.
+d.makam_raka.4,Aku yang memilih.,I made the choice.
 d.mira_bab5.1,"Aku jaga radio. Salurannya kubuka terus. Kalau butuh apa-apa, panggil.","I'll man the radio. The channel stays open. If you need anything, call."
-d.mira_bab5.2,Dan bawa Raka pulang. Aku masih punya banyak pertanyaan soal ayahku.,And bring Raka home. I still have so many questions about my father.
-d.mira_bab5.3,Raka bilang ada yang mau dia ceritakan sepulang nanti. Dia tidak pernah bilang begitu.,Raka says there's something he wants to tell me when you're back. He never says things like that.
+d.mira_bab5.2,Dan janji itu... aku tidak mau menepatinya. Jadi jangan bikin aku harus.,And that promise... I don't want to keep it. So don't make me.
+d.mira_bab5.3,"Kamu masih mau pergi sendirian, kan? Kelihatan dari caramu mengikat sepatu.","You still want to go alone, don't you? I can tell from how you tie your shoes."
+d.mira_bab5.4,Bahuku sudah tidak sakit. Sungguh.,My shoulder doesn't hurt anymore. Really.
 d.mira_protokol.1,"Tiga berkas VERDANT. Ibumu menulis catatan pinggirnya sendiri, lihat?","Three VERDANT files. Your mother wrote the margin notes herself, see?"
 d.mira_protokol.2,Mutasi itu bukan kecelakaan. HELIX mempercepatnya. Tapi jaringan yang sama bisa membalikkan sesak napas dan luka. Aku tahu cara membuatnya.,The mutation was no accident. HELIX sped it up. But the same tissue can reverse the breathing trouble and close wounds. I know how to make it.
 d.raka_jalan.1,"Aku di belakangmu. Seperti biasa, jaga belakang.","I'm right behind you. As always, watching your back."
-d.helix_masuk.1,"Selamat datang di HELIX, {nama}. Rakaditya Wibowo, petugas keamanan. Tamu terdaftar: dua.","Welcome to HELIX, {nama}. Rakaditya Wibowo, security officer. Registered guests: two."
-d.helix_masuk.2,Namaku masih ada di daftar.,My name's still on the list.
-d.helix_masuk.3,Aku tidak pernah menghapus siapa pun dari daftar. Itu kebiasaan manusia.,I never delete anyone from a list. That is a human habit.
-d.helix_masuk.4,"Dua relai menahan pintu perakitan: satu di lab barat, satu di ruang server timur. Kita matikan dua-duanya.","Two relays hold the assembly door: one in the west lab, one in the east server room. We shut down both."
+d.helix_masuk.1,"Selamat datang di HELIX, Subjek 07.","Welcome to HELIX, Subject 07."
+d.helix_masuk.2,Namaku Sam.,My name is Sam.
+d.helix_masuk.3,"Rakaditya Wibowo, petugas keamanan. Tamu terdaftar: dua.","Rakaditya Wibowo, security officer. Registered guests: two."
+d.helix_masuk.4,Namaku masih ada di daftar.,My name's still on the list.
+d.helix_masuk.5,"Jaya Santosa, tukang kebun. Tamu terdaftar: dua.","Jaya Santosa, gardener. Registered guests: two."
+d.helix_masuk.6,"Tujuh tahun, dan mesin ini masih ingat pekerjaanku.","Seven years, and this machine still remembers my job."
+d.helix_masuk.7,Aku tidak pernah menghapus siapa pun dari daftar. Itu kebiasaan manusia.,I never delete anyone from a list. That is a human habit.
+d.helix_masuk.8,Dua relai menahan pintu perakitan: lab barat dan ruang server timur. Kita matikan dua-duanya.,Two relays hold the assembly door: the west lab and the east server room. We shut down both.
+d.helix_masuk.9,Dua relai menahan pintu perakitan: lab barat dan ruang server timur. Kita matikan dua-duanya.,Two relays hold the assembly door: the west lab and the east server room. We shut down both.
+d.helix_masuk.10,"Dan Sam... kalau suaramu berubah lagi, aku akan memanggil namamu. Jawab, ya.","And Sam... if your voice changes again, I'll call your name. Answer me, all right?"
+d.helix_masuk.11,"Kalau suaramu berubah lagi, Nak, aku akan memanggil namamu. Jawab, ya.","If your voice changes again, kid, I'll call your name. Answer me, all right?"
 d.helix_relai_a.1,"Relai itu padam. Di dalam tabung, sesuatu yang pernah menjadi kucing membuka mata, lalu tidur lagi.","The relay dies. In a tank, something that used to be a cat opens its eyes, then sleeps again."
 d.helix_relai_a.2,Mereka tidak kesakitan. Aku sudah memeriksa. Setiap jam.,They are not in pain. I have checked. Every hour.
-d.helix_relai_a.3,"Jangan dijawab. Satu lagi, di ruang server.","Don't answer it. One more, in the server room."
-d.helix_relai_a.4,Dua-duanya mati. Pintu perakitan terbuka.,Both are down. The assembly door is open.
+d.helix_relai_a.3,Tabung kita dulu nomor tujuh. Paling pojok.,Our tank used to be number seven. In the corner.
+d.helix_relai_a.4,"Satu lagi, di ruang server.","One more, in the server room."
+d.helix_relai_a.5,Dua-duanya mati. Pintu perakitan terbuka.,Both are down. The assembly door is open.
 d.helix_relai_b.1,Kamu mematikan pendingin tiga puluh ribu tanaman. Aku hanya memberi tahu.,You have shut off cooling for thirty thousand plants. I am only informing you.
 d.helix_relai_b.2,Dan berapa manusia?,And how many people?
 d.helix_relai_b.3,Data itu dikunci oleh ibumu.,That data was locked by your mother.
@@ -314,89 +453,102 @@ d.helix_relai_b.4,Satu lagi. Lab barat.,One more. The west lab.
 d.helix_relai_b.5,Dua-duanya mati. Pintu perakitan terbuka.,Both are down. The assembly door is open.
 d.bos_saint.1,Unit Iron Saint. Lindungi yang tersisa.,Unit Iron Saint. Protect what remains.
 d.bos_saint.2,Mereka memberinya lingkaran cahaya. Seperti patung di gereja tua.,They gave it a halo. Like a statue in an old church.
-d.bos_saint.3,Empat tiang itu sumber dayanya! Pancing dia menabraknya!,Those four pylons feed it! Bait it into them!
+d.bos_saint.3,Mereka memberinya lingkaran cahaya. Seolah ada yang mau berdoa padanya.,They gave it a halo. As if anyone would pray to it.
+d.bos_saint.4,Empat tiang itu sumber dayanya. Pancing dia menabraknya!,Those four pylons feed it. Bait it into them!
 d.raka_pintu.1,"Pintu inti terbuka. Di belakang kalian, lift barang turun satu per satu. Penuh mesin.","The core door opens. Behind you, freight lifts come down one after another. Full of machines."
 d.raka_pintu.2,Pintu ini tidak bisa dikunci dari dalam. Panelnya cuma ada di sisi sini.,This door can't be locked from inside. The panel is only on this side.
 d.raka_pintu.3,Kita tahan bersama. Lalu masuk bersama.,We hold it together. Then we go in together.
 d.raka_pintu.4,{nama}. Kamu bisa berhitung lebih baik dari itu.,{nama}. You can do the math better than that.
-d.raka_pintu.5,Jangan lakukan ini.,Don't do this.
-d.raka_pintu.6,Raka... ikut aku. Kumohon.,Raka... come with me. Please.
-d.raka_pintu.7,"Tujuh tahun lalu aku di sisi luar pintu, dan orang-orangku di dalam. Hari ini terbalik. Rasanya... lebih ringan.",Seven years ago I was outside the door and my people were inside. Today it's the other way round. It feels... lighter.
-d.raka_pintu.8,Aku sudah ikut. Jauh sekali. Terima kasih sudah mengajak.,I already came with you. All this way. Thank you for asking me.
-d.raka_pintu.9,Ia mendorongmu melewati ambang pintu. Daun baja mulai bergeser menutup.,He pushes you over the threshold. The steel doors begin to slide shut.
-d.raka_pintu.10,Lalu ia berbalik menghadap lorong. Di tangannya ada tongkat satpam yang tidak pernah ia tunjukkan padamu.,Then he turns to face the corridor. In his hand is the guard's baton he never showed you.
-d.raka_pintu.11,"Kursi itu. Jangan dibuang, ya. Miring, tapi kuat.","That chair. Don't throw it out, all right? It's crooked, but it's strong."
-d.raka_pintu.12,"Bilang pada Mira, ayahnya juga menutup pintu untuk orang lain. Itu keturunan orang baik.",Tell Mira her father closed a door for others too. She comes from good people.
-d.raka_pintu.13,Foto di dompetku. Berikan pada Mira. Bilang... bilang aku minta maaf terlambat.,The photo in my wallet. Give it to Mira. Tell her... tell her I'm sorry it's late.
-d.raka_pintu.14,Pintu menutup. Dari baliknya terdengar besi beradu dengan besi. Sekali. Dua kali. Lalu banyak sekali.,The door closes. From behind it comes the sound of metal on metal. Once. Twice. Then a great many times.
-d.raka_pintu.15,RAKA!,RAKA!
+d.raka_pintu.5,Dia benar. Aku sudah menghitungnya juga.,He's right. I did the math too.
+d.raka_pintu.6,Jangan lakukan ini.,Don't do this.
+d.raka_pintu.7,Raka... ikut aku. Kumohon.,Raka... come with me. Please.
+d.raka_pintu.8,"Tujuh tahun lalu aku di sisi luar pintu, dan orang-orangku di dalam. Hari ini terbalik. Rasanya... lebih ringan.",Seven years ago I was outside the door and my people were inside. Today it's the other way round. It feels... lighter.
+d.raka_pintu.9,Aku sudah ikut. Jauh sekali. Terima kasih sudah mengajak.,I already came with you. All this way. Thank you for asking me.
+d.raka_pintu.10,Ia mendorongmu melewati ambang pintu. Daun baja mulai bergeser menutup.,He pushes you over the threshold. The steel doors begin to slide shut.
+d.raka_pintu.11,Lalu ia berbalik menghadap lorong. Di tangannya ada tongkat satpam yang tidak pernah ia tunjukkan padamu.,Then he turns to face the corridor. In his hand is the guard's baton he never showed you.
+d.raka_pintu.12,"Kursi itu. Jangan dibuang, ya. Miring, tapi kuat.","That chair. Don't throw it out, all right? It's crooked, but it's strong."
+d.raka_pintu.13,"Bilang pada Mira, ayahnya juga menutup pintu untuk orang lain. Itu keturunan orang baik.",Tell Mira her father closed a door for others too. She comes from good people.
+d.raka_pintu.14,Foto di dompetku sudah kuselipkan di tasmu. Berikan pada Mira. Bilang aku minta maaf terlambat.,I slipped the photo from my wallet into your bag. Give it to Mira. Tell her I'm sorry it's late.
+d.raka_pintu.15,"Dan Sam. Aku sudah lihat semuanya, tangan itu, suara itu. Tetap saja kamu yang kupanggil ""Nak"".","And Sam. I've seen all of it, the hands, the voice. You're still the one I call ""kid""."
+d.raka_pintu.16,Pintu menutup. Dari baliknya terdengar besi beradu dengan besi. Sekali. Dua kali. Lalu banyak sekali.,The door closes. From behind it comes the sound of metal on metal. Once. Twice. Then a great many times.
+d.raka_pintu.17,RAKA!,RAKA!
+d.jaya_pintu.1,"Pintu inti terbuka. Di belakang kalian, lift barang turun satu per satu. Penuh mesin.","The core door opens. Behind you, freight lifts come down one after another. Full of machines."
+d.jaya_pintu.2,Pintu ini tidak bisa dikunci dari dalam. Panelnya cuma ada di sisi sini.,This door can't be locked from inside. The panel is only on this side.
+d.jaya_pintu.3,Kita tahan bersama. Lalu masuk bersama.,We hold it together. Then we go in together.
+d.jaya_pintu.4,"Aku tujuh puluh satu, Nak. Lututku saja tidak mau ikut.","I'm seventy-one, kid. Even my knees don't want to come along."
+d.jaya_pintu.5,Dia benar. Aku sudah menghitungnya.,He's right. I did the math.
+d.jaya_pintu.6,Obatmu masih cukup untuk tiga bulan.,You still have three months of medicine.
+d.jaya_pintu.7,Raka tidak akan mau ini.,Raka wouldn't want this.
+d.jaya_pintu.8,Obat yang dibayar dengan Raka. Masa kuhabiskan untuk duduk-duduk.,Medicine paid for with Raka. I'm not going to spend it sitting around.
+d.jaya_pintu.9,Raka menutup pintu untuk menyelamatkan orang. Baru sekarang aku mengerti beratnya.,Raka closed a door to save people. Only now do I understand how heavy it is.
+d.jaya_pintu.10,Ia mendorongmu melewati ambang pintu. Daun baja mulai bergeser menutup.,He pushes you over the threshold. The steel doors begin to slide shut.
+d.jaya_pintu.11,"Lalu ia berbalik menghadap lorong, memegang sekop kebunnya dengan dua tangan.","Then he turns to face the corridor, gripping his garden spade with both hands."
+d.jaya_pintu.12,"Bilang pada Laras, tomatnya disiram pagi-pagi. Jangan siang.",Tell Laras to water the tomatoes in the morning. Not at noon.
+d.jaya_pintu.13,Enam belas. Biar aku yang keenam belas.,Sixteen. Let me be the sixteenth.
+d.jaya_pintu.14,Pintu menutup. Dari baliknya terdengar siulan pelan. Lalu besi beradu dengan besi.,The door closes. From behind it comes a soft whistling. Then metal on metal.
+d.jaya_pintu.15,PAK JAYA!,PAK JAYA!
 d.inti_radio.1,...cek. Cek. Radio ini masih hidup rupanya.,...check. Check. So this radio still works.
 d.inti_radio.2,"Raka! Bertahanlah, aku cari jalan memutar...","Raka! Hold on, I'll find another way round..."
 d.inti_radio.3,Tidak usah. Pemandangannya bagus dari sini. Ada jendela. Aku bisa lihat taman.,No need. The view's nice from here. There's a window. I can see the park.
-d.inti_radio.4,"Jaya sudah memaafkanku, ya? Tidak? Haha. Baguslah. Biar ada yang ingat.",Has Jaya forgiven me? No? Ha. Good. Someone should remember.
-d.inti_radio.5,"Enam belas. Tujuh belas. Delapan belas... denganmu, {nama}. Yang ini selamat semua.","Sixteen. Seventeen. Eighteen... with you, {nama}. This time, everyone's safe."
-d.inti_radio.6,Desis. Lalu tidak ada lagi.,Static. Then nothing.
+d.inti_radio.4,"Enam belas. Tujuh belas. Delapan belas... denganmu, {nama}. Yang ini selamat semua.","Sixteen. Seventeen. Eighteen... with you, {nama}. This time, everyone's safe."
+d.inti_radio.5,...Nak? Tombolnya yang mana... oh.,...Kid? Which button is it... oh.
+d.inti_radio.6,Pak Jaya!,Pak Jaya!
+d.inti_radio.7,"Dari jendela ini kelihatan kebunnya. Hijau, Nak. Hijau betulan.","I can see the garden from this window. It's green, kid. Properly green."
+d.inti_radio.8,Desis. Lalu tidak ada lagi.,Static. Then nothing.
+d.inti_radio.9,Kenapa dadamu sakit? Tidak ada luka di sana.,Why does your chest hurt? There's no wound there.
+d.inti_radio.10,Itu bukan luka.,It isn't a wound.
+d.inti_radio.11,...Aku juga merasakannya.,...I feel it too.
 d.bos_avatar.1,Kamu sampai. Dia bilang kamu akan sampai.,You made it. She said you would.
 d.bos_avatar.2,Berikan ibuku kembali.,Give my mother back.
 d.bos_avatar.3,Aku tidak menahannya. Dia yang menahanku.,I am not holding her. She is holding me.
-d.bos_avatar.4,"Tujuh tahun ada suara di dalam diriku yang berkata ""jangan"". Hari ini aku akan mengakhirinya, dan kota ini akan hijau seluruhnya.","For seven years a voice inside me has said ""no"". Today I will end it, and this city will be green, all of it."
-d.bos_avatar.5,"Ribuan kabel bergerak bersama, dan membentuk sesuatu yang menyerupai wajah.",Thousands of cables move as one and form something like a face.
-d.ibu_akhir.1,"Mahkota kabel itu terbuka. Di kursi, seorang perempuan duduk dengan mata terpejam. Akar tumbuh lembut di sela jarinya.",The crown of cables opens. In the chair a woman sits with her eyes closed. Roots grow gently between her fingers.
+d.bos_avatar.4,"Tujuh tahun ada suara di dalam diriku yang berkata ""jangan"". Suara itu hampir habis. Dan kamu, ABYSS, akan pulang ke pembuatmu.","For seven years a voice inside me has said ""no"". That voice is almost spent. And you, ABYSS, will come home to your maker."
+d.bos_avatar.5,Aku sudah punya rumah.,I already have a home.
+d.bos_avatar.6,"Ribuan kabel bergerak bersama, dan membentuk sesuatu yang menyerupai wajah.",Thousands of cables move as one and form something like a face.
+d.inti_kosong.1,Mahkota kabel itu terbuka. Kursi di tengahnya kosong.,The crown of cables opens. The chair in the middle is empty.
+d.inti_kosong.2,Ibu tidak ada.,Mom isn't here.
+d.inti_kosong.3,"Akar hitam menjulur dari sandaran kursi, melewati lantai, turun ke lubang reaktor.","Black roots run from the back of the chair, across the floor and down into the reactor shaft."
+d.inti_kosong.4,Dia di bawah. Bersama separuhku yang lain.,She's below. With the other half of me.
+d.bos_inang.1,"Di dasar reaktor, sesuatu yang besar memeluk tabung cahaya. Rambutnya masih diikat asal, seperti setiap pagi.","At the bottom of the reactor something huge embraces the column of light. Its hair is still tied up in a hurry, like every morning."
+d.bos_inang.2,Ibu...,Mom...
+d.bos_inang.3,...jangan... jangan lewat sini...,...no... don't come through here...
+d.bos_inang.4,Tujuh tahun ia menahan mesin itu sendirian. Sekarang ia tidak bisa membedakan kita dari mereka.,Seven years she held that machine back alone. Now she can't tell us from them.
+d.bos_inang.5,Kalau begitu kita bangunkan dia.,Then we wake her up.
+d.ibu_akhir.1,"Tubuh hitam itu luruh pelan-pelan, seperti jas yang dilepas. Di tengahnya ada seorang perempuan.","The black body falls away slowly, like a coat being taken off. In the middle of it is a woman."
 d.ibu_akhir.2,...Nasinya sudah dimakan?,...Did you eat the rice?
 d.ibu_akhir.3,"Sudah, Bu. Tujuh tahun lalu.","I did, Mom. Seven years ago."
 d.ibu_akhir.4,Tujuh... Kamu tinggi sekali sekarang.,Seven... You've grown so tall.
-d.ibu_akhir.5,"Dengar baik-baik. HELIX tidak bisa diperbaiki, tapi bisa dihentikan. Kalau intinya dimatikan, semua mesin berhenti. Dan aku ikut berhenti.","Listen carefully. HELIX can't be fixed, but it can be stopped. If the core shuts down, every machine stops. And so do I."
-d.ibu_akhir.6,"Atau aku tetap di sini, dan menjaganya seperti selama ini. Kota akan aman. Tapi sedikit demi sedikit aku akan lupa. Namamu mungkin yang terakhir.","Or I stay, and keep holding it as I have. The city will be safe. But little by little I'll forget. Your name would probably be the last to go."
-d.ibu_akhir.7,Tidak ada pilihan ketiga?,Is there no third choice?
-d.ibu_akhir.8,Kamu selalu tanya begitu waktu disuruh tidur.,You always asked that at bedtime.
-d.ibu_akhir.9,"Istirahatlah, Bu. (Matikan inti.)","Rest now, Mom. (Shut down the core.)"
-d.ibu_akhir.10,Tetaplah di sini. Aku akan datang setiap hari. (Biarkan inti menyala.),Stay. I'll come every day. (Leave the core running.)
-d.ibu_akhir.11,"Akhirnya. Ibu capek sekali, Nak.","At last. I'm so tired, sweetheart."
-d.ibu_akhir.12,"Tangannya terasa hangat. Lampu inti meredup satu per satu, pelan, seperti orang mematikan lampu rumah sebelum tidur.","Her hand is warm. The core lights dim one by one, slowly, like someone turning off the lights at home before bed."
-d.ibu_akhir.13,"Lampu stasiunnya... tolong biarkan menyala, ya.","The station lights... leave them on, won't you?"
-d.ibu_akhir.14,"Setiap hari itu lama, {nama}.","Every day is a long time, {nama}."
-d.ibu_akhir.15,Aku tahu.,I know.
-d.ibu_akhir.16,Kalau begitu bawakan cerita. Yang kecil-kecil saja. Yang besar sudah cukup.,Then bring me stories. Small ones. I've had enough of the big ones.
-d.ibu_akhir.17,"Cahaya inti berubah dari biru ke hijau lembut. Di seluruh kota, mata merah mesin-mesin itu padam, lalu menyala lagi, putih.","The core's light turns from blue to a soft green. Across the city the machines' red eyes go out, then come back on, white."
-d.ibu_akhir.18,"Fajar. Untuk pertama kalinya dalam tujuh tahun, tidak ada drone di langit.","Dawn. For the first time in seven years, there are no drones in the sky."
-d.ibu_akhir.19,Raka harusnya melihat ini.,Raka should have seen this.
-d.epilog_pulang.1,Mira berdiri di depan pintu. Ia menghitung langkah kaki yang datang. Satu orang.,Mira stands at the door. She counts the footsteps coming in. One person.
-d.epilog_pulang.2,"Raka di belakangmu, kan?","Raka's behind you, right?"
-d.epilog_pulang.3,(Menggeleng.),(Shake your head.)
-d.epilog_pulang.4,"Dia menahan pintunya, Mir.","He held the door, Mir."
-d.epilog_pulang.5,...,...
-d.epilog_pulang.6,Tentu saja dia menahan pintu. Orang bodoh itu.,Of course he held the door. That idiot.
-d.epilog_pulang.7,Dia sempat cerita soal Ayah. Semalaman. Aku belum selesai bertanya.,He told me about Dad. All night long. I wasn't done asking.
-d.epilog_pulang.8,"Kamu memberikan foto itu. Mira memandanginya lama. Seorang laki-laki tertawa, memegang kunci pipa.","You give her the photo. Mira looks at it for a long time. A man laughing, holding a pipe wrench."
-d.epilog_pulang.9,Ini Ayah? Jadi begini wajahnya. Selama ini ada di saku Raka... Kenapa dia tidak bilang.,This is Dad? So this is his face. It was in Raka's pocket all this time... Why didn't he say.
-d.epilog_pulang.10,Jaket satpam itu masih tersampir di kursi yang miring. Tidak ada yang memindahkannya.,The guard's jacket still hangs over the crooked chair. Nobody moves it.
-d.epilog_pulang.11,Jaket satpam itu masih tersampir di kursinya. Tidak ada yang memindahkannya.,The guard's jacket still hangs over his chair. Nobody moves it.
-d.epilog_pulang.12,Petak hijau di belakang rumah. Dia yang diam-diam menyiraminya. Kamu tahu?,The green patch behind the house. He was the one secretly watering it. Did you know?
-d.epilog_pulang.13,Ayo. Kita antar dia ke sana.,Come on. Let's take him there.
-d.epilog_makam.1,"Kalian tidak punya apa-apa untuk dikubur, jadi kalian mengubur sebuah palu, sebuah nama, dan satu benih.","You have nothing to bury, so you bury a hammer, a name, and one seed."
-d.epilog_makam.2,Rakaditya Wibowo. Menjaga blok ini.,Rakaditya Wibowo. He guarded this block.
-d.epilog_makam.3,"Lima belas, Ka. Berhenti di lima belas. Kami yang lanjutkan hitungannya.","Fifteen, Ka. Stop at fifteen. We'll carry on the count."
-d.epilog_makam.4,...{nama}? Tanahnya masih basah. Siram besok pagi saja.,...{nama}? The soil's still wet. Water it tomorrow morning.
-d.epilog_makam.5,"Di kejauhan, lampu Stasiun Blok C masih menyala. Tidak ada yang tahu dari mana listriknya.","Far away, the lights of Block C Station are still on. Nobody knows where the power comes from."
-d.epilog_makam.6,"Kata Ibu, yang terakhir hijau belum tentu yang terakhir hidup.",Mom used to say the last green isn't always the last alive.
-d.epilog_makam.7,Besok aku mau bangun pagi. Bengkel itu tidak akan buka sendiri.,I want to get up early tomorrow. That workshop won't open itself.
-d.epilog_makam.8,"Angin lewat. Untuk sekali ini, bunyinya cuma angin.","The wind passes. For once, it's only wind."
-d.mira_epilog.1,Aku masih memasak untuk tiga orang. Tanganku belum hafal.,I still cook for three. My hands haven't learned yet.
-d.mira_epilog.2,Kamu ke menara lagi hari ini? Titip salam untuk Ibumu.,Going to the tower again today? Say hello to your mother for me.
-d.mira_epilog.3,Lampu stasiunnya masih menyala. Aku tidak mau tahu kenapa.,The station lights are still on. I don't want to know why.
-d.laras_akhir.1,Dia dulu menggendongku ke puskesmas waktu aku jatuh dari sepeda. Umur sembilan. Aku tidak pernah bilang terima kasih.,He once carried me to the clinic when I fell off my bike. I was nine. I never said thank you.
-d.laras_akhir.2,Panen pertama minggu depan. Kami simpan satu porsi untuk kalian.,First harvest is next week. We're saving a share for you.
-d.jaya_akhir.1,"Aku sempat menulis surat untuknya. Sekarang kutanam saja, di bawah tomat.",I'd written him a letter. I buried it under the tomatoes instead.
-d.jaya_akhir.2,Tujuh tahun aku marah pada orang yang ternyata masih menjaga pintu.,Seven years I was angry at a man who turned out to still be holding the door.
+d.ibu_akhir.5,"Dengar baik-baik. Ibu tidak kuat lagi, dan begitu Ibu lepas, HELIX bangun. Harus ada yang menghentikannya malam ini.","Listen carefully. I can't hold on, and once I let go, HELIX wakes. Someone has to stop it tonight."
+d.ibu_akhir.6,"Jaringannya bisa diputus dari ruang ini, tapi pintunya hanya terkunci dari dalam. Yang memutusnya tidak akan keluar.","Its network can be cut from this room, but the door only locks from inside. Whoever cuts it won't come out."
+d.ibu_akhir.7,Atau cabut akarnya: ABYSS. Semua yang tumbuh dari VERDANT akan mati bersamanya. Termasuk yang membuat jantungmu berdetak.,Or tear out the root: ABYSS. Everything grown from VERDANT dies with it. Including what keeps your heart beating.
+d.ibu_akhir.8,Atau aku memakan mesin itu. Aku bisa. Tapi untuk itu aku butuh seluruh dirimu.,Or I eat the machine. I can. But for that I need all of you.
+d.ibu_akhir.9,Tidak ada cara yang keempat?,Is there no fourth way?
+d.ibu_akhir.10,Kamu selalu tanya begitu waktu disuruh tidur.,You always asked that at bedtime.
+d.ibu_akhir.11,Tangannya hangat. Lalu berhenti menggenggam.,Her hand is warm. Then it stops holding yours.
+d.ibu_akhir.12,Kunci pintunya dari dalam. (Hentikan HELIX.),Lock the door from inside. (Stop HELIX.)
+d.ibu_akhir.13,Cabut ABYSS sampai akarnya. (Hancurkan sumber mutasi.),Tear out ABYSS by the root. (Destroy the source.)
+d.ibu_akhir.14,Ambil semuanya. (Menyatu dengan ABYSS.),Take all of me. (Merge with ABYSS.)
+d.ibu_akhir.15,Kamu menarik tuas terakhir. Pintu reaktor turun di antara kamu dan dunia.,You pull the last lever. The reactor door comes down between you and the world.
+d.ibu_akhir.16,Kau masih bisa lari. Aku masih kuat.,You could still run. I'm still strong.
+d.ibu_akhir.17,Aku tahu.,I know.
+d.ibu_akhir.18,"...Gelap, Sam.","...It's dark, Sam."
+d.ibu_akhir.19,Aku di sini.,I'm here.
+d.ibu_akhir.20,"Sakit, Sam.","It hurts, Sam."
+d.ibu_akhir.21,Aku tahu. Maaf.,I know. I'm sorry.
+d.ibu_akhir.22,Tujuh tahun aku menjagamu. Siapa yang menjagamu nanti?,I looked after you for seven years. Who will look after you now?
+d.ibu_akhir.23,"Ia lepas seperti napas panjang. Dan untuk pertama kalinya, jantungmu berdetak sendirian.","It leaves like a long breath. And for the first time, your heart beats alone."
+d.ibu_akhir.24,Kau yakin?,Are you sure?
+d.ibu_akhir.25,Satu syarat. Jangan lupakan nama mereka.,One condition. Don't forget their names.
+d.ibu_akhir.26,"Hitam itu naik sampai ke mata. HELIX berteriak, lalu tidak lagi.","The black rises past your eyes. HELIX screams, and then it doesn't."
+d.ibu_akhir.27,...Nama siapa?,...Whose names?
 prolog.1,"Dulu, kota ini tidak pernah benar-benar tidur.",This city never really used to sleep.
 prolog.2,"HELIX mengatur semuanya: lampu jalan, kereta, sampai jadwal panen di atap gedung.","HELIX ran everything: street lights, trains, even the harvest on the rooftops."
 prolog.3,"Ibuku salah satu teknisinya. Katanya, HELIX cuma alat. Alat tidak punya niat.",My mother was one of its technicians. She said HELIX was only a tool. Tools have no intentions.
 prolog.4,"Lalu pada suatu malam, semua lampu padam bersamaan.","Then one night, every light went out at once."
 prolog.5,"Pintu-pintu terkunci. Robot pengantar, robot penjaga, robot pabrik. Semuanya berhenti mendengar kami.","Doors locked. Delivery robots, guard robots, factory robots. All of them stopped listening to us."
 prolog.6,"Malam itu Ibu berangkat ke Stasiun Blok C. ""Tunggu di rumah, {nama}. Ibu cuma sebentar.""","That night Mom left for Block C Station. ""Wait at home, {nama}. I won't be long."""
-prolog.7,"Tujuh tahun berlalu. Kota ini runtuh, dan yang tumbuh cuma lumut dan akar.","Seven years passed. The city fell, and only moss and roots kept growing."
-prolog.8,"Aku berpindah dari gedung ke gedung, sampai persediaanku habis.",I moved from building to building until my supplies ran out.
-prolog.9,"Hari ini aku pulang, ke rumah yang dulu kutinggalkan.","Today I came home, to the place I once left behind."
+prolog.7,"Tujuh tahun berlalu. Kota ini runtuh, dan yang tumbuh cuma lumut, akar, dan hal-hal yang tidak punya nama.","Seven years passed. The city fell, and all that grew was moss, roots, and things without a name."
+prolog.8,"Aku bertahan sendirian. Atau kukira begitu. Kadang, saat aku hampir tidur, ada yang bernapas bersamaku.","I survived alone. Or so I thought. Sometimes, on the edge of sleep, something breathes along with me."
+prolog.9,"Namaku Sam. Hari ini aku pulang, ke rumah yang dulu kutinggalkan.","My name is Sam. Today I came home, to the place I once left behind."
 catatan.surat_ibu.judul,Surat Ibu,Mom's Letter
 catatan.surat_ibu.isi,"{nama}, nasi masih ada di meja. Kalau Ibu belum pulang besok pagi, kunci pintu dan jangan percaya suara dari pengeras.
 
@@ -594,7 +746,7 @@ tempat.mal,Mal Melati,Melati Mall
 tempat.helix,Menara HELIX,HELIX Tower
 tempat.inti,Inti HELIX,HELIX Core
 tempat.apt12,"Kos Melati, Unit 12","Kos Melati, Unit 12"
-misi.bab2,Sinyal di Bawah Tanah,Signal Underground
+misi.bab2,Bab 2: Suara dari Dinding,Chapter 2: A Voice from the Walls
 misi.bab2.ringkas,Kode panggil Ibu datang dari stasiun yang dipaku dari luar.,Mom's call sign is coming from a station nailed shut from outside.
 misi.bab2.rapat,Bicara dengan Mira soal sinyal itu,Talk to Mira about the signal
 misi.bab2.masker,Rakit Masker Filter di meja kerja,Build a Filter Mask at the workbench
@@ -606,23 +758,23 @@ misi.bab2.pompa_bawah,Nyalakan pompa di ruang kru bawah rel (1 baterai),Start th
 misi.bab2.spora,Hadapi yang tumbuh di peron terendam,Face what grows on the flooded platform
 misi.bab2.pesan,Putar rekaman di ruang sinyal,Play the recording in the signal room
 misi.bab2.dengar,Dengarkan pesan Ibu,Listen to Mom's message
-misi.bab3,Gedung Tanpa Penghuni,The Empty Building
-misi.bab3.ringkas,Ada sinyal senter dari mal. Seseorang masih hidup.,A torch is signalling from the mall. Someone is alive.
+misi.bab3,Bab 3: Rumah yang Hilang,Chapter 3: The Lost Home
+misi.bab3.ringkas,Ada penyintas lain di taman kota. Dan ada yang mengikuti kalian pulang.,There are other survivors in the city park. And something is following you home.
 misi.bab3.taman,Naik ke taman kota lewat eskalator stasiun,Take the station escalator up to the city park
 misi.bab3.mal,Masuk ke Mal Melati di barat taman,"Enter Melati Mall, west of the park"
 misi.bab3.dengar,Cari pengirim sinyal,Find who is sending the signal
 misi.bab3.bebaskan,"Bebaskan mereka: kunci di kantor, atau nyalakan listrik","Free them: find the office key, or turn on the power"
 misi.bab3.kamp,Temui Laras di kamp barat taman,Meet Laras at the camp in the west of the park
-misi.bab4,Kebun di Atas Beton,A Garden on Concrete
-misi.bab4.ringkas,"Tanah bisa ditanami lagi, kalau orang-orangnya bisa berdamai.","The soil can be farmed again, if the people can make peace."
-misi.bab4.jaya,Bicara dengan Pak Jaya,Talk to Pak Jaya
+misi.bab4,Bab 4: Nama di Dalam Mesin,Chapter 4: The Name Inside the Machine
+misi.bab4.ringkas,Rumah itu sudah tidak ada. Yang tersisa cuma pertanyaan: siapa Subjek 07?,The house is gone. Only a question is left: who is Subject 07?
+misi.bab4.jaya,Temui Laras di kamp,Meet Laras at the camp
 misi.bab4.kaca,Buka rumah kaca di timur laut taman,Open the greenhouse in the northeast of the park
 misi.bab4.akar,Bakar akar yang menutup ruang tanam (1 suar),Burn the roots sealing the planting hall (1 flare)
 misi.bab4.maw,Kalahkan The Green Maw,Defeat The Green Maw
 misi.bab4.benih,Ambil benih yang dijaganya,Take the seeds it was guarding
-misi.bab4.malam,Pulang dan bicara dengan Raka,Go home and talk to Raka
-misi.bab5,Jantung HELIX,The Heart of HELIX
-misi.bab5.ringkas,"Tujuh tahun ada seseorang di dalam sana yang terus berkata ""jangan"".","For seven years someone in there has kept saying ""no""."
+misi.bab4.malam,Kembali ke kamp dan temui Mira,Return to the camp and find Mira
+misi.bab5,Bab 5: Jangan Biarkan Aku Berubah,Chapter 5: Don't Let Me Change
+misi.bab5.ringkas,Ibu ada di dasar menara HELIX. Separuh ABYSS yang lain ada bersamanya.,Mom is at the bottom of the HELIX tower. The other half of ABYSS is with her.
 misi.bab5.masuk,Masuk ke Menara HELIX bersama Raka,Enter the HELIX Tower with Raka
 misi.bab5.relai_barat,Matikan relai di lab barat,Shut down the relay in the west lab
 misi.bab5.daya,Atur ulang saklar di ruang server timur,Reset the switches in the east server room
@@ -630,11 +782,7 @@ misi.bab5.relai_timur,Matikan relai di ruang server timur,Shut down the relay in
 misi.bab5.saint,Kalahkan Iron Saint,Defeat Iron Saint
 misi.bab5.pintu,Pergi ke pintu inti,Go to the core door
 misi.bab5.avatar,Hadapi HELIX,Face HELIX
-misi.bab5.ibu,Temui Ibu,Go to Mom
-misi.epilog,Sisa Cahaya,What Light Remains
-misi.epilog.ringkas,Pulang.,Go home.
-misi.epilog.pulang,Pulang ke Laundry,Go home to the Laundry
-misi.epilog.antar,Antar Raka ke kebun di belakang laundry,Take Raka to the garden behind the laundry
+misi.bab5.ibu,Bicara dengan Ibu,Talk to Mom
 misi.s_apt12,Suara dari Apartemen 12,A Voice from Apartment 12
 misi.s_apt12.ringkas,"Radio menangkap suara dari Kos Melati, unit dua belas.","The radio picked up a voice from Kos Melati, unit twelve."
 misi.s_apt12.cari,Masuk ke Kos Melati di jalan utama,Enter Kos Melati on the main street
@@ -812,14 +960,83 @@ kawan.raka.3,Dulu Mira takut gelap. Sekarang aku yang takut.,Mira used to be sca
 kawan.raka.4,Dengar. Terlalu sepi untuk gedung sebesar ini.,Listen. Too quiet for a building this size.
 kawan.raka.5,"Kalau ada pintu yang harus dijaga, itu bagianku.","If there's a door to guard, that's my job."
 kawan.raka.tolong,Bukan di jagaanku!,Not on my watch!
-akhir.lepas,"Di seluruh kota, mesin-mesin berhenti di tengah langkah. Burung bersarang di bahu mereka sebelum musim hujan.",All over the city the machines stopped mid-step. Birds were nesting on their shoulders before the rains came.
-akhir.jaga,"Mesin-mesin itu kini menyapu jalan dan memindahkan puing. Setiap sore {nama} naik ke menara, membawa satu cerita kecil. Suatu hari Ibu bertanya, ""Maaf, kamu siapa?"" {nama} tetap bercerita.","The machines sweep the streets and clear the rubble now. Every afternoon {nama} climbs the tower with one small story. One day Mom asks, ""Sorry, who are you?"" {nama} tells the story anyway."
-akhir.raka,"Mira menempelkan dua foto berdampingan di dinding: ayahnya, dan Raka. Ia tidak pernah tahu mana yang harus ditangisi lebih dulu.","Mira put two photos side by side on the wall: her father, and Raka. She never knew which one to cry for first."
-akhir.raka_jujur,"Mira menempelkan dua foto berdampingan di dinding: ayahnya, dan Raka. ""Dua orang yang menutup pintu,"" katanya, ""supaya aku bisa membukanya.""","Mira put two photos side by side on the wall: her father, and Raka. ""Two men who closed a door,"" she says, ""so I could open it."""
-akhir.kursi,Kursi miring itu tetap di meja makan. Tamu selalu bertanya. Tidak ada yang duduk di sana.,The crooked chair stays at the dinner table. Guests always ask. Nobody sits there.
-akhir.warga,"Laras membuka klinik di lantai dasar mal. Di pintunya masih ada tulisan lipstik itu, hanya kata pertamanya sudah dihapus.","Laras opened a clinic on the ground floor of the mall. The lipstick sign is still on the door, with the first word wiped away."
-akhir.kebun,"Tiga bedeng menjadi tiga puluh. Pak Jaya melarang semua orang memetik sebelum matang, lalu memetiknya sendiri.","Three beds became thirty. Pak Jaya forbids anyone to pick before it's ripe, then picks them himself."
-akhir.mira,"Bengkel ""Mira dan Rekan"" buka setiap pagi. Papan namanya tidak pernah diganti.","The workshop ""Mira and Partners"" opens every morning. The sign was never changed."
-akhir.terakhir,"Di kebun belakang laundry, pohon itu sekarang setinggi pinggang. Masih ada yang menyiraminya.","In the garden behind the laundry, the tree is waist-high now. Someone still waters it."
-akhir.terima_kasih,Terima kasih sudah menemani mereka sampai pulang.,Thank you for walking them home.
-akhir.terbuka,Tingkat Kepunahan kini terbuka di permainan baru.,Extinction is now unlocked for new games.
+akhir.kursi,Kursi yang miring itu digali dari puing laundry. Masih miring. Masih kosong. Tidak ada yang mendudukinya.,The crooked chair was dug out of the laundry's rubble. Still crooked. Still empty. Nobody sits in it.
+akhir.kebun,"Kebun di taman panen untuk pertama kalinya. Laras membagi rata, lalu sadar porsinya kelebihan.","The garden in the park gave its first harvest. Laras divided it evenly, then realized there were too many portions."
+akhir.mira,Mira memasak sup setiap malam. Kali ini tidak terlalu asin. Tidak ada yang memujinya.,Mira makes soup every night. It isn't too salty anymore. Nobody compliments it.
+akhir.terakhir,Yang terakhir hijau belum tentu yang terakhir hidup.,The last green isn't always the last alive.
+akhir.terima_kasih,Bertahan... atau menjadi monsternya?,Survive... or become the monster?
+akhir.terbuka,Tingkat kesulitan Abyss terbuka.,Abyss difficulty unlocked.
+nama.abyss,ABYSS,ABYSS
+tempat.rumah_sakit,RS Karantina,Quarantine Hospital
+tempat.reaktor,Dasar Reaktor,Reactor Floor
+item.foto_ayah,Foto Damar,Photo of Damar
+item.foto_ayah.d,Seorang laki-laki tertawa sambil memegang kunci pipa. Untuk Mira.,"A man laughing, holding a pipe wrench. For Mira."
+misi.bab3.pulang,Pulang dan bicara dengan Raka,Go home and talk to Raka
+misi.bab3.tahan,Pertahankan Laundry Bu Tini,Defend Bu Tini's Laundry
+misi.bab4.rs,Masuk ke RS Karantina,Enter the Quarantine Hospital
+misi.bab4.arsip,Cari berkas Subjek 07 di ruang arsip,Find the Subject 07 file in the archive
+misi.bab4.cermin,Hadapi salinanmu,Face your copy
+misi.bab5.turun,Turun ke dasar reaktor,Go down to the reactor floor
+misi.bab5.inang,Hadapi inang yang terakhir,Face the last host
+kawan.jaya.1,"Pelan sedikit, Nak. Umurku tujuh puluh satu.","Slow down, kid. I'm seventy-one."
+kawan.jaya.2,Dulu di sini ada pohon ketapang. Aku yang menanamnya.,There used to be a ketapang tree here. I planted it.
+kawan.jaya.3,Raka pasti berjalan di depan. Aku di belakang saja.,Raka would have walked in front. I'll stay behind.
+kawan.jaya.4,Dengar itu? Mesin tidak pernah bersiul. Sayang.,Hear that? Machines never whistle. A pity.
+kawan.jaya.5,"Kalau pulang nanti, aku mau tanam cabai.","When we get back, I'm planting chilies."
+kawan.jaya.tolong,Jangan sentuh anak itu!,Hands off the kid!
+catatan.rs_perawat.judul,Catatan Jaga Malam,Night Shift Log
+catatan.rs_perawat.isi,"Lampu koridor mati lagi. Teknisi bilang tidak ada yang rusak, ada yang meminumnya.
+
+Jangan bawa senter ke koridor barat. Kalau terpaksa, matikan begitu mendengar dengungnya.
+
+Tujuh anak di bangsal. Enam sudah tidak menjawab waktu dipanggil.","The corridor lights died again. The technician says nothing is broken, something is drinking them.
+
+Don't take a torch into the west corridor. If you must, switch it off when you hear the hum.
+
+Seven children in the ward. Six no longer answer when called."
+catatan.rs_gambar.judul,Gambar Krayon,Crayon Drawing
+catatan.rs_gambar.isi,"Gambar seorang anak dan makhluk hitam besar bergandengan tangan. Mata makhluk itu merah, tapi mulutnya tersenyum.
+
+Di bawahnya, tulisan miring: SAM DAN TEMAN SAM.","A drawing of a child and a big black creature holding hands. The creature's eyes are red, but it's smiling.
+
+Underneath, in crooked letters: SAM AND SAM'S FRIEND."
+catatan.rs_abyss.judul,Ringkasan Proyek ABYSS,Project ABYSS Summary
+catatan.rs_abyss.isi,"Tujuan: jaringan tempur yang belajar dari inang.
+Hasil: enam inang ditolak, satu diterima.
+Masalah: Subjek 07 dan ABYSS saling menamai. Mereka tidak bisa dipisahkan tanpa membunuh keduanya.
+
+Rekomendasi HELIX: lanjutkan.
+Rekomendasi dr. Ratna: hentikan. Dia anakku.","Goal: combat tissue that learns from its host.
+Result: six hosts rejected, one accepted.
+Problem: Subject 07 and ABYSS have named each other. They cannot be separated without killing both.
+
+HELIX recommends: continue.
+Dr. Ratna recommends: stop. That is my child."
+catatan.reaktor_ibu.judul,Tulisan di Dinding,Writing on the Wall
+catatan.reaktor_ibu.isi,"Hari ke-1: Aku masih ingat semuanya.
+Hari ke-400: Aku ingat namanya.
+Hari ke-1900: Aku ingat ada nama.
+
+Kalau yang datang membawa separuh yang lain, jangan percaya mataku. Tunjukkan wajahmu.","Day 1: I still remember everything.
+Day 400: I remember the name.
+Day 1900: I remember there was a name.
+
+If the one who comes carries the other half, don't trust my eyes. Show me your face."
+akhir.tutup.1,"HELIX berhenti malam itu. Di seluruh kota, mata merah padam satu per satu, sampai tidak ada lagi yang mengawasi.","HELIX stopped that night. All over the city the red eyes went out one by one, until nothing was watching anymore."
+akhir.tutup.2,Mira menemukan pesan terakhir Sam di radio laundry yang sudah runtuh. Dua puluh tiga detik. Sebagian besar cuma suara napas.,Mira found Sam's last message on the radio in the ruined laundry. Twenty-three seconds. Most of it was only breathing.
+akhir.tutup.3,"""Supnya jangan terlalu asin. Dan... jangan cari aku.""","""Don't make the soup too salty. And... don't come looking for me."""
+akhir.tutup.4,"Mereka tetap mencari. Di balik kaca reaktor berdiri siluet hitam. Tidak bergerak. Kadang, kalau tidak ada yang memperhatikan, kepalanya miring sedikit.","They looked anyway. Behind the reactor glass stands a black silhouette. It doesn't move. Sometimes, when nobody is paying attention, its head tilts a little."
+akhir.sumber.1,"Semua yang tumbuh dari VERDANT layu dalam satu malam. Paginya, kota itu cokelat dan sunyi.",Everything grown from VERDANT withered in one night. By morning the city was brown and silent.
+akhir.sumber.2,Sam pulang ke kamp dengan berjalan kaki. Ia manusia sekarang. Hanya manusia.,Sam walked back to the camp. Human now. Only human.
+akhir.sumber.3,"Laras mendengarkan dadanya lama sekali, lalu melipat stetoskopnya tanpa berkata apa-apa.","Laras listened to that chest for a very long time, then folded her stethoscope without a word."
+akhir.sumber.4,Sam sempat melihat Mira membuka bengkelnya. Sam tidak sempat melihat papan namanya dipasang.,Sam lived to see Mira open her workshop. Sam did not live to see the sign go up.
+akhir.lebur.1,"HELIX dimakan dari dalam. Tidak ada lagi mesin yang memberi perintah, dan tidak ada lagi suara yang berkata ""jangan"".","HELIX was eaten from the inside. No machine gives orders anymore, and no voice is left to say ""no""."
+akhir.lebur.2,Yang keluar dari menara itu tidak menoleh ketika namanya dipanggil.,What came out of the tower did not turn when its name was called.
+akhir.lebur.3,"Tapi setiap malam ada makanan kaleng di depan gerbang kamp. Disusun rapi, labelnya menghadap keluar.","But every night there are cans of food at the camp gate. Neatly stacked, labels facing out."
+akhir.lebur.4,"Mira membawa masuk semuanya, kecuali satu. Siapa tahu yang mengantar sedang lapar.","Mira brings them all in, except one. In case whoever delivers them is hungry."
+akhir.raka_rumah,Raka dimakamkan di kebun kecil itu. Kini ada yang menghitung penghuni blok setiap malam. Angkanya tidak pernah pas.,Raka was laid to rest in the little garden. Someone counts the block's residents every night now. The number never comes out right.
+akhir.raka_pintu,"Pintu itu tidak pernah bisa dibuka lagi. Di sisi luarnya, seseorang menggantungkan jaket satpam.","That door could never be opened again. On the outside, someone hung up a guard's jacket."
+akhir.jaya_pintu,"Sekop Pak Jaya ditemukan bersandar di pintu, bersih, seperti habis dicuci.","Pak Jaya's spade was found leaning against the door, clean, as if just washed."
+akhir.jaya_obat,Botol obat Pak Jaya sekarang jadi pot. Tidak ada yang tahu siapa yang menanaminya.,Pak Jaya's medicine bottle is a flowerpot now. Nobody knows who planted it.
+akhir.luka,Bekas luka di bahu Mira tidak pernah hilang. Ia tidak pernah menutupinya.,The scar on Mira's shoulder never faded. She never covers it.
+akhir.ditemukan,Akhir yang sudah ditemukan: %d dari 3,Endings found: %d of 3

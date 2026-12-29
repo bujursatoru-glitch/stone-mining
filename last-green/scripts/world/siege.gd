@@ -1,10 +1,14 @@
 class_name Siege
 extends Node2D
 ## Serangan ke rumah aman (Mimpi Buruk dan Kepunahan). Musuh datang bergelombang ke pintu Laundry; pintu punya ketahanan.
+## Malam rumah jatuh (Bab 3) memakai gelombang yang sama, tetapi pertahanannya tidak bisa dimenangkan: mereka datang dari bawah.
 ## Dimulai saat pemain keluar rumah setelah beristirahat. Gagal bukan akhir permainan: pintunya rusak dan harus diperbaiki.
 
 const WAVES := [["crawler", "crawler", "sporeling"], ["hound", "hound", "sporeling", "sporeling"], ["bulwark", "crawler", "crawler", "weaver"]]
 
+const LAST_NIGHT := [["crawler", "crawler", "sporeling"], ["glassback", "hound", "sporeling"]]
+
+var story := false
 var hp := 100.0
 var hp_max := 100.0
 var wave := -1
@@ -14,7 +18,11 @@ var _nag := 0.0
 
 
 static func due() -> bool:
-	return Game.difficulty >= Game.Difficulty.NIGHTMARE and Game.flag("bab2_tamat") and not Game.flag("pintu_rusak") and not Game.flag("tamat")
+	return Game.difficulty >= Game.Difficulty.NIGHTMARE and Game.flag("bab2_tamat") and not Game.flag("pintu_rusak") and not Game.flag("rumah_jatuh") and not Game.flag("malam_bersama")
+
+
+static func last_night() -> bool:
+	return Game.flag("malam_bersama") and not Game.flag("rumah_jatuh")
 
 
 func _ready() -> void:
@@ -27,7 +35,7 @@ func _physics_process(delta: float) -> void:
 	if w == null or w.player == null:
 		return
 	if not _on:
-		if Game.flag("serangan") and due() and w.player.global_position.distance_to(global_position) < 220.0 and not w.in_danger():
+		if ((Game.flag("serangan") and due()) or last_night()) and not w.ui.dialogue.active and w.player.global_position.distance_to(global_position) < 220.0 and not w.in_danger():
 			_begin()
 		return
 	queue_redraw()
@@ -52,22 +60,28 @@ func _physics_process(delta: float) -> void:
 	elif alive == 0:
 		_wait -= delta
 		if _wait <= 0.0:
-			if wave + 1 >= WAVES.size():
+			if wave + 1 >= waves().size():
 				_end(true)
 			else:
 				_send()
-	if w.player.global_position.distance_to(global_position) > 900.0 or Game.health <= 0.0:
+	if _on and (w.player.global_position.distance_to(global_position) > 900.0 or Game.health <= 0.0):
 		_end(false)
+
+
+func waves() -> Array:
+	return LAST_NIGHT if story else WAVES
 
 
 func _begin() -> void:
 	_on = true
+	story = last_night()
 	visible = true
 	hp_max = 170.0 if Game.flag("rumah_barikade") else 100.0
 	hp = hp_max
 	wave = -1
 	_wait = 2.5
-	Game.set_flag(&"serangan_1")
+	if not story:
+		Game.set_flag(&"serangan_1")
 	Events.toast.emit(tr("ui.serangan_mulai"), &"i_petir")
 	Sound.play("sirene")
 
@@ -76,9 +90,9 @@ func _send() -> void:
 	wave += 1
 	_wait = 4.0
 	var w := Router.world
-	Events.toast.emit(tr("ui.gelombang") % [wave + 1, WAVES.size()], &"i_tengkorak")
+	Events.toast.emit(tr("ui.gelombang") % [wave + 1, waves().size()], &"i_tengkorak")
 	var i := 0
-	for kind: String in WAVES[wave]:
+	for kind: String in waves()[wave]:
 		var at := w.director.spot(global_position)
 		if at.is_finite():
 			var r := w.robots.summon(kind, at, "bala:rumah:%d:%d" % [wave, i])
@@ -91,6 +105,10 @@ func _end(won: bool) -> void:
 	_on = false
 	visible = false
 	Game.set_flag(&"serangan", false)
+	if story:
+		if won or hp <= 0.0:
+			Router.world.talk("rumah_jatuh")
+		return
 	if won:
 		Game.set_flag(&"serangan_ditahan")
 		Game.gain_xp(80)

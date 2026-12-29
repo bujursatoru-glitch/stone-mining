@@ -10,7 +10,7 @@ var land := PackedStringArray()
 
 
 func run(only: PackedStringArray) -> void:
-	for n: String in ["apt12", "metro", "taman", "rumah_kaca", "mal", "helix", "inti"]:
+	for n: String in ["apt12", "metro", "taman", "rumah_kaca", "mal", "helix", "inti", "reaktor", "rumah_sakit"]:
 		if only.is_empty() or n in only:
 			k = Kit.new()
 			call(n)
@@ -211,6 +211,7 @@ func metro() -> void:
 	k.robot("weaver", 38.4 * T, 8.4 * T, [[-100, 0], [90, 10]], "di_metro")
 	k.robot("sporeling", 44.0 * T, 21.4 * T, [[-40, 0]], "di_metro")
 	k.robot("rift", 12.4 * T, 34.6 * T, [[-90, 20], [60, 0]], "pompa_1", true)
+	k.robot("railstalk", 24.0 * T, 24.4 * T, [[-170, 0], [170, 0]], "di_metro")
 	k.robot("sporeling", 9.4 * T, 36.6 * T, [[50, 0]], "di_metro")
 	k.robot("stalker", 7.4 * T, 25.6 * T, [], "di_metro", false, false, 1)
 	k.robot("reclaimer", 34.0 * T, 25.8 * T, [[60, 0]], "tahu_warga", false, false, 2)
@@ -259,11 +260,11 @@ func taman() -> void:
 	land.fill("g")
 	for r: Array in [[5, 23, 76, 27], [38, 14, 43, 54], [30, 30, 51, 42], [8, 18, 22, 24], [58, 18, 74, 24], [32, 11, 50, 16]]:
 		_fill("s", r[0], r[1], r[2], r[3])
-	for r: Array in [[5, 40, 23, 51], [56, 34, 72, 46], [24, 34, 30, 37], [51, 35, 56, 38], [46, 48, 58, 52], [24, 44, 38, 47]]:
+	for r: Array in [[5, 40, 23, 51], [56, 34, 72, 46], [24, 34, 30, 37], [51, 35, 56, 38], [46, 48, 58, 52], [24, 44, 38, 47], [55, 53, 66, 58]]:
 		_fill("d", r[0], r[1], r[2], r[3])
 	_ground()
 	# Bangunan utama
-	for b: Array in [["mal", 15.0, 20.0, "mal", "mal", 0.0], ["rumah_kaca", 66.0, 20.0, "rumah_kaca", "rumah_kaca", 0.0], ["helix", 41.0, 12.0, "helix", "helix", 0.0]]:
+	for b: Array in [["mal", 15.0, 20.0, "mal", "mal", 0.0], ["rumah_kaca", 66.0, 20.0, "rumah_kaca", "rumah_kaca", 0.0], ["helix", 41.0, 12.0, "helix", "helix", 0.0], ["rumah_sakit", 61.0, 54.4, "rumah_sakit", "rumah_sakit", 0.0]]:
 		k.prop(b[0], b[1] * T, b[2] * T)
 		var d := k.door(b[3], "masuk", b[1] * T + b[5], b[2] * T + 6)
 		d.prompt = "ui.masuk"
@@ -277,8 +278,11 @@ func taman() -> void:
 				d.locked_unless = "kunci_kebun"
 				d.locked_text = "ui.terkunci_kebun"
 			"helix":
-				d.locked_unless = "malam_bersama"
+				d.locked_unless = "bab4_tamat"
 				d.locked_text = "ui.terkunci_helix"
+			"rumah_sakit":
+				d.locked_unless = "benih_verdant"
+				d.locked_text = "ui.terkunci_rs"
 	k.prop("metro", 41.0 * T, 57.0 * T)
 	k.door("metro", "taman", 41.0 * T, 57.0 * T + 10).prompt = "ui.masuk"
 	k.mark("metro", 41.0 * T, 57.0 * T + 34)
@@ -299,9 +303,16 @@ func taman() -> void:
 	k.glow("warm", 13.0 * T, 46.2 * T, 1.0, 0.25, false, "laras_selamat", 1.7)
 	k.loot("peti", 6.8 * T, 48.0 * T, "toko", {"air_bersih": 1}, false, "taman:peti_kamp")
 	k.mark("kamp", 13.0 * T, 48.2 * T)
-	k.npc("laras", 11.4 * T, 47.8 * T, "se", "idle", "laras_selamat", ["!kenal_kamp|kamp_kenal", "tamat|laras_akhir", "kebun_tumbuh|laras_kebun", "maw_kalah&!kebun_tumbuh|laras_benih", "|laras_kamp"])
-	k.npc("jaya", 15.4 * T, 48.6 * T, "sw", "idle", "laras_selamat", ["!kenal_kamp|jaya_diam", "tamat|jaya_akhir", "kenal_kamp&!janji_kamp|jaya_konflik", "maw_kalah|jaya_kaca", "|jaya_kamp"])
+	k.npc("laras", 11.4 * T, 47.8 * T, "se", "idle", "laras_selamat", ["!kenal_kamp|kamp_kenal", "step:bab4/jaya|kamp_duka", "kebun_tumbuh|laras_kebun", "maw_kalah&!kebun_tumbuh|laras_benih", "|laras_kamp"])
+	k.npc("jaya", 15.4 * T, 48.6 * T, "sw", "idle", "laras_selamat&!jaya_ikut&!jaya_gugur", ["!kenal_kamp|jaya_diam", "!janji_kamp|jaya_kabar", "maw_kalah|jaya_kaca", "|jaya_kamp"])
 	k.mark("jaya", 15.4 * T, 49.4 * T)
+	k.mark("laras", 11.4 * T, 48.6 * T)
+	# Yang mengungsi dari laundry
+	k.npc("mira", 9.2 * T, 49.0 * T, "e", "idle", "rumah_jatuh", ["step:bab4/malam|kamp_malam", "item:foto_ayah&!foto_ayah|mira_dompet", "step:s_protokol/serahkan|mira_protokol", "step:s_apt12/serahkan|mira_kaset", "step:s_foto/serahkan|mira_foto_kamp", "bab4_tamat|mira_bab5", "|mira_kamp"])
+	k.mark("mira", 9.2 * T, 49.8 * T)
+	k.npc("raka", 17.4 * T, 45.4 * T, "sw", "guard", "rumah_jatuh&!raka_ikut&!raka_gugur", ["step:s_obat/serahkan|raka_obat_beri", "|raka_kamp"])
+	k.mark("raka", 17.4 * T, 46.2 * T)
+	k.flag_prop("tenda", 19.6 * T, 50.4 * T, "rumah_jatuh", "", true)
 	var rest := RestPoint.new()
 	rest.condition = "kenal_kamp"
 	k.thing(rest, "matras", 11.6 * T, 44.6 * T, "taman:matras")
@@ -331,13 +342,16 @@ func taman() -> void:
 	k.robot("sporeling", 66.4 * T, 29.0 * T, [[-40, 20]], "di_taman")
 	k.robot("sporeling", 68.0 * T, 33.0 * T, [[-30, 10]], "di_taman")
 	k.robot("bloom", 70.0 * T, 45.0 * T, [], "kenal_kamp", true, true)
-	k.robot("bulwark", 38.6 * T, 17.6 * T, [[-120, 20], [180, 10]], "malam_bersama")
+	k.robot("bulwark", 38.6 * T, 17.6 * T, [[-120, 20], [180, 10]], "rumah_jatuh")
 	k.robot("sentinel", 46.8 * T, 16.0 * T, [[-60, 30]], "di_taman")
 	k.robot("weaver", 22.0 * T, 25.0 * T, [[-120, 10], [90, 0]], "laras_selamat")
 	k.robot("crawler", 12.0 * T, 25.6 * T, [[90, 0], [-80, 10]], "di_taman")
 	k.robot("drone", 41.0 * T, 27.0 * T, [[-160, 0], [190, 30]], "di_taman")
-	k.robot("reclaimer", 34.0 * T, 25.4 * T, [[60, 0]], "malam_bersama")
+	k.robot("reclaimer", 34.0 * T, 25.4 * T, [[60, 0]], "rumah_jatuh")
 	k.robot("matriarch", 73.0 * T, 52.0 * T, [], "di_taman", true, true)
+	k.robot("pulse", 46.0 * T, 34.6 * T, [[-140, 0], [40, 20]], "kenal_kamp&malam")
+	k.robot("glassback", 57.0 * T, 50.6 * T, [[-120, 0], [60, 10]], "janji_kamp")
+	k.robot("railstalk", 24.0 * T, 24.0 * T, [[-120, 0], [140, 0]], "tahu_sam")
 	_wild()
 
 
@@ -451,7 +465,7 @@ func rumah_kaca() -> void:
 	k.robot("sporeling", 12.0 * T, 26.0 * T, [[60, 0]], "")
 	k.robot("sporeling", 37.6 * T, 25.8 * T, [[-60, 0]], "")
 	k.robot("stalker", 15.4 * T, 25.8 * T, [], "")
-	k.robot("grafted", 46.0 * T, 28.0 * T, [[60, 0], [-40, -20]], "masuk_rumah_kaca", true, false, 1)
+	k.robot("glassback", 46.0 * T, 28.0 * T, [[60, 0], [-40, -20]], "masuk_rumah_kaca", true)
 	k.decal("keset", 25 * T, 30.6 * T)
 	k.glow("warm", 25 * T, 31.4 * T, 0.8)
 	k.mark("masuk", 25 * T, 30.2 * T, "n")
@@ -676,12 +690,13 @@ func helix() -> void:
 	k.glow("red", 45.4 * T, 14.6 * T, 0.8, 0.3, false, "!saint_kalah", 1.3)
 	k.flag_prop("pintu_geser", 37.0 * T, 13.0 * T - 1, "saint_kalah", "pintu_geser_buka")
 	# Pintu inti
-	k.zone(37.0 * T, 6.6 * T, 150, 90, {"condition": "saint_kalah", "flag": &"raka_gugur", "dialogue": "raka_pintu"})
+	k.zone(37.0 * T, 6.6 * T, 150, 90, {"condition": "saint_kalah&!jaya_ikut", "flag": &"pintu_ditahan", "dialogue": "raka_pintu"})
+	k.zone(37.0 * T, 6.6 * T, 150, 90, {"condition": "saint_kalah&jaya_ikut", "flag": &"pintu_ditahan", "dialogue": "jaya_pintu"})
 	k.mark("pintu", 37.0 * T, 7.0 * T, "n")
 	_put([["server", 32.4, 3.9], ["server", 41.6, 3.9], ["panel_helix", 34.8, 2.8], ["panel_helix", 39.2, 2.8]])
 	k.prop("pintu_geser", 37.0 * T, 3.2 * T)
 	var core := k.door("inti", "masuk", 37.0 * T, 3.7 * T, 16.0)
-	core.locked_unless = "raka_gugur"
+	core.locked_unless = "pintu_ditahan"
 	k.mark("inti", 37.0 * T, 5.4 * T)
 	k.glow("cyan", 37.0 * T, 3.4 * T, 0.9, 0.1, false, "", 1.2)
 	# Musuh
@@ -690,6 +705,8 @@ func helix() -> void:
 	k.robot("hound", 56.0 * T, 34.0 * T, [[-120, 0], [120, 10]], "di_helix")
 	k.robot("hound", 58.4 * T, 35.6 * T, [[-120, 0], [100, 0]], "di_helix", false, false, 1)
 	k.robot("reclaimer", 48.0 * T, 33.4 * T, [[-60, 0], [60, 10]], "di_helix")
+	k.robot("railstalk", 26.0 * T, 33.0 * T, [[-150, 0], [120, 0]], "relai_b")
+	k.robot("pulse", 62.0 * T, 20.6 * T, [[-60, 30], [50, 20]], "di_helix", true)
 	k.robot("grafted", 13.0 * T, 24.0 * T, [[-90, 0], [90, 20]], "di_helix", true)
 	k.robot("choir", 59.4 * T, 25.4 * T, [], "di_helix", true, true)
 	k.robot("weaver", 11.0 * T, 34.6 * T, [[-90, 0], [90, 10]], "di_helix")
@@ -706,8 +723,6 @@ func helix() -> void:
 func inti() -> void:
 	k.start("inti", "tempat.inti", 42, 36, true, 707)
 	k.root.tint = Color(0.56, 0.66, 0.92)
-	k.root.lit_flag = "pilih_lepas"
-	k.root.lit_tint = Color(1.0, 0.92, 0.80)
 	k.root.music = "musik_helix"
 	k.root.combat_music = ""
 	k.root.ambience = "suasana_helix"
@@ -718,9 +733,8 @@ func inti() -> void:
 	k.carve("l", 20, 31, 21, 35)
 	k.rooms("we", "lab")
 	k.prop("inti_helix", 21.0 * T, 5.8 * T)
-	k.glow("cyan", 21.0 * T, 4.0 * T, 1.0, 0.1, false, "!keputusan", 2.6)
-	k.glow("warm", 21.0 * T, 4.0 * T, 1.0, 0.05, false, "pilih_lepas", 2.8)
-	k.glow("cyan", 21.0 * T, 4.0 * T, 0.6, 0.0, false, "pilih_jaga", 2.2)
+	k.glow("cyan", 21.0 * T, 4.0 * T, 1.0, 0.1, false, "!avatar_kalah", 2.6)
+	k.glow("red", 21.0 * T, 7.6 * T, 0.9, 0.3, false, "avatar_kalah", 2.2)
 	for x: float in [7.0, 9.4, 11.8, 14.2, 27.8, 30.2, 32.6, 35.0]:
 		k.prop("server", x * T, 5.9 * T)
 	for x: float in [16.6, 25.4]:
@@ -728,14 +742,17 @@ func inti() -> void:
 	_marks([["lambang_helix", 21.0, 13.4], ["lambang_helix", 21.0, 27.6]])
 	for x: float in [8.0, 14.0, 28.0, 34.0]:
 		k.glow("cyan", x * T, 6.0 * T, 0.7, 0.12, false, "", 1.2)
-	# Kursi Ibu: keputusan terakhir
-	var chair := k.action("kursi_ibu", 21.0 * T, 9.0 * T, "ui.ibu", "inti:kursi")
-	chair.condition = "avatar_kalah"
-	chair.flag = &"bertemu_ibu"
-	chair.dialogue = "ibu_akhir"
-	chair.sound = "ambil_penting"
-	k.mark("ibu", 21.0 * T, 10.2 * T, "n")
-	k.arena("avatar", 21.0 * T, 14.0 * T, 960, 420, {"condition": "raka_gugur&!avatar_kalah", "win_flag": &"avatar_kalah", "met_flag": &"avatar_bertemu", "intro": "bos_avatar", "music": "musik_avatar",
+	# Kursi Ibu, dan lubang ke reaktor yang terbuka setelah Avatar runtuh
+	k.prop("kursi_ibu", 26.0 * T, 8.6 * T)
+	k.mark("ibu", 21.0 * T, 11.2 * T, "n")
+	k.zone(21.0 * T, 14.0 * T, 420, 220, {"condition": "avatar_kalah", "flag": &"kursi_kosong", "dialogue": "inti_kosong"})
+	k.flag_prop("lubang", 21.0 * T, 9.4 * T, "avatar_kalah", "", true)
+	var down := k.door("reaktor", "masuk", 21.0 * T, 9.9 * T, 18.0)
+	down.prompt = "ui.turun"
+	down.condition = "avatar_kalah"
+	down.hide_when_false = true
+	k.mark("reaktor", 21.0 * T, 11.4 * T)
+	k.arena("avatar", 21.0 * T, 14.0 * T, 960, 420, {"condition": "pintu_ditahan&!avatar_kalah", "win_flag": &"avatar_kalah", "met_flag": &"avatar_bertemu", "intro": "bos_avatar", "music": "musik_avatar",
 		"boss_at": Vector2(0, 0), "gate_at": Vector2(0, 11.0 * T - 1), "gate_prop": "pintu_geser", "retry_mark": "ruang", "drops": {}})
 	k.mark("arena", 21.0 * T, 19.0 * T, "n")
 	# Ruang antara
@@ -748,3 +765,138 @@ func inti() -> void:
 	k.decal("keset", 21 * T, 30.6 * T)
 	k.mark("masuk", 21 * T, 30.0 * T, "n")
 	k.door("helix", "inti", 21 * T, 33.2 * T)
+
+
+# ======================================================================= REAKTOR
+func reaktor() -> void:
+	k.start("reaktor", "tempat.reaktor", 40, 36, true, 808)
+	k.root.tint = Color(0.62, 0.42, 0.50)
+	k.root.music = "musik_runtuh"
+	k.root.combat_music = ""
+	k.root.ambience = "suasana_helix"
+	k.blank()
+	k.carve("c", 5, 5, 34, 22)
+	k.carve("c", 19, 23, 20, 25)
+	k.carve("c", 13, 26, 26, 31)
+	k.carve("c", 19, 32, 20, 35)
+	k.rooms("we", "concrete")
+	k.prop("tabung_reaktor", 20.0 * T, 7.6 * T)
+	k.glow("red", 20.0 * T, 5.4 * T, 1.0, 0.12, false, "", 2.8)
+	for x: float in [8.0, 32.0]:
+		k.glow("red", x * T, 14.0 * T, 0.7, 0.25, false, "", 1.5)
+		k.prop("tabung_pecah", x * T, 6.0 * T)
+	_put([["server_mati", 11.4, 5.9], ["server_mati", 13.6, 5.9], ["server_mati", 26.6, 5.9], ["server_mati", 28.8, 5.9], ["kapsul", 6.4, 20.6], ["kapsul", 33.2, 20.6]])
+	_marks([["akar1", 14.0, 10.0], ["akar2", 26.0, 10.6], ["akar1", 20.0, 17.0, true], ["akar2", 10.0, 17.4], ["akar1", 30.0, 18.0], ["getah", 23.0, 14.0], ["getah", 16.6, 19.4], ["gosong", 12.0, 13.0], ["akar2", 20.0, 28.4]])
+	k.arena("lasthost", 20.0 * T, 14.0 * T, 860, 500, {"condition": "di_reaktor&!inang_kalah", "win_flag": &"inang_kalah", "met_flag": &"inang_bertemu", "intro": "bos_inang", "music": "musik_abyss",
+		"boss_at": Vector2(0, -70), "gate_at": Vector2(0, 12.0 * T - 1), "gate_prop": "pintu_geser", "retry_mark": "ruang", "drops": {}})
+	k.mark("arena", 20.0 * T, 19.6 * T, "n")
+	k.npc("ibu", 20.0 * T, 10.6 * T, "s", "idle", "inang_kalah&!keputusan", ["|ibu_akhir"])
+	k.mark("ibu", 20.0 * T, 11.6 * T, "n")
+	k.glow("warm", 20.0 * T, 10.0 * T, 0.9, 0.05, false, "inang_kalah", 1.4)
+	# Ruang antara
+	k.mark("ruang", 20.0 * T, 29.0 * T, "n")
+	k.mark("masuk", 20.0 * T, 30.6 * T, "n")
+	k.zone(20.0 * T, 29.6 * T, 200, 90, {"flag": &"di_reaktor", "place": "tempat.reaktor"})
+	k.loot("rak_obat", 14.4 * T, 27.0 * T, "medis", {"obat": 2, "penenang": 2}, false, "reaktor:obat")
+	k.loot("peti", 25.4 * T, 27.2 * T, "bengkel", {"emp": 1, "suar": 1}, false, "reaktor:peti")
+	k.note("reaktor_ibu", "surat", 25.0 * T, 30.0 * T)
+	k.glow("red", 20.0 * T, 28.0 * T, 0.6, 0.2, false, "", 1.4)
+	k.decal("keset", 20.0 * T, 31.6 * T)
+	k.door("inti", "reaktor", 20.0 * T, 34.2 * T)
+
+
+# ======================================================================= RUMAH SAKIT KARANTINA
+func rumah_sakit() -> void:
+	k.start("rumah_sakit", "tempat.rumah_sakit", 50, 42, true, 909)
+	k.root.tint = Color(0.58, 0.60, 0.74)
+	k.root.music = "musik_karantina"
+	k.root.ambience = "suasana_dalam"
+	k.root.hunters.assign(["sporeling+sporeling", "stalker", "crawler+crawler"])
+	k.root.hunter_flag = "masuk_rs"
+	k.blank()
+	k.carve("l", 19, 32, 30, 37)  # lobi
+	k.carve("l", 24, 38, 25, 41)
+	k.carve("l", 24, 28, 25, 31)
+	k.carve("l", 4, 23, 45, 27)  # koridor karantina
+	k.carve("l", 4, 13, 17, 20)  # bangsal anak
+	k.carve("l", 10, 21, 11, 22)
+	k.carve("l", 33, 13, 45, 20)  # bangsal dewasa
+	k.carve("l", 38, 21, 39, 22)
+	k.carve("l", 20, 15, 30, 20)  # arsip
+	k.carve("l", 24, 21, 25, 22)
+	k.carve("c", 13, 3, 36, 11)  # ruang uji (arena)
+	k.carve("c", 24, 12, 25, 14)
+	k.carve("l", 34, 31, 46, 34)  # sayap yang ambles, hanya bisa diseberangi dengan Hook Lash
+	k.carve("l", 35, 28, 36, 30)
+	k.rooms("we", "lab")
+	# Lobi
+	_put([["kasir", 28.0, 35.6], ["sofa", 20.6, 36.8], ["sofa", 29.0, 36.8], ["infus", 28.8, 33.4], ["ranjang_rs", 20.4, 34.8], ["panel_helix", 22.0, 31.8], ["jam", 28.0, 31.4]])
+	_marks([["kertas1", 23.0, 35.0], ["kertas2", 27.4, 36.0], ["spora1", 21.6, 33.4], ["panah", 25.0, 30.4]])
+	k.zone(25.0 * T, 35.6 * T, 260, 90, {"flag": &"masuk_rs", "dialogue": "rs_masuk", "place": "tempat.rumah_sakit"})
+	k.note("rs_perawat", "surat", 26.0 * T, 34.6 * T)
+	k.glow("warm", 25.0 * T, 33.0 * T, 0.7, 0.3, false, "", 1.4)
+	# Koridor: lampu darurat yang dimakan Pulse Eater
+	for x: float in [7.0, 14.0, 20.0, 30.0, 36.0, 43.0]:
+		k.glow("red", x * T, 23.4 * T, 0.8, 0.15, false, "", 1.2)
+	_put([["ranjang_rs", 6.8, 25.0], ["ranjang_rs", 28.6, 27.4], ["infus", 7.8, 24.6], ["tirai", 17.0, 24.0], ["tirai", 33.0, 24.0], ["barikade", 42.6, 27.4], ["server_mati", 5.0, 23.9], ["rak", 21.6, 23.8]])
+	_marks([["gosong", 15.0, 26.0], ["akar1", 31.0, 25.6], ["akar2", 6.4, 26.4], ["getah", 40.4, 25.4], ["spora2", 12.6, 25.4], ["lumut1", 26.4, 26.4]])
+	k.loot("peti", 4.8 * T, 26.8 * T, "medis", {"perban": 1}, false, "rumah_sakit:peti_koridor")
+	# Bangsal anak: tujuh ranjang kecil
+	for i in 7:
+		k.prop("ranjang_kecil", (5.0 + (i % 4) * 3.4) * T, (15.4 if i < 4 else 19.0) * T)
+	_put([["tirai", 9.0, 13.9], ["infus", 16.4, 15.0], ["laci", 16.6, 19.4]])
+	k.zone(11.0 * T, 18.6 * T, 210, 90, {"flag": &"lihat_bangsal", "dialogue": "rs_bangsal"})
+	k.note("rs_gambar", "surat", 15.4 * T, 17.4 * T)
+	k.glow("green", 6.0 * T, 14.4 * T, 0.6, 0.1, false, "", 1.3)
+	_marks([["kertas1", 8.0, 17.4], ["kertas2", 13.0, 16.6], ["lumut2", 5.4, 19.6]])
+	# Bangsal dewasa
+	for x: float in [34.6, 37.4, 42.0, 44.6]:
+		k.prop("ranjang_rs", x * T, 15.6 * T)
+	_put([["infus", 35.8, 15.0], ["tirai", 40.0, 13.9], ["ranjang_rs", 44.6, 19.6], ["tabung_pecah", 33.8, 19.4]])
+	k.loot("rak_obat", 41.0 * T, 19.8 * T, "medis", {"obat": 1, "daun_obat": 1}, false, "rumah_sakit:rak_bangsal")
+	k.spore(41.0 * T, 16.6 * T, 260, 140, 6.0)
+	k.glow("green", 43.0 * T, 14.4 * T, 0.7, 0.2, false, "", 1.3)
+	# Arsip: berkas Subjek 07
+	_put([["server", 21.0, 15.9], ["server_mati", 23.0, 15.9], ["server", 27.6, 15.9], ["server_mati", 29.6, 15.9], ["rak", 20.8, 19.6], ["rak", 29.8, 19.6]])
+	var file := k.action("meja_lab", 27.6 * T, 18.4 * T, "ui.baca_berkas", "rumah_sakit:arsip")
+	file.flag = &"tahu_sam"
+	file.dialogue = "rs_arsip"
+	file.sound = "daya_nyala"
+	k.mark("arsip", 27.6 * T, 19.4 * T, "n")
+	k.glow("cyan", 27.6 * T, 16.0 * T, 0.8, 0.1, false, "", 1.3)
+	# Ruang uji: ABYSS Mirror
+	k.flag_prop("pintu_geser", 25.0 * T, 15.0 * T - 1, "tahu_sam", "pintu_geser_buka")
+	k.arena("mirror", 25.0 * T, 7.6 * T, 740, 270, {"condition": "tahu_sam&!mirror_kalah", "win_flag": &"mirror_kalah", "met_flag": &"mirror_bertemu", "intro": "bos_cermin", "music": "musik_bos_mutan",
+		"boss_at": Vector2(0, -20), "gate_at": Vector2(0, 7.4 * T - 1), "gate_prop": "pintu_geser", "retry_mark": "arsip", "drops": {"spesimen": 3, "obat": 1, "penenang": 1}})
+	k.mark("arena", 25.0 * T, 10.4 * T, "n")
+	for x: float in [14.4, 17.0, 33.0, 35.4]:
+		k.prop("kapsul", x * T, 4.6 * T)
+	_put([["tabung", 20.4, 4.2], ["tabung_pecah", 29.6, 4.2], ["panel_helix", 25.0, 2.8]])
+	_marks([["lambang_helix", 25.0, 7.4], ["gosong", 18.0, 9.0], ["gosong", 32.0, 7.0, true]])
+	k.glow("cyan", 20.4 * T, 4.0 * T, 0.8, 0.12, false, "", 1.4)
+	k.glow("cyan", 32.0 * T, 6.0 * T, 0.7, 0.2, false, "", 1.6)
+	# Sayap ambles: lubang memotong ruangan; sulur ABYSS menyeberanginya
+	for y: float in [32.1, 33.2, 34.3, 35.4]:
+		k.prop("lubang", 39.4 * T, y * T)
+	for row: Array in [[41.8, 33.4, 20.0], [36.6, 33.4, -20.0]]:
+		var h := Hook.new()
+		h.name = k._name("kait")
+		h.position = Vector2(row[0], row[1]) * T
+		h.landing = Vector2(row[2], 6)
+		k._add(k.objects, h)
+	k.loot("rak_obat", 45.0 * T, 32.0 * T, "medis", {"obat": 2, "penenang": 1}, false, "rumah_sakit:farmasi")
+	k.loot("peti", 43.6 * T, 32.4 * T, "bengkel", {"emp": 1, "baterai": 2}, false, "rumah_sakit:peti_farmasi")
+	k.note("rs_abyss", "surat", 44.4 * T, 34.0 * T)
+	k.glow("warm", 44.4 * T, 32.0 * T, 0.8, 0.1, false, "", 1.2)
+	k.glow("red", 36.0 * T, 31.6 * T, 0.6, 0.3, false, "", 1.0)
+	# Penghuni baru
+	k.robot("glassback", 30.0 * T, 25.6 * T, [[-160, 0], [120, 0]], "masuk_rs", true)
+	k.robot("pulse", 13.0 * T, 25.4 * T, [[-120, 0], [160, 0]], "masuk_rs", true)
+	k.robot("stalker", 36.4 * T, 18.4 * T, [], "masuk_rs")
+	k.robot("sporeling", 42.6 * T, 18.0 * T, [[-50, 0]], "masuk_rs")
+	k.robot("sporeling", 38.0 * T, 26.4 * T, [[60, 0]], "masuk_rs")
+	k.robot("grafted", 22.6 * T, 18.6 * T, [[40, 10]], "masuk_rs", true, false, 1)
+	k.robot("pulse", 41.0 * T, 25.0 * T, [[-60, 0]], "lihat_bangsal", false, false, 1)
+	k.decal("keset", 25.0 * T, 37.6 * T)
+	k.mark("masuk", 25.0 * T, 36.8 * T, "n")
+	k.door("taman", "rumah_sakit", 25.0 * T, 40.2 * T)

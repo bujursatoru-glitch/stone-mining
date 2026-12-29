@@ -6,14 +6,86 @@
    "e": "worried"
   },
   {
-   "t": "d.di_luar.2",
-   "who": "player",
-   "e": "determined"
+   "t": "d.di_luar.2"
+  },
+  {
+   "sfx": "abs_bisik"
+  },
+  {
+   "bg": "cg_abyss"
   },
   {
    "t": "d.di_luar.3",
-   "who": "player",
+   "who": "abyss",
    "e": "neutral"
+  },
+  {
+   "t": "d.di_luar.4",
+   "who": "player",
+   "e": "surprised"
+  },
+  {
+   "t": "d.di_luar.5",
+   "who": "abyss",
+   "e": "neutral"
+  },
+  {
+   "choices": [
+    {
+     "t": "d.di_luar.6",
+     "goto": "a",
+     "set": {
+      "tolak_abyss": true
+     }
+    },
+    {
+     "t": "d.di_luar.7",
+     "goto": "b",
+     "set": {
+      "tanya_abyss": true
+     }
+    }
+   ]
+  },
+  {
+   "label": "a"
+  },
+  {
+   "t": "d.di_luar.8",
+   "who": "abyss",
+   "e": "neutral"
+  },
+  {
+   "goto": "lanjut"
+  },
+  {
+   "label": "b"
+  },
+  {
+   "t": "d.di_luar.9",
+   "who": "abyss",
+   "e": "neutral"
+  },
+  {
+   "label": "lanjut"
+  },
+  {
+   "t": "d.di_luar.10",
+   "who": "abyss",
+   "e": "angry"
+  },
+  {
+   "bg": ""
+  },
+  {
+   "t": "d.di_luar.11",
+   "who": "player",
+   "e": "worried"
+  },
+  {
+   "set": {
+    "punya_abyss": true
+   }
   }
  ],
  "minimarket_masuk": [
@@ -122,24 +194,34 @@
   {
    "t": "d.mira_bebas.6",
    "who": "mira",
-   "e": "worried"
+   "e": "surprised"
   },
   {
    "t": "d.mira_bebas.7",
+   "who": "player",
+   "e": "worried"
+  },
+  {
+   "t": "d.mira_bebas.8",
+   "who": "mira",
+   "e": "worried"
+  },
+  {
+   "t": "d.mira_bebas.9",
    "who": "mira",
    "e": "sad"
   },
   {
    "choices": [
     {
-     "t": "d.mira_bebas.8",
+     "t": "d.mira_bebas.10",
      "goto": "a",
      "set": {
       "jalan_bareng": true
      }
     },
     {
-     "t": "d.mira_bebas.9",
+     "t": "d.mira_bebas.11",
      "goto": "b"
     }
    ]
@@ -148,7 +230,7 @@
    "label": "a"
   },
   {
-   "t": "d.mira_bebas.10",
+   "t": "d.mira_bebas.12",
    "who": "mira",
    "e": "determined"
   },
@@ -159,7 +241,7 @@
    "label": "b"
   },
   {
-   "t": "d.mira_bebas.11",
+   "t": "d.mira_bebas.13",
    "who": "mira",
    "e": "determined"
   },
@@ -167,7 +249,7 @@
    "label": "lanjut"
   },
   {
-   "t": "d.mira_bebas.12",
+   "t": "d.mira_bebas.14",
    "who": "player",
    "e": "determined"
   },
@@ -751,27 +833,32 @@
   },
   {
    "t": "d.tamat.8",
+   "who": "abyss",
+   "e": "neutral"
+  },
+  {
+   "t": "d.tamat.9",
    "who": "helix",
    "e": "neutral"
   },
   {
    "choices": [
     {
-     "t": "d.tamat.9",
+     "t": "d.tamat.10",
      "goto": "a",
      "set": {
       "tanya_ibu": true
      }
     },
     {
-     "t": "d.tamat.10",
+     "t": "d.tamat.11",
      "goto": "b",
      "set": {
       "tanya_kota": true
      }
     },
     {
-     "t": "d.tamat.11",
+     "t": "d.tamat.12",
      "goto": "c",
      "set": {
       "diam_saja": true
@@ -783,7 +870,7 @@
    "label": "a"
   },
   {
-   "t": "d.tamat.12",
+   "t": "d.tamat.13",
    "who": "helix",
    "e": "neutral"
   },
@@ -794,7 +881,7 @@
    "label": "b"
   },
   {
-   "t": "d.tamat.13",
+   "t": "d.tamat.14",
    "who": "helix",
    "e": "neutral"
   },
@@ -805,7 +892,7 @@
    "label": "c"
   },
   {
-   "t": "d.tamat.14",
+   "t": "d.tamat.15",
    "who": "helix",
    "e": "neutral"
   },
@@ -813,25 +900,25 @@
    "label": "lanjut"
   },
   {
-   "t": "d.tamat.15",
+   "t": "d.tamat.16",
    "who": "helix",
    "e": "angry"
   },
   {
-   "t": "d.tamat.16"
+   "t": "d.tamat.17"
   },
   {
-   "t": "d.tamat.17",
+   "t": "d.tamat.18",
    "who": "mira",
    "e": "worried"
   },
   {
-   "t": "d.tamat.18",
+   "t": "d.tamat.19",
    "who": "raka",
    "e": "determined"
   },
   {
-   "t": "d.tamat.19",
+   "t": "d.tamat.20",
    "who": "player",
    "e": "determined"
   },

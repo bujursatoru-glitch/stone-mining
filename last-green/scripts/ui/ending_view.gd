@@ -5,27 +5,40 @@ extends Control
 var _t := 0.0
 var _bg: TextureRect
 var _text: Label
-var _lines: Array[String] = []
+var _lines: Array = []
 var _i := -1
 var _hold := 0.0
 var _done := false
-var _first := false  ## pertama kali tamat: tingkat Kepunahan baru terbuka
+var _first := false  ## pertama kali tamat: tingkat Abyss baru terbuka
 
 
-## Kalimat epilog menurut apa yang benar-benar dilakukan pemain.
-static func lines() -> Array[String]:
-	var out: Array[String] = []
-	out.append("akhir.lepas" if Game.flag("pilih_lepas") else "akhir.jaga")
-	out.append("akhir.raka_jujur" if Game.flag("jujur_raka") else "akhir.raka")
+## Halaman penutup [gambar, kalimat] menurut pilihan dan perbuatan pemain. Yang terakhir selalu satu tunas.
+static func pages() -> Array:
+	var kind := choice()
+	var out := []
+	for i in 4:
+		out.append(["cg_" + kind, "akhir.%s.%d" % [kind, i + 1]])
+	if Game.flag("pilih_peti"):
+		out.append(["cg_akhir", "akhir.raka_rumah"])
+	else:
+		out.append(["cg_akhir", "akhir.raka_pintu"])
+	out.append(["cg_akhir", "akhir.jaya_pintu" if Game.flag("pilih_peti") else "akhir.jaya_obat"])
 	if Game.flag("kursi_dibuat"):
-		out.append("akhir.kursi")
-	if Game.flag("laras_selamat"):
-		out.append("akhir.warga")
+		out.append(["cg_akhir", "akhir.kursi"])
 	if Game.flag("kebun_tumbuh"):
-		out.append("akhir.kebun")
-	out.append("akhir.mira")
-	out.append("akhir.terakhir")
+		out.append(["cg_akhir", "akhir.kebun"])
+	if Game.flag("melukai_teman"):
+		out.append(["cg_akhir", "akhir.luka"])
+	out.append(["cg_akhir", "akhir.mira"])
+	out.append(["cg_tunas_akhir", "akhir.terakhir"])
 	return out
+
+
+static func choice() -> String:
+	for k: String in ["sumber", "lebur"]:
+		if Game.flag("pilih_" + k):
+			return k
+	return "tutup"
 
 
 func _ready() -> void:
@@ -34,14 +47,19 @@ func _ready() -> void:
 	_first = not Settings.value("finished")
 	if _first:
 		Settings.put("finished", true)
+	var seen: Array = (Settings.value("endings") as Array).duplicate()
+	if not seen.has(choice()):
+		seen.append(choice())
+		Settings.put("endings", seen)
+	Game.set_flag(&"akhir_dilihat")
 	_bg = TextureRect.new()
-	_bg.texture = load("res://assets/ui/latar/cg_akhir.png")
+	_bg.texture = load("res://assets/ui/latar/cg_%s.png" % choice())
 	_bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_bg.modulate = Color(0.0, 0.0, 0.0)
 	add_child(_bg)
-	create_tween().tween_property(_bg, "modulate", Color(0.62, 0.62, 0.7), 3.0)
+	create_tween().tween_property(_bg, "modulate", Color(0.72, 0.68, 0.74), 3.0)
 	_text = UiKit.outlined(UiKit.label("", 15, UiKit.CREAM, true), 6)
 	_text.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_text.offset_left = 90
@@ -50,7 +68,7 @@ func _ready() -> void:
 	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_text.modulate.a = 0.0
 	add_child(_text)
-	_lines = lines()
+	_lines = pages()
 	_next()
 
 
@@ -59,7 +77,12 @@ func _next() -> void:
 	if _i >= _lines.size():
 		_summary()
 		return
-	_text.text = UiKit.fill_name(tr(_lines[_i]))
+	var bg: Texture2D = load("res://assets/ui/latar/%s.png" % _lines[_i][0])
+	if bg != _bg.texture:
+		_bg.texture = bg
+		_bg.modulate = Color.BLACK
+		create_tween().tween_property(_bg, "modulate", Color(0.72, 0.68, 0.74) if _i + 1 < _lines.size() else Color.WHITE, 2.0)
+	_text.text = UiKit.fill_name(tr(_lines[_i][1]))
 	_text.modulate.a = 0.0
 	_hold = 3.0 + _text.text.length() * 0.045
 
@@ -114,8 +137,9 @@ func _summary() -> void:
 		l.custom_minimum_size = Vector2(280, 0)
 		left.add_child(l)
 	right.add_child(ChapterEnd.table())
-	Game.set_flag(&"akhir_dilihat")
-	SaveGame.request_autosave()
+	var found := UiKit.outlined(UiKit.label(tr("akhir.ditemukan") % (Settings.value("endings") as Array).size(), 12, UiKit.CREAM))
+	found.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	right.add_child(found)
 	if _first:
 		var n := UiKit.outlined(UiKit.label(tr("akhir.terbuka"), 12, UiKit.AMBER))
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -124,12 +148,10 @@ func _summary() -> void:
 	var h := UiKit.hbox(8)
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.add_child(h)
-	var b := UiKit.button(tr("ui.terus_jelajah"), func() -> void:
-		Sound.music(Router.world.level.music, Router.world.level.combat_music)
-		queue_free(), true)
+	# Simpanan otomatis terakhir dibuat tepat sebelum keputusan; ceritanya bisa ditutup dengan cara lain dari sana.
+	var b := UiKit.button(tr("ui.ulang_pilihan"), func() -> void: Router.load_slot(SaveGame.AUTO), true)
 	h.add_child(b)
 	h.add_child(UiKit.button(tr("ui.ke_judul"), func() -> void:
-		SaveGame.save(SaveGame.AUTO)
 		Router.to_title()))
 	v.modulate.a = 0.0
 	create_tween().tween_property(v, "modulate:a", 1.0, 1.2)

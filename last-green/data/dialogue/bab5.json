@@ -6,14 +6,20 @@
    "e": "worried"
   },
   {
-   "if": "jujur_raka",
+   "if": "janji_henti",
    "t": "d.mira_bab5.2",
    "who": "mira",
    "e": "sad"
   },
   {
-   "if": "!jujur_raka",
+   "if": "pergi_sendiri",
    "t": "d.mira_bab5.3",
+   "who": "mira",
+   "e": "sad"
+  },
+  {
+   "if": "melukai_teman",
+   "t": "d.mira_bab5.4",
    "who": "mira",
    "e": "neutral"
   }
@@ -55,18 +61,61 @@
   },
   {
    "t": "d.helix_masuk.2",
-   "who": "raka",
-   "e": "surprised"
+   "who": "player",
+   "e": "angry"
   },
   {
+   "if": "raka_ikut",
    "t": "d.helix_masuk.3",
    "who": "helix",
    "e": "neutral"
   },
   {
+   "if": "raka_ikut",
    "t": "d.helix_masuk.4",
    "who": "raka",
+   "e": "surprised"
+  },
+  {
+   "if": "jaya_ikut",
+   "t": "d.helix_masuk.5",
+   "who": "helix",
+   "e": "neutral"
+  },
+  {
+   "if": "jaya_ikut",
+   "t": "d.helix_masuk.6",
+   "who": "jaya",
+   "e": "angry"
+  },
+  {
+   "t": "d.helix_masuk.7",
+   "who": "helix",
+   "e": "neutral"
+  },
+  {
+   "if": "raka_ikut",
+   "t": "d.helix_masuk.8",
+   "who": "raka",
    "e": "determined"
+  },
+  {
+   "if": "!raka_ikut",
+   "t": "d.helix_masuk.9",
+   "who": "player",
+   "e": "determined"
+  },
+  {
+   "if": "raka_ikut",
+   "t": "d.helix_masuk.10",
+   "who": "raka",
+   "e": "worried"
+  },
+  {
+   "if": "jaya_ikut",
+   "t": "d.helix_masuk.11",
+   "who": "jaya",
+   "e": "worried"
   }
  ],
  "helix_relai_a": [
@@ -79,15 +128,20 @@
    "e": "neutral"
   },
   {
-   "if": "!relai_b",
    "t": "d.helix_relai_a.3",
-   "who": "raka",
-   "e": "worried"
+   "who": "abyss",
+   "e": "neutral"
+  },
+  {
+   "if": "!relai_b",
+   "t": "d.helix_relai_a.4",
+   "who": "player",
+   "e": "determined"
   },
   {
    "if": "relai_b",
-   "t": "d.helix_relai_a.4",
-   "who": "raka",
+   "t": "d.helix_relai_a.5",
+   "who": "player",
    "e": "determined"
   }
  ],
@@ -110,13 +164,13 @@
   {
    "if": "!relai_a",
    "t": "d.helix_relai_b.4",
-   "who": "raka",
+   "who": "player",
    "e": "determined"
   },
   {
    "if": "relai_a",
    "t": "d.helix_relai_b.5",
-   "who": "raka",
+   "who": "player",
    "e": "determined"
   }
  ],
@@ -127,13 +181,20 @@
    "e": "angry"
   },
   {
+   "if": "raka_ikut",
    "t": "d.bos_saint.2",
    "who": "raka",
    "e": "surprised"
   },
   {
+   "if": "jaya_ikut",
    "t": "d.bos_saint.3",
-   "who": "raka",
+   "who": "jaya",
+   "e": "surprised"
+  },
+  {
+   "t": "d.bos_saint.4",
+   "who": "player",
    "e": "determined"
   }
  ],
@@ -157,13 +218,18 @@
    "e": "neutral"
   },
   {
+   "t": "d.raka_pintu.5",
+   "who": "abyss",
+   "e": "neutral"
+  },
+  {
    "choices": [
     {
-     "t": "d.raka_pintu.5",
+     "t": "d.raka_pintu.6",
      "goto": "a"
     },
     {
-     "t": "d.raka_pintu.6",
+     "t": "d.raka_pintu.7",
      "goto": "b"
     }
    ]
@@ -172,7 +238,7 @@
    "label": "a"
   },
   {
-   "t": "d.raka_pintu.7",
+   "t": "d.raka_pintu.8",
    "who": "raka",
    "e": "happy"
   },
@@ -183,7 +249,7 @@
    "label": "b"
   },
   {
-   "t": "d.raka_pintu.8",
+   "t": "d.raka_pintu.9",
    "who": "raka",
    "e": "happy"
   },
@@ -191,7 +257,7 @@
    "label": "lanjut"
   },
   {
-   "t": "d.raka_pintu.9"
+   "t": "d.raka_pintu.10"
   },
   {
    "bg": "cg_raka"
@@ -200,31 +266,36 @@
    "sfx": "bos_raung"
   },
   {
-   "t": "d.raka_pintu.10"
+   "t": "d.raka_pintu.11"
   },
   {
    "if": "kursi_dibuat",
-   "t": "d.raka_pintu.11",
-   "who": "raka",
-   "e": "neutral"
-  },
-  {
-   "if": "jujur_raka",
    "t": "d.raka_pintu.12",
    "who": "raka",
    "e": "neutral"
   },
   {
-   "if": "!jujur_raka",
+   "if": "jujur_raka",
    "t": "d.raka_pintu.13",
+   "who": "raka",
+   "e": "neutral"
+  },
+  {
+   "if": "!jujur_raka",
+   "t": "d.raka_pintu.14",
    "who": "raka",
    "e": "sad"
   },
   {
-   "t": "d.raka_pintu.14"
+   "t": "d.raka_pintu.15",
+   "who": "raka",
+   "e": "happy"
   },
   {
-   "t": "d.raka_pintu.15",
+   "t": "d.raka_pintu.16"
+  },
+  {
+   "t": "d.raka_pintu.17",
    "who": "player",
    "e": "sad"
   },
@@ -235,6 +306,119 @@
    "set": {
     "raka_ikut": false
    }
+  },
+  {
+   "set": {
+    "raka_gugur": true
+   }
+  },
+  {
+   "set": {
+    "pintu_ditahan": true
+   }
+  }
+ ],
+ "jaya_pintu": [
+  {
+   "t": "d.jaya_pintu.1"
+  },
+  {
+   "t": "d.jaya_pintu.2",
+   "who": "jaya",
+   "e": "worried"
+  },
+  {
+   "t": "d.jaya_pintu.3",
+   "who": "player",
+   "e": "worried"
+  },
+  {
+   "t": "d.jaya_pintu.4",
+   "who": "jaya",
+   "e": "neutral"
+  },
+  {
+   "t": "d.jaya_pintu.5",
+   "who": "abyss",
+   "e": "neutral"
+  },
+  {
+   "choices": [
+    {
+     "t": "d.jaya_pintu.6",
+     "goto": "a"
+    },
+    {
+     "t": "d.jaya_pintu.7",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "label": "a"
+  },
+  {
+   "t": "d.jaya_pintu.8",
+   "who": "jaya",
+   "e": "happy"
+  },
+  {
+   "goto": "lanjut"
+  },
+  {
+   "label": "b"
+  },
+  {
+   "t": "d.jaya_pintu.9",
+   "who": "jaya",
+   "e": "sad"
+  },
+  {
+   "label": "lanjut"
+  },
+  {
+   "t": "d.jaya_pintu.10"
+  },
+  {
+   "sfx": "bos_raung"
+  },
+  {
+   "t": "d.jaya_pintu.11"
+  },
+  {
+   "if": "kebun_tumbuh",
+   "t": "d.jaya_pintu.12",
+   "who": "jaya",
+   "e": "happy"
+  },
+  {
+   "if": "bela_raka",
+   "t": "d.jaya_pintu.13",
+   "who": "jaya",
+   "e": "neutral"
+  },
+  {
+   "t": "d.jaya_pintu.14"
+  },
+  {
+   "t": "d.jaya_pintu.15",
+   "who": "player",
+   "e": "sad"
+  },
+  {
+   "set": {
+    "jaya_ikut": false
+   }
+  },
+  {
+   "set": {
+    "jaya_gugur": true
+   }
+  },
+  {
+   "set": {
+    "pintu_ditahan": true
+   }
   }
  ],
  "inti_radio": [
@@ -242,33 +426,64 @@
    "sfx": "radio"
   },
   {
+   "if": "pilih_raka",
    "t": "d.inti_radio.1",
    "who": "raka",
    "e": "neutral"
   },
   {
+   "if": "pilih_raka",
    "t": "d.inti_radio.2",
    "who": "player",
    "e": "surprised"
   },
   {
+   "if": "pilih_raka",
    "t": "d.inti_radio.3",
    "who": "raka",
    "e": "happy"
   },
   {
-   "if": "bela_raka",
+   "if": "pilih_raka",
    "t": "d.inti_radio.4",
-   "who": "raka",
-   "e": "surprised"
-  },
-  {
-   "t": "d.inti_radio.5",
    "who": "raka",
    "e": "neutral"
   },
   {
-   "t": "d.inti_radio.6"
+   "if": "pilih_peti",
+   "t": "d.inti_radio.5",
+   "who": "jaya",
+   "e": "neutral"
+  },
+  {
+   "if": "pilih_peti",
+   "t": "d.inti_radio.6",
+   "who": "player",
+   "e": "surprised"
+  },
+  {
+   "if": "pilih_peti",
+   "t": "d.inti_radio.7",
+   "who": "jaya",
+   "e": "happy"
+  },
+  {
+   "t": "d.inti_radio.8"
+  },
+  {
+   "t": "d.inti_radio.9",
+   "who": "abyss",
+   "e": "neutral"
+  },
+  {
+   "t": "d.inti_radio.10",
+   "who": "player",
+   "e": "sad"
+  },
+  {
+   "t": "d.inti_radio.11",
+   "who": "abyss",
+   "e": "neutral"
   }
  ],
  "bos_avatar": [
@@ -293,7 +508,55 @@
    "e": "angry"
   },
   {
-   "t": "d.bos_avatar.5"
+   "t": "d.bos_avatar.5",
+   "who": "abyss",
+   "e": "angry"
+  },
+  {
+   "t": "d.bos_avatar.6"
+  }
+ ],
+ "inti_kosong": [
+  {
+   "t": "d.inti_kosong.1"
+  },
+  {
+   "t": "d.inti_kosong.2",
+   "who": "player",
+   "e": "surprised"
+  },
+  {
+   "t": "d.inti_kosong.3"
+  },
+  {
+   "t": "d.inti_kosong.4",
+   "who": "abyss",
+   "e": "neutral"
+  }
+ ],
+ "bos_inang": [
+  {
+   "t": "d.bos_inang.1"
+  },
+  {
+   "t": "d.bos_inang.2",
+   "who": "player",
+   "e": "sad"
+  },
+  {
+   "t": "d.bos_inang.3",
+   "who": "ibu",
+   "e": "sad"
+  },
+  {
+   "t": "d.bos_inang.4",
+   "who": "abyss",
+   "e": "neutral"
+  },
+  {
+   "t": "d.bos_inang.5",
+   "who": "player",
+   "e": "determined"
   }
  ],
  "ibu_akhir": [
@@ -330,83 +593,78 @@
   },
   {
    "t": "d.ibu_akhir.7",
+   "who": "ibu",
+   "e": "neutral"
+  },
+  {
+   "t": "d.ibu_akhir.8",
+   "who": "abyss",
+   "e": "neutral"
+  },
+  {
+   "t": "d.ibu_akhir.9",
    "who": "player",
    "e": "sad"
   },
   {
-   "t": "d.ibu_akhir.8",
+   "t": "d.ibu_akhir.10",
    "who": "ibu",
    "e": "happy"
   },
   {
+   "t": "d.ibu_akhir.11"
+  },
+  {
    "choices": [
     {
-     "t": "d.ibu_akhir.9",
-     "goto": "lepas",
+     "t": "d.ibu_akhir.12",
+     "goto": "tutup",
      "set": {
-      "pilih_lepas": true
+      "pilih_tutup": true
      }
     },
     {
-     "t": "d.ibu_akhir.10",
-     "goto": "jaga",
+     "t": "d.ibu_akhir.13",
+     "goto": "sumber",
      "set": {
-      "pilih_jaga": true
+      "pilih_sumber": true
+     }
+    },
+    {
+     "t": "d.ibu_akhir.14",
+     "goto": "lebur",
+     "set": {
+      "pilih_lebur": true
      }
     }
    ]
   },
   {
-   "label": "lepas"
+   "label": "tutup"
   },
   {
-   "t": "d.ibu_akhir.11",
-   "who": "ibu",
-   "e": "happy"
+   "bg": "cg_tutup"
   },
   {
-   "t": "d.ibu_akhir.12"
+   "t": "d.ibu_akhir.15"
   },
   {
-   "t": "d.ibu_akhir.13",
-   "who": "ibu",
-   "e": "happy"
+   "t": "d.ibu_akhir.16",
+   "who": "abyss",
+   "e": "neutral"
+  },
+  {
+   "t": "d.ibu_akhir.17",
+   "who": "player",
+   "e": "neutral"
   },
   {
    "sfx": "bos_pusing"
   },
   {
-   "goto": "lanjut"
-  },
-  {
-   "label": "jaga"
-  },
-  {
-   "t": "d.ibu_akhir.14",
-   "who": "ibu",
-   "e": "sad"
-  },
-  {
-   "t": "d.ibu_akhir.15",
-   "who": "player",
-   "e": "determined"
-  },
-  {
-   "t": "d.ibu_akhir.16",
-   "who": "ibu",
-   "e": "happy"
-  },
-  {
-   "t": "d.ibu_akhir.17"
-  },
-  {
-   "label": "lanjut"
-  },
-  {
-   "bg": "cg_fajar"
-  },
-  {
-   "t": "d.ibu_akhir.18"
+   "t": "d.ibu_akhir.18",
+   "who": "abyss",
+   "e": "neutral"
   },
   {
    "t": "d.ibu_akhir.19",
@@ -414,149 +672,72 @@
    "e": "sad"
   },
   {
-   "bg": ""
+   "goto": "lanjut"
   },
   {
-   "heal": 75
+   "label": "sumber"
   },
   {
-   "set": {
-    "keputusan": true
-   }
+   "bg": "cg_sumber"
   },
   {
-   "go": [
-    "distrik",
-    "metro"
-   ]
-  }
- ],
- "epilog_pulang": [
-  {
-   "t": "d.epilog_pulang.1"
+   "t": "d.ibu_akhir.20",
+   "who": "abyss",
+   "e": "neutral"
   },
   {
-   "t": "d.epilog_pulang.2",
-   "who": "mira",
-   "e": "worried"
-  },
-  {
-   "choices": [
-    {
-     "t": "d.epilog_pulang.3",
-     "goto": "a"
-    },
-    {
-     "t": "d.epilog_pulang.4",
-     "goto": "b"
-    }
-   ]
-  },
-  {
-   "label": "a"
-  },
-  {
-   "t": "d.epilog_pulang.5",
-   "who": "mira",
+   "t": "d.ibu_akhir.21",
+   "who": "player",
    "e": "sad"
+  },
+  {
+   "t": "d.ibu_akhir.22",
+   "who": "abyss",
+   "e": "neutral"
+  },
+  {
+   "sfx": "abs_kembali"
+  },
+  {
+   "t": "d.ibu_akhir.23"
   },
   {
    "goto": "lanjut"
   },
   {
-   "label": "b"
+   "label": "lebur"
   },
   {
-   "t": "d.epilog_pulang.6",
-   "who": "mira",
-   "e": "sad"
+   "bg": "cg_lebur"
+  },
+  {
+   "t": "d.ibu_akhir.24",
+   "who": "abyss",
+   "e": "neutral"
+  },
+  {
+   "t": "d.ibu_akhir.25",
+   "who": "player",
+   "e": "determined"
+  },
+  {
+   "sfx": "abs_ledak"
+  },
+  {
+   "t": "d.ibu_akhir.26"
+  },
+  {
+   "t": "d.ibu_akhir.27",
+   "who": "abyss",
+   "e": "neutral"
   },
   {
    "label": "lanjut"
   },
   {
-   "if": "jujur_raka",
-   "t": "d.epilog_pulang.7",
-   "who": "mira",
-   "e": "sad"
-  },
-  {
-   "if": "!jujur_raka",
-   "t": "d.epilog_pulang.8"
-  },
-  {
-   "if": "!jujur_raka",
-   "t": "d.epilog_pulang.9",
-   "who": "mira",
-   "e": "sad"
-  },
-  {
-   "if": "kursi_dibuat",
-   "t": "d.epilog_pulang.10"
-  },
-  {
-   "if": "!kursi_dibuat",
-   "t": "d.epilog_pulang.11"
-  },
-  {
-   "t": "d.epilog_pulang.12",
-   "who": "mira",
-   "e": "determined"
-  },
-  {
-   "t": "d.epilog_pulang.13",
-   "who": "mira",
-   "e": "sad"
-  },
-  {
    "set": {
-    "epilog_pulang": true
+    "keputusan": true
    }
-  }
- ],
- "epilog_makam": [
-  {
-   "bg": "cg_akhir"
-  },
-  {
-   "t": "d.epilog_makam.1"
-  },
-  {
-   "t": "d.epilog_makam.2",
-   "who": "mira",
-   "e": "sad"
-  },
-  {
-   "if": "bela_raka",
-   "t": "d.epilog_makam.3",
-   "who": "jaya",
-   "e": "sad"
-  },
-  {
-   "if": "pilih_jaga",
-   "t": "d.epilog_makam.4",
-   "who": "ibu_holo",
-   "e": "neutral"
-  },
-  {
-   "if": "pilih_lepas",
-   "t": "d.epilog_makam.5"
-  },
-  {
-   "t": "d.epilog_makam.6",
-   "who": "player",
-   "e": "sad"
-  },
-  {
-   "t": "d.epilog_makam.7",
-   "who": "mira",
-   "e": "neutral"
-  },
-  {
-   "t": "d.epilog_makam.8"
-  },
-  {
-   "bg": ""
   },
   {
    "set": {
@@ -565,52 +746,6 @@
   },
   {
    "open": "ending"
-  }
- ],
- "mira_epilog": [
-  {
-   "t": "d.mira_epilog.1",
-   "who": "mira",
-   "e": "neutral"
-  },
-  {
-   "if": "pilih_jaga",
-   "t": "d.mira_epilog.2",
-   "who": "mira",
-   "e": "happy"
-  },
-  {
-   "if": "pilih_lepas",
-   "t": "d.mira_epilog.3",
-   "who": "mira",
-   "e": "neutral"
-  }
- ],
- "laras_akhir": [
-  {
-   "t": "d.laras_akhir.1",
-   "who": "laras",
-   "e": "sad"
-  },
-  {
-   "if": "kebun_tumbuh",
-   "t": "d.laras_akhir.2",
-   "who": "laras",
-   "e": "happy"
-  }
- ],
- "jaya_akhir": [
-  {
-   "if": "bela_raka",
-   "t": "d.jaya_akhir.1",
-   "who": "jaya",
-   "e": "sad"
-  },
-  {
-   "if": "!bela_raka",
-   "t": "d.jaya_akhir.2",
-   "who": "jaya",
-   "e": "sad"
   }
  ]
 }

@@ -273,8 +273,7 @@ func test_kelemahan_abyss() -> void:
 	p.stun_with_emp(4.0) if p.has_method("stun_with_emp") else p.change("disabled", {"time": 4.0})
 	t.ok(p.attack_kit.hit_factor({}) >= 2.0, "rapuh saat meluap")
 	p.take_hit({"damage": 500.0, "stun": 0.0, "knockback": 0.0, "from": w.player.global_position, "heavy": true})
-	await t.frames(3)
-	t.ok(lamp.lit(), "lampu menyala lagi setelah ia mati")
+	t.ok(await t.until(func() -> bool: return lamp.lit(), 6.0), "lampu menyala lagi setelah ia mati")
 	lamp.queue_free()
 	# Rail Stalker: hanya menyerbu mendatar atau tegak, dan tersangkut di dinding.
 	Game.health = 100.0

@@ -12,6 +12,9 @@ var log_lines := PackedStringArray()
 var _shot_n := 0
 var _stick := false
 var _tap_wait := 0
+var _shift_wait := 0.0
+var shifts := 0  ## berapa kali berubah menjadi ABYSS
+var beast_time := 0.0
 var _dodge_wait := 0.0
 var _hp_low := 100.0
 var chapters_seen := 0
@@ -36,6 +39,7 @@ func note(s: String) -> void:
 
 func frame() -> void:
 	_tap_wait -= 1
+	_shift_wait -= 1.0 / 60.0
 	_dodge_wait -= 1.0 / 60.0
 	_hp_low = minf(_hp_low, Game.health)
 	var before := Game.health
@@ -100,6 +104,37 @@ func button(id: String) -> void:
 	_touch(1, c, false)
 
 
+## Menahan sebuah tombol selama beberapa bingkai, lalu melepasnya.
+func hold(id: String, n := 4) -> void:
+	var c := ui.touch.center(id)
+	_touch(1, c, true)
+	await frames(n)
+	_touch(1, c, false)
+	_tap_wait = 4
+	taps += 1
+
+
+## Memakai wujud ABYSS seperti pemain yang hati-hati: menjawab tantangan Override, berubah saat perlu, dan kembali sebelum terlambat.
+func abyss(want: bool) -> void:
+	if not Game.has_abyss():
+		return
+	var a := player.abyss
+	if a.want != "":
+		button(a.want)
+		return
+	if a.on:
+		beast_time += 1.0 / 60.0
+	if player.state_name() not in ["idle", "move"] or _shift_wait > 0.0:
+		return
+	if a.on and (not want or Game.instability > 80.0 or Game.energy < 6.0):
+		_shift_wait = 1.5
+		await hold("abyss")
+	elif not a.on and want and Game.energy > 45.0 and Game.instability < 60.0 and not world.level.is_safe():
+		_shift_wait = 1.5
+		shifts += 1
+		await hold("abyss")
+
+
 ## Mengetuk tombol antarmuka yang tulisannya cocok.
 func press(text_: String, last := false) -> bool:
 	for i in 60:
@@ -157,6 +192,8 @@ func settle() -> bool:
 		await press(t.root.tr("ui.coba_lagi"))
 		await frames(60)
 		return true
+	if player and player.abyss.on and world.boss == null and not world.in_danger() and not ui.dialogue.active:
+		await abyss(false)
 	if ui.dialogue.active:
 		stick(Vector2.ZERO)
 		var id := ui.dialogue._id
@@ -207,6 +244,7 @@ func threat() -> Robot:
 
 
 func _fight(r: Robot) -> void:
+	await abyss(world.robots.hunters() >= 2 or Game.health < 55.0 or player.abyss.on)
 	var at := player.global_position
 	# Keluar dari lingkaran bahaya di lantai.
 	if r.telegraph.visible and r.telegraph._kind == "circle" and Telegraph.inside(at - r.telegraph.global_position, r.telegraph._size.x + 8.0):
@@ -531,6 +569,9 @@ func boss(limit := 240.0, win := "b07_kalah") -> bool:
 			opened += 1
 		was_open = b.exposed
 		_heal()
+		await abyss(_beast(b))
+		if world.boss == null:
+			continue
 		var plan := _plan(b)
 		var at := player.global_position
 		var goal: Vector2 = plan.goal
@@ -547,7 +588,7 @@ func boss(limit := 240.0, win := "b07_kalah") -> bool:
 			_dodge_wait = 0.95
 		elif prey and at.distance_to(prey.global_position) < 34.0 + float(prey.aim_radius()) and danger < 2.0:
 			v = (prey.global_position - at).normalized() * 0.3
-			button("attack")
+			button("heavy" if b is AbyssMirror and (b as AbyssMirror).guarding > 0.0 and prey == b else "attack")
 		elif pull and player.target == pull and danger < 1.0:
 			v = Vector2.ZERO
 			button("interact")
@@ -556,6 +597,13 @@ func boss(limit := 240.0, win := "b07_kalah") -> bool:
 	stick(Vector2.ZERO)
 	boss_left = 1.0
 	return Game.flag(win)
+
+
+## Kapan bos dilawan dalam wujud ABYSS.
+func _beast(b: Boss) -> bool:
+	if b.kind == "lasthost":
+		return b.phase == 2
+	return b.exposed or b.kind == "mirror" or (player.abyss.on and b.phase > 1)
 
 
 ## Tujuan saat ini: siapa yang dipukul, saklar mana yang ditekan, atau di mana berdiri.
@@ -582,6 +630,14 @@ func _plan(b: Boss) -> Dictionary:
 			var p := _nearest(Anchor.living((b as IronSaint).pylons), at)
 			if p:
 				return {"goal": p.global_position + (p.global_position - b.global_position).normalized() * 40.0, "near": 10.0}
+		"mirror":
+			return {"goal": b.global_position + (at - b.global_position).normalized() * (b.body + 16.0), "hit": b, "near": 6.0}
+		"lasthost":
+			var pod := _nearest(Anchor.living((b as LastHost).pods), at)
+			if b.phase == 1 and pod:
+				return {"goal": pod.global_position + (at - pod.global_position).normalized() * 24.0, "hit": pod, "near": 6.0}
+			if b.phase > 1:
+				return {"goal": b.global_position + (at - b.global_position).normalized() * (b.body + 16.0), "hit": b, "near": 6.0}
 		"avatar":
 			var r := _nearest(Anchor.living((b as HelixAvatar).relays), at)
 			if r and b.phase == 1:

@@ -14,7 +14,7 @@ shader_parameter/off = null
 [sub_resource type="CircleShape2D" id="CircleShape2D_cx308"]
 radius = 30.0
 
-[node name="Greenmaw" type="CharacterBody2D" unique_id=1803294937]
+[node name="Greenmaw" type="CharacterBody2D" unique_id=568570678]
 collision_layer = 4
 motion_mode = 1
 script = ExtResource("1_wvffy")
@@ -27,15 +27,15 @@ armor = Vector2(0.8, 1)
 open_factor = 1.7
 family = "hibrida"
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=211975136]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1242694180]
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=323795976]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=254661394]
 material = SubResource("ShaderMaterial_857l4")
 sprite_frames = ExtResource("3_0xiou")
 animation = &"idle_s"
 centered = false
 offset = Vector2(-84, -108)
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=310936026]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1800365425]
 position = Vector2(0, -8)
 shape = SubResource("CircleShape2D_cx308")

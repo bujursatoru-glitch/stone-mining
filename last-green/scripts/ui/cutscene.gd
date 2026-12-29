@@ -5,7 +5,7 @@ extends Control
 const PAGES := [
 	["cg_kota", "prolog.1", ""], ["cg_kota", "prolog.2", ""], ["cg_kota", "prolog.3", ""],
 	["cg_padam", "prolog.4", "padam"], ["cg_padam", "prolog.5", ""], ["cg_padam", "prolog.6", ""],
-	["cg_hijau", "prolog.7", ""], ["cg_hijau", "prolog.8", ""], ["cg_hijau", "prolog.9", "tunas"],
+	["cg_hijau", "prolog.7", ""], ["cg_abyss", "prolog.8", ""], ["cg_hijau", "prolog.9", "tunas"],
 ]
 
 var _i := -1

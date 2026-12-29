@@ -7,10 +7,11 @@ const LINKS := {
 	"apt12": ["distrik"],
 	"distrik": ["rusun", "minimarket", "laundry", "apotek", "rumah2", "bengkel", "apt12", "metro"],
 	"metro": ["distrik", "taman"],
-	"taman": ["metro", "rumah_kaca", "mal", "helix"],
-	"rumah_kaca": ["taman"], "mal": ["taman"],
+	"taman": ["metro", "rumah_kaca", "mal", "helix", "rumah_sakit"],
+	"rumah_kaca": ["taman"], "mal": ["taman"], "rumah_sakit": ["taman"],
 	"helix": ["taman", "inti"],
-	"inti": ["helix"],
+	"inti": ["helix", "reaktor"],
+	"reaktor": ["inti"],
 }
 
 

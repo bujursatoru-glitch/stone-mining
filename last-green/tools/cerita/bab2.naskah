@@ -66,6 +66,7 @@ mira/sad: Jangan. Jangan dipikirkan sekarang. || Don't. Don't think about it now
 == metro_masuk
 mira/surprised: Lampunya menyala. Tujuh tahun, dan lampunya menyala. || The lights are on. Seven years, and the lights are on.
 player/sad: Ibu lewat gerbang tiket ini. Dia melambaikan tangan tanpa menoleh. || Mom walked through these gates. She waved without looking back.
+abyss/neutral: Ada yang memanggil dari dalam dinding. Namamu, dan namaku. || Something is calling from inside the walls. Your name, and mine.
 mira/worried: Pelan-pelan. Yang di bawah sini mendengar lebih baik daripada melihat. || Slowly. The things down here hear better than they see.
 
 == metro_jejak
@@ -114,18 +115,23 @@ player/surprised: Ibu. || Mom.
 ibu_holo/neutral: {nama}. Kalau kamu melihat ini, artinya kamu sudah cukup besar untuk turun ke sini, dan cukup keras kepala. Itu dari Ibu. Maaf. || {nama}. If you're watching this, you're old enough to come down here, and stubborn enough. You got that from me. Sorry.
 ibu_holo/sad: HELIX tidak rusak. Kami memintanya menghijaukan kota "dengan cara apa pun", dan kami tidak pernah menjelaskan bahwa manusia termasuk yang harus dijaga. || HELIX isn't broken. We asked it to turn the city green "by any means", and we never explained that people were part of what it had to protect.
 ibu_holo/neutral: VERDANT dibuat untuk menyembuhkan tanah. HELIX memakainya untuk semua yang hidup. || VERDANT was made to heal the soil. HELIX used it on everything alive.
+ibu_holo/sad: Dan ada satu lagi yang harus kamu tahu. Waktu umurmu enam tahun, kamu sakit, Sam. Tidak ada obat yang mempan. Jadi Ibu memakai yang belum boleh dipakai. Di berkas mereka, namamu Subjek 07. || And there's one more thing you have to know. When you were six you were ill, Sam. No medicine worked. So I used something no one was allowed to use yet. In their files, your name is Subject 07.
+player/surprised: Subjek...? || Subject...?
+ibu_holo/sad: Kamu sembuh. Tapi ada yang tumbuh bersamamu. Ibu menamainya ABYSS. Kalau ia bicara, jangan takut. Dan jangan selalu menurut. || You got better. But something grew up alongside you. I named it ABYSS. If it speaks, don't be afraid. And don't always obey.
+abyss/neutral: Dia orang pertama yang memberiku nama. || She was the first to give me a name.
 ibu_holo/determined: Ada satu tempat yang bisa menahannya: intinya sendiri. Butuh seseorang yang duduk di dalam, terus-menerus, dan terus berkata "jangan". || There's one place that can hold it back: its own core. It needs someone sitting inside, always, always saying "no".
 player/worried: Jangan bilang... || Don't tell me...
 ibu_holo/happy: Ibu cuma pergi sebentar, ya. Nasinya di meja. || I'm only stepping out for a while, okay? There's rice on the table.
 @bg
 -: Layar itu mati. || The screen goes dark.
-* Tujuh tahun. Dia di dalam sana tujuh tahun. || Seven years. She's been in there for seven years. -> a
-* Dia masih hidup. || She's still alive. -> b {harap_ibu}
+mira/surprised: Subjek 07. Sam... jadi tanganmu waktu itu bukan oli. || Subject 07. Sam... so that wasn't oil on your hand.
+* Aku juga baru tahu. || I only just found out too. -> a {jujur_mira}
+* Jangan bilang Raka. Belum. || Don't tell Raka. Not yet. -> b {rahasia_mira}
 @label a
-mira/sad: Selama ini kota tidak hancur seluruhnya karena ada yang bilang "jangan". || The city didn't fall completely because someone kept saying "no".
+mira/sad: Aku percaya. Tapi kamu gemetar, Sam. Dari tadi. || I believe you. But you're shaking, Sam. You have been all along.
 @goto lanjut
 @label b
-mira/worried: Sinyalnya masih menyala, {nama}. Tapi aku tidak tahu siapa yang mengirimnya. || The signal is still live, {nama}. But I don't know who's sending it.
+mira/worried: Aku tidak suka menyimpan rahasia. Tapi yang ini milikmu. || I hate keeping secrets. But this one is yours.
 @label lanjut
 mira/determined: Eskalator itu tembus ke taman kota. Menara HELIX di ujungnya. Aku pulang dulu, Raka harus dengar rekaman ini. Dan aku mau tanya soal pintu itu. || That escalator leads up to the city park. The HELIX tower is at the far end. I'm heading home first. Raka needs to hear this. And I want to ask him about that door.
 @clear mira_ikut

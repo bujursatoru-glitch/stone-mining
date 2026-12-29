@@ -18,6 +18,9 @@ ceiling_db = -0.5
 [sub_resource type="AudioEffectHardLimiter" id="AudioEffectHardLimiter_m1gaq"]
 ceiling_db = -0.5
 
+[sub_resource type="AudioEffectHardLimiter" id="AudioEffectHardLimiter_fj567"]
+ceiling_db = -0.5
+
 [resource]
 bus/0/effect/0/effect = SubResource("AudioEffectHardLimiter_ryeki")
 bus/0/effect/0/enabled = true
@@ -31,6 +34,8 @@ bus/0/effect/4/effect = SubResource("AudioEffectHardLimiter_64plf")
 bus/0/effect/4/enabled = true
 bus/0/effect/5/effect = SubResource("AudioEffectHardLimiter_m1gaq")
 bus/0/effect/5/enabled = true
+bus/0/effect/6/effect = SubResource("AudioEffectHardLimiter_fj567")
+bus/0/effect/6/enabled = true
 bus/1/name = &"Music"
 bus/1/solo = false
 bus/1/mute = false

@@ -67,6 +67,11 @@ func _ready() -> void:
 		Events.inventory_changed.emit()
 		quests.check())
 	Events.robot_destroyed.connect(func(kind: StringName, _at: Vector2) -> void: gain_xp(int(XP.get(String(kind), 14))))
+	Events.flag_changed.connect(func(f: StringName, v: Variant) -> void:
+		if f == &"rumah_jatuh" and v:  # yang hanya bisa diselesaikan di rumah itu ikut hilang
+			quests.lose([&"s_kursi", &"s_taman"] as Array[StringName])
+			if flag("raka_gugur"):
+				quests.lose([&"s_obat"] as Array[StringName]))
 	Events.quest_completed.connect(func(_id: StringName) -> void: gain_xp(90 if flag("rumah_papan") else 60))
 	Events.quest_advanced.connect(func(_id: StringName) -> void: gain_xp(12))
 
@@ -525,6 +530,26 @@ func to_data() -> Dictionary:
 	}
 
 
+## Simpanan sebelum v3: ABYSS sudah bangun, dan yang sudah melewati Bab 3 dianggap memilih menyelamatkan Raka.
+func _from_v2(d: Dictionary) -> void:
+	if flags.has("punya_abyss") or not flags.has("di_luar"):
+		return
+	flags["punya_abyss"] = true
+	if not flags.has("bab3_tamat"):
+		return
+	for f: String in ["malam_bersama", "rumah_jatuh", "pilih_raka"]:
+		flags[f] = true
+	if flags.has("bab4_tamat"):
+		flags["tahu_sam"] = true
+		flags["mirror_kalah"] = true
+		flags["jaya_gugur"] = true
+	if flags.has("raka_gugur"):
+		flags["pintu_ditahan"] = true
+	var q: Dictionary = d.get("quests", {})
+	if (q.get("active", {}) as Dictionary).get("bab4", "") == "malam":  # langkah rumah sakit belum ada di simpanan lama
+		q.active["bab4"] = "rs"
+
+
 func from_data(d: Dictionary) -> void:
 	new_game(NAME, clampi(int(d.get("difficulty", 1)), 0, 3))
 	world_seed = int(d.get("seed", 0))
@@ -540,6 +565,7 @@ func from_data(d: Dictionary) -> void:
 	effects = d.get("effects", {}).duplicate()
 	flags = d.get("flags", {}).duplicate(true)
 	world = d.get("world", {}).duplicate(true)
+	_from_v2(d)
 	quests.from_data(d.get("quests", {}))
 	# Yang dibawa adalah tambahannya: simpanan v0.1.0 memakai tas dasar 16.
 	bag.capacity = clampi(base_slots() + int(d.get("capacity", 16)) - int(d.get("base", 16)), base_slots(), 40)

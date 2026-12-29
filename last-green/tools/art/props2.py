@@ -274,7 +274,39 @@ def _helix(r):
     for x in (-118, -104, 100, 116): root(m, r, x, 2, 0, r.uniform(70, 120), 6, -x * .001); bush(m, r, x, 4, 40, 12, "leafB")
     ivy(m, r, -W / 2, -90, 0, 60, 2, 1.1); ivy(m, r, 84, W / 2, 0, 60, 2, 1.1); ivy(m, r, 20, 95, 60, H, -15, .7)
     return buildings._b(m, (W, D), texts=[("HELIX", 0, 16.6, 68.5, "#bff8ee", dict(size=20, wear=.0, seed=4))])
-buildings.BUILD.update(mal=_mal, rumah_kaca=_kaca, helix=_helix)
+def _rs(r):
+    m = Mesh(); W, D, H = 224, 88, 112; B(m, "wallC", 0, -D / 2, 0, W, D, H); buildings.flat_roof(m, W, D, H, r, "wallC"); B(m, "concL", 0, 2, 50, W + 4, 6, 6); B(m, "concL", 0, 1, 0, W + 2, 3, 6)
+    for x in (-88, -54, 54, 88):
+        for z in (14, 66): window(m, r, x, z, 24, 26, state=r.choice(["ok", "broken"]))
+    [window(m, r, x, 66, 20, 26, state="broken") for x in (-20, 20)]
+    B(m, "black", 0, 5, 0, 60, 4, 48); B(m, "void", 0, 7, 0, 46, 1.4, 42); B(m, "whiteC", 0, 14, 47, 78, 26, 6); B(m, "redC", 0, 27.4, 48, 78, .8, 3); [tb(m, "metal", [(x, 25, 0), (x, 25, 48)], 1.8) for x in (-35, 35)]
+    B(m, "whiteC", 0, 3, 96, 26, 2, 26); B(m, "redC", 0, 4.4, 106, 20, 1, 6); B(m, "redC", 0, 4.4, 99, 6, 1, 20)
+    [(m.add(box(), "yellow", T(0, 8.4, z) @ R("y", a) @ S(54, 1, 4)), m.add(box(), "black", T(0, 8.8, z) @ R("y", a) @ S(52, .6, 1))) for z, a in ((14, 17), (30, -13))]
+    ivy(m, r, -W / 2, -64, 0, H + 4, 1.6, 1.2); ivy(m, r, 62, W / 2, 30, H + 6, 1.6, 1.0); [root(m, r, x, 3, 0, r.uniform(50, 96), 5, -x * .001) for x in (-100, -72, 74, 104)]; [bush(m, r, x, 6, 0, 9, "leafB") for x in (-98, -66, 70, 100)]
+    return buildings._b(m, (W, D), texts=[("RS KARANTINA", 0, 28.6, 52, "#ffdede", dict(size=9, wear=.05, seed=9))])
+buildings.BUILD.update(mal=_mal, rumah_kaca=_kaca, helix=_helix, rumah_sakit=_rs)
+
+
+# ---------------------------------------------------------------- rumah sakit karantina, reaktor, dan rumah yang jatuh
+@prop((22, 34))
+def ranjang_rs(m, r): [tb(m, "metal", [(x, y, 0), (x, y, 12)], 1.1) for x in (-10, 10) for y in (-3, -33)]; B(m, "metal", 0, -18, 11, 24, 38, 2); B(m, "mattress", 0, -18, 13, 21, 35, 4); m.add(box(), "cloth1", T(0, -11, 15) @ S(22, 21, 3)); m.add(ball(), "cloth1", T(0, -31, 18) @ S(8, 4, 2.6), m.new_part()); [tb(m, "metal", [(x, -37, 10), (x, -37, 25)], 1) for x in (-10, 10)]; tb(m, "metal", [(-10, -37, 25), (10, -37, 25)], 1)
+@prop((14, 22))
+def ranjang_kecil(m, r): [tb(m, "metal", [(x, y, 0), (x, y, 14)], .9) for x in (-7, 7) for y in (-2, -22)]; B(m, "metal", 0, -12, 9, 16, 24, 1.6); B(m, "mattress", 0, -12, 10.6, 13, 21, 3); m.add(box(), "cloth3", T(0, -8, 13) @ S(14, 12, 2)); B(m, "cardb", 0, .6, 8, 8, .8, 5); tb(m, "redC", [(-3, 1.4, 12.4), (3, 1.4, 8.6)], .6, 4)
+@prop((8, 8))
+def infus(m, r): tb(m, "metal", [(0, -4, 0), (0, -4, 46)], .9); tb(m, "metal", [(-6, -4, 46), (6, -4, 46)], .8); m.add(ball(), "glassG", T(-5, -3, 38) @ S(3, 2, 5)); tb(m, "whiteC", [(-5, -2, 33), (-7, 1, 20), (-3, 3, 9)], .5, 4); [tb(m, "metal", [(0, -4, 1.4), (np.cos(a) * 7, -4 + np.sin(a) * 5, .6)], .8, 5) for a in (.5, 2.6, 4.7)]
+@prop((52, 6))
+def tirai(m, r): tb(m, "metal", [(-27, -3, 52), (27, -3, 52)], .9); [m.add(cyl(), "cloth1" if k % 2 else "concL", T(-24 + k * 6, -3 + (k % 2), 6 + (k * 7 % 5)) @ S(3.4, 2, 45 - (k * 7 % 5)), m.new_part()) for k in range(9) if k not in (5,)]; tb(m, "redC", [(-12, .6, 30), (-9, .8, 24)], .8, 4)
+@prop((86, 34), shadow=False)
+def lubang(m, r):
+    m.add(cyl(), "void", T(0, -17, .1) @ S(46, 21, .5)); [m.add(box(), r.choice(["conc", "concL", "ceramP"]), T(np.cos(a) * 46, -17 + np.sin(a) * 21, 0) @ R("z", r.uniform(0, 90)) @ R("y", r.uniform(-20, 20)) @ S(r.uniform(8, 15), r.uniform(5, 9), r.uniform(2, 6)), m.new_part()) for a in np.linspace(0, 6, 13)]
+    for x, h in ((-30, 34), (-12, 52), (9, 40), (27, 58)): tb(m, "black", [(x * .5, -17, -4), (x * .8, -15, h * .5), (x * 1.1, -12, h * .85), (x * 1.3 + 3, -8, h * .6)], [3.4, 2.6, 1.6, .6], 9); bl(m, "ledR", x * 1.3 + 3, -7.6, h * .6, 1)
+@prop((26, 16))
+def panci_sup(m, r): B(m, "wood", 0, -8, 0, 28, 16, 3); m.add(cyl(), "metal", T(0, -8, 3) @ S(9, 9, 10), m.new_part()); m.add(cyl(), "food2", T(0, -8, 12.4) @ S(8, 8, .8), m.new_part()); tb(m, "metal", [(-9, -8, 11), (-13, -8, 11)], 1.4); tb(m, "metal", [(9, -8, 11), (13, -8, 11)], 1.4); tb(m, "woodL", [(3, -8, 11), (9, -10, 24)], .9)
+@prop((60, 60))
+def tabung_reaktor(m, r):
+    m.add(cyl(), "black", T(0, -30) @ S(34, 34, 10), m.new_part()); m.add(cyl(), "frame", T(0, -30, 10) @ S(29, 29, 5), m.new_part()); m.add(cyl(), "glowR", T(0, -30, 15) @ S(16, 16, 92), m.new_part()); m.add(cyl(), "black", T(0, -30, 107) @ S(30, 30, 12), m.new_part())
+    for a in np.linspace(.4, 5.9, 6): tb(m, "frame", [(np.cos(a) * 25, -30 + np.sin(a) * 25, 12), (np.cos(a) * 25, -30 + np.sin(a) * 25, 108)], 2)
+    for k in range(7): a = k * .9; tb(m, "void", [(np.cos(a) * 52, -26 + np.sin(a) * 38, 0), (np.cos(a + .3) * 32, -28 + np.sin(a + .3) * 28, 26), (np.cos(a + .9) * 22, -30 + np.sin(a + .9) * 22, 62), (np.cos(a + 1.5) * 20, -30 + np.sin(a + 1.5) * 20, 90)], [4.4, 3.4, 2.4, 1], 12)
 
 
 if __name__ == "__main__":

@@ -66,6 +66,8 @@ def grip(m, r): X = R("y", 50); tb(m, "scarf", [(0, 0, -9), (0, 0, 8)], 3.6, 12,
 @ic
 def rompi(m, r): m.add(lathe([(7, 0), (8.4, 8), (7, 14), (4, 15)], 16, .7), "olive"); [B(m, "olive", x, 6, z, 5, 2, 4) for x in (-4, 4) for z in (2, 8)]; B(m, "void", 0, 4.4, 13, 5, 3, 4); B(m, "leather", 0, 6.2, 0, 14, 1, 2)
 @ic
+def foto_ayah(m, r): m.add(box(), "cardb", R("z", 7) @ R("x", 38) @ S(15, 1, 18)); m.add(box(), "food3", R("z", 7) @ R("x", 38) @ T(0, .9, 5) @ S(11, .5, 11)); m.add(ball(), "skin", R("z", 7) @ R("x", 38) @ T(0, 1.4, 10) @ S(2.6, .6, 2.6)); m.add(box(), "metal", R("z", 7) @ R("x", 38) @ R("y", 40) @ T(6, 1.8, 4) @ S(1.6, .6, 9))
+@ic
 def catatan(m, r): m.add(box(), "cloth1", R("z", 8) @ R("x", 38) @ S(14, 1, 17)); [m.add(box(), "cardb", R("z", 8) @ R("x", 38) @ T(0, .9, z) @ S(9, .5, 1)) for z in (4, 7, 10, 13)]
 @ic
 def foto(m, r): m.add(box(), "whiteC", R("z", -8) @ R("x", 38) @ S(16, 1, 16)); m.add(box(), "food2", R("z", -8) @ R("x", 38) @ T(0, .9, 5) @ S(12, .5, 9)); m.add(ball(), "skin", R("z", -8) @ R("x", 38) @ T(-2, 1.4, 8) @ S(2, .6, 2)); m.add(ball(), "skin", R("z", -8) @ R("x", 38) @ T(3, 1.4, 7.6) @ S(2, .6, 2))

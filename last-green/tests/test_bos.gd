@@ -20,7 +20,15 @@ func test_iron_saint() -> void:
 
 
 func test_avatar() -> void:
-	await _fight("inti", "ruang", ["raka_gugur", "avatar_bertemu", "dengar_radio"], "avatar_kalah", ["grid", "brood", "volley", "blink", "stun", "surge"], 3)
+	await _fight("inti", "ruang", ["pintu_ditahan", "avatar_bertemu", "dengar_radio"], "avatar_kalah", ["grid", "brood", "volley", "blink", "stun", "surge"], 3)
+
+
+func test_mirror() -> void:
+	await _fight("rumah_sakit", "arsip", ["punya_abyss", "benih_verdant", "masuk_rs", "tahu_sam", "mirror_bertemu"], "mirror_kalah", ["claw", "snare", "phase", "mimic", "nova", "stun"], 3)
+
+
+func test_last_host() -> void:
+	await _fight("reaktor", "ruang", ["punya_abyss", "avatar_kalah", "di_reaktor", "inang_bertemu"], "inang_kalah", ["grasp", "spikes", "nova", "embrace", "stun"], 3)
 
 
 func _fight(level: String, mark: String, flags: Array, win: String, want: Array, phases: int) -> void:
@@ -41,7 +49,7 @@ func _fight(level: String, mark: String, flags: Array, win: String, want: Array,
 	var t0 := Game.play_time
 	var ok := await b.boss(260.0, win)
 	var time := Game.play_time - t0
-	print("   %s: %.0f detik, luka %.0f, celah %d, jatuh %d, pola %s" % [level, time, b.hurt, b.opened, b.deaths, b.seen.keys()])
+	print("   %s: %.0f detik, luka %.0f, celah %d, jatuh %d, ABYSS %d kali %.0f dtk, Instability %.0f, Blackout %d, pola %s" % [level, time, b.hurt, b.opened, b.deaths, b.shifts, b.beast_time, Game.instability, Game.stats.blackout, b.seen.keys()])
 	var boss := w.boss as Boss if is_instance_valid(w) else null
 	if not t.ok(ok, "bos kalah (%s) sisa %s fase %s pola %s" % [b.fail, boss.health if boss else 0.0, boss.phase if boss else 0, boss.pattern_name if boss else ""]):
 		return

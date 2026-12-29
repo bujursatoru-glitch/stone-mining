@@ -85,7 +85,7 @@ func ambient(delta: float) -> void:
 func turns() -> Array:
 	match phase:
 		1: return ["grasp", "spikes", "brood", "grasp"]
-		2: return ["grasp", "nova", "spikes", "embrace", "grasp"]
+		2: return ["grasp", "embrace", "nova", "spikes", "grasp"]
 	return ["nova", "grasp", "embrace", "spikes", "grasp", "mist"]
 
 

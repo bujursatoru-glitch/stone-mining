@@ -183,12 +183,13 @@ func test_misi() -> void:
 
 
 func test_simpan_muat() -> void:
-	Game.new_game("Rani", 2)
+	Game.new_game(Game.NAME, 2)
 	Game.give(&"tongkat_mekanik")
 	Game.give(&"besi", 27)
 	Game.give(&"sarden", 3)
 	Game.give(&"tas_besar")
 	Game.set_flag(&"di_luar")
+	Game.set_flag(&"punya_abyss")
 	Game.world["uji:laci"] = {"buka": true, "sisa": {"besi": 2}}
 	Game.health = 61.5
 	Game.play_time = 321.0
@@ -213,7 +214,7 @@ func test_simpan_muat() -> void:
 	f.store_string("{rusak")
 	f.close()
 	Game.new_game("Lain", 0)
-	t.ok(SaveGame.restore(1) and Game.player_name == "Rani", "cadangan dipakai saat berkas rusak")
+	t.ok(SaveGame.restore(1) and Game.bag.count(&"besi") == 27, "cadangan dipakai saat berkas rusak")
 	# Berkas diutak-atik: checksum menolak.
 	SaveGame.save(2)
 	var txt := FileAccess.get_file_as_string(SaveGame.path(2)).replace("61.5", "99.9")

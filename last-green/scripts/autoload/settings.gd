@@ -5,7 +5,7 @@ const PATH := "user://setelan.cfg"
 const DEFAULTS := {
 	"language": "id", "graphics": 1, "auto_graphics": true, "fps": 60, "vol_master": 0.9, "vol_music": 0.7, "vol_sfx": 0.9, "vol_voice": 0.9,
 	"ui_scale": 1.0, "text_scale": 1.0, "button_opacity": 0.8, "stick_sensitivity": 1.0, "stick_floating": true, "vibration": true,
-	"shake": 1.0, "flash": 1.0, "text_speed": 1.0, "quest_marker": true, "show_touch": 0, "perf_info": false, "finished": false, "layout": {}, "keys": {},
+	"shake": 1.0, "flash": 1.0, "text_speed": 1.0, "quest_marker": true, "show_touch": 0, "perf_info": false, "finished": false, "endings": [], "layout": {}, "keys": {},
 }
 ## Tombol bawaan. Bisa diganti lewat menu Kontrol.
 const ACTIONS := {

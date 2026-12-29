@@ -1,7 +1,8 @@
 extends Control
 ## Layar judul: latar kota berlapis yang bergerak pelan, daun berterbangan, dan menu utama.
 
-const SPEED := [0.0, 2.0, 5.0, 10.0, 18.0]
+## Lapisan 3 (atap tempat Sam berdiri) dan langit diam; asap dan kabut di antaranya bergerak.
+const SPEED := [0.0, 1.0, 4.0, 0.0, 9.0]
 
 var _layers: Array[TextureRect] = []
 var _t := 0.0
@@ -109,12 +110,6 @@ func _close() -> void:
 
 func _new_game() -> void:
 	var v := _open(tr("ui.main_baru"), 320)
-	v.add_child(UiKit.label(tr("ui.nama_tokoh"), 12))
-	var e := LineEdit.new()
-	e.text = "Sena"
-	e.max_length = 12
-	e.add_theme_font_size_override("font_size", UiKit.fs(14))
-	v.add_child(e)
 	v.add_child(UiKit.label(tr("ui.kesulitan"), 12))
 	var info := UiKit.label(tr("ui.sulit_info_1"), 11, UiKit.DIM, true)
 	info.custom_minimum_size = Vector2(290, 32)
@@ -140,7 +135,7 @@ func _new_game() -> void:
 		v.add_child(UiKit.label(tr("ui.sulit_kunci"), 10, UiKit.DIM, true))
 	if not SaveGame.peek(SaveGame.AUTO).is_empty():
 		v.add_child(UiKit.label(tr("ui.ganti_otomatis"), 11, UiKit.AMBER, true))
-	v.add_child(UiKit.button(tr("ui.mulai"), func() -> void: Router.start_new(e.text, pick.v), true, DB.ui_icon(&"i_main")))
+	v.add_child(UiKit.button(tr("ui.mulai"), func() -> void: Router.start_new(Game.NAME, pick.v), true, DB.ui_icon(&"i_main")))
 
 
 func _load() -> void:

@@ -230,6 +230,11 @@
   },
   {
    "t": "d.metro_masuk.3",
+   "who": "abyss",
+   "e": "neutral"
+  },
+  {
+   "t": "d.metro_masuk.4",
    "who": "mira",
    "e": "worried"
   }
@@ -406,15 +411,35 @@
   {
    "t": "d.pesan_ibu.6",
    "who": "ibu_holo",
-   "e": "determined"
+   "e": "sad"
   },
   {
    "t": "d.pesan_ibu.7",
    "who": "player",
-   "e": "worried"
+   "e": "surprised"
   },
   {
    "t": "d.pesan_ibu.8",
+   "who": "ibu_holo",
+   "e": "sad"
+  },
+  {
+   "t": "d.pesan_ibu.9",
+   "who": "abyss",
+   "e": "neutral"
+  },
+  {
+   "t": "d.pesan_ibu.10",
+   "who": "ibu_holo",
+   "e": "determined"
+  },
+  {
+   "t": "d.pesan_ibu.11",
+   "who": "player",
+   "e": "worried"
+  },
+  {
+   "t": "d.pesan_ibu.12",
    "who": "ibu_holo",
    "e": "happy"
   },
@@ -422,19 +447,27 @@
    "bg": ""
   },
   {
-   "t": "d.pesan_ibu.9"
+   "t": "d.pesan_ibu.13"
+  },
+  {
+   "t": "d.pesan_ibu.14",
+   "who": "mira",
+   "e": "surprised"
   },
   {
    "choices": [
     {
-     "t": "d.pesan_ibu.10",
-     "goto": "a"
+     "t": "d.pesan_ibu.15",
+     "goto": "a",
+     "set": {
+      "jujur_mira": true
+     }
     },
     {
-     "t": "d.pesan_ibu.11",
+     "t": "d.pesan_ibu.16",
      "goto": "b",
      "set": {
-      "harap_ibu": true
+      "rahasia_mira": true
      }
     }
    ]
@@ -443,7 +476,7 @@
    "label": "a"
   },
   {
-   "t": "d.pesan_ibu.12",
+   "t": "d.pesan_ibu.17",
    "who": "mira",
    "e": "sad"
   },
@@ -454,7 +487,7 @@
    "label": "b"
   },
   {
-   "t": "d.pesan_ibu.13",
+   "t": "d.pesan_ibu.18",
    "who": "mira",
    "e": "worried"
   },
@@ -462,7 +495,7 @@
    "label": "lanjut"
   },
   {
-   "t": "d.pesan_ibu.14",
+   "t": "d.pesan_ibu.19",
    "who": "mira",
    "e": "determined"
   },

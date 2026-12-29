@@ -12,8 +12,8 @@ const BOSSES := {
 	"greenmaw": ["green_maw", 1500.0, true, 30.0, [0.65, 0.32], Vector2(0.8, 1.0), 1.7, "hibrida"],
 	"saint": ["iron_saint", 1700.0, false, 27.0, [0.62, 0.3], Vector2(0.4, 0.6), 1.75, "helix"],
 	"avatar": ["helix_avatar", 1300.0, true, 26.0, [0.66, 0.33], Vector2(0.5, 0.65), 1.6, "helix"],
-	"mirror": ["abyss_mirror", 900.0, false, 20.0, [0.6, 0.28], Vector2(0.8, 1.0), 1.6, "hibrida"],
-	"lasthost": ["last_host", 1700.0, true, 34.0, [0.66, 0.33], Vector2(0.75, 0.9), 1.7, "mutan"],
+	"mirror": ["abyss_mirror", 1000.0, false, 20.0, [0.6, 0.28], Vector2(0.8, 1.0), 1.6, "hibrida"],
+	"lasthost": ["last_host", 2100.0, true, 34.0, [0.66, 0.33], Vector2(0.75, 0.9), 1.7, "mutan"],
 }
 
 

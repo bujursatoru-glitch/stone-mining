@@ -20,6 +20,11 @@ func rest() -> String:
 	return "stalk"
 
 
+## Ia tahu semua gerakan Sam: di luar celah, serangan hanya menggores. Celah terbuka kalau rentetan cakarnya dihindari.
+func guard() -> float:
+	return 0.24
+
+
 func turns() -> Array:
 	match phase:
 		1: return ["claw", "snare", "claw", "phase"]

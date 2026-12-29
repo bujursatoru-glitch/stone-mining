@@ -7,8 +7,24 @@
 
 == di_luar
 player/worried: Sepi sekali. Dulu di sini ada tukang bakso, anak-anak main sepeda... || So quiet. There used to be a noodle cart here, kids on bikes...
-player/determined: Fokus. Makanan dan air dulu. Gerobak, mobil, tempat sampah. Apa saja. || Focus. Food and water first. Carts, cars, trash bins. Anything.
-player/neutral: Dan jangan lari kalau ada robot di dekat sini. Mereka mendengar langkah kaki. || And no running when a robot is close. They can hear footsteps.
+-: Lututmu goyah. Sudah tiga hari kamu tidak makan. Lalu sesuatu bergerak di bawah kulitmu. Hitam, hangat, dan sabar. || Your knees give. You haven't eaten in three days. Then something moves under your skin. Black, warm and patient.
+@sfx abs_bisik
+@bg cg_abyss
+abyss/neutral: Akhirnya kau membuka pintu, Sam. || You finally opened the door, Sam.
+player/surprised: Siapa itu? || Who's there?
+abyss/neutral: Yang membuatmu tetap hidup selama tujuh tahun. Kau selalu menyebutku mimpi buruk. || The one who kept you alive for seven years. You always called me a nightmare.
+* Keluar dari tubuhku. || Get out of my body. -> a {tolak_abyss}
+* Apa maumu? || What do you want? -> b {tanya_abyss}
+@label a
+abyss/neutral: Kalau aku keluar, kau mati. Kita sudah pernah mencobanya. || If I leave, you die. We tried that once.
+@goto lanjut
+@label b
+abyss/neutral: Makan. Hidup. Sama sepertimu. || To eat. To live. Same as you.
+@label lanjut
+abyss/angry: Panggil aku kalau mereka datang. Tapi jangan lama-lama. Aku tidak selalu ingat mana tanganmu dan mana tanganku. || Call me when they come. But not for too long. I don't always remember which hands are yours.
+@bg
+player/worried: ...Fokus. Makanan dan air dulu. Dan jangan lari kalau ada robot di dekat sini. Mereka mendengar langkah kaki. || ...Focus. Food and water first. And no running near robots. They can hear footsteps.
+@set punya_abyss
 
 == minimarket_masuk
 player/surprised: Berkah Mart... raknya belum benar-benar kosong. || Berkah Mart... the shelves aren't completely empty.
@@ -37,6 +53,8 @@ player/happy: {nama}. Kamu tidak apa-apa? || {nama}. Are you all right?
 mira/neutral: Lapar, kesemutan, tapi hidup. Aku Mira. Teknisi... yah, belajar sendiri, sih. || Hungry, numb legs, but alive. I'm Mira. A technician... well, self-taught.
 [ramah_mira] mira/happy: Dan terima kasih sudah langsung menjawab. Dua hari aku cuma dijawab mesin. || And thanks for answering right away. For two days only machines answered me.
 player/worried: Kamu sendirian? || Are you alone?
+mira/surprised: Tanganmu kenapa? Hitam begitu. || What happened to your hand? It's black.
+player/worried: Oli. || Oil.
 mira/worried: Aku sedang cari sekring untuk Raka. Dia menjaga tempat aman di Laundry Bu Tini, jalan selatan. || I was looking for a fuse for Raka. He keeps a safehouse at Bu Tini's Laundry, on the south street.
 mira/sad: Generatornya mati seminggu ini. Dia pasti mengira aku sudah... || The generator's been dead for a week. He must think I'm already...
 * Ayo kita ke sana. || Let's go there together. -> a {jalan_bareng}
@@ -206,6 +224,7 @@ player/surprised: Kode itu. Tiga pendek, dua panjang. Itu kode panggil Ibu. || T
 raka/worried: {nama}. Sudah tujuh tahun. Jangan terlalu berharap. || {nama}. It's been seven years. Don't hope too much.
 helix/neutral: Selamat malam, {nama}. || Good evening, {nama}.
 mira/worried: Dia tahu namamu. || It knows your name.
+abyss/neutral: Suara itu. Aku kenal suara itu. || That voice. I know that voice.
 helix/neutral: Penghuni Rusun Melati, unit 3-07. Status: hilang. Status diperbarui. || Resident of Rusun Melati, unit 3-07. Status: missing. Status updated.
 * Di mana ibuku? || Where is my mother? -> a {tanya_ibu}
 * Kenapa kamu menghancurkan kota ini? || Why did you destroy this city? -> b {tanya_kota}

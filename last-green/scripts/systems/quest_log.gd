@@ -4,12 +4,13 @@ extends RefCounted
 
 var active: Dictionary = {}  ## id -> nomor langkah
 var done: Array[StringName] = []
+var lost: Array[StringName] = []  ## misi yang hilang bersama rumah atau orangnya
 var tracked: StringName
 var _checking := false
 
 
 func start(id: StringName) -> void:
-	if active.has(id) or done.has(id) or not DB.quests.has(String(id)):
+	if active.has(id) or done.has(id) or lost.has(id) or not DB.quests.has(String(id)):
 		return
 	active[id] = 0
 	if tracked == &"" or is_main(id):
@@ -29,7 +30,28 @@ func quest(id: StringName) -> Dictionary:
 func step(id: StringName) -> Dictionary:
 	var steps: Array = quest(id).get("steps", [])
 	var i := int(active.get(id, -1))
-	return steps[i] if i >= 0 and i < steps.size() else {}
+	return _moved(steps[i]) if i >= 0 and i < steps.size() else {}
+
+
+## Setelah rumah jatuh, Mira dan Raka tinggal di kamp: tujuan misi mereka ikut pindah.
+func _moved(s: Dictionary) -> Dictionary:
+	if s.has("at") and s.at[0] == "laundry" and s.at[1] in ["mira", "raka"] and Game.flag("rumah_jatuh"):
+		s = s.duplicate()
+		s.at = ["taman", s.at[1]]
+	return s
+
+
+## Misi yang tidak bisa diselesaikan lagi karena orang atau tempatnya sudah tidak ada.
+func lose(ids: Array[StringName]) -> void:
+	for id in ids:
+		if active.has(id):
+			active.erase(id)
+			lost.append(id)
+			if tracked == id:
+				tracked = &"" if active.is_empty() else active.keys()[0]
+			Events.quest_lost.emit(id)
+		elif not done.has(id) and not lost.has(id):
+			lost.append(id)
 
 
 func at_step(id: StringName, step_id: String) -> bool:
@@ -128,12 +150,13 @@ func to_data() -> Dictionary:
 		var s := step(id)
 		a[String(id)] = s.get("id", "")
 		at[String(id)] = int(active[id])
-	return {"active": a, "index": at, "done": done.map(func(x: StringName) -> String: return String(x)), "tracked": String(tracked)}
+	return {"active": a, "index": at, "done": done.map(func(x: StringName) -> String: return String(x)), "lost": lost.map(func(x: StringName) -> String: return String(x)), "tracked": String(tracked)}
 
 
 func from_data(d: Dictionary) -> void:
 	active.clear()
 	done.clear()
+	lost.clear()
 	for id: String in d.get("active", {}):
 		if not DB.quests.has(id):
 			continue
@@ -146,6 +169,8 @@ func from_data(d: Dictionary) -> void:
 		active[StringName(id)] = at
 	for id: Variant in d.get("done", []):
 		done.append(StringName(str(id)))
+	for id: Variant in d.get("lost", []):
+		lost.append(StringName(str(id)))
 	tracked = StringName(str(d.get("tracked", "")))
 	if not active.has(tracked):
 		tracked = &"" if active.is_empty() else active.keys()[0]

@@ -157,6 +157,9 @@ func laundry() -> void:
 	k.root.tint = Color(0.72, 0.72, 0.86)
 	k.root.lit_flag = "generator_nyala"
 	k.root.lit_tint = Color(1.0, 0.97, 0.92)
+	k.root.ruin_flag = "rumah_jatuh"
+	k.root.ruin_tint = Color(0.50, 0.46, 0.62)
+	k.root.ruin_music = "musik_runtuh"
 	var f := "########################"
 	var a := "#wwwwwwwwww#...........#"
 	var b := "#wwwwwwwwww####..#######"
@@ -177,14 +180,14 @@ func laundry() -> void:
 	k.note("peta_raka", "meja_peta", 5.6 * T, 8.0 * T, "tahu_taman")
 	k.loot("peti", 1.8 * T, 7.4 * T, "", {"perban": 1, "air_bersih": 1, "sarden": 1}, false, "laundry:peti")
 	k.prop("pot", 10.4 * T, y0 + 12)
-	k.npc("raka", 7.2 * T, 9.2 * T, "sw", "guard", "!raka_ikut&!raka_gugur", [
-		"step:bab4/malam|raka_malam", "step:s_kursi/serahkan|raka_kursi_beri", "bab3_tamat&!quest:s_kursi&!done:s_kursi|raka_kursi", "bab2_tamat|raka_peta", "bab2_mulai|raka_bab2",
+	k.npc("raka", 7.2 * T, 9.2 * T, "sw", "guard", "!raka_ikut&!raka_gugur&!rumah_jatuh", [
+		"step:bab3/pulang|raka_malam", "step:s_kursi/serahkan|raka_kursi_beri", "bab2_tamat&!quest:s_kursi&!done:s_kursi|raka_kursi", "bab2_tamat|raka_peta", "bab2_mulai|raka_bab2",
 		"inti_terpasang&!bab1_tamat|tamat", "bab1_tamat|raka_akhir", "step:s_obat/serahkan|raka_obat_beri", "past:utama/rakit_senjata&!b07_kalah&!dengar_b07|raka_kartu",
 		"kenal_raka&!quest:s_obat&!done:s_obat|raka_luka", "past:utama/rakit_senjata&!b07_kalah|raka_gerbang", "step:utama/rakit_senjata|raka_rakit", "step:utama/perbaiki_generator|raka_pasang", "kenal_raka|raka_tunggu", "|raka_kenal"])
 	k.mark("raka", 7.2 * T, 9.7 * T)
 	# Bengkel kecil
 	var hiss := k.action("radio", 12.8 * T, y0 + 18, "ui.dengarkan", "laundry:radio")
-	hiss.condition = "bab2_mulai"
+	hiss.condition = "bab2_mulai&!rumah_jatuh"
 	hiss.flag = &"sinyal_apt"
 	hiss.dialogue = "radio_apt"
 	hiss.sound = "radio"
@@ -232,14 +235,14 @@ func laundry() -> void:
 	var sprout := k.flag_prop("tunas", 20.2 * T, 13.4 * T + 1, "benih_ditanam", "", true)
 	sprout.solid = false
 	k.glow("green", 20.4 * T, 12.8 * T, 0.8, 0.1, false, "benih_ditanam", 0.7)
-	k.npc("mira", 15.8 * T, 12.9 * T, "s", "idle", "mira_bebas&!mira_ikut", [
-		"step:epilog/pulang|epilog_pulang", "epilog_pulang|mira_epilog", "step:s_protokol/serahkan|mira_protokol", "step:s_apt12/serahkan|mira_kaset", "raka_ikut|mira_bab5", "bab2_tamat|mira_tanya",
+	k.npc("mira", 15.8 * T, 12.9 * T, "s", "idle", "mira_bebas&!mira_ikut&!rumah_jatuh", [
+		"step:s_protokol/serahkan|mira_protokol", "step:s_apt12/serahkan|mira_kaset", "bab2_tamat|mira_tanya",
 		"step:bab2/siap|mira_siap", "step:bab2/masker|mira_masker", "step:bab2/rapat|bab2_rapat",
 		"bab1_tamat|mira_akhir", "step:s_foto/serahkan|mira_foto_beri", "generator_nyala&!quest:s_foto&!done:s_foto|mira_foto", "generator_nyala|mira_santai", "kenal_raka|mira_tunggu", "|mira_sampai"])
 	k.mark("mira", 15.8 * T, 13.4 * T)
 	# Papan rencana dan perabot hasil peningkatan rumah aman
 	var plan := HomeBoard.new()
-	plan.condition = "generator_nyala"
+	plan.condition = "generator_nyala&!rumah_jatuh"
 	k.thing(plan, "surat", 4.4 * T, 12.4 * T, "laundry:rencana")
 	k.mark("rencana", 4.4 * T, 12.9 * T)
 	var lab := Station.new()
@@ -251,10 +254,23 @@ func laundry() -> void:
 	k.flag_prop("rak_obat", 1.9 * T, 9.5 * T, "rumah_medis", "", true)
 	k.flag_prop("papan_misi", 8.6 * T, y1 + 14, "rumah_papan", "", true)
 	k.flag_prop("barikade", 13.2 * T, 13.9 * T, "rumah_barikade", "", true)
-	k.flag_prop("kursi_raka", 7.6 * T, 7.4 * T, "kursi_dibuat&!raka_gugur", "", true)
-	k.flag_prop("kursi_raka", 7.6 * T, 7.4 * T, "raka_gugur", "", true)
+	k.flag_prop("kursi_raka", 7.6 * T, 7.4 * T, "kursi_dibuat", "", true)
+	k.flag_prop("kursi_raka", 7.6 * T, 7.4 * T, "rumah_jatuh&!kursi_dibuat", "", true)
 	k.flag_prop("lentera", 6.6 * T, 7.0 * T, "raka_gugur", "", true)
 	k.glow("warm", 6.8 * T, 6.6 * T, 0.8, 0.2, false, "raka_gugur", 0.6)
+	# Setelah rumah jatuh: lubang di lantai, puing, lampu yang tersisa, dan barang yang tertinggal
+	k.flag_prop("lubang", 6.4 * T, 12.7 * T, "rumah_jatuh", "", true)
+	for p: Array in [["puing1", 9.4, 10.6], ["puing2", 13.4, 5.9], ["puing1", 17.8, 6.2]]:
+		k.flag_prop(p[0], p[1] * T, p[2] * T, "rumah_jatuh", "", true)
+	k.glow("red", 6.4 * T, 11.8 * T, 0.7, 0.35, false, "rumah_jatuh", 1.1)
+	for row: Array in [["", 7.6, 7.7, "sisa_kursi"], ["panci_sup", 17.4, 11.0, "sisa_sup"], ["", 15.8, 10.7, "sisa_foto"]]:
+		var left := k.action(row[0], row[1] * T, row[2] * T, "ui.periksa", "laundry:" + row[3])
+		left.condition = "rumah_jatuh"
+		left.hide_when_false = true
+		left.dialogue = row[3]
+		left.sound = "ui_geser"
+		left.repeatable = true
+	k.zone(11 * T, 12.6 * T, 110, 60, {"condition": "rumah_jatuh", "flag": &"rumah_sunyi", "dialogue": "rumah_sunyi"})
 	k.flag_prop("foto17", 15.8 * T, y1 - 8, "foto_diserahkan", "", true)
 	k.decal("keset", 11 * T, 13.6 * T)
 	k.glow("warm", 11 * T, 14.4 * T, 0.8)
@@ -653,6 +669,8 @@ func _late() -> void:
 	k.robot("sporeling", 70.0 * T, 33.6 * T, [[-90, 10], [-40, 0]], "bab2_mulai")
 	k.robot("sporeling", 72.4 * T, 34.8 * T, [[-40, 0]], "bab2_mulai")
 	k.robot("grazer", 34.0 * T, 24.4 * T, [[-60, 10], [50, 20]], "bab2_mulai")
+	k.robot("glassback", 60.0 * T, 36.4 * T, [[-120, 0], [100, 0]], "bab3_tamat")
+	k.robot("pulse", 40.0 * T, 37.0 * T, [[-100, 0], [100, 10]], "bab2_tamat&malam")
 	k.robot("hound", 54.0 * T, 35.0 * T, [[-120, 10], [100, 0]], "bab2_tamat")
 	k.robot("hound", 14.0 * T, 53.6 * T, [[-36, 0], [100, 0]], "bab2_tamat")
 	k.robot("weaver", 36.6 * T, 37.6 * T, [[-80, 0], [80, 0]], "bab2_tamat")
@@ -661,17 +679,14 @@ func _late() -> void:
 	k.spore(70.6 * T, 35.4 * T, 260, 130, 7.0, "spora_kalah")
 	k.decal("spora1", 71.0 * T, 35.6 * T)
 	k.decal("spora2", 68.4 * T, 36.2 * T)
-	# Makam di kebun rahasia
-	var grave := k.action("makam", 23.2 * T, 44.2 * T, "ui.antar", "distrik:makam")
-	grave.condition = "epilog_pulang"
+	# Makam di kebun rahasia, untuk yang tidak sempat pulang
+	var grave := k.action("makam", 23.2 * T, 44.2 * T, "ui.berdoa", "distrik:makam")
+	grave.condition = "raka_gugur&rumah_jatuh"
 	grave.hide_when_false = true
-	grave.flag = &"makam_raka"
-	grave.dialogue = "epilog_makam"
+	grave.dialogue = "makam_raka"
 	grave.sound = "ambil_penting"
+	grave.repeatable = true
 	k.mark("makam", 23.2 * T, 45.2 * T, "n")
-	k.npc("mira", 24.6 * T, 45.0 * T, "w", "idle", "epilog_pulang&!tamat", [])
-	k.npc("jaya", 21.6 * T, 45.4 * T, "e", "idle", "epilog_pulang&!tamat", [])
-	k.flag_prop("pohon_muda", 24.0 * T, 43.8 * T, "tamat", "", true)
 	# Pertahanan rumah aman
 	var fix := k.action("", 17.0 * T + 36, 50.4 * T + 12, "ui.perbaiki_pintu", "distrik:pintu_rusak")
 	fix.condition = "pintu_rusak"

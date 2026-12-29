@@ -1,15 +1,17 @@
 extends BossPattern
-## Cermin Tendril Blade: tiga sabetan maju. Setelah sabetan ketiga ia limbung sebentar.
+## Cermin Tendril Blade: tiga sabetan maju. Kalau sabetan ketiganya meleset, ia kehilangan keseimbangan dan terbuka.
 
 const STEP := 0.52
 const WINDUP := 0.55
 
 var _n := -1
 var _dir := Vector2.DOWN
+var _hp := 0.0
 
 
 func enter() -> void:
 	_n = -1
+	_hp = Game.health
 	b.velocity = Vector2.ZERO
 	_aim()
 	b.play("windup", 1.6, true)
@@ -41,4 +43,9 @@ func tick(t: float, delta: float) -> bool:
 			b.telegraph.cone(b.global_position + _dir * 40.0, 70.0, deg_to_rad(55.0), _dir.angle(), STEP)
 	if fmod(t - WINDUP, STEP) > 0.2:
 		b.hitbox.deactivate()
-	return t > WINDUP + STEP * 3.0 + 0.55
+	if t > WINDUP + STEP * 3.0:
+		if Game.health >= _hp:  # tidak satu pun mengenai Sam
+			b.run("stun", {"time": 2.6})
+			return false
+		return t > WINDUP + STEP * 3.0 + 0.6
+	return false

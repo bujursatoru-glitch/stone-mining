@@ -51,6 +51,7 @@ func _ready() -> void:
 	Events.toast.connect(_toast)
 	Events.item_gained.connect(_item_toast)
 	Events.quest_started.connect(func(id: StringName) -> void: _quest_banner("ui.misi_baru", id, "misi_baru"))
+	Events.quest_lost.connect(func(id: StringName) -> void: Events.toast.emit(tr("ui.misi_hilang") % tr("misi." + id), &"i_misi"))
 	Events.quest_completed.connect(func(id: StringName) -> void: _quest_banner("ui.misi_tamat", id, "misi_selesai"))
 	Events.quest_advanced.connect(func(_id: StringName) -> void:
 		Sound.play("misi_maju", -4.0)

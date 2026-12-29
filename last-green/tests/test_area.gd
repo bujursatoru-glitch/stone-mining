@@ -11,7 +11,7 @@ func test_jangkauan() -> void:
 		# Buka semua penghalang cerita supaya seluruh area diperiksa.
 		for fl: String in ["di_luar", "daya_minimarket", "gerbang_terbuka", "b07_kalah", "mira_bebas", "punya_masker", "di_metro", "pompa_1", "pompa_2",
 				"spora_kalah", "pesan_ibu", "di_taman", "daya_mal", "laras_selamat", "kenal_kamp", "kunci_kebun", "akar_terbakar", "maw_kalah",
-				"malam_bersama", "daya_helix", "relai_a", "relai_b", "saint_kalah", "raka_gugur", "avatar_kalah"]:
+				"rumah_jatuh", "benih_verdant", "tahu_sam", "mirror_kalah", "bab4_tamat", "daya_helix", "relai_a", "relai_b", "saint_kalah", "pintu_ditahan", "avatar_kalah", "inang_kalah"]:
 			Game.flags[fl] = true
 		var w: GameWorld = await t.enter(lid, {"distrik": "rusun", "taman": "metro"}.get(lid, "masuk"))
 		for i in 3:
@@ -28,6 +28,11 @@ func test_jangkauan() -> void:
 				t.ok(g.is_free(p), "%s: %s tidak di dalam benda" % [lid, m.name])
 				for r: Vector2 in (m as RobotSpawn).route:
 					t.ok(g.is_free(p + r), "%s: rute %s %s bebas" % [lid, m.name, r])
+		# Tempat yang hanya dicapai dengan Hook Lash: titik mendarat setiap kait yang terlihat dari tempat yang terjangkau.
+		var starts: Array[Vector2] = [start]
+		for h: Hook in t.get_nodes_in_group("kait"):
+			starts.append(h.global_position + h.landing)
+			t.ok(g.is_free(h.global_position + h.landing), "%s: titik mendarat %s bebas" % [lid, h.name])
 		for n in w.level.find_children("*", "Interactable", true, false):
 			var i := n as Interactable
 			var best := INF
@@ -36,9 +41,10 @@ func test_jangkauan() -> void:
 				var dir := Vector2.from_angle(a * TAU / 24.0)
 				var q := i.focus_point() + dir * (reach + Vector2(12, 12))
 				if g.is_free(q):
-					var route := g.path(start, q)
-					if route.size() > 0:
-						best = minf(best, route[-1].distance_to(q))
+					for from in starts:
+						var route := g.path(from, q)
+						if route.size() > 0:
+							best = minf(best, route[-1].distance_to(q))
 			t.ok(best < 24.0, "%s: %s terjangkau" % [lid, i.name])
 
 
@@ -77,8 +83,8 @@ func test_penghalang_rapat() -> void:
 		["metro", ["punya_masker", "di_metro", "pompa_1", "pompa_2"], "spora_kalah", Vector2(62, 0)],
 		["rumah_kaca", ["di_taman", "kunci_kebun"], "akar_terbakar"],
 		["mal", ["di_taman"], "laras_selamat"],
-		["helix", ["di_taman", "malam_bersama"], "relai_a&relai_b"],
-		["helix", ["di_taman", "malam_bersama", "relai_a", "relai_b"], "saint_kalah"],
+		["helix", ["di_taman", "bab4_tamat"], "relai_a&relai_b"],
+		["helix", ["di_taman", "bab4_tamat", "relai_a", "relai_b"], "saint_kalah"],
 	]:
 		Game.new_game("Uji", 1)
 		for f: String in row[1]:
@@ -108,8 +114,9 @@ func _sealed(w: GameWorld, at: Vector2, across: Vector2, what: String) -> void:
 ## Selama bos hidup, gerbang yang tertutup di belakang pemain juga harus rapat.
 func test_arena_rapat() -> void:
 	for row: Array in [["distrik", ["di_luar", "gerbang_terbuka", "b07_bertemu"], "rusun"], ["metro", ["punya_masker", "di_metro", "pompa_1", "pompa_2", "spora_bertemu"], "terowongan"],
-			["rumah_kaca", ["di_taman", "kunci_kebun", "akar_terbakar", "maw_bertemu"], "akar"], ["helix", ["di_taman", "malam_bersama", "relai_a", "relai_b", "saint_bertemu"], "aula"],
-			["inti", ["malam_bersama", "raka_gugur", "avatar_bertemu", "di_inti"], "ruang"]]:
+			["rumah_kaca", ["di_taman", "kunci_kebun", "akar_terbakar", "maw_bertemu"], "akar"], ["helix", ["di_taman", "bab4_tamat", "relai_a", "relai_b", "saint_bertemu"], "aula"],
+			["inti", ["bab4_tamat", "pintu_ditahan", "avatar_bertemu", "dengar_radio"], "ruang"],
+			["rumah_sakit", ["benih_verdant", "masuk_rs", "tahu_sam", "mirror_bertemu"], "arsip"], ["reaktor", ["avatar_kalah", "di_reaktor", "inang_bertemu"], "ruang"]]:
 		Game.new_game("Uji", 1)
 		for f: String in row[1]:
 			Game.flags[f] = true

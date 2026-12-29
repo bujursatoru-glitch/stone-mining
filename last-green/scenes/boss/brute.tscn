@@ -14,21 +14,21 @@ shader_parameter/off = null
 [sub_resource type="CircleShape2D" id="CircleShape2D_whs4a"]
 radius = 24.0
 
-[node name="Brute" type="CharacterBody2D" unique_id=1534348318]
+[node name="Brute" type="CharacterBody2D" unique_id=2052826652]
 collision_layer = 4
 motion_mode = 1
 script = ExtResource("1_rsdnu")
 base_hp = 700.0
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=459770125]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1442041266]
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1074329520]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1618249596]
 material = SubResource("ShaderMaterial_k6al1")
 sprite_frames = ExtResource("3_ybegq")
 animation = &"idle_s"
 centered = false
 offset = Vector2(-72, -100)
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=1010754143]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=661521740]
 position = Vector2(0, -12)
 shape = SubResource("CircleShape2D_whs4a")

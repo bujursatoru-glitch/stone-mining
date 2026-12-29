@@ -237,5 +237,6 @@ func test_penanda_cerita_tidak_buntu() -> void:
 				for row in (n as Npc).talks:
 					need.call(row.get_slice("|", 0), "%s/%s" % [l.level_id, n.name])
 		l.free()
+	lit["malam"] = true  # keadaan waktu, bukan penanda (lihat Game.test)
 	for f: String in used:
 		t.ok(lit.has(f), "penanda '%s' dipakai %s tetapi tidak pernah dinyalakan" % [f, used[f]])

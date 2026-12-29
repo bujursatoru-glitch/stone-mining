@@ -4,4 +4,4 @@
 
 [resource]
 atlas = ExtResource("1_lyfux")
-region = Rect2(157, 79, 24, 24)
+region = Rect2(183, 79, 24, 24)

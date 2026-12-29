@@ -6,11 +6,12 @@ const TILE := 32.0
 const SURFACES := ["beton", "rumput", "lantai"]
 ## Pencahayaan hari menurut kemajuan cerita: [syarat, warna, kadar malam].
 const DAYLIGHT := [
-	["tamat", Color(1.0, 0.98, 0.93), 0.0],
 	["keputusan", Color(1.0, 0.82, 0.74), 0.3],
-	["bab4_tamat", Color(0.58, 0.52, 0.80), 0.9],
+	["bab4_tamat", Color(0.60, 0.50, 0.74), 0.9],
+	["tahu_sam", Color(0.94, 0.64, 0.62), 0.6],
 	["maw_kalah", Color(0.98, 0.76, 0.66), 0.55],
-	["bab3_tamat", Color(1.0, 0.94, 0.84), 0.1],
+	["rumah_jatuh", Color(0.84, 0.82, 0.92), 0.15],
+	["malam_bersama", Color(0.46, 0.46, 0.78), 1.0],
 	["laras_selamat", Color(0.96, 0.82, 0.74), 0.45],
 	["bab2_tamat", Color(0.92, 0.96, 1.0), 0.05],
 	["bab2_mulai", Color(0.86, 0.90, 1.0), 0.2],
@@ -40,6 +41,10 @@ const DAYLIGHT := [
 ## Interior yang listriknya bisa pulih: warna setelah penanda ini menyala.
 @export var lit_flag := ""
 @export var lit_tint := Color.WHITE
+## Interior yang rusak karena cerita: warna dan musik setelah penanda ini menyala.
+@export var ruin_flag := ""
+@export var ruin_tint := Color.WHITE
+@export var ruin_music := ""
 ## Petak permukaan untuk suara langkah: 0 beton, 1 rumput, 2 lantai.
 @export var surface := PackedByteArray()
 ## Warna tiap petak untuk peta mini.
@@ -57,6 +62,14 @@ var _fade_time := 0.0
 ## Tempat orang tinggal: ABYSS tidak dilepas di sini.
 func is_safe() -> bool:
 	return level_id == "laundry"
+
+
+func ruined() -> bool:
+	return ruin_flag != "" and Game.flag(ruin_flag)
+
+
+func song() -> String:
+	return ruin_music if ruined() else music
 
 
 func bounds() -> Rect2:
@@ -107,7 +120,9 @@ func refresh_light(smooth := false) -> void:
 	var color := tint
 	var n := 0.35 if indoor else 0.0
 	if indoor:
-		if lit_flag != "" and Game.flag(lit_flag):
+		if ruined():
+			color = ruin_tint
+		elif lit_flag != "" and Game.flag(lit_flag):
 			color = lit_tint
 	else:
 		for row: Array in DAYLIGHT:

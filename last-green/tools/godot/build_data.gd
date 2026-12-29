@@ -14,7 +14,7 @@ const ITEMS := {
 	"tongkat_mekanik": [C.WEAPON, 1, {"damage": 10.0, "stun": 0.08}], "tongkat_kejut": [C.WEAPON, 1, {"damage": 14.0, "stun": 0.3}],
 	"emp": [C.GADGET, 5, {"radius": 96.0, "duration": 4.0}], "umpan_suara": [C.GADGET, 5, {"duration": 6.0}],
 	"tas_besar": [C.UPGRADE, 1, {"bag_slots": 8}], "rompi": [C.UPGRADE, 1, {"armor": 0.22}], "grip": [C.UPGRADE, 1, {"stun": 0.12}],
-	"kartu_akses": [C.STORY, 1, {}], "inti_daya": [C.STORY, 1, {}], "foto": [C.STORY, 5, {}], "benih": [C.STORY, 1, {}],
+	"kartu_akses": [C.STORY, 1, {}], "inti_daya": [C.STORY, 1, {}], "foto": [C.STORY, 5, {}], "foto_ayah": [C.STORY, 1, {}], "benih": [C.STORY, 1, {}],
 	"spesimen": [C.MATERIAL, 12, {}], "penawar": [C.MEDICINE, 5, {"health": 6.0, "cleanse": 65.0}], "parang_kebun": [C.WEAPON, 1, {"damage": 16.0, "stun": 0.05}],
 	"suar": [C.GADGET, 5, {"radius": 84.0, "duration": 9.0}], "masker": [C.UPGRADE, 1, {}], "pelat": [C.UPGRADE, 1, {"armor": 0.34}],
 	"penenang": [C.MEDICINE, 4, {"calm": 34.0, "effect": &"mual", "effect_time": 22.0}], "peti_medis": [C.STORY, 1, {}], "berkas_sam": [C.STORY, 1, {}],

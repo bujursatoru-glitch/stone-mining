@@ -99,7 +99,7 @@ func _on_end(victory: bool) -> void:
 	w.boss = null
 	w.safe_spot = Vector2.INF
 	Sound.play("misi_selesai")
-	Sound.music(w.level.music, w.level.combat_music)
+	Sound.music(w.level.song(), w.level.combat_music)
 	if _gate:
 		Fx.spawn("dust", _gate.global_position)
 		_gate.queue_free()

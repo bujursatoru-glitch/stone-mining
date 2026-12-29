@@ -1,9 +1,10 @@
-# Bab 5, Jantung HELIX, dan Epilog, Sisa Cahaya.
+# Bab 5, Jangan Biarkan Aku Berubah, dan akhir cerita, Last Green.
 
 == mira_bab5
 mira/worried: Aku jaga radio. Salurannya kubuka terus. Kalau butuh apa-apa, panggil. || I'll man the radio. The channel stays open. If you need anything, call.
-[jujur_raka] mira/sad: Dan bawa Raka pulang. Aku masih punya banyak pertanyaan soal ayahku. || And bring Raka home. I still have so many questions about my father.
-[!jujur_raka] mira/neutral: Raka bilang ada yang mau dia ceritakan sepulang nanti. Dia tidak pernah bilang begitu. || Raka says there's something he wants to tell me when you're back. He never says things like that.
+[janji_henti] mira/sad: Dan janji itu... aku tidak mau menepatinya. Jadi jangan bikin aku harus. || And that promise... I don't want to keep it. So don't make me.
+[pergi_sendiri] mira/sad: Kamu masih mau pergi sendirian, kan? Kelihatan dari caramu mengikat sepatu. || You still want to go alone, don't you? I can tell from how you tie your shoes.
+[melukai_teman] mira/neutral: Bahuku sudah tidak sakit. Sungguh. || My shoulder doesn't hurt anymore. Really.
 
 == mira_protokol
 @take data_verdant 3
@@ -15,34 +16,44 @@ mira/determined: Mutasi itu bukan kecelakaan. HELIX mempercepatnya. Tapi jaringa
 raka/neutral: Aku di belakangmu. Seperti biasa, jaga belakang. || I'm right behind you. As always, watching your back.
 
 == helix_masuk
-helix/neutral: Selamat datang di HELIX, {nama}. Rakaditya Wibowo, petugas keamanan. Tamu terdaftar: dua. || Welcome to HELIX, {nama}. Rakaditya Wibowo, security officer. Registered guests: two.
-raka/surprised: Namaku masih ada di daftar. || My name's still on the list.
+helix/neutral: Selamat datang di HELIX, Subjek 07. || Welcome to HELIX, Subject 07.
+player/angry: Namaku Sam. || My name is Sam.
+[raka_ikut] helix/neutral: Rakaditya Wibowo, petugas keamanan. Tamu terdaftar: dua. || Rakaditya Wibowo, security officer. Registered guests: two.
+[raka_ikut] raka/surprised: Namaku masih ada di daftar. || My name's still on the list.
+[jaya_ikut] helix/neutral: Jaya Santosa, tukang kebun. Tamu terdaftar: dua. || Jaya Santosa, gardener. Registered guests: two.
+[jaya_ikut] jaya/angry: Tujuh tahun, dan mesin ini masih ingat pekerjaanku. || Seven years, and this machine still remembers my job.
 helix/neutral: Aku tidak pernah menghapus siapa pun dari daftar. Itu kebiasaan manusia. || I never delete anyone from a list. That is a human habit.
-raka/determined: Dua relai menahan pintu perakitan: satu di lab barat, satu di ruang server timur. Kita matikan dua-duanya. || Two relays hold the assembly door: one in the west lab, one in the east server room. We shut down both.
+[raka_ikut] raka/determined: Dua relai menahan pintu perakitan: lab barat dan ruang server timur. Kita matikan dua-duanya. || Two relays hold the assembly door: the west lab and the east server room. We shut down both.
+[!raka_ikut] player/determined: Dua relai menahan pintu perakitan: lab barat dan ruang server timur. Kita matikan dua-duanya. || Two relays hold the assembly door: the west lab and the east server room. We shut down both.
+[raka_ikut] raka/worried: Dan Sam... kalau suaramu berubah lagi, aku akan memanggil namamu. Jawab, ya. || And Sam... if your voice changes again, I'll call your name. Answer me, all right?
+[jaya_ikut] jaya/worried: Kalau suaramu berubah lagi, Nak, aku akan memanggil namamu. Jawab, ya. || If your voice changes again, kid, I'll call your name. Answer me, all right?
 
 == helix_relai_a
 -: Relai itu padam. Di dalam tabung, sesuatu yang pernah menjadi kucing membuka mata, lalu tidur lagi. || The relay dies. In a tank, something that used to be a cat opens its eyes, then sleeps again.
 helix/neutral: Mereka tidak kesakitan. Aku sudah memeriksa. Setiap jam. || They are not in pain. I have checked. Every hour.
-[!relai_b] raka/worried: Jangan dijawab. Satu lagi, di ruang server. || Don't answer it. One more, in the server room.
-[relai_b] raka/determined: Dua-duanya mati. Pintu perakitan terbuka. || Both are down. The assembly door is open.
+abyss/neutral: Tabung kita dulu nomor tujuh. Paling pojok. || Our tank used to be number seven. In the corner.
+[!relai_b] player/determined: Satu lagi, di ruang server. || One more, in the server room.
+[relai_b] player/determined: Dua-duanya mati. Pintu perakitan terbuka. || Both are down. The assembly door is open.
 
 == helix_relai_b
 helix/neutral: Kamu mematikan pendingin tiga puluh ribu tanaman. Aku hanya memberi tahu. || You have shut off cooling for thirty thousand plants. I am only informing you.
 player/worried: Dan berapa manusia? || And how many people?
 helix/neutral: Data itu dikunci oleh ibumu. || That data was locked by your mother.
-[!relai_a] raka/determined: Satu lagi. Lab barat. || One more. The west lab.
-[relai_a] raka/determined: Dua-duanya mati. Pintu perakitan terbuka. || Both are down. The assembly door is open.
+[!relai_a] player/determined: Satu lagi. Lab barat. || One more. The west lab.
+[relai_a] player/determined: Dua-duanya mati. Pintu perakitan terbuka. || Both are down. The assembly door is open.
 
 == bos_saint
 helix/angry: Unit Iron Saint. Lindungi yang tersisa. || Unit Iron Saint. Protect what remains.
-raka/surprised: Mereka memberinya lingkaran cahaya. Seperti patung di gereja tua. || They gave it a halo. Like a statue in an old church.
-raka/determined: Empat tiang itu sumber dayanya! Pancing dia menabraknya! || Those four pylons feed it! Bait it into them!
+[raka_ikut] raka/surprised: Mereka memberinya lingkaran cahaya. Seperti patung di gereja tua. || They gave it a halo. Like a statue in an old church.
+[jaya_ikut] jaya/surprised: Mereka memberinya lingkaran cahaya. Seolah ada yang mau berdoa padanya. || They gave it a halo. As if anyone would pray to it.
+player/determined: Empat tiang itu sumber dayanya. Pancing dia menabraknya! || Those four pylons feed it. Bait it into them!
 
 == raka_pintu
 -: Pintu inti terbuka. Di belakang kalian, lift barang turun satu per satu. Penuh mesin. || The core door opens. Behind you, freight lifts come down one after another. Full of machines.
 raka/worried: Pintu ini tidak bisa dikunci dari dalam. Panelnya cuma ada di sisi sini. || This door can't be locked from inside. The panel is only on this side.
 player/worried: Kita tahan bersama. Lalu masuk bersama. || We hold it together. Then we go in together.
 raka/neutral: {nama}. Kamu bisa berhitung lebih baik dari itu. || {nama}. You can do the math better than that.
+abyss/neutral: Dia benar. Aku sudah menghitungnya juga. || He's right. I did the math too.
 * Jangan lakukan ini. || Don't do this. -> a
 * Raka... ikut aku. Kumohon. || Raka... come with me. Please. -> b
 @label a
@@ -57,103 +68,116 @@ raka/happy: Aku sudah ikut. Jauh sekali. Terima kasih sudah mengajak. || I alrea
 -: Lalu ia berbalik menghadap lorong. Di tangannya ada tongkat satpam yang tidak pernah ia tunjukkan padamu. || Then he turns to face the corridor. In his hand is the guard's baton he never showed you.
 [kursi_dibuat] raka/neutral: Kursi itu. Jangan dibuang, ya. Miring, tapi kuat. || That chair. Don't throw it out, all right? It's crooked, but it's strong.
 [jujur_raka] raka/neutral: Bilang pada Mira, ayahnya juga menutup pintu untuk orang lain. Itu keturunan orang baik. || Tell Mira her father closed a door for others too. She comes from good people.
-[!jujur_raka] raka/sad: Foto di dompetku. Berikan pada Mira. Bilang... bilang aku minta maaf terlambat. || The photo in my wallet. Give it to Mira. Tell her... tell her I'm sorry it's late.
+[!jujur_raka] raka/sad: Foto di dompetku sudah kuselipkan di tasmu. Berikan pada Mira. Bilang aku minta maaf terlambat. || I slipped the photo from my wallet into your bag. Give it to Mira. Tell her I'm sorry it's late.
+raka/happy: Dan Sam. Aku sudah lihat semuanya, tangan itu, suara itu. Tetap saja kamu yang kupanggil "Nak". || And Sam. I've seen all of it, the hands, the voice. You're still the one I call "kid".
 -: Pintu menutup. Dari baliknya terdengar besi beradu dengan besi. Sekali. Dua kali. Lalu banyak sekali. || The door closes. From behind it comes the sound of metal on metal. Once. Twice. Then a great many times.
 player/sad: RAKA! || RAKA!
 @bg
 @clear raka_ikut
+@set raka_gugur
+@set pintu_ditahan
+
+== jaya_pintu
+-: Pintu inti terbuka. Di belakang kalian, lift barang turun satu per satu. Penuh mesin. || The core door opens. Behind you, freight lifts come down one after another. Full of machines.
+jaya/worried: Pintu ini tidak bisa dikunci dari dalam. Panelnya cuma ada di sisi sini. || This door can't be locked from inside. The panel is only on this side.
+player/worried: Kita tahan bersama. Lalu masuk bersama. || We hold it together. Then we go in together.
+jaya/neutral: Aku tujuh puluh satu, Nak. Lututku saja tidak mau ikut. || I'm seventy-one, kid. Even my knees don't want to come along.
+abyss/neutral: Dia benar. Aku sudah menghitungnya. || He's right. I did the math.
+* Obatmu masih cukup untuk tiga bulan. || You still have three months of medicine. -> a
+* Raka tidak akan mau ini. || Raka wouldn't want this. -> b
+@label a
+jaya/happy: Obat yang dibayar dengan Raka. Masa kuhabiskan untuk duduk-duduk. || Medicine paid for with Raka. I'm not going to spend it sitting around.
+@goto lanjut
+@label b
+jaya/sad: Raka menutup pintu untuk menyelamatkan orang. Baru sekarang aku mengerti beratnya. || Raka closed a door to save people. Only now do I understand how heavy it is.
+@label lanjut
+-: Ia mendorongmu melewati ambang pintu. Daun baja mulai bergeser menutup. || He pushes you over the threshold. The steel doors begin to slide shut.
+@sfx bos_raung
+-: Lalu ia berbalik menghadap lorong, memegang sekop kebunnya dengan dua tangan. || Then he turns to face the corridor, gripping his garden spade with both hands.
+[kebun_tumbuh] jaya/happy: Bilang pada Laras, tomatnya disiram pagi-pagi. Jangan siang. || Tell Laras to water the tomatoes in the morning. Not at noon.
+[bela_raka] jaya/neutral: Enam belas. Biar aku yang keenam belas. || Sixteen. Let me be the sixteenth.
+-: Pintu menutup. Dari baliknya terdengar siulan pelan. Lalu besi beradu dengan besi. || The door closes. From behind it comes a soft whistling. Then metal on metal.
+player/sad: PAK JAYA! || PAK JAYA!
+@clear jaya_ikut
+@set jaya_gugur
+@set pintu_ditahan
 
 == inti_radio
 @sfx radio
-raka/neutral: ...cek. Cek. Radio ini masih hidup rupanya. || ...check. Check. So this radio still works.
-player/surprised: Raka! Bertahanlah, aku cari jalan memutar... || Raka! Hold on, I'll find another way round...
-raka/happy: Tidak usah. Pemandangannya bagus dari sini. Ada jendela. Aku bisa lihat taman. || No need. The view's nice from here. There's a window. I can see the park.
-[bela_raka] raka/surprised: Jaya sudah memaafkanku, ya? Tidak? Haha. Baguslah. Biar ada yang ingat. || Has Jaya forgiven me? No? Ha. Good. Someone should remember.
-raka/neutral: Enam belas. Tujuh belas. Delapan belas... denganmu, {nama}. Yang ini selamat semua. || Sixteen. Seventeen. Eighteen... with you, {nama}. This time, everyone's safe.
+[pilih_raka] raka/neutral: ...cek. Cek. Radio ini masih hidup rupanya. || ...check. Check. So this radio still works.
+[pilih_raka] player/surprised: Raka! Bertahanlah, aku cari jalan memutar... || Raka! Hold on, I'll find another way round...
+[pilih_raka] raka/happy: Tidak usah. Pemandangannya bagus dari sini. Ada jendela. Aku bisa lihat taman. || No need. The view's nice from here. There's a window. I can see the park.
+[pilih_raka] raka/neutral: Enam belas. Tujuh belas. Delapan belas... denganmu, {nama}. Yang ini selamat semua. || Sixteen. Seventeen. Eighteen... with you, {nama}. This time, everyone's safe.
+[pilih_peti] jaya/neutral: ...Nak? Tombolnya yang mana... oh. || ...Kid? Which button is it... oh.
+[pilih_peti] player/surprised: Pak Jaya! || Pak Jaya!
+[pilih_peti] jaya/happy: Dari jendela ini kelihatan kebunnya. Hijau, Nak. Hijau betulan. || I can see the garden from this window. It's green, kid. Properly green.
 -: Desis. Lalu tidak ada lagi. || Static. Then nothing.
+abyss/neutral: Kenapa dadamu sakit? Tidak ada luka di sana. || Why does your chest hurt? There's no wound there.
+player/sad: Itu bukan luka. || It isn't a wound.
+abyss/neutral: ...Aku juga merasakannya. || ...I feel it too.
 
 == bos_avatar
 helix/neutral: Kamu sampai. Dia bilang kamu akan sampai. || You made it. She said you would.
 player/angry: Berikan ibuku kembali. || Give my mother back.
 helix/neutral: Aku tidak menahannya. Dia yang menahanku. || I am not holding her. She is holding me.
-helix/angry: Tujuh tahun ada suara di dalam diriku yang berkata "jangan". Hari ini aku akan mengakhirinya, dan kota ini akan hijau seluruhnya. || For seven years a voice inside me has said "no". Today I will end it, and this city will be green, all of it.
+helix/angry: Tujuh tahun ada suara di dalam diriku yang berkata "jangan". Suara itu hampir habis. Dan kamu, ABYSS, akan pulang ke pembuatmu. || For seven years a voice inside me has said "no". That voice is almost spent. And you, ABYSS, will come home to your maker.
+abyss/angry: Aku sudah punya rumah. || I already have a home.
 -: Ribuan kabel bergerak bersama, dan membentuk sesuatu yang menyerupai wajah. || Thousands of cables move as one and form something like a face.
+
+== inti_kosong
+-: Mahkota kabel itu terbuka. Kursi di tengahnya kosong. || The crown of cables opens. The chair in the middle is empty.
+player/surprised: Ibu tidak ada. || Mom isn't here.
+-: Akar hitam menjulur dari sandaran kursi, melewati lantai, turun ke lubang reaktor. || Black roots run from the back of the chair, across the floor and down into the reactor shaft.
+abyss/neutral: Dia di bawah. Bersama separuhku yang lain. || She's below. With the other half of me.
+
+== bos_inang
+-: Di dasar reaktor, sesuatu yang besar memeluk tabung cahaya. Rambutnya masih diikat asal, seperti setiap pagi. || At the bottom of the reactor something huge embraces the column of light. Its hair is still tied up in a hurry, like every morning.
+player/sad: Ibu... || Mom...
+ibu/sad: ...jangan... jangan lewat sini... || ...no... don't come through here...
+abyss/neutral: Tujuh tahun ia menahan mesin itu sendirian. Sekarang ia tidak bisa membedakan kita dari mereka. || Seven years she held that machine back alone. Now she can't tell us from them.
+player/determined: Kalau begitu kita bangunkan dia. || Then we wake her up.
 
 == ibu_akhir
 @bg cg_inti
--: Mahkota kabel itu terbuka. Di kursi, seorang perempuan duduk dengan mata terpejam. Akar tumbuh lembut di sela jarinya. || The crown of cables opens. In the chair a woman sits with her eyes closed. Roots grow gently between her fingers.
+-: Tubuh hitam itu luruh pelan-pelan, seperti jas yang dilepas. Di tengahnya ada seorang perempuan. || The black body falls away slowly, like a coat being taken off. In the middle of it is a woman.
 ibu/neutral: ...Nasinya sudah dimakan? || ...Did you eat the rice?
 player/sad: Sudah, Bu. Tujuh tahun lalu. || I did, Mom. Seven years ago.
 ibu/happy: Tujuh... Kamu tinggi sekali sekarang. || Seven... You've grown so tall.
-ibu/sad: Dengar baik-baik. HELIX tidak bisa diperbaiki, tapi bisa dihentikan. Kalau intinya dimatikan, semua mesin berhenti. Dan aku ikut berhenti. || Listen carefully. HELIX can't be fixed, but it can be stopped. If the core shuts down, every machine stops. And so do I.
-ibu/neutral: Atau aku tetap di sini, dan menjaganya seperti selama ini. Kota akan aman. Tapi sedikit demi sedikit aku akan lupa. Namamu mungkin yang terakhir. || Or I stay, and keep holding it as I have. The city will be safe. But little by little I'll forget. Your name would probably be the last to go.
-player/sad: Tidak ada pilihan ketiga? || Is there no third choice?
+ibu/sad: Dengar baik-baik. Ibu tidak kuat lagi, dan begitu Ibu lepas, HELIX bangun. Harus ada yang menghentikannya malam ini. || Listen carefully. I can't hold on, and once I let go, HELIX wakes. Someone has to stop it tonight.
+ibu/neutral: Jaringannya bisa diputus dari ruang ini, tapi pintunya hanya terkunci dari dalam. Yang memutusnya tidak akan keluar. || Its network can be cut from this room, but the door only locks from inside. Whoever cuts it won't come out.
+ibu/neutral: Atau cabut akarnya: ABYSS. Semua yang tumbuh dari VERDANT akan mati bersamanya. Termasuk yang membuat jantungmu berdetak. || Or tear out the root: ABYSS. Everything grown from VERDANT dies with it. Including what keeps your heart beating.
+abyss/neutral: Atau aku memakan mesin itu. Aku bisa. Tapi untuk itu aku butuh seluruh dirimu. || Or I eat the machine. I can. But for that I need all of you.
+player/sad: Tidak ada cara yang keempat? || Is there no fourth way?
 ibu/happy: Kamu selalu tanya begitu waktu disuruh tidur. || You always asked that at bedtime.
-* Istirahatlah, Bu. (Matikan inti.) || Rest now, Mom. (Shut down the core.) -> lepas {pilih_lepas}
-* Tetaplah di sini. Aku akan datang setiap hari. (Biarkan inti menyala.) || Stay. I'll come every day. (Leave the core running.) -> jaga {pilih_jaga}
-@label lepas
-ibu/happy: Akhirnya. Ibu capek sekali, Nak. || At last. I'm so tired, sweetheart.
--: Tangannya terasa hangat. Lampu inti meredup satu per satu, pelan, seperti orang mematikan lampu rumah sebelum tidur. || Her hand is warm. The core lights dim one by one, slowly, like someone turning off the lights at home before bed.
-ibu/happy: Lampu stasiunnya... tolong biarkan menyala, ya. || The station lights... leave them on, won't you?
+-: Tangannya hangat. Lalu berhenti menggenggam. || Her hand is warm. Then it stops holding yours.
+* Kunci pintunya dari dalam. (Hentikan HELIX.) || Lock the door from inside. (Stop HELIX.) -> tutup {pilih_tutup}
+* Cabut ABYSS sampai akarnya. (Hancurkan sumber mutasi.) || Tear out ABYSS by the root. (Destroy the source.) -> sumber {pilih_sumber}
+* Ambil semuanya. (Menyatu dengan ABYSS.) || Take all of me. (Merge with ABYSS.) -> lebur {pilih_lebur}
+@label tutup
+@bg cg_tutup
+-: Kamu menarik tuas terakhir. Pintu reaktor turun di antara kamu dan dunia. || You pull the last lever. The reactor door comes down between you and the world.
+abyss/neutral: Kau masih bisa lari. Aku masih kuat. || You could still run. I'm still strong.
+player/neutral: Aku tahu. || I know.
 @sfx bos_pusing
+abyss/neutral: ...Gelap, Sam. || ...It's dark, Sam.
+player/sad: Aku di sini. || I'm here.
 @goto lanjut
-@label jaga
-ibu/sad: Setiap hari itu lama, {nama}. || Every day is a long time, {nama}.
-player/determined: Aku tahu. || I know.
-ibu/happy: Kalau begitu bawakan cerita. Yang kecil-kecil saja. Yang besar sudah cukup. || Then bring me stories. Small ones. I've had enough of the big ones.
--: Cahaya inti berubah dari biru ke hijau lembut. Di seluruh kota, mata merah mesin-mesin itu padam, lalu menyala lagi, putih. || The core's light turns from blue to a soft green. Across the city the machines' red eyes go out, then come back on, white.
+@label sumber
+@bg cg_sumber
+abyss/neutral: Sakit, Sam. || It hurts, Sam.
+player/sad: Aku tahu. Maaf. || I know. I'm sorry.
+abyss/neutral: Tujuh tahun aku menjagamu. Siapa yang menjagamu nanti? || I looked after you for seven years. Who will look after you now?
+@sfx abs_kembali
+-: Ia lepas seperti napas panjang. Dan untuk pertama kalinya, jantungmu berdetak sendirian. || It leaves like a long breath. And for the first time, your heart beats alone.
+@goto lanjut
+@label lebur
+@bg cg_lebur
+abyss/neutral: Kau yakin? || Are you sure?
+player/determined: Satu syarat. Jangan lupakan nama mereka. || One condition. Don't forget their names.
+@sfx abs_ledak
+-: Hitam itu naik sampai ke mata. HELIX berteriak, lalu tidak lagi. || The black rises past your eyes. HELIX screams, and then it doesn't.
+abyss/neutral: ...Nama siapa? || ...Whose names?
 @label lanjut
-@bg cg_fajar
--: Fajar. Untuk pertama kalinya dalam tujuh tahun, tidak ada drone di langit. || Dawn. For the first time in seven years, there are no drones in the sky.
-player/sad: Raka harusnya melihat ini. || Raka should have seen this.
-@bg
-@heal 75
 @set keputusan
-@go distrik metro
-
-== epilog_pulang
--: Mira berdiri di depan pintu. Ia menghitung langkah kaki yang datang. Satu orang. || Mira stands at the door. She counts the footsteps coming in. One person.
-mira/worried: Raka di belakangmu, kan? || Raka's behind you, right?
-* (Menggeleng.) || (Shake your head.) -> a
-* Dia menahan pintunya, Mir. || He held the door, Mir. -> b
-@label a
-mira/sad: ... || ...
-@goto lanjut
-@label b
-mira/sad: Tentu saja dia menahan pintu. Orang bodoh itu. || Of course he held the door. That idiot.
-@label lanjut
-[jujur_raka] mira/sad: Dia sempat cerita soal Ayah. Semalaman. Aku belum selesai bertanya. || He told me about Dad. All night long. I wasn't done asking.
-[!jujur_raka] -: Kamu memberikan foto itu. Mira memandanginya lama. Seorang laki-laki tertawa, memegang kunci pipa. || You give her the photo. Mira looks at it for a long time. A man laughing, holding a pipe wrench.
-[!jujur_raka] mira/sad: Ini Ayah? Jadi begini wajahnya. Selama ini ada di saku Raka... Kenapa dia tidak bilang. || This is Dad? So this is his face. It was in Raka's pocket all this time... Why didn't he say.
-[kursi_dibuat] -: Jaket satpam itu masih tersampir di kursi yang miring. Tidak ada yang memindahkannya. || The guard's jacket still hangs over the crooked chair. Nobody moves it.
-[!kursi_dibuat] -: Jaket satpam itu masih tersampir di kursinya. Tidak ada yang memindahkannya. || The guard's jacket still hangs over his chair. Nobody moves it.
-mira/determined: Petak hijau di belakang rumah. Dia yang diam-diam menyiraminya. Kamu tahu? || The green patch behind the house. He was the one secretly watering it. Did you know?
-mira/sad: Ayo. Kita antar dia ke sana. || Come on. Let's take him there.
-@set epilog_pulang
-
-== epilog_makam
-@bg cg_akhir
--: Kalian tidak punya apa-apa untuk dikubur, jadi kalian mengubur sebuah palu, sebuah nama, dan satu benih. || You have nothing to bury, so you bury a hammer, a name, and one seed.
-mira/sad: Rakaditya Wibowo. Menjaga blok ini. || Rakaditya Wibowo. He guarded this block.
-[bela_raka] jaya/sad: Lima belas, Ka. Berhenti di lima belas. Kami yang lanjutkan hitungannya. || Fifteen, Ka. Stop at fifteen. We'll carry on the count.
-[pilih_jaga] ibu_holo/neutral: ...{nama}? Tanahnya masih basah. Siram besok pagi saja. || ...{nama}? The soil's still wet. Water it tomorrow morning.
-[pilih_lepas] -: Di kejauhan, lampu Stasiun Blok C masih menyala. Tidak ada yang tahu dari mana listriknya. || Far away, the lights of Block C Station are still on. Nobody knows where the power comes from.
-player/sad: Kata Ibu, yang terakhir hijau belum tentu yang terakhir hidup. || Mom used to say the last green isn't always the last alive.
-mira/neutral: Besok aku mau bangun pagi. Bengkel itu tidak akan buka sendiri. || I want to get up early tomorrow. That workshop won't open itself.
--: Angin lewat. Untuk sekali ini, bunyinya cuma angin. || The wind passes. For once, it's only wind.
-@bg
 @set tamat
 @open ending
-
-== mira_epilog
-mira/neutral: Aku masih memasak untuk tiga orang. Tanganku belum hafal. || I still cook for three. My hands haven't learned yet.
-[pilih_jaga] mira/happy: Kamu ke menara lagi hari ini? Titip salam untuk Ibumu. || Going to the tower again today? Say hello to your mother for me.
-[pilih_lepas] mira/neutral: Lampu stasiunnya masih menyala. Aku tidak mau tahu kenapa. || The station lights are still on. I don't want to know why.
-
-== laras_akhir
-laras/sad: Dia dulu menggendongku ke puskesmas waktu aku jatuh dari sepeda. Umur sembilan. Aku tidak pernah bilang terima kasih. || He once carried me to the clinic when I fell off my bike. I was nine. I never said thank you.
-[kebun_tumbuh] laras/happy: Panen pertama minggu depan. Kami simpan satu porsi untuk kalian. || First harvest is next week. We're saving a share for you.
-
-== jaya_akhir
-[bela_raka] jaya/sad: Aku sempat menulis surat untuknya. Sekarang kutanam saja, di bawah tomat. || I'd written him a letter. I buried it under the tomatoes instead.
-[!bela_raka] jaya/sad: Tujuh tahun aku marah pada orang yang ternyata masih menjaga pintu. || Seven years I was angry at a man who turned out to still be holding the door.

@@ -42,7 +42,7 @@ func _ready() -> void:
 			if r.dead:
 				robots.mark_dead(r))
 	Events.flag_changed.connect(func(f: StringName, _v: Variant) -> void:
-		if f == &"mira_ikut" or f == &"raka_ikut":
+		if f in [&"mira_ikut", &"raka_ikut", &"jaya_ikut"]:
 			_bring_friend.call_deferred())
 	load_level(Game.level_id, Game.marker)
 	_resume.call_deferred()
@@ -94,7 +94,7 @@ func load_level(id: String, marker: String) -> void:
 	fog.bind(level)
 	fog.reveal(at)
 	_restore_drops()
-	Sound.music(level.music, level.combat_music)
+	Sound.music(level.song(), level.combat_music)
 	Sound.ambience(level.ambience)
 	Events.threat_changed.emit(0.0)
 	Events.interact_target_changed.emit(null)

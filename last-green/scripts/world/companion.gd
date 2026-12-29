@@ -1,7 +1,7 @@
 class_name Companion
 extends Node2D
 ## Teman perjalanan. Mengikuti pemain lewat peta jalan, sesekali membantu, dan mengobrol. Tidak bisa mati di luar cerita.
-## Mira: membalut luka saat pemain sekarat. Raka: menghantam musuh yang mendekat sampai limbung.
+## Mira: membalut luka saat pemain sekarat. Raka dan Pak Jaya: menghantam musuh yang mendekat sampai limbung.
 
 const WALK := 84.0
 const RUN := 150.0
@@ -23,6 +23,8 @@ var _line := 0
 static func current() -> String:
 	if Game.flag("raka_ikut"):
 		return "raka"
+	if Game.flag("jaya_ikut"):
+		return "jaya"
 	return "mira" if Game.flag("mira_ikut") else ""
 
 
@@ -120,7 +122,7 @@ func _assist() -> bool:
 			r.take_hit({"damage": 12.0, "stun": 0.55, "from": global_position, "knockback": 150.0, "heavy": true})
 			Sound.play_at("ayun_kuat", global_position)
 			if randf() < 0.5:
-				say("kawan.raka.tolong")
+				say("kawan.%s.tolong" % who)
 			return true
 	return false
 

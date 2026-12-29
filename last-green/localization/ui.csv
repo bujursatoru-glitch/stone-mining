@@ -1,6 +1,6 @@
 keys,id,en
 ui.masuk,Masuk,Enter
-ui.periksa,Periksa,Inspect
+ui.periksa,Periksa,Look
 ui.geledah,Geledah,Search
 ui.petik,Petik,Pick
 ui.ambil,Ambil,Take
@@ -29,7 +29,7 @@ ui.tanpa_senjata,Belum punya senjata,No weapon yet
 ui.serangan_senyap,Serangan senyap!,Sneak attack!
 ui.inti_terbuka,Intinya terbuka. Serang!,Its core is open. Strike!
 ui.simpan_cadangan,"Simpanan rusak, cadangan dipulihkan","Save was damaged, backup restored"
-ui.anak_judul,Hardcore Mutation,Hardcore Mutation
+ui.anak_judul,SAM: ABYSS,SAM: ABYSS
 ui.lanjutkan,Lanjutkan,Continue
 ui.main_baru,Main Baru,New Game
 ui.muat,Muat,Load
@@ -166,13 +166,13 @@ ui.saran_3,"Dua lembar kain bisa menjadi satu perban, di mana saja.","Two pieces
 ui.saran_4,Granat EMP melumpuhkan semua robot di sekitar. Rakit di meja kerja.,EMP grenades disable all nearby robots. Build them at the workbench.
 ui.b07,B-07  PENJAGA GERBANG,B-07  THE GATEKEEPER
 ui.bab1_tamat,Bab 1 Selesai,Chapter 1 Complete
-ui.bab1_sub,Kota Sunyi,The Silent City
+ui.bab1_sub,Kota yang Tidak Menjawab,The City That Doesn't Answer
 ui.waktu,Waktu bermain,Play time
 ui.robot_hancur,Robot dikalahkan,Robots defeated
 ui.wadah_digeledah,Tempat digeledah,Places searched
 ui.barang_dirakit,Barang dirakit,Items crafted
 ui.misi_sampingan,Misi sampingan,Side quests
-ui.bersambung,"Berikutnya, Bab 2: Sinyal di Bawah Tanah","Next, Chapter 2: Signal Underground"
+ui.bersambung,"Berikutnya, Bab 2: Suara dari Dinding","Next, Chapter 2: A Voice from the Walls"
 ui.terus_jelajah,Terus menjelajah,Keep exploring
 aksi.attack,Serang,Attack
 aksi.heavy,Serangan kuat,Heavy attack
@@ -359,14 +359,14 @@ ui.gelombang,Gelombang %d dari %d,Wave %d of %d
 ui.serangan_menang,Pintunya bertahan. Malam ini kalian bisa tidur.,The door held. You can sleep tonight.
 ui.serangan_kalah,Pintu Laundry jebol. Perbaiki sebelum bisa beristirahat.,The Laundry door gave way. Repair it before you can rest.
 ui.bab2_tamat,Bab 2 Selesai,Chapter 2 Complete
-ui.bab2_sub,Sinyal di Bawah Tanah,Signal Underground
+ui.bab2_sub,Suara dari Dinding,A Voice from the Walls
 ui.bab3_tamat,Bab 3 Selesai,Chapter 3 Complete
-ui.bab3_sub,Gedung Tanpa Penghuni,The Empty Building
+ui.bab3_sub,Rumah yang Hilang,The Lost Home
 ui.bab4_tamat,Bab 4 Selesai,Chapter 4 Complete
-ui.bab4_sub,Kebun di Atas Beton,A Garden on Concrete
-ui.bersambung_3,"Berikutnya, Bab 3: Gedung Tanpa Penghuni","Next, Chapter 3: The Empty Building"
-ui.bersambung_4,"Berikutnya, Bab 4: Kebun di Atas Beton","Next, Chapter 4: A Garden on Concrete"
-ui.bersambung_5,"Berikutnya, Bab 5: Jantung HELIX","Next, Chapter 5: The Heart of HELIX"
+ui.bab4_sub,Nama di Dalam Mesin,The Name Inside the Machine
+ui.bersambung_3,"Berikutnya, Bab 3: Rumah yang Hilang","Next, Chapter 3: The Lost Home"
+ui.bersambung_4,"Berikutnya, Bab 4: Nama di Dalam Mesin","Next, Chapter 4: The Name Inside the Machine"
+ui.bersambung_5,"Berikutnya, Bab 5: Jangan Biarkan Aku Berubah","Next, Chapter 5: Don't Let Me Change"
 ui.kebal_pelindung,Kebal! Hancurkan dulu benda yang melindunginya.,Immune! Destroy what protects it first.
 ui.tenaga_habis,Tenaga ABYSS belum cukup,Not enough ABYSS energy
 ui.jangan_di_sini,Jangan di sini. Mereka tidur di sini.,Not here. They sleep here.
@@ -419,3 +419,9 @@ petunjuk.sebagian_pc,"Dalam wujud manusia, tahan %s untuk mencambuk dengan satu 
 kawan.mira.dilukai,Sam! Ini aku! Ini aku...,Sam! It's me! It's me...
 kawan.raka.dilukai,"Ugh... sadar, Nak! Lihat aku!","Ugh... snap out of it, kid! Look at me!"
 kawan.jaya.dilukai,"Mundur... mundur, Sam. Tolong.","Back... stay back, Sam. Please."
+ui.misi_hilang,Misi hilang: %s,Quest lost: %s
+ui.turun,Turun,Descend
+ui.berdoa,Berdoa,Pay respects
+ui.baca_berkas,Baca berkas,Read the file
+ui.terkunci_rs,Pintu karantina. Butuh label dari Sayap VERDANT.,Quarantine door. Needs a tag from the VERDANT Wing.
+ui.ulang_pilihan,Ulangi keputusan terakhir,Replay the last choice
