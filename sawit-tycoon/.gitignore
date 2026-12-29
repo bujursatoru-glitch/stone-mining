@@ -1,3 +1,4 @@
 sourcemap.json
 *.rbxlx.lock
 *.rbxl.lock
+dist/*.rbxlx

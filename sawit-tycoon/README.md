@@ -2,16 +2,12 @@
 
 Gim Roblox: tanam sawit, siram, panen tandan, jual, dan berburu buah mutasi. Cakupannya MVP dari PRD (bagian 14): satu pulau, 6 kebun, 3 bibit, 5 mutasi, 3 upgrade, simpan data, tutorial, dan UI ponsel.
 
-## Memasang di Rustudio (Android)
+## Membuka di Rustudio (Android)
 
-1. Buka **Baseplate baru yang kosong**. Jangan pakai place yang sudah ada isinya.
-2. Nyalakan **Allow HTTP Requests** di setelan gim.
-3. Salin isi `dist/pasang.luau` ke Command Bar, lalu jalankan. Kode dan peta terpasang sendiri.
-4. Matikan lagi Allow HTTP Requests. Gim ini tidak membutuhkannya.
-5. Matikan **Workspace > StreamingEnabled** supaya pulau di cakrawala selalu terlihat.
-6. **Simpan place**, lalu tekan Play.
+1. Unduh `dist/SawitTycoon.rbxl` ke HP. Kode, peta, dan pencahayaan sudah ada di dalamnya.
+2. Di Rustudio, buka berkas itu lewat **File > Open**, lalu tekan Play.
 
-Cara lain: buka `dist/SawitTycoon.rbxlx`. Peta dibangun otomatis saat Play dimulai.
+Cara lain, dari Baseplate baru yang **kosong**: nyalakan Allow HTTP Requests, jalankan isi `dist/pasang.luau` di Command Bar, lalu matikan lagi Allow HTTP Requests (gim ini tidak membutuhkannya). Matikan juga **Workspace > StreamingEnabled** supaya pulau di cakrawala selalu terlihat, dan simpan place-nya.
 
 ## Sebelum diterbitkan
 
@@ -37,7 +33,7 @@ Teks Indonesia dan Inggris ada di `src/shared/Strings.luau`. Peta dibuat oleh `s
 
 ```
 node tools/bundle.mjs               # perbarui dist/bundle.json
-rojo build -o dist/SawitTycoon.rbxlx
+rojo build -o dist/SawitTycoon.rbxlx && lune run tools/place.luau   # perbarui dist/SawitTycoon.rbxl
 lune run tests/run.luau             # uji otomatis
 lune run tests/ekonomi.luau 4 8     # simulasi 4 jam bermain, 8 robot
 ```
