@@ -53,7 +53,7 @@ Semua dijalankan di Linux tanpa GPU. **Tidak ada yang dijalankan di Android.**
 | `abyss` | 142, 0 gagal | 142, 0 gagal |
 | `musuh` | 920, 0 gagal | 920, 0 gagal |
 | `robot` | 54, 0 gagal | 54, 0 gagal |
-| `bos` (enam bos; B-07 diuji di `robot` dan cerita penuh) | 80, 0 gagal | 80, 0 gagal |
+| `bos` (enam bos; B-07 diuji di `robot` dan cerita penuh) | 80, 0 gagal | 79, 0 gagal (jumlahnya bergeser menurut jalannya pertarungan) |
 | Misi sampingan dan malam pertahanan | 33, 0 gagal | 33, 0 gagal |
 | `tahan`, 25 menit waktu permainan | jumlah node tetap 335 | tidak dijalankan |
 
@@ -65,6 +65,9 @@ Semua dijalankan di Linux tanpa GPU. **Tidak ada yang dijalankan di Android.**
 | Sulit (isi APK) | peti obat, akhir "sumber" | 6 kali | 27 menit |
 | Mimpi Buruk | peti obat, akhir "sumber" | 9 kali | 35 menit |
 | Abyss | Raka, akhir "terkunci" | 7 kali | 29 menit |
+
+Keempat putaran itu dijalankan sebelum perbaikan warna D-06, yang hanya mengubah shader dan bahan gambar. Sesudahnya, pada isi APK akhir, yang diulang
+adalah Bab 5 sampai tamat (7 pemeriksaan, 0 gagal) dan semua uji di tabel atas kecuali `data`, misi sampingan, dan `tahan`.
 
 Bot tahu letak semua tujuan, jadi pemain asli akan butuh waktu jauh lebih lama.
 
