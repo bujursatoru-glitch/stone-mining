@@ -33,7 +33,7 @@ local Seeds: { [string]: Seed } = {
 		Luck = 0,
 		Xp = 2,
 		FruitColor = Color3.fromRGB(214, 74, 30),
-		FrondColor = Color3.fromRGB(78, 143, 52),
+		FrondColor = Color3.fromRGB(70, 158, 54),
 	},
 	Unggul = {
 		Id = "Unggul",
@@ -47,7 +47,7 @@ local Seeds: { [string]: Seed } = {
 		Luck = 0.10,
 		Xp = 4,
 		FruitColor = Color3.fromRGB(226, 52, 44),
-		FrondColor = Color3.fromRGB(56, 128, 66),
+		FrondColor = Color3.fromRGB(38, 142, 74),
 	},
 	Tenera = {
 		Id = "Tenera",
@@ -61,7 +61,7 @@ local Seeds: { [string]: Seed } = {
 		Luck = 0.25,
 		Xp = 8,
 		FruitColor = Color3.fromRGB(240, 112, 24),
-		FrondColor = Color3.fromRGB(38, 122, 92),
+		FrondColor = Color3.fromRGB(24, 134, 112),
 	},
 }
 

@@ -21,10 +21,8 @@ local World = {
 	} :: { PlotDef },
 	SellPosition = Vector3.new(22, 0, 0),
 	ShopPosition = Vector3.new(-24, 0, -2),
-	SpawnPosition = Vector3.new(0, 1, 6),
-	-- Batas jelajah pemain
-	HalfWidth = 150,
-	HalfDepth = 132,
+	-- Jari-jari rumput pulau; pantai dan laut melingkar di luarnya
+	IslandRadius = 152,
 }
 
 -- CFrame petak: arah depan (-Z lokal) menghadap jalan.

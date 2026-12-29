@@ -56,6 +56,7 @@ local loading = Kit.make("Frame", {
 require(Modules.Sound).start()
 require(Modules.Effects).start()
 require(Modules.Trees).start()
+require(Modules.Ambience).start()
 require(UI.Panel).mount(gui)
 require(UI.ShopPanel).start()
 require(UI.BagPanel).start()
