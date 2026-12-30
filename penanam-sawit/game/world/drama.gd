@@ -695,7 +695,7 @@ func _niat(n: Warga) -> String:
 	if Badan.noda(s) > 0.7 and not n.anak(): return "kotor"
 	if Bicara.lanjutan(s, n.id) != "": return "lanjut"
 	if s.hour > 21.0 and not n.anak(): return "malam"
-	if s.weather_next in ["deras", "petir", "hujan"] and s.hour > 13.0 and s.hour < 17.5 and s.basah < 0.3: return "hujan"
+	if s.weather == "mendung" or s.weather_next in ["deras", "petir", "hujan"] and s.hour > 13.0 and s.hour < 17.5 and s.basah < 0.3: return "hujan"
 	if teman >= 20.0 and s.palms.values().any(func(p): return p.is_ripe()): return "panen"
 	if teman >= 30.0 and Tempat.buka(s, "kafe") and Kafe.pesanan(s).is_empty() and Tempat.titik("kafe").distance_to(w.player.pos) < 2600.0 and s.energy < s.max_energy() * 0.7: return "ajak"
 	if not Layanan.sudah(s, "tt_hampir") and Toktok.ucapan(s, n.id) != "": return "video"

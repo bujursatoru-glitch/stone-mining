@@ -30,7 +30,7 @@ func weather(basah: float, hujan: float, siang: float, gersang := 0.35, sungai :
 	var c := Cahaya.pantul(jam)
 	mat.set_shader_parameter("pantul", Vector3(c.r, c.g, c.b))
 	mat.set_shader_parameter("senja", maxf(Cahaya.senja(jam), Cahaya.fajar(jam) * 0.8))
-	mat.set_shader_parameter("rinci", Settings.tier() > 0)
+	mat.set_shader_parameter("rinci", Settings.rinci("tekstur") > 0)
 	mat.set_shader_parameter("gersang", gersang)
 	mat.set_shader_parameter("sungai", sungai)
 	mat.set_shader_parameter("basah", basah)

@@ -48,7 +48,7 @@ func fit() -> void:
 		return
 	var area := _safe_area()
 	# ukuran antarmuka dari pengaturan, dibatasi supaya jendela tetap muat di layar kecil
-	var k: float = minf(Settings.values.skala_ui, minf(area.size.x / 342.0, area.size.y / 270.0))
+	var k: float = minf(Settings.values.skala_ui * float(Settings.dasar) / Settings.pixel_scale, minf(area.size.x / 342.0, area.size.y / 270.0))
 	k = maxf(k, 0.5)
 	root.scale = Vector2(k, k)
 	root.position = area.position
@@ -96,6 +96,7 @@ func attach(w: World) -> void:
 	touch = Sentuh.new(self)
 	root.add_child(touch)
 	root.move_child(touch, 1)
+	if w.sinema != null: w.sinema.berubah.connect(_sync)
 
 
 func detach() -> void:
@@ -123,7 +124,8 @@ func _sync() -> void:
 	var open := busy()
 	Game.paused = open or world == null or _turn != null
 	if world != null:
-		world.control = not open and _turn == null
+		if open and world.sinema != null: world.sinema.usai()
+		world.control = not open and _turn == null and not (world.sinema != null and world.sinema.aktif)
 	if hud != null:
 		hud.visible = not open or stack[-1] is Dialog
 		hud.quiet = open

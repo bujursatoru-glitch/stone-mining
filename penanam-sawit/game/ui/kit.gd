@@ -93,6 +93,12 @@ static func theme() -> Theme:
 	return t
 
 
+## Teks pudar dan teks abu-abu dibuat setegas teks utama kalau pemain memilih kontras tinggi.
+static func tegas(c: Color) -> Color:
+	if not Settings.values.kontras: return c
+	return Color("150d07") if c in [INK, SOFT] else (Color.WHITE if c in [CREAM, MIST] else (c.darkened(0.25) if c in [GREEN, RED, GOLD] else c))
+
+
 static var sempit := false          ## layar tegak ponsel: tombol pindah ke bawah teks
 
 
@@ -101,6 +107,7 @@ static func label(text: String, size := 12, color := INK, wrap := false) -> Labe
 	l.text = text
 	if size != 12:
 		l.add_theme_font_size_override("font_size", size)
+	color = tegas(color)
 	if color != INK:
 		l.add_theme_color_override("font_color", color)
 	if wrap:

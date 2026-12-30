@@ -4,6 +4,7 @@
     "hujan": {"nama": "Hujan", "ikon": "w_hujan", "air": 4.5, "kering": 0.2, "jalan": 0.95},
     "deras": {"nama": "Hujan deras", "ikon": "w_deras", "air": 9, "kering": 0.0, "jalan": 0.8},
     "petir": {"nama": "Badai petir", "ikon": "w_petir", "air": 7, "kering": 0.0, "jalan": 0.85},
+    "mendung": {"nama": "Mendung", "ikon": "w_mendung", "air": 0.4, "kering": 0.55, "jalan": 1.0},
     "kabut": {"nama": "Kabut", "ikon": "w_kabut", "air": 1, "kering": 0.4, "jalan": 0.95},
     "kemarau": {"nama": "Panas kemarau", "ikon": "w_kemarau", "air": 0, "kering": 1.9, "jalan": 1.0},
     "angin": {"nama": "Angin kencang", "ikon": "w_angin", "air": 0, "kering": 1.35, "jalan": 0.95}

@@ -276,7 +276,7 @@ func pakai(t: Dictionary) -> void:
 ## Jalankan gerakan tangan, lalu akibatnya pada bagian `saat` dari gerakannya.
 func _kerja(suara: String, anim: String, detik: float, cb: Callable, saat: float) -> void:
 	if w.player.vehicle != "" and anim != "bicara":
-		if not w._dismount():
+		if not w.dismount():
 			return
 	_sibuk = true
 	w._hand(suara, anim, detik)

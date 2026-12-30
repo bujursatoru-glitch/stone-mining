@@ -8,5 +8,5 @@
     {"id": "kucing", "nama": "Kucing", "ikon": "muka_kucing", "sprite": ["kucing", "kucing1", "kucing2"], "harga": 80000, "jual": 0, "level": 3, "dewasa": 3, "ruang": 1, "pakan": 1, "umur": 200, "anak": 0.0, "jasa": "hama", "teks": "Mengusir tikus dan hama kebun. Sebagai imbalan, kamu boleh mengelusnya."},
     {"id": "anjing", "nama": "Anjing Penjaga", "ikon": "muka_anjing", "sprite": ["anjing0", "anjing1"], "harga": 150000, "jual": 0, "level": 4, "dewasa": 4, "ruang": 2, "pakan": 1, "umur": 200, "anak": 0.0, "jasa": "jaga", "teks": "Menjaga kebun di malam hari. Pencuri tandan berpikir dua kali."}
   ],
-  "nama": ["Jago", "Belang", "Cemong", "Manis", "Bulan", "Kopi", "Gembul", "Pelan", "Kecap", "Tahu", "Tempe", "Mendung", "Kilat", "Bolu", "Garam", "Dodol", "Rambutan", "Lempok", "Kerupuk", "Bintang", "Onde", "Kelapa", "Jagung", "Sagu"]
+  "nama": ["Jago", "Belang", "Cemong", "Manis", "Bulan", "Kopi", "Gembul", "Pelan", "Kecap", "Tahu", "Tempe", "Awan", "Kilat", "Bolu", "Garam", "Dodol", "Rambutan", "Lempok", "Kerupuk", "Bintang", "Onde", "Kelapa", "Jagung", "Sagu"]
 }

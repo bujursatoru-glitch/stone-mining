@@ -34,7 +34,7 @@ func uji_data() -> bool:
 		yes(Art.has("ikon/" + a[2]), a[0] + " punya ikon")
 	for p in Db.hp.pengirim.values():
 		yes(Art.has("ikon/" + p.ikon), p.nama + " punya ikon")
-	eq(Ponsel.APLIKASI.size(), 9, "sembilan aplikasi")
+	eq(Ponsel.APLIKASI.size(), 10, "sepuluh aplikasi")
 	return true
 
 
@@ -139,7 +139,7 @@ func uji_hari() -> bool:
 			g._tidur = j < 6
 			g.advance(float(Db.bal.waktu.detik_per_hari) / 24.0, 1 << 20)
 	for m in g.s.hp.p:
-		yes(float(m.j) >= 5.9, "tidak ada pesan sebelum subuh: %s %s" % [m.k, m.j])
+		yes(float(m.j) >= 5.9 or m.k == "darurat", "selain peringatan darurat, tidak ada pesan sebelum subuh: %s %s" % [m.k, m.j])
 		if not Db.hp.pengirim.has(m.o):
 			orang += 1
 			hari[int(m.h)] = int(hari.get(int(m.h), 0)) + 1

@@ -292,6 +292,7 @@ def icons():
     drops = lambda cv, n, c='5ab0e0': [cv.line(7 + k * 4, 16 + k % 2, 6 + k * 4, 19 + k % 2, rgb(c), 1) for k in range(n)]
     ic('w_hujan', lambda cv: (cloud(cv, 'c4d0d6', -3), drops(cv, 3))); ic('w_deras', lambda cv: (cloud(cv, '8494a2', -3), drops(cv, 4), [cv.line(5 + k * 5, 20, 4 + k * 5, 22, rgb('5ab0e0')) for k in range(4)]))
     ic('w_petir', lambda cv: (cloud(cv, '6a7486', -3), cv.poly([(13, 12), (8, 18), (12, 18), (10, 23), (17, 16), (13, 16)], rgb('ffe03f')))); ic('w_kabut', lambda cv: [cv.rect(3 + (k % 2) * 3, 5 + k * 4, 16, 2, mix(rgb('dfe8ea'), rgb('8fa3aa'), k * .15)) for k in range(4)])
+    ic('w_mendung', lambda cv: (cloud(cv, '9aa8b2', -4), cloud(cv, 'c4d0d6', 2)))
     ic('w_angin', lambda cv: (cv.line(3, 9, 15, 9, rgb('d4e6ea'), 2), cv.d.arc([12, 3, 19, 10], 200, 90, fill=(*rgb('d4e6ea'), 255), width=2), cv.line(3, 14, 18, 14, rgb('a9c6ce'), 2), cv.d.arc([14, 14, 21, 21], 270, 150, fill=(*rgb('a9c6ce'), 255), width=2), cv.line(5, 18, 11, 18, rgb('d4e6ea'), 2)))
     for n in ('madu', 'damar', 'rotan', 'jamur'):
         src = all_cache()[n]; cv = Cv(24, 24); im = src.im.crop(src.im.getbbox()); cv.im.alpha_composite(im.crop((0, 0, min(24, im.width), min(24, im.height))), (max(0, (24 - im.width) // 2), max(0, (24 - im.height) // 2))); cv.d = ImageDraw.Draw(cv.im); o[n] = cv

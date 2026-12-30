@@ -14,6 +14,11 @@ func _ready() -> void:
 	Settings.values.mutu = "tinggi"                      # perender perangkat lunak lambat, jadi mode otomatis akan turun ke hemat
 	for x in OS.get_cmdline_user_args():
 		if x.begins_with("mutu:"): Settings.values.mutu = x.substr(5)
+	for x in OS.get_cmdline_user_args():                 # set:kunci=nilai, misalnya set:render=sedikit
+		if x.begins_with("set:"):
+			var kv := x.substr(4).split("=")
+			Settings.values[kv[0]] = str_to_var(kv[1]) if kv[1].is_valid_float() or kv[1] in ["true", "false"] else kv[1]
+	Settings.apply_display()
 	var main: Node = load("res://main.tscn").instantiate()
 	add_child(main)
 	await _wait(8)
@@ -53,6 +58,19 @@ func _ready() -> void:
 		"tanya": ui.confirm("Hapus slot 1 beserta cadangannya? Ini tidak bisa dibatalkan.", "Hapus", func(): pass)
 		_:
 			if nm.begins_with("toko_"): main._service(nm.substr(5))
+			elif nm.begins_with("atur_"):
+				HalAtur.bagian = nm.substr(5)
+				ui.menu("atur")
+			elif nm in ["memuat", "pembuka"]:
+				var l := Memuat.new(Game.sim.s)
+				if nm == "pembuka":
+					l._kebun = "Aku Sang Penanam Sawit"
+					l._hari = "Karya Samsuri Al Aziz"
+					l._kiat = ""
+				main.add_child(l)
+				await get_tree().create_timer(2.0).timeout
+			elif nm.begins_with("sinema_"): await _sinema(main, nm.substr(7), a)
+			elif nm == "tata": ui.open(TataTombol.new(ui))
 			elif nm.begins_with("hp_"): _ponsel(ui, nm.substr(3))
 			elif nm.begins_with("peristiwa_"): await _peristiwa(main, nm.substr(10), a.has("lembar"))
 			elif nm.begins_with("tempat_"): await _tempat(main, nm.substr(7), a)
@@ -87,6 +105,7 @@ func _ready() -> void:
 	await _wait(6)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(a[0])
+	if a.has("tahan"): await get_tree().create_timer(20.0).timeout
 	get_tree().quit()
 
 
@@ -369,6 +388,25 @@ func _ponsel(ui: Antarmuka, apa: String) -> void:
 	if apa == "telepon":
 		ui.stack[-1].halaman().lihat("vina")
 		ui.stack[-1].halaman()._panggil()
+
+
+## sinema_<tempat>, sinema_senja, sinema_acara
+func _sinema(main: Node, id: String, a: PackedStringArray) -> void:
+	var w: World = main.world
+	var s := Game.sim.s
+	var b := Db.get_def("bangunan", id if not id in ["senja", "acara"] else "kafe")
+	w.player.pos = Vector2(b.pintu[0] + 130, b.pintu[1] + 90)
+	for x in a:
+		if x.begins_with("jam:"): s.hour = float(x.substr(4))
+	s.weather = "cerah"
+	w._camera(0.0, true)
+	await _wait(30)
+	w.sinema._diam = 99.0
+	if id == "senja":
+		for k in Db.sinema.tempat: s.flags["jumpa:" + k] = 1
+	var d := w.sinema.pilih()
+	w.sinema.mulai(d.ke, d.nama, d.teks, 60.0, d.get("geser", Vector2.ZERO))
+	await get_tree().create_timer(2.6).timeout
 
 
 func _wait(n: int) -> void:

@@ -2,7 +2,7 @@ class_name HpCuaca
 extends Halaman
 ## Cuaca: keadaan sekarang, besok, kecenderungan bulan ini, peringatan, dan akibatnya untuk kebun.
 
-const SARAN := {"cerah": "Hari baik untuk memupuk dan panen.", "hujan": "Tidak perlu menyiram. Jalan tanah mulai licin.", "deras": "Jangan memupuk, pupuknya hanyut. Kendaraan berjalan lebih pelan.", "petir": "Tunda pekerjaan di kebun terbuka sampai badai lewat.", "kabut": "Nyalakan lampu kendaraan. Daun lembap, jamur mudah muncul.", "kemarau": "Siram pohon muda pagi atau sore. Banyak minum.", "angin": "Jauhi pohon tua. Jangan menyalakan api sekecil apa pun."}
+const SARAN := {"cerah": "Hari baik untuk memupuk dan panen.", "hujan": "Tidak perlu menyiram. Jalan tanah mulai licin.", "deras": "Jangan memupuk, pupuknya hanyut. Kendaraan berjalan lebih pelan.", "petir": "Tunda pekerjaan di kebun terbuka sampai badai lewat.", "mendung": "Angkat jemuran dan selesaikan pemupukan sebelum rintik pertama.", "kabut": "Nyalakan lampu kendaraan. Daun lembap, jamur mudah muncul.", "kemarau": "Siram pohon muda pagi atau sore. Banyak minum.", "angin": "Jauhi pohon tua. Jangan menyalakan api sekecil apa pun."}
 
 var hp: Ponsel
 
@@ -25,6 +25,8 @@ func isi() -> void:
 	v.add_child(Kit.title("%d°C" % Hp.suhu(s), 24))
 	v.add_child(Kit.strong(j[s.weather].nama, 13))
 	v.add_child(Kit.label(Db.t(SARAN[s.weather]), 11, Kit.SOFT, true))
+	if WeatherLogic.nanti(s) > 0.0:
+		add_child(Kit.item(Kit.icon(j[s.langit.jenis].ikon), Db.t("%s sekitar pukul %s") % [j[s.langit.jenis].nama, Fmt.clock(WeatherLogic.nanti(s))], Db.t(SARAN[s.langit.jenis])))
 	for p in Hp.peringatan(s):
 		add_child(Kit.item(Kit.icon(p[0]), p[1], p[2], [], "kartu_pilih"))
 	add_child(Kit.head(Db.t("Besok")))

@@ -15,6 +15,7 @@ var hour := 6.0            ## 0..24
 var weather := "cerah"
 var weather_next := "cerah"
 var weather_prev := "cerah"
+var langit := {}               ## rencana hujan hari ini: {jenis, mulai, reda, turun}. Kosong kalau tidak ada hujan
 var basah := 0.0           ## kebasahan tanah 0..1
 var sungai := 0.6          ## muka air sungai 0..1
 var gersang := 0.1         ## kekeringan lahan 0..1, menentukan warna rumput dan bahaya api
@@ -115,7 +116,7 @@ var sekolah := {}          ## sekolah -> {dekat, buku, hari, n}
 var mbg := {}              ## dapur makan bergizi: menu, bahan, dan kepuasan murid
 var tugas := {}            ## tugas lapangan yang sedang dikerjakan, lihat sim/tugas.gd
 
-const PLAIN := ["player_name", "farm_name", "seed_value", "rng_state", "play_seconds", "day", "hour", "weather", "weather_next", "weather_prev", "basah", "sungai", "gersang", "ekstrem", "jaga", "utang", "rehat", "sakit", "vitamin", "tenaga", "rapi", "warna", "lemari", "sekali",
+const PLAIN := ["player_name", "farm_name", "seed_value", "rng_state", "play_seconds", "day", "hour", "weather", "weather_next", "weather_prev", "langit", "basah", "sungai", "gersang", "ekstrem", "jaga", "utang", "rehat", "sakit", "vitamin", "tenaga", "rapi", "warna", "lemari", "sekali",
 	"tabungan", "emas", "asuransi", "sewa", "mitra", "pulih_hutan", "money", "energy", "xp", "level", "reputation", "rep", "mutu_jual", "karier", "jenjang", "putusan", "jejak", "tunda", "tiket", "no_tiket", "harian", "lestari", "tools", "parcels", "spots", "next_palm_id", "market", "events", "contract", "offer",
 	"facilities", "workers", "candidates", "settings_work", "docs", "tax", "vehicles", "active_vehicle", "quests", "tracked", "stats", "flags",
 	"relations", "talked", "gifted", "dex", "combos", "achievements", "ledger", "ledger_month", "ledger_last", "forage", "trash", "bank", "news", "penanda",

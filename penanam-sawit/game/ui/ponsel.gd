@@ -1,11 +1,11 @@
 class_name Ponsel
 extends Control
-## Handphone: layar depan dengan sembilan aplikasi. Aplikasinya halaman biasa, ditumpuk di dalam bingkai ponsel.
+## Handphone: layar depan dengan sepuluh aplikasi. Aplikasinya halaman biasa, ditumpuk di dalam bingkai ponsel.
 ## Halaman dengan `penuh` memakai seluruh layar tanpa kepala dan gulungan.
 ## Halaman yang punya `hp` diberi rujukan ke ponsel ini; yang punya `mundur()` boleh menangani tombol kembali sendiri.
 
 const APLIKASI := [["kontak", "Kontak", "kontak", "2f8f6b"], ["pesan", "Pesan", "pesan", "3a7ca5"], ["peta", "Peta", "peta", "c98a2b"], ["uang", "Keuangan", "uang", "4c8c3f"],
-	["berita", "Berita Desa", "koran", "a8503a"], ["kalender", "Kalender", "kalender", "8a5aa3"], ["cuaca", "Cuaca", "w_cerah", "4a90b8"], ["kamera", "Kamera", "kamera", "5b6470"], ["toktok", "TokTok", "toktok", "1d2434"]]
+	["berita", "Berita Desa", "koran", "a8503a"], ["kalender", "Kalender", "kalender", "8a5aa3"], ["cuaca", "Cuaca", "w_cerah", "4a90b8"], ["kamera", "Kamera", "kamera", "5b6470"], ["misi", "Misi", "misi", "9a4d6b"], ["toktok", "TokTok", "toktok", "1d2434"]]
 
 var ui: Antarmuka
 var app := ""                      ## aplikasi yang terbuka, "" berarti layar depan
@@ -120,7 +120,7 @@ func buka(k: String) -> void:
 	_buang(0)
 	app = k
 	Latihan.tanda(ui.world.sim.s, "hp:" + k)
-	tambah({"kontak": HpKontak, "pesan": HpPesan, "peta": HpPeta, "uang": HpUang, "berita": HpBerita, "kalender": HpKalender, "cuaca": HpCuaca, "kamera": HpKamera, "toktok": HpToktok}[k].new())
+	tambah({"kontak": HpKontak, "pesan": HpPesan, "peta": HpPeta, "uang": HpUang, "berita": HpBerita, "kalender": HpKalender, "cuaca": HpCuaca, "kamera": HpKamera, "toktok": HpToktok, "misi": HalMisi}[k].new())
 
 
 ## Tumpuk satu halaman di atas yang sekarang. Halaman biasa seperti Pinjaman bisa dibuka di sini juga.

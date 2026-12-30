@@ -84,7 +84,7 @@ func tick(view: Rect2, s: GameState, night: float, rain: float, mark: int) -> vo
 	if mutu < 1:
 		return
 	var h := s.hour
-	var dull := clampf(rain * 1.4 + (0.65 if s.weather in ["hujan", "deras", "petir", "kabut"] else 0.0), 0.0, 1.0)
+	var dull := clampf(rain * 1.4 + (0.65 if s.weather in ["hujan", "deras", "petir", "kabut"] else (0.5 if s.weather == "mendung" else 0.0)), 0.0, 1.0)
 	var siang := surya(h)
 	tilt = slant(h) * (1.0 - dull * 0.75) if h > 5.3 and h < 18.65 else -0.42
 	var alpha := lerpf(0.44, 0.20, dull) * siang + 0.14 * bulan(h) * (1.0 - dull * 0.5)

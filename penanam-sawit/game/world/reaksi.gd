@@ -164,6 +164,20 @@ func tunjukkan(n: Warga, e: String, lama := 0.0) -> void:
 	n.aksi(d.anim, lama if lama > 0.0 else (0.9 if d.anim == "kaget" else 1.7))
 
 
+## Rintik pertama atau hujan yang reda: beberapa orang di luar bereaksi, dan semua orang memikirkan ulang tujuannya.
+func langit(apa: String) -> void:
+	var s: GameState = p.w.sim.s
+	var kata: Dictionary = Db.batin.langit[apa]
+	var bicara := 0
+	for n in p.tampak:
+		n._cek = randf_range(0.1, 0.8)
+		if bicara >= 4 or not n.bebas() or n.gaya == "tamu" or randf() < 0.3: continue
+		bicara += 1
+		p.balon.emot(n, "senang" if n.anak() or apa == "reda" else "kaget")
+		if s.weather in ["deras", "petir"]: n.aksi("kaget", 0.7)
+		_ucap(n, kata.anak if n.anak() else kata.dewasa)
+
+
 func _ucap(n: Warga, l: Array) -> void:
 	p.balon.ucap(n, l[randi() % l.size()])
 

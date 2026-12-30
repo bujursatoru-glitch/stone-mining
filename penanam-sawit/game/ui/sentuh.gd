@@ -45,12 +45,21 @@ func _k() -> float:
 
 
 func _rumah() -> Vector2:
-	return Vector2(78 * _k(), size.y - 76 * _k())
+	var p := Vector2(78 * _k(), size.y - 76 * _k())
+	return _letak("analog", Vector2(size.x - p.x, p.y) if Settings.values.kidal else p, 50.0 * _k())
+
+
+## Letak pilihan pemain kalau ada, disimpan sebagai pecahan layar supaya tetap benar di layar lain.
+func _letak(nama: String, bawaan: Vector2, jari: float) -> Vector2:
+	var t: Variant = Settings.values.tata.get(nama)
+	if not t is Vector2: return bawaan
+	return (t * size).clamp(Vector2.ONE * jari, size - Vector2.ONE * jari)
 
 
 ## Susun ulang tombol. Analog yang sedang dipegang tidak pernah dipindahkan atau dilepas di sini.
 func refresh() -> void:
-	visible = Settings.use_touch() and not ui.busy()
+	visible = Settings.use_touch() and not ui.busy() and not (ui.world != null and ui.world.sinema != null and ui.world.sinema.aktif)
+	self_modulate.a = Settings.values.pudar_tombol
 	if not visible:
 		_picker.visible = false
 	var k := _k()
@@ -62,11 +71,13 @@ func refresh() -> void:
 		if d[0] == "lari" and ride or tumpang and d[0] in ["lari", "kendaraan"]:
 			continue
 		var r: Vector2 = Vector2.ONE * d[2] * k
-		_act[d[0]] = Rect2(c + d[1] * k - r, r * 2.0)
+		var q: Vector2 = c + d[1] * k
+		if Settings.values.kidal: q.x = size.x - q.x
+		_act[d[0]] = Rect2(_letak(d[0], q, r.x) - r, r * 2.0)
 	if _finger < 0:
 		_base = _rumah()
 	_picker.size = Vector2(200, 160)
-	_picker.position = Vector2(size.x - 210, maxf(4.0, size.y - 168 - 112 * k))
+	_picker.position = Vector2(10 if Settings.values.kidal else size.x - 210, maxf(4.0, size.y - 168 - 112 * k))
 	queue_redraw()
 
 
@@ -118,9 +129,10 @@ func _menumpang() -> bool:
 func _joy_zone(p: Vector2) -> bool:
 	if _menumpang():
 		return false
+	var x := size.x - p.x if _rumah().x > size.x * 0.5 else p.x      # analog di kanan: daerahnya ikut pindah
 	if Settings.values.analog == "ikut":
-		return p.x < size.x * 0.42 and p.y > size.y * 0.42
-	return p.distance_to(_rumah()) < 84.0 * _k() or (p.x < 150.0 * _k() and p.y > size.y - 130.0 * _k())
+		return x < size.x * 0.42 and p.y > size.y * 0.42
+	return p.distance_to(_rumah()) < 84.0 * _k() or not Settings.values.tata.has("analog") and x < 150.0 * _k() and p.y > size.y - 130.0 * _k()
 
 
 func _button_at(p: Vector2) -> String:

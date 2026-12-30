@@ -33,7 +33,7 @@ func _load(n: String) -> AudioStream:
 
 
 func play(n: String, vol := 1.0, pitch := 0.06) -> void:
-	if not enabled or Settings.values.efek <= 0.01:
+	if not enabled or Settings.values.efek * Settings.values.utama <= 0.01:
 		return
 	var now := Time.get_ticks_msec()
 	if now - int(_last.get(n, -1000)) < 45:
@@ -45,7 +45,7 @@ func play(n: String, vol := 1.0, pitch := 0.06) -> void:
 	for p in _pool:
 		if not p.playing:
 			p.stream = st
-			p.volume_db = linear_to_db(maxf(0.001, vol * Settings.values.efek))
+			p.volume_db = linear_to_db(maxf(0.001, vol * Settings.values.efek * Settings.values.utama))
 			p.pitch_scale = 1.0 + randf_range(-pitch, pitch)
 			p.play()
 			return
@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 	if not enabled:
 		return
 	for i in 2:
-		var goal: float = Settings.values.musik * 0.75 if i == _cur and _track != "" else 0.0
+		var goal: float = Settings.values.musik * Settings.values.utama * 0.75 if i == _cur and _track != "" else 0.0
 		var p := _music[i]
 		if not p.playing:
 			continue
@@ -106,7 +106,7 @@ func _process(delta: float) -> void:
 		if goal == 0.0 and v < 0.002 and i != _cur:
 			p.stop()
 	for n in _amb_goal:
-		var goal: float = _amb_goal[n] * Settings.values.suasana
+		var goal: float = _amb_goal[n] * Settings.values.suasana * Settings.values.utama
 		if not _amb.has(n):
 			if goal <= 0.01:
 				continue

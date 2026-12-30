@@ -139,8 +139,35 @@ SFX = {
     "sapu": lambda: mix(*[(i * .24, band(noise(.2), 2200, 8800) * env(int(.2 * SR), .05, .1) * .8) for i in range(2)]),
     "pancing": lambda: mix((0, sweep(500, 1500, .22, 6) * .25), (.2, band(noise(.3), 600, 6500) * env(int(.3 * SR), .01, .24)), (.24, sweep(760, 320, .1, 20) * .5)),
     "hati": lambda: chime("E5 A5 C#6", .1, .5, inst=lambda f, d: bilah(f, d, True)),
+    "nangis": lambda: nangis(),
+    "tawa": lambda: tawa(),
+    "cangkir": lambda: mix((0, bilah(2350, .3) * .5), (.03, bilah(3120, .22) * .3), (0, grit(.03, 1800, 7000, 130) * .3)),
     "tidur": lambda: mix((0, chime("E5 C5 A4 E4", .22, 1.1, inst=lambda f, d: bilah(f, d, True)))),
 }
+
+
+def suara(f0, f1, d, v0, v1, serak=.05, getar=6.0):
+    """Suku kata: nada pita suara yang disaring dua rongga mulut (v0 ke v1), jadi terdengar seperti suara orang."""
+    t = t_(d)
+    f = np.linspace(f0, f1, len(t)) * (1 + .025 * np.sin(2 * np.pi * getar * t))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(np.sin(ph * h) / h ** 1.1 for h in range(1, 14)) + noise(d) * serak * 4
+    a = band(x, v0[0] * .8, v0[0] * 1.25) + band(x, v0[1] * .85, v0[1] * 1.18) * .5
+    b = band(x, v1[0] * .8, v1[0] * 1.25) + band(x, v1[1] * .85, v1[1] * 1.18) * .5
+    k = np.linspace(0, 1, len(t))
+    return (a * (1 - k) + b * k) * env(len(t), min(.04, d * .2), min(.12, d * .4))
+
+
+def nangis():
+    """Anak menangis: dua rengekan panjang yang menurun, tarikan napas, lalu sesenggukan."""
+    a, e = (850, 1500), (560, 2100)
+    isak = lambda f: suara(f, f * .86, .13, a, e, .12, 9)
+    return mix((0, suara(520, 390, .62, a, e, .06, 7.5)), (.70, band(noise(.16), 1500, 6000) * env(int(.16 * SR), .05, .08) * .25), (.92, suara(560, 360, .74, a, e, .07, 7)), (1.78, isak(430) * .7), (1.98, isak(415) * .6), (2.22, isak(390) * .5))
+
+
+def tawa():
+    """Tertawa kecil: suku kata pendek yang makin rendah."""
+    return mix(*[(i * .15, suara(330 - i * 17, 285 - i * 17, .1, (720, 1350), (640, 1250), .16, 4) * (1 - i * .13)) for i in range(5)])
 
 
 def _engine(d, a, b):
@@ -235,6 +262,85 @@ def pasar():
     return o / 3 + ring(n, [(g.uniform(0, d), bilah(g.choice([1400, 1750, 2100]), .4) * .12) for _ in range(7)]) + band(noise(d), 250, 1400) * .05
 
 
+def gumam(d, orang, benih, lo, hi, ramai=1.0):
+    """Percakapan samar beberapa orang yang bersahutan, menyambung di ujung putaran."""
+    n = d * SR
+    g = np.random.default_rng(benih)
+    o = np.zeros(n)
+    for v in range(orang):
+        f0 = g.uniform(lo, hi)
+        a = g.uniform(0, d)
+        while a < d + .5:
+            for _ in range(int(g.integers(3, 8))):
+                k = g.uniform(.1, .21)
+                t = t_(k)
+                x = sum(np.sin(2 * np.pi * f0 * g.uniform(.95, 1.07) * h * t) / h ** .9 for h in range(1, 9))
+                x = band(x, g.uniform(300, 650), g.uniform(900, 2100)) * env(len(t), .02, .06) * g.uniform(.2, .7)
+                np.add.at(o, (np.arange(len(x)) + int(a * SR)) % n, x)
+                a += k * g.uniform(.9, 1.2)
+            a += g.uniform(1.5, 6.0) / ramai
+    return o
+
+
+def kafe():
+    """Kafe: obrolan pelan, denting cangkir, dan desis mesin kopi sesekali."""
+    d = 16
+    n = d * SR
+    g = np.random.default_rng(5)
+    cangkir = ring(n, [(g.uniform(0, d), bilah(g.choice([2100, 2350, 2800, 3150]), .3) * g.uniform(.06, .16)) for _ in range(11)])
+    kopi = ring(n, [(a, band(noise(1.5), 2400, 9000) * env(int(1.5 * SR), .25, .7) * .045) for a in (3.2, 11.0)])
+    return gumam(d, 9, 3, 110, 240) / 3 + cangkir + kopi + band(noise(d), 200, 900) * .025
+
+
+def sekolah():
+    """Halaman sekolah: anak bermain, tertawa, dan bola yang memantul."""
+    d = 14
+    n = d * SR
+    g = np.random.default_rng(8)
+    seru = ring(n, [(g.uniform(0, d), suara(g.uniform(360, 520), g.uniform(330, 620), g.uniform(.18, .42), (800, 1500), (600, 1900), .05, 6) * g.uniform(.08, .3)) for _ in range(20)])
+    bola = ring(n, [(a + b, mix((0, sweep(210, 74, .13, 26))) * v) for a in (1.5, 6.2, 10.4) for b, v in ((0, .3), (.42, .2), (.7, .12))])
+    return gumam(d, 20, 12, 250, 390, 1.6) / 4 + seru + bola + band(noise(d), 300, 1600) * .03
+
+
+def dapur():
+    """Dapur besar: tumisan mendesis, kuali beradu, pisau di talenan."""
+    d = 12
+    n = d * SR
+    g = np.random.default_rng(14)
+    kuali = ring(n, [(g.uniform(0, d), bilah(g.choice([620, 780, 940]), .35) * g.uniform(.08, .22)) for _ in range(8)])
+    pisau = ring(n, [(a + i * .17, mix((0, kayu(310, .08)), (0, grit(.03, 900, 5000, 120) * .5)) * .22) for a in (.8, 4.6, 8.9) for i in range(7)])
+    return band(noise(d), 2600, 9500) * slow(n, (2, 3, 7), .5) * .09 + band(noise(d), 90, 400) * .12 + kuali + pisau
+
+
+def bengkel():
+    """Bengkel: ketukan logam, kunci roda, dan kompresor di belakang."""
+    d = 13
+    n = d * SR
+    g = np.random.default_rng(21)
+    ketuk = ring(n, [(a + i * .38, mix((0, bilah(g.uniform(880, 1010), .22) * .4), (0, grit(.05, 700, 5200, 80) * .5))) for a in (.4, 5.2, 9.6) for i in range(4)])
+    kunci = ring(n, [(a + i * .045, grit(.02, 2200, 8000, 160) * .22) for a in (3.0, 3.7, 8.1) for i in range(9)])
+    return ketuk + kunci + denyut(d, 14, [(70, 1, 20), (140, .5, 30)], .02, .02) * .14
+
+
+def ombak():
+    """Ombak pantai: naik, pecah, lalu surut menyeret pasir."""
+    d = 18
+    n = d * SR
+    p = np.arange(n) / n * d
+    buih = sum(np.exp(-(((p - a + d / 2) % d - d / 2) / 1.25) ** 2) for a in (2.0, 8.2, 14.0))
+    surut = sum(np.exp(-(((p - a - 2.1 + d / 2) % d - d / 2) / 1.5) ** 2) for a in (2.0, 8.2, 14.0))
+    return band(noise(d), 120, 1500) * (.16 + buih) * .8 + band(noise(d), 1500, 7000) * (.04 + buih * .5 + surut * .4) * .55
+
+
+def cuci():
+    """Mesin cuci berputar bolak-balik dan air berkecipak di tabungnya."""
+    d = 8
+    n = d * SR
+    p = np.arange(n) / SR
+    putar = np.abs(np.sin(2 * np.pi * p / 4)) ** .5
+    return denyut(d, 17, [(62, 1, 18), (124, .5, 26)], .03, .02) * (.2 + .3 * putar) + band(noise(d), 350, 2400) * putar * slow(n, (9, 14, 23), .7) * .32
+
+
 def pabrik():
     """Pabrik kelapa sawit: dengung ketel, uap berkala, dan ketukan mesin pres."""
     d = 8
@@ -303,6 +409,7 @@ def massa():
 LATAR = {
     "sirene_polisi": lambda: sirene(620, 1180, .25), "sirene_ambulans": lambda: sirene(700, 1080, 1.0, 4.0), "sirene_damkar": lambda: dua_nada(435, 580), "api": api, "selang": selang, "massa": massa,
     "hujan": hujan, "sungai": sungai, "burung": burung, "jangkrik": jangkrik, "angin": angin, "pasar": pasar, "pabrik": pabrik,
+    "kafe": kafe, "sekolah": sekolah, "dapur": dapur, "bengkel": bengkel, "ombak": ombak, "cuci": cuci,
     "mesin_motor": lambda: denyut(2.0, 34, MOTOR, .05, .04, 1.4), "mesin_mobil": lambda: denyut(2.0, 58, MOBIL, .02, .03, 1.1),
     "mesin_diesel": lambda: denyut(2.0, 23, DIESEL, .04, .10, 1.5), "mesin_perahu": lambda: denyut(2.0, 30, PERAHU, .08, .08, 1.6),
 }

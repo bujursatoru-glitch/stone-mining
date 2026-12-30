@@ -507,7 +507,7 @@ func _mainkan(d: Dictionary, pilih: int) -> void:
 				if not _kerjakan({"id": d.id + "." + lama}):
 					return
 				if w.player.vehicle != "":
-					w._dismount()
+					w.dismount()
 			"tunggu":
 				for h in 40:
 					if l.has("acara"):

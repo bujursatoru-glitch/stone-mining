@@ -854,6 +854,10 @@
   "kerja": "menjalankan kegiatan hariannya",
   "undangan": "ada urusan penting"
  },
+ "langit": {
+  "turun": {"dewasa": ["Yah, jemuranku!", "Hujan! Masuk dulu, nanti saja dilanjut.", "Waduh, payungnya di rumah.", "Alhamdulillah, kebun dapat minum.", "Tutup terpalnya, cepat!"], "anak": ["Horeee, hujan!", "Ayo main hujan! Eh, jangan bilang Ibu.", "Sepatuku!"]},
+  "reda": {"dewasa": ["Nah, terang lagi.", "Bau tanah habis hujan. Enak betul.", "Awas, jalannya masih licin.", "Kopi dulu, baru lanjut kerja."], "anak": ["Ada genangan! Ayo lompat!", "Terang lagi! Main lagi!"]}
+ },
  "tabrak": {
   "biasa": ["Eh! Pelan-pelan.", "Aduh. Jalannya luas, lho.", "Lho, kaget!"],
   "lari": ["Aduh! Lari kok tidak lihat depan!", "Waduh, kena juga!"],

@@ -43,6 +43,8 @@ var batin: Dictionary                ## sifat, perasaan, ingatan, dan desas-desu
 var ternak: Dictionary               ## jenis hewan kandang: data/ternak.json
 var hp: Dictionary                   ## pesan, pengirim, dan jawaban telepon: data/hp.json
 var skin: Dictionary                 ## setelan, aksesori, dan gaya pemain: data/skin.json
+var sinema: Dictionary               ## kalimat perkenalan tempat dan senja: data/sinema.json
+var kiat: Array                      ## kiat di layar masuk dunia: data/kiat.json
 var bicara: Dictionary               ## jawaban percakapan bebas: data/bicara.json
 var toktok: Dictionary               ## video, akun, dan komentar aplikasi TokTok: data/toktok.json
 var paham: Dictionary                ## kamus untuk mengerti ketikan pemain: data/paham.json
@@ -151,6 +153,8 @@ func _load_all() -> void:
 	drivers = _translated(load_json("sopir"))
 	toktok = _translated(load_json("toktok"))
 	bicara = _translated(load_json("bicara"))
+	sinema = _translated(load_json("sinema"))
+	kiat = _translated(load_json("kiat"))
 	paham = load_json("paham")
 	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs], ["orang", folk.orang + folk.tamu], ["aksi", acara.reduce(func(l, a): return l + a.get("topik", []), [])], ["kerja", jobs], ["umum", umum.angkutan], ["acara", acara], ["sekolah", sekolah.sekolah], ["lokasi", kejadian.lokasi], ["cerita", cerita.isi], ["pinjaman", modal.pinjaman], ["properti", modal.properti], ["modal", modal.modal], ["ternak", ternak.jenis], ["skin", skin.skin], ["aksesori", skin.aksesori]]:
 		var d := {}

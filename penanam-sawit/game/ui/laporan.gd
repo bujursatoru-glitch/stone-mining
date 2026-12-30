@@ -22,7 +22,7 @@ func isi() -> void:
 		add_child(Kit.item(Kit.icon("tidur"), Db.t("Tidurmu hanya %d jam") % int(t.lama), Db.t("Energi pulih %d%%. %s.") % [int(t.mutu * 100.0), Istirahat.utang_teks(s)]))
 	if rep.get("pingsan", false):
 		add_child(Kit.label(Db.t("Kamu kelelahan dan tertidur di kebun. Pak Tani mengantarmu pulang. Energi hanya pulih sebagian."), 13, Kit.RED, true))
-	add_child(Kit.item(Kit.icon(ikon), Db.t("Hari ini %s") % (Db.weather.jenis[s.weather].nama as String).to_lower(), Db.t("Besok %s.") % (Db.weather.jenis[s.weather_next].nama as String).to_lower()))
+	add_child(Kit.item(Kit.icon(ikon), Db.t("Hari ini %s") % (Db.weather.jenis[s.weather].nama as String).to_lower(), (Db.t("%s diperkirakan turun sekitar pukul %s.") % [Db.weather.jenis[s.langit.jenis].nama, Fmt.clock(WeatherLogic.nanti(s))] + " " if WeatherLogic.nanti(s) > 0.0 else "") + Db.t("Besok %s.") % (Db.weather.jenis[s.weather_next].nama as String).to_lower()))
 	if int(rep.get("matang", 0)) > 0:
 		add_child(Kit.item(Kit.icon("tbs_normal"), Db.t("%d pohon matang menunggu") % int(rep.matang), Db.t("Tandan yang lewat matang tiga hari mulai turun mutunya.")))
 	var idx := Economy.price_index(s)

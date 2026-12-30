@@ -149,6 +149,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	for w in ["weather", "weather_next", "weather_prev"]:
 		if not Db.weather.jenis.has(s.get(w)):
 			s.set(w, "cerah")
+	WeatherLogic.rapikan(s)
 	for t in Db.tools:
 		s.tools[t] = clampi(int(s.tools.get(t, 0)), 0, Db.tools[t].tingkat.size() - 1)
 	s.parcels = s.parcels.filter(func(p): return Db.has_def("petak", str(p)))

@@ -6,7 +6,7 @@ extends CanvasLayer
 const K := 8
 const KEYS := [[0.0, "5865a4"], [4.4, "5865a4"], [5.0, "7382c6"], [5.6, "dc9aa4"], [6.1, "ffc49a"], [6.9, "ffe6c4"], [8.4, "ffffff"], [15.4, "ffffff"], [16.5, "fff0d0"], [17.1, "ffdaa0"], [17.7, "ffb878"], [18.15, "f08d6e"], [18.6, "b97aa0"], [19.1, "7680c4"], [20.1, "5865a4"], [24.0, "5865a4"]]
 const GELAP := [[0.0, 1.0], [4.4, 1.0], [5.2, 0.8], [6.0, 0.3], [6.8, 0.0], [17.2, 0.0], [17.9, 0.26], [18.5, 0.66], [19.4, 1.0], [24.0, 1.0]]
-const WEATHER := {"cerah": "ffffff", "kemarau": "fff4da", "hujan": "c6d2df", "deras": "a6b6c8", "petir": "8f9cb8", "kabut": "dfe6ea", "angin": "f6f6ee"}
+const WEATHER := {"cerah": "ffffff", "kemarau": "fff4da", "hujan": "c6d2df", "deras": "a6b6c8", "petir": "8f9cb8", "kabut": "dfe6ea", "mendung": "ccd3da", "angin": "f6f6ee"}
 
 var tint := Color.WHITE
 var night := 0.0
@@ -124,16 +124,16 @@ func tick(delta: float, s: GameState, size: Vector2) -> void:
 	tint = c * _wtint
 	flash = move_toward(flash, 0.0, delta * 3.2)
 	tint = tint.lerp(Color(1, 1, 1), clampf(flash, 0.0, 1.0) * 0.85)
-	cloud = 0.26 * (1.0 - night) if s.weather in ["cerah", "kemarau", "angin"] else 0.0
+	cloud = move_toward(cloud, {"cerah": 0.26, "kemarau": 0.26, "angin": 0.26, "mendung": 0.4}.get(s.weather, 0.0) * (1.0 - night), delta * 0.08 if _t > 0.5 else 1.0)
 	var want := Vector2i((size / K).ceil())
 	if _vp.size != want:
 		_vp.size = want
-	var cerah: float = {"cerah": 1.0, "kemarau": 1.0, "angin": 0.8, "berawan": 0.55, "kabut": 0.35}.get(s.weather, 0.0)
+	var cerah: float = {"cerah": 1.0, "kemarau": 1.0, "angin": 0.8, "mendung": 0.4, "kabut": 0.35}.get(s.weather, 0.0)
 	var sore := senja(s.hour)
 	var pagi := fajar(s.hour)
 	var kuat := maxf(sore, pagi) * cerah
 	_sisi = 1.0 if s.hour > 12.0 else -1.0
-	_sinar = move_toward(_sinar, kuat if Settings.tier() > 0 else 0.0, delta * 0.5)
+	_sinar = move_toward(_sinar, kuat if Settings.rinci("vfx") > 0 else 0.0, delta * 0.5)
 	var dekat := tint.lerp(Color(1.0, 0.86, 0.62) * _wtint, 0.34 * kuat)
 	var jauh := tint.lerp(tint * Color(0.80, 0.74, 0.98), 0.62 * kuat)
 	var baru := [dekat, jauh] if _sisi > 0.0 else [jauh, dekat]

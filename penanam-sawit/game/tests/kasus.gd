@@ -1160,3 +1160,56 @@ func uji_musim() -> bool:
 	var t := SaveCodec.decode(SaveCodec.encode(s)).state as GameState
 	yes(t.ekstrem.id == "kering_panjang" and is_equal_approx(t.sungai, 0.33) and is_equal_approx(t.utang, 1.25), "musim dan utang tidur tersimpan")
 	return true
+
+
+## Hujan yang mulai di tengah hari: jenisnya tetap sesuai prakiraan kemarin, jamnya masuk akal, dan hari yang sama selalu sama.
+func uji_hujan_bertahap() -> bool:
+	var sim := Sim.new_game("Uji", "Kebun", 11)
+	var s := sim.s
+	var jumlah := {"mendung": 0, "penuh": 0, "reda": 0}
+	for hari in 200:
+		s.day = hari + 2
+		s.weather = ["hujan", "deras", "petir"][hari % 3]
+		var jenis := s.weather
+		WeatherLogic.rencana(s)
+		var satu := s.langit.duplicate()
+		var pagi := s.weather
+		s.weather = jenis
+		WeatherLogic.rencana(s)
+		if s.langit != satu: return _salah("rencana hari yang sama berubah")
+		if hari < 30: yes(satu.mulai == 0.0 or satu.mulai >= 9.0 and satu.mulai <= 14.0, "jam mulai masuk akal")
+		if satu.reda <= satu.mulai: return _salah("reda sebelum turun")
+		jumlah["mendung" if satu.mulai > 0.0 else "penuh"] += 1
+		if satu.reda < 24.0: jumlah.reda += 1
+		if (pagi == "mendung") != (satu.mulai > 0.0): return _salah("pagi mendung kalau hujannya belum turun")
+		var basah := 0
+		for h in range(1, 24):
+			s.hour = float(h)
+			WeatherLogic.jam(s)
+			basah += int(WeatherLogic.is_wet(s.weather))
+		if basah < 2: return _salah("hari hujan sungguh hujan")
+		if WeatherLogic.tadi(s) != jenis: return _salah("dicatat sebagai hari " + jenis)
+	yes(jumlah.mendung > 80 and jumlah.penuh > 60 and jumlah.reda > 90, "ragamnya seimbang %s" % jumlah)
+	# hari kering dan cuaca yang diatur cerita tidak disentuh
+	s.weather = "cerah"
+	WeatherLogic.rencana(s)
+	eq(s.langit, {}, "hari cerah tanpa rencana hujan")
+	s.weather = "cerah"
+	s.langit = {"jenis": "deras", "mulai": 10.0, "reda": 15.0, "turun": false}
+	s.hour = 10.0
+	eq([WeatherLogic.jam(s), s.weather, s.langit], ["", "cerah", {}], "cuaca yang diatur cerita menang")
+	# simpanan
+	s.weather = "mendung"
+	s.langit = {"jenis": "petir", "mulai": 11.0, "reda": 16.0, "turun": false}
+	var t: GameState = SaveCodec.decode(SaveCodec.encode(s)).state
+	eq([t.langit, t.weather, WeatherLogic.nanti(t)], [s.langit, "mendung", 11.0], "rencana hujan ikut tersimpan")
+	for rusak in [[], "x", {"jenis": "salju", "turun": true}, {"jenis": "hujan"}]:
+		s.set("langit", rusak if rusak is Dictionary else {})
+		WeatherLogic.rapikan(s)
+		eq(s.langit, {}, "rencana rusak dibuang")
+	return true
+
+
+func _salah(apa: String) -> bool:
+	yes(false, apa)
+	return true

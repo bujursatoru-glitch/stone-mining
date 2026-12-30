@@ -31,6 +31,7 @@ var _antre: Array[Warga] = []
 var _giliran := 0
 var _bangku: Array = []              ## [titik, [Warga kiri, Warga kanan]]
 var _acuan := {}
+var _pelengkap := {}                 ## id -> kerapatan terkecil yang masih menampilkannya (1 atau 2)
 
 
 func siapkan(world: World) -> void:
@@ -45,8 +46,13 @@ func siapkan(world: World) -> void:
 			_bangku.append([Vector2(b[1], b[2]), [null, null], b[0] == "bangku"])
 	for d in Db.npcs:
 		w.npcs.append(_buat(d, true))
+	var ke := {}
 	for d in Db.folk.orang + Db.folk.tamu:
 		w.folk.append(_buat(d, false))
+		var peran: String = d.get("peran", "") if d.get("peran") != null else ""
+		if peran == "": continue
+		ke[peran] = int(ke.get(peran, 0)) + 1
+		if ke[peran] >= 2: _pelengkap[d.id] = 1 if ke[peran] == 2 else 2       # orang kedua dan seterusnya dalam pekerjaan yang sama
 
 
 func _buat(d: Dictionary, tokoh: bool) -> Warga:
@@ -363,8 +369,10 @@ func tick(delta: float, view: Rect2, live: bool) -> void:
 	var near := view.grow_individual(40, 20, 40, 70)
 	var s := w.sim.s
 	tampak.clear()
+	var sepi := Settings.rinci("warga")
 	for n in semua:
 		var v := not n.inside and not n.naik and near.has_point(n.pos)
+		if v and sepi < 2 and int(_pelengkap.get(n.id, 0)) > sepi and not _penting(n): v = false
 		if v != n.visible:
 			n.visible = v
 			if v: n._cek = 0.0
@@ -389,6 +397,11 @@ func tick(delta: float, view: Rect2, live: bool) -> void:
 	balon.view = view
 	obrolan.tick(delta, s, w.player if w.player.visible else null)
 	reaksi.tick(delta, s, w.player if w.player.visible else null)
+
+
+## Orang yang sedang berurusan dengan pemain atau peristiwa selalu tampil, sesepi apa pun pengaturannya.
+func _penting(n: Warga) -> bool:
+	return not n.tugas.is_empty() or n.cakap or n.talking > 0.0 or w.drama.kini.get("orang", []).has(n) or w.sim.s.penanda == "orang:" + n.id or Hubungan.teman(w.sim.s, n.id) >= 15.0
 
 
 # ---------------------------------------------------------------- bola

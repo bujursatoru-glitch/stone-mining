@@ -132,7 +132,7 @@ func pakai(t: Dictionary) -> void:
 		proses = {"i": int(t.id), "sisa": g.detik, "lama": g.detik, "at": w.player.pos}
 		Sfx.play("pintu", 0.6)
 		return
-	if w.player.vehicle != "" and not w._dismount():
+	if w.player.vehicle != "" and not w.dismount():
 		return
 	if l.k == "gim":
 		w.minta.emit("gim", "")

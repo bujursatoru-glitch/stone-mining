@@ -17,6 +17,10 @@ const DUDUKAN := ["bangku", "sumur", "wastafel"]
 const PAPAN := {"papan_griya": "proyek"}      ## papan yang membuka halaman tempat tanpa pintu
 const RAMAI := ["pasar_kab", "pasar_baru", "alun_alun", "swalayan", "terminal", "pelelangan"]
 const MESIN := ["pabrik", "tambang"]
+## Suara khas satu jenis tempat: [nama suara, titiknya, jarak terdengar, kuat]. Hanya terdengar selama tempatnya buka.
+const KHAS := [["kafe", ["kafe"], 240.0, 0.75], ["cuci", ["laundry"], 210.0, 0.6], ["dapur", ["dapur_mbg"], 300.0, 0.7], ["bengkel", ["bengkel"], 280.0, 0.65]]
+const SEKOLAH := ["sd_lapangan", "smp_lapangan", "sma_lapangan"]
+const PANTAI := ["pantai", "pantai2", "dermaga_pantai"]
 const BERPINTU := ["kopdes", "dapur_mbg", "kafe", "laundry"]        ## punya gambar buka dan tutup
 
 var sim: Sim
@@ -76,6 +80,7 @@ var _lit := {}                        ## id bangunan -> jendela menyala
 var _later: Array = []                ## [detik tersisa, Callable]
 var _menyala := true                   ## masih ada jendela yang mungkin perlu dipadamkan
 var tanda_sawit: TandaSawit
+var sinema: Sinema
 var _sawit: Array[PalmView] = []       ## pohon sawit yang terlihat pada bingkai ini
 var _segar: Array = []                ## pohon yang gambarnya menunggu disegarkan sesudah pergantian jam
 var _mark_n := 0
@@ -196,6 +201,8 @@ func setup(a: Sim) -> void:
 	refresh_crew()
 	tanda_sawit = TandaSawit.new(self)
 	add_child(tanda_sawit)
+	sinema = Sinema.new(self)
+	add_child(sinema)
 	sim.kabar.connect(_on_kabar)
 	_build_targets()
 	_camera(0.0, true)
@@ -348,6 +355,9 @@ func _on_kabar(kind: String, data: Dictionary) -> void:
 			if int(sim.s.hour) % 6 == 0:
 				_segar = palms.keys()                    # dicicil di _process
 				refresh_griya()
+		"langit":
+			pesan.emit(Db.t("Rintik pertama turun. Warga mencari tempat berteduh.") if data.apa == "turun" else Db.t("Hujan reda. Jalan masih licin, tapi udaranya enak."), WeatherLogic.ikon(sim.s))
+			penduduk.reaksi.langit(data.apa)
 		"bedeng", "dekor", "kasus":
 			dekor.segarkan()
 		"cerita":                                       # benda langkahnya datang, bekas penutupnya tertinggal
@@ -1199,6 +1209,7 @@ func _process(delta: float) -> void:
 	player.position = player.pos.round()
 	# perahu lewat di bawah lantai jembatan
 	player.z_index = -3 if player.afloat() and Rect2(WorldGrid.bridge_rect()).grow_individual(0, 10, 0, 40).has_point(player.pos) else 0
+	sinema.tick(delta)
 	_camera(delta, false)
 	ground.update_view(view)
 	props.update_view(view)
@@ -1338,7 +1349,10 @@ func _camera(delta: float, snap: bool) -> void:
 		look += player.facing() * minf(70.0, player.speed_now * 0.24)
 	elif tumpang.m != null:
 		look += tumpang.m.depan() * minf(70.0, tumpang.m.v * 0.24)
-	_cam_pos = look if snap else _cam_pos.lerp(look, 1.0 - exp(-delta * 7.0))
+	if not snap and sinema != null and sinema.aktif:
+		_cam_pos = sinema.letak(look)
+	else:
+		_cam_pos = look if snap else _cam_pos.lerp(look, 1.0 - exp(-delta * 7.0))
 	var tl := _cam_pos - size * 0.5
 	var a := Vector2(Db.map.x0, Db.map.y0) * 32.0
 	var b := a + Vector2(Db.map.w, Db.map.h) * 32.0 - size
@@ -1347,7 +1361,7 @@ func _camera(delta: float, snap: bool) -> void:
 	_shake = maxf(0.0, _shake - delta * 3.0)
 	if _shake > 0.0 and Settings.values.goyang:
 		tl += Vector2(sin(_t * 61.0), cos(_t * 47.0)) * 2.4 * _shake
-	var k := float(Settings.pixel_scale)
+	var k := float(Settings.titik())
 	tl = (tl * k).round() / k
 	cam.position = tl
 	view = Rect2(tl, size)
@@ -1431,6 +1445,10 @@ func _sound() -> void:
 	var day := s.hour >= 6.0 and s.hour < 18.0
 	Sfx.ambience("pasar", maxf(_dengar(p, RAMAI, 460.0) * (0.8 if day else 0.0), ramai.bunyi("pasar", p) * 0.8))
 	Sfx.ambience("massa", ramai.bunyi("massa", p) * 0.8)
+	for e in KHAS: Sfx.ambience(e[0], _dengar(p, e[1], e[2]) * (e[3] if Tempat.buka(s, e[1][0]) else 0.0))
+	var main_ := s.weekday() < 5 and (absf(s.hour - 6.8) < 0.5 or absf(s.hour - 9.6) < 0.5 or absf(s.hour - 12.6) < 0.8)       # sebelum masuk, istirahat, dan pulang
+	Sfx.ambience("sekolah", _dengar(p, SEKOLAH, 420.0) * (0.75 if main_ else 0.0) * calm)
+	Sfx.ambience("ombak", _dengar(p, PANTAI, 700.0) * 0.85)
 	Sfx.ambience("pabrik", _dengar(p, MESIN, 620.0) * (0.75 if day else 0.25))
 	# satu suara mesin per jenis: milik pemain didahulukan, lalu lintas hanya mengisi jenis lain
 	var mine: String = Db.get_def("vehicle", player.vehicle).get("suara", "") if player.vehicle != "" else ""
@@ -1451,8 +1469,10 @@ func _sound() -> void:
 	area()
 	var tune: String = {"kota": "pasar", "hutan": "hutan", "kebun": "perkebunan"}.get(alam, "desa")
 	if light.night > 0.75: tune = "malam"
+	elif Cahaya.senja(s.hour) > 0.45 and sky.rain < 0.1: tune = "senja"
 	elif s.events.any(func(e): return e.id == "festival") and _daerah.get("suasana", "desa") == "desa": tune = "event"
 	elif player.afloat(): tune = "sungai"
+	if _dengar(p, ["kafe"], 150.0) > 0.0 and Tempat.buka(s, "kafe"): tune = "kafe"
 	if ramai.musik(p) != "": tune = ramai.musik(p)
 	Sfx.music(tune)
 

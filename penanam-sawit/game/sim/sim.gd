@@ -107,6 +107,8 @@ func _hour() -> void:
 	if s.hour >= 24.0:
 		s.hour -= 24.0
 		_new_day()
+	var apa := WeatherLogic.jam(s)
+	if apa != "": kabar.emit("langit", {"apa": apa})
 	if not _tidur:
 		Istirahat.jam(s)
 		Badan.jam(s)
@@ -221,7 +223,7 @@ func _new_day() -> void:
 	report = {"hari": s.day, "kabar": []}
 	if giliran != "":
 		report.kabar.append(Db.t("Giliran kerja kemarin tidak selesai: %s.") % Kerja.def(giliran).nama)
-	s.weather_prev = s.weather
+	s.weather_prev = WeatherLogic.tadi(s)
 	s.weather = s.weather_next
 	report.kabar.append_array(Musim.hari(s, rng))
 	s.weather_next = Musim.cuaca(s, rng)
@@ -257,6 +259,7 @@ func _new_day() -> void:
 	report.kabar.append_array(Kunjungan.hari(self))
 	report.kabar.append_array(Cerita.hari(self))
 	report.kabar.append_array(Dunia.hari(self))
+	WeatherLogic.rencana(s)
 	Hp.hari(self)
 	for id in s.docs:
 		if int(s.docs[id]) > 0:

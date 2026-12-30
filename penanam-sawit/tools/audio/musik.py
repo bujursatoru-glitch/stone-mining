@@ -169,8 +169,41 @@ def hutan():
     return s.done(3.2)
 
 
+def kafe():
+    """Kafe: gitar petik santai, ketukan malas, akor yang hangat."""
+    s = Lagu(74, 48)
+    ch = "F Em Dm C F G Em Am Dm G C C".split()
+    for i, c in enumerate(ch):
+        ns = CH[c].split()
+        for n in ns[1:]: s.put(pad(hz(n), 4.4 * s.b, 3), i * 4, 0.05, rng.uniform(-.5, .5), 0.5)
+        for k, p, v in ((0, 0, .2), (.75, 2, .13), (1.5, 3, .15), (2.5, 1, .13), (3.25, 3, .12)): s.put(petik(hz(ns[p]), 2.2 * s.b, 0.45, 0.997), i * 4 + k + rng.uniform(-.012, .012), v, -0.25, 0.25)
+    bassline(s, ch, [(0, 1.7), (2.5, 1.0)], 0.36)
+    s.tune(petik, "A4 1 C5 .5 E5 .5 G5 1.5 E5 .5 D5 1 B4 1 G4 2 F4 .5 A4 .5 D5 1 C5 1 A4 1 G4 3 r 1 C5 .5 D5 .5 A5 1 G5 1 E5 1 D5 1.5 B4 .5 G4 2 E5 1 D5 .5 B4 .5 G4 1 B4 1 C5 3 r 1 D5 .5 E5 .5 F5 1 A5 1 F5 1 D5 1 G5 1 E5 .5 D5 .5 B4 1 C5 3 r 1 E5 .5 G5 .5 C5 2 r 1", 0, 0.32, 0.2, 0.3, ring=2.4, bright=0.55, damp=0.997, swing=.09)
+    s.tune(bilah, "r 6 E6 .5 G6 .5 r 1 r 6 C6 1 r 1 " * 3, 0, 0.05, 0.5, 0.7, ring=3, soft=True)
+    for i in range(48):
+        s.put(kocok(.06, 60), i + .59, 0.055, 0.4, 0.1)
+        if i % 4 == 0: s.put(dut(up=False), i, 0.3, -0.05, 0.05)
+        if i % 4 == 2: s.put(tak() * .8, i + .02, 0.1, 0.15, 0.3)
+    return s.done(1.9)
+
+
+def senja():
+    """Matahari turun: suling panjang di atas akor hangat, sape' satu-satu."""
+    s = Lagu(66, 48)
+    ch = "C G Am F C Em F G Am Em F C".split()
+    for i, c in enumerate(ch):
+        ns = CH[c].split()
+        for n in ns: s.put(pad(hz(n), 4.8 * s.b, 4), i * 4, 0.062, rng.uniform(-.6, .6), 0.65)
+        for k, p in ((0, 0), (1, 2), (2, 3), (3, 2)): s.put(petik(hz(ns[p]), 3 * s.b, 0.5, 0.998), i * 4 + k + rng.uniform(-.015, .015), 0.15, -0.25 + .1 * p, 0.45)
+    bassline(s, ch, [(0, 3.4)], 0.28)
+    s.tune(suling, "G5 2 E5 1 G5 1 D5 3 r 1 C5 1 D5 1 E5 1.5 C5 .5 A4 3 r 1 G5 2 C6 1 G5 1 E5 1.5 D5 .5 B4 2 C5 1 A4 1 C5 1 F5 1 D5 3 r 1 E5 2 A5 1 G5 1 E5 2 B4 2 A4 1 C5 1 F5 1 E5 1 C5 3 r 1", 0, 0.18, 0.15, 0.75)
+    s.tune(bilah, "r 3 G6 1 r 4 r 3 E6 1 r 2 C6 1 r 1 " * 3, 0, 0.05, 0.5, 0.85, ring=4, soft=True)
+    for i in range(0, 48, 4): s.put(kocok(.1, 34), i + 2, 0.04, 0.4, 0.25)
+    return s.done(2.8)
+
+
 if __name__ == "__main__":
     out, which = sys.argv[1], sys.argv[2:]
-    for n in which or ["desa", "perkebunan", "pasar", "malam", "event", "penghargaan", "sungai", "hutan"]:
-        save(f"{out}/musik_{n}.ogg", globals()[n](), loud=0.13 if n not in ("malam", "hutan") else 0.1, peak=0.89)
+    for n in which or ["desa", "perkebunan", "pasar", "malam", "event", "penghargaan", "sungai", "hutan", "kafe", "senja"]:
+        save(f"{out}/musik_{n}.ogg", globals()[n](), loud=0.13 if n not in ("malam", "hutan", "senja", "kafe") else 0.1, peak=0.89)
         print(n)

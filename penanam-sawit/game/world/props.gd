@@ -5,7 +5,11 @@ extends Node
 const C := 256
 const SWAY := ["pohon", "semak", "pakis", "ilalang", "rumput", "pisang", "bambu", "keladi", "sawit"]
 
+## Tumbuhan kecil yang boleh dijarangkan. Tidak satu pun menghalangi jalan, jadi tidak ada dinding tak terlihat.
+const HIAS := ["semak", "rumput", "pakis", "ilalang", "keladi"]
+
 var sorted: Node2D
+var _lebat := 2
 var flat: Node2D
 var plant_mat: ShaderMaterial
 var active := {}                  ## Vector2i -> Array[Sprite2D]
@@ -40,6 +44,11 @@ static func key(nm: String) -> String:
 
 
 func update_view(r: Rect2) -> void:
+	var lebat := Settings.rinci("tanaman")
+	if lebat != _lebat:                                   # kerapatan diganti: semua potongan disusun ulang
+		_lebat = lebat
+		_view = Rect2i()
+		for k in active.keys(): _lepas(k)
 	r = r.grow_individual(90, 90, 90, 150)
 	var a := Vector2i((r.position / C).floor())
 	var b := Vector2i((r.end / C).floor())
@@ -50,13 +59,7 @@ func update_view(r: Rect2) -> void:
 	mark += 1
 	for k in active.keys():
 		if k.x < a.x or k.x > b.x or k.y < a.y or k.y > b.y:
-			for sp in active[k]:
-				sp.get_parent().remove_child(sp)
-				_pool.append(sp)
-				flags.erase(sp)
-				putar.erase(sp)
-				lampu.erase(sp)
-			active.erase(k)
+			_lepas(k)
 	for y in range(a.y, b.y + 1):
 		for x in range(a.x, b.x + 1):
 			var k := Vector2i(x, y)
@@ -64,6 +67,7 @@ func update_view(r: Rect2) -> void:
 				continue
 			var list: Array[Sprite2D] = []
 			for e in _by_chunk[k]:
+				if _lebat < 2 and jarang(e[0], int(e[1]) * 7 + int(e[2]) * 13, _lebat): continue
 				var sp: Sprite2D = _pool.pop_back() if not _pool.is_empty() else Sprite2D.new()
 				var nm: String = e[0]
 				Art.put(sp, key(nm))
@@ -81,6 +85,21 @@ func update_view(r: Rect2) -> void:
 				(sorted if int(e[3]) == 0 else flat).add_child(sp)
 				list.append(sp)
 			active[k] = list
+
+
+func _lepas(k: Vector2i) -> void:
+	for sp in active[k]:
+		sp.get_parent().remove_child(sp)
+		_pool.append(sp)
+		flags.erase(sp)
+		putar.erase(sp)
+		lampu.erase(sp)
+	active.erase(k)
+
+
+## Tumbuhan ini dihilangkan pada kerapatan `lebat` (1 sedang, 0 jarang)? Selalu tumbuhan yang sama, jadi tidak berkedip.
+static func jarang(nm: String, acak: int, lebat: int) -> bool:
+	return HIAS.any(func(h): return nm.begins_with(h)) and posmod(acak, 100) < (35 if lebat == 1 else 65)
 
 
 ## Benda tinggi yang menutupi pemain menjadi tembus pandang.

@@ -419,7 +419,7 @@ func refresh() -> void:
 func ke_panen() -> void:
 	var q := Tujuan._palm(ui.world, "panen")
 	if q == Vector2.INF: return
-	Sfx.play("ketuk", 0.7)
+	Sfx.play("klik", 0.7)
 	if q.distance_to(ui.world.player.pos) < 100.0:
 		ui.toast(Db.t("Pohonnya ada di dekatmu"), "siap_panen")
 		return
@@ -510,6 +510,7 @@ func _tulis_misi(judul_: String, ikon_: String, lines: Array) -> void:
 func _process(delta: float) -> void:
 	if ui.world == null:
 		return
+	modulate.a = move_toward(modulate.a, 0.0 if ui.world.sinema.aktif else 1.0, delta * 4.0)
 	var s := ui.world.sim.s
 	if _shown_money < 0.0:
 		_shown_money = s.money

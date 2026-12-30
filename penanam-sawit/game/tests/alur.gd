@@ -384,17 +384,17 @@ func _kendaraan() -> void:
 	yes(not s.vehicles.motor.mogok, "mogok diperbaiki")
 	await close_all()
 	# perahu hanya bisa ditinggalkan di tepi
-	w._dismount()
+	w.dismount()
 	await until(func(): return w.player.busy <= 0.0, "turun lagi")
 	yes(w.player.mount("perahu") == "" and w.player.afloat() and w.grid.is_water(w.player.pos), "perahu di air")
 	w.player.pos = w.grid.unstuck(Vector2(Db.map.sungai[30][0], 30 * 64), w.player.half, true)
-	yes(not w._dismount(), "tidak bisa turun di tengah sungai")
+	yes(not w.dismount(), "tidak bisa turun di tengah sungai")
 	Kendali.stick = Vector2.LEFT
 	for i in 40:
 		await _secs(0.3)
 		if w._shore(): break
 	Kendali.stick = Vector2.ZERO
-	yes(w._dismount() and not w.grid.is_water(w.player.pos), "turun di tepi sungai")
+	yes(w.dismount() and not w.grid.is_water(w.player.pos), "turun di tepi sungai")
 
 
 func _secs(t: float) -> void:

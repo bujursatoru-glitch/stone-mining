@@ -63,6 +63,11 @@ func tick(delta: float, s: GameState, size: Vector2, cam_: Vector2, fx: Fx, view
 				light.flash = 1.0
 			Sfx.play("petir", 0.9)
 			guntur.emit()
+	elif s.weather == "mendung" and s.langit.get("jenis", "") in ["petir", "deras"]:      # guruh jauh sebelum badainya sampai
+		_next_bolt -= delta
+		if _next_bolt <= 0.0:
+			_next_bolt = randf_range(14.0, 30.0)
+			Sfx.play("petir", 0.22)
 	if s.weather == "angin" and randf() < delta * 16.0:
 		fx.add("ui/daun_kecil", Vector2(view.position.x - 8, randf_range(view.position.y, view.end.y)), Vector2(randf_range(130, 210), randf_range(-14, 30)), 4.0, Color("cfe08a"))
 	elif s.weather == "kemarau" and randf() < delta * 3.0:
@@ -89,7 +94,7 @@ func _burung(delta: float, s: GameState, geser: Vector2) -> void:
 	_jeda_burung -= delta
 	if _jeda_burung <= 0.0 and _kawanan.is_empty():
 		_jeda_burung = randf_range(12.0, 26.0)
-		if rain <= 0.02 and Settings.tier() > 0 and maxf(Cahaya.senja(s.hour), Cahaya.fajar(s.hour)) > 0.25:
+		if rain <= 0.02 and Settings.rinci("vfx") > 0 and maxf(Cahaya.senja(s.hour), Cahaya.fajar(s.hour)) > 0.25:
 			var ke := 1.0 if s.hour > 12.0 else -1.0
 			var at := Vector2(-20.0 if ke > 0.0 else _size.x + 20.0, randf_range(0.10, 0.62) * _size.y)
 			for i in randi_range(5, 11):
@@ -118,7 +123,7 @@ func _draw_burung() -> void:
 
 
 func _draw_rain() -> void:
-	var n := int(DROPS * rain * [0.45, 0.75, 1.0][Settings.tier()])
+	var n := int(DROPS * rain * [0.45, 0.75, 1.0][Settings.rinci("vfx")])
 	var pts := PackedVector2Array()
 	for i in n:
 		var a := _drops[i] * _size

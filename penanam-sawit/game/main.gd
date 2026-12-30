@@ -105,7 +105,7 @@ func _new_form(slot: int) -> void:
 		while ui.busy(): ui.closed(ui.stack[-1])
 		Game.start_new(slot, a, b)
 		Setelan.pakai(Game.sim.s, f.pilih)
-		_enter()
+		await _masuk()
 		HalTawaran.tawarkan(ui)
 		ui.later(Dialog.new(ui, "pak_tani", [Db.t("Kamu %s, ya? Wajahmu mirip ayahmu. Selamat datang kembali di Desa Sotek.") % a, Db.t("Lima sawit peninggalan keluargamu masih berdiri di sebelah barat rumah. Dua sudah matang, buahnya merah."), Db.t("Kita mulai pelan-pelan. Ikuti papan latihan di kiri atas, saya tunggu di depan rumahmu.")]))
 	)
@@ -117,10 +117,23 @@ func _load(slot: int) -> void:
 	if err != "":
 		ui.toast(err, "seru")
 		return
-	_enter()
+	await _masuk()
 	if Game.boot_message != "":
 		ui.toast(Game.boot_message, "simpan")
 	HalTawaran.tawarkan(ui)
+
+
+## Masuk dunia di balik layar pemuatan. Uji langsung masuk supaya tidak menunggu gambar.
+func _masuk() -> void:
+	if get_tree().root.has_meta("tes"):
+		_enter()
+		return
+	get_viewport().gui_release_focus()               # tombol judul tidak boleh terpicu dua kali
+	var l := Memuat.new(Game.sim.s)
+	add_child(l)
+	await l.terlihat()
+	_enter()
+	l.usai()
 
 
 func _enter() -> void:
