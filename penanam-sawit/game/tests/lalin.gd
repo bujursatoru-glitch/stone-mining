@@ -233,6 +233,44 @@ func uji_pemain_di_jalan() -> bool:
 	return true
 
 
+## Truk yang sudah menepi untuk iring-iringan bertemu pemain di tepi jalan desa: ia mencari celah lain, dan yang di belakangnya ikut jalan lagi.
+func uji_pemain_menutup_tepi_jalan() -> bool:
+	await _dunia(9.0)
+	w.player.visible = true
+	for di: Vector2 in [Vector2(1052, 1468), Vector2(1052, 1478), Vector2(1052, 1490)]:
+		w.player.pos = di
+		_lihat(di)
+		_jalan(1.0)
+		var rombongan: Array = [w.traffic.per_id["truk_riski"], w.traffic.per_id["pickup_joko"]]
+		for i in 2:
+			var m: Mobil = rombongan[i]
+			m.pos = Vector2(900 - 130 * i, 1500)
+			m.ang = 0.0
+			m.st = "parkir"
+			w.traffic._angkat(m)
+			yes(w.traffic._berangkat(m, Vector2(2300, 1500), true), "berangkat ke timur")
+			m.salip = -13.0
+			m.mau_salip = -13.0
+			m.salip_sampai = m.at + 900.0
+		var sampai := [-1.0, -1.0]
+		var sentuh := [0]
+		var t := [0.0]
+		_jalan(45.0, func(d):
+			t[0] += d
+			w.player.pos = di
+			for i in 2:
+				if sampai[i] < 0.0 and rombongan[i].pos.x > 1130.0: sampai[i] = t[0]
+				var m: Mobil = rombongan[i]
+				if absf((di - m.pos).dot(m.depan())) < m.badan.x - 3.0 and absf((di - m.pos).cross(m.depan())) < m.badan.y - 1.0:
+					sentuh[0] += 1
+					if OS.has_environment("RINCI"): print("harusnya kosong: %s %s arah %.2f v%d salip %.0f/%.0f celah %.0f %s nekat %.1f tahan %.1f" % [rombongan[i].id, rombongan[i].pos.round(), rombongan[i].ang, rombongan[i].v, rombongan[i].salip, rombongan[i].mau_salip, rombongan[i].celah, rombongan[i].penghalang, rombongan[i].nekat, rombongan[i].tahan])
+			return sampai[0] > 0.0 and sampai[1] > 0.0)
+		yes(sampai[0] > 0.0 and sampai[1] > 0.0, "keduanya lewat walau pemain diam di %s: %s detik" % [di, sampai])
+		eq(sentuh[0], 0, "tanpa melindas pemain di %s" % di)
+		for m in rombongan: w.traffic._ke_parkir(m)
+	return true
+
+
 ## Pemain berdiri di lajur lawan, tepat di depan motor yang sedang menyalip: motornya kembali ke lajurnya, tidak menunggu selamanya.
 func uji_menyalip_bertemu_pemain() -> bool:
 	await _dunia(9.0)

@@ -43,6 +43,7 @@ var antre := false                 ## menunggu lampu merah, atau di belakang yan
 var pinggir := -1.0                ## sejauh ini menepi dari lajurnya saat singgah; -1 = ukuran bawaan
 var ujung := 0.0                   ## berhenti sekian px sebelum akhir lintasan karena tempat singgahnya terisi
 var macet := 0.0
+var tahan := 0.0                  ## lama tertahan tanpa sungguh maju. Tidak terulang saat ia mencoba sisi lain
 var klakson := 0.0
 var salip := 0.0                   ## geseran ke kanan saat mendahului, negatif saat menepi
 var mau_salip := 0.0

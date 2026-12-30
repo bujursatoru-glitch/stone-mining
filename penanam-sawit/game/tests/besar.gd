@@ -393,11 +393,19 @@ func uji_jadwal_kunjungan() -> bool:
 	return true
 
 
+## Tempat menonton di dekat acaranya, tetapi di luar badan jalan. Pemain yang mematung di tengah jalan diuji di `lalin`.
+func _tepi_jalan(p: Vector2, ke: Vector2) -> Vector2:
+	for i in 30:
+		var q := w.grid.unstuck(p.move_toward(ke, i * 6.0), Pemain.HALF)
+		if w.traffic.jalan.dekat(q, true, 400.0).get("jauh", 999.0) > 62.0: return q
+	return w.grid.unstuck(ke, Pemain.HALF)
+
+
 func uji_hari_kunjungan() -> bool:
 	await _siapkan_kunjungan(6.3)
 	var s := w.sim.s
 	var tamu: Array = Db.folk.tamu.map(func(d): return d.id)
-	w.player.pos = w.grid.unstuck(Vector2(-93, 1470), Pemain.HALF)
+	w.player.pos = _tepi_jalan(Vector2(-93, 1470), Vector2(-93, 1400))
 	s.player_pos = w.player.pos
 	var nakal := []
 	var jaga := func():
@@ -421,7 +429,8 @@ func uji_hari_kunjungan() -> bool:
 		for m in a.konvoi.mobil:
 			var c: Mobil = w.traffic.per_id[m[0]]
 			yes(c.st == "singgah" and c.pos.distance_to(Vector2(m[1], m[2])) < 60.0, "%s: %s terparkir di %s (%s)" % [a.id, m[0], c.pos.round(), c.st])
-		w.player.pos = w.grid.unstuck(Acara.pusat(a) + Vector2(0, 60), Pemain.HALF)
+		w.player.pos = _tepi_jalan(Acara.pusat(a) + Vector2(0, 60), Acara.pusat(a) - Vector2(0, 40))
+		if OS.has_environment("RINCI"): print("   pemain di tepi ", w.player.pos)
 		s.player_pos = w.player.pos
 	_sampai(18.0, jaga)
 	eq(nakal, [], "tamunya tidak pernah berkeliaran")

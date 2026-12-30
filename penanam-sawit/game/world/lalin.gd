@@ -17,6 +17,8 @@ const SIFAT := {
 	"bus": [124.0, "diesel", 14.0], "damkar": [150.0, "diesel", 14.0], "van": [132.0, "mobil", 12.0], "ambulans": [168.0, "mobil", 12.0],
 	"angkot": [136.0, "mobil", 12.0], "pickup": [130.0, "mobil", 12.0], "polisi": [150.0, "mobil", 12.0], "dinas": [146.0, "mobil", 12.0],
 	"mobil": [150.0, "mobil", 12.0], "perahu": [62.0, "perahu", 10.0]}
+const SISI := [36.0, 24.0, 52.0, -30.0]      ## geseran yang dicoba sopir untuk melewati yang menghalangi, dari yang paling biasa
+const BOSAN := 8.0                ## sesudah tertahan selama ini sopir puas dengan celah yang lebih sempit
 const HALAMAN := 520.0             ## halaman parkir terjauh dari jalan yang masih masuk akal
 const TEPI_PETA := {"utara": Vector2(3968, -60), "barat": Vector2(-3130, 1517), "timur": Vector2(9088, -60), "kebun_timur": Vector2(8570, 4301)}
 
@@ -371,6 +373,7 @@ func _berangkat(m: Mobil, ke: Vector2, singgah: bool, ang_akhir := NAN) -> bool:
 	m.salip = 0.0
 	m.mau_salip = 0.0
 	m.macet = 0.0
+	m.tahan = 0.0
 	m.celah = INF
 	_gambar(m)
 	return true
@@ -743,15 +746,18 @@ func _laju(m: Mobil, delta: float) -> void:
 		m.antre = true
 	if m.antre:
 		m.macet = 0.0
+		m.tahan = 0.0
 	elif top < 6.0 and m.celah < 30.0:
 		m.macet += delta
+		m.tahan += delta
 		_sabar(m)
 	elif m.v > 20.0:
 		m.macet = 0.0
+		m.tahan = 0.0
 	if m.mau_salip != 0.0 and m.at > m.salip_sampai:
 		var r0 := m.titik(m.at, m.seg)
 		var b0 := m.kotak(r0[0], (r0[1] as Vector2).angle()).grow(9)
-		if tampak.any(func(o): return o != m and b0.intersects((o as Mobil).kotak())):
+		if _senggol_pemain(m, 0.0, 70.0) or tampak.any(func(o): return o != m and b0.intersects((o as Mobil).kotak())) or w.penduduk.tampak.any(func(n): return _tersenggol(m, 0.0, n.pos, Vector2(3, 3), 24.0)):
 			m.salip_sampai = m.at + 12.0               # sebelahnya masih terisi: jangan masuk lajur dulu
 		else:
 			m.mau_salip = 0.0
@@ -831,12 +837,15 @@ func _lihat(m: Mobil) -> void:
 	_antre_singgah(m)
 	var tindih: Warga = null
 	var sapu: Warga = null
-	if m.v > 24.0 and m.seg < m.line.size():           # badan yang berbelok menyapu lebih lebar daripada pandangan lurus ke depan
-		for x in [m.v * 0.3, m.v * 0.6]:
+	var sapu_pemain := false
+	if m.seg < m.line.size() and (m.v > 24.0 or pl.visible and pl.pos.distance_squared_to(m.pos) < 8100.0):       # badan yang berbelok menyapu lebih lebar daripada pandangan lurus ke depan
+		for x in [maxf(m.v * 0.3, 8.0), maxf(m.v * 0.6, 18.0)]:
 			var r := m.titik(m.at + x, m.seg)
 			var ya: Vector2 = r[1]
 			if absf(ya.angle_to(f)) < 0.12: continue
 			var b2 := m.kotak(r[0] + Vector2(-ya.y, ya.x) * m.salip, ya.angle()).grow(4)
+			var tp: Vector2 = pl.pos - r[0] - Vector2(-ya.y, ya.x) * m.salip
+			if pl.visible and absf(tp.dot(ya)) < m.badan.x + 3.0 and absf(tp.cross(ya)) < m.badan.y + 4.0 and (pl.pos - m.pos).dot(f) > 0.0: sapu_pemain = true      # menurut badan yang miring, bukan kotak tegaknya
 			for n in w.penduduk.tampak:
 				if n._work != "atur" and n.pos.distance_squared_to(m.pos) < 22500.0 and b2.has_point(n.pos):
 					n.minggir(m, r[0], ya)
@@ -852,7 +861,10 @@ func _lihat(m: Mobil) -> void:
 		m.mau_salip = 34.0
 		m.salip_sampai = m.at + 230.0
 	m.celah = _periksa(m, benda, m.salip)
-	if sapu != null and m.nekat <= 0.0 and m.celah > 16.0:
+	if sapu_pemain and m.celah > 9.0:
+		m.celah = 9.0
+		m.penghalang = "pemain"
+	elif sapu != null and m.nekat <= 0.0 and m.celah > 16.0:
 		m.celah = 16.0
 		m.penghalang = "orang"
 		m.orang = sapu
@@ -876,19 +888,32 @@ func _lihat(m: Mobil) -> void:
 		m.salip_sampai = m.at + maxf(0.0, m.celah) + 150.0
 		m.celah = maxf(m.celah, 60.0)
 	if m.macet > 2.0 and m.mau_salip == 0.0 and m.celah < 40.0 and m.sisa() > (260.0 if m.penghalang == "mobil" else 170.0):
-		for geser in [36.0, 52.0, -30.0]:
+		for geser in SISI:
 			if _lapang(m, benda, geser):
 				m.mau_salip = geser
 				m.salip_sampai = m.at + maxf(0.0, m.celah) + 150.0
 				m.celah = _periksa(m, benda, geser)
 				break
 	elif m.macet > 2.0 and m.mau_salip != 0.0 and m.celah < 40.0:      # tertahan saat sedang mendahului: kembali ke lajurnya, atau cari sisi lain
-		for geser in [0.0, 52.0, -30.0]:
+		for geser in [0.0] + SISI:
 			if geser != m.mau_salip and _lapang(m, benda, geser):
 				m.mau_salip = geser
 				m.salip_sampai = m.at + 150.0
 				m.macet = -5.0                         # beri waktu bergeser dulu sebelum mempertimbangkan sisi lain
 				break
+	if m.nekat > 0.0 and m.penghalang != "pemain":     # nekat hanya terhadap kendaraan dan orang yang bisa melangkah sendiri, tidak pernah terhadap pemain
+		var tadi := [m.celah, m.penghalang, m.di_depan, m.orang]
+		var c := _periksa(m, benda.filter(func(b): return b[2] == "pemain"), m.salip)
+		if c < INF:
+			m.celah = c
+		else:
+			m.celah = tadi[0]
+			m.penghalang = tadi[1]
+			m.di_depan = tadi[2]
+			m.orang = tadi[3]
+		if sapu_pemain:
+			m.celah = minf(m.celah, 9.0) if m.penghalang == "pemain" else 9.0
+			m.penghalang = "pemain"
 
 
 ## Tempat singgahnya sedang dipakai kendaraan lain: berhenti di belakangnya.
@@ -931,20 +956,37 @@ func _periksa(m: Mobil, benda: Array, geser: float) -> float:
 	return INF
 
 
+## Titik itu berada di samping badan dan di arah gesernya: bergeser berarti menyenggolnya. Menjauh darinya selalu boleh. `depan` ikut menghitung yang masih sejauh itu di depan bemper.
+func _tersenggol(m: Mobil, geser: float, q: Vector2, r: Vector2, depan := 0.0) -> bool:
+	var t := m.titik(m.at, m.seg)
+	var d: Vector2 = t[1]
+	var to: Vector2 = q - t[0]
+	var maju := to.dot(d)
+	if maju > m.badan.x + r.x - 2.0 + depan or maju < 2.0 - m.badan.x - r.x:
+		return false
+	var x := to.dot(Vector2(-d.y, d.x)) - m.salip
+	return x * (geser - m.salip) > 0.0 and absf(x) < absf(geser - m.salip) + m.badan.y + r.y
+
+
+func _senggol_pemain(m: Mobil, geser: float, depan := 0.0) -> bool:
+	return w.player.visible and _tersenggol(m, geser, w.player.pos, w.player.half, depan)
+
+
 ## Boleh lewat di sisi itu: tidak ada rintangan, tidak keluar jalan, dan tidak ada yang datang dari depan.
 func _lapang(m: Mobil, benda: Array, geser: float) -> bool:
 	var lama := m.penghalang
 	var dia := m.di_depan
 	var siapa := m.orang
-	var bebas := _periksa(m, benda, geser) > 140.0
+	var lama_tahan := m.tahan > BOSAN
+	var bebas := _periksa(m, benda, geser) > (90.0 if lama_tahan else 140.0)
 	m.penghalang = lama
 	m.di_depan = dia
 	m.orang = siapa
-	if not bebas:
+	if not bebas or _senggol_pemain(m, geser):
 		return false
 	for o in tampak:
-		if o != m and o.st == "jalan" and o.depan().dot(m.depan()) < -0.4 and (o.pos - m.pos).dot(m.depan()) > 0.0 and o.pos.distance_to(m.pos) < 330.0 and geser > 0.0:
-			return false
+		if o != m and o.st == "jalan" and o.depan().dot(m.depan()) < -0.4 and (o.pos - m.pos).dot(m.depan()) > 0.0 and o.pos.distance_to(m.pos) < (190.0 if lama_tahan else 330.0) and geser > 0.0 and not (lama_tahan and o.v < 4.0):
+			return false                               # yang dari depan juga berdiri menunggu: salah satu harus lewat dulu
 	for x in [40.0, 80.0, 120.0]:
 		var r := m.titik(m.at + x, m.seg)
 		var d: Vector2 = r[1]
@@ -960,9 +1002,10 @@ func _sabar(m: Mobil) -> void:
 		w.suara_di("klakson", m.pos, 0.5)
 	if m.penghalang == "orang" and m.orang != null and m.macet > 0.5 and m.orang._nyebrang <= 0.0:
 		m.orang.minggir(m)
-	if m.penghalang != "pemain" and m.macet > (9.0 if m.penghalang == "orang" else 5.0):
+	if m.penghalang != "pemain" and (m.macet > (9.0 if m.penghalang == "orang" else 5.0) or m.tahan > BOSAN * 2.0):
 		m.nekat = 2.6
 		m.macet = 0.0
+		m.tahan = 0.0
 
 
 ## Klakson pemain: kendaraan yang menghalangi di dekatnya segera mencari jalan.
@@ -982,7 +1025,8 @@ func awas(at: Vector2, dir: Vector2) -> bool:
 		var f := m.depan()
 		var to := at - m.pos
 		var maju := to.dot(f)
-		if maju < -m.badan.x - 6.0 or maju > m.badan.x + (maxf(40.0, m.v * 1.1) if m.v > 24.0 else 4.0):
+		var diam := m.v < 4.0                          # mobil yang berdiri: cukup tidak menabrak badannya, seperti orang lewat di sela antrean
+		if maju < -m.badan.x - (1.0 if diam else 6.0) or maju > m.badan.x + (maxf(40.0, m.v * 1.1) if m.v > 24.0 else (1.0 if diam else 4.0)):
 			continue
 		var kanan := Vector2(-f.y, f.x)
 		var kini := to.dot(kanan)
