@@ -32,7 +32,8 @@ func _load(n: String) -> AudioStream:
 	return _bank[n]
 
 
-func play(n: String, vol := 1.0, pitch := 0.06) -> void:
+## `nada` menggeser tinggi suara, misalnya untuk membedakan suara orang.
+func play(n: String, vol := 1.0, pitch := 0.06, nada := 1.0) -> void:
 	if not enabled or Settings.values.efek * Settings.values.utama <= 0.01:
 		return
 	var now := Time.get_ticks_msec()
@@ -46,7 +47,7 @@ func play(n: String, vol := 1.0, pitch := 0.06) -> void:
 		if not p.playing:
 			p.stream = st
 			p.volume_db = linear_to_db(maxf(0.001, vol * Settings.values.efek * Settings.values.utama))
-			p.pitch_scale = 1.0 + randf_range(-pitch, pitch)
+			p.pitch_scale = nada * (1.0 + randf_range(-pitch, pitch))
 			p.play()
 			return
 

@@ -107,7 +107,9 @@ func uji_jarak_aman() -> bool:
 					hasil.siapa = "%s di %s oleh %s" % [m.id, at, m.penghalang]
 				if m.st == "jalan" and m.v > 14.0 and m.nekat <= 0.0:
 					for n in w.penduduk.tampak:
-						if m.kotak().grow(-3).has_point(n.pos): hasil.tabrak += 1
+						if m.kotak().grow(-3).has_point(n.pos):
+							hasil.tabrak += 1
+							if OS.has_environment("RINCI"): print("harusnya kosong: %s v%d di %s arah %.1f celah %.0f %s | %s %s anim %s jalan %d minggir %.1f nyebrang %.1f" % [m.id, m.v, m.pos.round(), m.ang, m.celah, m.penghalang, n.id, n.pos.round(), n.anim, n.path.size(), n._minggir, n._nyebrang])
 				for k in range(i + 1, l.size()):
 					hasil.pasang += 1
 					if m.kotak().grow(-4).intersects((l[k] as Mobil).kotak().grow(-4)):
@@ -121,6 +123,86 @@ func uji_jarak_aman() -> bool:
 	yes(hasil.tumpuk < hasil.pasang * 0.02, "kendaraan tidak bertumpuk: %d dari %d" % [hasil.tumpuk, hasil.pasang])
 	yes(hasil.macet < 15.0, "tidak macet selamanya: %.1f detik, %s" % [hasil.macet, hasil.siapa])
 	yes(hasil.tabrak < 12, "orang tidak dilindas: %d" % hasil.tabrak)
+	return true
+
+
+## Dari tempat mana pun kendaraan berangkat, rutenya mengikuti jalan sampai tujuan dan tidak memotong lahan.
+func uji_rute_utuh() -> bool:
+	await _dunia(9.0)
+	var tepi: Array = Lalin.TEPI_PETA.values()
+	var asal := tepi + [Vector2(-2874, 1450), Vector2(200, 1500), Vector2(3582, 2149), Vector2(6334, 894), Vector2(5789, 907), Vector2(-1404, 1536)]
+	var m: Mobil = w.traffic.per_id["lintas1"]
+	var kecil := 0
+	for a: Vector2 in asal:
+		for b: Vector2 in tepi:
+			if a.distance_to(b) < 100.0: continue
+			for arah in 4:
+				m.pos = a
+				m.ang = arah * PI * 0.5
+				m.st = "jalan"
+				if not w.traffic._berangkat(m, b, false): continue
+				kecil += 1
+				var jauh := 0.0
+				var di := Vector2.ZERO
+				var x := 0.0
+				while x < m.sisa():
+					var q: Vector2 = m.titik(x)[0]
+					var d: float = w.traffic.jalan.dekat(q, true, 1800.0, true).jauh
+					if d > jauh:
+						jauh = d
+						di = q
+					x += 60.0
+				yes(jauh < 80.0, "dari %s ke %s menghadap %d: keluar jalan sejauh %.0f di %s" % [a, b, arah, jauh, di.round()])
+	yes(kecil > 60, "cukup perjalanan dicoba: %d" % kecil)
+	return true
+
+
+## Jalan ditutup di ujung peta: kendaraan yang melintas memilih ujung lain, bukan menerobos lahan.
+func uji_ujung_tertutup() -> bool:
+	await _dunia(9.0)
+	var m: Mobil = w.traffic.per_id["lintas1"]
+	w.traffic.jalan.bebaskan([Vector2(-3000, 1522)])
+	m.pos = Lalin.TEPI_PETA.timur
+	m.st = "luar"
+	yes(not w.traffic._berangkat(m, Lalin.TEPI_PETA.barat, false), "ujung barat yang ditutup tidak dituju")
+	yes(w.traffic._berangkat(m, Lalin.TEPI_PETA.utara, false), "ujung lain tetap terbuka")
+	m.henti = ["barat"]
+	w.traffic._alihkan(m)
+	yes(m.henti[0] != "barat", "yang sudah di jalan dialihkan ke ujung lain: %s" % [m.henti])
+	w.traffic.jalan.bebaskan([])
+	return true
+
+
+## Orang yang sudah lama menunggu di tepi jalan diberi jalan oleh sopir yang masih cukup jauh untuk mengerem, tetapi tidak oleh yang sudah dekat.
+func uji_memberi_jalan() -> bool:
+	await _dunia(9.0)
+	var n: Warga = w.penduduk.per_id["bu_siti"]
+	var y := 1504 - Jaringan.LAJUR.kota
+	_lihat(Vector2(6420, 1504))
+	_jalan(1.0)
+	for e in [[150.0, true, true], [150.0, false, false], [40.0, true, false]]:      # [jarak mobil, meminta jalan, harus mengerem untuknya]
+		var m: Mobil = w.traffic.per_id["motor_kota"]
+		m.pos = Vector2(6420 - e[0], 1504)
+		m.ang = 0.0
+		m.st = "parkir"
+		w.traffic._angkat(m)
+		yes(w.traffic._berangkat(m, Vector2(7500, 1504), true), "berangkat")
+		m.v = 110.0
+		n.inside = false
+		n.naik = false
+		n.visible = true
+		n.pos = Vector2(6420, y - 24)
+		n.path = PackedVector2Array([Vector2(6420, 1504 + 62)])
+		n._nyebrang = 3.0 if e[1] else -1.0
+		if not n in w.penduduk.tampak: w.penduduk.tampak.append(n)
+		m.pos.y = y
+		w.traffic._lihat(m)
+		eq(m.penghalang == "orang" and m.orang == n and m.celah < 400.0, e[2], "mobil %d px, meminta %s" % [e[0], e[1]])
+		eq(n.sebrang().y > n.pos.y + 10.0, e[1], "titik yang dituju ada di lajur")
+	# meminta jalan hanya sesudah menunggu, dan tidak terus-menerus
+	n._nyebrang = -4.0
+	n._tunggu = 0.0
+	eq([n._tunggu > Warga.SABAR, Warga.SABAR > 0.8], [false, true], "tidak langsung melompat ke jalan")
 	return true
 
 

@@ -34,23 +34,29 @@ Klik tetikus hanya untuk antarmuka dan benda yang bisa dipakai; mengeklik tanah 
 baru dibuka dengan latihan empat belas langkah bersama Pak Tani. Petunjuknya mengikuti perangkat, dan bisa dilewati atau diulang
 dari halaman Cara bermain.
 
-Semua tombol keyboard, ukuran tombol sentuh, ukuran antarmuka, getar, suara, bahasa, mutu gambar, dan batas 30/60 FPS ada di Pengaturan. Mutu
-otomatis mengurangi partikel dan bayangan di perangkat yang berat, lalu mengunci 30 FPS kalau masih kurang.
+Pengaturan dibagi empat: Suara, Gambar, Kontrol, dan Kenyamanan. Di dalamnya ada volume terpisah, mutu hemat sampai tinggi beserta
+rincian bayangan, tanah, efek, tanaman, keramaian, ketajaman, dan jarak pandang, batas 30/60 FPS, tombol papan ketik, letak dan
+ukuran tombol sentuh yang bisa digeser sendiri, mode kidal, kontras tinggi, dan ukuran teks. Mutu otomatis mengurangi partikel dan
+bayangan di perangkat yang berat, lalu mengunci 30 FPS kalau masih kurang.
 
 ## Isi permainan
 
-- **Kebun**: tanam, siram, pupuk, sabit, semprot, panen, dan peremajaan pada 118 titik di lima lahan. Sebelas mutasi dari Uncommon sampai Ultimate yang bisa bergabung, mutu tanah, bedengan sayur, memancing, dan enam jenis ternak.
-- **Peta**: 416 petak lebarnya, tersambung tanpa layar muat: Desa Sotek, kota Etam, kebun rakyat dan kebun besar, pabrik, tambang, ladang minyak, pantai, hutan lindung, sungai, kampung nelayan, dan pelabuhan. 159 bangunan, 223 tempat bernama.
+- **Kebun**: tanam, siram, pupuk, sabit, semprot, panen, dan peremajaan pada 118 titik di lima lahan. Bibit yang dirawat berbuah sekitar hari ketiga, dan pohon yang siap panen diberi tanda di dunia, di layar, dan di halaman Kebun. Sebelas mutasi dari Uncommon sampai Ultimate yang bisa bergabung, mutu tanah, bedengan sayur, memancing, dan enam jenis ternak.
+- **Peta**: 416 petak lebarnya, tersambung tanpa layar muat: Desa Sotek, kota Etam, kebun rakyat dan kebun besar, pabrik, tambang, ladang minyak, pantai, hutan lindung, sungai, kampung nelayan, dan pelabuhan. 161 bangunan, 240 tempat bernama. Kopdes digambar menurut foto acuan.
 - **Waktu dan musim**: jam sampai tahun, kemarau, peralihan, hujan, dan cuaca ekstrem yang mengubah jalan, sungai, tanaman, dan kegiatan warga. Kurang tidur ada akibatnya, dan tidur tidak bisa dipakai melompati waktu terus-menerus.
-- **Warga**: 171 warga dan 21 tokoh dengan jadwal, pekerjaan, watak, kebutuhan, suasana hati, ingatan, dan 359 percakapan di antara mereka sendiri. Mereka memilih kegiatan menurut keadaannya, bertengkar dan berbaikan, serta menyebarkan kabar yang benar, kabar basi, dan salah paham. Semuanya berjalan di perangkat, tanpa layanan AI dari luar.
+- **Warga**: 177 warga dan 22 tokoh dengan jadwal, pekerjaan, watak, kebutuhan, suasana hati, ingatan, dan 371 percakapan di antara mereka sendiri. Mereka memilih kegiatan menurut keadaannya, bertengkar dan berbaikan, serta menyebarkan kabar yang benar, kabar basi, dan salah paham. Mereka juga bisa diajak bicara bebas dengan mengetik: sekitar 30 maksud dikenali, dan jawabannya hanya dari hal yang benar-benar mereka tahu. Semuanya berjalan di perangkat, tanpa layanan AI dari luar.
+- **Kejadian kecil**: anak yang diejek menangis lalu kembali bersama orang tuanya, orang tersandung, pusing, terserempet, dan mogok. Pemain bisa menolong, mengabaikan, atau ikut kena akibatnya.
+- **Tubuh pemain**: lapar, haus, kotor, lelah, dan sakit, dengan gerak makan, minum, mandi, dan mencuci tangan. Kopi Senja untuk makan dan nongkrong, Laundry Lisya milik Tante Lisya untuk baju kotor.
+- **Lemari**: 14 setelan, 6 aksesori, dan 8 gaya. Delapan setelan bertema presiden adalah karakter fiksi bergaya parodi yang ditawarkan kalau nama petaninya cocok, selalu dengan pratinjau dan persetujuan.
+- **Cahaya dan cuaca**: fajar sampai jam biru, bayangan lembut yang mengikuti matahari, mendung sebelum hujan, dan jalan yang tetap basah sesudahnya.
 - **Dunia yang berjalan sendiri**: sepuluh peristiwa harian dan sebelas acara gagasan warga (pernikahan, ulang tahun, temu petani, laga bola, promo pasar, dan lainnya) terjadi walau pemain diam. Semua punya sebab, orang, akibat, dan riwayat. Warga berteduh, minum, memeriksa kebun, dan menutup dagangan menurut cuaca.
-- **Handphone**: kontak, pesan, peta, uang, berita, kalender, cuaca, dan kamera.
+- **Handphone**: kontak, pesan, peta, uang, berita, kalender, cuaca, kamera, misi, dan TokTok: media sosial luring berisi video buatan warga, tempat pemain mengunggah, menyukai, mengomentari, dan mencari pengikut.
 - **Sebelas tokoh khusus**: Vina, Tio, Afan, Reza, Ariski, Bian, Riski Aditiya, Geral, Haqi, Bayu, dan Iky, masing-masing dengan cerita utama, sampingan, hubungan, acara, dan harian.
 - **Lembaga**: SDN 005, SMPN 7, dan SMAN 10 Penajam, dapur dan mobil MBG, Kopdes Merah Putih, puskesmas, rumah sakit, polisi, dan pemadam kebakaran.
 - **Pekerjaan**: 33 pekerjaan sampingan dengan sembilan jenis permainan kecil, upah, dan tingkat pengalaman.
 - **Kejadian**: kebakaran, banjir, kecelakaan, jalan rusak, listrik padam, pohon tumbang, dan longsor yang punya penyebab, penanganan, akibat, dan pemulihan. Penyelidikan pencurian TBS, laporan dana yang tidak cocok, dan pembalakan.
 - **Kehidupan bersama**: 40 acara, dari gotong royong, bazar malam, aksi damai, dan musyawarah sampai kunjungan presiden dalam cerita.
-- **Kendaraan**: sembilan milik pemain, serta angkot, bus sekolah, mobil MBG, ambulans, mobil dan motor polisi, pemadam, truk, dan perahu yang benar-benar berjalan. Angkot, bus, dan ojek bisa ditumpangi.
+- **Kendaraan**: sembilan milik pemain, serta angkot, bus sekolah, mobil MBG, ambulans, mobil dan motor polisi, pemadam, truk, dan perahu yang benar-benar berjalan. Mobil dan motor warga punya sopir, muatan, pelanggan, dan rute yang berganti tiap hari, dan sopirnya bisa diajak bicara. Angkot, bus, dan ojek bisa ditumpangi.
 - **Usaha**: harga yang rinciannya bisa dibaca, kontrak, pekerja, bangunan, izin, buku kas, properti, modal usaha, dan pajak rekaan. Pinjaman menuliskan bunga dan jumlah kembali sejak awal, dibatasi, dan tidak bisa menggulung.
 - **Cerita**: 19 misi kebun, 54 cerita bercabang, dan 20 keputusan yang akibatnya bisa datang berhari-hari kemudian. Melanggar hukum tidak pernah lebih menguntungkan.
 

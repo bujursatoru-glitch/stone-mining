@@ -130,6 +130,7 @@ func uji_permainan_berjalan() -> bool:
 	yes(Sfx._amb_goal.get("ombak", 0.0) > 0.4, "ombak terdengar di pantai")
 	for n in ["kafe", "cuci", "dapur", "bengkel", "sekolah", "ombak"]: yes(ResourceLoader.exists("res://audio/latar_%s.ogg" % n), "berkas suara " + n)
 	for n in ["kafe", "senja"]: yes(ResourceLoader.exists("res://audio/musik_%s.ogg" % n), "berkas musik " + n)
+	_suara_warga()
 	await _hujan()
 	await _tombol()
 	await _kamera()
@@ -138,6 +139,29 @@ func uji_permainan_berjalan() -> bool:
 	m.queue_free()
 	await _tunggu(3)
 	return true
+
+
+## Tangis dan tawa keluar bersama geraknya, tidak dari warga yang jauh, dan tidak bertumpuk.
+func _suara_warga() -> void:
+	for b in Warga.BERSUARA.values(): yes(ResourceLoader.exists("res://audio/%s.ogg" % b[0]), "berkas suara warga " + b[0])
+	var n: Warga = w.npcs[0]
+	var asal := n.pos
+	n.visible = true
+	n.inside = false
+	n.pos = w.player.pos + Vector2(900, 0)
+	n.set_anim("diam")
+	n.set_anim("tawa")
+	eq(n._suara_nanti, 0, "tawa di luar pendengaran tidak dibunyikan")
+	n.pos = w.player.pos + Vector2(40, 0)
+	n.set_anim("diam")
+	n.set_anim("tawa")
+	var nanti := n._suara_nanti
+	yes(nanti > Time.get_ticks_msec(), "tawa di dekat pemain dibunyikan")
+	n.set_anim("diam")
+	n.set_anim("tawa")
+	eq(n._suara_nanti, nanti, "tawa berikutnya menunggu jedanya")
+	n.set_anim("diam")
+	n.pos = asal
 
 
 ## Mendung dulu, rintik pertama turun saat pemain bangun, lalu reda. Warga di luar bereaksi dan jalannya masih basah.

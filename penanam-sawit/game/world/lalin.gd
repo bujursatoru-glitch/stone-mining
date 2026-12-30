@@ -17,6 +17,7 @@ const SIFAT := {
 	"bus": [124.0, "diesel", 14.0], "damkar": [150.0, "diesel", 14.0], "van": [132.0, "mobil", 12.0], "ambulans": [168.0, "mobil", 12.0],
 	"angkot": [136.0, "mobil", 12.0], "pickup": [130.0, "mobil", 12.0], "polisi": [150.0, "mobil", 12.0], "dinas": [146.0, "mobil", 12.0],
 	"mobil": [150.0, "mobil", 12.0], "perahu": [62.0, "perahu", 10.0]}
+const HALAMAN := 520.0             ## halaman parkir terjauh dari jalan yang masih masuk akal
 const TEPI_PETA := {"utara": Vector2(3968, -60), "barat": Vector2(-3130, 1517), "timur": Vector2(9088, -60), "kebun_timur": Vector2(8570, 4301)}
 
 var cars: Array[Mobil] = []
@@ -332,6 +333,8 @@ func _berangkat(m: Mobil, ke: Vector2, singgah: bool, ang_akhir := NAN) -> bool:
 	var l := _sungai(m, ke) if m.def.has("sungai") else jalan.lajur(m.pos, ke, grid)
 	if l.size() < 2:
 		return false
+	if not singgah and l[-1].distance_to(ke) > (60.0 if m.def.has("tepi") else HALAMAN) or m.def.has("tepi") and m.st == "luar" and l[0].distance_to(m.pos) > 60.0:
+		return false                                   # jalannya sedang ditutup: jangan memotong lewat lahan
 	var awal := PackedVector2Array([m.pos])
 	var masuk := m.pos.distance_to(l[0])
 	if masuk > 90.0:                                   # keluar dari halaman
@@ -346,7 +349,7 @@ func _berangkat(m: Mobil, ke: Vector2, singgah: bool, ang_akhir := NAN) -> bool:
 			for t in [0.25, 0.5, 0.75]:
 				awal.append(m.pos + f * sin(t * PI) * lebar * 0.75 + kanan * lebar * (0.5 - 0.5 * cos(t * PI)))
 		else:                                          # masuk ke lajur sedikit demi sedikit
-			while l.size() > 2 and (l[0].distance_to(m.pos) < 60.0 or (l[0] - m.pos).dot(dir) < 20.0) and l[0].distance_to(l[1]) < 90.0:
+			while l.size() > 2 and l[0].distance_to(m.pos) < 170.0 and (l[0].distance_to(m.pos) < 60.0 or (l[0] - m.pos).dot(dir) < 20.0) and l[0].distance_to(l[1]) < 90.0:      # hanya titik di dekatnya: jalan yang berbelok balik tidak ikut terpangkas
 				l.remove_at(0)
 			if l[0].distance_to(m.pos) < 60.0:
 				l[0] = l[0].move_toward(l[1], 60.0)
@@ -483,7 +486,10 @@ func _alihkan(m: Mobil) -> void:
 	if not m.perintah.is_empty():
 		_berangkat(m, m.perintah.ke, true)
 	elif m.def.has("tepi"):
-		_berangkat(m, TEPI_PETA[m.henti[0]], false)
+		for t in [m.henti[0]] + m.def.tepi:            # ujung jalannya tertutup: keluar lewat ujung lain
+			if _berangkat(m, TEPI_PETA[t], false):
+				m.henti = [t]
+				break
 	elif m.ke >= 0 and m.ke < m.henti.size() and not m.id.begins_with("w:"):
 		_berangkat(m, _letak(m.henti[m.ke]), true)
 
@@ -808,6 +814,7 @@ func _lihat(m: Mobil) -> void:
 	for n in w.penduduk.tampak:
 		if n._work != "atur" and n.pos.distance_squared_to(m.pos) < 30000.0:
 			benda.append([n.pos, 7.0, "orang", n])
+			if n._nyebrang > 0.0 and (n.pos - m.pos).dot(f) > m.badan.x + 14.0 + m.v * 0.35: benda.append([n.sebrang(), 7.0, "orang", n])      # masih cukup jauh untuk mengerem: beri jalan
 	for o in tampak:
 		if o != m and not o.def.has("sungai") and o.pos.distance_squared_to(m.pos) < 44100.0 and (o.nekat <= 0.0 or o.st != "jalan"):      # perahu lewat di bawah jembatan
 			for t in [-0.8, 0.0, 0.8]: benda.append([o.pos + o.depan() * o.badan.x * t, o.badan.y * 0.8, "mobil", o])
@@ -823,6 +830,17 @@ func _lihat(m: Mobil) -> void:
 	benda = benda.filter(func(b): return (b[0] - m.pos).dot(f) > 0.0)
 	_antre_singgah(m)
 	var tindih: Warga = null
+	var sapu: Warga = null
+	if m.v > 24.0 and m.seg < m.line.size():           # badan yang berbelok menyapu lebih lebar daripada pandangan lurus ke depan
+		for x in [m.v * 0.3, m.v * 0.6]:
+			var r := m.titik(m.at + x, m.seg)
+			var ya: Vector2 = r[1]
+			if absf(ya.angle_to(f)) < 0.12: continue
+			var b2 := m.kotak(r[0] + Vector2(-ya.y, ya.x) * m.salip, ya.angle()).grow(4)
+			for n in w.penduduk.tampak:
+				if n._work != "atur" and n.pos.distance_squared_to(m.pos) < 22500.0 and b2.has_point(n.pos):
+					n.minggir(m, r[0], ya)
+					sapu = n
 	if m.v > 3.0:                                      # orang di dekat badan kendaraan yang bergerak melangkah mundur
 		var b0 := m.kotak().grow(5)
 		var b1 := m.kotak().grow(1)
@@ -834,6 +852,10 @@ func _lihat(m: Mobil) -> void:
 		m.mau_salip = 34.0
 		m.salip_sampai = m.at + 230.0
 	m.celah = _periksa(m, benda, m.salip)
+	if sapu != null and m.nekat <= 0.0 and m.celah > 16.0:
+		m.celah = 16.0
+		m.penghalang = "orang"
+		m.orang = sapu
 	if tindih != null and m.nekat <= 0.0:              # berbelok sampai menyentuh orang: berhenti dulu
 		m.celah = 0.0
 		m.penghalang = "orang"
@@ -936,7 +958,7 @@ func _sabar(m: Mobil) -> void:
 	if m.penghalang == "pemain" and m.macet > 1.1 and m.klakson <= 0.0 and m.suara != "":
 		m.klakson = randf_range(4.0, 7.0)
 		w.suara_di("klakson", m.pos, 0.5)
-	if m.penghalang == "orang" and m.orang != null and m.macet > 0.5:
+	if m.penghalang == "orang" and m.orang != null and m.macet > 0.5 and m.orang._nyebrang <= 0.0:
 		m.orang.minggir(m)
 	if m.penghalang != "pemain" and m.macet > (9.0 if m.penghalang == "orang" else 5.0):
 		m.nekat = 2.6

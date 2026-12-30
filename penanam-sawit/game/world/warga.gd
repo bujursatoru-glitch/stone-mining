@@ -9,6 +9,9 @@ const LARI := 118.0
 const LEBAT := ["deras", "petir"]
 const BADAN := Vector2(8, 6)
 const ANGKUT := ["bawa", "dorong", "kotak"]
+## gerak: [suara, keras, jeda terpendek dalam milidetik]
+const BERSUARA := {"nangis": ["nangis", 0.6, 3200], "tawa": ["tawa", 0.42, 5000], "olok": ["tawa", 0.42, 5000], "ngopi": ["cangkir", 0.3, 9000]}
+const SABAR := 1.4                 ## detik menunggu di tepi jalan sebelum meminta jalan
 const DUDUK := ["ngopi", "duduk", "baca", "kelereng", "gendang", "gambus", "makan", "kantuk"]
 const DEPAN := [0, 1, 2, 6, 7]                 ## arah yang punya gambar bicara
 
@@ -50,6 +53,7 @@ var _buntu := ""                  ## tempat yang ternyata tidak terjangkau
 var _geser := 0.0
 var _tengok := 0.0
 var _tunggu := 0.0                 ## detik menunggu kendaraan lewat di tepi jalan
+var _nyebrang := -4.0              ## detik tersisa sopir memberi jalan; di bawah nol berarti jeda sebelum boleh meminta lagi
 var _minggir := 0.0                ## detik tersisa untuk menyingkir dari depan kendaraan
 var _sisi := Vector2.ZERO
 var _aksi := ""                   ## gerak spontan yang menyela kegiatan: tertawa, terkejut, tersandung
@@ -58,6 +62,7 @@ var _aksi_lama := 1.5
 var ke_mobil := false             ## sedang berjalan ke kendaraannya sendiri
 var peran := {}                   ## perannya di acara yang dihadiri, dari data/acara.json
 var alas := 0.0                   ## berdiri sekian pixel lebih tinggi, misalnya di atas panggung
+var _suara_nanti := 0             ## milidetik paling cepat ia boleh bersuara lagi
 var _santai := false              ## acaranya tanpa naskah, jadi yang hadir bebas mengobrol
 var _arah_untuk := ""             ## kegiatan dan tempat yang sudah dihitung arahnya
 var _awal := []                    ## [rencana sekarang, rencana berikutnya, kegiatan] kalau turun dari tumpangan lebih awal
@@ -89,6 +94,22 @@ func bisa(a: String) -> String:
 
 func anak() -> bool:
 	return gaya in NpcLogic.ANAK
+
+
+## Suara yang keluar bersama geraknya: tangis, tawa, denting cangkir. Makin jauh makin pelan, dan tiap orang punya tinggi suara sendiri.
+func set_anim(a: String) -> void:
+	if a != anim and BERSUARA.has(a) and visible and not inside: _bersuara(a)
+	super(a)
+
+
+func _bersuara(a: String) -> void:
+	var b: Array = BERSUARA[a]
+	var kini := Time.get_ticks_msec()
+	if kini < _suara_nanti or p == null or p.w == null: return
+	var v := clampf(1.15 - pos.distance_to(p.w.player.pos) / 420.0, 0.0, 1.0)
+	if v <= 0.05: return
+	_suara_nanti = kini + int(b[2])
+	Sfx.play(b[0], v * float(b[1]), 0.03, 1.0 if a == "ngopi" else (0.92 + float(absi(id.hash()) % 23) * 0.01) * (1.3 if anak() and a == "tawa" else 1.0))
 
 
 ## Tinggi badan dalam pixel, untuk letak balon ucapan.
@@ -349,12 +370,16 @@ func oleng(arah: Vector2) -> void:
 
 
 ## Diminta memberi jalan oleh kendaraan yang tertahan: melangkah ke luar lajurnya lalu menunggu sebentar.
-func minggir(m: Mobil) -> void:
-	if _minggir > 1.9 or anim in DUDUK or _work == "atur":
+## Titik di depan orang yang sedang meminta jalan, atau tempatnya berdiri kalau tidak.
+func sebrang() -> Vector2:
+	return pos + (path[0] - pos).normalized() * 22.0 if _nyebrang > 0.0 and not path.is_empty() else pos
+
+
+func minggir(m: Mobil, at := m.pos, f := m.depan()) -> void:
+	if _minggir > 1.9 or anim in DUDUK and kursi >= 0 or _work == "atur":
 		return
-	var f := m.depan()
 	var kanan := Vector2(-f.y, f.x)
-	var t := (pos - m.pos).dot(kanan)
+	var t := (pos - at).dot(kanan)
 	for k in [1.0 if t >= 0.0 else -1.0, -1.0 if t >= 0.0 else 1.0]:
 		var q: Vector2 = pos + kanan * (k * (m.badan.y + 16.0) - t)
 		if not grid.blocked(q, BADAN):
@@ -394,12 +419,14 @@ func _jalan(delta: float, s: GameState, near: bool) -> void:
 	var v := LARI if gegas else (GEGAS if s.weather in LEBAT else JALAN)
 	var step := v * delta
 	if near:                                          # tengok dulu sebelum menyeberang
+		_nyebrang -= delta
 		_tengok -= delta
 		if _tengok <= 0.0:
 			_tengok = 0.12
 			_tunggu = _tunggu + 0.12 if p.w.traffic.awas(pos, (path[0] - pos).normalized()) else 0.0
+			if _tunggu > (0.2 if gaya == "tamu" else SABAR) and _nyebrang <= (-0.6 if gaya == "tamu" else -4.0): _nyebrang = 3.4      # sudah lama menunggu: minta jalan, sopir yang jauh melambat. Rombongan tamu selalu didahulukan
 		if _tunggu > 0.0 and _tunggu < 5.0:
-			set_anim("bawa_diam" if _membawa and punya("bawa_diam") else "diam")
+			set_anim("bawa_diam" if _membawa and punya("bawa_diam") else ("lambai" if _nyebrang > 0.0 and punya("lambai") else "diam"))
 			advance(delta)
 			return
 	if not near and path.size() > 6:

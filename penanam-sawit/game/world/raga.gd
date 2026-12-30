@@ -115,7 +115,7 @@ func makan(id: String) -> String:
 		return ""
 	var g: String = m[2]
 	if w.player.duduk: g = {"ngemil": "makan_s", "minum_s": "ngopi"}.get(g, g)
-	urut([["ambil", 0.55, 1, Sfx.play.bind("ambil", 0.5)], [g, 2.6 if g != "makan_s" else 3.4, 2, Sfx.play.bind("makan", 0.7), telan]])
+	urut([["ambil", 0.55, 1, Sfx.play.bind("ambil", 0.5)], [g, 2.6 if g != "makan_s" else 3.4, 2, Sfx.play.bind("cangkir" if g == "ngopi" else "makan", 0.7), telan]])
 	return ""
 
 
@@ -296,7 +296,7 @@ func _di_kafe(delta: float) -> void:
 	if m.is_empty():
 		Kafe.santap(w.sim)
 		return
-	urut([[{"ngemil": "makan_s", "minum_s": "ngopi"}.get(m.isi[2], m.isi[2]), 3.4, 2, Sfx.play.bind("makan", 0.6), func():
+	urut([[{"ngemil": "makan_s", "minum_s": "ngopi"}.get(m.isi[2], m.isi[2]), 3.4, 2, Sfx.play.bind("cangkir" if m.isi[2] == "minum_s" else "makan", 0.6), func():
 		var r := Kafe.santap(w.sim)
 		if not _saji.is_empty(): _saji.pop_front().queue_free()
 		if r.is_empty(): return

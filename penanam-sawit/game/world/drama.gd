@@ -321,8 +321,7 @@ func anak_menangis(k: Warga, p: Warga, o: Warga) -> void:
 		["gerak", k, "sedih"], ["kata", k, d.korban, 2.0], ["gerak", p, "tawa", 1.0],
 		["lalu", func():
 			_rasa(k, "sedih", 0.8)
-			_saksi(k.pos, [k, p], d.saksi, "bingung")
-			Sfx.play("nangis", 0.5)],
+			_saksi(k.pos, [k, p], d.saksi, "bingung")],
 		["gerak", k, "nangis"], ["kata", k, d.nangis, 1.6],
 		["bantu", k, Db.t("Tenangkan %s") % k.def.nama, "hati", _tenangkan.bind(k, p), 7.0],
 		["lalu", _mengadu.bind(k, p, o)]])

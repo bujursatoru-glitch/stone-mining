@@ -141,7 +141,7 @@ func uji_anak_aman() -> bool:
 func uji_dapur_mbg() -> bool:
 	await _dunia(4.4, true, 16)
 	var s := w.sim.s
-	w.player.pos = Vector2(200, 1500)
+	w.player.pos = w.grid.unstuck(Vector2(200, 1424), Pemain.HALF)      # di tepi, bukan di tengah jalan
 	eq(Db.mbg.tahap.map(func(t): return t.nama).size(), 5, "lima tahap kerja: %s" % [Db.mbg.tahap.map(func(t): return t.nama)])
 	for e in [["koki", "koki_mbg"], ["petugas dapur dan distribusi", "bagi_mbg"], ["pengemudi", "sopir_mbg"]]:
 		yes(Db.folk.orang.any(func(o): return o.get("peran", "") == e[1]), "ada " + e[0])

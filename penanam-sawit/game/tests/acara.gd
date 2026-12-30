@@ -352,7 +352,8 @@ func uji_bekal() -> bool:
 		if b.get("dampak", {}).has("amal"):
 			yes(int(s.lapor.amal) >= amal + int(a.dampak.amal) + int(b.dampak.amal), a.id + ": donasinya bertambah")
 		if b.get("dampak", {}).has("sempadan"):
-			yes(s.bank.size() == bank + int(a.dampak.sempadan) + int(b.dampak.sempadan), a.id + ": sempadannya lebih rapat")
+			var ruang: int = Db.map.sempadan.size() - Acara.SEMPADAN_MISI + int(s.stat("sempadan"))      # sisanya untuk misi pemain
+			yes(s.bank.size() == mini(bank + int(a.dampak.sempadan) + int(b.dampak.sempadan), maxi(bank, ruang)) and s.bank.size() > bank + int(a.dampak.sempadan), a.id + ": sempadannya lebih rapat")
 		for k in b.get("dampak", {}).get("sementara", {}):
 			yes(Cerita.pengali(s, k) < 1.0, "%s: %s terasa sesudahnya" % [a.id, k])
 		s.day += 1
