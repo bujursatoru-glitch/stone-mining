@@ -115,6 +115,8 @@
   }
  },
  "gaya": {
+  "kafe": {"umur": [21, 48], "uang": "cukup", "sifat": {"ramah": 0.75, "rajin": 0.75}, "hobi": ["meracik minuman baru", "menebak pesanan orang", "mendengar lagu lama"], "benci": ["gelas retak", "kursi yang tidak dirapikan"], "cita": ["Punya kedai sendiri", "Ikut lomba meracik kopi"]},
+  "kreator": {"umur": [17, 23], "uang": "sederhana", "sifat": {"ceria": 0.65, "usil": 0.6}, "hobi": ["membuat video pendek", "mencari cahaya bagus", "menonton ulang videonya sendiri"], "benci": ["sinyal hilang", "kuota habis"], "cita": ["Videonya ditonton satu kabupaten", "Dikenal karena karyanya, bukan karena jatuhnya"]},
   "murid_sd": {
    "umur": [7, 12],
    "uang": "cukup",
@@ -476,6 +478,7 @@
   }
  },
  "orang": {
+  "lisya": {"umur": 46, "uang": "cukup", "sifat": {"ramah": 0.9, "ceria": 0.8, "rajin": 0.9, "marah": 0.25, "usil": 0.55}, "hobi": "mengumpulkan kaos kaki tanpa pasangan", "benci": "noda getah yang sudah kering", "cita": "Membuka cabang laundry di kota, dengan jemuran di atap"},
   "pak_tani": {
    "umur": 63,
    "uang": "cukup",
@@ -832,10 +835,10 @@
   "kaya": "Kaya"
  },
  "tempat": {
-  "makan": ["warung", "kios_desa", "rumah_makan", "kopi", "pasar_los", "warung_a", "warung_b", "pelelangan", "rumah_vina"],
-  "minum": ["warung", "kopi", "kios_pantai", "kios_desa", "warung_a"],
+  "makan": ["warung", "kafe", "kios_desa", "rumah_makan", "kopi", "pasar_los", "warung_a", "warung_b", "pelelangan", "rumah_vina"],
+  "minum": ["warung", "kafe", "kopi", "kios_pantai", "kios_desa", "warung_a"],
   "tenang": ["surau", "taman", "pantai", "masjid", "kolam", "dermaga_desa", "telaga", "dermaga_nelayan"],
-  "ramai": ["lapangan", "pasar_baru", "taman", "pantai", "alun_alun", "pasar_kab", "lapangan_desa"],
+  "ramai": ["lapangan", "kafe", "pasar_baru", "taman", "pantai", "alun_alun", "pasar_kab", "lapangan_desa"],
   "main": ["lapangan", "lapangan_desa", "taman", "pantai", "alun_alun"]
  },
  "alasan": {

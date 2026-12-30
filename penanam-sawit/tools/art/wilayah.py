@@ -96,14 +96,14 @@ bld[:] = [b for b in bld if b['id'] != 'gapura'] + [b for b in bld if b['id'] ==
 for id_, x, y in (('gudang', 6.4, 53.6), ('timbang', 12.4, 53.6), ('garasi', 18.8, 53.6), ('kantor', 6.4, 60), ('mess', 12.6, 60), ('pabrik_mini', 18.8, 60)): lots.append(dict(id=id_, x=round(x * T), y=round(y * T))); blok(x - 3, y - 4, x + 3, y + 1); padat(x * T - 15, y * T - 6, 30, 7)
 
 # ================================================================ desa barat: Kopdes, puskesmas, SDN 005, masjid, pasar, dapur MBG
-gedung('kopdes', 'kopdes', -3.4, 43.2, 'Kopdes Merah Putih', 16); gedung('gudang_kopdes', 'gudang_kopdes', -11.6, 43, 'Gudang Kopdes'); gedung('puskesmas', 'puskesmas', -18.2, 43, 'Puskesmas Sotek')
+gedung('kopdes', 'kopdes', -3.4, 43.2, 'Kopdes Merah Putih', -39); gedung('gudang_kopdes', 'gudang_kopdes', -11.6, 43, 'Gudang Kopdes'); gedung('puskesmas', 'puskesmas', -18.2, 43, 'Puskesmas Sotek')
 gedung('sd_kelas', 'kelas_sd', -45.6, 36.3, 'SDN 005 Penajam', -28 + 88); gedung('sd_kelas2', 'kelas_sd', -33.5, 36.3, 'SDN 005 Penajam', -28); gedung('sd_guru', 'guru_sd', -55, 39.8, 'Ruang Guru SDN 005'); gedung('sd_kantin', 'kantin', -29.6, 41.4, 'Kantin SDN 005'); gedung('sd_gerbang', 'gerbang_sd', -44, 45.2, 'Gerbang SDN 005', kotak=[(-74, -5, 16, 9), (58, -5, 16, 9)])
 pagar('sd', -57.6, 45.2, -26.6, 45.2, [(-46.4, -41.6)]); pagar('sd', -57.6, 35.2, -57.6, 45.2); pagar('sd', -26.4, 35.2, -26.4, 45.2)
 gedung('halte_desa', 'halte', 3.7, 45, 'Halte Desa'); gedung('masjid', 'masjid', -70.4, 42.8, 'Masjid Jami Sotek'); gedung('rumah_k', 'rumah_i', -80, 43.4, 'Rumah Warga'); gedung('rumah_l', 'rumah_j', -86, 43.4, 'Rumah Warga', -22); gedung('pos_ronda', 'pos_ronda', -63.2, 44.4, 'Pos Ronda')
 gedung('rumah_m', 'rumah_h', -84.2, 33.4, 'Rumah Warga', -31); gedung('rumah_n', 'rumah_g', -77.2, 33.4, 'Rumah Warga', -38); gedung('rumah_vina', 'rumah_vina', -69.4, 33.4, 'Rumah Vina', 36)
 gedung('rumah_o', 'rumah_f', -18.8, 33.4, 'Rumah Warga', -34); gedung('rumah_p', 'rumah_c', -12, 33.3, 'Rumah Warga'); gedung('rumah_q', 'rumah_a', -5.4, 33.4, 'Rumah Warga', -26)
 gedung('los_desa', 'los_desa', -15.4, 56, 'Pasar Desa Sotek'); gedung('kios3', 'kios3', -8.4, 57, 'Kios Sayur'); gedung('kios4', 'kios4', -5.4, 57, 'Kios Buah'); gedung('kios5', 'kios5', -2.4, 57, 'Kios Bumbu')
-gedung('dapur_mbg', 'dapur_mbg', -29.8, 56, 'Dapur MBG', -92); gedung('panggung', 'panggung', -37.6, 53, 'Panggung Desa')
+gedung('dapur_mbg', 'dapur_mbg', -29.8, 56, 'Dapur MBG', 0); gedung('panggung', 'panggung', -37.6, 53, 'Panggung Desa')
 gedung('rumah_r', 'rumah_f', -86, 57.2, 'Rumah Warga', -34); gedung('rumah_s', 'rumah_b', -79.4, 57.2, 'Rumah Warga', 40); gedung('rumah_t', 'rumah_d', -72.8, 57.2, 'Rumah Warga', 20); gedung('rumah_u', 'rumah_e', -66.4, 57.2, 'Rumah Warga', -30)
 gedung('saung', 'saung', -77.4, 70.4, 'Saung Sawah'); gedung('saung2', 'saung', -43.4, 68.4, 'Saung Sawah'); gedung('rumah_v', 'rumah_i', -8, 78.6, 'Rumah Warga'); gedung('rumah_w', 'rumah_d', -30.6, 84.4, 'Rumah Warga', 20)
 
@@ -153,7 +153,7 @@ tambat = [[round(x * T), round(y * T)] for x, y in ((kanan(75.8) - 2.2, 75.8), (
 # ================================================================ tempat bernama
 tempat.update(rumah=[17, 45], kebun=[24.6, 38], toko=[47.6, 46], balai=[61.4, 45.4], lapak=[36.4, 56.2], bengkel=[43.8, 56.4], pembibitan=[58.6, 56.4], penyuluh=[66.6, 36], rumah_tani=[66.4, 57], hutan=[53.4, 16.8], jembatan=[jemb['x0'] - 1.4, 47.4], kantor_kab=[134.4, 45], pabrik=[142.2, 28.8], pasar_kab=[152.6, 42.4], pelabuhan=[107.4, 74.4], lapangan=[55, 50.4],
               sawah=[64.4, 60.8], kebun_barat=[29.4, 74.8], kebun_selatan=[41.6, 75.6], lahan_timur=[128.4, 77.4], sungai=[90.4, 53.6], warung=[73, 56.8], surau=[89.4, 45.2], barak=[146.6, 68], spbu=[108.4, 45.6], peron=[134, 28.4], pos_hutan=[47, 17.2], menara=[60.4, 17.6], sumur=[25.6, 41.6], kebun_tua=[69, 80], kebun_inti=[20, 92.4], pasar_desa=[47.6, 46.4], kota=[139, 47], dermaga_desa=[kiri(53) - .8, 53.6],
-              halte_desa=[3.7, 46], kopdes=[-2.6, 45], gudang_kopdes=[-11.6, 44.6], puskesmas=[-18.2, 45], sd=[-44, 43], sd_lapangan=[-44, 41], sd_gerbang=[-44, 46], sd_kantin=[-30, 43], sd_main=[-35, 42.6], sd_guru=[-55, 41.4], masjid=[-70.4, 44.8], pos_ronda=[-63.2, 45.4], pasar_baru=[-13, 57.6], kios_desa=[-5.4, 58.4], dapur_mbg=[-32.6, 57.6], dapur_muat=[-27.6, 57.8], panggung=[-37.6, 55.4], lapangan_desa=[-49.6, 54], sawah_barat=[-76, 72], sawah_barat2=[-44, 70], kolam=[-16.8, 65.2], saung=[-77.4, 71.4], ladang=[-34, 86],
+              halte_desa=[3.7, 46], kopdes=[-4.6, 45], gudang_kopdes=[-11.6, 44.6], puskesmas=[-18.2, 45], sd=[-44, 43], sd_lapangan=[-44, 41], sd_gerbang=[-44, 46], sd_kantin=[-30, 43], sd_main=[-35, 42.6], sd_guru=[-55, 41.4], masjid=[-70.4, 44.8], pos_ronda=[-63.2, 45.4], pasar_baru=[-13, 57.6], kios_desa=[-5.4, 58.4], dapur_mbg=[-29.8, 57.6], dapur_muat=[-27.6, 57.8], panggung=[-37.6, 55.4], lapangan_desa=[-49.6, 54], sawah_barat=[-76, 72], sawah_barat2=[-44, 70], kolam=[-16.8, 65.2], saung=[-77.4, 71.4], ladang=[-34, 86],
               smp=[111.6, 62], smp_lapangan=[112, 61], smp_gerbang=[111.8, 65.6], smp_kantin=[117, 61], smp_guru=[106.6, 61.4], sma=[198, 24.6], sma_lapangan=[198, 22], sma_gerbang=[198, 27.4], sma_kantin=[206.2, 22], sma_guru=[189.8, 22.4],
               polisi=[191.6, 43.4], damkar=[202, 43.6], rumah_sakit=[220.4, 43.6], swalayan=[252.4, 42.8], apotek=[231.2, 44.8], koran=[233.6, 44.8], terminal=[172.6, 75], apartemen=[191, 74], losmen=[206.4, 58.8], rumah_makan=[231, 58.8], bengkel_kota=[168, 58.4], sasana=[246.4, 58.8], taman=[219.4, 53], kantor_tio=[167.4, 26.8], kantor_bian=[175.8, 26.8], bank=[171.4, 44.8], kopi=[196.4, 58.8], halte=[179, 45], halte2=[236.4, 59], kantor_dinas=[256.2, 59], perumahan=[224, 87], alun_alun=[226, 99],
               kantor_riski=[-52, 102], gudang_riski=[-40.6, 101.8], timbang_riski=[-33, 101], kebun_riski=[-58.4, 116], kebun_riski2=[-20.2, 138], kebun_bian=[201, 114.4], gudang_bian=[212, 114], kebun_bian2=[206, 118.4], proyek=[198.4, 104.9], proyek_bata=[207.9, 103.6], tambang=[131, 116.4], tambang_lubang=[146, 131], tambang_timbun=[160, 117.4], konservasi=[59.4, 127.4], pembalakan=[36, 136], hutan_selatan=[52, 131], pelelangan=[113, 134.6], dermaga_nelayan=[kanan(141) + 1.6, 141.2], kampung_nelayan=[115, 138.4], bukit_barat=[-24, 22], telaga=[-70, 18.6],
@@ -164,7 +164,7 @@ area.update(sd_lapangan=(-52, 38.4, -38, 44), sd_main=(-37.6, 40, -31.6, 44.2), 
             pantai=(304.6, 52.6, 308.4, 72), kandang=(11.4, 35.6, 20, 38.6), panggung_pantai=(286.8, 68.6, 301, 73.4), ladang_minyak=(268.6, 85, 280.4, 101), kawasan_timur=(266.8, 43.8, 301, 45.4), bukit_kencana=(287, 23.6, 300, 26), bakau=(276, 120, 299, 144), lapangan=(53, 49, 57, 52))
 
 # tempat parkir kendaraan dinas: x, y, arah 0..15 (4 = kanan)
-parkir.update(polisi=[197, 43.6, 4], motor_polisi=[187.6, 43.4, 0], damkar=[200.8, 43.4, 0], damkar2=[204.8, 43.4, 0], ambulans=[227.4, 43.4, 4], ambulans_desa=[-14, 45.2, 4], mbg=[-29.4, 58.4, 4], bus_sekolah=[168, 78, 4], angkot=[166, 75.4, 4], angkot2=[177.6, 75.4, 4], bus=[172, 80, 4], pickup_kopdes=[-8, 45.6, 4], truk_riski=[-36, 103.6, 4], truk_bian=[216, 115.6, 4], truk_tambang=[142, 117.2, 4], truk_tambang2=[166, 118, 12], perahu_nelayan=[kanan(143) - 3.4, 143, 8], pickup_bayu=[286.6, 44.2, 4], truk_tangki=[297.6, 86.4, 4], truk_tangki2=[290, 92, 4])
+parkir.update(polisi=[197, 43.6, 4], motor_polisi=[187.6, 43.4, 0], damkar=[200.8, 43.4, 0], damkar2=[204.8, 43.4, 0], ambulans=[227.4, 43.4, 4], ambulans_desa=[-14, 45.2, 4], mbg=[-27.6, 58.5, 4], bus_sekolah=[168, 78, 4], angkot=[166, 75.4, 4], angkot2=[177.6, 75.4, 4], bus=[172, 80, 4], pickup_kopdes=[.4, 45.4, 4], truk_riski=[-36, 103.6, 4], truk_bian=[216, 115.6, 4], truk_tambang=[142, 117.2, 4], truk_tambang2=[166, 118, 12], perahu_nelayan=[kanan(143) - 3.4, 143, 8], pickup_bayu=[286.6, 44.2, 4], truk_tangki=[297.6, 86.4, 4], truk_tangki2=[290, 92, 4])
 
 # ================================================================ sawah petak: (x0, y0, x1, y1, tahap 0 baru tanam, 1 hijau, 2 menguning)
 PLOT += [(56, 59.4, 61.4, 62.0, 1), (62, 59.2, 67.6, 61.9, 0), (68.2, 59.4, 73.4, 62.2, 2), (56.4, 62.5, 61.8, 64.4, 0), (62.4, 62.4, 67.4, 64.0, 2), (30.2, 59.4, 35.4, 61.8, 0), (36, 59.4, 41.6, 62, 1), (42.2, 59.4, 47, 62.2, 1), (31, 62.3, 36, 64, 2)]
@@ -174,3 +174,21 @@ for x0, x1, kolom, y0, baris in ((-94.6, -79.4, 3, 63, 4), (-75.4, -62.4, 2, 63,
         for j in range(baris):
             g_ = .22 * math.sin(i * 1.7 + j); PLOT.append((x0 + i * w + .16, y0 + j * 3.02 + g_, x0 + (i + 1) * w - .16, y0 + (j + 1) * 3.02 - .32 + g_, (i + j * 2 + int(x0)) % 3))
 for q in PLOT: blok(q[0] - .5, q[1] - .5, q[2] + .5, q[3] + .5)
+
+
+# ================================================================ susulan: dipasang setelah tumbuhan disebar, supaya dunia di luar bidangnya tidak berubah
+KAFE_MEJA = [(34.0, 43.7), (36.2, 43.7), (34.0, 45.0), (36.2, 45.0)]
+
+
+def susulan():
+    """Kopi Senja, Laundry Lisya, dan bilik mandi di rumah."""
+    bersihkan(26.6, 40.8, 43.2, 45.2); bersihkan(22.8, 40.6, 24.8, 42.6)
+    HALAMAN_.append((26.8, 41.6, 43.4, 47)); lantai(32.4, 42.9, 37.4, 45.7, PAVING, 12, .3); lantai(26.9, 43.2, 32.6, 44.6, PAVING, 10, .3); lantai(37.6, 43.2, 43, 44.7, PAVING, 10, .3)
+    gedung('kafe', 'kafe', 29.8, 43.3, 'Kopi Senja', 0); gedung('laundry', 'laundry', 40.3, 43.3, 'Laundry Lisya', 28)
+    for i, (x, y) in enumerate(KAFE_MEJA): S('meja_kafe' if i % 3 != 1 else 'meja_kafe_k', x, y, (16, 7)); S('kursi_kafe', x - .72, y + .02); S('kursi_kafe', x + .72, y + .02)
+    S('lampu_untai', 35.1, 42.95, None); padat(35.1 * T - 46, 42.95 * T - 4, 5, 4); padat(35.1 * T + 41, 42.95 * T - 4, 5, 4); S('lampu_untai', 35.1, 45.75, None); padat(35.1 * T - 46, 45.75 * T - 4, 5, 4); padat(35.1 * T + 41, 45.75 * T - 4, 5, 4)
+    S('papan_kafe', 32.9, 45.4, (16, 6)); S('wastafel', 33.0, 43.1, (18, 7)); S('pot_besar', 27.4, 44.7, (30, 9)); S('papan_laundry', 38.2, 44.6, (16, 6)); S('keranjang_cucian', 42.3, 44.1, (12, 7)); S('jemuran_warna', 35.4, 41.9, (70, 8)); S('bangku', 41.9, 44.9, (32, 7)); lampu(38, 45.9); lampu(32.2, 45.9)
+    S('bilik_belakang', 23.9, 41.84, None); S('bilik_mandi', 23.9, 42.3, None); padat(23.9 * T - 18, 41.84 * T - 6, 36, 5); padat(23.9 * T - 18, 41.84 * T, 3, 14); padat(23.9 * T + 15, 41.84 * T, 3, 14); padat(23.9 * T - 18, 42.3 * T - 3, 36, 3)
+    tempat.update(kafe=[29.8, 45], kafe_pesan=[29.0, 44.35], laundry=[41.2, 45], laundry_meja=[41.2, 44.35], laundry_dalam=[40.0, 43.95], jemuran_lisya=[35.4, 42.3], bilik=[23.9, 42.12], mandi=[23.9, 43], wastafel=[33.0, 43.6])
+    for i, (x, y) in enumerate(KAFE_MEJA): tempat[f'kafe_{i}a'] = [x - .72, y + .08]; tempat[f'kafe_{i}b'] = [x + .72, y + .08]
+    area.update(kafe=(27, 43.6, 37.4, 46), laundry=(38, 44.2, 43, 46))

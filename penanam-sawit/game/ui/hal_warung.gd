@@ -13,8 +13,8 @@ func _init() -> void:
 
 func isi() -> void:
 	for m in MENU:
-		var full := s.energy >= s.max_energy() - 0.5
-		add_child(Kit.item(Kit.icon(m[4]), Db.t(m[1]), Db.t("Dimakan di sini. Energi +%d.") % int(m[3]), [Kit.button(Fmt.rp(m[2]), _eat.bind(m), "Emas", "", "x" if full or s.money < int(m[2]) else "")]))
+		var full := not Badan.muat(s, Badan.hidangan(m[0], float(m[3])))
+		add_child(Kit.item(Kit.icon(m[4]), Db.t(m[1]), HalKafe.guna(Badan.hidangan(m[0], float(m[3])), float(m[3])), [Kit.button(Fmt.rp(m[2]), _eat.bind(m), "Emas", "", "x" if full or s.money < int(m[2]) else "")]))
 	add_child(Kit.head(Db.t("Kabar warung")))
 	for t in kabar():
 		add_child(Kit.label("• " + t, 12, Kit.INK, true))
@@ -32,4 +32,8 @@ func kabar() -> Array:
 
 
 func _eat(m: Array) -> void:
-	coba(sim.eat_out(m[0], int(m[2]), float(m[3])), Db.t("%s, energi +%d") % [Db.t(m[1]), int(m[3])], m[4], "makan")
+	var why := sim.eat_out(m[0], int(m[2]), float(m[3]))
+	coba(why, Db.t("%s, energi +%d") % [Db.t(m[1]), int(m[3])], m[4], "makan")
+	if why == "":
+		tutup()
+		ui.world.raga.santap(Badan.hidangan(m[0], float(m[3])))

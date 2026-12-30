@@ -107,7 +107,7 @@ func uji_pesan() -> bool:
 		_teman(g, "vina")
 		Hp.siap(g.s).k.append("vina")
 		g.s.hour = 12.0
-		var a := {"tagih": ["rp:20000", "hari:3"], "tagih_kini": ["rp:20000", "hari:1"], "tagih_telat": ["rp:1", "hari:1"], "darurat": ["kejadian:api:api_pasar"], "harga_naik": ["rp:2400"], "harga_turun": ["rp:1500"], "misi": ["$cerita:haqi_pohon"], "undang": ["$acara:" + Db.acara[0].id, "hari:2", "jam:8"], "minta": ["$item:kopi"], "terima_bawa": ["$item:kopi"], "terima_datang": ["$acara:" + Db.acara[0].id], "ingkar_temu": ["#warung"], "ingkar_acara": ["$acara:" + Db.acara[0].id], "ingkar_bawa": ["$item:kopi"], "lelucon": ["n:1"], "gosip": ["n:0", "bantu", "@pemain", "@bu_sari"]}
+		var a := {"cucian": ["n:4"], "tagih": ["rp:20000", "hari:3"], "tagih_kini": ["rp:20000", "hari:1"], "tagih_telat": ["rp:1", "hari:1"], "darurat": ["kejadian:api:api_pasar"], "harga_naik": ["rp:2400"], "harga_turun": ["rp:1500"], "misi": ["$cerita:haqi_pohon"], "undang": ["$acara:" + Db.acara[0].id, "hari:2", "jam:8"], "minta": ["$item:kopi"], "terima_bawa": ["$item:kopi"], "terima_datang": ["$acara:" + Db.acara[0].id], "ingkar_temu": ["#warung"], "ingkar_acara": ["$acara:" + Db.acara[0].id], "ingkar_bawa": ["$item:kopi"], "lelucon": ["n:1"], "gosip": ["n:0", "bantu", "@pemain", "@bu_sari"]}
 		for k in Db.hp.pesan:
 			for v in Db.hp.pesan[k].teks.size():
 				var dari: String = "vina" if Db.hp.pesan[k].has("orang") else "siaga"

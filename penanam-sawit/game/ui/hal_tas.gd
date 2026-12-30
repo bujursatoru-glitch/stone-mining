@@ -32,7 +32,7 @@ func isi() -> void:
 		var it: Dictionary = Db.items[id]
 		var right := [Kit.strong("×%s" % Fmt.num(s.bag.count(id)), 13, Kit.GREEN)]
 		if it.has("energi"):
-			right.append(Kit.button(Db.t("Makan") if id != "kopi" else Db.t("Minum"), _eat.bind(id), "Hijau", "", "penuh" if s.energy >= s.max_energy() else ""))
+			right.append(Kit.button(Db.t("Minum") if id in ["kopi", "susu"] else Db.t("Makan"), _eat.bind(id), "Hijau", "", "penuh" if not Badan.muat(s, Badan.makanan(id)) else ""))
 		if id in ["obat", "vitamin"]:
 			right.append(Kit.button(Db.t("Minum"), _obat.bind(id), "Hijau", "", "x" if id == "obat" and s.sakit.is_empty() or id == "vitamin" and s.vitamin >= s.day + 4 else ""))
 		if id == "buku":
@@ -71,9 +71,13 @@ static func _lot_icon(l: Dictionary) -> TextureRect:
 
 
 func _eat(id: String) -> void:
-	if sim.eat(id):
-		Sfx.play("makan")
-	ulang()
+	var why := ui.world.raga.makan(id)
+	if why != "":
+		Sfx.play("tolak", 0.6)
+		puas(why, "kunci")
+		ulang()
+	else:
+		tutup()                                              # geraknya terlihat di dunia
 
 
 func _obat(id: String) -> void:

@@ -35,6 +35,10 @@ def obj(nama, x, y, sol=None, lapis=0, bersih=None):
 def S(n, x, y, s=None, b=.8): obj(n, x, y, s, 0, b)
 
 
+# Bangunan yang gambarnya dibangun ulang. Sebaran tumbuhan tetap memakai ukuran lamanya, supaya pohon di seluruh dunia tidak berpindah
+UKURAN_LAMA = {'kopdes': (dict(tapak=[-122, 122, 43], muka=11), [264, 114, -132, -108]), 'dapur_mbg': (dict(tapak=[-122, 122, 45], muka=7), [250, 124, -125, -116])}
+
+
 def gedung(id_, sprite, x, y, nama='', pintu=0, kotak=None, toko=None):
     """x, y = titik tengah dinding depan (petak). toko = [(id, nama, geser pintu)] untuk bangunan berpintu banyak."""
     r = INFO[sprite]; px, py = x * T, y * T; a, b, dl = r['tapak']; k = max(16, r['muka'] + 9)
@@ -42,7 +46,8 @@ def gedung(id_, sprite, x, y, nama='', pintu=0, kotak=None, toko=None):
     if toko: d['toko'] = [[i, n, round(px + g), round(py + k)] for i, n, g in toko]
     bld.append(d); asap[id_] = r['asap']
     for q in kotak or [(a + 3, -dl, b - a - 6, dl - 1)]: padat(px + q[0], py + q[1], q[2], q[3])
-    tapak.append((px + a, py - dl, px + b, py + 2)); blok(x + a / T - .4, y - dl / T - 1.2, x + b / T + .4, y + max(1.2, r['muka'] / T + .8)); rc = REC['bgn/' + sprite]; tinggi.append((px + rc[5], py + rc[6], rc[3], rc[4]))
+    tapak.append((px + a, py - dl, px + b, py + 2)); l, rc = UKURAN_LAMA.get(sprite, (r, REC['bgn/' + sprite][3:])); a, b, dl = l['tapak']
+    blok(x + a / T - .4, y - dl / T - 1.2, x + b / T + .4, y + max(1.2, l['muka'] / T + .8)); tinggi.append((px + rc[2], py + rc[3], rc[0], rc[1]))
     tempat.setdefault(id_, [x + pintu / T, y + k / T + .5])
 
 
@@ -75,6 +80,14 @@ def pagar(n, x0, y0, x1, y1, celah=()):
         for y in np.arange(y0, y1 - .01, 1.):
             if not any(a <= y + .5 <= b for a, b in celah): obj(f'pagar_{n}_v', x0, y + 1); padat(x0 * T - 3, y * T, 6, 32)
         blok(x0 - .4, y0, x0 + .4, y1)
+
+
+def bersihkan(x0, y0, x1, y1):
+    """Cabut tumbuhan liar di dalam bidang ini beserta kotak padat dan bayangannya. Dipakai saat bangunan baru menempati lahan yang sudah ditumbuhi."""
+    k = [i for i, o in enumerate(objs) if o[0].startswith(('pohon_', 'semak', 'rumput', 'batu', 'ilalang', 'pakis', 'keladi', 'pisang', 'bambu', 'jerami')) and x0 * T <= o[1] <= x1 * T and y0 * T <= o[2] <= y1 * T]
+    for i in reversed(k):
+        n, x, y, _ = objs.pop(i); solids[:] = [s for s in solids if not (s[2] <= 26 and s[3] <= 9 and abs(s[0] + s[2] / 2 - x) <= 1.5 and abs(s[1] + s[3] - y) <= 1.5)]
+        pohon_bayang[:] = [p for p in pohon_bayang if abs(p[0] - x) > 1 or abs(p[1] - y) > 1]
 
 
 def lampu(x, y): obj('lampu', x, y, (8, 5), 0, .7); lamps.append([round(x * T), round(y * T) - 58])

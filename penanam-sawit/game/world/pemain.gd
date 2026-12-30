@@ -28,6 +28,7 @@ var melipir := true               ## boleh menyamping sendiri di benda tipis. Du
 var _step := 0.0
 var _stuck := 0.0
 var _long := 1.0
+var _ulang := 1
 var _idle := 0.0
 
 
@@ -153,12 +154,14 @@ func stop() -> void:
 	path.clear()
 
 
-func play_action(a: String, secs: float) -> void:
+## Satu gerak selama `secs` detik, diulang `putaran` kali.
+func play_action(a: String, secs: float, putaran := 1) -> void:
 	duduk = false
 	hadap = tuju
 	set_anim(a)
 	busy = secs
 	_long = secs
+	_ulang = maxi(1, putaran)
 	path.clear()
 
 
@@ -185,7 +188,7 @@ func tick(delta: float, wish: Vector2, run: bool) -> void:
 	muka = grid.surface(pos)
 	if busy > 0.0:
 		busy -= delta
-		advance(delta, _count(anim) / maxf(0.1, _long) * 0.98)
+		advance(delta, _count(anim) * _ulang / maxf(0.1, _long) * 0.98)
 		speed_now = 0.0
 		if busy <= 0.0:
 			set_anim("diam")
@@ -274,6 +277,8 @@ func _walk(delta: float, wish: Vector2, run: bool) -> void:
 				set_anim("diam")
 				_idle = 0.0
 			return
+		elif sim.s.energy < sim.s.max_energy() * 0.1 and _idle > 1.2 and not angkat and punya("lelah"):
+			set_anim("lelah")
 		elif _idle > 9.0 and not angkat and (sim.s.energy < 35.0 or sim.s.weather == "kemarau"):
 			tuju = 0
 			hadap = 0

@@ -17,7 +17,7 @@ extends RefCounted
 ##   "kejadian:api_pasar:api:0:2"  yang datang ke lokasi kejadian, lihat sim/kejadian.gd
 
 const ANAK := ["murid_sd", "murid_smp", "murid_sma", "kecil"]
-const GELAR := ["Pak", "Bu", "Bang", "Mbak", "Mas", "Kak", "Ners", "Bidan", "Kai", "Mang", "Nek", "Mbah", "Mbok", "Mak", "Bude", "Uda", "Koh", "Cak", "Acil", "Om", "Daeng", "Mandor"]
+const GELAR := ["Pak", "Bu", "Bang", "Mbak", "Mas", "Kak", "Ners", "Bidan", "Kai", "Mang", "Nek", "Mbah", "Mbok", "Mak", "Bude", "Uda", "Koh", "Cak", "Acil", "Om", "Daeng", "Mandor", "Tante"]
 const SAPAAN := {"afan": "Dok", "ariski": "Pak", "briptu_sari": "Bu", "bripka_dodi": "Pak", "aipda_marwan": "Pak", "danton_iwan": "Pak"}
 
 

@@ -73,7 +73,7 @@ func _ready() -> void:
 	Settings.values.efek = 1.0
 	Settings.values.suasana = 1.0
 	Settings.values.sentuh = "mati"
-	Settings.values.bayangan = true
+	Settings.values.bayangan = "halus"
 	sim = Sim.new_game("Sam", "Kebun Sam", 3)
 	s = sim.s
 	s.flags["jembatan"] = true

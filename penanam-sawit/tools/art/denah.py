@@ -192,6 +192,7 @@ if __name__ == '__main__':
             a = INFO[b['sprite']]['tapak']
             for x in range(a[0] + 12, a[1] - 8, 24):
                 if abs(b['x'] + x - b['pintu'][0]) > 34 and rnd.random() < .62: objs.append([rnd.choice(('semak_bunga0', 'semak_bunga1', 'semak_bunga2', 'semak_bunga3', 'keladi0', 'semak2')), b['x'] + x, b['y'] + INFO[b['sprite']]['muka'] + rnd.randrange(3, 7), 0])
+    import wilayah; wilayah.susulan()
     padat(PX, PY, W, 44); padat(PX, PY + H - 22, W, 22); padat(PX, PY, 26, H); padat(PX + W - 26, PY, 26, H); print('benda', len(objs), 'padat', len(solids), 'titik', sum(len(p['titik']) for p in petak), 'inti', inti, round(time.time() - t0, 1))
     # ------------------------------------------------------------ lukis
     os.makedirs(sys.argv[1] + '/bumi', exist_ok=True); muka = np.zeros((H // 16, W // 16), np.uint8); mini = np.zeros((H // 16, W // 16, 3), np.float32)

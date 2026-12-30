@@ -23,7 +23,7 @@ const CATATAN := {
 	"ganggu": "Kamu mengganggunya sampai dia marah.",
 }
 ## Hadiah kesukaan menurut golongan, untuk warga yang tidak punya kesukaan khusus.
-const SUKA := {"murid_sd": "susu", "kecil": "susu", "murid_smp": "roti", "murid_sma": "roti", "guru": "buku", "satpam": "kopi", "kantin": "bumbu", "mbg": "sayur", "kopdes": "kopi", "medis": "vitamin", "petani": "kopi", "ibu": "bumbu", "lansia": "madu", "pedagang": "nasi", "ronda": "kopi", "kebun": "nasi", "tambang": "nasi", "pabrik": "kopi", "nelayan": "beras", "tukang": "kopi", "bersih": "nasi", "polisi": "kopi", "damkar": "telur", "pegawai": "kopi", "jurnalis": "kopi", "sopir": "kopi", "toko": "roti", "remaja": "roti", "alam": "madu", "petinju": "telur"}
+const SUKA := {"murid_sd": "susu", "kecil": "susu", "murid_smp": "roti", "murid_sma": "roti", "guru": "buku", "satpam": "kopi", "kantin": "bumbu", "mbg": "sayur", "kopdes": "kopi", "medis": "vitamin", "petani": "kopi", "ibu": "bumbu", "lansia": "madu", "pedagang": "nasi", "ronda": "kopi", "kebun": "nasi", "tambang": "nasi", "pabrik": "kopi", "nelayan": "beras", "tukang": "kopi", "bersih": "nasi", "polisi": "kopi", "damkar": "telur", "pegawai": "kopi", "jurnalis": "kopi", "sopir": "kopi", "toko": "roti", "remaja": "roti", "alam": "madu", "petinju": "telur", "kafe": "roti", "kreator": "kopi"}
 
 
 static func percaya(s: GameState, id: String) -> float:

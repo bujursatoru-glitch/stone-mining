@@ -27,7 +27,7 @@ func isi() -> void:
 	_pick(Db.t("Ukuran antarmuka"), "skala_ui", [[0.85, Db.t("Kecil")], [1.0, Db.t("Sedang")], [1.15, Db.t("Besar")], [1.3, Db.t("Sangat besar")]])
 	_pick(Db.t("Mutu gambar"), "mutu", [["otomatis", Db.t("Otomatis")], ["tinggi", Db.t("Tinggi")], ["sedang", Db.t("Sedang")], ["hemat", Db.t("Hemat")]])
 	add_child(Kit.label(Db.t("Otomatis memilih menurut memori perangkat, menurunkan mutu kalau berat, lalu mengunci 30 FPS kalau masih berat.") + (" " + Db.t("Sekarang: %s.") % [Db.t("Hemat"), Db.t("Sedang"), Db.t("Tinggi")][Settings.tier()] if Settings.values.mutu == "otomatis" else ""), 11, Kit.SOFT, true))
-	_flag(Db.t("Bayangan"), "bayangan")
+	_pick(Db.t("Bayangan"), "bayangan", [["otomatis", Db.t("Otomatis")], ["halus", Db.t("Lembut")], ["ringan", Db.t("Ringan")], ["mati", Db.t("Tidak")]])
 	_pick(Db.t("Batas laju gambar"), "fps", [[60, Db.t("%d FPS, mengikuti layar") % Settings.layar_hz], [30, Db.t("30 FPS, hemat baterai")]])
 	_flag(Db.t("Kilat saat badai"), "kilat")
 	_flag(Db.t("Goyangan tanaman dan layar"), "goyang")

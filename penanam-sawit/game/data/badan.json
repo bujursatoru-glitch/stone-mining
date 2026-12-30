@@ -1,0 +1,27 @@
+{
+"makanan": {
+ "nasi": [46, -4, "makan_s"], "bekal": [44, 0, "makan_s"], "pepes": [58, -4, "makan_s"], "roti": [20, -3, "ngemil"], "pisang": [14, 4, "ngemil"], "buah": [10, 16, "ngemil"],
+ "madu": [8, 6, "ngemil"], "jamur": [12, 0, "ngemil"], "kopi": [2, 34, "minum_s"], "susu": [12, 40, "minum_s"]
+},
+"warung": {"nasi_kuning": [56, 6, "makan_s"], "soto": [48, 18, "makan_s"], "gorengan": [22, -4, "ngemil"], "kopi_tubruk": [2, 30, "minum_s"]},
+"kafe": [
+ {"id": "kopi_susu", "nama": "Kopi susu gula aren", "harga": 14000, "energi": 26, "isi": [4, 34, "ngopi"], "ikon": "kopi_susu", "teks": "Manisnya datang belakangan, seperti penyesalan."},
+ {"id": "kopi_tubruk", "nama": "Kopi tubruk", "harga": 8000, "energi": 20, "isi": [2, 30, "ngopi"], "ikon": "kopi", "teks": "Ampasnya jangan ikut diminum. Sudah banyak yang coba."},
+ {"id": "es_teh", "nama": "Es teh manis", "harga": 6000, "energi": 12, "isi": [2, 46, "minum_s"], "ikon": "es_teh", "teks": "Obat segala panas, kecuali panas hati."},
+ {"id": "pisang_goreng", "nama": "Pisang goreng keju", "harga": 12000, "energi": 24, "isi": [26, -4, "ngemil"], "ikon": "pisang_goreng", "teks": "Baru diangkat. Tiup dulu."},
+ {"id": "roti_bakar", "nama": "Roti bakar srikaya", "harga": 15000, "energi": 28, "isi": [30, -4, "ngemil"], "ikon": "roti_bakar", "teks": "Dipotong delapan, supaya bisa bilang cuma ambil satu."},
+ {"id": "mi_goreng", "nama": "Mi goreng telur", "harga": 18000, "energi": 42, "isi": [48, -8, "makan_s"], "ikon": "mi_goreng", "teks": "Telurnya setengah matang, porsinya tidak setengah."}
+],
+"santap": ["Enak!", "Mantap, pas panasnya.", "Aduh, kenyang.", "Boleh nambah tidak, ya?", "Ini baru hidup."],
+"antar": ["Silakan. Hati-hati, masih panas.", "Pesanannya, Kak. Selamat menikmati.", "Ini dia. Kalau kurang manis, panggil saya, nanti saya senyumi."],
+"laundry": [
+ {"id": "reguler", "nama": "Cuci lipat", "harga": 8000, "jam": 9, "teks": "Dicuci, dijemur, dilipat rapi."},
+ {"id": "setrika", "nama": "Cuci setrika wangi", "harga": 13000, "jam": 12, "teks": "Licin dan wangi dua hari. Orang jadi lebih ramah."},
+ {"id": "kilat", "nama": "Kilat", "harga": 20000, "jam": 4, "teks": "Mesin pengering. Selesai hari ini juga."}
+],
+"tahap": ["Antre di keranjang", "Sedang dicuci", "Dijemur dan disetrika", "Siap diambil"],
+"licin": ["Aduh! Licin!", "Waduh, pinggangku!", "Eh, eh, eh... yah.", "Untung tidak ada yang lihat. Ada, ya?"],
+"tawa_licin": ["Hati-hati, licin!", "Bangun, bangun. Tidak apa-apa, tanahnya empuk.", "Tanahnya kangen kamu, ya?", "Sakit tidak? Maaf, aku ketawa duluan."],
+"bau": ["Habis dari kebun, ya? Lumpurnya ikut mampir.", "Eh, mandi dulu, sana. Baru cerita.", "Bajumu warnanya memang begitu, atau itu lumpur?", "Permisi, aku berdiri di sebelah sini saja. Arah angin."],
+"wangi": ["Wah, wangi sekali. Cucian Tante Lisya, ya?", "Rapi benar. Mau ke mana?"]
+}

@@ -12,6 +12,8 @@
 "kios0": {"ikon": "pasar", "buka": [5, 18], "teks": "Pedagang kios menimbang apa saja asal jujur.", "layanan": [["jual_tbs", "pasar"]]},
 "kios1": {"ikon": "pasar", "buka": [5, 18], "teks": "Pedagang kios menimbang apa saja asal jujur.", "layanan": [["jual_tbs", "pasar"]]},
 "kios2": {"ikon": "pasar", "buka": [5, 18], "teks": "Pedagang kios menimbang apa saja asal jujur.", "layanan": [["jual_tbs", "pasar"]]},
+"kafe": {"ikon": "kafe", "buka": [8, 22], "teks": "Kopi Senja. Enam meja, satu gitar, dan lampu yang dinyalakan sebelum magrib.", "halaman": "kafe"},
+"laundry": {"ikon": "laundry", "buka": [7, 19], "teks": "Laundry Lisya. Baju masuk kotor, keluar wangi, kaos kaki belum tentu berdua.", "halaman": "laundry"},
 "warung": {"ikon": "kopi", "buka": [6, 21]},
 "spbu": {"ikon": "bbm", "malam": true},
 "gudang_pelabuhan": {"ikon": "cpo", "malam": true},

@@ -59,6 +59,12 @@ func ke(h: Script) -> void:
 	ui.window([h.new()], 0, Vector2(560, 330))
 
 
+## Tutup jendela yang memuat halaman ini, misalnya karena geraknya perlu terlihat.
+func tutup() -> void:
+	var l: Variant = ui.stack.back() if not ui.stack.is_empty() else null
+	if l is Layar: l.close()
+
+
 func puas(teks: String, ikon_ := "cek") -> void:
 	ui.toast(teks, ikon_)
 

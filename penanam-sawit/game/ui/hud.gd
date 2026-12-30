@@ -10,6 +10,7 @@ var quiet := false
 var _box: PanelContainer            ## potret, uang, energi, muatan
 var _face: TextureRect
 var _mood: Label
+var _tubuh: Tubuh
 var _money: Label
 var _energy: Batang
 var _level: Label
@@ -182,6 +183,8 @@ func _build_status() -> void:
 	e.add_child(_energy)
 	_mood = Kit.label("", 10, Kit.MIST)
 	e.add_child(_mood)
+	_tubuh = Tubuh.new()
+	v.add_child(_tubuh)
 	var l := Kit.row(5)
 	v.add_child(l)
 	l.add_child(Kit.icon("tas", 0.7))
@@ -340,8 +343,9 @@ func refresh() -> void:
 	_energy.value = s.energy
 	_energy.color = Kit.bar_color(s.energy / s.max_energy() * 100.0)
 	var c := s.condition()
-	_mood.text = {"segar": Db.t("Segar"), "lelah": Db.t("Lelah"), "letih": Db.t("Letih"), "kuyup": Db.t("Kuyup"), "sakit": Db.t("Sakit")}[c]
-	_mood.add_theme_color_override("font_color", {"segar": Color("a9d38a"), "lelah": Color("ffd76a"), "letih": Color("ff9d7a"), "kuyup": Color("9fd0ea"), "sakit": Color("ff8f8f")}[c])
+	_mood.text = {"segar": Db.t("Segar"), "lelah": Db.t("Lelah"), "letih": Db.t("Letih"), "kuyup": Db.t("Kuyup"), "sakit": Db.t("Sakit"), "lapar": Db.t("Lapar"), "haus": Db.t("Haus"), "kotor": Db.t("Kotor")}[c]
+	_mood.add_theme_color_override("font_color", {"segar": Color("a9d38a"), "lelah": Color("ffd76a"), "letih": Color("ff9d7a"), "kuyup": Color("9fd0ea"), "sakit": Color("ff8f8f"), "lapar": Color("ffc07a"), "haus": Color("8fd4f0"), "kotor": Color("d9b48a")}[c])
+	_tubuh.isi(Badan.nilai(s, "k"), Badan.nilai(s, "a"), minf(Badan.nilai(s, "b"), Badan.nilai(s, "j")))
 	var kantuk := Istirahat.kantuk(s)
 	if kantuk > 0 and c != "letih":
 		_mood.text = Db.t("Mengantuk") if kantuk == 1 else Db.t("Sangat mengantuk")

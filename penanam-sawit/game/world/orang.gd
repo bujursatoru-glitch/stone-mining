@@ -11,10 +11,12 @@ const LAJU := {"diam": 2.0, "bawa_diam": 1.6, "kotak_diam": 1.6, "duduk": 1.4, "
 	"cangkul": 10.0, "tanam": 8.0, "sabit": 10.0, "siram": 8.0, "pupuk": 8.0, "semprot": 8.0, "panen": 9.0, "ambil": 9.0, "naik": 12.0, "putar": 10.0,
 	"tinju": 11.0, "hormat": 1.2, "tendang": 13.0, "senam": 6.0, "foto": 3.0, "selang": 9.0, "atur": 3.0, "poster": 5.0, "bendera": 8.0, "kelereng": 5.0, "aduk": 7.0, "baca": 0.7,
 	"periksa": 5.0, "tepuk": 10.0, "tari": 7.0, "gendang": 10.0, "gambus": 9.0, "pidato": 6.0, "salam": 3.0, "ember": 9.0,
-	"tawa": 7.0, "marah": 6.0, "geleng": 6.0, "kaget": 5.0, "sedih": 1.2, "makan": 2.6, "minum": 2.2, "kantuk": 0.8, "jatuh": 6.0}
+	"tawa": 7.0, "marah": 6.0, "geleng": 6.0, "kaget": 5.0, "sedih": 1.2, "makan": 2.6, "minum": 2.2, "kantuk": 0.8, "jatuh": 6.0,
+	"ngemil": 2.6, "ngopi": 1.5, "makan_s": 2.6, "minum_s": 2.2, "mandi": 5.0, "cuci_tangan": 6.0, "tergelincir": 5.0, "lelah": 3.2, "batuk": 6.0, "joget": 9.0, "selfie": 2.4, "main_hp": 1.6,
+	"nangis": 5.0, "olok": 7.0, "elus": 3.0, "raih": 4.5, "tunjuk": 3.0, "semangat": 7.0, "orasi": 5.0, "pesawat": 5.0, "gitar": 7.0}
 ## Kegiatan pengganti kalau gambarnya tidak ada untuk seseorang.
 const GANTI := {"sapu": "lambai", "baca": "duduk", "cangkul": "tanam", "bawa": "kotak", "kotak": "dorong", "panen": "ambil", "lambai": "hormat", "tendang": "lari", "catat": "lambai", "periksa": "catat", "jual": "kotak", "senam": "lambai", "aduk": "kotak", "atur": "lambai", "poster": "lambai", "bendera": "lambai", "tinju": "lari", "pupuk": "sabit", "palu": "ambil", "selang": "ambil", "tepuk": "lambai", "tari": "senam", "gendang": "duduk", "gambus": "duduk", "pidato": "bicara", "salam": "lambai", "ember": "ambil",
-	"makan": "duduk", "minum": "lambai", "kantuk": "duduk", "tawa": "lambai", "marah": "poster", "geleng": "diam", "kaget": "diam", "sedih": "diam"}
+	"makan": "duduk", "minum": "lambai", "kantuk": "duduk", "ngemil": "makan", "ngopi": "minum", "makan_s": "makan", "minum_s": "minum", "lelah": "seka", "batuk": "geleng", "joget": "tari", "selfie": "foto", "main_hp": "catat", "nangis": "sedih", "olok": "tawa", "elus": "lambai", "raih": "ambil", "tunjuk": "bicara", "semangat": "tepuk", "tawa": "lambai", "marah": "poster", "geleng": "diam", "kaget": "diam", "sedih": "diam"}
 
 var who := "petani"
 var hadap := 0                    ## arah gambar sekarang, 0..7

@@ -100,6 +100,10 @@ static func migrate(d: Dictionary) -> Dictionary:
 	if int(d.get("v", 0)) == 5:
 		d["latihan"] = {"lewat": true}
 		d["v"] = 6
+	# v6 -> v7: kebutuhan tubuh, lemari, dan TokTok. Semuanya punya nilai awal yang ramah
+	if int(d.get("v", 0)) == 6:
+		d["badan"] = Badan.AWAL.duplicate(true)
+		d["v"] = 7
 	return d
 
 
@@ -156,6 +160,7 @@ static func from_dict(d: Dictionary) -> GameState:
 		else:
 			s.facilities[id].lv = clampi(int(s.facilities[id].lv), 0, Db.get_def("fac", id).kapasitas.size() - 1)
 	s.kejadian = s.kejadian.filter(Kejadian.sah)
+	Badan.rapikan(s)
 	Dunia.rapikan(s)
 	Latihan.rapikan(s)
 	if not Hp.sah(s.hp):

@@ -42,6 +42,7 @@ var kas: Dictionary                  ## golongan uang di buku kas: data/kas.json
 var batin: Dictionary                ## sifat, perasaan, ingatan, dan desas-desus: data/batin.json
 var ternak: Dictionary               ## jenis hewan kandang: data/ternak.json
 var hp: Dictionary                   ## pesan, pengirim, dan jawaban telepon: data/hp.json
+var badan: Dictionary                ## makanan, menu kafe, layanan laundry: data/badan.json
 var modal: Dictionary                ## pinjaman bank, properti, modal usaha, dan armada: data/modal.json
 var gims: Dictionary                 ## isi permainan keterampilan: jenis -> {id: isi}, data/gim.json
 
@@ -137,6 +138,7 @@ func _load_all() -> void:
 	batin = _translated(load_json("batin"))
 	hp = _translated(load_json("hp"))
 	ternak = _translated(load_json("ternak"))
+	badan = _translated(load_json("badan"))
 	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs], ["orang", folk.orang + folk.tamu], ["aksi", acara.reduce(func(l, a): return l + a.get("topik", []), [])], ["kerja", jobs], ["umum", umum.angkutan], ["acara", acara], ["sekolah", sekolah.sekolah], ["lokasi", kejadian.lokasi], ["cerita", cerita.isi], ["pinjaman", modal.pinjaman], ["properti", modal.properti], ["modal", modal.modal], ["ternak", ternak.jenis]]:
 		var d := {}
 		for e in pair[1]:

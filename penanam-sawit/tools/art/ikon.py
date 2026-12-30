@@ -307,7 +307,8 @@ def kecil(cv, n=16):
 
 
 def semua():
-    return {**{'ui/' + k: v for k, v in kulit().items()}, **{'ikon/' + k: v for k, v in ikon().items()}}
+    from ikon_hidup import ikon_hidup
+    return {**{'ui/' + k: v for k, v in kulit().items()}, **{'ikon/' + k: v for k, v in {**ikon(), **ikon_hidup()}.items()}}
 
 
 if __name__ == '__main__':

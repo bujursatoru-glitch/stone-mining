@@ -215,7 +215,8 @@ def tubuh(sp, p):
         g.bagian(); g.putar([(-1.1, 3.5), (0, 4.0), (1.3, 3.1)], C + Rc @ np.array([0, -.1, 1.2]), Rc, b['handuk'], sq=.86); g.kapsul(C + Rc @ np.array([-2.5, -3.6, .6]), C + Rc @ np.array([-3.0, -4.3, -5.2]), 1.15, 1.25, b['handuk'])
     g.bagian(); J['part_kepala'] = g.part
     g.elips(K + Rh @ np.array([0, .1, .5]) * hs, np.array([5.1 * mw, 5.3, 5.7]) * hs, b['kulit'], Rh)
-    g.elips(K + Rh @ np.array([0, -1.0, -2.6]) * hs, np.array([3.9 * mw, 4.0, 3.5]) * hs, b['kulit'], Rh)
+    q = sp.get('pipi', 0)                                   # pipi tembam: rahang lebih lebar dan bulat
+    g.elips(K + Rh @ np.array([0, -1.0 + .15 * q, -2.6]) * hs, np.array([(3.9 + 1.15 * q - .3 * bool(sp.get('tirus'))) * mw, 4.0 + .3 * q, 3.5 + .35 * q]) * hs, b['kulit'], Rh)
     g.elips(K + Rh @ np.array([0, -5.5, -.6]) * hs, np.array([.85, 1.0, 1.0]) * hs, b['kulit'], Rh)
     hd = sp['kepala']
     if hd != 'kerudung':
@@ -397,4 +398,5 @@ def kancing(h, sp, p, J, blok=1):
         for x in (-4, -3, -2, -1, 0, 1, 2, 3, 4): cap(J['H'] + J['Rp'] @ np.array([x * sp['lebar'], -3.9 - sp['perut'] * .6, .1]), rgb('2a1d18') if x not in (0,) else rgb('c9a65a'), 2.6)
 
 
+import skin         # tokoh baru dan skin pemain (skin.py memuat seragam.py lebih dulu)
 import seragam      # mendaftarkan seragam dan orang-orang kota ke ORANG, KEPALA, PAKAIAN, RINCI

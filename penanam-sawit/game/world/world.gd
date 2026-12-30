@@ -13,10 +13,11 @@ const SUARA := {"bersihkan": "cangkul", "tanam": "tanam", "sabit": "sabit", "sir
 const GARAPAN := ["titik", "hutan", "sampah", "sempadan", "bedeng", "kejadian"]
 const LANGKAH := 0.05                ## langkah waktu terbesar per bingkai, sama untuk jam dan seluruh isi dunia
 const EMBER := 128.0                 ## sasaran dan bangunan dikelompokkan per kotak ini supaya yang jauh tidak pernah diperiksa
-const DUDUKAN := ["bangku", "sumur"]
+const DUDUKAN := ["bangku", "sumur", "wastafel"]
 const PAPAN := {"papan_griya": "proyek"}      ## papan yang membuka halaman tempat tanpa pintu
 const RAMAI := ["pasar_kab", "pasar_baru", "alun_alun", "swalayan", "terminal", "pelelangan"]
 const MESIN := ["pabrik", "tambang"]
+const BERPINTU := ["kopdes", "dapur_mbg", "kafe", "laundry"]        ## punya gambar buka dan tutup
 
 var sim: Sim
 var grid := WorldGrid.new()
@@ -41,6 +42,7 @@ var tumpang := Tumpangan.new(self)
 var dekor := Dekor.new()
 var ramai := Keramaian.new()
 var gawat := Gawat.new()
+var raga := Raga.new()
 var folk: Array[Warga] = []           ## warga biasa
 var parked := {}                      ## id kendaraan -> Kendaraan
 var plant_mat := ShaderMaterial.new()
@@ -105,6 +107,7 @@ func setup(a: Sim) -> void:
 	shade.z_index = 3
 	shade.casters = _still_shadows
 	shade.movers = _live_shadows
+	shade.kaki = _kaki
 	add_child(shade)
 	sorted.y_sort_enabled = true
 	sorted.z_index = 4
@@ -172,6 +175,8 @@ func setup(a: Sim) -> void:
 	refresh_parked()
 	add_child(hewan)
 	hewan.siapkan(self)
+	add_child(raga)                                    # sebelum penduduk: warga menanyakan kursi yang dipakai pemain
+	raga.siapkan(self)
 	penduduk.atur_ulang()
 	add_child(ramai)
 	ramai.siapkan(self)
@@ -273,6 +278,20 @@ func _live_shadows(pen: Bayangan) -> void:
 		pen.cast_sprite(player.body, player.position)
 
 
+## Kaki dan roda yang menapak: [letak, setengah lebar noda].
+func _kaki() -> Array:
+	var l := []
+	for n in penduduk.tampak:
+		if n.alas <= 0.0: l.append([n.position, 11.0])
+	for n in crew:
+		if n.visible: l.append([n.position, 11.0])
+	for m in traffic.tampak:
+		if m.node.visible: l.append([m.node.position, minf(46.0, m.node.body.region_rect.size.x * 0.46)])
+	if player.visible and not player.afloat():
+		l.append([player.position, 11.0 if player.vehicle == "" else minf(46.0, player.body.region_rect.size.x * 0.46)])
+	return l
+
+
 # ---------------------------------------------------------------- kendaraan yang diparkir
 func refresh_parked() -> void:
 	for id in parked.keys():
@@ -317,6 +336,7 @@ func _on_kabar(kind: String, data: Dictionary) -> void:
 				Sfx.play("mutasi", 0.6)
 		"jam":
 			Kisah.tandai(self)
+			refresh_pintu()
 			if int(sim.s.hour) % 6 == 0:
 				_segar = palms.keys()                    # dicicil di _process
 				refresh_griya()
@@ -367,6 +387,16 @@ func refresh_lots() -> void:
 			if player.grid != null:
 				player.pos = grid.unstuck(player.pos, player.half)
 	_dress_house("rumah", houses.rumah, "rumah%d" % (1 + int(sim.s.fac("rumah").get("lv", 0))))
+	refresh_pintu()
+
+
+## Pintu gulung dan jendela tempat usaha mengikuti jam bukanya.
+func refresh_pintu() -> void:
+	for id in BERPINTU:
+		var g: String = id if Tempat.buka(sim.s, id) else id + "_tutup"
+		if houses[id].get_meta("sprite") != g:
+			_dress_house(id, houses[id], g)
+			_mark_n += 1
 
 
 ## Rumah Griya Etam mengikuti kemajuan proyeknya.
@@ -470,6 +500,7 @@ func atur_ulang() -> void:
 
 ## Pindah jauh sekaligus: naik ojek, angkutan, atau bangun di tempat lain.
 func pindah(p: Vector2) -> void:
+	raga.batal()
 	tumpang.lepas()
 	player.pos = grid.unstuck(p, player.half, player.afloat())
 	sim.s.player_pos = player.pos
@@ -557,6 +588,9 @@ func _build_targets() -> void:
 	for d in Db.jobs:                    # tempat kerja tanpa pintu (sawah, dermaga, panggung) atau yang pintunya jauh di samping garasi
 		if (not Db.shops.has(d.tempat) and not Db.has_def("bangunan", d.tempat)) or (pintu.has(d.tempat) and Tempat.titik(d.tempat).distance_to(pintu[d.tempat]) > 80.0):
 			_sasaran({"jenis": "kerja", "id": d.id, "pos": Tempat.titik(d.tempat), "r": 40.0})
+	_sasaran({"jenis": "mandi", "id": "mandi", "pos": Tempat.titik("mandi"), "r": 34.0})
+	for k in Raga.KURSI:
+		_sasaran({"jenis": "kursi", "id": k, "pos": Tempat.titik(k), "r": 30.0})
 	for b in Db.map.bedeng:
 		_sasaran({"jenis": "bedeng", "id": b[0], "pos": Vector2(b[1], b[2]), "r": 36.0})
 	for id in Mancing.TEMPAT:
@@ -603,8 +637,14 @@ func describe(t: Dictionary) -> Dictionary:
 			return t.merged({"teks": (Db.t("Perbaiki ") if s.vehicles[t.id].get("mogok", false) else Db.t("Naik ")) + Db.get_def("vehicle", t.id).nama, "ikon": "kendaraan"}, true) if player.vehicle == "" else {}
 		"bangku":
 			return t.merged({"teks": Db.t("Duduk sebentar"), "ikon": "tidur"}, true) if player.vehicle == "" and not player.duduk else {}
+		"mandi":
+			return t.merged({"teks": Db.t("Mandi"), "ikon": "mandi"}, true) if player.vehicle == "" else {}
+		"wastafel":
+			return t.merged({"teks": Db.t("Cuci tangan"), "ikon": "air"}, true) if player.vehicle == "" else {}
+		"kursi":
+			return t.merged({"teks": Db.t("Duduk di sini"), "ikon": "kafe"}, true) if player.vehicle == "" and not player.duduk and Tempat.buka(s, "kafe") and not raga.terisi(t.id) else {}
 		"sumur":
-			return t.merged({"teks": Db.t("Cuci muka"), "ikon": "air"}, true) if player.vehicle == "" else {}
+			return t.merged({"teks": Db.t("Cuci muka dan minum"), "ikon": "air"}, true) if player.vehicle == "" else {}
 		"pintu":
 			if Kejadian.terlarang(s, t.id):                # sedang terbakar atau tergenang: jangan didekati
 				return {}
@@ -670,7 +710,7 @@ func _find_target(lahan := false, lebih := 0.0) -> Dictionary:
 		var utama := _utama(t)
 		if t.jenis == "umum" and depan < -0.2 and not t.get("minta", false):
 			utama = minf(utama, 20.0)                      # angkutan di belakang pemain: pintu atau orang di depannya didahulukan
-		var score: float = d - 16.0 * depan - utama + (50.0 if t.jenis in ["bangku", "sumur"] or (t.id as String).begins_with("halte") else 0.0)
+		var score: float = d - 16.0 * depan - utama + (50.0 if t.jenis in ["bangku", "sumur", "wastafel", "kursi"] or (t.id as String).begins_with("halte") else 0.0)
 		if score < top:
 			var full := describe(t)
 			if not full.is_empty() and not (lahan and full.get("aksi", "") == "lihat"):
@@ -800,8 +840,17 @@ func use(t: Dictionary) -> void:
 		"bangku":
 			player.sit(t.pos + Vector2(0, 1))
 			Sfx.play("naik", 0.4)
+		"mandi":
+			raga.mandi()
+		"wastafel":
+			raga.cuci_tangan()
+		"kursi":
+			raga.duduk(t.id)
+			Sfx.play("naik", 0.4)
 		"sumur":
-			_hand("siram", "seka", 0.9)
+			_hand("siram", "cuci_tangan", 1.4)
+			Badan.cuci_tangan(sim.s)
+			Badan.ubah(sim.s, "a", 24.0)
 			if int(sim.s.flags.get("sumur", 0)) != sim.s.day:
 				sim.s.flags["sumur"] = sim.s.day
 				sim.s.energy = minf(sim.s.max_energy(), sim.s.energy + 6.0)
@@ -1125,6 +1174,7 @@ func _process(delta: float) -> void:
 	elif player.vehicle == "" and not player.duduk:
 		player.set_anim("bicara" if player.bicara else (player.beban() + "_diam" if player.carrying() else "diam"))
 		player.advance(delta)
+	raga.tick(delta, not Game.paused)
 	player.position = player.pos.round()
 	# perahu lewat di bawah lantai jembatan
 	player.z_index = -3 if player.afloat() and Rect2(WorldGrid.bridge_rect()).grow_individual(0, 10, 0, 40).has_point(player.pos) else 0
@@ -1198,7 +1248,7 @@ func _process(delta: float) -> void:
 	_basah = move_toward(_basah, sim.s.basah, delta * 0.12)
 	_gersang = move_toward(_gersang, sim.s.gersang, delta * 0.05)
 	_sungai = move_toward(_sungai, sim.s.sungai, delta * 0.05)
-	ground.weather(_basah, sky.rain, clampf(1.0 - light.night, 0.12, 1.0), _gersang, _sungai)
+	ground.weather(_basah, sky.rain, clampf(1.0 - light.night, 0.12, 1.0), _gersang, _sungai, sim.s.hour)
 	plant_mat.set_shader_parameter("gersang", _gersang)
 	if _gersang > 0.6 and sky.rain <= 0.0 and randf() < delta * 2.4 * _gersang:       # debu jalan tanah saat kemarau
 		var at := view.position + Vector2(randf(), randf()) * view.size

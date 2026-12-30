@@ -361,7 +361,7 @@ static func _putuskan(s: GameState, d: Dictionary, x: Dictionary, k: String, at:
 				if dalam: x.h = 0.0
 				else: x.m = ["", "minum", snappedf(now + 0.3, 0.01), "haus", ""]
 				return
-			x.m = [ke[0], "minum", snappedf(now + ke[1] / LAJU + 0.5, 0.01), "haus", ""]
+			x.m = [ke[0], "ngopi" if ke[0] == "kafe" else "minum", snappedf(now + ke[1] / LAJU + 0.5, 0.01), "haus", ""]
 		"capek":
 			if dalam: x.c = 20.0
 			else: x.m = ["", "duduk", snappedf(now + 0.7, 0.01), "capek", ""]

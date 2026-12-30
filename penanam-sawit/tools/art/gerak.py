@@ -653,20 +653,21 @@ TAMBAH = {'tepuk': (lambda: seri(f_tepuk, 4), TIGA), 'ember': (lambda: seri(f_em
           'tawa': (lambda: [f_tawa(i / 6) for i in range(3)], DUA), 'marah': (lambda: seri(f_marah, 3), DUA), 'geleng': (lambda: [f_geleng(q) for q in (.25, .5, .75, 1.)], ('d',)), 'kaget': (lambda: seri(f_kaget, 2), DUA), 'sedih': (lambda: seri(f_sedih, 2), ('d',)),
           'makan': (lambda: seri(f_makan, 3), ('d',)), 'minum': (lambda: seri(f_minum, 3), ('d',)), 'kantuk': (lambda: seri(f_kantuk, 2), ('d',)), 'jatuh': (lambda: [f_jatuh(q) for q in (.08, .22, .42, .62, .82)], ('s',))}
 PERASAAN = ('tawa', 'marah', 'geleng', 'kaget', 'sedih', 'makan', 'minum', 'kantuk', 'jatuh')
+import gerak_hidup          # gerak kehidupan sehari-hari menambah TAMBAH dan KEGIATAN
 RESMI = {'presiden': ('tawa',), 'pejabat': ('tawa',), 'pengawal': ()}          # tamu negara tidak diberi gerak yang bisa merendahkan
 
 
 def semua(nama):
     """(kunci gambar, fungsi gambar) untuk satu orang."""
-    if nama == 'petani': an = dict(PEMAIN)
+    if nama == 'petani' or nama.startswith('skin_'): an = dict(PEMAIN); lain = KEGIATAN['petani'] + PERASAAN + tuple(ORANG[nama].get('khas', ()))
     else:
         an = dict(WARGA); gy = sum(map(ord, nama)) % 3
         if nama in seragam.BARU and nama not in LENGKAP: an['jalan'] = (PEMAIN['jalan'][0], TIGA); an['kedip'] = (PEMAIN['kedip'][0], DUA)
         an['bicara'] = (lambda: seri(f_bicara, 6, gaya=gy), DUA)
-    for k in KEGIATAN.get(nama, ()) + RESMI.get(nama, PERASAAN):
+    for k in lain if nama == 'petani' or nama.startswith('skin_') else KEGIATAN.get(nama, ()) + RESMI.get(nama, PERASAAN):
         if k in an: continue
         f, ar = TAMBAH[k] if k in TAMBAH else PEMAIN[k]
-        if k == 'ember' and nama != 'petani': ar = ('s', 'u')      # warga selalu menyiram dari samping atau dari bawah api
+        if k == 'ember' and nama != 'petani' and not nama.startswith('skin_'): ar = ('s', 'u')      # warga selalu menyiram dari samping atau dari bawah api
         an[k] = (f, DUA if k not in ('lambai', 'dorong', 'lari', 'bawa', 'panen') and k not in TAMBAH else tuple(a for a in ar if a in TIGA))
     for k, (f, ar) in an.items():
         for i, (p, al) in enumerate(f()):

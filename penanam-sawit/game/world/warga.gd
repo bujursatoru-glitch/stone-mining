@@ -9,7 +9,7 @@ const LARI := 118.0
 const LEBAT := ["deras", "petir"]
 const BADAN := Vector2(8, 6)
 const ANGKUT := ["bawa", "dorong", "kotak"]
-const DUDUK := ["duduk", "baca", "kelereng", "gendang", "gambus", "makan", "kantuk"]
+const DUDUK := ["ngopi", "duduk", "baca", "kelereng", "gendang", "gambus", "makan", "kantuk"]
 const DEPAN := [0, 1, 2, 6, 7]                 ## arah yang punya gambar bicara
 
 var def: Dictionary
@@ -220,7 +220,7 @@ func rencana(s: GameState) -> void:
 		return                                       # sudah di dalam bangunan yang sama
 	if luar:
 		_masuk(false)
-	_membawa = _work == "jual"                       # hasil panennya dibawa dari rumah atau sawah sampai ke pasar
+	_membawa = _work == "jual" or tugas.get("bawa", false)                       # hasil panennya dibawa dari rumah atau sawah sampai ke pasar
 	_lari = false
 	cakap = false
 	_on = 0.0
@@ -420,7 +420,7 @@ func _jalan(delta: float, s: GameState, near: bool) -> void:
 		if _dorong and mode in ["", "keliling"] and punya(gerobak):
 			a = gerobak
 		elif _membawa:
-			a = bisa(_work)
+			a = bisa(_work if not tugas.get("bawa", false) else "kotak")
 		set_anim(a)
 		advance_walk(delta, step)
 	if path.is_empty():
@@ -477,7 +477,7 @@ func _busy(delta: float, s: GameState) -> void:
 		return
 	var a := bisa("lambai" if _work == "jual" else _work)
 	if a in DUDUK:
-		if kursi >= 0 or a == "kelereng": tuju = 0
+		if kursi >= 0 or a == "kelereng": tuju = p.arah_kursi(self)
 		_hadap_kerja(a)
 		set_anim(a)
 		_on = randf_range(6.0, 14.0)

@@ -12,7 +12,7 @@ const ACTIONS := {
 	"tas": ["Tas", [KEY_I]], "peta": ["Peta", [KEY_M]], "misi": ["Misi", [KEY_J]], "dex": ["SAWITDEX", [KEY_K]], "hp": ["Handphone", [KEY_H]], "menu": ["Menu dan jeda", [KEY_ESCAPE]],
 }
 
-var values := {"musik": 0.7, "efek": 0.85, "suasana": 0.6, "skala_ui": 1.0, "skala_tombol": 1.0, "getar": true, "kilat": true, "goyang": true, "bayangan": true, "mutu": "otomatis", "fps": 60, "sentuh": "otomatis", "bahasa": "id", "analog": "tetap", "panduan_pc": false, "panduan_sentuh": false, "tombol": {}}
+var values := {"musik": 0.7, "efek": 0.85, "suasana": 0.6, "skala_ui": 1.0, "skala_tombol": 1.0, "getar": true, "kilat": true, "goyang": true, "bayangan": "otomatis", "mutu": "otomatis", "fps": 60, "sentuh": "otomatis", "bahasa": "id", "analog": "tetap", "panduan_pc": false, "panduan_sentuh": false, "tombol": {}}
 var pixel_scale := 2
 var touch_seen := false
 var auto_tier := 2                 ## mutu yang sedang dipakai saat pilihannya "otomatis"
@@ -31,6 +31,8 @@ func _ready() -> void:
 	if (twin != "" and cfg.parse(twin) == OK) or cfg.load(PATH) == OK:
 		for k in values:
 			var v: Variant = cfg.get_value("umum", k, values[k])
+			if k == "bayangan" and v is bool:                   # pengaturan versi lama: hanya nyala atau mati
+				v = "otomatis" if v else "mati"
 			if typeof(v) == typeof(values[k]) or (v is float and values[k] is int) or (v is int and values[k] is float):
 				values[k] = v
 	touch_seen = DisplayServer.is_touchscreen_available() and (OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"))
@@ -64,6 +66,11 @@ static func laju_pas(hz: float) -> int:
 ## Mutu gambar: 2 penuh, 1 sedang, 0 hemat. Bayangan, partikel, dan satwa mengikuti angka ini.
 func tier() -> int:
 	return {"tinggi": 2, "sedang": 1, "hemat": 0}.get(values.mutu, auto_tier)
+
+
+## Mutu bayangan: 2 lembut, 1 ringan, 0 tidak ada. "otomatis" mengikuti mutu gambar.
+func shadow() -> int:
+	return {"halus": 2, "ringan": 1, "mati": 0}.get(values.bayangan, tier())
 
 
 func apply_cap() -> void:

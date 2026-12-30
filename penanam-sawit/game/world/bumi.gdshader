@@ -8,6 +8,8 @@ uniform float hujan = 0.0;       // rintik yang sedang jatuh
 uniform float siang = 1.0;
 uniform float gersang = 0.35;    // 0 rumput segar musim hujan, 1 rumput menguning musim kemarau
 uniform float sungai = 0.5;      // muka air: 0 surut, 1 meluap
+uniform vec3 pantul = vec3(0.56, 0.64, 0.66);   // warna langit yang dipantulkan air
+uniform float senja = 0.0;       // 0..1 saat matahari terbit atau terbenam
 uniform bool rinci = true;       // false di mutu hemat: riak, kilau, dan bercak rumput dilewati
 varying vec2 dunia;
 
@@ -47,8 +49,9 @@ void fragment() {
 		w = mix(w, vec3(0.235, 0.375, 0.325), step(0.52, k));
 		w = mix(w, vec3(0.185, 0.315, 0.305), step(0.76, k));
 		float kilau = step(0.655, n2) * step(0.50, n1) * smoothstep(0.08, 0.3, d);
-		w += kilau * vec3(0.10, 0.13, 0.10) * (0.35 + 0.65 * siang);
-		w += step(0.735, n2) * step(0.56, n1) * smoothstep(0.1, 0.3, d) * vec3(0.17, 0.18, 0.13) * siang;
+		w = mix(w, w * vec3(1.30, 0.96, 0.78) + pantul * 0.07, senja * smoothstep(0.05, 0.4, d));
+		w += kilau * mix(vec3(0.10, 0.13, 0.10) * (0.35 + 0.65 * siang), pantul * 0.42, senja);
+		w += step(0.735, n2) * step(0.56, n1) * smoothstep(0.1, 0.3, d) * mix(vec3(0.17, 0.18, 0.13) * siang, pantul * 0.34, senja);
 		// riak di tepi
 		float tepi = fract(d * 5.0 - jam * 0.32 + (n1 - 0.5) * 0.9);
 		w += step(0.80, tepi) * (1.0 - smoothstep(0.10, 0.24, d)) * step(0.02, d) * vec3(0.17, 0.17, 0.12);
@@ -66,6 +69,10 @@ void fragment() {
 		g = mix(g, g * vec3(0.90, 1.03, 0.93), hijau * (1.0 - smoothstep(0.0, 0.35, gersang)));
 		g *= 1.0 - gelap;
 		g = mix(g, g * vec3(0.94, 0.98, 1.05), basah);
+		if (rinci && basah > 0.25 && hijau < 0.2) {        // jalan yang masih basah memantulkan langit tipis-tipis
+			float licin = texture(derau, (p * vec2(0.8, 3.0) + vec2(jam * 1.5, 0.0)) / 140.0).r;
+			g = mix(g, mix(vec3(0.16, 0.19, 0.25), pantul, siang) * 0.9, step(0.60, licin) * basah * 0.13);
+		}
 		if (a < 252.0) {
 			float isi = (a - 200.0) / 50.0;             // makin besar makin cepat tergenang
 			float batas = 1.0 - basah * 0.98;
@@ -75,7 +82,7 @@ void fragment() {
 				float dalam = clamp(lebih * 3.2, 0.0, 1.0);
 				float n = texture(derau, (p * vec2(0.9, 3.4) + vec2(jam * 4.0, 0.0)) / 128.0).r;
 				float n2 = texture(derau, (p * vec2(1.0, 1.7) - vec2(jam * 2.0, 0.0)) / 150.0).r;
-				vec3 langit = mix(vec3(0.16, 0.19, 0.25), vec3(0.56, 0.64, 0.66), siang);
+				vec3 langit = mix(vec3(0.16, 0.19, 0.25), pantul, max(siang, senja));
 				vec3 keruh = mix(c.rgb * 0.62, vec3(0.30, 0.30, 0.26) * mix(0.55, 1.0, siang), 0.35 + 0.35 * dalam);
 				g = mix(keruh, langit, 0.16 * dalam);
 				g = mix(g, langit, step(0.585, n) * smoothstep(0.10, 0.45, dalam) * 0.42);

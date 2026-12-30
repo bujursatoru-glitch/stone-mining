@@ -41,8 +41,8 @@ func siapkan(world: World) -> void:
 	obrolan.p = self
 	reaksi.p = self
 	for b in Db.map.benda:
-		if b[0] == "bangku":
-			_bangku.append([Vector2(b[1], b[2]), [null, null]])
+		if b[0] in ["bangku", "kursi_kafe"]:             # kursi kafe hanya muat satu orang
+			_bangku.append([Vector2(b[1], b[2]), [null, null], b[0] == "bangku"])
 	for d in Db.npcs:
 		w.npcs.append(_buat(d, true))
 	for d in Db.folk.orang + Db.folk.tamu:
@@ -215,7 +215,7 @@ func _letak(n: Warga) -> Vector2:
 			return grid.unstuck(n.pusat + Vector2(cos(a) * 30.0, sin(a) * 20.0), Warga.BADAN)
 		"main", "kerja":
 			return titik_acak(n, 9999.0)
-	if n._work in ["duduk", "baca", "makan"]:
+	if n._work in ["duduk", "baca", "makan", "ngopi"]:
 		var b := _cari_bangku(n, c)
 		if b != Vector2.INF:
 			return b
@@ -227,7 +227,7 @@ func _cari_bangku(n: Warga, c: Vector2) -> Vector2:
 	var best := -1
 	for i in _bangku.size():
 		var d: float = _bangku[i][0].distance_to(c)
-		if d < top and (_bangku[i][1][0] == null or _bangku[i][1][1] == null):
+		if d < top and (_bangku[i][1][0] == null or _bangku[i][2] and _bangku[i][1][1] == null) and not w.raga.memakai(_bangku[i][0]):
 			top = d
 			best = i
 	if best < 0:
@@ -235,7 +235,15 @@ func _cari_bangku(n: Warga, c: Vector2) -> Vector2:
 	var j := 0 if _bangku[best][1][0] == null else 1
 	_bangku[best][1][j] = n
 	n.kursi = best
-	return _bangku[best][0] + Vector2(-10.0 if j == 0 else 10.0, 1.0)
+	return _bangku[best][0] + Vector2((-10.0 if j == 0 else 10.0) if _bangku[best][2] else 0.0, 1.0)
+
+
+## Arah duduk: bangku menghadap ke depan, kursi kafe menghadap mejanya.
+func arah_kursi(n: Warga) -> int:
+	if n.kursi < 0 or _bangku[n.kursi][2]:
+		return 0
+	var x: float = _bangku[n.kursi][0].x
+	return 2 if _bangku.any(func(b): return not b[2] and absf(b[0].y - _bangku[n.kursi][0].y) < 4.0 and b[0].x > x and b[0].x - x < 60.0) else 6
 
 
 ## Duduk di ujung kiri bangkunya.

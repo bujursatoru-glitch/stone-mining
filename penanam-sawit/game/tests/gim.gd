@@ -176,11 +176,12 @@ func _angkutan(id: String) -> void:
 			m.wait = 12.0
 			break
 		await _secs(0.3)
-	for i in 20:                                               # mesin yang sibuk perlu beberapa bingkai untuk memuat tempat baru
+	for i in 60:                                               # mesin yang sibuk perlu beberapa bingkai untuk memuat tempat baru
+		m.wait = maxf(m.wait, 12.0)
 		await _secs(0.2)
 		if w.target.get("jenis", "") == "umum":
 			break
-	yes(w.target.get("jenis", "") == "umum" and w.target.get("id", "") == id, "%s: sasaran %s, kendaraan %s sejauh %d" % [id, w.target, m.st, w.player.pos.distance_to(m.pos)])
+	yes(w.target.get("jenis", "") == "umum" and w.target.get("id", "") == id, "%s: sasaran %s, kendaraan %s sejauh %d, layar %s, kendali %s, sibuk %.1f %s" % [id, w.target, m.st, w.player.pos.distance_to(m.pos), ui.stack.map(func(l): return "%s %s" % [l.get_script().get_global_name(), l.get("lines") if l is Dialog else ""]), w.control, w.player.busy, w.player.anim])
 	var uang := s.money
 	await pakai()
 	yes(ui.busy() and ui.stack[-1]._page is HalAngkut, id + ": halaman angkutan terbuka")

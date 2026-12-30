@@ -11,6 +11,7 @@ var _boleh := {}                  ## "macam:id" -> detik boleh bereaksi lagi
 var _nanti: Array = []            ## [detik tersisa, Callable]
 var _suasana := 1.5
 var _sandung := 1.0
+var _nilai := 6.0
 
 
 func _siap(k: String, jeda: float) -> bool:
@@ -34,6 +35,10 @@ func tick(delta: float, s: GameState, pemain: Pemain) -> void:
 	if _suasana <= 0.0:
 		_suasana = randf_range(1.4, 2.8)
 		_terlihat(s)
+	_nilai -= delta
+	if _nilai <= 0.0 and pemain != null and pemain.vehicle == "" and pemain.busy <= 0.0:
+		_nilai = 5.0
+		_komentar(s, pemain)
 	_sandung -= delta
 	if _sandung <= 0.0:
 		_sandung = 1.0
@@ -64,6 +69,23 @@ func _bahu(s: GameState, pemain: Pemain) -> void:
 		else:
 			tunjukkan(n, r.emosi)
 		_ucap(n, Db.batin.tabrak[r.kata])
+		return
+
+
+## Orang yang berpapasan ikut melihat keadaan pemain: baju penuh lumpur, atau wangi habis disetrika.
+func _komentar(s: GameState, pemain: Pemain) -> void:
+	var kotor := Badan.noda(s) > 0.6 or Badan.nilai(s, "b") < 14.0
+	if not kotor and not Badan.wangi(s):
+		return
+	for n in p.tampak:
+		if not n.bebas() or n.pos.distance_to(pemain.pos) > 72.0 or n.gaya == "tamu" or not _siap("k:" + n.id, 240.0):
+			continue
+		n.face(pemain.pos - n.pos)
+		n._wait = maxf(n._wait, 2.0)
+		p.balon.emot(n, "lumpur" if kotor else "bersih")
+		_ucap(n, Db.badan.bau if kotor else Db.badan.wangi)
+		if not kotor: Batin.rasa(s, n.id, "senang", 0.15)
+		_nilai = 26.0
 		return
 
 

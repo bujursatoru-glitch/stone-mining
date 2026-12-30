@@ -86,6 +86,12 @@
   "telat": "Hampir saja saya pulang. ... Tidak apa-apa, yang penting datang."
  },
  "pesan": {
+  "cucian": {
+   "teks": [
+    "Nak, cucian nomor {0} sudah wangi. Ambil sebelum jam tujuh malam, ya.",
+    "Cucianmu selesai, nomor {0}. Kancingnya lepas satu, sudah tante jahit sekalian."
+   ]
+  },
   "tagih": {
    "teks": [
     "Angsuran {0} jatuh tempo {1}. Bisa dibayar lewat aplikasi Keuangan."

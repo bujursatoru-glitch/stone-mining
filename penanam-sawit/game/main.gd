@@ -241,6 +241,10 @@ func _kopdes(at := 0) -> void:
 ## Tempat yang punya halaman sendiri. Kembali false kalau pintunya dilayani cara biasa.
 func _halaman(d: Dictionary) -> bool:
 	var s := Game.sim.s
+	if d.get("halaman", "") in ["kafe", "laundry"] and not Tempat.buka(s, d.halaman):
+		Sfx.play("tolak", 0.6)
+		ui.toast(Tempat.tutup(s, d.halaman), "kunci")
+		return true
 	match d.get("halaman", ""):
 		"sekolah":
 			if s.hour < 5.5 or s.hour >= 18.0:
@@ -254,6 +258,12 @@ func _halaman(d: Dictionary) -> bool:
 		"mbg":
 			Sfx.play("buka", 0.6)
 			ui.window([HalMbg.new("hari"), HalMbg.new("bahan"), HalMbg.new("saran")], 0, Vector2(520, 310))
+		"kafe":
+			Sfx.play("buka", 0.6)
+			ui.window([HalKafe.new()], 0, Vector2(500, 316))
+		"laundry":
+			Sfx.play("buka", 0.6)
+			ui.window([HalLaundry.new()], 0, Vector2(500, 316))
 		"agenda":
 			ui.window([HalAgenda.new()], 0, Vector2(500, 300))
 		"polisi", "damkar", "ronda":
@@ -350,6 +360,8 @@ func _talk(id: String) -> void:
 	if def.has("toko") or def.has("pembeli") or def.has("kantor"):
 		if NpcLogic.is_open(s, def):
 			opts.append([{"bu_sari": Db.t("Belanja"), "rina": Db.t("Lihat bibit"), "andi": Db.t("Bengkel"), "pak_joko": Db.t("Jual tandan"), "pak_budi": Db.t("Jual dan kontrak"), "pak_rahmat": Db.t("Urus berkas")}[id], _service.bind(id), "pasar"])
+	if id == "lisya" and Tempat.buka(s, "laundry"):
+		opts.append([Db.t("Titip atau ambil cucian"), _door.bind("laundry"), "laundry", "Emas"])
 	for j in Kerja.milik(id):
 		if Kerja.tutup(s, j.id) == "":
 			opts.append([Db.t("Minta kerja: %s") % j.nama, Sapaan.tawaran.bind(ui, j), "kerja"])

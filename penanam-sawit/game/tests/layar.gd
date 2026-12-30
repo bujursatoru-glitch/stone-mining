@@ -11,6 +11,9 @@ func _ready() -> void:
 	Db.set_language(Settings.values.bahasa)
 	if a.has("sentuh"):
 		Settings.values.sentuh = "selalu"
+	Settings.values.mutu = "tinggi"                      # perender perangkat lunak lambat, jadi mode otomatis akan turun ke hemat
+	for x in OS.get_cmdline_user_args():
+		if x.begins_with("mutu:"): Settings.values.mutu = x.substr(5)
 	var main: Node = load("res://main.tscn").instantiate()
 	add_child(main)
 	await _wait(8)
@@ -52,6 +55,8 @@ func _ready() -> void:
 			if nm.begins_with("toko_"): main._service(nm.substr(5))
 			elif nm.begins_with("hp_"): _ponsel(ui, nm.substr(3))
 			elif nm.begins_with("peristiwa_"): await _peristiwa(main, nm.substr(10), a.has("lembar"))
+			elif nm.begins_with("tempat_"): await _tempat(main, nm.substr(7), a)
+			elif nm.begins_with("raga_"): await _raga(main, nm.substr(5), a)
 			elif nm.begins_with("latihan_"): await _latihan(main, int(nm.substr(8)))
 			elif nm.begins_with("acara_"): await _acara(main, nm.substr(6), a.has("lembar"))
 			else: ui.menu(nm)
@@ -78,6 +83,60 @@ func _peristiwa(main: Node, id: String, lembar: bool) -> void:
 	var k := Dunia.ambil(s, id)
 	await _ke(main, Dunia.pusat(k) + Vector2(0, 46))
 	if lembar: main._ask("peristiwa", id)
+
+
+## Dunia di sebuah tempat: tempat_kopdes jam:17.6 cuaca:hujan geser:0,-60
+func _tempat(main: Node, id: String, a: PackedStringArray) -> void:
+	var s := Game.sim.s
+	s.flags["jembatan"] = true
+	s.level = 15
+	var g := Vector2(0, 60)
+	for x in a:
+		if x.begins_with("jam:"): s.hour = float(x.substr(4))
+		if x.begins_with("cuaca:"): s.weather = x.substr(6)
+		if x.begins_with("geser:"): g = Vector2(float(x.substr(6).split(",")[0]), float(x.substr(6).split(",")[1]))
+	var b: Array = Db.map.bangunan.filter(func(v): return v.id == id)
+	await _ke(main, (Vector2(b[0].x, b[0].y) if not b.is_empty() else Vector2(Db.map.tempat[id][0], Db.map.tempat[id][1])) + g)
+
+
+## Gerak sehari-hari pemain: raga_mandi, raga_kafe, raga_makan, raga_lemari, raga_laundry, raga_licin
+func _raga(main: Node, apa: String, a: PackedStringArray) -> void:
+	var s := Game.sim.s
+	s.hour = 16.4
+	s.weather = "cerah"
+	s.badan = {}
+	Badan.isi(s).merge({"k": 46.0, "a": 38.0, "b": 60.0, "j": 22.0, "kotor": 1, "siap": 1, "no": 11, "cuci": [{"no": 11, "l": "setrika", "n": 1, "mulai": 0.0, "siap": 1.0, "biaya": 13000, "kabar": true}] if apa == "laundry" else []}, true)
+	if apa == "laundry": s.badan.siap = 0
+	for x in a:
+		if x.begins_with("jam:"): s.hour = float(x.substr(4))
+	var ui: Antarmuka = main.ui
+	var di := {"mandi": "mandi", "kafe": "kafe_1b", "pesan": "kafe_pesan", "laundry": "laundry_meja", "licin": "kafe_pesan"}
+	await _ke(main, Tempat.titik(di.get(apa, "mandi")) + Vector2(0, 26 if apa != "licin" else 60))
+	var r: Raga = main.world.raga
+	s.money = 900000.0
+	match apa:
+		"mandi":
+			r.mandi()
+			await _wait(150)
+		"kafe":
+			Kafe.pesan(Game.sim, "mi_goreng")
+			Kafe.pesan(Game.sim, "es_teh")
+			Kafe.pesan(Game.sim, "pisang_goreng")
+			r.duduk(r.kosong())
+			s.badan.kafe.meja = true
+			await _wait(100)
+		"pesan":
+			Kafe.pesan(Game.sim, "kopi_susu")
+			ui.window([HalKafe.new()], 0, Vector2(500, 316))
+		"laundry": ui.window([HalLaundry.new()], 0, Vector2(500, 316))
+		"lemari": ui.window([HalRumah.new(), HalDapur.new()], 0, Vector2(500, 290))
+		"licin":
+			r.jatuh()
+			await _wait(50)
+		"makan":
+			s.bag.add("nasi", 1)
+			r.makan("nasi")
+			await _wait(90)
 
 
 func _acara(main: Node, id: String, lembar: bool) -> void:

@@ -109,7 +109,10 @@ func _hour() -> void:
 		_new_day()
 	if not _tidur:
 		Istirahat.jam(s)
+		Badan.jam(s)
 		_kesehatan()
+	Cucian.jam(self)
+	Kafe.jam(self)
 	Musim.jam(s)
 	Ternak.jam(s)
 	if _tidur: Sosial.jam(s)
@@ -136,7 +139,8 @@ func _kesehatan() -> void:
 	if s.condition() == "kuyup": p += 0.012
 	if s.utang >= 2.0: p += 0.008
 	if s.energy < s.max_energy() * 0.12: p += 0.010
-	if p > 0.0 and rng.randf() < p:
+	if Badan.nilai(s, "b") < 12.0: p += 0.004
+	if p > 0.0 and rng.randf() < p * Badan.rawan(s):
 		jatuh_sakit("demam", 3)
 
 
@@ -188,6 +192,7 @@ func sleep(fainted := false, tempat := "rumah") -> Dictionary:
 		if int(s.hour) == sampai:
 			break
 	_tidur = false
+	Badan.malam(s, lama)
 	var pulih := Istirahat.pulih(s, lama, float(Istirahat.TEMPAT.get(tempat, 1.0)), fainted)
 	if fainted:
 		Sosial.tentang_pemain(s, "pingsan", [], "bang_somad")
@@ -457,7 +462,7 @@ func energy_cost(action: String) -> float:
 		k *= Db.bal.kerja.kuyup
 	if s.vehicles.has("mobil") and Vector2(s.vehicles.mobil.get("x", -1e6), s.vehicles.mobil.get("y", 0.0)).distance_to(s.player_pos) < Db.bal.kerja.jangkau_mobil:
 		k *= Db.bal.kerja.dekat_mobil
-	return maxf(0.5, Db.bal.energi.get(action, 0) * k)
+	return maxf(0.5, Db.bal.energi.get(action, 0) * k * Badan.boros(s))
 
 
 func _tool(id: String) -> Dictionary:
@@ -522,6 +527,7 @@ func act(key: String, action: String) -> Dictionary:
 		return {"ok": false, "pesan": why}
 	settle()
 	s.energy = maxf(0.0, s.energy - energy_cost(action))
+	Badan.kerja(s)
 	var x: Dictionary = Db.bal.xp
 	var p: Palm = s.palms.get(key)
 	var out := {"ok": true, "pesan": "", "aksi": action, "juga": []}
@@ -720,11 +726,21 @@ func plant_bank(i: int) -> Dictionary:
 
 
 func eat(id: String) -> bool:
-	var e: float = Db.items.get(id, {}).get("energi", 0)
-	if e <= 0.0 or s.energy >= s.max_energy() or not s.bag.take(id, 1):
+	if makan_ditolak(id) != "" or not s.bag.take(id, 1):
 		return false
-	s.energy = minf(s.max_energy(), s.energy + e)
+	s.energy = minf(s.max_energy(), s.energy + float(Db.items[id].energi))
+	if not Badan.makanan(id).is_empty():
+		Badan.telan(s, Badan.makanan(id))
 	return true
+
+
+## Alasan barang ini tidak bisa dimakan sekarang, atau "".
+func makan_ditolak(id: String) -> String:
+	if float(Db.items.get(id, {}).get("energi", 0)) <= 0.0:
+		return Db.t("Itu bukan makanan")
+	if s.bag.count(id) < 1:
+		return Db.t("Barangnya tidak ada")
+	return "" if Badan.muat(s, Badan.makanan(id)) else Db.t("Masih kenyang")
 
 
 # ---------------------------------------------------------------- jual beli
@@ -755,6 +771,7 @@ func buy(id: String, n: int, to_store := false) -> String:
 		s.bump(id)
 	else:
 		(s.store if to_store else s.bag).add(id, n)
+	if not to_store: s.bump("belanja_toko")
 	after()
 	return ""
 
@@ -1021,7 +1038,7 @@ func rough(muka: String) -> float:
 ## Pengali laju berjalan kaki di permukaan ini.
 func foot_speed(muka: String) -> float:
 	var m := Db.ground(muka)
-	return (1.0 - (1.0 - lerpf(m.laju, m.basah, s.basah)) * 0.30) * (1.0 - 0.42 * Kejadian.genangan(s, s.player_pos))
+	return Badan.laju(s) * (1.0 - (1.0 - lerpf(m.laju, m.basah, s.basah)) * 0.30) * (1.0 - 0.42 * Kejadian.genangan(s, s.player_pos))
 
 
 func hurt_vehicle(n: float) -> void:
@@ -1095,12 +1112,14 @@ func fill_tank(id: String, liters: float) -> String:
 
 
 ## Makan di warung. Tidak masuk tas, langsung menambah energi, dan memakan seperempat jam.
-func eat_out(_id: String, price: int, energy: float) -> String:
-	if s.energy >= s.max_energy() - 0.5:
+func eat_out(id: String, price: int, energy: float) -> String:
+	var m := Badan.hidangan(id, energy)
+	if not Badan.muat(s, m):
 		return Db.t("Masih kenyang")
 	if not Economy.pay(s, price, "Makan"):
 		return Db.t("Uang belum cukup")
 	s.energy = minf(s.max_energy(), s.energy + energy)
+	Badan.telan(s, m)
 	s.bump("warung")
 	advance(0.25 * Db.bal.waktu.detik_per_hari / 24.0, 1 << 30)
 	after()
