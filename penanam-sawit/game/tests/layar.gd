@@ -57,6 +57,22 @@ func _ready() -> void:
 			elif nm.begins_with("peristiwa_"): await _peristiwa(main, nm.substr(10), a.has("lembar"))
 			elif nm.begins_with("tempat_"): await _tempat(main, nm.substr(7), a)
 			elif nm.begins_with("skin_"): await _skin(main, nm.substr(5), a)
+			elif nm.begins_with("dekatpohon"):                 # dekatpohon[tahap]: berdiri di sebelah pohon pada tahap itu
+				var th := int(nm.substr(10)) if nm.length() > 10 else 5
+				for k in main.world.palms:
+					var p: Palm = Game.sim.s.palms.get(k)
+					if p == null: continue
+					if th == 9: p.ripe_hours = 200.0
+					elif th != 5:
+						p.growth_stage = th
+						p.stage_hours = 5.0
+						p.fruit = 0.0
+					main.world.refresh_palm(k)
+					main.world.player.pos = main.world.palms[k].position + Vector2(-34, 26)
+				ui.hud.refresh()
+				await _wait(40)
+			elif nm.begins_with("obrol_"): await _obrol(main, nm.substr(6), a)
+			elif nm.begins_with("tt_"): await _toktok(main, nm.substr(3), a)
 			elif nm.begins_with("drama_"): await _drama(main, nm.substr(6), a)
 			elif nm.begins_with("raga_"): await _raga(main, nm.substr(5), a)
 			elif nm.begins_with("latihan_"): await _latihan(main, int(nm.substr(8)))
@@ -153,6 +169,59 @@ func _raga(main: Node, apa: String, a: PackedStringArray) -> void:
 			s.bag.add("nasi", 1)
 			r.makan("nasi")
 			await _wait(90)
+
+
+## Mengobrol bebas: obrol_<id> kata:<ketikan dengan _>
+func _obrol(main: Node, id: String, a: PackedStringArray) -> void:
+	Game.sim.s.relations[id] = 50.0
+	var x := Ngobrol.new(main.ui, id)
+	main.ui.open(x)
+	await _wait(100)
+	for k in a:
+		if k.begins_with("kata:"):
+			x.kirim(k.substr(5).replace("_", " "))
+			await _wait(260)
+
+
+## Aplikasi TokTok: tt_<id video> detik:N, tt_komen, tt_bagi, tt_buat, tt_sunting, tt_profil, tt_akun, tt_kabar; pakai:<setelan>
+func _toktok(main: Node, apa: String, a: PackedStringArray) -> void:
+	var s := Game.sim.s
+	var ui: Antarmuka = main.ui
+	var detik := 1.0
+	for x in a:
+		if x.begins_with("detik:"): detik = float(x.substr(6))
+		if x.begins_with("pakai:"):
+			Setelan.terima(s, x.substr(6))
+			Setelan.pakai(s, x.substr(6))
+	for id in ["vina", "bu_sari", "haqi"]:
+		Hubungan.catat(s, id, "kenal")
+		s.relations[id] = 60.0
+		if not id in Hp.siap(s).k: s.hp.k.append(id)
+	Toktok.siap(s)
+	var u := Toktok.draf(s, "gaya")
+	for i in 3:
+		Toktok.unggah(Game.sim, Toktok.draf(s, ["gaya", "panen", "tips"][i]))
+		s.toktok.b[-1].h = s.day - i
+	s.toktok.pengikut = 142.0
+	s.toktok.kolab = {"id": "kafe", "h": s.day}
+	s.hour += 4.0
+	Toktok.jam(Game.sim)
+	if not Toktok.video(apa).is_empty():
+		Toktok._warga_unggah(s, [apa, Toktok.video(apa).oleh[0]], s.day, s.hour - 1.0)
+	if apa == "sunting":
+		HpToktok.draf = u
+	ui.ponsel("toktok")
+	var h: HpToktok = ui.stack[-1].halaman()
+	if not Toktok.video(apa).is_empty(): h._lihat(s.toktok.b[-1].i)
+	elif apa in ["komen", "bagi"]:
+		h._lihat(Toktok.milik(s, "@")[0].i)
+		h._lembar(apa)
+	elif apa == "akun": h.pindah("akun", "bang_dito")
+	else: h.pindah(apa)
+	await _wait(int(detik * 60.0))
+	if h._tayang != null and detik >= 2.0:
+		h._tayang.t = detik
+		await _wait(3)
 
 
 ## Setelan pemain: skin_<id> [gaya] [aks:kacamata,bunga] di pasar, skin_lemari bagian:tokoh coba:<id>, skin_tawaran nama:Prabowo

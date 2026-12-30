@@ -1,0 +1,1460 @@
+{
+ "_catatan": "Percakapan bebas. jawab: niat -> golongan (semua, anak, muda, dewasa, tua). {pemain}, {nama}, dan isian lain diganti saat tampil. balik: pertanyaan balasan warga dan pilihan jawabannya. tahu: pengetahuan umum menurut kata kunci. ingat: hal tentang pemain yang diingat warga.",
+ "jawab": {
+  "salam": {
+   "semua": [
+    "Halo juga, {pemain}. Sini, duduk dulu kalau tidak buru-buru.",
+    "Eh, {pemain}. Pas sekali, tadi baru mau mulai bosan.",
+    "Halo. Wajahmu lebih segar daripada kemarin. Atau aku yang baru bangun."
+   ],
+   "anak": [
+    "Halo, Kak! Aku lagi pura-pura sibuk.",
+    "Hai, Kak {pemain}! Kakak bawa sesuatu? Tidak? Ya sudah, tetap hai."
+   ],
+   "tua": [
+    "Waalaikumsalam, Nak. Duduk, anginnya enak di sini.",
+    "Oh, {pemain}. Bagus, masih ada anak muda yang menyapa duluan."
+   ]
+  },
+  "kabar": {
+   "semua": [
+    "Baik. {kerja} Kamu sendiri bagaimana?",
+    "Lumayan. {kerja} Kalau ada yang tanya begini, jadi lebih lumayan.",
+    "Sehat. {kerja} Badan aman, dompet masih dirawat inap."
+   ],
+   "anak": [
+    "Baik! Tadi aku lari sampai lupa kenapa lari.",
+    "Baik, Kak. Cuma PR-nya yang kurang sehat."
+   ],
+   "tua": [
+    "Begini-begini saja, Nak. Lutut lebih dulu tahu kalau mau hujan. {kerja}",
+    "Alhamdulillah. Umur bertambah, cerita juga. {kerja}"
+   ]
+  },
+  "terima_kasih": {
+   "semua": [
+    "Sama-sama.",
+    "Sama-sama. Jangan sungkan begitu, nanti aku ikut sungkan.",
+    "Santai saja. Tetangga itu gunanya memang begini."
+   ],
+   "anak": [
+    "Sama-sama, Kak! Boleh dibayar pakai es.",
+    "Hehe. Sama-sama."
+   ],
+   "tua": [
+    "Sama-sama, Nak. Yang penting diteruskan ke orang lain."
+   ]
+  },
+  "maaf": {
+   "semua": [
+    "Sudah, tidak apa-apa. Aku juga sering salah, cuma jarang ketahuan.",
+    "Dimaafkan. Lain kali ajak bicara baik-baik, ya.",
+    "Tidak apa-apa. Yang mau minta maaf duluan itu jarang."
+   ],
+   "anak": [
+    "Iya, Kak. Tapi besok jangan lagi.",
+    "Aku maafkan. Aku kan baik."
+   ]
+  },
+  "puji": {
+   "semua": [
+    "Aduh, jangan begitu. Nanti aku percaya.",
+    "Terima kasih. Hari ini jadi agak ringan.",
+    "Ah, bisa saja. Tapi teruskan, tidak apa-apa."
+   ],
+   "anak": [
+    "Beneran, Kak? Nanti aku bilang ke Ibu!",
+    "Hehe, iya dong."
+   ],
+   "muda": [
+    "Makasih! Tolong ulangi waktu ada orang banyak.",
+    "Serius? Aku simpan kalimat itu."
+   ],
+   "tua": [
+    "Ada-ada saja. Tapi terima kasih, Nak. Lama tidak dengar yang begitu."
+   ]
+  },
+  "lucu": {
+   "semua": [
+    "Haha! Jangan sekarang, aku lagi pegang barang.",
+    "Hahaha. Kamu ini, ada saja.",
+    "Aduh, perutku. Sudah, sudah."
+   ],
+   "anak": [
+    "HAHAHA! Lagi, Kak, lagi!",
+    "Kakak lucu. Mukanya juga."
+   ],
+   "tua": [
+    "Haha. Zaman bapak dulu itu namanya melawak, dibayar pakai ketan."
+   ]
+  },
+  "kasar": {
+   "semua": [
+    "Kok begitu bicaranya? Aku salah apa?",
+    "Hm. Kalau lagi kesal, bilang kesal. Jangan begitu caranya.",
+    "Kata-katamu itu didengar orang, lho. Aku salah satunya."
+   ],
+   "anak": [
+    "Kok Kakak jahat, sih...",
+    "Aku bilangin Ibu, lho."
+   ],
+   "tua": [
+    "Mulut itu seperti egrek, Nak. Kalau tidak dijaga, melukai pemiliknya juga."
+   ],
+   "panas": [
+    "Coba ulangi. Pelan-pelan. Aku mau dengar kamu mengatakannya sekali lagi.",
+    "Kalau mau ribut, cari orang lain. Aku sedang tidak ada waktu."
+   ]
+  },
+  "kasar_lagi": {
+   "semua": [
+    "Sudah. Aku tidak mau dengar lagi. Datang lagi kalau kepalamu sudah dingin."
+   ],
+   "anak": [
+    "Aku tidak mau ngobrol sama Kakak lagi!"
+   ]
+  },
+  "sedih": {
+   "semua": [
+    "Sini, duduk dulu. Tidak harus cerita sekarang. Aku temani saja.",
+    "Berat, ya? Kadang yang dibutuhkan cuma satu orang yang tidak menyuruh cepat-cepat kuat.",
+    "Pelan-pelan. Hari yang jelek juga ada jam tutupnya."
+   ],
+   "anak": [
+    "Kakak sedih? Ini, pegang kelerengku yang paling bagus. Dipinjamkan, ya.",
+    "Kalau aku sedih, aku lihat ayam lari. Mau kutunjukkan ayamnya?"
+   ],
+   "muda": [
+    "Hei. Aku di sini. Mau diam bareng atau mau dibelikan gorengan?",
+    "Capek itu bukan salahmu. Istirahat dulu, dunia bisa menunggu lima menit."
+   ],
+   "tua": [
+    "Bapak juga pernah begitu, Nak. Tiga hari cuma menatap pagar. Lalu ada tetangga mengantar pisang. Sampai sekarang pagarnya masih saya ingat, sedihnya tidak.",
+    "Pohon yang paling kuat di sini pernah hampir rebah, Nak. Ia cuma tidak buru-buru."
+   ]
+  },
+  "senang": {
+   "semua": [
+    "Nah, begitu! Wajahmu kelihatan dari jauh tadi.",
+    "Syukurlah. Yang seperti ini harus dirayakan, minimal pakai teh manis.",
+    "Ikut senang. Sungguh. Ceritakan pelan-pelan, biar lama."
+   ],
+   "anak": [
+    "Horeee! Kita lompat-lompat, Kak!"
+   ],
+   "tua": [
+    "Alhamdulillah. Disimpan baik-baik rasanya, Nak, buat bekal hari yang susah."
+   ]
+  },
+  "uang": {
+   "semua": [
+    "Uang, ya... Aku juga sedang mencarinya. Kalau ketemu, kita bagi dua.",
+    "Kalau perlu modal, coba bank di HP, atau pinjaman anggota Kopdes. Hitung dulu cicilannya, jangan cuma uangnya.",
+    "Aku tidak bisa meminjamkan banyak. Tapi aku tahu siapa yang butuh orang kerja."
+   ],
+   "anak": [
+    "Uangku dua ribu, Kak. Itu juga sudah janji sama tukang es.",
+    "Kata Ibu, uang itu di celengan. Celengannya kata Ibu juga."
+   ]
+  },
+  "uang_kasih": {
+   "semua": [
+    "Ini, dua puluh ribu. Bukan pinjaman. Jangan bilang siapa-siapa, nanti aku dikira kaya."
+   ]
+  },
+  "makan": {
+   "semua": [
+    "Belum makan? Warung atau kafe, pilih yang dekat. Perut kosong itu penasihat yang buruk.",
+    "Aku tadi makan nasi, sambal, sama rasa bersalah karena nambah.",
+    "Kalau lapar jangan ditahan. Yang ditahan itu komentar, bukan lapar."
+   ],
+   "anak": [
+    "Aku suka telur dadar yang pinggirnya kering, Kak. Tengahnya buat adik.",
+    "Aku lapar juga, Kak. Kita sama."
+   ]
+  },
+  "makan_kasih": {
+   "semua": [
+    "Nah, kebetulan aku bawa {barang}. Ambil, aku sudah kenyang melihatmu lapar.",
+    "Ini, {barang}. Makan dulu, baru lanjut bicara."
+   ]
+  },
+  "ajak": {
+   "semua": [
+    "Boleh. Mau sekarang atau janjian dulu?",
+    "Ayo saja. Asal jangan disuruh lari.",
+    "Mau. Dari tadi menunggu ada yang mengajak, sebenarnya."
+   ],
+   "anak": [
+    "Aku harus bilang Ibu dulu, Kak. Main di sini saja, ya?"
+   ]
+  },
+  "ajak_tolak": {
+   "semua": [
+    "Lain kali, ya. Kita belum terlalu kenal, nanti malah saling melihat sandal.",
+    "Terima kasih sudah mengajak. Hari ini aku belum bisa."
+   ]
+  },
+  "gosip_kosong": {
+   "semua": [
+    "Belum ada yang baru. Desa ini kalau sepi malah bikin curiga.",
+    "Tidak ada. Yang kemarin saja belum habis dibahas."
+   ],
+   "anak": [
+    "Tadi ada kucing masuk kelas. Itu saja, Kak."
+   ]
+  },
+  "aku_kenal": {
+   "semua": [
+    "Kamu {pemain}. {kesan}",
+    "Masa lupa. {pemain}, yang {kesan_kecil}"
+   ]
+  },
+  "cinta": {
+   "muda": [
+    "Aduh. Ini tiba-tiba sekali, aku belum sisiran. Kita berteman saja dulu, ya.",
+    "Hahaha. Simpan kalimat itu buat orang yang tepat. Aku cuma tepat waktu.",
+    "Aku tersanjung. Tapi aku ini setia kepada jam tidurku."
+   ],
+   "dewasa": [
+    "Wah. Hati-hati, tembok di desa ini telinganya banyak. Kita berteman baik saja, ya.",
+    "Sudah ada yang menungguku di rumah, namanya tagihan.",
+    "Simpan buat yang tepat. Kalau butuh saksi nikah, baru cari aku."
+   ],
+   "tua": [
+    "Haha! Terlambat empat puluh tahun, Nak.",
+    "Cinta itu yang mau mengantar berobat, Nak. Yang lain namanya ramai-ramai."
+   ],
+   "anak": [
+    "Iiih, Kakak ngomong apa, sih. Aku mau main.",
+    "Aku masih sekolah, Kak. Berteman saja, ya."
+   ],
+   "semua": [
+    "Kita berteman saja, ya. Itu juga sudah bagus."
+   ]
+  },
+  "semangat": {
+   "semua": [
+    "Terima kasih. Kalimat pendek begitu ternyata berguna juga.",
+    "Siap. Semangatnya kuterima, kubagi dua sama kamu."
+   ],
+   "anak": [
+    "Semangat juga, Kak! Kita tos dulu!"
+   ],
+   "tua": [
+    "Nah, itu. Yang muda menyemangati yang tua. Dunia belum rusak."
+   ]
+  },
+  "nasihat": {
+   "semua": [
+    "Saranku: kerjakan yang paling dekat dulu. Yang jauh biasanya ikut mendekat.",
+    "Jangan memutuskan apa-apa waktu lapar. Aku pernah beli kambing gara-gara itu.",
+    "Kalau ragu, tidur dulu. Besok masalahnya sama, kepalanya yang beda."
+   ],
+   "tua": [
+    "Jangan bandingkan kebunmu dengan kebun orang, Nak. Kamu tidak lihat akarnya.",
+    "Rezeki itu jangan dikejar sampai lupa menyapa. Yang disapa itu kadang rezekinya."
+   ],
+   "anak": [
+    "Kata Bu Guru, kalau bingung tanya. Aku bingung, makanya aku tanya Kakak."
+   ]
+  },
+  "arti": {
+   "semua": [
+    "Berat sekali pertanyaannya. Aku baru sampai tahap arti sarapan.",
+    "Mungkin hidup itu seperti sawit. Lama sekali kelihatan diam, tahu-tahu sudah menaungi.",
+    "Kalau aku, bahagia itu waktu lampu rumah masih menyala saat aku pulang."
+   ],
+   "tua": [
+    "Makin tua makin sederhana jawabannya, Nak: ada yang dikerjakan, ada yang ditunggu, ada yang menunggu."
+   ],
+   "anak": [
+    "Tujuan hidupku libur, Kak."
+   ]
+  },
+  "tokoh": {
+   "semua": [
+    "Soal pilihan, itu rahasia bilik suara. Aku cuma mau jalannya mulus, siapa pun yang mengaspal.",
+    "Wah, kalau politik, aku pilih duduk di tengah. Dekat gorengan.",
+    "Yang aku tahu, siapa pun presidennya, yang membangunkan ayam tetap ayam."
+   ],
+   "anak": [
+    "Aku pilih ketua kelas, Kak. Janjinya kipas angin."
+   ]
+  },
+  "mesin": {
+   "semua": [
+    "Kata yang membuat desa ini, aku warga rekaan. Tapi laparku kok rasanya sungguhan, ya.",
+    "Kalau ini permainan, tolong bilang ke yang main: jangan suka menabrak orang.",
+    "Asli atau tidak, aku tetap harus bangun pagi besok. Jadi ya, sama saja."
+   ],
+   "anak": [
+    "Kalau aku robot, aku mau yang bisa terbang, Kak."
+   ]
+  },
+  "anak": {
+   "anak": [
+    "Sekolahnya seru waktu bel pulang, Kak.",
+    "PR-ku sudah selesai. Dikerjakan sambil menangis sedikit, tapi selesai.",
+    "Tadi aku mencetak gol. Gawangnya sandal, tapi tetap gol."
+   ],
+   "muda": [
+    "Tugas menumpuk. Yang ringan cuma tasnya, soalnya bukunya ketinggalan."
+   ],
+   "semua": [
+    "Anak-anak sekarang PR-nya susah. Aku ditanya pecahan, langsung pura-pura menyapu."
+   ]
+  },
+  "kesehatan": {
+   "semua": [
+    "Kalau badan tidak enak, ke puskesmas. Jangan tanya warung, nanti semua obatnya wedang jahe.",
+    "Jangan dipaksa. Sawit bisa menunggu, badan tidak selalu."
+   ],
+   "tua": [
+    "Istirahat, Nak. Bapak dulu sok kuat, akhirnya kenal semua perawat."
+   ],
+   "anak": [
+    "Kakak sakit? Jangan bersin ke sini, ya. Aku mau main besok."
+   ]
+  },
+  "toktok": {
+   "semua": [
+    "Aku kadang menonton. Niatnya lima menit, tahu-tahu nasinya dingin.",
+    "Videomu lewat di berandaku? Belum. Tapi kalau lewat, aku tidak akan pura-pura tidak kenal."
+   ],
+   "muda": [
+    "Kolaborasi, yuk! Aku bagian yang jatuh, kamu yang lucu.",
+    "Rahasianya cahaya sore sama tidak malu. Yang kedua lebih mahal."
+   ],
+   "tua": [
+    "Yang kecil-kecil bergerak di HP itu, ya? Bapak menontonnya sambil dijauhkan."
+   ]
+  },
+  "pamit": {
+   "semua": [
+    "Ya, hati-hati di jalan. Kalau jalannya licin, jalannya yang disalahkan.",
+    "Sampai ketemu, {pemain}. Jangan lama-lama.",
+    "Pulang yang benar, ya. Jangan ke kebun lagi."
+   ],
+   "anak": [
+    "Dadah, Kak! Besok ke sini lagi!"
+   ],
+   "tua": [
+    "Hati-hati, Nak. Salam buat rumah."
+   ]
+  },
+  "bingung": {
+   "semua": [
+    "Hm, aku kurang menangkap maksudnya. Coba dengan kata lain?",
+    "Sebentar. Itu pertanyaan atau curhat? Biar aku tidak salah pasang muka.",
+    "Aku dengar, tapi belum paham. Soal sawit, cuaca, orang, atau tempat?"
+   ],
+   "anak": [
+    "Aku tidak ngerti, Kak. Pakai kata yang kecil-kecil, dong."
+   ],
+   "tua": [
+    "Pelan-pelan, Nak. Telinga ini sudah pilih-pilih."
+   ]
+  },
+  "bingung_kata": {
+   "semua": [
+    "\"{kata}\"? Aku belum banyak tahu soal itu. Ceritakan, aku dengar.",
+    "Soal {kata} aku kurang paham. Tapi teruskan, siapa tahu aku ikut pintar."
+   ]
+  },
+  "ulang": {
+   "semua": [
+    "Tadi kan sudah kujawab. Jawabannya belum berubah, aku juga belum.",
+    "Kamu tanya itu lagi. Kamu yang lupa atau aku yang kurang meyakinkan?"
+   ],
+   "anak": [
+    "Kakak tadi sudah tanya itu!"
+   ]
+  },
+  "ya": {
+   "semua": [
+    "Nah, setuju.",
+    "Begitu, dong.",
+    "Sip."
+   ]
+  },
+  "tidak": {
+   "semua": [
+    "Ya sudah, tidak apa-apa.",
+    "Oke. Tidak semua harus iya.",
+    "Baik, aku catat sebagai belum."
+   ]
+  },
+  "terus": {
+   "semua": [
+    "Terus... ya sudah, sampai situ ceritanya. Hidup jarang ada bagian duanya.",
+    "Lanjutannya belum terjadi. Besok tanya lagi."
+   ]
+  }
+ },
+ "tambah": {
+  "ceria": [
+   "Hehe.",
+   "Haha.",
+   "Asyik, kan?"
+  ],
+  "usil": [
+   "Tapi jangan bilang dari aku, ya.",
+   "Eh, ini antara kita saja."
+  ],
+  "rajin": [
+   "Sudah, aku sambil kerja, ya."
+  ]
+ },
+ "suasana": {
+  "sedih": [
+   "Maaf, suaraku agak pelan hari ini.",
+   "Aku lagi tidak karuan sebenarnya, tapi..."
+  ],
+  "kecewa": [
+   "Hari ini agak mengecewakan. Ya sudahlah."
+  ],
+  "marah": [
+   "Aku lagi kesal, bukan sama kamu.",
+   "Sebentar, tarik napas dulu."
+  ],
+  "tersinggung": [
+   "Aku masih agak tersinggung, jujur saja."
+  ],
+  "takut": [
+   "Aku masih deg-degan dari tadi."
+  ],
+  "malu": [
+   "Jangan lihat-lihat dulu, ya."
+  ],
+  "senang": [
+   "Lagi senang aku hari ini.",
+   "Pas sekali, suasana hatiku lagi bagus."
+  ],
+  "bangga": [
+   "Kamu datang di hari yang tepat."
+  ],
+  "lapar": [
+   "Maaf kalau jawabanku soal makanan semua. Aku lapar."
+  ],
+  "capek": [
+   "Aku jawab sambil duduk, ya. Kakiku protes."
+  ],
+  "haus": [
+   "Sebentar, tenggorokanku kering."
+  ],
+  "bosan": [
+   "Akhirnya ada yang mengajak bicara."
+  ]
+ },
+ "kerja": [
+  "Lagi di {tempat}.",
+  "Dari tadi di {tempat}.",
+  "Sedang sibuk sedikit di {tempat}."
+ ],
+ "balik": {
+  "kabar": [
+   [
+    "Kamu sendiri, hari ini bagaimana?",
+    [
+     [
+      "Baik, semangat",
+      "Bagus. Yang begitu menular, teruskan.",
+      "senang"
+     ],
+     [
+      "Agak capek",
+      "Istirahat itu bagian dari kerja. Jangan dilewati.",
+      "sedih"
+     ]
+    ]
+   ],
+   [
+    "Kebunmu bagaimana?",
+    [
+     [
+      "Lancar",
+      "Syukurlah. Pohonnya tahu siapa yang rajin.",
+      "senang"
+     ],
+     [
+      "Lagi susah",
+      "Pelan-pelan. Mulai dari gulma, baru pupuk. Selalu begitu.",
+      "sedih"
+     ]
+    ]
+   ]
+  ],
+  "sedih": [
+   [
+    "Mau cerita kenapa, atau mau diam saja dulu?",
+    [
+     [
+      "Mau cerita",
+      "Aku dengar. Tulis saja, pelan-pelan. Tidak kupotong.",
+      "cerita"
+     ],
+     [
+      "Diam saja dulu",
+      "Boleh. Aku juga jago diam.",
+      "sedih"
+     ]
+    ]
+   ],
+   [
+    "Sudah makan? Kadang sedih itu setengahnya lapar.",
+    [
+     [
+      "Sudah",
+      "Bagus. Berarti tinggal setengahnya lagi. Kita kerjakan.",
+      "sedih"
+     ],
+     [
+      "Belum",
+      "Nah, itu dulu. Makan, baru sedih lagi kalau masih sempat.",
+      "makan"
+     ]
+    ]
+   ]
+  ],
+  "senang": [
+   [
+    "Dirayakan, tidak? Paling tidak teh manis.",
+    [
+     [
+      "Dirayakan!",
+      "Bagus. Aku ikut mengangkat gelas dari sini.",
+      "senang"
+     ],
+     [
+      "Ditabung saja",
+      "Bijak. Agak membosankan, tapi bijak.",
+      "senang"
+     ]
+    ]
+   ]
+  ],
+  "makan": [
+   [
+    "Kamu tim sambal atau tim kecap?",
+    [
+     [
+      "Sambal",
+      "Kita bisa berteman lama.",
+      "senang"
+     ],
+     [
+      "Kecap",
+      "Tidak apa-apa. Setiap desa butuh orang yang tenang.",
+      "senang"
+     ]
+    ]
+   ]
+  ],
+  "cuaca": [
+   [
+    "Kamu lebih suka hujan atau panas?",
+    [
+     [
+      "Hujan",
+      "Sama. Asal jemuran sudah masuk.",
+      "senang"
+     ],
+     [
+      "Panas",
+      "Jemuranmu pasti bahagia.",
+      "senang"
+     ]
+    ]
+   ]
+  ],
+  "puji": [
+   [
+    "Kamu memuji begini ada maunya atau tulus?",
+    [
+     [
+      "Tulus",
+      "Aduh. Sekarang aku malah malu.",
+      "puji"
+     ],
+     [
+      "Ada maunya",
+      "Jujur. Aku suka. Maunya apa?",
+      "lucu"
+     ]
+    ]
+   ]
+  ],
+  "toktok": [
+   [
+    "Menurutmu aku cocok masuk video?",
+    [
+     [
+      "Cocok sekali",
+      "Tuh, kan. Selama ini dunia yang kurang siap.",
+      "puji"
+     ],
+     [
+      "Jadi kameramen saja",
+      "Kejam, tapi masuk akal.",
+      "lucu"
+     ]
+    ]
+   ]
+  ],
+  "arti": [
+   [
+    "Kalau kamu, bahagianya di mana?",
+    [
+     [
+      "Di kebun",
+      "Pantas pohonmu betah.",
+      "senang"
+     ],
+     [
+      "Di rumah",
+      "Rumah itu memang tempat yang tidak minta kita jadi siapa-siapa.",
+      "senang"
+     ]
+    ]
+   ]
+  ]
+ },
+ "dengar": [
+  "Hm. Terus?",
+  "Aku dengar.",
+  "Begitu, ya. Pantas kamu berat.",
+  "Terima kasih sudah cerita. Itu tidak gampang.",
+  "Sudah agak ringan? Kalau belum, ulangi besok. Aku tidak bosan."
+ ],
+ "fakta": [
+  {
+   "id": "makanan",
+   "tanya": "Ngomong-ngomong, makanan kesukaanmu apa?",
+   "buang": [
+    "my favorite food is",
+    "my favourite food is",
+    "i like to eat",
+    "i like",
+    "i love",
+    "aku suka makan",
+    "makanan kesukaanku",
+    "aku suka",
+    "saya suka",
+    "suka makan",
+    "suka",
+    "paling",
+    "itu",
+    "makan"
+   ],
+   "terima": [
+    "{0}? Seleramu bagus. Aku ingat-ingat, ya.",
+    "{0}. Oke. Sekarang aku ikut kepingin."
+   ],
+   "ingat": [
+    "Tadi ada yang masak {0}. Langsung ingat kamu.",
+    "Kamu yang suka {0}, kan? Aku masih ingat."
+   ]
+  },
+  {
+   "id": "hobi",
+   "tanya": "Kalau tidak di kebun, kamu sukanya ngapain?",
+   "buang": [
+    "my hobby is",
+    "i like",
+    "i love",
+    "aku suka",
+    "saya suka",
+    "hobiku",
+    "hobi",
+    "suka",
+    "biasanya",
+    "aku",
+    "paling"
+   ],
+   "terima": [
+    "Oh, {0}. Pantas kelihatannya tenang.",
+    "{0}? Kapan-kapan ajak aku, ya."
+   ],
+   "ingat": [
+    "Masih suka {0}? Jangan sampai kalah sama kerjaan.",
+    "Aku cerita ke orang rumah, kamu suka {0}. Mereka mengangguk seperti paham."
+   ]
+  },
+  {
+   "id": "cita",
+   "tanya": "Kalau kebunmu nanti sudah besar, kamu mau apa?",
+   "buang": [
+    "i want to",
+    "i want",
+    "i will",
+    "aku mau",
+    "aku ingin",
+    "saya mau",
+    "aku pengen",
+    "mau",
+    "ingin",
+    "pengen"
+   ],
+   "terima": [
+    "{0}. Bagus. Yang begitu harus diucapkan, biar jalannya tahu.",
+    "{0}? Kalau jadi, jangan lupa siapa yang tanya duluan."
+   ],
+   "ingat": [
+    "Soal {0} itu, masih jadi, kan? Aku ikut mendoakan.",
+    "Kemarin aku lewat kebunmu. Kayaknya {0} makin dekat."
+   ]
+  },
+  {
+   "id": "takut",
+   "tanya": "Kamu takut apa? Aku takut angsa. Sungguh.",
+   "buang": [
+    "i am afraid of",
+    "i'm afraid of",
+    "i am scared of",
+    "i'm scared of",
+    "aku takut sama",
+    "aku takut",
+    "saya takut",
+    "takut sama",
+    "takut"
+   ],
+   "terima": [
+    "{0}? Wajar. Kita saling jaga, aku bagian angsa.",
+    "{0}, ya. Tidak akan kuceritakan ke Vina."
+   ],
+   "ingat": [
+    "Tenang, di sini tidak ada {0}. Sudah kucek.",
+    "Kalau ada {0}, panggil aku. Kalau ada angsa, gantian."
+   ]
+  }
+ ],
+ "fakta_batal": [
+  "Tidak mau bilang? Ya sudah, rahasia juga jawaban.",
+  "Kapan-kapan saja, ya."
+ ],
+ "lanjut": {
+  "sedih": [
+   "Kemarin kamu bilang lagi berat. Hari ini bagaimana?",
+   "Aku kepikiran ceritamu waktu itu. Sudah agak ringan?"
+  ],
+  "senang": [
+   "Kemarin kamu cerita kabar baik. Aku ikut tidur nyenyak, lho.",
+   "Kabar baikmu kemarin itu masih awet?"
+  ],
+  "kesehatan": [
+   "Badanmu bagaimana? Kemarin katanya kurang enak."
+  ],
+  "uang": [
+   "Soal uang yang kemarin, sudah ada jalan?"
+  ]
+ },
+ "lanjut_opsi": [
+  [
+   "Sudah lebih baik",
+   "Syukurlah. Aku lega mendengarnya.",
+   "senang"
+  ],
+  [
+   "Masih sama",
+   "Tidak apa-apa. Hari ini aku temani lagi.",
+   "sedih"
+  ]
+ ],
+ "tebak": [
+  {
+   "tanya": "Buah apa yang paling sabar?",
+   "kunci_kata": [
+    "sawit",
+    "kelapa sawit"
+   ],
+   "jawab": "Sawit. Bertahun-tahun ditunggu, tidak pernah mengeluh."
+  },
+  {
+   "tanya": "Kunci apa yang bisa berenang?",
+   "kunci_kata": [
+    "kunci"
+   ],
+   "jawab": "Kuncinya hanyut waktu banjir. Itu kunci rumahku."
+  },
+  {
+   "tanya": "Apa yang makin diisi makin ringan?",
+   "kunci_kata": [
+    "balon"
+   ],
+   "jawab": "Balon. Dompetku tidak termasuk."
+  },
+  {
+   "tanya": "Hewan apa yang namanya cuma satu huruf?",
+   "kunci_kata": [
+    "u",
+    "udang"
+   ],
+   "jawab": "U, dang. Maaf. Aku dapat dari anak-anak SD."
+  },
+  {
+   "tanya": "Kenapa ayam menyeberang jalan Sotek?",
+   "kunci_kata": [
+    "jalan",
+    "lubang",
+    "seberang"
+   ],
+   "jawab": "Mau protes ke Pak Kades soal lubangnya."
+  },
+  {
+   "tanya": "Gajah apa yang belalainya pendek?",
+   "kunci_kata": [
+    "pesek",
+    "gajah"
+   ],
+   "jawab": "Gajah pesek. Jangan marah, ini warisan bapakku."
+  },
+  {
+   "tanya": "Pintu apa yang didorong sepuluh orang tidak terbuka?",
+   "kunci_kata": [
+    "geser",
+    "tarik"
+   ],
+   "jawab": "Pintu yang ada tulisannya: tarik."
+  },
+  {
+   "tanya": "Kopi apa yang paling pahit?",
+   "kunci_kata": [
+    "utang",
+    "hutang",
+    "mantan",
+    "sendiri"
+   ],
+   "jawab": "Kopi yang diminum sambil melihat tagihan."
+  }
+ ],
+ "tebak_betul": [
+  "Betul! Kok bisa? Kamu menyontek, ya?",
+  "Wah, benar. Kamu berbahaya di arisan."
+ ],
+ "tebak_salah": [
+  "Bukan. Jawabannya: {0}",
+  "Hampir, tapi hampir itu bukan jawaban. {0}"
+ ],
+ "orang": {
+  "siapa": [
+   "{nama} itu {jabatan}."
+  ],
+  "di_mana": [
+   "Biasanya jam segini di {tempat}.",
+   "Tadi kelihatannya di {tempat}."
+  ],
+  "tidur": [
+   "Jam segini sudah di rumah, jangan diketuk."
+  ],
+  "dekat": [
+   "Aku akrab sama {nama}. Orangnya enak diajak diam.",
+   "Kalau sama {nama}, aku bisa bicara apa saja."
+  ],
+  "jauh": [
+   "Aku tidak terlalu dekat sama {nama}. Saling mengangguk saja."
+  ],
+  "musuh": [
+   "Soal {nama}, aku lagi tidak mau bahas. Tanya orang lain saja."
+  ],
+  "keluarga": [
+   "{nama} itu serumah denganku. Jadi aku tahu semuanya, termasuk suara dengkurnya."
+  ],
+  "diri": [
+   "Itu aku. Orangnya di depanmu."
+  ]
+ },
+ "jalan": {
+  "dekat": [
+   "{tempat}? Itu, dekat sekali, sebelah {arah}. Kalau dilempar sandal sampai."
+  ],
+  "sedang": [
+   "{tempat} ada di sebelah {arah}. Jalan kaki sebentar, sambil melihat-lihat."
+  ],
+  "jauh": [
+   "{tempat} ada di {arah}, lumayan jauh. Naik motor saja, sayang kakimu."
+  ],
+  "seberang": [
+   "{tempat} ada di seberang sungai. Selama jembatannya rusak, belum bisa ke sana. Tanya Pak Kades."
+  ],
+  "buka": [
+   "Sekarang masih buka, jam {jam}."
+  ],
+  "tutup": [
+   "Tapi sekarang tutup. Bukanya {jam}."
+  ],
+  "mana": [
+   "Mau ke mana memangnya? Sebut saja tempatnya, nanti kutunjukkan arahnya."
+  ]
+ },
+ "harga": {
+  "naik": [
+   "Lagi bagus. Kira-kira {harga} per kilo. Yang simpan tandan, sekarang waktunya keluar rumah."
+  ],
+  "biasa": [
+   "Biasa saja, sekitar {harga} per kilo. Tidak bikin kaya, tidak bikin menangis."
+  ],
+  "turun": [
+   "Lagi turun, sekitar {harga} per kilo. Kalau tidak mendesak, tahan dulu sehari dua hari."
+  ],
+  "barang": [
+   "{barang}? Kira-kira {harga}."
+  ],
+  "gratis": [
+   "{barang} itu tidak dijual, biasanya dapat dari usaha sendiri."
+  ]
+ },
+ "cuaca": {
+  "kini": [
+   "Hari ini {kini}."
+  ],
+  "sama": [
+   "Besok kelihatannya masih begini juga."
+  ],
+  "besok": [
+   "Kalau lihat langitnya, besok {besok}."
+  ],
+  "hujan": [
+   "Jemuran jangan jauh-jauh.",
+   "Hati-hati, tanahnya licin kalau basah."
+  ],
+  "kemarau": [
+   "Pohonmu disiram lebih sering, ya. Tanahnya minum terus."
+  ],
+  "cerah": [
+   "Enak buat panen.",
+   "Pas buat menjemur apa saja, termasuk diri sendiri."
+  ]
+ },
+ "kerja_ada": [
+  "Ada. {bos} lagi butuh orang: {nama}. Upahnya sekitar {upah}.",
+  "Coba ke {bos}. Katanya butuh orang untuk {kecil}, upahnya sekitar {upah}."
+ ],
+ "kerja_sendiri": [
+  "Kebetulan aku sendiri butuh orang. {nama}, upahnya {upah}. Mau?"
+ ],
+ "kerja_kosong": [
+  "Jam segini sepertinya sudah tidak ada yang mencari orang. Besok pagi coba lagi.",
+  "Hari ini aku belum dengar ada yang butuh orang."
+ ],
+ "diri": {
+  "nama": [
+   "Aku {nama}, {jabatan}.",
+   "{nama}. Kalau lupa, panggil saja yang {sifat}."
+  ],
+  "umur": [
+   "Umurku {umur}. Yang sabar kelihatannya lebih muda, jadi ya begini.",
+   "{umur}. Jangan dibulatkan ke atas."
+  ],
+  "hobi": [
+   "Aku suka {hobi}. Murah dan tidak perlu izin siapa-siapa.",
+   "Kalau senggang, {hobi}."
+  ],
+  "benci": [
+   "Yang paling tidak kusuka itu {benci}."
+  ],
+  "cita": [
+   "Cita-citaku? {cita}. Pelan-pelan, tapi masih jalan."
+  ],
+  "keluarga": [
+   "Aku serumah dengan {serumah}.",
+   "Di rumah ada {serumah}. Rebutan kamar mandinya seru."
+  ],
+  "sendiri": [
+   "Aku tinggal sendiri. Yang menyambut di rumah cuma cicak, tapi dia konsisten."
+  ]
+ },
+ "kesan": {
+  "baru": [
+   "Belum lama kenal, tapi salamnya sudah enak didengar."
+  ],
+  "sahabat": [
+   "Kamu orangnya bisa diandalkan. Aku tidak bilang begitu ke semua orang."
+  ],
+  "akrab": [
+   "Kamu sudah seperti saudara sendiri. Kursi itu praktis punyamu."
+  ],
+  "ragu": [
+   "Jujur, aku masih menilai. Jangan tersinggung."
+  ],
+  "bantu": [
+   "Aku tidak lupa kamu pernah membantu."
+  ],
+  "ganggu": [
+   "Yang kemarin itu masih kuingat, lho. Tapi orang bisa berubah."
+  ]
+ },
+ "tahu": [
+  {
+   "id": "panen",
+   "kunci_kata": [
+    "panen",
+    "matang",
+    "kapan panen",
+    "brondolan",
+    "egrek"
+   ],
+   "jawab": [
+    "Panen kalau buahnya sudah merah-jingga dan brondolannya mulai jatuh. Di atas pohonnya ada tanda siap panen, jangan ditunggu sampai busuk.",
+    "Jangan memotong yang masih hitam. Timbangannya tetap berat, harganya yang ringan."
+   ]
+  },
+  {
+   "id": "pupuk",
+   "kunci_kata": [
+    "pupuk",
+    "kesuburan",
+    "subur",
+    "kompos"
+   ],
+   "jawab": [
+    "Pupuk ditabur di piringan, melingkar, waktu tanahnya lembap. Gulmanya dibersihkan dulu, supaya yang kenyang pohonnya.",
+    "Kalau kesuburannya turun, tumbuhnya ikut malas. Pupuk biasa cukup, yang super buat yang tidak sabar."
+   ]
+  },
+  {
+   "id": "gulma",
+   "kunci_kata": [
+    "gulma",
+    "rumput",
+    "ilalang"
+   ],
+   "jawab": [
+    "Gulma itu tamu yang makan banyak dan tidak bantu cuci piring. Cabut sebelum tinggi.",
+    "Habis hujan gulma naik cepat. Potong sedikit-sedikit, jangan ditumpuk."
+   ]
+  },
+  {
+   "id": "hama",
+   "kunci_kata": [
+    "hama",
+    "ulat",
+    "tikus",
+    "pestisida"
+   ],
+   "jawab": [
+    "Kalau daunnya bolong-bolong, itu ulat api. Pakai pengendali hama, jangan ditunggu sembuh sendiri.",
+    "Kalau ketemu burung hantu, jangan diusir. Dia makan tikus, gajinya nol."
+   ]
+  },
+  {
+   "id": "bibit",
+   "kunci_kata": [
+    "bibit",
+    "tanam",
+    "menanam",
+    "rina"
+   ],
+   "jawab": [
+    "Bibit ada di tempat Rina. Bibit Rakyat paling murah dan tidak rewel. Tanam di lahan kosong, lalu siram.",
+    "Jarak tanam jangan rapat. Sawit juga butuh ruang pribadi."
+   ]
+  },
+  {
+   "id": "air",
+   "kunci_kata": [
+    "menyiram",
+    "siram",
+    "kering",
+    "layu",
+    "air"
+   ],
+   "jawab": [
+    "Kalau tanahnya pucat dan daunnya lemas, siram. Musim kemarau lebih sering, musim hujan hampir tidak perlu."
+   ]
+  },
+  {
+   "id": "mutasi",
+   "kunci_kata": [
+    "mutasi",
+    "langka",
+    "bercahaya",
+    "mossy",
+    "fresh",
+    "golden"
+   ],
+   "jawab": [
+    "Mutasi itu tandan yang lahirnya berbeda. Harganya bisa berkali-kali lipat. Cuaca, tanah, dan bibit ikut menentukan.",
+    "Kolektor di pasar kabupaten membayar mutasi lebih mahal. Jangan asal lempar ke timbangan."
+   ]
+  },
+  {
+   "id": "jual",
+   "kunci_kata": [
+    "jual",
+    "timbang",
+    "pabrik",
+    "pak joko",
+    "kemana jual"
+   ],
+   "jawab": [
+    "Paling dekat ke Pak Joko. Pabrik bayar lebih tinggi tapi jauh. Kopdes adil, kuotanya kecil. Lihat harga sebelum berangkat."
+   ]
+  },
+  {
+   "id": "lama",
+   "kunci_kata": [
+    "tumbuh",
+    "lama",
+    "cepat besar",
+    "berapa hari"
+   ],
+   "jawab": [
+    "Tumbuhnya ikut perawatan: air, pupuk, gulma, hama. Empat-empatnya beres, bedanya terasa. Di halaman pohon kelihatan sisa waktunya."
+   ]
+  },
+  {
+   "id": "energi",
+   "kunci_kata": [
+    "energi",
+    "tidur",
+    "capek",
+    "istirahat",
+    "tenaga"
+   ],
+   "jawab": [
+    "Kalau tenaganya habis, makan dulu, lalu tidur di rumah. Tidur sebelum tengah malam bangunnya lebih segar."
+   ]
+  },
+  {
+   "id": "mandi",
+   "kunci_kata": [
+    "mandi",
+    "kotor",
+    "bersih",
+    "sabun"
+   ],
+   "jawab": [
+    "Mandi di sumur dekat rumah. Kalau bajunya yang kotor, Tante Lisya urusannya."
+   ]
+  },
+  {
+   "id": "laundry",
+   "kunci_kata": [
+    "laundry",
+    "cucian",
+    "baju",
+    "noda",
+    "lisya"
+   ],
+   "jawab": [
+    "Laundry-nya Tante Lisya. Titip, tunggu, ambil. Bonusnya nasihat, mau tidak mau."
+   ]
+  },
+  {
+   "id": "kafe",
+   "kunci_kata": [
+    "kafe",
+    "kopi",
+    "nongkrong",
+    "senja"
+   ],
+   "jawab": [
+    "Kopi Senja enak buat duduk. Pesan satu, tenaga dan suasana hati ikut naik. Jamurnya itu gambar hati, jangan dikomentari."
+   ]
+  },
+  {
+   "id": "kopdes",
+   "kunci_kata": [
+    "kopdes",
+    "koperasi",
+    "anggota",
+    "simpanan"
+   ],
+   "jawab": [
+    "Kopdes itu milik anggota. Belanja lebih murah, bisa jual tandan, dan tiap bulan ada bagi hasil. Daftarnya di loket."
+   ]
+  },
+  {
+   "id": "mbg",
+   "kunci_kata": [
+    "mbg",
+    "makan bergizi",
+    "dapur"
+   ],
+   "jawab": [
+    "Dapur MBG memasak buat anak sekolah sejak dini hari. Kalau mau bantu, tanya Bu Yati. Siap-siap bau bawang."
+   ]
+  },
+  {
+   "id": "bank",
+   "kunci_kata": [
+    "bank",
+    "pinjaman",
+    "cicilan",
+    "kredit",
+    "utang"
+   ],
+   "jawab": [
+    "Pinjaman bisa lewat bank di HP. Pinjam secukupnya, bayar tepat waktu. Yang bikin susah itu bukan pinjamannya, tapi lupanya."
+   ]
+  },
+  {
+   "id": "baju",
+   "kunci_kata": [
+    "setelan",
+    "skin",
+    "lemari",
+    "kostum",
+    "topi",
+    "kacamata",
+    "ganti baju"
+   ],
+   "jawab": [
+    "Ganti penampilan di Lemari, ada di menu Diri. Coba dulu sebelum dipakai, jangan seperti aku beli topi."
+   ]
+  },
+  {
+   "id": "motor",
+   "kunci_kata": [
+    "motor",
+    "mobil",
+    "bensin",
+    "truk",
+    "sopir",
+    "bengkel"
+   ],
+   "jawab": [
+    "Bensin di SPBU, rusak ke bengkel Andi. Jalan basah itu licin, jangan buru-buru.",
+    "Kendaraan yang lewat itu punya urusan masing-masing. Ada yang mengantar beras, ada yang menjemput anak."
+   ]
+  },
+  {
+   "id": "polisi",
+   "kunci_kata": [
+    "polisi",
+    "tilang",
+    "maling",
+    "pencuri",
+    "lapor"
+   ],
+   "jawab": [
+    "Kalau ada yang aneh, lapor ke Pak Ariski. Kalau ngebut, ya kamu yang dilaporkan."
+   ]
+  },
+  {
+   "id": "hutan",
+   "kunci_kata": [
+    "hutan",
+    "rotan",
+    "madu",
+    "orangutan",
+    "enggang"
+   ],
+   "jawab": [
+    "Hutan Lindung di utara. Boleh ambil madu dan rotan secukupnya. Pohonnya jangan disentuh, itu yang menjaga air kita."
+   ]
+  },
+  {
+   "id": "banjir",
+   "kunci_kata": [
+    "banjir",
+    "sungai",
+    "jembatan"
+   ],
+   "jawab": [
+    "Kalau hujan deras berhari-hari, sungainya naik. Jembatan Sotek urusannya Pak Kades, bantuannya selalu ditunggu."
+   ]
+  },
+  {
+   "id": "pantai",
+   "kunci_kata": [
+    "pantai",
+    "laut",
+    "iky",
+    "etam"
+   ],
+   "jawab": [
+    "Pantai Etam di timur. Sorenya bagus, penginapannya punya Iky. Bawa sandal yang tidak kamu sayangi."
+   ]
+  },
+  {
+   "id": "hp",
+   "kunci_kata": [
+    "hp",
+    "handphone",
+    "telepon",
+    "nomor"
+   ],
+   "jawab": [
+    "Minta nomor orang kalau sudah lumayan akrab. Bisa janjian lewat HP juga, jangan cuma dilihat."
+   ]
+  },
+  {
+   "id": "sekolah",
+   "kunci_kata": [
+    "sekolah",
+    "guru",
+    "murid",
+    "ujian"
+   ],
+   "jawab": [
+    "Sekolahnya ada tiga, SD sampai SMA. Paginya ramai, siangnya kantin yang ramai."
+   ]
+  },
+  {
+   "id": "desa",
+   "kunci_kata": [
+    "desa",
+    "sotek",
+    "kampung",
+    "penajam"
+   ],
+   "jawab": [
+    "Sotek ini kelihatannya kecil. Tapi coba jalan kaki dari kebun ke pasar tanpa disapa orang. Tidak bisa."
+   ]
+  }
+ ],
+ "kebun": {
+  "matang": [
+   "Eh, di kebunmu ada {n} pohon yang sudah siap panen, lho."
+  ],
+  "gulma": [
+   "Tapi gulma di kebunmu mulai tinggi, tadi kelihatan dari jalan."
+  ],
+  "hama": [
+   "Kebunmu ada yang diserang ulat. Jangan ditunda."
+  ],
+  "kering": [
+   "Pohonmu ada yang kehausan, siram dulu."
+  ]
+ },
+ "saran": [
+  {
+   "teks": "Apa kabar?",
+   "kunci_kata": "Apa kabar?",
+   "niat": "kabar"
+  },
+  {
+   "teks": "Harga sawit berapa?",
+   "kunci_kata": "Harga sawit berapa?",
+   "niat": "harga"
+  },
+  {
+   "teks": "Besok hujan tidak?",
+   "kunci_kata": "Besok hujan tidak?",
+   "niat": "cuaca"
+  },
+  {
+   "teks": "Ada kerjaan?",
+   "kunci_kata": "Ada kerjaan?",
+   "niat": "kerja"
+  },
+  {
+   "teks": "Ada gosip apa?",
+   "kunci_kata": "Ada gosip apa?",
+   "niat": "gosip"
+  },
+  {
+   "teks": "Punya tebak-tebakan?",
+   "kunci_kata": "Punya tebak-tebakan?",
+   "niat": "lucu"
+  },
+  {
+   "teks": "Ayo nongkrong",
+   "kunci_kata": "Ayo nongkrong",
+   "niat": "ajak"
+  },
+  {
+   "teks": "Kamu siapa?",
+   "kunci_kata": "Kamu siapa?",
+   "niat": "diri"
+  },
+  {
+   "teks": "Hobimu apa?",
+   "kunci_kata": "Hobimu apa?",
+   "niat": "diri"
+  },
+  {
+   "teks": "Kapan panen yang bagus?",
+   "kunci_kata": "Kapan panen yang bagus?",
+   "niat": "sawit"
+  },
+  {
+   "teks": "Cara pupuk yang benar?",
+   "kunci_kata": "Cara pupuk yang benar?",
+   "niat": "sawit"
+  },
+  {
+   "teks": "Aku lagi capek",
+   "kunci_kata": "Aku lagi capek",
+   "niat": "sedih"
+  },
+  {
+   "teks": "Aku lagi senang!",
+   "kunci_kata": "Aku lagi senang!",
+   "niat": "senang"
+  },
+  {
+   "teks": "Kamu hebat",
+   "kunci_kata": "Kamu hebat",
+   "niat": "puji"
+  },
+  {
+   "teks": "Minta nasihat, dong",
+   "kunci_kata": "Minta nasihat, dong",
+   "niat": "nasihat"
+  },
+  {
+   "teks": "Aku lapar",
+   "kunci_kata": "Aku lapar",
+   "niat": "makan"
+  },
+  {
+   "teks": "Kamu kenal aku?",
+   "kunci_kata": "Kamu kenal aku?",
+   "niat": "aku"
+  },
+  {
+   "teks": "Kamu tahu soal mutasi?",
+   "kunci_kata": "Kamu tahu soal mutasi?",
+   "niat": "sawit"
+  },
+  {
+   "teks": "Kopdes di mana?",
+   "kunci_kata": "Kopdes di mana?",
+   "niat": "jalan"
+  },
+  {
+   "teks": "Kafe di mana?",
+   "kunci_kata": "Kafe di mana?",
+   "niat": "jalan"
+  },
+  {
+   "teks": "Sudah lihat TokTok?",
+   "kunci_kata": "Sudah lihat TokTok?",
+   "niat": "toktok"
+  },
+  {
+   "teks": "Bahagia itu apa?",
+   "kunci_kata": "Bahagia itu apa?",
+   "niat": "arti"
+  }
+ ],
+ "bingkai": {
+  "tandai": "Tandai di peta",
+  "temani": "Jalan bareng sekarang",
+  "janji": "Janjian nanti"
+ },
+ "temani": {
+  "awal": [
+   "Ayo. Kamu yang jalan duluan, aku yang komentar.",
+   "Boleh. Jangan cepat-cepat, ya."
+  ],
+  "jalan": [
+   "Kalau jalan berdua, jaraknya jadi pendek.",
+   "Kamu lihat pohon itu? Aku pernah jatuh dari situ. Dua kali.",
+   "Pelan-pelan saja. Tidak ada yang mengejar, kecuali angsa.",
+   "Dulu di sini belum ada jalan. Yang ada niat.",
+   "Enak ya, jalan tanpa tujuan. Eh, ada tujuannya tidak?",
+   "Tetangga pasti bertanya kita dari mana. Bilang saja dari sana."
+  ],
+  "usai": [
+   "Sudah, aku sampai sini, ya. Terima kasih sudah diajak.",
+   "Kakiku minta pulang. Kapan-kapan lagi, ya."
+  ],
+  "pisah": [
+   "Lho, cepat sekali jalannya. Ya sudah, aku balik dulu."
+  ]
+ }
+}

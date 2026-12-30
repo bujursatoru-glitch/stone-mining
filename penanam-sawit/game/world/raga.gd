@@ -217,6 +217,26 @@ func _ditanggapi(g: Dictionary) -> void:
 			Batin.rasa(s, n.id, "senang", 0.3)
 
 
+## Merekam video untuk TokTok: menyetel HP, melakukan geraknya, lalu `sesudah` dipanggil dengan video yang jadi.
+func rekam(u: Dictionary, sesudah: Callable) -> String:
+	var why := ""
+	if w.player.vehicle != "" or not w.player.visible: why = Db.t("Turun dulu dari kendaraan")
+	elif w.player.carrying(): why = Db.t("Taruh dulu bawaanmu")
+	elif sibuk() or w.player.busy > 0.0: why = Db.t("Selesaikan dulu yang sedang dikerjakan")
+	if why != "": return why
+	if w.player.duduk: w.player.duduk = false
+	if w.player.tuju in [3, 4, 5]: w.player.tuju = 0
+	var g: Dictionary = Setelan.gaya(w.sim.s, u.g) if u.y == "gaya" else {}
+	var a: String = g.get("anim", u.g)
+	if not w.player.punya(a): a = "lambai"
+	urut([["selfie", 1.0, 1, func(): Sfx.play("kamera", 0.6)], [a, 2.6, 2, func(): if not g.is_empty(): w.penduduk.balon.ucap(w.player, g.ujar[randi() % g.ujar.size()], 2.2), sesudah]])
+	for n in w.penduduk.tampak.filter(func(x): return x.bebas() and x.pos.distance_to(w.player.pos) < 130.0).slice(0, 3):
+		if not n.terpaku(): n.face(w.player.pos - n.pos)
+		n._wait = maxf(n._wait, 3.0)
+		w.penduduk.balon.emot(n, ["bingung", "tawa", "senang"][randi() % 3])
+	return ""
+
+
 # ---------------------------------------------------------------- belanja
 ## Baru keluar dari jendela toko dan ada yang dibeli: ambil dari rak lalu masukkan ke tas.
 func _selesai_belanja() -> void:
@@ -339,6 +359,7 @@ func jatuh() -> void:
 	var p := w.player
 	p.speed_now = 0.0
 	Badan.jatuh(w.sim.s)
+	w.sim.s.dunia["tt_kepleset"] = w.sim.s.day
 	Sfx.play("cipak", 0.8)
 	w._shake = maxf(w._shake, 0.35)
 	for i in 10: w.fx.add("ui/titik", p.pos + Vector2(randf_range(-10, 10), -2), Vector2(randf_range(-46, 46), randf_range(-70, -24)), 0.6, Color("7a5434"), 210.0)

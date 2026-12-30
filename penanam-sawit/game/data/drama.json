@@ -65,6 +65,7 @@
  "sendiri": ["Nyala juga. Memang harus dimarahi dulu.", "Akhirnya. Jangan bilang bos, ya."]
 },
 "hampiri": {
+		"titip": ["Eh, pisang di rumah kebanyakan matang bareng. Ambil dua, tolong selamatkan.", "Ini, titipan orang rumah. Katanya buat kamu, jangan ditanya kenapa."],
  "lapar": ["Eh, mukamu pucat. Belum makan, ya? Ini, aku ada {0}. Ambil.", "Perutmu bunyinya sampai sini. Makan ini dulu, {0}. Jangan ditolak, nanti aku tersinggung."],
  "kotor": ["Aduh, bajumu itu. Mandi dulu, lalu cucikan ke Tante Lisya. Badan bersih, rezeki betah."],
  "sakit": ["Kamu kelihatan tidak sehat. Jangan dipaksa. Mau kutemani ke puskesmas?", "Istirahat, ya. Sawit tidak lari, kok. Yang lari itu kesehatan."],

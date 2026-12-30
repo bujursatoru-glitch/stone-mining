@@ -472,6 +472,11 @@
     ]
    ],
    "orang": 1
+  },
+  "terima_video": {
+   "teks": ["Hahaha! Aku tonton di dapur, nasiku hampir gosong. Kirim lagi yang begini.", "Sudah kutonton. Dua kali. Yang kedua bareng orang rumah.", "Ini lucu. Simpan, nanti kita tiru.", "Lama terkirimnya, tapi sepadan."],
+   "balas": [["Besok kita bikin sendiri!", "Boleh. Aku bagian yang pegang HP.", "hangat"], ["Sama-sama.", "Ya!"]],
+   "orang": 1
   }
  }
 }

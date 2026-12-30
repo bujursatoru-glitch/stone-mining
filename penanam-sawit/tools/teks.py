@@ -9,7 +9,7 @@ import ast, json, pathlib, re, sys
 G = pathlib.Path(__file__).resolve().parent.parent / "game"
 EN = json.loads((G / "data/en.json").read_text())
 KODE = set(re.search(r"const CODE_KEYS := (\[.*?\])", (G / "core/db.gd").read_text(), re.S)[1].replace('"', "").strip("[]").replace(" ", "").split(","))
-LEWAT = {"en", "map"}
+LEWAT = {"en", "map", "paham"}
 lost = {}
 
 

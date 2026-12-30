@@ -5,7 +5,7 @@ extends RefCounted
 
 ## Peluang satu mutasi untuk pohon p dalam keadaan env. p boleh null (peluang dasar hari ini).
 static func chance(m: Dictionary, p: Palm, env: Dictionary) -> float:
-	var c: float = m.peluang
+	var c: float = m.peluang * float(Db.bal.mutasi.kali)         # buah matang lebih cepat, jadi undiannya lebih sering
 	if c <= 0.0:
 		return 0.0
 	if m.has("kondisi") and _met(m.kondisi, p, env):

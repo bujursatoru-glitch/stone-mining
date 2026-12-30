@@ -43,13 +43,16 @@ var batin: Dictionary                ## sifat, perasaan, ingatan, dan desas-desu
 var ternak: Dictionary               ## jenis hewan kandang: data/ternak.json
 var hp: Dictionary                   ## pesan, pengirim, dan jawaban telepon: data/hp.json
 var skin: Dictionary                 ## setelan, aksesori, dan gaya pemain: data/skin.json
+var bicara: Dictionary               ## jawaban percakapan bebas: data/bicara.json
+var toktok: Dictionary               ## video, akun, dan komentar aplikasi TokTok: data/toktok.json
+var paham: Dictionary                ## kamus untuk mengerti ketikan pemain: data/paham.json
 var drama: Dictionary                ## kalimat adegan kecil antarwarga: data/drama.json
 var drivers: Dictionary              ## sopir dan pekerjaannya: data/sopir.json
 var badan: Dictionary                ## makanan, menu kafe, layanan laundry: data/badan.json
 var modal: Dictionary                ## pinjaman bank, properti, modal usaha, dan armada: data/modal.json
 var gims: Dictionary                 ## isi permainan keterampilan: jenis -> {id: isi}, data/gim.json
 
-const CODE_KEYS := ["id", "ikon", "warna", "pemberi", "jenis", "toko", "perlu", "suara", "sprite", "rumah", "muka", "rute", "varian", "benda", "jadwal", "kas", "dari", "cek", "tanda", "hitung", "sapa", "npc", "halaman", "sekolah", "mutu", "gaya", "a", "b", "tempat", "urusan", "peran_id", "kunci", "letak", "teman"]
+const CODE_KEYS := ["id", "ikon", "warna", "pemberi", "jenis", "toko", "perlu", "suara", "sprite", "rumah", "muka", "rute", "varian", "benda", "jadwal", "kas", "dari", "cek", "tanda", "hitung", "sapa", "npc", "halaman", "sekolah", "mutu", "gaya", "a", "b", "tempat", "urusan", "peran_id", "kunci", "letak", "teman", "kunci_kata", "buang"]
 
 var _index := {}
 var _words := {}                    ## teks Indonesia -> terjemahan; kosong untuk bahasa Indonesia
@@ -110,6 +113,7 @@ func _load_all() -> void:
 		for k in b.get("toko", []):
 			k[1] = t(k[1])
 	for w in map.petak + map.wilayah:
+		if not w.has("kode"): w["kode"] = w.nama
 		w.nama = t(w.nama)
 	shops = {}
 	for b in map.bangunan:
@@ -145,6 +149,9 @@ func _load_all() -> void:
 	drama = _translated(load_json("drama"))
 	skin = _translated(load_json("skin"))
 	drivers = _translated(load_json("sopir"))
+	toktok = _translated(load_json("toktok"))
+	bicara = _translated(load_json("bicara"))
+	paham = load_json("paham")
 	for pair in [["seed", seeds], ["mut", muts], ["vehicle", vehicles], ["plot", plots], ["fac", facilities], ["event", events], ["doc", docs], ["quest", quests], ["npc", npcs], ["ach", achievements], ["petak", map.petak], ["lot", map.lot], ["bangunan", map.bangunan], ["putusan", decisions], ["kombinasi", pairs], ["orang", folk.orang + folk.tamu], ["aksi", acara.reduce(func(l, a): return l + a.get("topik", []), [])], ["kerja", jobs], ["umum", umum.angkutan], ["acara", acara], ["sekolah", sekolah.sekolah], ["lokasi", kejadian.lokasi], ["cerita", cerita.isi], ["pinjaman", modal.pinjaman], ["properti", modal.properti], ["modal", modal.modal], ["ternak", ternak.jenis], ["skin", skin.skin], ["aksesori", skin.aksesori]]:
 		var d := {}
 		for e in pair[1]:

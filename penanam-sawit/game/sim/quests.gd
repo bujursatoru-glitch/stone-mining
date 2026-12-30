@@ -36,6 +36,7 @@ static func progress(s: GameState, qid: String, i: int) -> Array:
 		have = n
 	elif step.has("stat"):
 		have = s.stat(step.stat) - (0.0 if step.get("total", false) else float(q.get("dasar", {}).get(str(i), 0.0)))
+		if step.stat == "sempadan" and s.bank.size() >= Db.map.sempadan.size(): have = n      # tepi sungainya sudah penuh, sebagian ditanam warga
 	elif step.has("cek"):
 		have = check(s, step.cek)
 	elif step.has("serah"):

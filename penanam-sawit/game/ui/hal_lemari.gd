@@ -3,7 +3,7 @@ extends Halaman
 ## Lemari: memilih setelan, warna baju, aksesori, dan gaya dengan peraga yang bergerak. Yang belum dipakai hanya dicoba di peraga;
 ## baru berlaku sesudah tombolnya ditekan. Di toko baju halaman yang sama menjual isinya.
 
-const BAGIAN := [["setelan", "Setelan", "baju"], ["warna", "Warna", "skin"], ["aksesori", "Aksesori", "kacamata"], ["tokoh", "Tokoh", "bintang"], ["gaya", "Gaya", "tawa"]]
+const BAGIAN := [["setelan", "baju"], ["warna", "skin"], ["aksesori", "kacamata"], ["tokoh", "bintang"], ["gaya", "tawa"]]
 
 var bagian := "setelan"
 var coba_ := ""                   ## setelan yang sedang dicoba di peraga
@@ -35,9 +35,9 @@ func isi() -> void:
 	var t := Kit.flow(3)
 	v.add_child(t)
 	for b in BAGIAN:
-		var k := Kit.button(Db.t(b[1]), _pilih_bagian.bind(b[0]), "Emas" if bagian == b[0] else "Krem", b[2])
+		var k := Kit.button(_nama_bagian(b[0]), _pilih_bagian.bind(b[0]), "Emas" if bagian == b[0] else "Krem", b[1])
 		k.add_theme_font_size_override("font_size", 12)
-		k.icon = Art.tex("ikon_k/" + b[2])
+		k.icon = Art.tex("ikon_k/" + b[1])
 		k.add_theme_constant_override("h_separation", 3)
 		t.add_child(k)
 	match bagian:
@@ -50,6 +50,10 @@ func isi() -> void:
 
 func _beres() -> void:
 	Art.sisakan(Setelan.kini(s))
+
+
+static func _nama_bagian(b: String) -> String:
+	return {"setelan": Db.t("Setelan"), "warna": Db.t("Warna"), "aksesori": Db.t("Aksesori"), "tokoh": Db.t("Presiden"), "gaya": Db.t("Gaya")}[b]
 
 
 func _pilih_bagian(b: String) -> void:

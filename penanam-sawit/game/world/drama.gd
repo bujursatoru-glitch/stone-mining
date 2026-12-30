@@ -191,6 +191,8 @@ func _langkah(x: Array, baru: bool) -> bool:
 			return t > 0.35 and not Game.paused
 		"ke":                              # ["ke", [[orang, titik, lari], ...], jarak]
 			return _pergi(x, baru)
+		"iring":                           # ["iring", orang, detik]: berjalan bersama pemain
+			return _iring(x[1], x[2], baru)
 	return true
 
 
@@ -691,10 +693,13 @@ func _niat(n: Warga) -> String:
 	if not s.sakit.is_empty(): return "sakit"
 	if Badan.nilai(s, "k") < 28.0 and not n.anak(): return "lapar"
 	if Badan.noda(s) > 0.7 and not n.anak(): return "kotor"
+	if Bicara.lanjutan(s, n.id) != "": return "lanjut"
 	if s.hour > 21.0 and not n.anak(): return "malam"
 	if s.weather_next in ["deras", "petir", "hujan"] and s.hour > 13.0 and s.hour < 17.5 and s.basah < 0.3: return "hujan"
 	if teman >= 20.0 and s.palms.values().any(func(p): return p.is_ripe()): return "panen"
 	if teman >= 30.0 and Tempat.buka(s, "kafe") and Kafe.pesanan(s).is_empty() and Tempat.titik("kafe").distance_to(w.player.pos) < 2600.0 and s.energy < s.max_energy() * 0.7: return "ajak"
+	if not Layanan.sudah(s, "tt_hampir") and Toktok.ucapan(s, n.id) != "": return "video"
+	if teman >= 40.0 and not Layanan.sudah(s, "titip_hampir") and randf() < 0.4 and not n.anak(): return "titip"
 	return "kabar" if not Sosial.untuk(s, n.id).is_empty() else ""
 
 
@@ -703,15 +708,22 @@ func hampiri(n: Warga, apa: String) -> void:
 	var d: Dictionary = Db.drama.hampiri
 	var bekal: String = ["roti", "pisang", "nasi"][randi() % 3]
 	var g := Sosial.untuk(s, n.id) if apa == "kabar" else {}
-	mulai("hampiri", [n], [["emot", n, {"lapar": "makan", "ajak": "kafe", "kabar": "gosip", "sakit": "kesehatan"}.get(apa, "seru")],
+	mulai("hampiri", [n], [["emot", n, {"lapar": "makan", "ajak": "kafe", "kabar": "gosip", "sakit": "kesehatan", "lanjut": "hati", "video": "toktok", "titip": "pisang"}.get(apa, "seru")],
 		["ke", [[n, func(): return w.player.pos + (n.pos - w.player.pos).normalized() * 34.0, false]], 40.0], ["hadap", n, w.player], ["gerak", n, "lambai", 0.7],
 		["dialog", func(ui):
-			var t: String = d[apa][randi() % d[apa].size()]
+			var t: String = Bicara.lanjutan(s, n.id) if apa == "lanjut" else (Toktok.ucapan(s, n.id) if apa == "video" else d[apa][randi() % d[apa].size()])
 			var o := []
 			match apa:
 				"lapar":
 					t = t.format([(Db.items[bekal].nama as String).to_lower()])
 					o = [[Db.t("Terima kasih banyak"), jawab.bind("ya"), bekal, "Emas"], [Db.t("Tidak usah, saya masih kuat"), jawab.bind("tidak"), "silang"]]
+				"lanjut":
+					for e in Db.bicara.lanjut_opsi: o.append([e[0], jawab.bind(e[1]), "senang" if e[2] == "senang" else "sedih"])
+					Batin.isi(s, n.id).erase("p")
+				"video": Layanan.tandai(s, "tt_hampir")
+				"titip":
+					Layanan.tandai(s, "titip_hampir")
+					o = [[Db.t("Terima kasih banyak"), jawab.bind("titip"), "pisang", "Emas"]]
 				"ajak": o = [[Db.t("Ayo!"), jawab.bind("ya"), "kafe", "Emas"], [Db.t("Lain kali, ya"), jawab.bind("tidak"), "silang"]]
 				"kabar":
 					if not g.is_empty():
@@ -731,5 +743,59 @@ func hampiri(n: Warga, apa: String) -> void:
 				Kafe.traktir(w.sim, "kopi_susu")
 				Hubungan.tambah(s, n.id, 2.0, 1.5)
 				kata(n, d.ngopi)
+			elif apa == "titip" and kini.jawab == "titip":
+				s.bag.add("pisang", 2)
+				w.fx.say("+2 " + Db.items.pisang.nama, w.player.pos - Vector2(0, 60))
+				Hubungan.tambah(s, n.id, 1.0, 1.0)
+				kata(n, d.terima)
+			elif apa == "lanjut" and kini.jawab != "":
+				Hubungan.tambah(s, n.id, 1.0, 1.5)
+				kata(n, kini.jawab)
 			elif kini.jawab == "tidak": kata(n, d.tolak)
 			else: Hubungan.tambah(s, n.id, 0.5, 0.5)], ["tunggu", 1.8]])
+
+
+# ---------------------------------------------------------------- berjalan bersama
+## Warga ikut berjalan bersama pemain sebentar sambil mengobrol. Kalau pemain terlalu jauh, ia pulang.
+func temani(n: Warga) -> bool:
+	if sibuk() or n.terpaku() or n.inside or w.player.vehicle != "": return false
+	var s := w.sim.s
+	var d: Dictionary = Db.bicara.temani
+	var l := [["hadap", n, w.player], ["kata", n, d.awal, 1.4]]
+	var urut: Array = range(d.jalan.size())
+	urut.shuffle()
+	for i in 4:
+		for j in 3: l.append(["iring", n, 4.0])
+		l.append(["kata", n, d.jalan[urut[i]], 0.2])
+	for j in 2: l.append(["iring", n, 4.0])
+	l.append_array([["hadap", n, w.player], ["gerak", n, "lambai"], ["lalu", func():
+		Hubungan.tambah(s, n.id, 3.0, 2.0)
+		Hubungan.catat(s, n.id, "cerita")
+		Batin.isi(s, n.id).b = 0.0
+		Batin.rasa(s, n.id, "senang", 0.6)
+		s.bump("jalan_bareng")], ["kata", n, d.usai, 2.2]])
+	mulai("temani", [n], l)
+	return true
+
+
+## Mengiringi di samping pemain, tidak menempel dan tidak menghalangi jalannya.
+func _iring(n: Warga, lama: float, baru: bool) -> bool:
+	var p := w.player
+	var jarak := n.pos.distance_to(p.pos)
+	if jarak > 620.0 or p.vehicle != "":
+		cabang([["gerak", n, "diam"], ["kata", n, Db.bicara.temani.pisah, 1.6]])
+		return false
+	var q: Vector2 = p.pos + (n.pos - p.pos).normalized() * 40.0 if jarak > 1.0 else p.pos + Vector2(40, 0)
+	var kunci: Vector2 = kini.get("iring", Vector2.INF)
+	if jarak > 74.0:
+		if baru or kunci.distance_to(q) > 46.0:
+			kini["iring"] = q
+			n.cakap = false
+			n.perintah("@%d,%d" % [int(q.x), int(q.y)], "", jarak > 190.0)
+	else:
+		if not n.cakap:
+			n.cakap = true
+			n.path = PackedVector2Array()
+			if n.anim in ["jalan", "lari"]: n.set_anim("diam")
+		if n.anim == "diam": n.face(p.pos - n.pos)
+	return kini.t >= lama

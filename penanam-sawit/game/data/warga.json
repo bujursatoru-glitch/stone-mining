@@ -191,7 +191,7 @@
 	"orang": [
 		{"id": "mas_raka", "sprite": "barista", "nama": "Mas Raka", "peran": "jaga_kafe", "rumah": "rumah_c", "ujar": ["Kopi yang enak itu yang diminum, bukan yang difoto sampai dingin.", "Tinggal bilang mau pahit atau manis. Hidupnya yang pahit tidak usah diceritakan dulu."]},
 		{"id": "kak_nala", "sprite": "pelayan", "nama": "Kak Nala", "peran": "pelayan_kafe", "rumah": "rumah_d", "ujar": ["Pesanan meja tiga dua es teh, meja satu satu patah hati.", "Saya hafal semua pesanan. Nama orangnya yang suka tertukar."]},
-		{"id": "bang_dito", "sprite": "remaja_b", "nama": "Dito", "peran": "kreator", "rumah": "rumah_i", "ujar": ["Baru unggah video. Yang nonton sembilan, enam di antaranya aku.", "Konsepnya sudah matang. Tinggal keberaniannya yang masih mentah."]},
+		{"id": "bang_dito", "sprite": "remaja_a", "nama": "Dito", "peran": "kreator", "rumah": "rumah_i", "ujar": ["Baru unggah video. Yang nonton sembilan, enam di antaranya aku.", "Konsepnya sudah matang. Tinggal keberaniannya yang masih mentah."]},
 		{"id": "kak_sela", "sprite": "gadis", "nama": "Sela", "peran": "kreator_b", "rumah": "rumah_b", "ujar": ["Cahaya jam lima sore itu paling jujur. Muka capek pun kelihatan bijak.", "Videoku yang ramai malah waktu dikejar angsa. Padahal itu bukan konsep."]},
 		{"id": "kiki", "sprite": "bocah_l", "nama": "Kiki", "peran": "bocah_desa", "rumah": "rumah_a", "ujar": ["Aku lari paling cepat. Kecuali kalau ada Lulu.", "Sandalku tinggal satu. Yang satunya dipinjam sungai."]},
 		{"id": "lulu", "sprite": "bocah_p", "nama": "Lulu", "peran": "bocah_desa", "rumah": "rumah_e", "ujar": ["Aku sudah bisa ikat tali sepatu. Tapi aku pakai sandal.", "Kiki kalau kalah bilangnya tadi belum mulai."]},

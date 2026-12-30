@@ -1,10 +1,11 @@
 class_name Ponsel
 extends Control
-## Handphone: layar depan dengan delapan aplikasi. Aplikasinya halaman biasa, ditumpuk di dalam bingkai ponsel.
+## Handphone: layar depan dengan sembilan aplikasi. Aplikasinya halaman biasa, ditumpuk di dalam bingkai ponsel.
+## Halaman dengan `penuh` memakai seluruh layar tanpa kepala dan gulungan.
 ## Halaman yang punya `hp` diberi rujukan ke ponsel ini; yang punya `mundur()` boleh menangani tombol kembali sendiri.
 
 const APLIKASI := [["kontak", "Kontak", "kontak", "2f8f6b"], ["pesan", "Pesan", "pesan", "3a7ca5"], ["peta", "Peta", "peta", "c98a2b"], ["uang", "Keuangan", "uang", "4c8c3f"],
-	["berita", "Berita Desa", "koran", "a8503a"], ["kalender", "Kalender", "kalender", "8a5aa3"], ["cuaca", "Cuaca", "w_cerah", "4a90b8"], ["kamera", "Kamera", "kamera", "5b6470"]]
+	["berita", "Berita Desa", "koran", "a8503a"], ["kalender", "Kalender", "kalender", "8a5aa3"], ["cuaca", "Cuaca", "w_cerah", "4a90b8"], ["kamera", "Kamera", "kamera", "5b6470"], ["toktok", "TokTok", "toktok", "1d2434"]]
 
 var ui: Antarmuka
 var app := ""                      ## aplikasi yang terbuka, "" berarti layar depan
@@ -119,11 +120,21 @@ func buka(k: String) -> void:
 	_buang(0)
 	app = k
 	Latihan.tanda(ui.world.sim.s, "hp:" + k)
-	tambah({"kontak": HpKontak, "pesan": HpPesan, "peta": HpPeta, "uang": HpUang, "berita": HpBerita, "kalender": HpKalender, "cuaca": HpCuaca, "kamera": HpKamera}[k].new())
+	tambah({"kontak": HpKontak, "pesan": HpPesan, "peta": HpPeta, "uang": HpUang, "berita": HpBerita, "kalender": HpKalender, "cuaca": HpCuaca, "kamera": HpKamera, "toktok": HpToktok}[k].new())
 
 
 ## Tumpuk satu halaman di atas yang sekarang. Halaman biasa seperti Pinjaman bisa dibuka di sini juga.
 func tambah(h: Halaman) -> void:
+	if "penuh" in h and h.penuh:
+		var m := MarginContainer.new()
+		m.set_meta("gulung", h)
+		m.add_child(h)
+		h.size_flags_vertical = SIZE_EXPAND_FILL
+		if "hp" in h: h.hp = self
+		tumpuk.append(m)
+		h.pasang(ui)
+		_tampilkan()
+		return
 	var g := ScrollContainer.new()
 	g.set_meta("gulung", h)
 	g.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -146,6 +157,15 @@ func halaman() -> Halaman:
 func _tampilkan() -> void:
 	_kosongkan()
 	var h := halaman()
+	if "penuh" in h and h.penuh:
+		var b := PanelContainer.new()
+		b.add_theme_stylebox_override("panel", _gaya(Color("0f1416"), 9, 0, Color.TRANSPARENT, 0))
+		_isi.add_child(b)
+		var q: Control = tumpuk[-1]
+		if q.get_parent() != null: q.get_parent().remove_child(q)
+		b.add_child(q)
+		_segarkan()
+		return
 	var bingkai := PanelContainer.new()
 	bingkai.add_theme_stylebox_override("panel", _gaya(Color("efe4c8"), 9, 0, Color.TRANSPARENT, 6))
 	_isi.add_child(bingkai)
@@ -164,7 +184,7 @@ func _tampilkan() -> void:
 	t.clip_text = true
 	t.size_flags_horizontal = SIZE_EXPAND_FILL
 	r.add_child(t)
-	var g: ScrollContainer = tumpuk[-1]
+	var g: Control = tumpuk[-1]
 	if g.get_parent() != null: g.get_parent().remove_child(g)
 	g.size_flags_vertical = SIZE_EXPAND_FILL
 	g.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -195,7 +215,7 @@ func kembali() -> void:
 
 
 func ke_bawah() -> void:
-	if tumpuk.is_empty(): return
+	if tumpuk.is_empty() or not tumpuk[-1] is ScrollContainer: return
 	var g: ScrollContainer = tumpuk[-1]
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -318,6 +338,7 @@ class Beranda extends VBoxContainer:
 		var s := Game.sim.s
 		match k:
 			"pesan": return Hp.belum_dibaca(s)
+			"toktok": return Toktok.belum(s)
 			"uang": return Kredit.jadwal(s).filter(func(t): return t[2] <= s.day + 1).size()
 			"berita": return Hp.berita_baru(s)
 			"kalender": return Hp.agenda(s).filter(func(t): return t[0] == s.day).size()

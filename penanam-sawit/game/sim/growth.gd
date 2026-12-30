@@ -35,6 +35,13 @@ static func jam_buah(p: Palm) -> float:
 	return ceilf((1.0 - p.fruit) * b.siklus_buah_jam[b.tahap[p.growth_stage]] / rate)
 
 
+## "5 jam", "2 hari", atau "1 hari 4 jam".
+static func lama(jam: float) -> String:
+	var j := maxi(1, int(ceilf(jam)))
+	if j < 24: return Db.t("%d jam") % j
+	return Db.t("%d hari") % (j / 24) if j % 24 == 0 or j >= 96 else Db.t("%d hari %d jam") % [j / 24, j % 24]
+
+
 ## env: {air, kering, cuaca, setelah_hujan, malam, purnama, sempadan}
 ## Kembali: "" atau nama kejadian ("tahap", "mutasi", "matang").
 static func tick_hour(p: Palm, env: Dictionary, rng: RandomNumberGenerator) -> String:

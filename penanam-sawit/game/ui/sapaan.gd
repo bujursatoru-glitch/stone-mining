@@ -47,6 +47,10 @@ func mulai() -> void:
 		kalimat.append((Db.t("Aku %s, %s.") if n.anak() or n.gaya == "remaja" else Db.t("Saya %s, %s.")) % [d.nama, _kecil(NpcLogic.sebutan(d))])
 	else:
 		kalimat[0] += " " + _celoteh()
+	var kemarin := Bicara.lanjutan(s, id)                   # yang diceritakan pemain kemarin tidak dilupakan
+	if kemarin != "": kalimat.append(kemarin)
+	var dari_video := Toktok.ucapan(s, id)
+	if dari_video != "": kalimat.push_front(dari_video)
 	var mirip: Array = Setelan.def(Setelan.kini(s)).get("mirip", [])
 	if not mirip.is_empty() and not Layanan.sudah(s, "mirip_" + id) and (Setelan.tokoh(Setelan.kini(s)) or (s.day + absi(id.hash())) % 3 == 0):
 		Layanan.tandai(s, "mirip_" + id)                   # penampilan pemain ikut dikomentari, sekali sehari
@@ -105,6 +109,7 @@ func _tampil(kalimat: Array, wajah := "", tambahan: Array = []) -> void:
 	if Dagang.buka(n):
 		o.append([Db.t("Lihat dagangan"), _belanja, "pasar", "Emas"])
 	o.append_array(_urusan())
+	o.append([Db.t("Ngobrol bebas"), func(): ui.open(Ngobrol.new(ui, id)), "pesan", "Emas"])
 	if not tanya.has("kabar"):
 		o.append([Db.t("Apa kabar?"), _kabar, "senang" if Art.has("ikon/senang") else "bicara"])
 	if not tanya.has("gosip"):

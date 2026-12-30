@@ -121,6 +121,7 @@ func _hour() -> void:
 	Dunia.jam(self)
 	Cerita.periksa(self)
 	Hp.jam(self)
+	Toktok.jam(self)
 	if _tidur:
 		Kejadian.maju(self)
 	s.basah = WeatherLogic.wetness(s)
@@ -651,11 +652,13 @@ func _discover(id: String) -> bool:
 
 ## Catat temuan. Kembali {jenis: [id baru], kombinasi: bool}.
 func _record_mutations(ids: Array, kg: float) -> Dictionary:
+	s.dunia["tt_panen"] = s.day
 	var fresh := []
 	for id in (ids if not ids.is_empty() else ["normal"]):
 		if _discover(id):
 			fresh.append(id)
 			if id != "normal":
+				s.dunia["tt_mutasi"] = s.day
 				Sosial.tentang_pemain(s, "panen", ["$mut:" + id], "pak_tani")
 		s.dex[id].n = int(s.dex[id].n) + 1
 		s.dex[id].kg = snappedf(s.dex[id].kg + kg, 0.1)

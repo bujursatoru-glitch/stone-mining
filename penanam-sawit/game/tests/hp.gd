@@ -34,7 +34,7 @@ func uji_data() -> bool:
 		yes(Art.has("ikon/" + a[2]), a[0] + " punya ikon")
 	for p in Db.hp.pengirim.values():
 		yes(Art.has("ikon/" + p.ikon), p.nama + " punya ikon")
-	eq(Ponsel.APLIKASI.size(), 8, "delapan aplikasi")
+	eq(Ponsel.APLIKASI.size(), 9, "sembilan aplikasi")
 	return true
 
 

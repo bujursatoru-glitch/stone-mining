@@ -17,6 +17,7 @@ extends RefCounted
 ## `bekal` = {kunci: {teks, ikon, benda, hasil, dampak, jajan, lomba, tutup}}: yang bertambah kalau pemain menyiapkannya lewat sebuah misi (Cerita.bekal).
 ## Peran dengan `bekal` yang sama hanya datang saat itu. `tutup` = titik di jalan yang dikosongkan dari kendaraan selama acaranya.
 
+const SEMPADAN_MISI := 8            ## titik sempadan yang diperlukan misi "Kebun yang Lestari"
 const SIAP := 0.8                  ## perlengkapan dipasang sekian jam sebelum mulai
 const BERES := 0.4
 const BERANGKAT := 0.35            ## peserta mulai berjalan sebelum acaranya mulai
@@ -450,6 +451,7 @@ static func _sebar(s: GameState, hadir: Array, n: int) -> void:
 
 ## Satu pohon di titik sempadan yang masih kosong.
 static func _tanam(s: GameState) -> void:
+	if Db.map.sempadan.size() - s.bank.size() <= SEMPADAN_MISI - int(s.stat("sempadan")): return      # sisakan titik untuk misi pemain
 	for i in Db.map.sempadan.size():
 		if not s.bank.has(str(i)):
 			s.bank[str(i)] = s.day

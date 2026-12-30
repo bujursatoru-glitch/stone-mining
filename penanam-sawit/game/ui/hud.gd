@@ -38,6 +38,7 @@ var _ride_speed: Label
 var _ride_fuel: Batang
 var _ride_state: Batang
 var _choice: Button                 ## keputusan yang menunggu
+var _panen: Button                  ## banyaknya pohon siap panen; diketuk: tunjukkan yang terdekat
 var _area := PanelContainer.new()
 var _area_text: Label
 var _area_t := 0.0
@@ -52,6 +53,7 @@ var _prompt2_key: Label
 var _menu := HBoxContainer.new()
 var _pesan: Ponsel.Lencana          ## banyaknya pesan yang belum dibaca
 var _shown_money := -1.0
+var _choice_was := false
 var _tick := 0.0
 var _quest_key := ""
 var _quest_id := ""                ## kejadian yang sedang ditampilkan di papan misi
@@ -129,6 +131,10 @@ func _ready() -> void:
 	_choice.focus_mode = FOCUS_NONE
 	_choice.tooltip_text = Db.t("Keputusan menunggu")
 	add_child(_choice)
+	_panen = Kit.button("0", ke_panen, "Emas", "siap_panen")
+	_panen.focus_mode = FOCUS_NONE
+	_panen.tooltip_text = Db.t("Pohon siap panen. Ketuk untuk ditunjukkan yang terdekat.")
+	add_child(_panen)
 	_arrow = Panah.new(ui)
 	add_child(_arrow)
 	move_child(_arrow, 0)
@@ -273,7 +279,7 @@ func _layout() -> void:
 	var touch := Settings.use_touch()
 	var tall := size.y > size.x
 	(_menu.get_child(0) as Control).visible = not touch     # di layar sentuh tas ada di dekat ibu jari
-	for p in [_menu, _box, _time, _ride, _choice]:
+	for p in [_menu, _box, _time, _ride, _choice, _panen]:
 		p.reset_size()
 	_mini.size = Vector2(98, 62)
 	if tall:
@@ -298,6 +304,7 @@ func _layout() -> void:
 	_mini_frame.position = _mini.position - Vector2(3, 3)
 	_mini_frame.size = _mini.size + Vector2(6, 6)
 	_choice.position = Vector2(size.x - _choice.size.x - 6, _mini.position.y + _mini.size.y + 7)
+	_panen.position = Vector2(size.x - _panen.size.x - (_choice.size.x + 10.0 if _choice.visible else 6.0), _choice.position.y)
 	_tools.visible = not touch and (ui.world == null or ui.world.tumpang.m == null)
 	_tools.reset_size()
 	_tools.position = Vector2(((size.x - _tools.size.x) * 0.5), size.y - _tools.size.y - 6).round()
@@ -312,7 +319,7 @@ func _layout() -> void:
 
 ## Titik ini tertutup bagian HUD yang bisa disentuh, jadi analog tidak boleh merebutnya.
 func menutupi(p: Vector2) -> bool:
-	for c: Control in [_quest, _menu, _mini, _choice]:
+	for c: Control in [_quest, _menu, _mini, _choice, _panen]:
 		if c.is_visible_in_tree() and c.get_rect().has_point(p):
 			return true
 	return false
@@ -373,6 +380,12 @@ func refresh() -> void:
 	_xp.value = s.xp
 	_choice.visible = not quiet and not s.putusan.is_empty()
 	_choice.text = str(s.putusan.size())
+	var siap := s.palms.values().filter(func(p: Palm) -> bool: return p.is_ripe()).size()
+	_panen.visible = not quiet and siap > 0
+	if _panen.text != str(siap) or _choice.visible != _choice_was:
+		_panen.text = str(siap)
+		_choice_was = _choice.visible
+		_layout.call_deferred()
 	var baru := Hp.belum_dibaca(s)
 	_pesan.visible = baru > 0
 	if _pesan.n != baru:
@@ -400,6 +413,18 @@ func refresh() -> void:
 		_susunan = susunan
 		_layout.call_deferred()
 	_refresh_quest(s)
+
+
+## Tandai pohon matang yang terdekat di peta dan panah penunjuk.
+func ke_panen() -> void:
+	var q := Tujuan._palm(ui.world, "panen")
+	if q == Vector2.INF: return
+	Sfx.play("ketuk", 0.7)
+	if q.distance_to(ui.world.player.pos) < 100.0:
+		ui.toast(Db.t("Pohonnya ada di dekatmu"), "siap_panen")
+		return
+	ui.world.sim.s.penanda = "@%d,%d" % [int(q.x), int(q.y)]
+	ui.toast(Db.t("Ikuti panah biru ke pohon yang siap panen"), "siap_panen")
 
 
 ## Papan misi diketuk: buka halaman yang sedang ditampilkannya.

@@ -31,12 +31,12 @@ func isi() -> void:
 	if p.elder:
 		v.add_child(_fact("bintang", Db.t("Pohon sesepuh: hasilnya 10% lebih banyak selamanya.")))
 	if p.bears():
-		v.add_child(_bar("tbs_normal", Db.t("Buah"), p.fruit * 100, Db.t("matang") if p.is_ripe() else Db.t("%s jam lagi") % Fmt.num(Growth.jam_buah(p)), "kuning"))
+		v.add_child(_bar("tbs_normal", Db.t("Buah"), p.fruit * 100, Db.t("matang") if p.is_ripe() else Db.t("%s lagi") % Growth.lama(Growth.jam_buah(p)), "kuning"))
 		if not p.mutation_ids.is_empty():
 			v.add_child(Kit.strong(Db.t("%s, nilai %s") % [Mutation.label(p.mutation_ids), Fmt.times(Mutation.multiplier(p.mutation_ids))], 13, Kit.GOLD, true))
 	elif p.growth_stage != Palm.TUA:
 		var n := Growth.stage_progress(p) * 100
-		v.add_child(_bar("naik", Db.t("Tumbuh"), n, "%d%%, %s" % [int(n), Db.t("%s jam lagi") % Fmt.num(Growth.jam_tahap(p, Growth.laju(p, _env(p))))], "kuning"))
+		v.add_child(_bar("naik", Db.t("Tumbuh"), n, "%d%%, %s" % [int(n), Db.t("%s lagi") % Growth.lama(Growth.jam_tahap(p, Growth.laju(p, _env(p))))], "kuning"))
 		v.add_child(Kit.label(Db.t("Berikutnya: %s") % Db.bal.tumbuh.nama[Palm.BIBIT if p.growth_stage == Palm.PEREMAJAAN else p.growth_stage + 1], 11, Kit.SOFT))
 	var note := Kit.card("kartu_pilih", 6)
 	var nh := Kit.row(6)

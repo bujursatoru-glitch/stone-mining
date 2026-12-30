@@ -1,4 +1,6 @@
 {
+	"Ganti rugi": {"m": ["r", "Pengganti barangmu yang hilang atau rusak, bukan penjualan."], "k": ["r", "Kesalahan pribadi, jangan dibebankan ke usaha."]},
+	"Lain-lain": {"m": ["r", "Uang terima kasih, bukan penjualan."], "k": ["r", "Jajan dan keperluan kecil sehari-hari."]},
 	"Penjualan TBS": {"m": ["u", "Tandan yang dijual dari kebunmu."]},
 	"Penjualan mutasi": {"m": ["u", "Tandan langka dari kebunmu."]},
 	"Penjualan CPO dan inti": {"m": ["u", "Hasil olahan pabrik mini."]},
@@ -18,7 +20,6 @@
 	"Bantuan koperasi": {"m": ["r", "Bantuan darurat, bukan penjualan."]},
 	"Bagi hasil koperasi": {"m": ["r", "Bagianmu sebagai anggota koperasi."]},
 	"Kemitraan petani": {"m": ["u", "Tandan titipan petani mitra."]},
-	"Ganti rugi": {"m": ["r", "Pengganti barang yang hilang."]},
 	"Asuransi": {"m": ["r", "Pengganti kerugian, bukan penjualan."], "k": ["u", "Melindungi kebun dari api dan banjir."]},
 	"Bibit": {"k": ["u", "Ditanam di kebun."]},
 	"Sarana kebun": {"k": ["u", "Pupuk, benih, dan obat hama untuk kebun."]},
@@ -45,7 +46,6 @@
 	"Sumbangan": {"k": ["r", "Dari hatimu, bukan dari kas usaha."]},
 	"Sumbangan desa": {"k": ["r", "Dari hatimu, bukan dari kas usaha."]},
 	"Emas": {"m": ["r", "Menjual simpanan sendiri."], "k": ["r", "Simpanan pribadi."]},
-	"Lain-lain": {"k": ["r", "Pangkas rambut dan urusan pribadi lain."]},
 	"Pajak simulasi": {"k": [""]},
 	"Denda": {"k": [""]},
 	"Denda lingkungan": {"k": [""]},

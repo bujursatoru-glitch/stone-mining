@@ -75,6 +75,7 @@ var _bridge := Node2D.new()
 var _lit := {}                        ## id bangunan -> jendela menyala
 var _later: Array = []                ## [detik tersisa, Callable]
 var _menyala := true                   ## masih ada jendela yang mungkin perlu dipadamkan
+var tanda_sawit: TandaSawit
 var _sawit: Array[PalmView] = []       ## pohon sawit yang terlihat pada bingkai ini
 var _segar: Array = []                ## pohon yang gambarnya menunggu disegarkan sesudah pergantian jam
 var _mark_n := 0
@@ -193,6 +194,8 @@ func setup(a: Sim) -> void:
 	_cam_pos = player.pos
 	sync_world()
 	refresh_crew()
+	tanda_sawit = TandaSawit.new(self)
+	add_child(tanda_sawit)
 	sim.kabar.connect(_on_kabar)
 	_build_targets()
 	_camera(0.0, true)
@@ -1242,6 +1245,7 @@ func _process(delta: float) -> void:
 		if sim.s.has_fac(id): _fade_house(lots[id], delta)
 	for id in _griya:
 		_fade_house(_griya[id], delta)
+	tanda_sawit.tick(delta)
 	_scan -= delta
 	if _scan <= 0.0:
 		_scan = 0.08

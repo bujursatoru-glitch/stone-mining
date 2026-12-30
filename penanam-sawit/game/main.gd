@@ -4,6 +4,7 @@ extends Node
 
 const TOKO := {"bu_sari": "sari", "rina": "rina", "andi": "andi"}
 
+var _tunggu_matang := false
 var ui := Antarmuka.new()
 var world: World
 var title: Judul
@@ -375,6 +376,7 @@ func _talk(id: String) -> void:
 	for j in Kerja.milik(id):
 		if Kerja.tutup(s, j.id) == "":
 			opts.append([Db.t("Minta kerja: %s") % j.nama, Sapaan.tawaran.bind(ui, j), "kerja"])
+	opts.append([Db.t("Ngobrol bebas"), func(): ui.open(Ngobrol.new(ui, id)), "pesan", "Emas"])
 	if not Layanan.sudah(s, "gosip_" + id):
 		opts.append([Db.t("Ada berita apa?"), _gossip.bind(id), "gosip"])
 	if int(s.gifted.get(id, 0)) != s.day and s.bag.items.keys().any(boleh_hadiah):
@@ -504,9 +506,23 @@ func _harvested(r: Dictionary, _at: Vector2) -> void:
 		ui.toast(Db.t("Kombinasi baru: %s, nilai %s") % [Mutation.label(r.lot.m), Fmt.times(Mutation.multiplier(r.lot.m))], "bintang")
 
 
+## Beberapa pohon sering matang pada jam yang sama, jadi kabarnya dikumpulkan menjadi satu.
+func _matang() -> void:
+	if _tunggu_matang: return
+	_tunggu_matang = true
+	await get_tree().create_timer(1.5).timeout
+	_tunggu_matang = false
+	if Game.sim == null or world == null: return
+	var n := Game.sim.s.palms.values().filter(func(p: Palm) -> bool: return p.is_ripe()).size()
+	if n > 0:
+		Sfx.play("temuan", 0.55)
+		ui.toast(Db.t("Tandanmu matang. %d pohon siap panen.") % n, "siap_panen")
+
+
 func _news(kind: String, d: Dictionary) -> void:
 	match kind:
 		"toast": ui.toast(d.teks, d.get("ikon", "cek"))
+		"pohon": if d.apa == "matang": _matang()
 		"pesan":
 			Sfx.play("pesan", 0.7)
 			ui.toast("%s: %s" % [Hp.nama(d.o), d.teks if d.teks.length() < 70 else d.teks.left(67) + "..."], "pesan")

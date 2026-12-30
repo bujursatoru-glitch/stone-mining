@@ -67,14 +67,14 @@ func uji_tanam_sampai_panen() -> bool:
 	var p: Palm = sim.s.palms["pemula:0"]
 	eq(p.growth_stage, Palm.BIBIT, "tahap awal")
 	var seen := [p.growth_stage]
-	for d in 40:
+	for d in 160:
 		p.water = 90.0; p.fertility = 90.0; p.weeds = 0.0; p.pests = 0.0
-		sim.sleep()
+		sim.advance(float(Db.bal.waktu.detik_per_hari) / 8.0, 1 << 30)
 		if seen[-1] != p.growth_stage: seen.append(p.growth_stage)
 		if p.is_ripe(): break
 	eq(seen, [0, 1, 2, 3, 4], "urutan tahap")
 	yes(p.is_ripe(), "berbuah")
-	yes(p.age / 24 <= 11, "dirawat baik, panen pertama paling lama 11 hari: %d" % (p.age / 24))
+	yes(p.age / 24 <= 4, "dirawat baik, panen pertama paling lama 4 hari: %d" % (p.age / 24))
 	var kg := sim.s.bag.total_kg()
 	var r := sim.act("pemula:0", "panen")
 	yes(r.ok and sim.s.bag.total_kg() > kg, "panen masuk tas")
@@ -113,7 +113,7 @@ func uji_peremajaan() -> bool:
 	p.growth_stage = Palm.TUA
 	yes(sim.act("pemula:7", "remaja").ok, "pohon tua diremajakan")
 	eq(p.growth_stage, Palm.PEREMAJAAN, "tahap peremajaan")
-	for i in 3: sim.sleep()
+	sim.sleep()
 	yes(p.heritage and p.growth_stage < Palm.DEWASA, "kembali jadi bibit warisan")
 	return true
 
@@ -153,9 +153,10 @@ func uji_peluang_mutasi_cocok() -> bool:
 		var got := Mutation.roll(p, env, rng)
 		if got.has("fresh"): n += 1
 		if got.has("golden"): g += 1
-	yes(absf(n / 20000.0 - 0.14) < 0.012, "Fresh saat hujan 14%%: %.3f" % (n / 20000.0))
-	yes(absf(g / 20000.0 - 0.028) < 0.006, "Golden dasar 2,8%%: %.3f" % (g / 20000.0))
-	yes(is_equal_approx(Mutation.chance(Db.get_def("mut", "electric"), p, {"cuaca": "petir", "setelah_hujan": false, "malam": false, "purnama": false}), 0.016), "Electric saat petir")
+	var kali: float = Db.bal.mutasi.kali
+	yes(absf(n / 20000.0 - 0.14 * kali) < 0.012, "Fresh saat hujan: %.3f" % (n / 20000.0))
+	yes(absf(g / 20000.0 - 0.028 * kali) < 0.005, "Golden dasar: %.3f" % (g / 20000.0))
+	yes(is_equal_approx(Mutation.chance(Db.get_def("mut", "electric"), p, {"cuaca": "petir", "setelah_hujan": false, "malam": false, "purnama": false}), 0.016 * Db.bal.mutasi.kali), "Electric saat petir")
 	return true
 
 
@@ -258,6 +259,19 @@ func uji_pajak() -> bool:
 
 
 ## Semua jenis uang yang dipakai kode dan data punya golongan, alasan, dan terjemahan.
+## Warga yang ikut menanam di tepi sungai tidak boleh menghabiskan titik yang diperlukan misi utama.
+func uji_sempadan_tidak_macet() -> bool:
+	var s := game().s
+	for i in 30: Acara._tanam(s)
+	yes(Db.map.sempadan.size() - s.bank.size() >= 8, "sisa %d titik untuk pemain" % (Db.map.sempadan.size() - s.bank.size()))
+	s.quests["u9"] = {"st": "aktif", "dasar": {}, "temui": []}
+	s.bump("sempadan", 5)
+	eq(Quests.progress(s, "u9", 0), [5.0, 8.0], "yang dihitung tanaman pemain")
+	for i in Db.map.sempadan.size(): s.bank[str(i)] = 1           # simpanan lama yang terlanjur penuh
+	eq(Quests.progress(s, "u9", 0), [8.0, 8.0], "tepi sungai penuh: langkahnya selesai")
+	return true
+
+
 func uji_golongan_uang() -> bool:
 	var ada := {}
 	var cari := RegEx.create_from_string("Economy\\.(pay|earn|pindah)\\(.*?, (.*)\\)")
@@ -437,8 +451,11 @@ func uji_pekerja_dan_pabrik() -> bool:
 	yes(s.store.lots.any(func(l): return l.m == ["golden"]), "mutasi tidak ikut diolah")
 	yes(Economy.sell_product(s, "cpo", 1e9) > 0, "jual CPO")
 	eq(s.store.count("cpo"), 0, "CPO habis")
-	for i in 60: sim.sleep()
-	yes(s.workers.any(func(w): return w.libur or w.tenaga < 100.0), "pekerja lelah dan libur")
+	var lelah := 0
+	for i in 60:
+		sim.sleep()
+		lelah += int(s.workers.any(func(w): return w.libur or w.tenaga < 100.0))
+	yes(lelah > 5, "pekerja lelah dan libur: %d dari 60 pagi" % lelah)
 	return true
 
 

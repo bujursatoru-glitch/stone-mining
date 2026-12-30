@@ -162,6 +162,8 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.kejadian = s.kejadian.filter(Kejadian.sah)
 	Badan.rapikan(s)
 	Setelan.rapikan(s)
+	Toktok.rapikan(s)
+	Bicara.rapikan(s)
 	Dunia.rapikan(s)
 	Latihan.rapikan(s)
 	if not Hp.sah(s.hp):
