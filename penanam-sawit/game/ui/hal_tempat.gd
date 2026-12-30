@@ -213,6 +213,7 @@ func _l_pangkas(l: Array) -> void:
 
 
 func _l_baju(_l: Array) -> void:
+	add_child(Kit.item(Kit.icon("lemari"), Db.t("Setelan, aksesori, dan gaya"), Db.t("Coba dulu di depan cermin, bayar kalau cocok."), [Kit.button(Db.t("Lihat"), func(): ui.window([HalLemari.new()], 0, Vector2(600, 340)), "Emas")]))
 	add_child(Kit.head(Db.t("Baju kerja, %s selembar") % Fmt.rp(Layanan.HARGA_BAJU)))
 	var g := Kit.flow(5)
 	add_child(g)

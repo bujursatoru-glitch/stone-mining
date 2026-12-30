@@ -17,6 +17,7 @@ var rng := RandomNumberGenerator.new()
 var layar: Layar
 var _pesan := ""
 var _warna := Kit.SOFT
+var _siapa := Setelan.rupa()
 var _sela := 0.0                    ## jeda sebelum ronde berikutnya
 var _gambar_orang: TextureRect
 var _gerak := -1.0                  ## fase gerak orang di samping papan, -1 berarti diam
@@ -256,8 +257,8 @@ func orang() -> TextureRect:
 
 func _rupa_orang() -> void:
 	var a: String = RUPA.get(isi_id, "diam")
-	var arah := "s" if Art.frames("petani/%s/s" % a) > 0 else "d"
-	var m := maxi(1, Art.frames("petani/%s/%s" % [a, arah]))
+	var arah := "s" if Art.frames("%s/%s/s" % [_siapa, a]) > 0 else "d"
+	var m := maxi(1, Art.frames("%s/%s/%s" % [_siapa, a, arah]))
 	if _gerak >= 1.0 and jenis != "tahan":
 		_gerak = -1.0
-	_gambar_orang.texture = Art.tex("petani/%s/%s/%d" % [a, arah, 0 if _gerak < 0.0 else int(_gerak * m) % m])
+	_gambar_orang.texture = Art.tex("%s/%s/%s/%d" % [_siapa, a, arah, 0 if _gerak < 0.0 else int(_gerak * m) % m])

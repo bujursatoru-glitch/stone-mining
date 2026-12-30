@@ -6,6 +6,7 @@ signal siap(nama: String, kebun: String)
 
 var _a: LineEdit
 var _b: LineEdit
+var pilih := "petani"              ## setelan pertama
 
 
 func _init() -> void:
@@ -17,10 +18,30 @@ func _init() -> void:
 
 func isi() -> void:
 	add_child(Kit.label(Db.t("Keluargamu meninggalkan lima pohon sawit dan sebidang tanah di Desa Sotek. Sekarang giliranmu."), 13, Kit.INK, true))
+	Art.muat("pratinjau")
+	var r := Kit.row(6)
+	r.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(r)
+	for id in ["petani", "putri"]:
+		var b := Kit.button("", _pilih.bind(id), "KartuPilih" if pilih == id else "Kartu")
+		b.custom_minimum_size = Vector2(64, 62)
+		b.tooltip_text = Setelan.def(id).nama
+		var m := HalLemari.muka(id, "senang" if pilih == id else "potret", 52)
+		m.set_anchors_and_offsets_preset(PRESET_CENTER, PRESET_MODE_MINSIZE)
+		b.add_child(m)
+		r.add_child(b)
 	add_child(Kit.strong(Db.t("Namamu")))
 	_a = _edit(Db.t("Petani"))
 	add_child(Kit.strong(Db.t("Nama kebun")))
 	_b = _edit(Db.t("Kebun Sotek Jaya"))
+
+
+func _pilih(id: String) -> void:
+	pilih = id
+	var t := [_a.text, _b.text]
+	ulang()
+	_a.text = t[0]
+	_b.text = t[1]
 
 
 func _edit(hint: String) -> LineEdit:

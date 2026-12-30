@@ -5,6 +5,7 @@ extends Orang
 signal sampai
 signal benturan(kuat: float)
 signal mogok
+signal ganti_skin
 
 const HALF := Vector2(7, 4)
 const BAJU := ["5b8a78", "b0553f", "4f7fae", "d0a13c", "d8d2c0", "8a6242", "7c5a8c", "45464e"]      ## urutannya sama dengan Layanan.WARNA
@@ -25,6 +26,7 @@ var duduk := false
 var bicara := false
 var muka := "r"
 var melipir := true               ## boleh menyamping sendiri di benda tipis. Dunia mematikannya kalau di depan ada yang bisa dipakai
+var _hias := {}                    ## letak -> Sprite2D aksesori
 var _step := 0.0
 var _stuck := 0.0
 var _long := 1.0
@@ -44,8 +46,7 @@ func setup(g: WorldGrid, a: Sim) -> void:
 	pos = g.unstuck(a.s.player_pos, half, afloat())
 	if vehicle != "":
 		kemudi.sudut = Kemudi.dari16(int(a.s.vehicles[vehicle].get("arah", 4)))
-	_dress()
-	pakai_baju()
+	pakai_skin()
 	position = pos.round()
 
 
@@ -55,6 +56,45 @@ static func tingkat(c: Color) -> Array:
 	for e in [[Color8(22, 20, 44), 0.66], [Color8(30, 28, 58), 0.40], [Color8(40, 34, 58), 0.14], [Color8(255, 236, 190), 0.16], [Color8(255, 244, 212), 0.38]]:
 		out.append(c.lerp(e[0], e[1]))
 	return out
+
+
+## Pakai setelan yang tercatat di simpanan: lembarnya dimuat, yang lama dilepas, dan aksesorinya dipasang.
+func pakai_skin() -> void:
+	var id := Setelan.kini(sim.s)
+	if id != "petani" and not Art.muat(id): id = "petani"
+	who = id
+	_shown = ""
+	Art.sisakan(id)
+	for l in _hias: _hias[l].queue_free()
+	_hias.clear()
+	var a: Dictionary = Setelan.isi(sim.s).aks
+	if not a.is_empty(): Art.muat("aksesori", "aks/")
+	for l in a:
+		_hias[l] = Sprite2D.new()
+		body.add_child(_hias[l])
+	_dress()
+	pakai_baju()
+	show_frame()
+	ganti_skin.emit()
+
+
+func show_frame() -> void:
+	super()
+	if _hias.is_empty():
+		return
+	var k: Array = [] if varian != "" else Art.kepala(_shown)
+	for l in _hias:
+		var sp: Sprite2D = _hias[l]
+		var n := "aks/%s/%s" % [sim.s.skin.aks.get(l, ""), _shown.get_slice("/", 2)]
+		sp.visible = not k.is_empty() and int(k[2]) == 0 and Art.has(n)
+		if sp.visible:
+			Art.put(sp, n)
+			sp.position = Vector2(k[0], k[1])
+
+
+## Nama gambar kendaraan dengan pengendara yang memakai setelan ini, kalau ada.
+func _bergaya(v: String) -> String:
+	return "%s@%s" % [v, who] if who != "petani" and Art.has("k/%s@%s/0/0" % [v, who]) else v
 
 
 ## Bahan yang mengganti warna baju. null berarti warna aslinya.
@@ -106,7 +146,7 @@ static func varian_of(id: String, kg: float, rider: bool) -> String:
 
 
 func _dress() -> void:
-	varian = "" if vehicle == "" else varian_of(vehicle, 999.0 if sim.s.vehicles[vehicle].get("penuh", false) else sim.s.bag.total_kg(), true)
+	varian = "" if vehicle == "" else _bergaya(varian_of(vehicle, 999.0 if sim.s.vehicles[vehicle].get("penuh", false) else sim.s.bag.total_kg(), true))
 	arah16 = kemudi.arah16()
 
 

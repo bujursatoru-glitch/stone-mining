@@ -87,9 +87,9 @@ func _draw_stage() -> void:
 	var c := Vector2(z.x * 0.5, z.y * 0.6)
 	for k in [-1.0, 1.0]:
 		_stage.draw_colored_polygon(PackedVector2Array([Vector2(c.x + k * z.x * 0.3, 0), c + Vector2(-60, 14), c + Vector2(60, 14)]), Color(1, 0.92, 0.65, 0.13))
-	var who := ["pak_tani", "bu_sari", "pak_joko", "rina", "andi", "petani", "pak_kades", "bu_maya", "dimas", "pak_rahmat", "pak_budi"]
+	var who := ["pak_tani", "bu_sari", "pak_joko", "rina", "andi", Setelan.rupa(), "pak_kades", "bu_maya", "dimas", "pak_rahmat", "pak_budi"]
 	for i in who.size():
-		var me: bool = who[i] == "petani"
+		var me: bool = i == 5
 		var x := c.x + (i - 5) * minf(46.0, z.x / 12.0)
 		var hop := absf(sin(_t * 5.0 + i * 1.3)) * (6.0 if _i >= 3 else 0.0)
 		_blit("%s/diam/d/%d" % [who[i], int(_t * 2.0 + i) % 4], Vector2(x, c.y + (22 if me else 6) - hop), 1.5 if me else 1.15)

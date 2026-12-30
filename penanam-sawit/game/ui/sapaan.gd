@@ -47,6 +47,10 @@ func mulai() -> void:
 		kalimat.append((Db.t("Aku %s, %s.") if n.anak() or n.gaya == "remaja" else Db.t("Saya %s, %s.")) % [d.nama, _kecil(NpcLogic.sebutan(d))])
 	else:
 		kalimat[0] += " " + _celoteh()
+	var mirip: Array = Setelan.def(Setelan.kini(s)).get("mirip", [])
+	if not mirip.is_empty() and not Layanan.sudah(s, "mirip_" + id) and (Setelan.tokoh(Setelan.kini(s)) or (s.day + absi(id.hash())) % 3 == 0):
+		Layanan.tandai(s, "mirip_" + id)                   # penampilan pemain ikut dikomentari, sekali sehari
+		kalimat.push_front(mirip[(s.day + absi(id.hash())) % mirip.size()])
 	_tampil(kalimat)
 
 
@@ -107,6 +111,9 @@ func _tampil(kalimat: Array, wajah := "", tambahan: Array = []) -> void:
 		o.append([Db.t("Ada berita apa?"), _gosip, "gosip"])
 	if not tanya.has("diri") and Hubungan.kenal(s, id):
 		o.append([Db.t("Cerita tentang dirimu"), _diri, "teman"])
+	var khas: Dictionary = Setelan.def(Setelan.kini(s)).get("tanya", {})
+	if not khas.is_empty() and not tanya.has("khas"):
+		o.append([khas.teks, _khas, "bintang"])
 	if n.gaya in ["murid_sd", "kecil"] and not tanya.has("goda"):
 		o.append([Db.t("Goda sedikit"), _goda, "tawa"])
 	if int(s.gifted.get(id, 0)) != s.day and s.bag.items.keys().any(Main.boleh_hadiah):
@@ -295,6 +302,18 @@ func _diri() -> void:
 
 static func _dan(l: Array) -> String:
 	return l[0] if l.size() == 1 else Db.t("%s dan %s") % [", ".join(l.slice(0, -1)), l[-1]]
+
+
+## Obrolan khas setelan yang sedang dipakai, misalnya kuis tiga nama ikan.
+func _khas() -> void:
+	tanya["khas"] = true
+	var l: Array = Setelan.def(Setelan.kini(s)).tanya.jawab
+	if not Layanan.sudah(s, "khas_" + id):
+		Layanan.tandai(s, "khas_" + id)
+		Hubungan.tambah(s, id, 1.2, 0.5)
+		Batin.rasa(s, id, "senang", 0.4)
+		sim.after()
+	_tampil([l[(s.day * 7 + absi(id.hash())) % l.size()]], "senang")
 
 
 ## Menggoda anak kecil: yang ceria balas tertawa. Yang sedang sensitif, atau digoda terus, bisa menangis dan mengadu ke orang tuanya.

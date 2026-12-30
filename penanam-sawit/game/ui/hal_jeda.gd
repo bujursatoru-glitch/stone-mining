@@ -14,7 +14,7 @@ func isi() -> void:
 	add_child(c)
 	var h := Kit.row(9)
 	c.add_child(h)
-	h.add_child(Kit.framed("petani", "biasa", 48))
+	h.add_child(Kit.framed(Setelan.rupa(), "biasa", 48))
 	var v := Kit.col(1)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_child(v)

@@ -56,6 +56,7 @@ func _ready() -> void:
 			elif nm.begins_with("hp_"): _ponsel(ui, nm.substr(3))
 			elif nm.begins_with("peristiwa_"): await _peristiwa(main, nm.substr(10), a.has("lembar"))
 			elif nm.begins_with("tempat_"): await _tempat(main, nm.substr(7), a)
+			elif nm.begins_with("skin_"): await _skin(main, nm.substr(5), a)
 			elif nm.begins_with("drama_"): await _drama(main, nm.substr(6), a)
 			elif nm.begins_with("raga_"): await _raga(main, nm.substr(5), a)
 			elif nm.begins_with("latihan_"): await _latihan(main, int(nm.substr(8)))
@@ -152,6 +153,45 @@ func _raga(main: Node, apa: String, a: PackedStringArray) -> void:
 			s.bag.add("nasi", 1)
 			r.makan("nasi")
 			await _wait(90)
+
+
+## Setelan pemain: skin_<id> [gaya] [aks:kacamata,bunga] di pasar, skin_lemari bagian:tokoh coba:<id>, skin_tawaran nama:Prabowo
+func _skin(main: Node, id: String, a: PackedStringArray) -> void:
+	var s := Game.sim.s
+	s.flags["jembatan"] = true
+	s.hour = 9.6
+	s.weather = "cerah"
+	s.money = 900000.0
+	var ui: Antarmuka = main.ui
+	for x in a:
+		if x.begins_with("aks:"): for k in x.substr(4).split(","): Setelan.pasang(s, k)
+		if x.begins_with("pakai:"):
+			Setelan.terima(s, x.substr(6))
+			Setelan.pakai(s, x.substr(6))
+		if x.begins_with("nama:"): s.player_name = x.substr(5)
+	if not id in ["lemari", "tawaran"]:
+		Setelan.terima(s, id)
+		Setelan.pakai(s, id)
+	await _ke(main, Tempat.titik("los_desa") + Vector2(0, 60))
+	main.world.player.pakai_skin()
+	ui.hud.wajah()
+	match id:
+		"lemari":
+			var h := HalLemari.new("setelan")
+			for x in a:
+				if x.begins_with("bagian:"): h.bagian = x.substr(7)
+				if x.begins_with("coba:"): h.coba_ = x.substr(5)
+			ui.window([h], 0, Vector2(600, 340))
+			await _wait(8)
+			h._peragakan()
+			await _wait(24)
+		"tawaran":
+			HalTawaran.tawarkan(ui)
+			await _wait(40)
+		_:
+			if a.has("gaya"):
+				main.world.raga.gaya("khas" if Setelan.def(id).has("gaya") else "joget")
+				await _wait(100)
 
 
 ## Adegan kecil di tempatnya: drama_anak detik:8, drama_terpeleset, drama_tumpah, drama_tertabrak, drama_sopir mobil:kopdes

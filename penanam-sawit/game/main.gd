@@ -103,10 +103,12 @@ func _new_form(slot: int) -> void:
 	f.siap.connect(func(a, b):
 		while ui.busy(): ui.closed(ui.stack[-1])
 		Game.start_new(slot, a, b)
+		Setelan.pakai(Game.sim.s, f.pilih)
 		_enter()
+		HalTawaran.tawarkan(ui)
 		ui.later(Dialog.new(ui, "pak_tani", [Db.t("Kamu %s, ya? Wajahmu mirip ayahmu. Selamat datang kembali di Desa Sotek.") % a, Db.t("Lima sawit peninggalan keluargamu masih berdiri di sebelah barat rumah. Dua sudah matang, buahnya merah."), Db.t("Kita mulai pelan-pelan. Ikuti papan latihan di kiri atas, saya tunggu di depan rumahmu.")]))
 	)
-	ui.window([f], 0, Vector2(400, 250))
+	ui.window([f], 0, Vector2(400, 290))
 
 
 func _load(slot: int) -> void:
@@ -117,6 +119,7 @@ func _load(slot: int) -> void:
 	_enter()
 	if Game.boot_message != "":
 		ui.toast(Game.boot_message, "simpan")
+	HalTawaran.tawarkan(ui)
 
 
 func _enter() -> void:

@@ -152,6 +152,11 @@ func _dark(pad: Array) -> PanelContainer:
 	return p
 
 
+## Setelannya baru diganti: potretnya ikut berganti.
+func wajah() -> void:
+	_face.texture = Kit.face_tex(Setelan.rupa(), "biasa" if _raut == "" else _raut, 40)
+
+
 ## Potret pemain dengan raut sesuai keadaannya, uang, energi, dan muatan tas.
 func _build_status() -> void:
 	_box = _dark([5, 5, 9, 6])
@@ -163,8 +168,12 @@ func _build_status() -> void:
 	left.add_theme_constant_override("separation", 2)
 	left.mouse_filter = MOUSE_FILTER_IGNORE
 	h.add_child(left)
-	var f := Kit.framed("petani", "biasa", 40)
+	var f := Kit.framed(Setelan.rupa(), "biasa", 40)
 	_face = f.get_child(0)
+	f.mouse_filter = MOUSE_FILTER_STOP                 # foto wajah: jalan pintas ke lemari dan gaya
+	f.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	f.tooltip_text = Db.t("Lemari dan gaya")
+	f.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and not ui.busy(): ui.window([HalLemari.new("gaya")], 0, Vector2(600, 340)))
 	left.add_child(f)
 	_xp = Kit.bar(0, 1, "ungu", 46, 6)
 	left.add_child(_xp)
@@ -353,7 +362,7 @@ func refresh() -> void:
 	var raut := "biasa" if c == "segar" and kantuk == 0 else "cemas"
 	if raut != _raut:
 		_raut = raut
-		_face.texture = Kit.face_tex("petani", raut, 40)
+		_face.texture = Kit.face_tex(Setelan.rupa(), raut, 40)
 	var kg := s.bag.total_kg()
 	_load_bar.max_value = s.capacity()
 	_load_bar.value = kg

@@ -42,6 +42,7 @@ var tumpang := Tumpangan.new(self)
 var dekor := Dekor.new()
 var ramai := Keramaian.new()
 var gawat := Gawat.new()
+var pengikut := Pengikut.new(self) ## kucing yang ikut kalau setelannya punya teman
 var drama := Drama.new()           ## kejadian kecil antarwarga di dekat pemain
 var raga := Raga.new()
 var folk: Array[Warga] = []           ## warga biasa
@@ -168,6 +169,7 @@ func setup(a: Sim) -> void:
 	player.lalin = traffic
 	player.benturan.connect(_bump)
 	player.mogok.connect(_broke)
+	player.ganti_skin.connect(func(): pengikut.atur())
 	sorted.add_child(player)
 	add_child(dekor)
 	dekor.siapkan(self)
@@ -184,6 +186,7 @@ func setup(a: Sim) -> void:
 	add_child(gawat)
 	gawat.siapkan(self)
 	drama.siapkan(self)
+	pengikut.atur()
 	cam.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
 	add_child(cam)
 	cam.make_current()
@@ -1189,6 +1192,7 @@ func _process(delta: float) -> void:
 		player.set_anim("bicara" if player.bicara else (player.beban() + "_diam" if player.carrying() else "diam"))
 		player.advance(delta)
 	raga.tick(delta, not Game.paused)
+	pengikut.tick(delta)
 	player.position = player.pos.round()
 	# perahu lewat di bawah lantai jembatan
 	player.z_index = -3 if player.afloat() and Rect2(WorldGrid.bridge_rect()).grow_individual(0, 10, 0, 40).has_point(player.pos) else 0

@@ -172,6 +172,51 @@ func ganti_baju() -> void:
 	urut([["seka", 0.9, 1, Sfx.play.bind("naik", 0.5)], ["tawa", 0.8, 1]])
 
 
+# ---------------------------------------------------------------- gaya
+## Bergaya di depan orang: pemain bergerak dan bersuara, lalu warga di dekatnya menanggapi dengan caranya sendiri. Kembali alasan kalau tidak bisa.
+func gaya(id: String) -> String:
+	var g := Setelan.gaya(w.sim.s, id)
+	if g.is_empty():
+		return Db.t("Gaya itu tidak ada")
+	if w.player.vehicle != "" or not w.player.visible:
+		return Db.t("Turun dulu dari kendaraan")
+	if w.player.carrying():
+		return Db.t("Taruh dulu bawaanmu")
+	if sibuk() or w.player.busy > 0.0:
+		return Db.t("Selesaikan dulu yang sedang dikerjakan")
+	if kursi != "" or w.player.duduk: w.player.duduk = false
+	if not w.player.punya(g.anim) and g.anim != "lambai": g = g.merged({"anim": "lambai"}, true)
+	if w.player.tuju in [3, 4, 5]: w.player.tuju = 0        # menghadap layar supaya gayanya terlihat
+	urut([[g.anim, g.detik, g.putaran, func():
+		w.penduduk.balon.ucap(w.player, g.ujar[randi() % g.ujar.size()], g.detik)
+		Sfx.play({"joget": "tepuk", "tepuk": "tepuk", "semangat": "tepuk", "gitar": "hati"}.get(g.anim, "betul"), 0.5)
+		w.pengikut.senang()
+		w._after(0.9, _ditanggapi.bind(g))]])
+	w.sim.s.bump("gaya")
+	return ""
+
+
+func _ditanggapi(g: Dictionary) -> void:
+	var s := w.sim.s
+	var l := w.penduduk.tampak.filter(func(n): return n.bebas() and n.pos.distance_to(w.player.pos) < 170.0)
+	l.sort_custom(func(a, b): return a.pos.distance_squared_to(w.player.pos) < b.pos.distance_squared_to(w.player.pos))
+	for i in mini(4, l.size()):
+		var n: Warga = l[i]
+		if not n.terpaku(): n.face(w.player.pos - n.pos)
+		n._wait = maxf(n._wait, 2.6)
+		var ramah := Batin.sifat(n.id, "ceria") * 0.6 + Hubungan.teman(s, n.id) * 0.006
+		if Batin.emosi(s, n.id) in ["marah", "sedih"]: ramah -= 0.4
+		if i == 0:
+			w._after(0.5, func(): if is_instance_valid(n): w.penduduk.balon.ucap(n, g.tanggap[randi() % g.tanggap.size()] if ramah > 0.1 else Db.t("Hmm. Nanti saja, ya.")))
+		else:
+			w.penduduk.balon.emot(n, "tawa" if ramah > 0.45 else ("senang" if ramah > 0.2 else "bingung"))
+		if ramah > randf_range(0.2, 0.7): n.aksi(g.get("ikut", "tepuk") if g.get("ikut", "tepuk") != "" else "tawa", 2.4)
+		if ramah > 0.1 and not Layanan.sudah(s, "gaya_" + n.id):
+			Layanan.tandai(s, "gaya_" + n.id)
+			Hubungan.tambah(s, n.id, 0.8, 0.0)
+			Batin.rasa(s, n.id, "senang", 0.3)
+
+
 # ---------------------------------------------------------------- belanja
 ## Baru keluar dari jendela toko dan ada yang dibeli: ambil dari rak lalu masukkan ke tas.
 func _selesai_belanja() -> void:

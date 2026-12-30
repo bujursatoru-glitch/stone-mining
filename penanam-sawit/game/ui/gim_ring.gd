@@ -160,7 +160,7 @@ func _gerakkan() -> void:
 		x = -40.0 * sin(k * PI)
 		gambar_ = "%s/tinju/s/%d" % [d.lawan, mini(m - 1, int(k * m))]
 	_pasang(_lawan, gambar_, Vector2(tengah + 58.0 + x, 121))
-	var mk := maxi(1, Art.frames("petani/tinju/s"))
+	var mk := maxi(1, Art.frames(_siapa + "/tinju/s"))
 	x = 0.0
 	var ku := 0
 	if fase == "usai" and jawab == HINDAR:
@@ -168,7 +168,7 @@ func _gerakkan() -> void:
 	elif fase == "usai" and jawab == BALAS:
 		x = 28.0 * sin(k * PI)
 		ku = mini(mk - 1, int(k * mk))
-	_pasang(_aku, "petani/tinju/s/%d" % ku, Vector2(tengah - 58.0 + x, 121))
+	_pasang(_aku, "%s/tinju/s/%d" % [_siapa, ku], Vector2(tengah - 58.0 + x, 121))
 
 
 func _pasang(r: TextureRect, nama: String, kaki_: Vector2) -> void:

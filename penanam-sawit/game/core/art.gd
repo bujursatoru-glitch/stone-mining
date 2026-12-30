@@ -6,6 +6,8 @@ var rec := {}                       ## nama -> [lembar, x, y, w, h, ox, oy]
 var sheets: Array[Texture2D] = []
 var houses := {}                    ## sprite bangunan -> {tapak, asap, muka}
 var _tex := {}
+var _tambahan := {}                 ## lembar yang dimuat belakangan -> {i, awalan, nama: []}
+var _kepala := {}
 var _frames := {}
 
 
@@ -15,6 +17,57 @@ func _init() -> void:
 	houses = d.bangunan
 	for n in d.lembar:
 		sheets.append(load("res://art/%s.png" % n))
+
+
+## Lembar tambahan di art/skin yang baru dimuat saat perlu: skin pemain, aksesori, dan pratinjau lemari. Kembali false kalau tidak ada.
+func muat(id: String, awalan := "") -> bool:
+	if _tambahan.has(id):
+		return true
+	var p := "res://art/skin/%s" % id
+	if not ResourceLoader.exists(p + ".png"):
+		return false
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(p + ".json"))
+	var i := sheets.find(null)
+	if i < 0:
+		i = sheets.size()
+		sheets.append(null)
+	sheets[i] = load(p + ".png")
+	var l := []
+	for n: String in d:
+		var r: Array = d[n]
+		r[0] = i
+		rec[awalan + n] = r
+		l.append(awalan + n)
+	_tambahan[id] = {"i": i, "nama": l}
+	_frames.clear()
+	return true
+
+
+## Lepaskan lembar tambahan supaya memorinya kembali.
+func lepas(id: String) -> void:
+	if not _tambahan.has(id):
+		return
+	var x: Dictionary = _tambahan[id]
+	for n in x.nama:
+		rec.erase(n)
+		_tex.erase(n)
+	sheets[x.i] = null
+	_tambahan.erase(id)
+	_frames.clear()
+
+
+## Lepaskan semua skin selain yang disebut.
+func sisakan(id: String) -> void:
+	for k in _tambahan.keys():
+		if not k in ["aksesori", "pratinjau", id]: lepas(k)
+
+
+## Letak kepala pada gambar "<siapa>/<gerak>/<arah>/<frame>": [x, y, miring], atau [] kalau tidak dikenal.
+func kepala(n: String) -> Array:
+	if _kepala.is_empty():
+		_kepala = JSON.parse_string(FileAccess.get_file_as_string("res://art/skin/kepala.json"))
+	var i := n.find("/")
+	return _kepala.get(n.left(i), {}).get(n.substr(i + 1), [])
 
 
 func has(n: String) -> bool:

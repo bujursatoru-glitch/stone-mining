@@ -23,7 +23,7 @@ func _ready() -> void:
 	p.add_child(v)
 	var h := Kit.row(12)
 	v.add_child(h)
-	h.add_child(Kit.framed("petani", "senang", 80))
+	h.add_child(Kit.framed(Setelan.rupa(), "senang", 80))
 	var w := Kit.col(2)
 	h.add_child(w)
 	w.add_child(Kit.strong(Db.t("Jenjang %d dari %d") % [at + 1, Db.career.size()], 11, Kit.SOFT))
