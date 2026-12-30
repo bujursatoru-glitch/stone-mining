@@ -122,7 +122,7 @@ Belum:
 - **Windows**: berkasnya jadi, belum pernah dibuka di Windows.
 - **Safari dan Firefox**.
 - **Telinga manusia**: nada, panjang, dan kerasnya suara diukur dengan program, belum didengarkan.
-- **Pemain sungguhan**: keseimbangan harga baru diuji oleh bot, yang tamat pada hari ke-49 sampai 52.
+- **Pemain sungguhan**: keseimbangan harga baru diuji oleh bot, yang tamat pada hari ke-52 sampai 58.
 
 ## Lisensi
 

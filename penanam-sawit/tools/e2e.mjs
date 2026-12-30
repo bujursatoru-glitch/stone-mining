@@ -37,7 +37,7 @@ class Main {
 		}
 	}
 	async press(text, touch) {
-		const s = await this.until(`tombol ${text}`, (s) => s.tombol.some((b) => b[0].startsWith(text)));
+		const s = await this.until(`tombol ${text}`, (s) => !s.memuat && s.tombol.some((b) => b[0].startsWith(text)));      // layar masuk dunia menutupi tombolnya
 		let b = s.tombol.find((b) => b[0].startsWith(text));
 		for (let i = 0; i < 20; i++) {              // jendela sedang membuka: tunggu sampai tombolnya diam
 			await this.page.waitForTimeout(220);
@@ -300,6 +300,47 @@ const tests = {
 		await g.page.waitForTimeout(500);
 		ok((await g.st()).tombol.some((b) => b[0].startsWith('Mulai bertani')), 'formulir tertutup oleh tombol Selesai');
 		await g.shot('selesai');
+		return g;
+	},
+	async setelan_nama() {
+		// nama tokoh menawarkan setelan bertema dengan pratinjau; setelan dari art/skin harus termuat, terpakai, dan tersimpan
+		const g = await open('setelan_nama', { viewport: { width: 1100, height: 640 } });
+		await g.press('Permainan baru');
+		await g.press('Mulai');
+		const f = await g.until('formulir', (s) => s.isian.length > 0 && s.tombol.some((b) => b[0].startsWith('Mulai bertani')));
+		await g.page.waitForTimeout(600);
+		const k = (await g.st()).isian[0];
+		await g.page.mouse.click(k[1], k[2]);
+		await g.page.waitForTimeout(400);
+		await g.page.keyboard.press('Control+a');
+		await g.page.keyboard.type('Prabowo');
+		await g.until('nama tertulis', (s) => s.isian[0][0] === 'Prabowo');
+		await g.press('Mulai bertani');
+		const lewati = async (selesai) => {          // panduan dan dialog pembuka dilewati, urutannya tidak penting
+			for (let i = 0; i < 90; i++) {
+				const s = await g.st();
+				if (selesai(s)) return;
+				const b = !s.memuat && s.tombol.find((b) => /^(Mengerti|Lanjut|Selesai)/.test(b[0]));
+				if (b) await g.page.mouse.click(b[1], b[2]);
+				await g.page.waitForTimeout(350);
+			}
+		};
+		await lewati((s) => s.tombol.some((b) => b[0].startsWith('Pakai setelan ini')));
+		const t = await g.until('tawaran setelan', (s) => s.tombol.some((b) => b[0].startsWith('Pakai setelan ini')));
+		ok(t.setelan === 'petani', 'setelan berubah sebelum disetujui: ' + t.setelan);
+		await g.page.waitForTimeout(700);
+		await g.shot('tawaran');
+		await g.press('Pakai setelan ini');
+		await g.until('setelan terpakai', (s) => s.setelan === 'prabowo');
+		await lewati((s) => !s.memuat && !s.layar.length);
+		await g.until('kebun', (s) => !s.layar.length);
+		await g.shot('dipakai');
+		await g.page.keyboard.press('Escape');
+		await g.press('Simpan sekarang');
+		await g.page.reload();
+		await g.until('judul lagi', (s) => s.judul, 60000);
+		await g.press('Lanjutkan');
+		await g.until('setelan ikut tersimpan', (s) => !s.judul && s.setelan === 'prabowo');
 		return g;
 	},
 	async putar_layar() {

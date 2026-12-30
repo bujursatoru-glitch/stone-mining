@@ -25,7 +25,9 @@ var kemudi := Kemudi.new()
 var duduk := false
 var bicara := false
 var muka := "r"
-var melipir := true               ## boleh menyamping sendiri di benda tipis. Dunia mematikannya kalau di depan ada yang bisa dipakai
+const TETAP_MAU := 0.6            ## selama ini pemain tetap mendorong, berarti ia memang mau lewat, bukan mau berhenti di depan sasarannya
+var melipir := true               ## boleh langsung menyamping di benda tipis. Dunia mematikannya kalau di depan ada yang bisa dipakai
+var _tahan := 0.0                 ## sudah berapa lama jalannya terhalang benda padat
 var _hias := {}                    ## letak -> Sprite2D aksesori
 var _step := 0.0
 var _stuck := 0.0
@@ -302,7 +304,8 @@ func _walk(delta: float, wish: Vector2, run: bool) -> void:
 		var before := pos
 		pos = lalin.halangi(pos, grid.slide(pos, half, want), half)
 		var moved := pos.distance_to(before)
-		if melipir and moved < want.length() * 0.12:
+		_tahan = _tahan + delta if moved < want.length() * 0.12 else 0.0
+		if _tahan > 0.0 and (melipir or _tahan > TETAP_MAU):
 			pos = lalin.halangi(before, _samping(before, want), half)
 			moved = pos.distance_to(before)
 		set_anim(beban_ if angkat else ("lari" if speed_now > b.kecepatan * 1.22 else "jalan"))
@@ -316,6 +319,7 @@ func _walk(delta: float, wish: Vector2, run: bool) -> void:
 			Sfx.step(muka, sim.s.basah)
 		advance_walk(delta, moved)
 	else:
+		_tahan = 0.0
 		_idle += delta
 		if hadap != tuju and not angkat:
 			set_anim("putar")

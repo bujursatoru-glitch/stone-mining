@@ -22,7 +22,7 @@ func _process(delta: float) -> void:
 		return
 	_t = 0.1
 	var ui: Antarmuka = main.ui
-	var d := {"judul": main.title != null, "putar": ui._turn != null, "layar": ui.stack.map(func(l): return l.get_script().get_global_name()), "tombol": [], "isian": [], "ketik": Settings.mengetik(), "skala": ui.root.scale.x,
+	var d := {"judul": main.title != null, "putar": ui._turn != null, "memuat": get_tree().get_first_node_in_group("memuat") != null, "layar": ui.stack.map(func(l): return l.get_script().get_global_name()), "tombol": [], "isian": [], "ketik": Settings.mengetik(), "skala": ui.root.scale.x,
 		"fps": Engine.get_frames_per_second(), "proses_ms": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, "gambar": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), "simpul": Performance.get_monitor(Performance.OBJECT_NODE_COUNT)}
 	var k := Vector2(get_window().size) / get_viewport().get_visible_rect().size / DisplayServer.screen_get_scale()
 	for b: Control in ui.root.find_children("*", "BaseButton", true, false) + ui.root.find_children("*", "LineEdit", true, false):
@@ -39,7 +39,7 @@ func _process(delta: float) -> void:
 			if float(jam) >= 0.0: s.hour = float(jam)
 		var w: World = ui.world
 		d.merge({"uang": s.money, "hari": s.day, "jam": s.hour, "energi": s.energy, "level": s.level, "x": w.player.pos.x, "y": w.player.pos.y, "tas": s.bag.total_kg(), "pohon": s.palms.size(), "panen": s.stat("panen"),
-			"kendaraan": s.active_vehicle, "alat": w.tool, "target": w.target.get("teks", ""), "nama": s.player_name, "misi": s.tracked, "kamera": [w.view.position.x, w.view.position.y, w.view.size.x, w.view.size.y]})
+			"kendaraan": s.active_vehicle, "alat": w.tool, "target": w.target.get("teks", ""), "nama": s.player_name, "setelan": Setelan.kini(s), "misi": s.tracked, "kamera": [w.view.position.x, w.view.position.y, w.view.size.x, w.view.size.y]})
 		d.merge({"lari": Kendali.run(), "gerak": w.player.anim, "analog": Kendali.stick.length()})
 		if ui.touch.visible:
 			d["sentuh"] = {}

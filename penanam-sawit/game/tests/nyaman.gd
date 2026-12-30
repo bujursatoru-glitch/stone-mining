@@ -341,3 +341,22 @@ func uji_layar_masuk_dunia() -> bool:
 	Game.sim = null
 	await _tunggu(3)
 	return true
+
+
+## Layar masuk dunia menahan ketukan selama menutup, tetapi melepasnya begitu permainan di baliknya terlihat.
+func uji_layar_muat() -> bool:
+	Kit.theme()                                                # hurufnya disiapkan bersama tema
+	var l := Memuat.new(GameState.new())
+	add_child(l)
+	l._process(0.05)
+	eq(l._l.mouse_filter, Control.MOUSE_FILTER_STOP, "selama menutup, ketukan ditahan")
+	yes(l.is_in_group("memuat"), "tercatat sedang memuat")
+	l.usai()
+	var tembus := -1.0
+	for i in 60:
+		l._process(0.05)
+		if tembus < 0.0 and l._l.mouse_filter == Control.MOUSE_FILTER_IGNORE: tembus = l._l.modulate.a
+		if l.is_queued_for_deletion(): break
+	yes(tembus > 0.5 and tembus < 0.7, "ketukan tembus selagi memudar, pada kepekatan %.2f" % tembus)
+	yes(not l.is_in_group("memuat") and l.is_queued_for_deletion(), "lalu layarnya hilang")
+	return true

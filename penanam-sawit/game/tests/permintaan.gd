@@ -785,3 +785,39 @@ func uji_melipir() -> bool:
 	eq(p.pos, di, "dinding lebar tetap menghentikan pemain")
 	bukti("melipir", "benda tipis yang dilewati: %d" % lewat)
 	return true
+
+
+## Orang yang bisa disapa berada tepat di balik sepeda yang diparkir: pemain berhenti sebentar di depannya, lalu bisa lewat kalau terus menekan arah.
+func uji_melipir_di_depan_orang() -> bool:
+	_dunia(6.3)
+	var p := w.player
+	var m: Mobil = w.traffic.per_id["w:pak_tani"]
+	w.traffic._angkat(m)
+	m.pos = Vector2(602, 1443)
+	m.ang = 0.0
+	w.traffic._parkirkan(m)
+	var pak: Warga = w.penduduk.per_id["pak_tani"]
+	for arah: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
+		p.pos = Vector2(602, 1445) - arah * 34.0
+		Kendali.stick = arah
+		var diam := 0
+		var sasar := 0
+		for i in 100:
+			pak.pos = Vector2(602, 1452) + arah * 14.0
+			var x := p.pos.x
+			w._process(0.05)
+			if absf(p.pos.x - x) < 0.05: diam += 1
+			if w.target.get("id", "") == "pak_tani": sasar += 1
+		Kendali.stick = Vector2.ZERO
+		yes(sasar > 8, "Pak Tani sempat menjadi sasaran: %d" % sasar)
+		yes((p.pos.x - 602.0) * arah.x > 60.0, "terus menekan arah berarti lewat: %s, tertahan %d gambar" % [p.pos, diam])
+		p.pos = Vector2(602, 1445) - arah * 34.0
+		p.face(arah)
+		w.target = {}
+		for i in 18:
+			if i == 8: Kendali.stick = arah               # sempat berdiri dulu, supaya sasarannya sudah terbaca
+			pak.pos = Vector2(602, 1452) + arah * 14.0
+			w._process(0.05)
+		yes((p.pos.x - 602.0) * arah.x < 0.0, "sebentar menekan arah berarti berhenti di depannya: %s" % p.pos)
+		Kendali.stick = Vector2.ZERO
+	return true

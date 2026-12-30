@@ -26,6 +26,7 @@ func _init(s: GameState) -> void:
 	_l.mouse_filter = Control.MOUSE_FILTER_STOP
 	_l.draw.connect(_gambar)
 	add_child(_l)
+	add_to_group("memuat")
 
 
 ## Selesai setelah layarnya sungguh tergambar, supaya tidak ada gambar beku tanpa keterangan.
@@ -46,6 +47,9 @@ func _process(d: float) -> void:
 	if _pudar:
 		_a = move_toward(_a, 0.0, minf(d, 0.05) * 2.4)
 		_l.modulate.a = _a
+		if _a < 0.7 and _l.mouse_filter != Control.MOUSE_FILTER_IGNORE:      # tombol di baliknya sudah terlihat, jadi harus sudah bisa ditekan
+			_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			remove_from_group("memuat")
 		if _a <= 0.0: queue_free()
 	_l.queue_redraw()
 
