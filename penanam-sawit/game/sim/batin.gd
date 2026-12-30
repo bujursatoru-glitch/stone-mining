@@ -75,6 +75,31 @@ static func isi(s: GameState, id: String) -> Dictionary:
 	return s.batin[id]
 
 
+## Warga ini sedang sakit: beristirahat di rumah, atau berobat pada pagi pertamanya.
+static func sakit(s: GameState, id: String) -> bool:
+	return Kejadian.sekarang(s) < float(s.batin.get(id, {}).get("s", 0.0))
+
+
+## Tokoh cerita dan tamu tidak ikut sakit, supaya tugas dan toko tetap berjalan.
+static func jatuh_sakit(s: GameState, id: String, hari_ := 2) -> void:
+	if not Db.get_def("npc", id).is_empty() or Db.orang(id).is_empty() or NpcLogic.gaya(Db.orang(id)) == "tamu":
+		return
+	isi(s, id)["s"] = float((s.day + hari_ - 1) * 24) + 20.0
+
+
+## Hari pertamanya sakit, saat ia pergi berobat.
+static func sakit_awal(s: GameState, id: String) -> bool:
+	return float(s.batin.get(id, {}).get("s", 0.0)) - Kejadian.sekarang(s) > 24.0
+
+
+## Sembuh lebih cepat sesudah dijenguk.
+static func jenguk(s: GameState, id: String) -> void:
+	isi(s, id)["s"] = minf(float(isi(s, id).get("s", 0.0)), float(s.day * 24) + 20.0)
+	ingat(s, id, "hibur", "", 0.8)
+	Hubungan.tambah(s, id, 4.0, 4.0)
+	Hubungan.catat(s, id, "hibur")
+
+
 static func rasa(s: GameState, id: String, e: String, kuat := 0.6, jam := -1.0) -> void:
 	if Db.orang(id).is_empty() or NpcLogic.gaya(Db.orang(id)) == "tamu":
 		return
@@ -251,6 +276,11 @@ static func hari(s: GameState) -> void:
 		var x: Dictionary = s.batin[id]
 		x.merge({"l": 25.0 + _acak(id, "p%d" % s.day) * 25.0, "h": 20.0, "c": 5.0, "b": minf(float(x.b), 40.0), "m": [], "j": maxf(0.0, float(x.j) - 3.0), "t": Kejadian.sekarang(s)}, true)
 		x.i = x.i.filter(func(e): return Db.batin.ingat.has(e[1]) and s.day - int(e[0]) <= int(Db.batin.ingat[e[1]].lama))
+		if x.has("s") and float(x.s) <= Kejadian.sekarang(s): x.erase("s")
+	if s.day > 3:                                      # masuk angin sesudah hujan, atau memang gilirannya
+		var peluang := 0.022 if s.weather_prev in ["deras", "petir", "hujan"] else 0.008
+		for d in Db.folk.orang:
+			if _acak(d.id, "s%d" % s.day) < peluang: jatuh_sakit(s, d.id)
 
 
 static func pikir(s: GameState, d: Dictionary, tokoh: bool) -> void:

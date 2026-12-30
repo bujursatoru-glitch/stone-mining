@@ -42,6 +42,7 @@ var tumpang := Tumpangan.new(self)
 var dekor := Dekor.new()
 var ramai := Keramaian.new()
 var gawat := Gawat.new()
+var drama := Drama.new()           ## kejadian kecil antarwarga di dekat pemain
 var raga := Raga.new()
 var folk: Array[Warga] = []           ## warga biasa
 var parked := {}                      ## id kendaraan -> Kendaraan
@@ -182,6 +183,7 @@ func setup(a: Sim) -> void:
 	ramai.siapkan(self)
 	add_child(gawat)
 	gawat.siapkan(self)
+	drama.siapkan(self)
 	cam.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
 	add_child(cam)
 	cam.make_current()
@@ -494,6 +496,7 @@ func refresh_crew() -> void:
 ## Semua warga, kendaraan, dan rombongan langsung berada di tempat yang semestinya: sesudah tidur atau melompati waktu.
 func atur_ulang() -> void:
 	Acara.naik = {}
+	drama.batal()
 	penduduk.atur_ulang()
 	ramai.atur_ulang()
 
@@ -501,6 +504,7 @@ func atur_ulang() -> void:
 ## Pindah jauh sekaligus: naik ojek, angkutan, atau bangun di tempat lain.
 func pindah(p: Vector2) -> void:
 	raga.batal()
+	drama.batal()
 	tumpang.lepas()
 	player.pos = grid.unstuck(p, player.half, player.afloat())
 	sim.s.player_pos = player.pos
@@ -613,7 +617,7 @@ func describe(t: Dictionary) -> Dictionary:
 			if a == "tanam":
 				ic = "bibit_" + (sim.seed_in_bag() if sim.seed_in_bag() != "" else "rakyat")
 			return t.merged({"aksi": a, "teks": Db.t(LABEL[a]), "ikon": ic}, true)
-		"tugas", "acara", "kejadian", "peristiwa":
+		"tugas", "acara", "kejadian", "peristiwa", "drama", "sopir":
 			return t
 		"perkara":
 			return t if player.vehicle == "" else {}
@@ -686,6 +690,8 @@ func _npc_targets() -> Array:
 	out.append_array(tumpang.sasaran())
 	out.append_array(ramai.sasaran)
 	out.append_array(gawat.sasaran())
+	out.append_array(drama.sasaran())
+	out.append_array(traffic.sopir.sasaran())
 	out.append_array(hewan.sasaran())
 	out.append_array(Kasus.sasaran(sim.s) + Siaga.sasaran(sim.s) + Dunia.sasaran(sim.s))
 	return out
@@ -726,7 +732,8 @@ static func _utama(t: Dictionary) -> float:
 	match t.jenis:
 		"tugas": return t.r + 6.0
 		"umum": return 0.0 if t.get("setop", false) else (70.0 if t.get("minta", false) else 42.0)      # yang baru disetop pemain paling utama
-		"warga", "acara": return 8.0
+		"warga", "acara", "sopir": return 8.0
+		"drama": return 34.0
 		"peristiwa": return 10.0
 		"kejadian": return t.utama
 		"perkara": return 30.0
@@ -842,6 +849,8 @@ func use(t: Dictionary) -> void:
 		"bangku":
 			player.sit(t.pos + Vector2(0, 1))
 			Sfx.play("naik", 0.4)
+		"drama":
+			drama.pakai()
 		"senja":
 			player.duduk = true
 			minta.emit("senja", "")
@@ -959,7 +968,7 @@ func _work(t: Dictionary) -> void:
 		Sfx.play("tolak", 0.6)
 		return
 	if player.vehicle != "":
-		_dismount()
+		dismount()
 	var g: Array = GERAK[a]
 	var wait := 0.0
 	if player.vehicle == "":
@@ -1033,7 +1042,7 @@ func toggle_vehicle() -> void:
 		tumpang.minta_berhenti()
 		return
 	if player.vehicle != "":
-		_dismount()
+		dismount()
 		return
 	if sim.s.vehicles.is_empty():
 		pesan.emit(Db.t("Belum punya kendaraan. Andi menjualnya di bengkel."), "kendaraan")
@@ -1059,7 +1068,7 @@ func _mount(id: String) -> void:
 		for i in 5: fx.dust(player.pos)
 
 
-func _dismount() -> bool:
+func dismount() -> bool:
 	var id := player.vehicle
 	if player.afloat() and not _shore():
 		pesan.emit(Db.t("Merapat dulu ke dermaga atau tepian sungai."), "kendaraan")
@@ -1210,6 +1219,7 @@ func _process(delta: float) -> void:
 		lapangan.tick(delta)
 		ramai.tick(delta)
 		gawat.tick(delta)
+		drama.tick(delta)
 	dekor.tick(_t)
 	var big := view.grow_individual(70, 24, 70, 130)
 	_sawit.clear()

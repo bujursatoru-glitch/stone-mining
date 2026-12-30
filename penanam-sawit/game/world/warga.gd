@@ -54,6 +54,7 @@ var _minggir := 0.0                ## detik tersisa untuk menyingkir dari depan 
 var _sisi := Vector2.ZERO
 var _aksi := ""                   ## gerak spontan yang menyela kegiatan: tertawa, terkejut, tersandung
 var _aksi_sisa := 0.0
+var _aksi_lama := 1.5
 var ke_mobil := false             ## sedang berjalan ke kendaraannya sendiri
 var peran := {}                   ## perannya di acara yang dihadiri, dari data/acara.json
 var alas := 0.0                   ## berdiri sekian pixel lebih tinggi, misalnya di atas panggung
@@ -321,6 +322,7 @@ func aksi(a: String, lama: float) -> void:
 		return
 	_aksi = x
 	_aksi_sisa = lama
+	_aksi_lama = lama
 	_hadap_kerja(x)
 	set_anim(x)
 
@@ -329,7 +331,7 @@ func _beraksi(delta: float) -> void:
 	set_anim(_aksi)
 	if _aksi == "jatuh":                               # tidak berulang: rebah, lalu bangkit lewat bingkai yang sama
 		turn(delta)
-		_t = minf((1.5 - _aksi_sisa) * 6.0, _count(_aksi) - 0.01) if _aksi_sisa > 0.4 else maxf(0.0, _aksi_sisa * 6.0)
+		_t = clampf((_aksi_lama - _aksi_sisa) * 6.0, 0.0, _count(_aksi) - 0.01) if _aksi_sisa > 0.4 else maxf(0.0, _aksi_sisa * 6.0)
 		show_frame()
 	else:
 		advance(delta)

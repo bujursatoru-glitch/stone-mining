@@ -56,6 +56,7 @@ func _ready() -> void:
 			elif nm.begins_with("hp_"): _ponsel(ui, nm.substr(3))
 			elif nm.begins_with("peristiwa_"): await _peristiwa(main, nm.substr(10), a.has("lembar"))
 			elif nm.begins_with("tempat_"): await _tempat(main, nm.substr(7), a)
+			elif nm.begins_with("drama_"): await _drama(main, nm.substr(6), a)
 			elif nm.begins_with("raga_"): await _raga(main, nm.substr(5), a)
 			elif nm.begins_with("latihan_"): await _latihan(main, int(nm.substr(8)))
 			elif nm.begins_with("acara_"): await _acara(main, nm.substr(6), a.has("lembar"))
@@ -151,6 +152,61 @@ func _raga(main: Node, apa: String, a: PackedStringArray) -> void:
 			s.bag.add("nasi", 1)
 			r.makan("nasi")
 			await _wait(90)
+
+
+## Adegan kecil di tempatnya: drama_anak detik:8, drama_terpeleset, drama_tumpah, drama_tertabrak, drama_sopir mobil:kopdes
+func _drama(main: Node, apa: String, a: PackedStringArray) -> void:
+	var s := Game.sim.s
+	s.flags["jembatan"] = true
+	s.level = 15
+	s.money = 300000.0
+	s.hour = 15.8
+	s.weather = "cerah"
+	s.weather_prev = "cerah"
+	var detik := 5.0
+	var mobil := "kopdes"
+	for x in a:
+		if x.begins_with("detik:"): detik = float(x.substr(6))
+		if x.begins_with("jam:"): s.hour = float(x.substr(4))
+		if x.begins_with("mobil:"): mobil = x.substr(6)
+	var w: World = main.world
+	var taruh := func(id: String, g: Vector2) -> Warga:
+		var n: Warga = w.penduduk.per_id[id]
+		n.reset(s)
+		n._masuk(false)
+		n._mulai(["@%d,%d" % [int(w.player.pos.x + g.x), int(w.player.pos.y + g.y)], ""])
+		n.pos = w.grid.unstuck(w.player.pos + g, Warga.BADAN)
+		n.home = n.pos
+		n.path = PackedVector2Array()
+		n._cek = 60.0
+		n.visible = true
+		return n
+	if apa == "sopir":
+		var m: Mobil = w.traffic.per_id[mobil]
+		m.henti = w.traffic._daftar(m, 0)
+		m.ke = 1
+		w.traffic._di_rute(m)
+		w.traffic._angkat(m)
+		var h: Array = m.henti
+		await _ke(main, w.traffic._samping(m) + Vector2(20, 60))
+		m.henti = h
+		m.ke = 1
+		w.traffic._di_rute(m)
+		w.traffic._angkat(m)
+		m.st = "singgah"
+		m.wait = 5.0
+		m.dekat = true
+		w.traffic.sopir.singgah(m, m.henti[m.ke])
+	elif apa in ["anak", "pemain"]:
+		await _ke(main, Tempat.titik("rumah_a") + Vector2(90, 150))
+		var k: Warga = taruh.call("kiki", Vector2(40, -14))
+		var p: Warga = taruh.call("lulu", Vector2(84, -6))
+		if apa == "anak": w.drama.anak_menangis(k, p, w.drama.wali(k))
+		else: w.drama.diganggu_pemain(k)
+	else:
+		await _ke(main, Tempat.titik("los_desa") + Vector2(0, 60))
+		w.drama.call(apa, taruh.call("bu_lilis", Vector2(48, -8)))
+	await _wait(int(detik * 60.0))
 
 
 func _acara(main: Node, id: String, lembar: bool) -> void:

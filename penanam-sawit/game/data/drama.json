@@ -1,0 +1,80 @@
+{
+"anak": {
+ "ejek": ["Larimu kayak bebek kekenyangan!", "Kiper kok takut bola!", "Sandalmu beda sebelah, wuuu!", "Layanganmu kalah sama plastik es!", "Hahaha, kalah lagi! Kalah lagi!"],
+ "korban": ["Jangan bilang begitu...", "Aku tidak, kok!", "Kamu jahat!"],
+ "nangis": ["Huaaa!", "Aku bilang {w}, lho! Huaaa!", "Hiks... nanti aku lapor!"],
+ "wali_tanya": ["Lho, lho. Kenapa ini? Siapa yang bikin nangis?", "Kok pulang-pulang nangis? Sini, cerita dulu.", "Eh, kenapa, Nak? Tarik napas dulu."],
+ "lapor": ["Aku... diejek... {p}. Hiks.", "{p} nakal! Aku diketawain!", "Itu, {p} yang mulai..."],
+ "berangkat": ["Ayo, kita temui. Bicara baik-baik.", "Sudah, usap dulu mukanya. Antar saya ke sana.", "Mana orangnya? Saya mau dengar juga dari dia."],
+ "wali_tegur": ["{p}, benar kamu mengejek dia?", "Nah, {p}. Coba jelaskan, tadi bilang apa?", "{p}, kalau kamu yang diejek, enak tidak?"],
+ "pelaku_maaf": ["Maaf... aku cuma bercanda.", "Iya, {s}. Tidak lagi-lagi.", "Aku kira dia ikut ketawa. Maaf, ya."],
+ "nasihat": ["Bercanda itu kalau dua-duanya ketawa.", "Ya sudah. Salaman, lalu main lagi. Jangan sampai magrib.", "Minta maaf itu tidak bikin pendek. Nah, begitu."],
+ "damai": ["Iya, aku maafkan. Main lagi, yuk!", "Tapi besok aku duluan yang jaga gawang!", "Ya sudah. Tapi bagi permennya."],
+ "tenang": ["Hiks... iya, Kak. Makasih.", "Beneran lariku tidak kayak bebek?", "Kakak baik. Aku tidak jadi lapor."],
+ "saksi": ["Ih, kasihan. Jangan begitu, dong.", "Eh, anak orang itu.", "Aduh, nangis dia."],
+ "tegur": ["Iya, Kak... maaf.", "Aku cuma bercanda, Kak.", "Yah, ketahuan."]
+},
+"goda": {
+ "teks": ["Kakak bilang aku pendek? Aku masih tumbuh, tahu!", "Hahaha! Kakak yang kayak kodok!", "Ih, Kakak iseng!"],
+ "sebal": ["Tidak lucu, Kak.", "Kak, sudah, ah.", "Aku bilang {w}, lho, Kak."],
+ "nangis": ["Huaaa! Kakak jahat!", "Aku bilang {w}! Huaaa!"]
+},
+"wali_pemain": ["Maaf, saya mau tanya. {k} pulang menangis, katanya diejek kamu. Benar?", "Permisi. Ini anak saya sampai sesenggukan, katanya gara-gara kamu. Coba saya dengar dari kamu."],
+"jawab": {
+ "maaf": ["Nah, begitu. Orang dewasa berani minta maaf itu contoh yang baik.", "Ya sudah, saya terima. Lain kali bercandanya dikira-kira, ya."],
+ "jajan": ["Aduh, jadi merepotkan. {k}, bilang apa?", "Eh, langsung senyum dia. Ya sudah, urusannya selesai."],
+ "canda": ["Bercanda itu kalau dua-duanya ketawa. Ini yang satu nangis.", "Hmm. Saya harap ini yang terakhir."],
+ "bohong": ["Begitu? Soalnya tadi ada yang melihat. Saya kecewa, terus terang.", "Anak saya jarang mengarang sambil sesenggukan. Saya catat baik-baik, ya."]
+},
+"jatuh": {
+ "kata": ["Aduh! Licin sekali ini!", "Waduh! Pinggangku...", "Astaga, tanahnya bergerak!"],
+ "tolong": ["Terima kasih! Untung ada kamu.", "Makasih, ya. Malunya lebih sakit dari jatuhnya.", "Aduh, jadi ikut kotor tanganmu. Terima kasih."],
+ "bantu": ["Pelan-pelan, sini pegang tangan saya.", "Bisa berdiri? Sini, sini.", "Hati-hati, tanahnya memang begitu kalau habis hujan."],
+ "sendiri": ["Tidak apa-apa. Tidak ada yang lihat, kan?", "Bangun sendiri. Sudah biasa."]
+},
+"tumpah": {
+ "kata": ["Yah, yah! Belanjaanku!", "Aduh, kantongnya jebol!", "Eh, jangan menggelinding!"],
+ "terima": ["Aduh, terima kasih. Telurnya selamat semua!", "Untung dibantu. Ini, ambil satu buat kamu.", "Makasih, ya. Kantong plastik sekarang cuma percaya diri."],
+ "sendiri": ["Sudah, terkumpul semua. Kurang satu tomat. Ya sudah.", "Lengkap. Agak benjol, tapi lengkap."]
+},
+"pusing": {
+ "kata": ["Aduh... kepala saya berputar.", "Sebentar... tiba-tiba gelap.", "Panasnya... saya duduk dulu."],
+ "minum": ["Ah... segar. Terima kasih, dari pagi lupa minum.", "Alhamdulillah, sudah terang lagi. Baik sekali kamu.", "Terima kasih. Ternyata badan bisa protes juga."],
+ "antar": ["Iya, saya ke puskesmas saja. Terima kasih sudah menemani.", "Baik, saya periksa. Daripada nanti ambruk betulan."],
+ "sendiri": ["Kayaknya saya pulang saja. Kurang enak badan.", "Saya istirahat di rumah dulu, ya."],
+ "tetangga": ["Eh, kenapa? Mukamu pucat sekali!", "Duduk dulu, duduk. Jangan dipaksa."]
+},
+"serempet": {
+ "korban": ["Aduh! Pelan-pelan, dong!", "Astaga! Kakiku... eh, masih ada."],
+ "sopir": ["Astaga, maaf! Remnya telat gigit. Ada yang sakit?", "Ya ampun, maaf, maaf! Bisa berdiri?", "Waduh, maaf sekali. Tadi ada ayam lewat, saya kaget."],
+ "tidak_apa": ["Tidak apa-apa. Cuma kaget dan sedikit lecet.", "Sandalku putus, itu saja. Lain kali pelan, ya."],
+ "ganti": ["Ini buat sandal baru. Saya sungguh minta maaf.", "Saya antar ke puskesmas kalau perlu. Benar, saya tunggu."],
+ "dibantu": ["Untung ada kamu. Kami berdua sama-sama gemetar.", "Terima kasih sudah menengahi. Kepala jadi dingin."]
+},
+"tertabrak": {
+ "korban": ["Aduh!! Lihat jalan, dong!", "Astaga... kamu tidak lihat saya sebesar ini?"],
+ "saksi": ["Hei! Orang itu, lho!", "Astaga! Berhenti dulu, tolong dia!", "Jangan lari, ya. Tanggung jawab."],
+ "tanya": ["Aduh... lutut saya. Kamu ini buru-buru ke mana, sih?"],
+ "tolong": ["Ya sudah, untung cuma lecet. Terima kasih sudah berhenti.", "Bisa berdiri, kok. Lain kali rem itu dipakai sebelum, bukan sesudah."],
+ "obat": ["Jadi merepotkan. Baiklah, saya ke puskesmas sebentar. Terima kasih sudah bertanggung jawab.", "Uang obat saya terima. Marahnya saya simpan buat orang yang kabur."],
+ "kabur": ["Hei! Kok pergi?!", "Begitu, ya. Saya ingat wajahnya!"]
+},
+"mogok": {
+ "kata": ["Yah, batuk lagi mesinnya.", "Aduh, jangan sekarang, dong. Kiriman masih banyak.", "Kemarin sehat, hari ini merajuk."],
+ "bantu": ["Hidup! Tanganmu dingin, ya. Terima kasih!", "Nah, itu dia! Ternyata businya cuma minta diperhatikan.", "Wah, jalan lagi. Ini sedikit buat es teh."],
+ "sendiri": ["Nyala juga. Memang harus dimarahi dulu.", "Akhirnya. Jangan bilang bos, ya."]
+},
+"hampiri": {
+ "lapar": ["Eh, mukamu pucat. Belum makan, ya? Ini, aku ada {0}. Ambil.", "Perutmu bunyinya sampai sini. Makan ini dulu, {0}. Jangan ditolak, nanti aku tersinggung."],
+ "kotor": ["Aduh, bajumu itu. Mandi dulu, lalu cucikan ke Tante Lisya. Badan bersih, rezeki betah."],
+ "sakit": ["Kamu kelihatan tidak sehat. Jangan dipaksa. Mau kutemani ke puskesmas?", "Istirahat, ya. Sawit tidak lari, kok. Yang lari itu kesehatan."],
+ "malam": ["Sudah malam begini masih di luar? Pulang, istirahat. Kebunmu tidak ke mana-mana."],
+ "hujan": ["Langitnya sudah gelap sebelah sana. Jemuranmu angkat dulu, sebentar lagi hujan."],
+ "panen": ["Aku lewat kebunmu tadi. Ada tandan yang sudah merah, sayang kalau membusuk."],
+ "ajak": ["Kamu kelihatannya butuh duduk. Ngopi di Kopi Senja, yuk? Aku yang bayar, mumpung lagi ada.", "Dari tadi kerja terus. Yuk ke Kopi Senja sebentar, aku traktir satu."],
+ "kabar": ["Eh, sini sebentar. Sudah dengar belum? {0}"],
+ "terima": ["Nah, begitu. Dimakan, jangan disimpan.", "Sama-sama. Gantian lain kali."],
+ "tolak": ["Ya sudah. Jaga badan, ya.", "Oke. Tawarannya tidak basi, kok."],
+ "ngopi": ["Sampai ketemu di sana. Bilang saja sudah dibayar, namaku cukup terkenal di kasirnya."]
+}
+}

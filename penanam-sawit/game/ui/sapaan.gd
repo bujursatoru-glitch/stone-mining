@@ -107,6 +107,8 @@ func _tampil(kalimat: Array, wajah := "", tambahan: Array = []) -> void:
 		o.append([Db.t("Ada berita apa?"), _gosip, "gosip"])
 	if not tanya.has("diri") and Hubungan.kenal(s, id):
 		o.append([Db.t("Cerita tentang dirimu"), _diri, "teman"])
+	if n.gaya in ["murid_sd", "kecil"] and not tanya.has("goda"):
+		o.append([Db.t("Goda sedikit"), _goda, "tawa"])
 	if int(s.gifted.get(id, 0)) != s.day and s.bag.items.keys().any(Main.boleh_hadiah):
 		o.append([Db.t("Beri hadiah"), _hadiah, "hati"])
 	var g := Dialog.new(ui, id, kalimat, o)
@@ -293,6 +295,27 @@ func _diri() -> void:
 
 static func _dan(l: Array) -> String:
 	return l[0] if l.size() == 1 else Db.t("%s dan %s") % [", ".join(l.slice(0, -1)), l[-1]]
+
+
+## Menggoda anak kecil: yang ceria balas tertawa. Yang sedang sensitif, atau digoda terus, bisa menangis dan mengadu ke orang tuanya.
+func _goda() -> void:
+	tanya["goda"] = true
+	var k := int(s.sekali.get("godakali_" + id, 0)) + 1 if Layanan.sudah(s, "goda_" + id) else 1
+	Layanan.tandai(s, "goda_" + id)
+	s.sekali["godakali_" + id] = k
+	var peka := Batin.sifat(id, "takut") * 0.5 + (1.0 - Batin.sifat(id, "ceria")) * 0.4 + (k - 1) * 0.38 + (0.3 if Batin.emosi(s, id) in ["sedih", "takut", "kecewa"] else 0.0)
+	var l: Dictionary = Db.drama.goda
+	if peka > 0.72:
+		Batin.rasa(s, id, "sedih", 0.8)
+		Batin.ingat(s, id, "ganggu", "", 0.6)
+		while ui.busy(): ui.closed(ui.stack[-1])
+		w.drama.diganggu_pemain(n)
+	elif peka > 0.5:
+		Hubungan.tambah(s, id, -1.0, -1.0)
+		_tampil([l.sebal[randi() % l.sebal.size()]], "marah")
+	else:
+		Hubungan.tambah(s, id, 1.0, 0.5)
+		_tampil([l.teks[randi() % l.teks.size()]], "senang")
 
 
 func _hadiah() -> void:

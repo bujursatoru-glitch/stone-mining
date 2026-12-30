@@ -1,13 +1,13 @@
 {
 "tugas": [
   {"id": "mbg", "varian": "van_mbg", "parkir": "mbg", "jam": [[8, 12.2]], "hari": [0, 1, 2, 3, 4], "sekali": true, "sopir": true, "laju": 146, "lama": 8, "henti": ["sd_gerbang", "puskesmas", "balai"], "jembatan": ["sd_gerbang", "smp_gerbang", "sma_gerbang"]},
-  {"id": "kopdes", "varian": "pickup_kopdes", "parkir": "pickup_kopdes", "jam": [[7.6, 9.6], [13, 15.4]], "hari": [0, 1, 2, 3, 4, 5], "sekali": true, "lama": 9, "henti": ["los_desa", "toko", "warung", "masjid"]},
+  {"id": "kopdes", "varian": "pickup_kopdes", "parkir": "pickup_kopdes", "jam": [[7.6, 9.6], [13, 15.4]], "hari": [0, 1, 2, 3, 4, 5], "sekali": true, "lama": 9, "henti": ["los_desa"], "antar": ["warung", "toko", "masjid", "rumah_o", "rumah_l", "rumah_r", "puskesmas", "kafe", "lapangan_desa"], "alamat": 3},
   {"id": "truk_riski", "varian": "truk_ck", "isi": "truk_c", "parkir": "truk_riski", "jam": [[7, 17]], "lama": 11, "muat": [0], "kering": true, "henti": ["@-700,4941", "timbang_riski"], "jembatan": ["@-700,4941", "peron"]},
   {"id": "pickup_joko", "varian": "pickup", "isi": "pickup_a", "jam": [[7, 17]], "lama": 9, "muat": [0, 1], "henti": ["@2208,3240", "@448,3700", "lapak"]},
   {"id": "traktor_sawah", "varian": "traktor", "jam": [[6.5, 11], [14, 17]], "hari": [0, 1, 2, 3, 4, 5], "lama": 14, "kering": true, "henti": ["@-2700,2954", "sawah_barat2", "@-1869,2700"]},
   {"id": "angkot_desa", "varian": "angkot_b", "jam": [[5.5, 19.5]], "lama": 6, "henti": ["halte_desa", "warung", "lapangan", "halte_desa", "los_desa", "masjid"], "jembatan": ["halte_desa", "spbu", "kantor_kab", "halte", "terminal", "halte", "warung", "halte_desa", "masjid"]},
   {"id": "ojek", "varian": "motor_o", "jam": [[6, 20]], "lama": 9, "henti": ["halte_desa", "rumah_l", "puskesmas", "warung", "halte_desa", "kolam", "toko"]},
-  {"id": "motor_desa", "varian": "motor_a", "jam": [[6, 21]], "lama": 12, "henti": ["bengkel", "rumah_r", "los_desa", "warung", "rumah_o"]},
+  {"id": "motor_desa", "varian": "motor_a", "jam": [[6, 21]], "lama": 12, "henti": ["halte_desa"], "antar": ["bengkel", "rumah_r", "los_desa", "warung", "rumah_o", "rumah_n", "rumah_p", "laundry", "kafe", "balai", "rumah_a", "toko"], "alamat": 4},
   {"id": "sepeda_anak", "varian": "sepeda_a", "jam": [[14.5, 17.8]], "lama": 6, "henti": ["lapangan_desa", "kolam", "balai", "halte_desa", "masjid"]},
   {"id": "bus_sekolah", "varian": "bus_sekolah", "parkir": "bus_sekolah", "jam": [[5.4, 7.6], [13.4, 16.4]], "hari": [0, 1, 2, 3, 4, 5], "sekali": true, "sopir": true, "balik": true, "lama": 9, "henti": ["rumah_kh", "rumah_ka", "sma_gerbang", "smp_gerbang"], "jembatan": ["halte_desa", "balai", "smp_gerbang"]},
   {"id": "angkot", "varian": "angkot", "parkir": "angkot", "jam": [[6.2, 12], [13.2, 18.4]], "sopir": true, "lama": 6, "henti": ["halte2", "rumah_makan", "rumah_kc", "halte", "kantor_dinas", "rumah_kr", "alun_alun", "apartemen"]},
@@ -24,9 +24,9 @@
   {"id": "ambulans_desa", "varian": "ambulans", "parkir": "ambulans_desa", "jam": []},
   {"id": "damkar", "varian": "damkar", "parkir": "damkar", "jam": []},
   {"id": "damkar2", "varian": "damkar", "parkir": "damkar2", "jam": []},
-  {"id": "mobil_kota", "varian": "mobil_a", "jam": [[6, 22]], "lama": 10, "henti": ["swalayan", "rumah_z", "rumah_makan", "rumah_kd", "bank"]},
-  {"id": "motor_kota", "varian": "motor_b", "jam": [[6, 23]], "lama": 9, "henti": ["kopi", "rumah_kl", "alun_alun", "rumah_ka", "kios6", "pasar_los"]},
-  {"id": "motor_kota2", "varian": "motor", "jam": [[5, 22]], "lama": 8, "henti": ["terminal", "rumah_h", "smp_gerbang", "spbu", "halte", "rumah_kr"]},
+  {"id": "mobil_kota", "varian": "mobil_a", "jam": [[6, 22]], "lama": 10, "henti": ["swalayan"], "antar": ["rumah_z", "rumah_makan", "rumah_kd", "bank", "kopi", "rumah_kl", "rumah_ka", "kantor_dinas", "apartemen"], "alamat": 3},
+  {"id": "motor_kota", "varian": "motor_b", "jam": [[6, 23]], "lama": 9, "henti": ["rumah_makan"], "antar": ["rumah_kl", "alun_alun", "rumah_ka", "kios6", "pasar_los", "apartemen", "rumah_kb", "kantor_kab", "rumah_sakit"], "alamat": 3},
+  {"id": "motor_kota2", "varian": "motor", "jam": [[5, 22]], "lama": 8, "henti": ["rumah_h"], "antar": ["terminal", "smp_gerbang", "spbu", "kantor_dinas", "rumah_kr", "bank", "sma_gerbang"], "alamat": 3},
   {"id": "motor_inti", "varian": "motor_kebun_a", "jam": [[6.5, 16.5]], "lama": 9, "kering": true, "henti": ["@5075,2700", "@3354,2784", "@5056,3386"]},
   {"id": "motor_panen", "varian": "motor_kebun_a", "jam": [[7, 16]], "lama": 9, "kering": true, "henti": ["@1235,2700", "@2221,2700", "lapak"]},
   {"id": "lintas1", "varian": ["truk_a", "truk_ak", "mobil_c", "pickup_a", "truk"], "tepi": ["utara", "timur", "barat"], "jam": [[4, 23]]},
@@ -40,8 +40,8 @@
   {"id": "ces_nelayan", "varian": "perahu_n", "sungai": [4900, 2200], "jam": [[4, 10], [14, 18]], "lama": 12},
   {"id": "truk_tangki", "varian": "truk_tangki", "parkir": "truk_tangki", "jam": [[7, 11.8], [13, 17]], "sopir": true, "sekali": true, "laju": 120, "lama": 12, "henti": ["ladang_minyak", "halte3", "@7680,1500", "gudang_bayu"]},
   {"id": "truk_tangki2", "varian": "truk_tangki", "parkir": "truk_tangki2", "jam": [[7.5, 16.5]], "lama": 12, "henti": ["ladang_minyak", "swalayan", "terminal", "pelabuhan", "ladang_minyak"]},
-  {"id": "pickup_bayu", "varian": "pickup_bayu", "parkir": "pickup_bayu", "jam": [[7, 17.5]], "lama": 10, "henti": ["kantor_bayu", "ladang_minyak", "halte3", "swalayan"]},
-  {"id": "motor_pantai", "varian": "motor_a", "jam": [[6, 21]], "lama": 11, "henti": ["warung_pantai", "rumah_ld", "gerbang_bukit", "halte3", "swalayan"]}
+  {"id": "pickup_bayu", "varian": "pickup_bayu", "parkir": "pickup_bayu", "jam": [[7, 17.5]], "lama": 10, "henti": ["kantor_bayu"], "antar": ["ladang_minyak", "halte3", "swalayan", "spbu", "terminal", "pelabuhan"], "alamat": 2},
+  {"id": "motor_pantai", "varian": "motor_a", "jam": [[6, 21]], "lama": 11, "henti": ["warung_pantai"], "antar": ["rumah_ld", "gerbang_bukit", "halte3", "swalayan", "rumah_makan", "pasar_los"], "alamat": 3}
 ],
 "pribadi": {
   "tio": "mobil_d", "bian": "mobil_c", "reza": "mobil_a", "vina": "motor_b", "ariski": "motor_polisi", "pak_rahmat": "dinas", "rina": "motor_b", "bu_maya": "motor_a", "nurul": "sepeda_c", "pak_tani": "sepeda",

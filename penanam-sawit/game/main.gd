@@ -157,6 +157,12 @@ func _relang() -> void:
 func _ask(kind: String, id: String) -> void:
 	match kind:
 		"senja": ui.open(Senja.new(ui, world))
+		"drama":
+			var x: Callable = world.drama.kini.get("dialog", Callable())
+			if x.is_valid(): ui.open(x.call(ui))
+		"sopir":
+			var g := world.traffic.sopir.dialog(ui, id)
+			if g != null: ui.open(g)
 		"warga": _talk(id)
 		"orang":
 			_sapaan = Sapaan.new(ui, id)

@@ -20,6 +20,7 @@ const SIFAT := {
 const TEPI_PETA := {"utara": Vector2(3968, -60), "barat": Vector2(-3130, 1517), "timur": Vector2(9088, -60), "kebun_timur": Vector2(8570, 4301)}
 
 var cars: Array[Mobil] = []
+var sopir: Awak                    ## sopir yang turun bekerja di singgahannya
 var _licin := 1.0                  ## laju di jalan yang sedang rusak, dihitung sekali per bingkai
 var per_id := {}
 var w: World
@@ -38,6 +39,7 @@ func siapkan(world: World) -> void:
 	w = world
 	grid = w.grid
 	jalan = w.penduduk.jalan
+	sopir = Awak.new(self)
 	var merah: Array = Db.map.benda.filter(func(b): return (b[0] as String).begins_with("lampu_merah"))
 	for i in range(0, merah.size() - 1, 2):
 		_simpang.append(Vector2(merah[i][1] + merah[i + 1][1], merah[i][2] + merah[i + 1][2]) * 0.5)
@@ -46,7 +48,7 @@ func siapkan(world: World) -> void:
 	for d in Db.traffic.tugas:
 		_buat(d.id, d, d.varian if d.varian is String else d.varian[0])
 		if not d.has("sungai"):
-			for h: String in d.get("henti", []) + d.get("jembatan", []):
+			for h: String in d.get("henti", []) + d.get("antar", []) + d.get("jembatan", []):
 				var x := jalan.dekat(_letak(h), true)
 				if not x.is_empty() and not _halte.has(x.titik): _halte.append(x.titik)
 	for n in w.penduduk.semua:
@@ -98,6 +100,7 @@ func _gambar(m: Mobil) -> void:
 ## Semua kendaraan ditempatkan menurut jam sekarang: sesudah memuat, tidur, atau jembatan dibuka.
 ## Kendaraan dinas dan angkutan kembali ke rute atau pangkalannya, sebelum orang ditempatkan. Kendaraan pribadi menyusul lewat atur_pribadi().
 func atur_ulang() -> void:
+	sopir.bubar()
 	for m in cars:
 		if m.st == "pinjam":
 			continue
@@ -202,6 +205,10 @@ func _jendela(m: Mobil) -> int:
 ## Daftar singgah: rute biasa, rute sesudah jembatan terbuka, atau rute sore yang dibalik.
 func _daftar(m: Mobil, j: int) -> Array:
 	var l: Array = m.def.jembatan if m.def.has("jembatan") and w.sim.s.flags.get("jembatan", false) else m.def.get("henti", [])
+	if m.def.has("antar"):                             # muat di pangkalannya, lalu mengantar ke beberapa alamat yang berbeda setiap jalan
+		var a := (m.def.antar as Array).filter(func(k): return Tempat.terjangkau(w.sim.s, _letak(k)))
+		a.shuffle()
+		return l + a.slice(0, int(m.def.get("alamat", 3)))
 	if m.def.get("balik", false) and j % 2 == 1:
 		l = l.duplicate()
 		l.reverse()
@@ -436,6 +443,7 @@ func tick(delta: float, view: Rect2) -> void:
 			if not dulu and m.st in ["jalan", "singgah"] and m.line.size() > 1: baru.append(m)
 		elif m.node.visible:
 			m.node.visible = false
+	sopir.tick(delta)
 	for m in baru:
 		_beri_jarak(m)
 		m.lekat = w._t + 6.0                         # yang dimundurkan sampai keluar layar jangan langsung dianggap baru lagi: ia akan mundur terus
@@ -674,6 +682,7 @@ func _tiba(m: Mobil) -> void:
 		m.wait = maxf(m.wait, 9.0)                     # pemain di halte sempat naik
 	_turunkan(m, false)
 	_naikkan(m)
+	if not m.sela and m.ke >= 0 and m.ke < m.henti.size(): sopir.singgah(m, m.henti[m.ke])
 	if m.dekat and m.varian.begins_with("bus") or m.varian.begins_with("angkot"):
 		w.suara_di("klakson", m.pos, 0.25)
 
@@ -690,6 +699,7 @@ func _laju(m: Mobil, delta: float) -> void:
 		var muka: Dictionary = Db.ground(grid.surface(m.pos))
 		top *= 0.72 + 0.28 * lerpf(muka.laju, muka.basah, s.basah)
 		top *= _licin
+	if m.dekat: top = _selip(m, delta, top)
 	var a := m.batas[m.seg - 1]
 	var b := m.batas[m.seg]
 	top = minf(top, maxf(8.0, lerpf(a, b, clampf((m.at - m.jarak[m.seg - 1]) / maxf(1.0, m.jarak[m.seg] - m.jarak[m.seg - 1]), 0.0, 1.0))))
@@ -747,6 +757,19 @@ func _laju(m: Mobil, delta: float) -> void:
 		_tiba(m)
 
 
+## Jalan tanah yang basah: ban kadang kehilangan pegangan, ekornya terayun, lumpurnya terciprat, lalu sopirnya menguasai lagi.
+func _selip(m: Mobil, delta: float, top: float) -> float:
+	if m.selip > 0.0:
+		m.selip -= delta
+		if randf() < delta * 26.0: w.fx.add("ui/titik", m.pos - m.depan() * m.badan.x * 0.8 + Vector2(randf_range(-5, 5), 2), Vector2(randf_range(-30, 30), randf_range(-60, -20)), 0.5, Color("6f4a2c"), 170.0)
+		return top * 0.55
+	if w.sim.s.basah > 0.5 and m.v > 70.0 and not m.def.has("sungai") and randf() < delta * 0.05 and grid.surface(m.pos) in ["t", "l"]:
+		m.selip = 1.1
+		w.suara_di("cipak", m.pos, 0.5)
+		if sopir.punya(m.id) and randf() < 0.6: w.penduduk.balon.ucap(m.node, Db.drivers.licin[randi() % Db.drivers.licin.size()])
+	return top
+
+
 func _letakkan(m: Mobil, delta: float, langsung: bool) -> void:
 	var r := m.titik(m.at, m.seg)
 	m.seg = r[2]
@@ -765,7 +788,7 @@ func _tampil(m: Mobil, delta: float, langsung: bool) -> void:
 	var k := m.node
 	k.pos = m.pos
 	k.position = m.pos.round()
-	k.arah16 = posmod(int(round((PI * 0.5 - m.ang) / (PI / 8.0))), 16)
+	k.arah16 = posmod(int(round((PI * 0.5 - m.ang - (sin(m.selip * 11.0) * 0.45 * m.selip if m.selip > 0.0 else 0.0)) / (PI / 8.0))), 16)
 	k.visible = m.st != "luar" and m.st != "pinjam"
 	if m.def.has("sungai"):
 		k.z_index = -3 if Rect2(WorldGrid.bridge_rect()).grow_individual(0, 10, 0, 40).has_point(m.pos) else 0

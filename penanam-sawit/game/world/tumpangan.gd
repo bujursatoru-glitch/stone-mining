@@ -50,7 +50,7 @@ func sasaran() -> Array:
 ## Jalurnya sebentar lagi lewat di depan pemain.
 func _mendekat(k: Mobil) -> bool:
 	var i := k.seg
-	for x in [35.0, 80.0, 125.0, 170.0]:
+	for x in [8.0, 35.0, 80.0, 125.0, 170.0]:
 		var r := k.titik(k.at + x, i)
 		i = r[2]
 		if (r[0] as Vector2).distance_to(w.player.pos) < 78.0:
@@ -189,7 +189,7 @@ func tick(delta: float) -> void:
 		s.player_pos = w.traffic._samping(m)
 	s.energy = minf(s.max_energy(), s.energy + delta * 0.25)
 	if m.st == "singgah":
-		if m.pos.distance_to(_at) < DEKAT:
+		if m.pos.distance_to(_at) < DEKAT or not m.sela and m.ke >= 0 and m.ke < m.henti.size() and m.henti[m.ke] == tujuan:      # haltenya bisa agak jauh dari pintu tempatnya
 			turun(Db.t("Sampai di %s") % sebut(tujuan))
 			return
 		if kiri:

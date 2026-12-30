@@ -88,6 +88,10 @@ static func plan(s: GameState, d: Dictionary, tokoh := true, geser := 0.0) -> Ar
 		undangan = Latihan.panggil(s, d.id)
 	if not undangan.is_empty():
 		return undangan
+	if not tokoh and Batin.sakit(s, d.id):
+		if s.hour > 8.3 and s.hour < 10.6 and Tempat.terjangkau(s, Tempat.titik("puskesmas")) and Batin.sakit_awal(s, d.id):
+			return ["puskesmas", "batuk"]
+		return ["pulang:" + str(d.rumah), ""]
 	var e := _entri(s, jadwal(s, d, tokoh), fposmod(s.hour + geser, 24.0))
 	var at: String = e[1]
 	var act: String = e[2] if e.size() > 2 else ""

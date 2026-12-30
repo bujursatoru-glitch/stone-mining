@@ -411,7 +411,12 @@ func uji_menumpang() -> bool:
 		var jam := w.tumpang.sisa_jam()
 		yes(jam > 0.1 and jam < 5.0, "%s perkiraan %.2f jam" % [id, jam])
 		var mulai := s.hour
-		yes(_naik_sampai(func(): return w.tumpang.m == null, 260.0), "%s sampai di %s, sekarang %s %s" % [id, ke.id, m.st, m.pos])
+		var macet := [0.0, m.pos]
+		yes(_naik_sampai(func():
+			if m.pos.distance_to(macet[1]) > 30.0: macet[1] = m.pos
+			macet[0] += 0.05
+			if OS.has_environment("JEJAK") and fmod(macet[0], 8.0) < 0.05: print("        %3d dtk %s %s v %d sisa %d ke %s seg %d celah %.0f antre %s tunggu %.1f" % [macet[0], m.st, m.pos.round(), m.v, m.sisa(), m.henti[m.ke] if m.ke >= 0 else "-", m.seg, m.celah, m.antre, m.wait])
+			return w.tumpang.m == null, 260.0), "%s sampai di %s, sekarang %s %s, v %d, tunggu %.1f, sisa %d, ke %s dari %s, terakhir bergerak di %s" % [id, ke.id, m.st, m.pos, m.v, m.wait, m.sisa(), m.ke, m.henti, macet[1]])
 		yes(w.player.pos.distance_to(ke.at) < 460.0 and w.player.visible and not w.grid.blocked(w.player.pos, Pemain.HALF), "%s turun dekat %s, %d px" % [id, ke.id, w.player.pos.distance_to(ke.at)])
 		if OS.has_environment("RINCI"): print("      %s ke %s: perkiraan %.2f jam, sebenarnya %.2f jam" % [id, ke.id, jam, s.hour - mulai])
 		if id == "ojek":

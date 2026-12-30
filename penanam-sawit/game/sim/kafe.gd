@@ -38,6 +38,18 @@ static func pesan(sim: Sim, id: String) -> String:
 	return ""
 
 
+## Ditraktir teman: pesanannya masuk tanpa memotong uang, dan tidak bisa diuangkan.
+static func traktir(sim: Sim, id: String) -> void:
+	var s := sim.s
+	if pesanan(s).is_empty():
+		s.badan.no = int(s.badan.no) + 1
+		s.badan.kafe = {"no": int(s.badan.no), "m": [], "h": s.day, "bayar": 0, "meja": false}
+	if s.badan.kafe.m.size() < MAKS:
+		s.badan.kafe.m.append(id)
+		s.badan.kafe.gratis = int(s.badan.kafe.get("gratis", 0)) + int(menu(id).harga)
+		s.badan.kafe.meja = false
+
+
 ## Santap satu hidangan. Kembali menunya, atau {} kalau sudah habis.
 static func santap(sim: Sim) -> Dictionary:
 	var s := sim.s
@@ -62,6 +74,7 @@ static func jam(sim: Sim) -> void:
 		return
 	var n := 0
 	for id in p.m: n += int(menu(str(id)).get("harga", 0))
+	n = maxi(0, n - int(p.get("gratis", 0)))
 	s.badan.kafe = {}
 	if n > 0:
 		Economy.pindah(s, n, "Makan")

@@ -92,6 +92,11 @@ func _komentar(s: GameState, pemain: Pemain) -> void:
 func _nyaris(s: GameState, pemain: Pemain) -> void:
 	for n in p.tampak:
 		var ke := n.pos - pemain.pos
+		var maju := pemain.kemudi.vel.normalized()
+		if absf(ke.dot(maju)) < pemain.half.x + 13.0 and absf(ke.cross(maju)) < pemain.half.y + 9.0 and ke.dot(maju) > -4.0 and n.gaya != "tamu" and n.punya("jatuh") and _siap("r:" + n.id, 20.0):
+			Batin.tabrak(s, n.id, true, true)
+			p.w.drama.tertabrak(n)
+			return
 		if ke.length() > 54.0 or n.gaya == "tamu" or n.terpaku() or not _siap("n:" + n.id, 14.0):
 			continue
 		var r := Batin.tabrak(s, n.id, false, true)
