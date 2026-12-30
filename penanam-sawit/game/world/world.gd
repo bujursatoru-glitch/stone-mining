@@ -695,6 +695,8 @@ func _npc_targets() -> Array:
 func _find_target(lahan := false, lebih := 0.0) -> Dictionary:
 	if tumpang.m != null:
 		return tumpang.pilihan(lahan)
+	if player.duduk and not lahan and Senja.bisa(sim.s):      # sekali sehari, dari bangku mana saja
+		return {"jenis": "senja", "id": "senja", "pos": player.pos, "r": 0.0, "teks": Db.t("Nikmati senja"), "ikon": "matahari_senja"}
 	var best := {}
 	var top := INF
 	var f := player.facing()
@@ -840,6 +842,9 @@ func use(t: Dictionary) -> void:
 		"bangku":
 			player.sit(t.pos + Vector2(0, 1))
 			Sfx.play("naik", 0.4)
+		"senja":
+			player.duduk = true
+			minta.emit("senja", "")
 		"mandi":
 			raga.mandi()
 		"wastafel":

@@ -156,6 +156,7 @@ func _relang() -> void:
 # ---------------------------------------------------------------- permintaan dari dunia
 func _ask(kind: String, id: String) -> void:
 	match kind:
+		"senja": ui.open(Senja.new(ui, world))
 		"warga": _talk(id)
 		"orang":
 			_sapaan = Sapaan.new(ui, id)

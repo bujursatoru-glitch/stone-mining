@@ -115,6 +115,10 @@ func _raga(main: Node, apa: String, a: PackedStringArray) -> void:
 	var r: Raga = main.world.raga
 	s.money = 900000.0
 	match apa:
+		"kotor":
+			for x in a:
+				if x.begins_with("j:"): Badan.isi(s).j = float(x.substr(2))
+			await _wait(20)
 		"mandi":
 			r.mandi()
 			await _wait(150)
@@ -133,6 +137,16 @@ func _raga(main: Node, apa: String, a: PackedStringArray) -> void:
 		"licin":
 			r.jatuh()
 			await _wait(50)
+		"senja":
+			s.hour = 17.4
+			main.world.player.sit(Tempat.titik("kafe_1b"))
+			main._ask("senja", "")
+			var lama := 6.0
+			for x in a:
+				if x.begins_with("detik:"): lama = float(x.substr(6))
+			ui.stack[-1]._t = lama
+			ui.stack[-1].modulate.a = 1.0
+			await _wait(4)
 		"makan":
 			s.bag.add("nasi", 1)
 			r.makan("nasi")

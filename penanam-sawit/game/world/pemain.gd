@@ -70,7 +70,15 @@ static func kain(i: int, ikon := false, seragam := "") -> ShaderMaterial:
 
 
 func pakai_baju() -> void:
-	body.material = kain(sim.s.warna, false, sim.s.tugas.get("warna", ""))
+	var m := kain(sim.s.warna, false, sim.s.tugas.get("warna", ""))
+	var n := Badan.noda(sim.s) if vehicle == "" else 0.0
+	if n >= 0.1:
+		if m == null:
+			m = ShaderMaterial.new()
+			m.shader = preload("res://world/kain.gdshader")
+			m.set_shader_parameter("asal", PackedColorArray([Color(9, 9, 9), Color(9, 9, 9), Color(9, 9, 9), Color(9, 9, 9), Color(9, 9, 9)]))
+		m.set_shader_parameter("noda", n)
+	body.material = m
 
 
 func afloat() -> bool:
@@ -138,6 +146,7 @@ func mount(id: String) -> String:
 		pos = grid.unstuck(pos, half, afloat())
 		_dress()
 	path.clear()
+	pakai_baju()
 	sim.s.player_pos = pos
 	return ""
 
