@@ -332,7 +332,10 @@ func _duo_film(main: Node, a: PackedStringArray) -> void:
 				if n in [d.r, d.l]: n.place = at
 			await _wait(20)
 			d._jeda = 999.0
-			print("mulai ", d.coba(id))
+			for i in 240:                                   # menunggu yang sedang melangkah berhenti dulu
+				if d.coba(id) != "": break
+				await get_tree().process_frame
+			print("mulai ", id, " ", d.sibuk())
 			while d.sibuk(): await get_tree().process_frame
 			await _wait(25)
 	get_tree().quit()

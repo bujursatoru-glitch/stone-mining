@@ -1,7 +1,7 @@
 """Bank suara Reza Auditore dan Ladesh Gimank, plus bunyi galon: python3 suara_duo.py <folder game/audio>
 
 Semua suara di sini buatan mesin dan orisinal. Rekaman asli orang di video acuan TIDAK dipakai. Kalau pemiliknya memberi izin,
-taruh rekamannya di game/audio/duo_asli/ dengan nama berkas yang sama; permainan otomatis memakainya (lihat vokal() di game/core/sfx.gd).
+rekamannya bisa dipasang tanpa mengubah kode (lihat bagian suara di README).
 """
 import json, os, sys
 from vokal import *
@@ -41,6 +41,7 @@ BANK = {
         'panggil0': ('Zaaa! Reza!', lambda: ucap('zaaaa, rêzaa'.replace('z', 's'), L, ((0, 5), (.4, 12), (.5, 7), (.8, 14), (1, 8)), teriak=.35)), 'panggil1': ('Woi, sini!', lambda: ucap('woi, sini', L, ((0, 6), (.3, 10), (1, 5)), teriak=.25)),
         'debat0': ('Lah, kamu juga!', lambda: ucap('lah, kamu juga', L, ((0, 5), (.4, 8), (.8, 12), (1, 3)), teriak=.25)), 'debat1': ('Bukan aku!', lambda: ucap('bukan akuu', L, ((0, 5), (.5, 11), (1, 6)), teriak=.12, laju=.88)), 'debat2': ('Mana buktinya?', lambda: ucap('mana buktinya?', L, ((0, 4), (.5, 7), (1, 14)), teriak=.1, laju=.86)),
         'komentar0': ('Cie, ngambek.', lambda: ucap('ciêêêê, ngambêk', L, ((0, 4), (.35, 11), (.5, 5), (1, 0)), laju=.9)), 'komentar1': ('Lemah!', lambda: ucap('lemaaah', L, ((0, 3), (.5, 7), (1, -3)))), 'komentar2': ('Mantap.', lambda: ucap('mantaap', L, ((0, 2), (.5, 5), (1, -4)))),
+        'percuma0': ('Percuma aku nge-gym!', lambda: ucap('percuma, aku ngê jiiim', L, ((0, 4), (.35, 9), (.5, 5), (.85, 12), (1, 3)), teriak=.3, laju=.92)),
         'hening0': ('...hmm.', lambda: ucap('hmmmmm', L, ((0, 1), (.5, 3), (1, -3)))), 'kantuk0': ('Ngrook... fiuh...', lambda: ngorok()),
     },
 }

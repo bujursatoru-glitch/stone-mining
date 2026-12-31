@@ -8,3 +8,6 @@ __pycache__/
 *.jks
 *kata-sandi*
 *.apk
+# rekaman suara orang: hanya di komputer pembuatnya, tidak diunggah
+game/audio/duo_asli/
+game/data/suara_duo_asli.json

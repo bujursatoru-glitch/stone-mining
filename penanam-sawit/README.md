@@ -96,8 +96,10 @@ Jangan disunting langsung: ubah `game/` atau `tools/web/`, jalankan `tools/bangu
 | `tools/art`, `tools/audio` | Pembuat gambar dan suara dengan Python. Hasilnya sudah ada di `game/art` dan `game/audio` |
 
 Suara Reza dan Ladesh dibuat `tools/audio/suara_duo.py` dengan penyuara sendiri (`vokal.py`), bukan potongan rekaman orang. Kalau
-kelak ada rekaman yang sudah diizinkan pemiliknya, taruh di `game/audio/duo_asli/` dengan nama berkas yang sama (misalnya
-`auditore_tawa0.ogg`): permainan langsung memakainya. Adegannya ada di `game/data/dramok.json`, dan arti tiap langkah ditulis di
+ada rekaman yang sudah diizinkan pemiliknya, taruh di `game/audio/duo_asli/` beserta daftarnya di `game/data/suara_duo_asli.json`:
+`{"ladesh": {"kesal": [["nama_berkas", "takarir", detik], ...]}}`. Begitu daftarnya ada, hanya rekaman itu yang dipakai; daftar kosong
+`[]` berarti kalimatnya digumamkan dengan `<id>_suku_<suku>.ogg`. Kedua letak itu diabaikan git supaya rekaman orang tidak ikut
+terunggah tanpa sengaja. Adegannya ada di `game/data/dramok.json`, dan arti tiap langkah ditulis di
 kepala `game/world/duo.gd`.
 
 Teks baru di kode ditulis `Db.t("teks Indonesia")` lalu ditambahkan ke `en.json`. `python3 tools/teks.py` menampilkan yang belum

@@ -138,6 +138,7 @@ func reset(s: GameState) -> void:
 	tugas = {}
 	cakap = false
 	talking = 0.0
+	_aksi_sisa = 0.0
 	naik = false
 	antre = false
 	ke_mobil = false

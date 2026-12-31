@@ -56,8 +56,8 @@ func play(n: String, vol := 1.0, pitch := 0.06, nada := 1.0) -> void:
 			return
 
 
-## Suara orang: satu orang satu saluran, jadi ucapan baru menyela yang lama. Rekaman asli yang sudah diizinkan pemiliknya cukup ditaruh di
-## audio/duo_asli dengan nama yang sama; kalau tidak ada, dipakai suara orisinal dari tools/audio/suara_duo.py. `n` kosong menghentikannya.
+## Suara orang: satu orang satu saluran, jadi ucapan baru menyela yang lama. Berkas di audio/duo_asli didahulukan daripada audio/duo.
+## `n` kosong menghentikannya.
 func vokal(kanal: String, n: String, vol := 1.0, nada := 1.0) -> void:
 	if not enabled: return
 	if not _orang.has(kanal):
@@ -66,13 +66,17 @@ func vokal(kanal: String, n: String, vol := 1.0, nada := 1.0) -> void:
 	var p: AudioStreamPlayer = _orang[kanal]
 	p.stop()
 	if n == "" or Settings.values.efek * Settings.values.utama <= 0.01: return
-	var st := _load("duo_asli/" + n)
-	if st == null: st = _load("duo/" + n)
+	var st := _load(duo(n))
 	if st == null: return
 	p.stream = st
 	p.volume_db = linear_to_db(maxf(0.001, vol * Settings.values.efek * Settings.values.utama))
 	p.pitch_scale = nada
 	p.play()
+
+
+## Letak bunyi Reza dan Ladesh: rekaman asli kalau dipasang, selain itu buatan tools/audio/suara_duo.py.
+func duo(n: String) -> String:
+	return "duo_asli/" + n if not Db.suara_asli.is_empty() and _load("duo_asli/" + n) != null else "duo/" + n
 
 
 func music(n: String) -> void:

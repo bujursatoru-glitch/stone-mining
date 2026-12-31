@@ -144,6 +144,20 @@ func uji_naskah() -> bool:
 			var p := "res://audio/duo/%s_%s.ogg" % [x, k]
 			yes(ResourceLoader.exists(p) and absf((load(p) as AudioStream).get_length() - float(Db.suara_duo[x][k][1])) < 0.15, "suara %s_%s ada dan lamanya cocok" % [x, k])
 		for k in Duo.SUKU: yes(ResourceLoader.exists("res://audio/duo/%s_suku_%s.ogg" % [x, k]), "suku kata %s %s" % [x, k])
+	for x in Db.suara_asli:                                # rekaman asli, kalau sedang dipasang
+		if x == "bunyi":
+			for k in Db.suara_asli.bunyi:
+				for i in int(Db.suara_asli.bunyi[k]): yes(ResourceLoader.exists("res://audio/duo_asli/%s.ogg" % (k if i == 0 else "%s_%d" % [k, i])), "bunyi asli %s %d" % [k, i])
+			continue
+		for k in Db.suara_asli[x]:
+			for e in Db.suara_asli[x][k]:
+				var p := "res://audio/duo_asli/%s.ogg" % e[0]
+				yes(ResourceLoader.exists(p) and absf((load(p) as AudioStream).get_length() - float(e[2])) < 0.15, "rekaman %s ada dan lamanya cocok" % e[0])
+		for k in Duo.SUKU: yes(ResourceLoader.exists("res://audio/duo_asli/%s_suku_%s.ogg" % [x, k]), "suku kata asli %s %s" % [x, k])
+	for id_ in Dramok.DUO:                                 # setiap permintaan suara ada jawabannya, dengan atau tanpa rekaman
+		for k in Db.suara_duo[id_]:
+			var e: Array = d.w.duo.klip(id_, k)
+			yes(e.size() == 3 and e[1] != "" and float(e[2]) > 0.0 and (e[0] == "" or ResourceLoader.exists("res://audio/%s.ogg" % Sfx.duo(e[0]))), "%s %s: %s" % [id_, k, e])
 	for a in Db.dramok.pancing:
 		yes(Art.has("ikon/" + Db.dramok.pancing[a].ikon), "pancingan %s punya ikon" % a)
 		if Db.dramok.pancing[a].has("adegan"): yes(id.has(Db.dramok.pancing[a].adegan), "pancingan %s memicu adegan yang ada" % a)

@@ -18,6 +18,7 @@ var l: Warga
 var galon: Array[Galon] = []
 var _diam := 0.0                   ## lama pemain berdiri menonton
 var _celoteh := {}                 ## id -> [sisa suku kata, detik ke suku berikutnya, keras]
+var _tadi := {}                    ## id -> rekaman terakhirnya, supaya tidak diputar dua kali berurutan
 var _bisu := false                 ## balon berikutnya sudah punya suara sendiri
 var _jendela := {}                 ## id -> titik di depan rumahnya, untuk bersuara dari dalam rumah
 var _umur := 0.0
@@ -48,29 +49,50 @@ func badan(n: Warga) -> Node2D:
 	return _jendela[n.id] if n.inside else n
 
 
-## Mainkan satu voice line beserta takarirnya. `kunci` nama lengkap ("debat0") atau golongannya ("tawa"). Kembali lamanya.
+## Voice line untuk `kunci`, nama lengkap ("debat0") atau golongannya ("tawa"): [berkas, takarir, lama]. Kalau rekaman asli dipasang, hanya
+## itu yang dipakai: yang tidak ada rekamannya berkasnya kosong, jadi kalimatnya digumamkan dengan suku kata dari rekaman yang sama.
+func klip(id: String, kunci: String) -> Array:
+	var asli: Dictionary = Db.suara_asli.get(id, {})
+	for k in [kunci, kunci.rstrip("0123456789")]:
+		if not asli.has(k): continue
+		var isi: Array = asli[k]
+		if isi.is_empty(): break                                # sengaja dikosongkan: tidak ada rekaman yang artinya cocok
+		if isi.size() > 1: isi = isi.filter(func(e): return e[0] != _tadi.get(id, ""))
+		var e: Array = isi[randi() % isi.size()]
+		_tadi[id] = e[0]
+		return e
+	var bank: Dictionary = Db.suara_duo.get(id, {})
+	var pilihan := [kunci] if bank.has(kunci) else bank.keys().filter(func(k): return (k as String).rstrip("0123456789") == kunci)
+	if pilihan.is_empty(): return []
+	var p: String = pilihan[randi() % pilihan.size()]
+	return ["%s_%s" % [id, p] if asli.is_empty() else "", bank[p][0], bank[p][1]]
+
+
+## Mainkan satu voice line beserta takarirnya. Kembali lamanya.
 func suara(n: Warga, kunci: String, takarir := true) -> float:
-	var bank: Dictionary = Db.suara_duo.get(n.id, {})
-	if not bank.has(kunci):
-		var pilihan := bank.keys().filter(func(k): return (k as String).rstrip("0123456789") == kunci)
-		if pilihan.is_empty(): return 0.0
-		kunci = pilihan[randi() % pilihan.size()]
+	var e := klip(n.id, kunci)
+	if e.is_empty(): return 0.0
 	var b := badan(n)
 	var v := keras(b.position) * (0.45 if n.inside else 0.74)
 	_celoteh.erase(n.id)
-	if v > 0.03: Sfx.vokal(n.id, "%s_%s" % [n.id, kunci], v)
+	if e[0] == "" and not takarir: _gumam(n.id, 4, v * 0.74, 1.0)
+	elif e[0] != "" and v > 0.03: Sfx.vokal(n.id, e[0], v)
 	if takarir:
-		_bisu = true
-		w.penduduk.balon.ucap(b, bank[kunci][0], float(bank[kunci][1]) + 0.5)
+		_bisu = e[0] != ""
+		w.penduduk.balon.ucap(b, e[1], float(e[2]) + 0.5)
 		_bisu = false
-	return float(bank[kunci][1])
+	return float(e[2])
 
 
 ## Setiap balon yang diucapkan mereka tanpa voice line disuarakan dengan suku kata acak bernada suaranya sendiri.
 func _berceloteh(n: Node2D, teks: String) -> void:
 	if _bisu or not (n == r or n == l or n in _jendela.values()): return
 	var id: String = (n as Warga).id if n is Warga else _jendela.find_key(n)
-	_celoteh[id] = [clampi(int(teks.length() / 3.2), 2, 13), 0.0, keras(n.position) * 0.55, 1.12 if teks.ends_with("?") else (1.08 if teks.ends_with("!") else 1.0)]
+	_gumam(id, clampi(int(teks.length() / 3.2), 2, 13), keras(n.position) * 0.55, 1.12 if teks.ends_with("?") else (1.08 if teks.ends_with("!") else 1.0))
+
+
+func _gumam(id: String, banyak: int, vol: float, akhir: float) -> void:
+	_celoteh[id] = [banyak, 0.0, vol, akhir]
 
 
 func _omong_kosong(delta: float) -> void:
@@ -86,7 +108,9 @@ func _omong_kosong(delta: float) -> void:
 
 func bunyi(n: String, at: Vector2, k := 1.0) -> void:
 	var v := keras(at) * k * 0.8
-	if v > 0.03: Sfx.play("duo/" + n, v, 0.05)
+	if v <= 0.03: return
+	var macam := int(Db.suara_asli.get("bunyi", {}).get(n, 1))
+	Sfx.play(Sfx.duo(n if macam < 2 or randi() % macam == 0 else "%s_%d" % [n, 1 + randi() % (macam - 1)]), v, 0.05)
 
 
 # ---------------------------------------------------------------- setiap bingkai
