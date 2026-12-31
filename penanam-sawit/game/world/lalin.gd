@@ -848,7 +848,8 @@ func _lihat(m: Mobil) -> void:
 			if pl.visible and absf(tp.dot(ya)) < m.badan.x + 3.0 and absf(tp.cross(ya)) < m.badan.y + 4.0 and (pl.pos - m.pos).dot(f) > 0.0: sapu_pemain = true      # menurut badan yang miring, bukan kotak tegaknya
 			for n in w.penduduk.tampak:
 				if n._work != "atur" and n.pos.distance_squared_to(m.pos) < 22500.0 and b2.has_point(n.pos):
-					n.minggir(m, r[0], ya)
+					if m.v > 3.0: n.minggir(m, r[0], ya)
+					else: n.diklakson(m, r[0], ya)     # masih berdiri, misalnya menunggu pemain: yang di depannya jangan disuruh menepi terus
 					sapu = n
 	if m.v > 3.0:                                      # orang di dekat badan kendaraan yang bergerak melangkah mundur
 		var b0 := m.kotak().grow(5)
@@ -1001,7 +1002,7 @@ func _sabar(m: Mobil) -> void:
 		m.klakson = randf_range(4.0, 7.0)
 		w.suara_di("klakson", m.pos, 0.5)
 	if m.penghalang == "orang" and m.orang != null and m.macet > 0.5 and m.orang._nyebrang <= 0.0:
-		m.orang.minggir(m)
+		m.orang.diklakson(m)
 	if m.penghalang != "pemain" and (m.macet > (9.0 if m.penghalang == "orang" else 5.0) or m.tahan > BOSAN * 2.0):
 		m.nekat = 2.6
 		m.macet = 0.0

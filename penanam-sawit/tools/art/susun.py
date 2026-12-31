@@ -9,7 +9,7 @@ from PIL import Image
 
 def tugas():
     import orang, kendaraan, bangunan, kota, perluasan, usaha_desa, alam, gerak
-    N = [n for n in orang.ORANG if n not in kendaraan.kendaraan_kota.PENGENDARA and not n.startswith('skin_')]          # skin punya lembar sendiri: susun_skin.py
+    N = [n for n in orang.ORANG if n not in kendaraan.kendaraan_kota.PENGENDARA and not n.startswith('skin_') and n not in orang.duo.DUO]          # skin dan dua tokoh dramok punya lembar sendiri: susun_skin.py, susun_duo.py
     t = [('orang', n, 'orang') for n in N] + [('potret', n, 'ui') for n in N]
     for v in kendaraan.VARIAN: t.append(('kendaraan', v, 'kendaraan' if v.split('_')[0] in ('sepeda', 'motor', 'traktor', 'perahu') else 'kendaraan'))
     t += [('bangunan', b, 'dunia') for b in bangunan.BANGUNAN]
@@ -59,8 +59,8 @@ def kerja(a):
     elif jenis == 'perabot_kota':
         import perabot_kota
         import perabot_acara
-        import perabot_cerita, perabot_desa, perabot_gawat, perabot_hidup
-        for n, (c, an) in {**perabot_kota.perabot_kota(), **perabot_acara.perabot_acara(), **perabot_desa.perabot_desa(), **perabot_gawat.perabot_gawat(), **perabot_cerita.perabot_cerita(), **perabot_hidup.perabot_hidup()}.items(): tambah('obj/' + n, c, an)
+        import perabot_cerita, perabot_desa, perabot_gawat, perabot_hidup, rumah_duo
+        for n, (c, an) in {**perabot_kota.perabot_kota(), **perabot_acara.perabot_acara(), **perabot_desa.perabot_desa(), **perabot_gawat.perabot_gawat(), **perabot_cerita.perabot_cerita(), **perabot_hidup.perabot_hidup(), **rumah_duo.perabot_duo()}.items(): tambah('obj/' + n, c, an)
     elif jenis == 'perluasan':
         import perluasan
         for n, (c, an) in perluasan.perluasan().items(): tambah('obj/' + n, c, an)

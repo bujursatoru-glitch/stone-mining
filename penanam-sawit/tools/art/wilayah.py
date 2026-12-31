@@ -192,3 +192,9 @@ def susulan():
     tempat.update(kafe=[29.8, 45], kafe_pesan=[29.0, 44.35], laundry=[41.2, 45], laundry_meja=[41.2, 44.35], laundry_dalam=[40.0, 43.95], jemuran_lisya=[35.4, 42.3], bilik=[23.9, 42.12], mandi=[23.9, 43], wastafel=[33.0, 43.6])
     for i, (x, y) in enumerate(KAFE_MEJA): tempat[f'kafe_{i}a'] = [x - .72, y + .08]; tempat[f'kafe_{i}b'] = [x + .72, y + .08]
     area.update(kafe=(27, 43.6, 37.4, 46), laundry=(38, 44.2, 43, 46))
+    # rumah kembar Reza Auditore dan Ladesh Gimank dengan halaman bersama, di seberang Kopi Senja
+    bersihkan(26.4, 48.8, 33.8, 56.4); HALAMAN_.append((26.7, 52.0, 33.9, 56.5)); lantai(29.3, 53.6, 31.4, 55.0, PAVING, 10, .35)
+    gedung('rumah_auditore', 'rumah_auditore', 28.55, 52.6, 'Rumah Reza Auditore', -20); gedung('rumah_ladesh', 'rumah_ladesh', 32.05, 52.6, 'Rumah Ladesh Gimank', 20)
+    S('duo_jemuran', 30.3, 53.0, None); S('duo_sofa', 30.35, 54.1, None); padat(30.35 * T - 24, 54.1 * T - 11, 48, 5); S('duo_galon', 31.75, 53.7, (30, 8)); S('duo_papan', 33.2, 56.0, (20, 5)); lampu(26.95, 55.4)
+    tempat.update(duo_sofa_a=[30.05, 54.16], duo_sofa_b=[30.65, 54.16], duo_halaman=[30.3, 55.3], duo_galon=[31.75, 54.2], duo_kiri=[28.6, 54.9], duo_kanan=[32.5, 54.9], duo_jalan=[27.4, 55.9])
+    area.update(duo=(26.9, 53.3, 33.6, 56.4))

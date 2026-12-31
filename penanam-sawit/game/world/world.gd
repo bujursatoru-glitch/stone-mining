@@ -47,6 +47,7 @@ var dekor := Dekor.new()
 var ramai := Keramaian.new()
 var gawat := Gawat.new()
 var pengikut := Pengikut.new(self) ## kucing yang ikut kalau setelannya punya teman
+var duo := Duo.new()               ## Reza Auditore dan Ladesh Gimank
 var drama := Drama.new()           ## kejadian kecil antarwarga di dekat pemain
 var raga := Raga.new()
 var folk: Array[Warga] = []           ## warga biasa
@@ -192,6 +193,7 @@ func setup(a: Sim) -> void:
 	add_child(gawat)
 	gawat.siapkan(self)
 	drama.siapkan(self)
+	duo.siapkan(self)
 	pengikut.atur()
 	cam.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
 	add_child(cam)
@@ -513,6 +515,7 @@ func refresh_crew() -> void:
 func atur_ulang() -> void:
 	Acara.naik = {}
 	drama.batal()
+	duo.batal()
 	penduduk.atur_ulang()
 	ramai.atur_ulang()
 
@@ -521,6 +524,7 @@ func atur_ulang() -> void:
 func pindah(p: Vector2) -> void:
 	raga.batal()
 	drama.batal()
+	duo.batal()
 	tumpang.lepas()
 	player.pos = grid.unstuck(p, player.half, player.afloat())
 	sim.s.player_pos = player.pos
@@ -633,7 +637,7 @@ func describe(t: Dictionary) -> Dictionary:
 			if a == "tanam":
 				ic = "bibit_" + (sim.seed_in_bag() if sim.seed_in_bag() != "" else "rakyat")
 			return t.merged({"aksi": a, "teks": Db.t(LABEL[a]), "ikon": ic}, true)
-		"tugas", "acara", "kejadian", "peristiwa", "drama", "sopir":
+		"tugas", "acara", "kejadian", "peristiwa", "drama", "duo", "sopir":
 			return t
 		"perkara":
 			return t if player.vehicle == "" else {}
@@ -707,6 +711,7 @@ func _npc_targets() -> Array:
 	out.append_array(ramai.sasaran)
 	out.append_array(gawat.sasaran())
 	out.append_array(drama.sasaran())
+	out.append_array(duo.sasaran())
 	out.append_array(traffic.sopir.sasaran())
 	out.append_array(hewan.sasaran())
 	out.append_array(Kasus.sasaran(sim.s) + Siaga.sasaran(sim.s) + Dunia.sasaran(sim.s))
@@ -749,7 +754,7 @@ static func _utama(t: Dictionary) -> float:
 		"tugas": return t.r + 6.0
 		"umum": return 0.0 if t.get("setop", false) else (70.0 if t.get("minta", false) else 42.0)      # yang baru disetop pemain paling utama
 		"warga", "acara", "sopir": return 8.0
-		"drama": return 34.0
+		"drama", "duo": return 34.0
 		"peristiwa": return 10.0
 		"kejadian": return t.utama
 		"perkara": return 30.0
@@ -867,6 +872,8 @@ func use(t: Dictionary) -> void:
 			Sfx.play("naik", 0.4)
 		"drama":
 			drama.pakai()
+		"duo":
+			duo.pakai()
 		"senja":
 			player.duduk = true
 			minta.emit("senja", "")
@@ -1238,6 +1245,7 @@ func _process(delta: float) -> void:
 		ramai.tick(delta)
 		gawat.tick(delta)
 		drama.tick(delta)
+		duo.tick(delta)
 	dekor.tick(_t)
 	var big := view.grow_individual(70, 24, 70, 130)
 	_sawit.clear()

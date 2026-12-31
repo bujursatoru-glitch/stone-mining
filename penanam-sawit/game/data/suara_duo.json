@@ -1,0 +1,182 @@
+{
+ "auditore": {
+  "tawa0": [
+   "HAHAHAHA!",
+   2.04
+  ],
+  "tawa1": [
+   "Hahaha... aduh... hahaha!",
+   3.16
+  ],
+  "tawa2": [
+   "Hihihi-HAHAHA!",
+   2.97
+  ],
+  "tawa3": [
+   "Hah... hah... hahaha...",
+   3.17
+  ],
+  "cekikik0": [
+   "Hihihi...",
+   1.23
+  ],
+  "kaget0": [
+   "HAH?!",
+   0.76
+  ],
+  "kaget1": [
+   "EH! EH! EH!",
+   0.89
+  ],
+  "panik0": [
+   "AAAAAAH!",
+   1.39
+  ],
+  "panik1": [
+   "Udahlah! Udahlah! Udahlah!",
+   1.8
+  ],
+  "panik2": [
+   "Tolong! Tolong!",
+   1.73
+  ],
+  "kesal0": [
+   "Aduuuh!",
+   0.81
+  ],
+  "kesal1": [
+   "Aku udah muak!",
+   1.38
+  ],
+  "kesal2": [
+   "Kok aku lagi?!",
+   1.35
+  ],
+  "panggil0": [
+   "Deeesh!",
+   0.94
+  ],
+  "panggil1": [
+   "Ladesh, sini!",
+   1.1
+  ],
+  "debat0": [
+   "Aku salah apa?",
+   1.26
+  ],
+  "debat1": [
+   "Enak aja!",
+   1.09
+  ],
+  "debat2": [
+   "Percuma! Percuma!",
+   1.64
+  ],
+  "komentar0": [
+   "Lah...",
+   0.71
+  ],
+  "komentar1": [
+   "Waduh, waduh.",
+   1.11
+  ],
+  "komentar2": [
+   "Santai, Bos.",
+   1.19
+  ],
+  "hening0": [
+   "...ehem.",
+   0.56
+  ],
+  "kantuk0": [
+   "Hoaaahm...",
+   1.09
+  ]
+ },
+ "ladesh": {
+  "tawa0": [
+   "Huahahaha!",
+   2.26
+  ],
+  "tawa1": [
+   "Hehehe... HAHAHA!",
+   2.92
+  ],
+  "tawa2": [
+   "Wakakakak!",
+   2.1
+  ],
+  "cekikik0": [
+   "Hehehe...",
+   1.17
+  ],
+  "cekikik1": [
+   "Khikhikhi...",
+   1.19
+  ],
+  "kaget0": [
+   "Lho?!",
+   0.74
+  ],
+  "kaget1": [
+   "WADAW!",
+   0.93
+  ],
+  "panik0": [
+   "WOOOI!",
+   0.97
+  ],
+  "kesal0": [
+   "Hadeh.",
+   0.81
+  ],
+  "kesal1": [
+   "Kamu yang gila!",
+   1.45
+  ],
+  "kesal2": [
+   "Galon siapa ini?!",
+   1.58
+  ],
+  "panggil0": [
+   "Zaaa! Reza!",
+   1.37
+  ],
+  "panggil1": [
+   "Woi, sini!",
+   1.02
+  ],
+  "debat0": [
+   "Lah, kamu juga!",
+   1.31
+  ],
+  "debat1": [
+   "Bukan aku!",
+   1.21
+  ],
+  "debat2": [
+   "Mana buktinya?",
+   1.4
+  ],
+  "komentar0": [
+   "Cie, ngambek.",
+   1.57
+  ],
+  "komentar1": [
+   "Lemah!",
+   0.9
+  ],
+  "komentar2": [
+   "Mantap.",
+   0.89
+  ],
+  "hening0": [
+   "...hmm.",
+   0.53
+  ],
+  "kantuk0": [
+   "Ngrook... fiuh...",
+   1.77
+  ]
+ }
+}

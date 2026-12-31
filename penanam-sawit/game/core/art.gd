@@ -17,6 +17,7 @@ func _init() -> void:
 	houses = d.bangunan
 	for n in d.lembar:
 		sheets.append(load("res://art/%s.png" % n))
+	muat("duo")                     # Reza Auditore dan Ladesh Gimank: warga tetap, tetapi geraknya sebanyak skin sehingga lembarnya sendiri
 
 
 ## Lembar tambahan di art/skin yang baru dimuat saat perlu: skin pemain, aksesori, dan pratinjau lemari. Kembali false kalau tidak ada.
@@ -59,7 +60,7 @@ func lepas(id: String) -> void:
 ## Lepaskan semua skin selain yang disebut.
 func sisakan(id: String) -> void:
 	for k in _tambahan.keys():
-		if not k in ["aksesori", "pratinjau", id]: lepas(k)
+		if not k in ["aksesori", "pratinjau", "duo", id]: lepas(k)
 
 
 ## Letak kepala pada gambar "<siapa>/<gerak>/<arah>/<frame>": [x, y, miring], atau [] kalau tidak dikenal.

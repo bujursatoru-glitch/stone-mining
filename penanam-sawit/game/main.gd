@@ -174,8 +174,8 @@ func _relang() -> void:
 func _ask(kind: String, id: String) -> void:
 	match kind:
 		"senja": ui.open(Senja.new(ui, world))
-		"drama":
-			var x: Callable = world.drama.kini.get("dialog", Callable())
+		"drama", "duo":
+			var x: Callable = (world.duo if kind == "duo" else world.drama).kini.get("dialog", Callable())
 			if x.is_valid(): ui.open(x.call(ui))
 		"sopir":
 			var g := world.traffic.sopir.dialog(ui, id)
@@ -389,15 +389,39 @@ func _talk(id: String) -> void:
 	for j in Kerja.milik(id):
 		if Kerja.tutup(s, j.id) == "":
 			opts.append([Db.t("Minta kerja: %s") % j.nama, Sapaan.tawaran.bind(ui, j), "kerja"])
+	if id in Dramok.DUO:
+		opts.append([Db.t("Pancing reaksinya"), _pancing.bind(id), "tawa", "Emas"])
+		opts.append([Db.t("Dramok yang pernah kutonton"), func(): ui.window([HalDramok.new()], 0, Vector2(470, 320)), "buku"])
 	opts.append([Db.t("Ngobrol bebas"), func(): ui.open(Ngobrol.new(ui, id)), "pesan", "Emas"])
 	if not Layanan.sudah(s, "gosip_" + id):
 		opts.append([Db.t("Ada berita apa?"), _gossip.bind(id), "gosip"])
 	if int(s.gifted.get(id, 0)) != s.day and s.bag.items.keys().any(boleh_hadiah):
 		opts.append([Db.t("Beri hadiah"), _gift_menu.bind(id), "hati"])
-	var d := Dialog.new(ui, id, [r.teks], opts)
+	var khas := Dramok.ucapan(s, id) if id in Dramok.DUO else ""
+	var d := Dialog.new(ui, id, [khas.format({"pemain": s.player_name}) if khas != "" else r.teks], opts)
 	d.raut = Sapaan.raut(s, id)
 	d.bond = s.relations.get(id, 0.0)
 	ui.open(d)
+	if id in Dramok.DUO: world.duo.sapa(id)
+
+
+## Memancing Reza atau Ladesh: reaksinya menurut orangnya, kedekatan, suasana hati mereka berdua, dan sudah berapa kali dipancing hari ini.
+func _pancing(id: String) -> void:
+	var o := []
+	for k in Db.dramok.pancing:
+		var p: Dictionary = Db.dramok.pancing[k]
+		o.append([p.nama if k != "puji" else Db.t("Puji %s di depannya") % Db.orang(Dramok.teman(id)).nama, _terpancing.bind(id, k), p.ikon])
+	ui.open(Dialog.new(ui, id, [Db.t("Kenapa senyum-senyum begitu? Aku kenal senyum itu.")], o))
+
+
+func _terpancing(id: String, apa: String) -> void:
+	var s := Game.sim.s
+	var h := Dramok.pancing(s, id, apa)
+	Game.sim.after()
+	var d := Dialog.new(ui, id, [(h.teks as String).format({"pemain": s.player_name})], [] if h.bosan else [[Db.t("Pancing lagi"), _pancing.bind(id), "tawa"]])
+	d.raut = h.raut
+	ui.open(d)
+	world.duo.pancing(world.penduduk.per_id[id], h)
 
 
 ## Kabar desa dari mulut tokoh. Vina selalu punya paling banyak, dan belum tentu semuanya benar.

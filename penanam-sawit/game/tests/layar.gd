@@ -91,6 +91,21 @@ func _ready() -> void:
 				await _wait(40)
 			elif nm.begins_with("obrol_"): await _obrol(main, nm.substr(6), a)
 			elif nm.begins_with("tt_"): await _toktok(main, nm.substr(3), a)
+			elif nm in ["reza_bicara", "reza_pancing", "ladesh_galon", "dramok"]:       # menu interaksi Reza dan Ladesh
+				var x := "ladesh" if nm == "ladesh_galon" else "auditore"
+				Game.sim.s.relations[x] = 60.0
+				for k in ["galon", "kejar_tv", "tatapan", "debat", "sekampung"]: Dramok.catat(Game.sim.s, k, true)
+				if nm == "dramok": ui.window([HalDramok.new()], 0, Vector2(470, 320))
+				elif nm == "reza_bicara": main._talk(x)
+				elif nm == "reza_pancing": main._pancing(x)
+				else: main._terpancing(x, "galon")
+				await _wait(120)
+			elif nm == "duofilm":
+				await _duo_film(main, a)
+				return
+			elif nm.begins_with("duo_"):
+				await _duo(main, nm.substr(4), a)
+				return
 			elif nm.begins_with("drama_"): await _drama(main, nm.substr(6), a)
 			elif nm.begins_with("raga_"): await _raga(main, nm.substr(5), a)
 			elif nm.begins_with("latihan_"): await _latihan(main, int(nm.substr(8)))
@@ -280,6 +295,111 @@ func _skin(main: Node, id: String, a: PackedStringArray) -> void:
 			if a.has("gaya"):
 				main.world.raga.gaya("khas" if Setelan.def(id).has("gaya") else "joget")
 				await _wait(100)
+
+
+## Beberapa adegan berurutan untuk direkam: godot --write-movie x.avi --fixed-fps 30 ... duofilm adegan:galon,kejar_tv
+func _duo_film(main: Node, a: PackedStringArray) -> void:
+	var s := Game.sim.s
+	s.flags["jembatan"] = true
+	s.level = 15
+	s.weather = "cerah"
+	s.weather_prev = "cerah"
+	var w: World = main.world
+	var d := w.duo
+	main.ui.visible = false
+	for x in a:
+		if not x.begins_with("adegan:"): continue
+		for id: String in x.substr(7).split(","):
+			var def := Dramok.def(id)
+			var di: String = def.di[0]
+			var at: String = {"halaman": "duo_halaman", "kafe": "kafe", "warung": "warung", "jalan": "lapangan"}[di]
+			s.hour = 15.8
+			w.pindah(Tempat.titik(at) + Vector2(-18, 52))
+			w.player.face(Vector2.UP, true)
+			var orang := [[d.r, Vector2(-24, -44)], [d.l, Vector2(44, -44)]]
+			for i in 4: orang.append([w.penduduk.per_id[["lisya", "andi", "dimas", "vina"][i]], Vector2([-120, -84, 74, 112][i], [-4, 18, 16, -6][i])])
+			for o in orang:
+				var n: Warga = o[0]
+				n.reset(s)
+				n._masuk(false)
+				n._mulai(["@%d,%d" % [int(w.player.pos.x + o[1].x), int(w.player.pos.y + o[1].y)], ""])
+				n.pos = w.grid.unstuck(w.player.pos + o[1], Warga.BADAN)
+				n.home = n.pos
+				n.path = PackedVector2Array()
+				n.tugas = {}
+				n._cek = 90.0
+				n.visible = true
+				if n in [d.r, d.l]: n.place = at
+			await _wait(20)
+			d._jeda = 999.0
+			print("mulai ", d.coba(id))
+			while d.sibuk(): await get_tree().process_frame
+			await _wait(25)
+	get_tree().quit()
+
+
+## Adegan Reza dan Ladesh sebagai lembar potongan gambar berurutan: duo_galon tiap:2.5 banyak:12 pojok:1 jam:16 di:kafe
+func _duo(main: Node, id: String, a: PackedStringArray) -> void:
+	var s := Game.sim.s
+	s.flags["jembatan"] = true
+	s.level = 15
+	s.hour = 15.8
+	s.weather = "cerah"
+	s.weather_prev = "cerah"
+	var o := {"tiap": 2.5, "banyak": 12.0, "di": "", "cabang": ""}
+	for x in a:
+		var k := x.get_slice(":", 0)
+		if k == "jam": s.hour = float(x.substr(4))
+		elif o.has(k): o[k] = x.substr(k.length() + 1) if o[k] is String else float(x.substr(k.length() + 1))
+	var w: World = main.world
+	var d := w.duo
+	var def := Dramok.def(id)
+	var di: String = o.di if o.di != "" else (def.di[0] if def.has("di") else "halaman")
+	var at: String = {"halaman": "duo_halaman", "kafe": "kafe", "warung": "warung", "jalan": "lapangan", "rumah": "duo_halaman"}[di]
+	w.pindah(Tempat.titik(at) + Vector2(0, 34))
+	var taruh := func(n: Warga, g: Vector2, tempat := "") -> void:
+		n.reset(s)
+		n._masuk(false)
+		n._mulai(["@%d,%d" % [int(w.player.pos.x + g.x), int(w.player.pos.y + g.y)], ""])
+		n.pos = w.grid.unstuck(w.player.pos + g, Warga.BADAN)
+		n.home = n.pos
+		n.path = PackedVector2Array()
+		n.tugas = {}
+		n._cek = 90.0
+		n.visible = true
+		if tempat != "": n.place = tempat
+	if di == "rumah":
+		s.hour = 23.0
+		w.penduduk.atur_ulang()
+	else:
+		taruh.call(d.r, Vector2(-34, -28), at)
+		taruh.call(d.l, Vector2(30, -28), at)
+		for i in 4: taruh.call(w.penduduk.per_id[["lisya", "andi", "dimas", "vina"][i]], Vector2(-120 + i * 66 + (40 if i > 1 else 0), 20 + (i % 2) * 14))
+	await _wait(12)
+	d._jeda = 999.0
+	main.ui.visible = false
+	print("mulai ", d.coba(id), " ", d.konteks(), " ", [d.r, d.l].map(func(n): return [d.siap_main(n, true), n.visible, n.inside, n.tugas, n.cakap, n.mode, n.anim]))
+	var potong := []
+	var skala: float = get_viewport().get_visible_rect().size.x / w.view.size.x
+	for i in int(o.banyak):
+		var sampai := Time.get_ticks_msec() + int(float(o.tiap) * 1000.0)
+		while Time.get_ticks_msec() < sampai:
+			if o.cabang != "" and not d.kini.is_empty() and not d.kini.bantu.is_empty(): d.pakai()
+			await get_tree().process_frame
+		print("  %d %s langkah %s" % [i, d.kini.get("id", "-"), d.kini.get("i", "")])
+		await RenderingServer.frame_post_draw
+		var g := get_viewport().get_texture().get_image()
+		skala = g.get_width() / w.view.size.x
+		var c := (d.r.position + d.l.position) * 0.5 + Vector2(0, -34) - w.view.position
+		var u := Vector2i(int(230 * skala), int(130 * skala))
+		var p := Vector2i(clampi(int(c.x * skala) - u.x / 2, 0, g.get_width() - u.x), clampi(int(c.y * skala) - u.y / 2, 0, g.get_height() - u.y))
+		potong.append(g.get_region(Rect2i(p, u)))
+	var kolom := 4
+	var u: Vector2i = potong[0].get_size()
+	var hasil := Image.create(u.x * kolom, u.y * ceili(potong.size() / float(kolom)), false, potong[0].get_format())
+	for i in potong.size(): hasil.blit_rect(potong[i], Rect2i(Vector2i.ZERO, u), Vector2i(i % kolom * u.x, i / kolom * u.y))
+	hasil.save_png(a[0])
+	get_tree().quit()
 
 
 ## Adegan kecil di tempatnya: drama_anak detik:8, drama_terpeleset, drama_tumpah, drama_tertabrak, drama_sopir mobil:kopdes

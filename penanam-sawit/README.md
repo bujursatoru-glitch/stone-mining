@@ -9,6 +9,8 @@ GDScript, berbahasa Indonesia dan Inggris, dan bisa dimainkan tanpa internet.
 Ceritanya fiksi. Nama sekolah, lembaga, dan tokoh publik hanya dipakai sebagai unsur cerita: bangunannya bukan replika
 resmi, kunjungan presiden di dalamnya bukan peristiwa nyata dan bukan dukungan politik, dan nilai pajaknya hanya mekanik
 permainan. Keterangan tentang dunia nyata selalu muncul di kotak terpisah berjudul "Fakta di dunia nyata".
+Reza Auditore dan Ladesh Gimank adalah tokoh parodi rekaan: dialognya karangan, suaranya dibuat komputer, dan tidak ada kreator
+yang terlibat atau mendukung permainan ini.
 
 Permainan ini mendatar. Di Android layarnya terkunci landscape, dan di peramban ponsel yang tegak muncul ajakan memutar ponsel.
 
@@ -42,9 +44,10 @@ bayangan di perangkat yang berat, lalu mengunci 30 FPS kalau masih kurang.
 ## Isi permainan
 
 - **Kebun**: tanam, siram, pupuk, sabit, semprot, panen, dan peremajaan pada 118 titik di lima lahan. Bibit yang dirawat berbuah sekitar hari ketiga, dan pohon yang siap panen diberi tanda di dunia, di layar, dan di halaman Kebun. Sebelas mutasi dari Uncommon sampai Ultimate yang bisa bergabung, mutu tanah, bedengan sayur, memancing, dan enam jenis ternak.
-- **Peta**: 416 petak lebarnya, tersambung tanpa layar muat: Desa Sotek, kota Etam, kebun rakyat dan kebun besar, pabrik, tambang, ladang minyak, pantai, hutan lindung, sungai, kampung nelayan, dan pelabuhan. 161 bangunan, 240 tempat bernama. Kopdes digambar menurut foto acuan.
+- **Peta**: 416 petak lebarnya, tersambung tanpa layar muat: Desa Sotek, kota Etam, kebun rakyat dan kebun besar, pabrik, tambang, ladang minyak, pantai, hutan lindung, sungai, kampung nelayan, dan pelabuhan. 163 bangunan, 249 tempat bernama. Kopdes digambar menurut foto acuan.
 - **Waktu dan musim**: jam sampai tahun, kemarau, peralihan, hujan, dan cuaca ekstrem yang mengubah jalan, sungai, tanaman, dan kegiatan warga. Kurang tidur ada akibatnya, dan tidur tidak bisa dipakai melompati waktu terus-menerus.
-- **Warga**: 177 warga dan 22 tokoh dengan jadwal, pekerjaan, watak, kebutuhan, suasana hati, ingatan, dan 371 percakapan di antara mereka sendiri. Mereka memilih kegiatan menurut keadaannya, bertengkar dan berbaikan, serta menyebarkan kabar yang benar, kabar basi, dan salah paham. Mereka juga bisa diajak bicara bebas dengan mengetik: sekitar 30 maksud dikenali, dan jawabannya hanya dari hal yang benar-benar mereka tahu. Semuanya berjalan di perangkat, tanpa layanan AI dari luar.
+- **Warga**: 177 warga dan 24 tokoh dengan jadwal, pekerjaan, watak, kebutuhan, suasana hati, ingatan, dan 382 percakapan di antara mereka sendiri. Mereka memilih kegiatan menurut keadaannya, bertengkar dan berbaikan, serta menyebarkan kabar yang benar, kabar basi, dan salah paham. Mereka juga bisa diajak bicara bebas dengan mengetik: sekitar 30 maksud dikenali, dan jawabannya hanya dari hal yang benar-benar mereka tahu. Semuanya berjalan di perangkat, tanpa layanan AI dari luar.
+- **Dramok Reza & Ladesh**: Reza Auditore dan Ladesh Gimank, dua sahabat pengantar galon di rumah kembar, punya 40 adegan komedi bercabang (16 keseharian, 16 gimmick, 8 rahasia) yang mereka mainkan sendiri menurut tempat, jam, cuaca, suasana hati, dan penontonnya. Pemain bisa menonton, menjadi wasit, melerai, menghibur, menendang galon, memancing reaksi, dan mengumpulkan adegannya. Kelakuan mereka berjalan terus walau tidak dilihat, dan tersimpan.
 - **Kejadian kecil**: anak yang diejek menangis lalu kembali bersama orang tuanya, orang tersandung, pusing, terserempet, dan mogok. Pemain bisa menolong, mengabaikan, atau ikut kena akibatnya.
 - **Tubuh pemain**: lapar, haus, kotor, lelah, dan sakit, dengan gerak makan, minum, mandi, dan mencuci tangan. Kopi Senja untuk makan dan nongkrong, Laundry Lisya milik Tante Lisya untuk baju kotor.
 - **Lemari**: 14 setelan, 6 aksesori, dan 8 gaya. Delapan setelan bertema presiden adalah karakter fiksi bergaya parodi yang ditawarkan kalau nama petaninya cocok, selalu dengan pratinjau dan persetujuan.
@@ -58,7 +61,7 @@ bayangan di perangkat yang berat, lalu mengunci 30 FPS kalau masih kurang.
 - **Kehidupan bersama**: 40 acara, dari gotong royong, bazar malam, aksi damai, dan musyawarah sampai kunjungan presiden dalam cerita.
 - **Kendaraan**: sembilan milik pemain, serta angkot, bus sekolah, mobil MBG, ambulans, mobil dan motor polisi, pemadam, truk, dan perahu yang benar-benar berjalan. Mobil dan motor warga punya sopir, muatan, pelanggan, dan rute yang berganti tiap hari, dan sopirnya bisa diajak bicara. Angkot, bus, dan ojek bisa ditumpangi.
 - **Usaha**: harga yang rinciannya bisa dibaca, kontrak, pekerja, bangunan, izin, buku kas, properti, modal usaha, dan pajak rekaan. Pinjaman menuliskan bunga dan jumlah kembali sejak awal, dibatasi, dan tidak bisa menggulung.
-- **Cerita**: 19 misi kebun, 54 cerita bercabang, dan 20 keputusan yang akibatnya bisa datang berhari-hari kemudian. Melanggar hukum tidak pernah lebih menguntungkan.
+- **Cerita**: 22 misi, 54 cerita bercabang, dan 20 keputusan yang akibatnya bisa datang berhari-hari kemudian. Melanggar hukum tidak pernah lebih menguntungkan.
 
 ## Mengembangkan
 
@@ -92,6 +95,11 @@ Jangan disunting langsung: ubah `game/` atau `tools/web/`, jalankan `tools/bangu
 | `game/tests` | Uji satuan, bot yang menamatkan cerita, alur lewat antarmuka, ukuran jendela, bahasa, laju, ketahanan |
 | `tools/art`, `tools/audio` | Pembuat gambar dan suara dengan Python. Hasilnya sudah ada di `game/art` dan `game/audio` |
 
+Suara Reza dan Ladesh dibuat `tools/audio/suara_duo.py` dengan penyuara sendiri (`vokal.py`), bukan potongan rekaman orang. Kalau
+kelak ada rekaman yang sudah diizinkan pemiliknya, taruh di `game/audio/duo_asli/` dengan nama berkas yang sama (misalnya
+`auditore_tawa0.ogg`): permainan langsung memakainya. Adegannya ada di `game/data/dramok.json`, dan arti tiap langkah ditulis di
+kepala `game/world/duo.gd`.
+
 Teks baru di kode ditulis `Db.t("teks Indonesia")` lalu ditambahkan ke `en.json`. `python3 tools/teks.py` menampilkan yang belum
 diterjemahkan, dan uji akan gagal kalau ada yang lupa.
 
@@ -121,7 +129,7 @@ Belum:
 - **HP Android sungguhan**, termasuk target RAM 3 sampai 4 GB dan 60 FPS. APK baru diperiksa tanda tangan, orientasi, dan susunannya. Kode permainan butuh sekitar 1 ms per gambar di komputer uji, 2,8 ms dengan 192 warga di layar, tetapi beban kartu grafisnya belum terukur.
 - **Windows**: berkasnya jadi, belum pernah dibuka di Windows.
 - **Safari dan Firefox**.
-- **Telinga manusia**: nada, panjang, dan kerasnya suara diukur dengan program, belum didengarkan.
+- **Telinga manusia**: nada, panjang, dan kerasnya suara diukur dengan program, belum didengarkan. Ucapan Reza dan Ladesh diperiksa dengan pengenal suara: sebagian kata terbaca, sebagian tidak, jadi maknanya selalu ditulis di balon.
 - **Pemain sungguhan**: keseimbangan harga baru diuji oleh bot, yang tamat pada hari ke-52 sampai 58.
 
 ## Lisensi

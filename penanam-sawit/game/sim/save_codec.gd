@@ -164,6 +164,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	Badan.rapikan(s)
 	Setelan.rapikan(s)
 	Toktok.rapikan(s)
+	Dramok.rapikan(s)
 	Bicara.rapikan(s)
 	Dunia.rapikan(s)
 	Latihan.rapikan(s)

@@ -71,7 +71,8 @@ def potret(nama, raut='biasa', S=96):
     garis([(x - 1.6, y + 4.2), (x + 1.8, y + 4.2)], sk[1], 1, .5)
     if 'kumis' in sp:
         c_ = RAMBUT[sp['kumis']]; x, y = f(.15, -2.75)
-        for q in range(-6, 7): t = abs(q) / 6; hh = 2.6 * (1 - t ** 2) + .8; [cap(x + q, y + t * t * 2.2 - .4 + z, c_[3 if z == 0 and q < 2 else (2 if z < hh - 1 else 1)]) for z in range(int(hh) + 1)]
+        tp = bool(sp.get('tipis')); y -= 1.2 * tp
+        for q in range(-6 + tp, 7 - tp): t = abs(q) / 6; hh = (2.6 if not tp else .7) * (1 - t ** 2) + (.8 if not tp else .4); [cap(x + q, y + t * t * 2.2 - .4 + z, c_[3 if z == 0 and q < 2 else (2 if z < hh - 1 else 1)]) for z in range(int(hh) + 1)]
         if sp['kumis'] == 'uban':
             x, y = f(.15, -5.4); [cap(x + q, y - 1 + z, c_[2 + (q + z) % 2]) for q in range(-4, 5) for z in range(4 - abs(q) // 2)]
     if 'janggut' in sp:

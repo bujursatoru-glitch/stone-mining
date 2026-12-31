@@ -6,6 +6,7 @@ var _pool: Array[AudioStreamPlayer] = []
 var _music: Array[AudioStreamPlayer] = []
 var _cur := 0
 var _track := ""
+var _orang := {}                   ## saluran suara tiap orang, lihat vokal
 var _amb := {}
 var _amb_goal := {}
 var _last := {}
@@ -14,6 +15,9 @@ var enabled := true
 
 func _ready() -> void:
 	enabled = DisplayServer.get_name() != "headless"
+	var batas := AudioEffectHardLimiter.new()          # galon, tawa, dan musik yang bertumpuk tidak sampai pecah
+	batas.ceiling_db = -0.5
+	AudioServer.add_bus_effect(0, batas)
 	for i in 10:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -50,6 +54,25 @@ func play(n: String, vol := 1.0, pitch := 0.06, nada := 1.0) -> void:
 			p.pitch_scale = nada * (1.0 + randf_range(-pitch, pitch))
 			p.play()
 			return
+
+
+## Suara orang: satu orang satu saluran, jadi ucapan baru menyela yang lama. Rekaman asli yang sudah diizinkan pemiliknya cukup ditaruh di
+## audio/duo_asli dengan nama yang sama; kalau tidak ada, dipakai suara orisinal dari tools/audio/suara_duo.py. `n` kosong menghentikannya.
+func vokal(kanal: String, n: String, vol := 1.0, nada := 1.0) -> void:
+	if not enabled: return
+	if not _orang.has(kanal):
+		_orang[kanal] = AudioStreamPlayer.new()
+		add_child(_orang[kanal])
+	var p: AudioStreamPlayer = _orang[kanal]
+	p.stop()
+	if n == "" or Settings.values.efek * Settings.values.utama <= 0.01: return
+	var st := _load("duo_asli/" + n)
+	if st == null: st = _load("duo/" + n)
+	if st == null: return
+	p.stream = st
+	p.volume_db = linear_to_db(maxf(0.001, vol * Settings.values.efek * Settings.values.utama))
+	p.pitch_scale = nada
+	p.play()
 
 
 func music(n: String) -> void:

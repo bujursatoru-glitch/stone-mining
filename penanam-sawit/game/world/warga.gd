@@ -12,7 +12,7 @@ const ANGKUT := ["bawa", "dorong", "kotak"]
 ## gerak: [suara, keras, jeda terpendek dalam milidetik]
 const BERSUARA := {"nangis": ["nangis", 0.6, 3200], "tawa": ["tawa", 0.42, 5000], "olok": ["tawa", 0.42, 5000], "ngopi": ["cangkir", 0.3, 9000]}
 const SABAR := 1.4                 ## detik menunggu di tepi jalan sebelum meminta jalan
-const DUDUK := ["ngopi", "duduk", "baca", "kelereng", "gendang", "gambus", "makan", "kantuk"]
+const DUDUK := ["ngopi", "duduk", "baca", "kelereng", "gendang", "gambus", "makan", "kantuk", "tawa_duduk"]
 const DEPAN := [0, 1, 2, 6, 7]                 ## arah yang punya gambar bicara
 
 var def: Dictionary
@@ -55,6 +55,7 @@ var _tengok := 0.0
 var _tunggu := 0.0                 ## detik menunggu kendaraan lewat di tepi jalan
 var _nyebrang := -4.0              ## detik tersisa sopir memberi jalan; di bawah nol berarti jeda sebelum boleh meminta lagi
 var _minggir := 0.0                ## detik tersisa untuk menyingkir dari depan kendaraan
+var _terkurung := 0.0              ## sudah berapa detik terus-menerus diminta menepi oleh kendaraan yang berdiri
 var _sisi := Vector2.ZERO
 var _aksi := ""                   ## gerak spontan yang menyela kegiatan: tertawa, terkejut, tersandung
 var _aksi_sisa := 0.0
@@ -62,6 +63,8 @@ var _aksi_lama := 1.5
 var ke_mobil := false             ## sedang berjalan ke kendaraannya sendiri
 var peran := {}                   ## perannya di acara yang dihadiri, dari data/acara.json
 var alas := 0.0                   ## berdiri sekian pixel lebih tinggi, misalnya di atas panggung
+var gaya_jalan := ""               ## cara berjalannya selama adegan: panik, menggotong galon, mengobrol
+var dikendali := false             ## geraknya sedang diatur langsung oleh sebuah adegan
 var _suara_nanti := 0             ## milidetik paling cepat ia boleh bersuara lagi
 var _santai := false              ## acaranya tanpa naskah, jadi yang hadir bebas mengobrol
 var _arah_untuk := ""             ## kegiatan dan tempat yang sudah dihitung arahnya
@@ -103,6 +106,9 @@ func set_anim(a: String) -> void:
 
 
 func _bersuara(a: String) -> void:
+	if id in Dramok.DUO:                               # suaranya sendiri
+		if p != null and p.w != null and not cakap and a in ["tawa", "olok"]: p.w.duo.suara(self, "cekikik", false)
+		return
 	var b: Array = BERSUARA[a]
 	var kini := Time.get_ticks_msec()
 	if kini < _suara_nanti or p == null or p.w == null: return
@@ -313,7 +319,7 @@ func tick(delta: float, s: GameState, near: bool) -> void:
 			_omong()
 			advance(delta)
 	elif cakap:
-		if near: advance(delta)
+		if near and not dikendali: advance(delta)
 	elif not path.is_empty():
 		_jalan(delta, s, near)
 	elif not antre:
@@ -375,6 +381,18 @@ func sebrang() -> Vector2:
 	return pos + (path[0] - pos).normalized() * 22.0 if _nyebrang > 0.0 and not path.is_empty() else pos
 
 
+## Diminta menepi oleh kendaraan yang tertahan. Yang sudah lama menepi padahal hendak lewat gantian diberi jalan, supaya tidak saling mengunci.
+func diklakson(m: Mobil, at := m.pos, f := m.depan()) -> void:
+	if _nyebrang > 0.0: return
+	if _terkurung > 5.0 and not path.is_empty():
+		_terkurung = 0.0
+		_minggir = 0.0
+		_nyebrang = 8.0
+		_tunggu = 5.0
+		_tengok = 0.6
+	else: minggir(m, at, f)
+
+
 func minggir(m: Mobil, at := m.pos, f := m.depan()) -> void:
 	if _minggir > 1.9 or anim in DUDUK and kursi >= 0 or _work == "atur":
 		return
@@ -390,6 +408,7 @@ func minggir(m: Mobil, at := m.pos, f := m.depan()) -> void:
 
 func _menyingkir(delta: float) -> void:
 	_minggir -= delta
+	_terkurung += delta
 	var to := _sisi - pos
 	if to.length() > 2.0:
 		var step := minf(to.length(), GEGAS * 1.3 * delta)
@@ -418,6 +437,7 @@ func _jalan(delta: float, s: GameState, near: bool) -> void:
 	var gegas: bool = tugas.get("cepat", false) or _lari
 	var v := LARI if gegas else (GEGAS if s.weather in LEBAT else JALAN)
 	var step := v * delta
+	_terkurung = maxf(0.0, _terkurung - delta * 1.5)
 	if near:                                          # tengok dulu sebelum menyeberang
 		_nyebrang -= delta
 		_tengok -= delta
@@ -450,6 +470,8 @@ func _jalan(delta: float, s: GameState, near: bool) -> void:
 			a = gerobak
 		elif _membawa:
 			a = bisa(_work if not tugas.get("bawa", false) else "kotak")
+		if gaya_jalan != "" and punya(gaya_jalan): a = gaya_jalan
+		elif _work == "gotong_galon" and punya(_work): a = _work
 		set_anim(a)
 		advance_walk(delta, step)
 	if path.is_empty():
@@ -727,7 +749,7 @@ func _bermain(delta: float) -> void:
 
 
 ## Berlari langsung ke titik tanpa jalur, untuk mengejar bola di lapangan terbuka. Kembali jarak yang tersisa.
-func kejar(q: Vector2, delta: float, v := LARI) -> float:
+func kejar(q: Vector2, delta: float, v := LARI, cara := "") -> float:
 	var to := q - pos
 	var d := to.length()
 	if d < 5.0:
@@ -737,7 +759,7 @@ func kejar(q: Vector2, delta: float, v := LARI) -> float:
 	var step := minf(d, v * delta)
 	pos = grid.slide(pos, BADAN, to / d * step)
 	face(to)
-	set_anim("lari" if v > 80.0 and punya("lari") else "jalan")
+	set_anim(cara if cara != "" and punya(cara) else ("lari" if v > 80.0 and punya("lari") else "jalan"))
 	advance_walk(delta, step)
 	return d - step
 

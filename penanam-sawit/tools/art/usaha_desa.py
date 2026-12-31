@@ -132,6 +132,8 @@ def laundry(tutup=False):
 
 BANGUNAN.update(kopdes=kopdes, kopdes_tutup=lambda: kopdes(True), dapur_mbg=dapur_mbg, dapur_mbg_tutup=lambda: dapur_mbg(True), kafe=kafe, kafe_tutup=lambda: kafe(True), laundry=laundry, laundry_tutup=lambda: laundry(True))
 
+import rumah_duo          # rumah Reza Auditore dan Ladesh Gimank
+
 if __name__ == '__main__':
     import sys
     from PIL import Image

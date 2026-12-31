@@ -654,6 +654,7 @@ TAMBAH = {'tepuk': (lambda: seri(f_tepuk, 4), TIGA), 'ember': (lambda: seri(f_em
           'makan': (lambda: seri(f_makan, 3), ('d',)), 'minum': (lambda: seri(f_minum, 3), ('d',)), 'kantuk': (lambda: seri(f_kantuk, 2), ('d',)), 'jatuh': (lambda: [f_jatuh(q) for q in (.08, .22, .42, .62, .82)], ('s',))}
 PERASAAN = ('tawa', 'marah', 'geleng', 'kaget', 'sedih', 'makan', 'minum', 'kantuk', 'jatuh')
 import gerak_hidup          # gerak kehidupan sehari-hari menambah TAMBAH dan KEGIATAN
+import gerak_duo            # gerak komedi Reza Auditore dan Ladesh Gimank
 RESMI = {'presiden': ('tawa',), 'pejabat': ('tawa',), 'pengawal': ()}          # tamu negara tidak diberi gerak yang bisa merendahkan
 
 

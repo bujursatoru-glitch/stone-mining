@@ -478,6 +478,8 @@
   }
  },
  "orang": {
+  "auditore": {"umur": 27, "uang": "sederhana", "sifat": {"ramah": 0.85, "ceria": 0.75, "marah": 0.5, "takut": 0.92, "rajin": 0.45, "usil": 0.5}, "hobi": "nge-gym dua puluh empat kali seminggu, sekurangnya di niat", "benci": "ditatap tanpa kedip", "cita": "Sehari penuh tanpa kaget"},
+  "ladesh": {"umur": 28, "uang": "sederhana", "sifat": {"ramah": 0.8, "ceria": 0.95, "marah": 0.45, "takut": 0.15, "rajin": 0.4, "usil": 1.0}, "hobi": "menguji bunyi galon kosong", "benci": "galon yang diam-diam habis", "cita": "Membuka panggung lawak yang kursinya sofa semua"},
   "lisya": {"umur": 46, "uang": "cukup", "sifat": {"ramah": 0.9, "ceria": 0.8, "rajin": 0.9, "marah": 0.25, "usil": 0.55}, "hobi": "mengumpulkan kaos kaki tanpa pasangan", "benci": "noda getah yang sudah kering", "cita": "Membuka cabang laundry di kota, dengan jemuran di atap"},
   "pak_tani": {
    "umur": 63,

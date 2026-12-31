@@ -339,7 +339,7 @@ def wajah(h, sp, p, J):
         c = RAMBUT[sp['janggut']]
         for q in range(-2, 3 if w else 2): cap(x + q, y + 1 + (abs(q) < 2), c[2]); cap(x + q, y + 2, c[1 if abs(q) == 2 else 2])
         cap(x - 2, y, c[1]); cap(x + 2, y, c[1])
-    if 'kumis' in sp:
+    if 'kumis' in sp and not sp.get('tipis'):
         c = RAMBUT[sp['kumis']]
         for q in range(-2, 3 if w else 2): cap(x + q, y - 1, c[2 if abs(q) < 2 else 1])
         if sp['kumis'] == 'uban':
@@ -394,9 +394,10 @@ def kancing(h, sp, p, J, blok=1):
     if sp.get('noda'):
         for x, z in ((-2, 1), (2.6, 3), (.6, -2)): cap(W_ + Rc @ np.array([x, -4.1, z]), b[0], 3)
     for f in RINCI: f(cap, sp, J, dep)
-    if 'celemek' not in sp and not sp.get('rok') and 'jas_panjang' not in sp and dep > .3:
+    if 'celemek' not in sp and not sp.get('rok') and 'jas_panjang' not in sp and sp.get('sabuk', True) and dep > .3:
         for x in (-4, -3, -2, -1, 0, 1, 2, 3, 4): cap(J['H'] + J['Rp'] @ np.array([x * sp['lebar'], -3.9 - sp['perut'] * .6, .1]), rgb('2a1d18') if x not in (0,) else rgb('c9a65a'), 2.6)
 
 
 import skin         # tokoh baru dan skin pemain (skin.py memuat seragam.py lebih dulu)
+import duo          # Reza Auditore dan Ladesh Gimank, tokoh parodi sistem dramok
 import seragam      # mendaftarkan seragam dan orang-orang kota ke ORANG, KEPALA, PAKAIAN, RINCI

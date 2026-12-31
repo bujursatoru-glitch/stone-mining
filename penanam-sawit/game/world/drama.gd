@@ -10,6 +10,7 @@ const RUMAH := 1000.0              ## paling jauh rumah anak dari tempat bermain
 const PANGGILAN := {"Bu": "Ibu", "Pak": "Ayah", "Nek": "Nenek", "Mbah": "Kakek", "Kai": "Kakek"}
 
 var w: World
+var saluran := "drama"             ## nama permintaan dan sasaran ke dunia, supaya panggung lain bisa memakai mesin yang sama
 var kini := {}                     ## {id, l: langkah, i, t, orang, bantu, jawab, titik, sopir}
 var _jeda := 30.0
 var _cek := 3.0
@@ -187,7 +188,7 @@ func _langkah(x: Array, baru: bool) -> bool:
 			if baru:
 				kini.jawab = ""
 				kini.dialog = x[1]
-				w.minta.emit("drama", "")
+				w.minta.emit(saluran, "")
 			return t > 0.35 and not Game.paused
 		"ke":                              # ["ke", [[orang, titik, lari], ...], jarak]
 			return _pergi(x, baru)
@@ -252,7 +253,7 @@ func sasaran() -> Array:
 	var b: Dictionary = kini.get("bantu", {})
 	if b.is_empty() or not w.player.visible or w.player.vehicle != "" and kini.id != "tertabrak":
 		return []
-	return [{"jenis": "drama", "id": kini.id, "pos": b.n.pos, "r": 56.0, "teks": b.teks, "ikon": b.ikon}]
+	return [{"jenis": saluran, "id": kini.id, "pos": b.n.pos, "r": 56.0, "teks": b.teks, "ikon": b.ikon}]
 
 
 func pakai() -> void:
@@ -496,7 +497,7 @@ func tumpah(n: Warga) -> void:
 				_barang.append(sp)
 				w.create_tween().tween_property(sp, "position", q.round(), 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 			Sfx.play("kotak", 0.5)
-			w.penduduk.balon.emot(n, "terkejut")], ["gerak", n, "kaget", 0.8], ["kata", n, d.kata, 1.2], ["gerak", n, "ambil"],
+			w.penduduk.balon.emot(n, "kaget")], ["gerak", n, "kaget", 0.8], ["kata", n, d.kata, 1.2], ["gerak", n, "ambil"],
 		["bantu", n, Db.t("Bantu memungut"), "kotak", func():
 			w.player.play_action("ambil", 1.4, 2)
 			_pungut(0.28)
@@ -532,7 +533,7 @@ func pusing(n: Warga) -> void:
 	var s := w.sim.s
 	mulai("pusing", [n], [["lalu", func(): w.penduduk.balon.emot(n, "pusing", 2.4)], ["gerak", n, "sedih"], ["kata", n, d.kata, 1.6], ["gerak", n, "jatuh"], ["tunggu", 1.0],
 		["lalu", func():
-			_saksi(n.pos, [n], d.tetangga, "terkejut")
+			_saksi(n.pos, [n], d.tetangga, "kaget")
 			gerak(n, "duduk" if n.punya("duduk") else "sedih")],
 		["bantu", n, Db.t("Tolong %s") % n.def.nama, "kesehatan", func():
 			cabang([["dialog", func(ui):
@@ -593,7 +594,7 @@ func serempet(n: Warga, m: Mobil) -> void:
 			Sfx.play("bentur", 0.35)
 			w.penduduk.balon.emot(n, "pusing")
 			_rasa(n, "takut", 0.6)
-			_saksi(n.pos, [n], Db.drama.tertabrak.saksi.slice(1, 2), "terkejut")], ["tunggu", 0.8], ["kata", n, d.korban, 1.6],
+			_saksi(n.pos, [n], Db.drama.tertabrak.saksi.slice(1, 2), "kaget")], ["tunggu", 0.8], ["kata", n, d.korban, 1.6],
 		["lalu", func(): _sopir_datang(n, m)],
 		["bantu", n, Db.t("Bantu dan tengahi"), "jabat", func():
 			w.player.play_action("raih", 1.0)
@@ -622,7 +623,7 @@ func tertabrak(n: Warga) -> void:
 			gerak(n, "jatuh")
 			w.fx.burst("ui/debu", n.pos, 6, Color.WHITE, 46.0, 0.5, 10.0)
 			w.penduduk.balon.emot(n, "pusing", 2.4)
-			_rasa(n, "takut", 0.8)], ["tunggu", 0.8], ["kata", n, d.korban, 0.8], ["lalu", func(): _saksi(n.pos, [n], d.saksi, "terkejut")],
+			_rasa(n, "takut", 0.8)], ["tunggu", 0.8], ["kata", n, d.korban, 0.8], ["lalu", func(): _saksi(n.pos, [n], d.saksi, "kaget")],
 		["bantu", n, Db.t("Berhenti dan tolong"), "kesehatan", func():
 			if w.player.vehicle != "": w.dismount()
 			cabang([["dialog", func(ui):

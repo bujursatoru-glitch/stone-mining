@@ -44,6 +44,7 @@ func siapkan(world: World) -> void:
 	for b in Db.map.benda:
 		if b[0] in ["bangku", "kursi_kafe"]:             # kursi kafe hanya muat satu orang
 			_bangku.append([Vector2(b[1], b[2]), [null, null], b[0] == "bangku"])
+		elif b[0] == "duo_sofa": _bangku.append([Vector2(b[1], b[2] + 1), [null, null], true])
 	for d in Db.npcs:
 		w.npcs.append(_buat(d, true))
 	var ke := {}

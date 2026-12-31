@@ -13,6 +13,7 @@ const PELAYAN := ["pedagang", "toko", "kopdes", "medis", "kantin"]
 
 var p: Penduduk
 var jalan: Array = []             ## {a, b, baris, i, sisa, gosip, hasil}
+var panggung := Vector2.INF       ## titik adegan yang sedang ditonton orang; di sekitarnya tidak ada yang mengobrol sendiri
 var _waktu := 0.0
 var _cari := 0.8
 var _seru := 3.0
@@ -75,6 +76,18 @@ func putus(n: Warga) -> void:
 			_akhir(c)
 
 
+## Sedang mengobrol atau menyimak salah satu obrolan ini.
+func sedang(n: Warga) -> bool:
+	return jalan.any(func(c): return c.i >= 0 and (c.a == n or c.b == n or n in c.get("lain", [])))
+
+
+## Ada adegan di sekitar titik ini: yang sedang mengobrol di dekatnya berhenti dan ikut menonton.
+func beri_panggung(at: Vector2) -> void:
+	panggung = at
+	for c in jalan:
+		if c.i >= 0 and c.a.pos.distance_to(at) < 240.0: _akhir(c)
+
+
 # ---------------------------------------------------------------- mencari pasangan
 func _mulai(s: GameState) -> void:
 	var siap := p.tampak.filter(func(n): return n.bebas() and _waktu >= _orang.get(n.id, 0.0) and not _ramai(n.pos))
@@ -107,7 +120,7 @@ static func _dilayani(a: Warga, b: Warga) -> bool:
 
 ## Di kerumunan yang sama cukup satu percakapan, supaya balonnya terbaca dan orangnya tetap terlihat.
 func _ramai(at: Vector2) -> bool:
-	return p.balon.sesak(at) or jalan.any(func(c: Dictionary) -> bool: return c.i >= 0 and absf(c.a.pos.x - at.x) < 150.0 and absf(c.a.pos.y - at.y) < 90.0)
+	return at.distance_to(panggung) < 240.0 or p.balon.sesak(at) or jalan.any(func(c: Dictionary) -> bool: return c.i >= 0 and absf(c.a.pos.x - at.x) < 150.0 and absf(c.a.pos.y - at.y) < 90.0)
 
 
 ## Naskah yang cocok untuk dua orang ini sekarang. Kembali {} kalau tidak ada yang pantas.
@@ -115,6 +128,7 @@ func pilih(s: GameState, a: Warga, b: Warga) -> Dictionary:
 	var akrab := Sosial.akrab(s, a.id, b.id)
 	var tb := _tanda(b)
 	var tempat := NpcLogic.pokok(a.place)
+	var duo := a.id in Dramok.DUO and b.id in Dramok.DUO   # dua sahabat itu punya bahan obrolannya sendiri, tidak berbasa-basi
 	var calon := []
 	var jumlah := 0.0
 	for i in 3:
@@ -128,6 +142,7 @@ func pilih(s: GameState, a: Warga, b: Warga) -> Dictionary:
 					break
 			if j < 0 or _waktu < _naskah.get(c.id, 0.0):
 				continue
+			if duo and not (c.id as String).begins_with("duo"): continue
 			var ketus := (c.id as String).begins_with("ms")
 			if ketus != (akrab <= Sosial.MUSUH) and (ketus or i > 0 or j > 0):
 				continue                                  # yang sedang bermusuhan tidak basa-basi, dan hanya mereka yang ketus
@@ -158,7 +173,7 @@ func pilih(s: GameState, a: Warga, b: Warga) -> Dictionary:
 
 ## Yang periang melucu kepada orang yang dikenalnya.
 func _lelucon(s: GameState, a: Warga, b: Warga) -> Dictionary:
-	if Batin.sifat(a.id, "ceria") < 0.5 or Sosial.akrab(s, a.id, b.id) < 5.0 or a.gaya == "tamu" or b.gaya == "tamu":
+	if Batin.sifat(a.id, "ceria") < 0.5 or Sosial.akrab(s, a.id, b.id) < 5.0 or a.gaya == "tamu" or b.gaya == "tamu" or a.id in Dramok.DUO and b.id in Dramok.DUO:
 		return {}
 	var l := range(Db.batin.lelucon.size()).filter(func(i): return _waktu >= _naskah.get("lu%d" % i, 0.0))
 	if l.is_empty():

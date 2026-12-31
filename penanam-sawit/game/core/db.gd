@@ -48,6 +48,8 @@ var kiat: Array                      ## kiat di layar masuk dunia: data/kiat.jso
 var bicara: Dictionary               ## jawaban percakapan bebas: data/bicara.json
 var toktok: Dictionary               ## video, akun, dan komentar aplikasi TokTok: data/toktok.json
 var paham: Dictionary                ## kamus untuk mengerti ketikan pemain: data/paham.json
+var dramok: Dictionary               ## adegan Reza Auditore dan Ladesh Gimank: data/dramok.json
+var suara_duo: Dictionary            ## takarir dan lama voice line mereka: data/suara_duo.json
 var drama: Dictionary                ## kalimat adegan kecil antarwarga: data/drama.json
 var drivers: Dictionary              ## sopir dan pekerjaannya: data/sopir.json
 var badan: Dictionary                ## makanan, menu kafe, layanan laundry: data/badan.json
@@ -152,6 +154,8 @@ func _load_all() -> void:
 	skin = _translated(load_json("skin"))
 	drivers = _translated(load_json("sopir"))
 	toktok = _translated(load_json("toktok"))
+	dramok = _translated(load_json("dramok"))
+	suara_duo = _translated(load_json("suara_duo"))
 	bicara = _translated(load_json("bicara"))
 	sinema = _translated(load_json("sinema"))
 	kiat = _translated(load_json("kiat"))

@@ -112,6 +112,10 @@ static func _sebutan(t: String, o: Dictionary) -> void:
 			if k.length() >= 3 and k.length() > paling and _kena(t, k):
 				paling = k.length()
 				o.orang = d.id
+	for k in ["auditore", "ladesh", "gimank"]:              # dua sahabat itu sering disebut nama depannya atau belakangnya saja
+		if paling < k.length() and _kena(t, k):
+			paling = k.length()
+			o.orang = "auditore" if k == "auditore" else "ladesh"
 	paling = 0
 	for id in Db.places:
 		if Db.places[id] is Dictionary:

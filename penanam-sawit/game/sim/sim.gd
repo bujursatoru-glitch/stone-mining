@@ -124,6 +124,7 @@ func _hour() -> void:
 	Cerita.periksa(self)
 	Hp.jam(self)
 	Toktok.jam(self)
+	if not _tidur: Dramok.jam(self)
 	if _tidur:
 		Kejadian.maju(self)
 	s.basah = WeatherLogic.wetness(s)

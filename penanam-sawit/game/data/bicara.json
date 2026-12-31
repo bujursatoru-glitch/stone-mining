@@ -985,6 +985,7 @@
   ]
  },
  "tahu": [
+  {"id": "duo_dramok", "kunci_kata": ["dramok", "galon", "ladesh", "gimank", "auditore"], "jawab": ["Kalau soal galon, tanya rumah kembar di seberang Kopi Senja. Dengar dulu bunyinya, baru mendekat.", "Reza Auditore dan Ladesh itu tontonan gratis. Tiap hari judulnya beda, pemainnya tetap.", "Mereka itu bertengkar soal kecil supaya yang besar tidak sempat jadi masalah. Pintar sebenarnya."]},
   {
    "id": "panen",
    "kunci_kata": [
