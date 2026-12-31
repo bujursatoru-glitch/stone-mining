@@ -325,6 +325,31 @@ func uji_pintu_atau_angkot() -> bool:
 	return true
 
 
+
+## Sesudah tidur atau memuat, kendaraan yang bertumpuk di halte hanya bergeser sedikit, tidak terlempar ke rute lamanya.
+func uji_halte_tidak_terlempar() -> bool:
+	await _dunia(9.0)
+	var t := w.traffic
+	var a: Mobil = t.per_id["angkot_desa"]
+	var b: Mobil = t.per_id["ojek"]
+	_jalan(90.0, func(_dt): return a.st == "jalan" and a.at > 700.0)          # menempuh rute dulu supaya punya jejak perjalanan
+	yes(a.line.size() > 1, "angkotnya sempat berjalan")
+	t.atur_ulang()
+	a.st = "singgah"
+	a.wait = 12.0
+	b.st = "singgah"
+	b.wait = 12.0
+	b.pos = a.pos + Vector2(6, 0)
+	b.ang = a.ang
+	a.lekat = 0.0
+	b.lekat = 0.0
+	var dari := a.pos
+	_lihat(dari)
+	_jalan(0.5)
+	yes(a.pos.distance_to(dari) < 400.0 and b.pos.distance_to(dari) < 400.0, "tetap di haltenya, bergeser %.0f dan %.0f" % [a.pos.distance_to(dari), b.pos.distance_to(dari)])
+	return true
+
+
 ## Halte di depan kantor kabupaten saat halamannya dipakai aksi damai: angkutan berhenti di lajurnya, tidak masuk ke barisan warga.
 func uji_halte_saat_acara() -> bool:
 	await _dunia(9.2)

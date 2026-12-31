@@ -110,6 +110,8 @@ func atur_ulang() -> void:
 		_angkat(m)
 		m.penumpang.clear()
 		m.st = "luar"
+		m.line = PackedVector2Array()                # rute lamanya tidak berlaku lagi: kalau tersisa, ia bisa terlempar ke sana saat dimundurkan
+		m.at = 0.0
 		m.v = 0.0
 		m.salip = 0.0
 		m.mau_salip = 0.0
