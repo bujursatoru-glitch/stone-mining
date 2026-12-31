@@ -109,7 +109,7 @@ func _process(delta: float) -> void:
 
 func _gambar() -> void:
 	var isi: Array = []
-	var urut := _balon.duplicate()
+	var urut := _balon.filter(func(b): return is_instance_valid(b.n))      # tamu yang baru saja pulang sudah tidak ada saat gambar ini dibuat
 	urut.sort_custom(func(a, b): return a.n.position.y > b.n.position.y)
 	for e in urut:
 		var kaki: Vector2 = e.n.position - Vector2(0, (e.n.tinggi() if e.n.has_method("tinggi") else 52.0) + 8.0)
