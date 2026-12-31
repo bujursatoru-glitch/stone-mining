@@ -4,7 +4,7 @@ extends LapanganUji
 
 const DARI := {"halaman": "duo_halaman", "kafe": "kafe", "warung": "warung", "jalan": "lapangan", "rumah": "duo_halaman"}
 const LANGKAH := {"suara": 3, "kata": 3, "gerak": 3, "gaya": 3, "emot": 3, "hadap": 3, "tunggu": 2, "bunyi": 2, "ke": 2, "rapat": 1, "kejar": 4, "luncur": 5, "banting": 2, "galon": 5, "taruh": 2, "runtuh": 3,
-	"benda": 3, "angkut": 1, "saksi": 2, "ramai": 3, "bantu": 5, "tanya": 4, "nilai": 2, "cabang": 2, "pemain": 3, "duduk": 1, "tawa_santai": 1, "acak": 2, "ulang": 3, "jika": 3}
+	"benda": 3, "angkut": 1, "saksi": 2, "ramai": 3, "bantu": 5, "tanya": 4, "nilai": 2, "cabang": 2, "pemain": 3, "duduk": 1, "tawa_santai": 1, "acak": 2, "ulang": 3, "jika": 3, "urut": 3, "jalan": 4, "film": 1, "ledak": 2}
 
 var d: Duo
 
@@ -93,6 +93,12 @@ func _periksa(l: Array, a: Dictionary, apa: String, orang: Array) -> int:
 			"acak":
 				for i in range(1, x.size()): n += _periksa(x[i], a, apa, orang)
 			"ulang": n += _periksa(x[2], a, apa, orang)
+			"urut":
+				n += _periksa(x[2].map(func(y): return y.slice(1)), a, apa, orang)
+				var lalu := 0.0
+				for y in x[2]:
+					yes(float(y[0]) >= lalu and float(y[0]) < float(x[1]), "%s: detik %s berurutan" % [apa, y[0]])
+					lalu = float(y[0])
 			"jika": n += _periksa(x[2], a, apa, orang) + (_periksa(x[3], a, apa, orang) if x.size() > 3 else 0)
 			"suara":
 				for id in (["auditore"] if x[1] == "r" else (["ladesh"] if x[1] == "l" else [Dramok.HURUF[a.sendiri[0]]])):
@@ -139,25 +145,10 @@ func uji_naskah() -> bool:
 	yes(per.harian >= 13 and per.gimmick >= 6 and per.rahasia >= 5, "jumlah adegan %s" % per)
 	yes(gerak.size() >= 25, "%d macam gerak dipakai" % gerak.size())
 	yes(kalimat.size() >= 250, "%d ucapan" % kalimat.size())
-	for x in Db.suara_duo:                                 # setiap takarir punya berkasnya
-		for k in Db.suara_duo[x]:
-			var p := "res://audio/duo/%s_%s.ogg" % [x, k]
-			yes(ResourceLoader.exists(p) and absf((load(p) as AudioStream).get_length() - float(Db.suara_duo[x][k][1])) < 0.15, "suara %s_%s ada dan lamanya cocok" % [x, k])
-		for k in Duo.SUKU: yes(ResourceLoader.exists("res://audio/duo/%s_suku_%s.ogg" % [x, k]), "suku kata %s %s" % [x, k])
-	for x in Db.suara_asli:                                # rekaman asli, kalau sedang dipasang
-		if x == "bunyi":
-			for k in Db.suara_asli.bunyi:
-				for i in int(Db.suara_asli.bunyi[k]): yes(ResourceLoader.exists("res://audio/duo_asli/%s.ogg" % (k if i == 0 else "%s_%d" % [k, i])), "bunyi asli %s %d" % [k, i])
-			continue
-		for k in Db.suara_asli[x]:
-			for e in Db.suara_asli[x][k]:
-				var p := "res://audio/duo_asli/%s.ogg" % e[0]
-				yes(ResourceLoader.exists(p) and absf((load(p) as AudioStream).get_length() - float(e[2])) < 0.15, "rekaman %s ada dan lamanya cocok" % e[0])
-		for k in Duo.SUKU: yes(ResourceLoader.exists("res://audio/duo_asli/%s_suku_%s.ogg" % [x, k]), "suku kata asli %s %s" % [x, k])
-	for id_ in Dramok.DUO:                                 # setiap permintaan suara ada jawabannya, dengan atau tanpa rekaman
-		for k in Db.suara_duo[id_]:
-			var e: Array = d.w.duo.klip(id_, k)
-			yes(e.size() == 3 and e[1] != "" and float(e[2]) > 0.0 and (e[0] == "" or ResourceLoader.exists("res://audio/%s.ogg" % Sfx.duo(e[0]))), "%s %s: %s" % [id_, k, e])
+	for x in Db.suara_duo:                                 # ucapan singkat: balon saja, tidak ada suara potongan
+		for k in Db.suara_duo[x]: yes(Duo.ucapan(x, k).size() == 2 and Duo.ucapan(x, k)[0] != "" and float(Duo.ucapan(x, k)[1]) > 0.3, "ucapan %s %s" % [x, k])
+	for f in DirAccess.get_files_at("res://audio/duo"): yes(not f.begins_with("auditore") and not f.begins_with("ladesh"), "tidak ada suara potongan: " + f)
+	for a in Db.dramok.adegan: yes(not (a.judul as String).contains("Galon") and not (a.judul as String).contains("Gimmick"), a.judul + ": tentang dramoknya, bukan galonnya")
 	for a in Db.dramok.pancing:
 		yes(Art.has("ikon/" + Db.dramok.pancing[a].ikon), "pancingan %s punya ikon" % a)
 		if Db.dramok.pancing[a].has("adegan"): yes(id.has(Db.dramok.pancing[a].adegan), "pancingan %s memicu adegan yang ada" % a)
@@ -201,7 +192,7 @@ func _mainkan(dari: int, sampai: int) -> void:
 			var t := _tonton(95.0, func():
 				amati.call()
 				galon[0] = maxi(galon[0], d.galon.size()))
-			yes(t > 3.0 and t < 75.0, "%s%s: selesai dalam %.1f detik" % [a.id, "/" + k if k != "" else "", t])
+			yes(t > 3.0 and t < (85.0 if a.id == "dramok" else 75.0), "%s%s: selesai dalam %.1f detik" % [a.id, "/" + k if k != "" else "", t])
 			if k != "": yes(ditolong[0], "%s/%s: pemain sempat ikut" % [a.id, k])
 			yes(anim.size() >= (1 if a.di == ["rumah"] else 3) if a.has("di") else anim.size() >= 2, "%s: bergerak, bukan hanya bicara: %s" % [a.id, anim.keys()])
 			yes(Dramok.siap(w.sim.s).kabar.size() == 1 and w.sim.s.dramok.kabar[0][1] == a.id, a.id + ": tercatat")
@@ -211,27 +202,120 @@ func _mainkan(dari: int, sampai: int) -> void:
 
 
 func uji_adegan_1() -> bool:
-	await _mainkan(0, 9)
+	await _mainkan(0, 10)
 	return true
 
 
 func uji_adegan_2() -> bool:
-	await _mainkan(9, 18)
+	await _mainkan(10, 19)
 	return true
 
 
 func uji_adegan_3() -> bool:
-	await _mainkan(18, 30)
+	await _mainkan(19, 31)
 	return true
 
 
 func uji_adegan_4() -> bool:
-	await _mainkan(30, 99)
+	await _mainkan(31, 99)
+	return true
+
+
+# ---------------------------------------------------------------- DRAMOK dan filmnya
+## Adegan utamanya: berjalan menurut detiknya, keduanya benar-benar bergerak, dan muncul sendiri saat pemain pertama kali mendekat.
+func uji_dramok() -> bool:
+	await _siap()
+	var s := w.sim.s
+	s.dramok = {}
+	d.otomatis = not FilmDramok.ada()
+	_panggung(Dramok.def("dramok"))
+	d._jeda = 9999.0
+	if FilmDramok.ada(): d.coba("dramok")
+	else: _maju(4.0)
+	eq(d.kini.get("id", ""), "dramok", "dimainkan saat pertama kali didekati")
+	yes(Dramok.siap(s).isyarat.has("dramok"), "tidak diputar otomatis dua kali")
+	d.otomatis = false
+	var ucap := {}
+	var anim := {}
+	var jauh := [0.0, 0.0]
+	var asal := [Vector2.INF, Vector2.INF]
+	var urut := {"mulai": -99.0, "akhir": 0.0, "bantu": false, "goyang": 0.0}
+	var jam := [0.0]
+	var t := _tonton(100.0, func():
+		jam[0] += 0.1
+		if d.kini.is_empty(): return
+		urut.goyang = maxf(urut.goyang, w._shake)
+		if d.kini.has("urut") and d.kini.l[d.kini.i][0] == "urut":
+			if urut.mulai < -90.0:
+				urut.mulai = jam[0] - d.kini.t
+				asal[0] = d.r.pos
+				asal[1] = d.l.pos
+			urut.akhir = jam[0]
+			anim[d.r.anim] = true
+			anim[d.l.anim] = true
+			jauh[0] = maxf(jauh[0], d.r.pos.distance_to(asal[0]))
+			jauh[1] = maxf(jauh[1], d.l.pos.distance_to(asal[1]))
+			urut.bantu = urut.bantu or not d.kini.bantu.is_empty()
+		for b in w.penduduk.balon._balon: ucap[" ".join(b.baris)] = true)
+	yes(t > 60.0, "sampai selesai: %.1f detik" % t)
+	yes(absf(urut.akhir - urut.mulai - 66.4) < 1.5, "bagian utamanya %.1f detik, sama dengan rekamannya" % (urut.akhir - urut.mulai))
+	yes(anim.size() >= 18, "%d macam gerak: %s" % [anim.size(), anim.keys()])
+	yes(jauh[0] > 40.0 and jauh[1] > 70.0, "berpindah tempat: Reza %.0f, Ladesh %.0f" % jauh)
+	yes(ucap.size() >= 24, "%d ucapan terlihat" % ucap.size())
+	yes(ucap.has("Kamu yang gila!") and ucap.has("Gila kamu!"), "adu mulutnya lengkap")
+	eq(urut.bantu, FilmDramok.ada(), "tombol menonton dari dekat hanya ada kalau filmnya ada")
+	yes(int(Dramok.siap(s).lihat.get("dramok", 0)) == 1, "tercatat ditonton")
+	_bersih("dramok")
+	eq(Sfx.redam, 1.0, "musiknya kembali")
+	# dihentikan di tengah
+	_panggung(Dramok.def("dramok"))
+	d.coba("dramok")
+	_maju(12.0)
+	yes(d.sibuk(), "berjalan lagi")
+	d.batal()
+	_bersih("dramok dihentikan")
+	eq(Sfx.redam, 1.0, "musiknya kembali sesudah dihentikan")
+	return true
+
+
+## Film layar penuh: hanya ada kalau berkasnya dipasang. Terbuka sekali saat pertama mendekat, bisa dilewati, dan bisa ditonton lagi.
+func uji_film() -> bool:
+	await _siap()
+	var s := w.sim.s
+	eq(FilmDramok.ada(), FileAccess.file_exists("res://data/film_dramok.json"), "ada kalau berkasnya dipasang")
+	if not FilmDramok.ada(): return true
+	yes(Db.film.takarir.size() >= 20, "takarirnya lengkap")
+	var lalu := 0.0
+	for x in Db.film.takarir:
+		yes(float(x[0]) >= lalu and float(x[1]) > float(x[0]) and float(x[1]) <= float(Db.film.lama) and x[2] in ["r", "l"] and x.size() == 5, "takarir %s" % [x])
+		lalu = float(x[0])
+	var a: AudioStream = load("res://audio/%s.ogg" % Duo.REKAMAN)
+	yes(absf(a.get_length() - 66.5) < 0.3, "suaranya utuh %.2f detik" % a.get_length())
+	var minta := [0]
+	w.minta.connect(func(k, _id): if k == "film": minta[0] += 1)
+	s.dramok = {}
+	_panggung(Dramok.def("dramok"))
+	_maju(2.0)
+	eq(minta[0], 0, "uji lain tidak terganggu film")
+	d.otomatis = true
+	_panggung(Dramok.def("dramok"))
+	d.batal()
+	_maju(1.0)
+	yes(minta[0] >= 1, "diminta terbuka saat pertama kali mendekat")
+	d.film_mulai()
+	minta[0] = 0
+	_maju(3.0)
+	eq(minta[0], 0, "tidak terbuka sendiri dua kali")
+	d.film_usai(false)
+	eq(Dramok.siap(s).lihat.size(), 0, "dilewati: belum dihitung ditonton")
+	d.film_usai(true)
+	eq(int(Dramok.siap(s).lihat.get("dramok", 0)), 1, "ditonton sampai habis: tercatat")
 	return true
 
 
 # ---------------------------------------------------------------- hidup sendiri
 ## Sehari penuh mengikuti mereka dari jauh tanpa menyentuh apa pun: adegannya muncul sendiri, beragam, dan tidak mengulang yang baru saja selesai.
+## Batas banyaknya dari delapan benih acak: 9 sampai 14 adegan, tergantung apakah DRAMOK yang panjang ikut muncul.
 func uji_mandiri() -> bool:
 	await _siap(8.0)
 	var s := w.sim.s
@@ -257,7 +341,7 @@ func uji_mandiri() -> bool:
 		if k == "": diam += 0.1
 		if d.kini.has("dialog") and d.kini.get("jawab", "") == "": d.jawab("salah")
 		lalu = k
-	yes(urut.size() >= 12, "%d adegan muncul sendiri: %s" % [urut.size(), urut])
+	yes(urut.size() >= 9, "%d adegan muncul sendiri: %s" % [urut.size(), urut])
 	var macam := {}
 	for k in urut: macam[k] = true
 	yes(macam.size() >= urut.size() * 0.7, "beragam: %d macam dari %d" % [macam.size(), urut.size()])
@@ -344,14 +428,14 @@ func uji_pancing() -> bool:
 	# pancingan yang memicu adegan utuh
 	s.dramok = {}
 	s.sekali.clear()
-	_panggung(Dramok.def("galon"))
-	d.pancing(d.l, Dramok.pancing(s, "ladesh", "galon"))
+	_panggung(Dramok.def("dramok"))
+	d.pancing(d.l, Dramok.pancing(s, "ladesh", "dramok"))
 	var n := 0
 	while not d.sibuk() and n < 80:
 		_maju(0.1)
 		await get_tree().create_timer(0.06).timeout
 		n += 1
-	eq(d.kini.get("id", ""), "galon", "menyebut galon memancing bantingan galon")
+	eq(d.kini.get("id", ""), "dramok", "menyebut dramok memancing DRAMOK")
 	_tonton()
 	return true
 

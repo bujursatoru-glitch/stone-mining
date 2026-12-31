@@ -94,12 +94,22 @@ func _ready() -> void:
 			elif nm in ["reza_bicara", "reza_pancing", "ladesh_galon", "dramok"]:       # menu interaksi Reza dan Ladesh
 				var x := "ladesh" if nm == "ladesh_galon" else "auditore"
 				Game.sim.s.relations[x] = 60.0
-				for k in ["galon", "kejar_tv", "tatapan", "debat", "sekampung"]: Dramok.catat(Game.sim.s, k, true)
+				for k in ["dramok", "galon", "kejar_tv", "tatapan", "debat", "sekampung"]: Dramok.catat(Game.sim.s, k, true)
 				if nm == "dramok": ui.window([HalDramok.new()], 0, Vector2(470, 320))
 				elif nm == "reza_bicara": main._talk(x)
 				elif nm == "reza_pancing": main._pancing(x)
-				else: main._terpancing(x, "galon")
+				else: main._terpancing(x, "dramok")
 				await _wait(120)
+			elif nm == "film_dramok":                      # film_dramok detik:12, film_dramok akhir, atau film_dramok utuh
+				main.dramok()
+				await _wait(20)
+				var f: FilmDramok = ui.stack[-1]
+				for x in a:
+					if x.begins_with("detik:"):
+						f._putar.stream_position = float(x.substr(6))
+						await get_tree().create_timer(1.0).timeout
+				if a.has("akhir"): f._habis()
+				while a.has("utuh") and not f.tamat: await get_tree().process_frame       # direkam dengan --write-movie
 			elif nm == "duofilm":
 				await _duo_film(main, a)
 				return
@@ -380,7 +390,7 @@ func _duo(main: Node, id: String, a: PackedStringArray) -> void:
 		for i in 4: taruh.call(w.penduduk.per_id[["lisya", "andi", "dimas", "vina"][i]], Vector2(-120 + i * 66 + (40 if i > 1 else 0), 20 + (i % 2) * 14))
 	await _wait(12)
 	d._jeda = 999.0
-	main.ui.visible = false
+	main.ui.visible = a.has("hud")
 	print("mulai ", d.coba(id), " ", d.konteks(), " ", [d.r, d.l].map(func(n): return [d.siap_main(n, true), n.visible, n.inside, n.tugas, n.cakap, n.mode, n.anim]))
 	var potong := []
 	var skala: float = get_viewport().get_visible_rect().size.x / w.view.size.x

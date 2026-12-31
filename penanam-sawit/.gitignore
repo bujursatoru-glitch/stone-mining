@@ -8,6 +8,9 @@ __pycache__/
 *.jks
 *kata-sandi*
 *.apk
-# rekaman suara orang: hanya di komputer pembuatnya, tidak diunggah
+# rekaman suara orang dan film DRAMOK: hanya di komputer pembuatnya, tidak diunggah
+game/film/
+game/audio/dramok_penuh.ogg*
+game/data/film_dramok.json
 game/audio/duo_asli/
 game/data/suara_duo_asli.json

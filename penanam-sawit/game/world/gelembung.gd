@@ -7,7 +7,6 @@ const UKURAN := 11
 const MAKS := 4
 
 var view := Rect2(0, 0, 640, 360)
-var bunyi := Callable()             ## bunyi(orang, teks): dipanggil untuk setiap ucapan, dipakai yang punya suara sendiri
 var _balon: Array = []            ## {n, baris, ukur, sisa, lama, warna}
 var _emot: Array = []              ## {n, i: ikon, s: sisa, l: lama}: tanda perasaan di atas kepala
 var _teks: Array = []             ## {t, p, l, m, c}
@@ -25,7 +24,6 @@ func _init() -> void:
 
 ## Ucapan di atas kepala `n`. Kembali lama tampilnya dalam detik.
 func ucap(n: Node2D, teks: String, lama := 0.0, warna := Color("f8f0da")) -> float:
-	if bunyi.is_valid(): bunyi.call(n, teks)
 	for i in range(_balon.size() - 1, -1, -1):
 		if _balon[i].n == n:
 			_balon.remove_at(i)

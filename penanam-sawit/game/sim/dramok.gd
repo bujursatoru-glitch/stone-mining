@@ -191,7 +191,7 @@ static func tingkat(s: GameState, id: String) -> String:
 	return "akrab" if t >= 40.0 else ("kenal" if t >= 10.0 else "baru")
 
 
-## Reaksi atas pancingan pemain: {teks, raut, suara, gerak, adegan}. Berbeda menurut orangnya, kedekatannya, suasananya, dan sudah berapa kali dipancing hari ini.
+## Reaksi atas pancingan pemain: {teks, raut, gerak, adegan}. Berbeda menurut orangnya, kedekatannya, suasananya, dan sudah berapa kali dipancing hari ini.
 static func pancing(s: GameState, id: String, apa: String) -> Dictionary:
 	var x := "r" if id == DUO[0] else "l"
 	var d: Dictionary = Db.dramok.pancing[apa]
@@ -200,13 +200,13 @@ static func pancing(s: GameState, id: String, apa: String) -> Dictionary:
 	Layanan.tandai(s, "pancing_" + id)
 	s.sekali["pancingkali_" + id] = kali
 	s.bump("dramok_pancing")
-	if kali > 4: return {"teks": _satu(s, Db.dramok.bosan[x], id), "raut": "marah", "suara": "kesal", "gerak": "kesal", "adegan": "", "bosan": true}
+	if kali > 4: return {"teks": _satu(s, Db.dramok.bosan[x], id), "raut": "marah", "gerak": "kesal", "adegan": "", "bosan": true}
 	var r: Dictionary = d[x]
 	var t: String = "ngambek" if suasana(s) == "ngambek" and r.has("ngambek") else tingkat(s, id)
 	if not r.has(t): t = "kenal"
 	nilai(s, d.get("hasil", {}))
 	Hubungan.tambah(s, id, 0.8 if kali <= 2 else 0.0, 0.0)
-	return {"teks": r[t][(s.day + kali) % r[t].size()], "raut": r.get("raut", "senang"), "suara": r.get("suara", "komentar"), "gerak": r.get("gerak", "tawa"), "adegan": d.get("adegan", ""), "bosan": false}
+	return {"teks": r[t][(s.day + kali) % r[t].size()], "raut": r.get("raut", "senang"), "gerak": r.get("gerak", "tawa"), "adegan": d.get("adegan", ""), "bosan": false}
 
 
 ## Rapikan simpanan yang berasal dari versi lain: adegan yang sudah tidak ada dibuang.

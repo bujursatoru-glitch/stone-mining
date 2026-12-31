@@ -1,15 +1,17 @@
 class_name Duo
 extends Drama
 ## Panggung Reza Auditore dan Ladesh Gimank. Naskahnya dari data/dramok.json, pilihannya dari Dramok, langkah dasarnya dari Drama.
-## Adegan berjalan sendiri di mana pun keduanya terlihat; pemain boleh menonton, ikut campur, atau lewat saja.
+## Adegan berjalan sendiri di mana pun keduanya terlihat; pemain boleh menonton, ikut campur, atau lewat saja. Ucapannya berupa balon:
+## tidak ada suara potongan. Satu-satunya suara mereka ialah rekaman utuh adegan DRAMOK, kalau berkasnya dipasang (lihat FilmDramok).
 ##
 ## Pelaku: "r" Reza, "l" Ladesh, "w" warga terdekat, "p" pemain. Titik: "r", "r+40,0", "sofa_a" (tempat duo_sofa_a), atau nama tempat.
-## Langkah: suara, kata, gerak, emot, hadap, tunggu, bunyi, ke, rapat, kejar, luncur, banting, galon, benda, saksi, ramai, bantu, tanya, nilai, cabang,
+## Langkah: suara (ucapan singkat dari data/suara_duo.json), kata, gerak, emot, hadap, tunggu, bunyi, ke, rapat, kejar, luncur, banting, galon,
+## benda, saksi, ramai, bantu, tanya, nilai, cabang, urut (langkah menurut detiknya),
 ## serta acak, ulang, dan jika yang sudah diputuskan sebelum adegannya dimulai.
 
 const JEDA_ADEGAN := [15.0, 34.0]
 const JARAK_LIHAT := 250.0
-const SUKU := ["ba", "da", "ga", "ku", "la", "lo", "ma", "na", "ne", "ti", "wa", "ya"]
+const REKAMAN := "dramok_penuh"    ## suara utuh adegan DRAMOK, hanya ada di paket pribadi
 const LEPAS := 0.66                ## detik ke berapa galonnya lepas dari tangan
 const SEKALI := 1.08               ## lamanya satu bantingan
 
@@ -17,10 +19,8 @@ var r: Warga
 var l: Warga
 var galon: Array[Galon] = []
 var _diam := 0.0                   ## lama pemain berdiri menonton
-var _celoteh := {}                 ## id -> [sisa suku kata, detik ke suku berikutnya, keras]
-var _tadi := {}                    ## id -> rekaman terakhirnya, supaya tidak diputar dua kali berurutan
-var _bisu := false                 ## balon berikutnya sudah punya suara sendiri
 var _jendela := {}                 ## id -> titik di depan rumahnya, untuk bersuara dari dalam rumah
+var otomatis := true               ## DRAMOK boleh mulai sendiri saat pertama kali didekati. Uji mematikannya supaya bagian lain tidak terpotong
 var _umur := 0.0
 var _lihat := 0.0
 
@@ -28,6 +28,7 @@ var _lihat := 0.0
 func siapkan(world: World) -> void:
 	super(world)
 	saluran = "duo"
+	otomatis = not (Engine.get_main_loop() as SceneTree).root.has_meta("tes")
 	r = w.penduduk.per_id[Dramok.DUO[0]]
 	l = w.penduduk.per_id[Dramok.DUO[1]]
 	for n in [r, l]:
@@ -35,11 +36,10 @@ func siapkan(world: World) -> void:
 		j.position = Tempat.pintu(n.rumah) + Vector2(0, -8)
 		w.sorted.add_child(j)
 		_jendela[n.id] = j
-	w.penduduk.balon.bunyi = _berceloteh
 	_jeda = 8.0
 
 
-# ---------------------------------------------------------------- suara
+# ---------------------------------------------------------------- ucapan dan bunyi
 ## Kerasnya suara di titik itu menurut jaraknya dari pemain, 0 sampai 1.
 func keras(at: Vector2) -> float:
 	return clampf(1.25 - at.distance_to(w.player.pos) / 330.0, 0.0, 1.0)
@@ -49,73 +49,33 @@ func badan(n: Warga) -> Node2D:
 	return _jendela[n.id] if n.inside else n
 
 
-## Voice line untuk `kunci`, nama lengkap ("debat0") atau golongannya ("tawa"): [berkas, takarir, lama]. Kalau rekaman asli dipasang, hanya
-## itu yang dipakai: yang tidak ada rekamannya berkasnya kosong, jadi kalimatnya digumamkan dengan suku kata dari rekaman yang sama.
-func klip(id: String, kunci: String) -> Array:
-	var asli: Dictionary = Db.suara_asli.get(id, {})
-	for k in [kunci, kunci.rstrip("0123456789")]:
-		if not asli.has(k): continue
-		var isi: Array = asli[k]
-		if isi.is_empty(): break                                # sengaja dikosongkan: tidak ada rekaman yang artinya cocok
-		if isi.size() > 1: isi = isi.filter(func(e): return e[0] != _tadi.get(id, ""))
-		var e: Array = isi[randi() % isi.size()]
-		_tadi[id] = e[0]
-		return e
+## Ucapan singkat untuk `kunci`, nama lengkap ("debat0") atau golongannya ("tawa"): [teks, lama], atau [] kalau tidak ada.
+static func ucapan(id: String, kunci: String) -> Array:
 	var bank: Dictionary = Db.suara_duo.get(id, {})
 	var pilihan := [kunci] if bank.has(kunci) else bank.keys().filter(func(k): return (k as String).rstrip("0123456789") == kunci)
-	if pilihan.is_empty(): return []
-	var p: String = pilihan[randi() % pilihan.size()]
-	return ["%s_%s" % [id, p] if asli.is_empty() else "", bank[p][0], bank[p][1]]
+	return [] if pilihan.is_empty() else bank[pilihan[randi() % pilihan.size()]]
 
 
-## Mainkan satu voice line beserta takarirnya. Kembali lamanya.
-func suara(n: Warga, kunci: String, takarir := true) -> float:
-	var e := klip(n.id, kunci)
+## Tampilkan satu ucapan singkat. Kembali lamanya.
+func suara(n: Warga, kunci: String) -> float:
+	var e := ucapan(n.id, kunci)
 	if e.is_empty(): return 0.0
-	var b := badan(n)
-	var v := keras(b.position) * (0.45 if n.inside else 0.74)
-	_celoteh.erase(n.id)
-	if e[0] == "" and not takarir: _gumam(n.id, 4, v * 0.74, 1.0)
-	elif e[0] != "" and v > 0.03: Sfx.vokal(n.id, e[0], v)
-	if takarir:
-		_bisu = e[0] != ""
-		w.penduduk.balon.ucap(b, e[1], float(e[2]) + 0.5)
-		_bisu = false
-	return float(e[2])
+	w.penduduk.balon.ucap(badan(n), e[0], float(e[1]) + 0.5)
+	return float(e[1])
 
 
-## Setiap balon yang diucapkan mereka tanpa voice line disuarakan dengan suku kata acak bernada suaranya sendiri.
-func _berceloteh(n: Node2D, teks: String) -> void:
-	if _bisu or not (n == r or n == l or n in _jendela.values()): return
-	var id: String = (n as Warga).id if n is Warga else _jendela.find_key(n)
-	_gumam(id, clampi(int(teks.length() / 3.2), 2, 13), keras(n.position) * 0.55, 1.12 if teks.ends_with("?") else (1.08 if teks.ends_with("!") else 1.0))
-
-
-func _gumam(id: String, banyak: int, vol: float, akhir: float) -> void:
-	_celoteh[id] = [banyak, 0.0, vol, akhir]
-
-
-func _omong_kosong(delta: float) -> void:
-	for id in _celoteh.keys():
-		var c: Array = _celoteh[id]
-		c[1] -= delta
-		if c[1] > 0.0: continue
-		c[1] = randf_range(0.095, 0.15)
-		c[0] -= 1
-		if c[2] > 0.03: Sfx.vokal(id, "%s_suku_%s" % [id, SUKU[randi() % SUKU.size()]], c[2], (c[3] if c[0] < 2 else 1.0) * randf_range(0.94, 1.07))
-		if c[0] <= 0: _celoteh.erase(id)
+## Rekaman utuhnya sedang terdengar: bunyi galon dan bantingannya sudah ada di sana.
+func merekam() -> bool:
+	return kini.get("urut", {}).get("rekam", false)
 
 
 func bunyi(n: String, at: Vector2, k := 1.0) -> void:
 	var v := keras(at) * k * 0.8
-	if v <= 0.03: return
-	var macam := int(Db.suara_asli.get("bunyi", {}).get(n, 1))
-	Sfx.play(Sfx.duo(n if macam < 2 or randi() % macam == 0 else "%s_%d" % [n, 1 + randi() % (macam - 1)]), v, 0.05)
+	if v > 0.03 and not merekam(): Sfx.play("duo/" + n, v, 0.05)
 
 
 # ---------------------------------------------------------------- setiap bingkai
 func tick(delta: float) -> void:
-	_omong_kosong(delta)
 	for i in range(galon.size() - 1, -1, -1):
 		if not galon[i].tick(delta, w.player):
 			galon[i].queue_free()
@@ -136,6 +96,7 @@ func tick(delta: float) -> void:
 	if _cek > 0.0: return
 	_cek = 0.7
 	if not luang(): return
+	if perdana(d): return
 	if _diam > 3.0 and _jeda > 0.0 and _jeda < 26.0 and Dramok.boleh(w.sim.s, Dramok.def("hening"), konteks(true)):
 		coba("hening")
 	elif _jeda <= 0.0:
@@ -147,6 +108,17 @@ func tick(delta: float) -> void:
 func luang() -> bool:
 	var s := w.sim.s
 	return s.kejadian.is_empty() and not Tugas.ada(s) and (w.sinema == null or not w.sinema.aktif) and w.tumpang.m == null
+
+
+## Pertama kali pemain mendekat: DRAMOK diputar. Dengan filmnya kalau ada, kalau tidak dimainkan langsung di halaman mereka.
+func perdana(jarak: float) -> bool:
+	var s := w.sim.s
+	if not otomatis or jarak > 130.0 or not w.control or w.player.vehicle != "" or w.raga.sibuk() or Dramok.siap(s).isyarat.has("dramok"): return false
+	if FilmDramok.ada():
+		w.minta.emit("film", "")
+		return true
+	if konteks(true).di != "halaman": return false
+	return coba("dramok") != ""
 
 
 func _terlihat() -> bool:
@@ -221,6 +193,7 @@ func main(d: Dictionary) -> bool:
 	if d.has("sendiri"): peran["x"] = pelaku[0]
 	batal()
 	if not pelaku[0].inside: w.penduduk.obrolan.beri_panggung(pelaku[0].pos)
+	if d.id == "dramok": Dramok.siap(w.sim.s).isyarat["dramok"] = 1
 	mulai(d.id, pelaku, [])
 	kini["def"] = d
 	kini["peran"] = peran
@@ -239,11 +212,16 @@ func main(d: Dictionary) -> bool:
 ## Hentikan adegan dan bersihkan panggungnya.
 func batal() -> void:
 	if r == null: return
+	_hening()
 	super()
-	for n: Warga in [r, l]:
-		Sfx.vokal(n.id, "", 0.0)
-		_celoteh.erase(n.id)
 	_jeda = maxf(_jeda, 8.0)
+
+
+## Hentikan rekamannya dan kembalikan musik.
+func _hening() -> void:
+	if merekam():
+		Sfx.rekaman("")
+		Sfx.redam = 1.0
 
 
 func _lepas(n: Warga) -> void:
@@ -258,6 +236,7 @@ func _selesai() -> void:
 	var s := w.sim.s
 	var lihat := _lihat >= _umur * 0.5 and _lihat > 1.5
 	var baru: bool = lihat and not Dramok.siap(s).lihat.has(id)
+	_hening()
 	super()
 	Dramok.catat(s, id, lihat)
 	if lihat and not d.has("sendiri"): _obrolkan(id)
@@ -357,7 +336,7 @@ func _dialog(ui: Antarmuka, x: Array) -> Dialog:
 # ---------------------------------------------------------------- langkah khusus
 func _langkah(x: Array, baru: bool) -> bool:
 	var t: float = kini.t
-	var n: Variant = orang(x[1]) if x.size() > 1 and x[1] is String and x[0] in ["suara", "kata", "gerak", "gaya", "emot", "hadap", "luncur", "banting", "galon"] else null
+	var n: Variant = orang(x[1]) if x.size() > 1 and x[1] is String and x[0] in ["suara", "kata", "gerak", "gaya", "emot", "hadap", "luncur", "banting", "galon", "jalan", "ledak"] else null
 	match x[0]:
 		"suara":                           # ["suara", orang, voice line, tunggu]
 			if baru: kini["lama"] = suara(n, x[2])
@@ -396,6 +375,25 @@ func _langkah(x: Array, baru: bool) -> bool:
 			return true
 		"kejar": return _kejar(x, baru)
 		"luncur": return _luncur(n, x, baru)
+		"urut": return _urut(x, baru)
+		"jalan":                           # ["jalan", orang, x, y, gaya, laju]: di dalam urut, menuju titik dari tengah halaman
+			kini.urut.tuju[n] = [kini.urut.pusat + Vector2(float(x[2]), float(x[3])), x[4] if x.size() > 4 else "", float(x[5]) if x.size() > 5 else 62.0]
+			n.dikendali = true
+			return true
+		"ledak":                           # ["ledak", orang]: TV-nya jatuh dan semuanya berantakan
+			var at: Vector2 = n.pos + Vector2(8, 6)
+			for i in 26: w.fx.add("ui/debu", at + Vector2(randf_range(-10, 10), randf_range(-14, 2)), Vector2.from_angle(randf() * TAU) * randf_range(16, 92) - Vector2(0, 26), randf_range(0.5, 1.3), [Color("fff1c4"), Color("ffc14d"), Color("f0752b"), Color(0.25, 0.24, 0.27, 0.85)][i % 4])
+			for i in 3: w.fx.dust(at + Vector2(i * 14 - 14, 2))
+			bunyi("galon_runtuh", at)
+			w._shake = maxf(w._shake, 1.1 * keras(at))
+			var b := Art.sprite("duo/tv")
+			b.position = at.round()
+			w.sorted.add_child(b)
+			_barang.append(b)
+			return true
+		"film":                            # tombol untuk melihatnya dari dekat, kalau filmnya ada
+			if FilmDramok.ada(): kini.bantu = {"n": r, "teks": Db.t("Tonton dari dekat"), "ikon": "video", "cb": func(): w.minta.emit("film", "")}
+			return true
 		"banting": return _banting(n, int(x[2]) if x.size() > 2 else 1, baru)
 		"galon":                           # ["galon", orang, dorongan x, dorongan y, naik]
 			_lempar_galon(n.pos + Vector2(signf(float(x[2])) * 12.0, 1), Vector2(float(x[2]), float(x[3])), float(x[4]), 16.0)
@@ -519,14 +517,68 @@ func _luncur(n: Warga, x: Array, baru: bool) -> bool:
 	return true
 
 
+## ["urut", lama, [[detik, langkah...], ...]]: langkah menurut detiknya, untuk adegan yang geraknya mengikuti sebuah rekaman. Kalau rekamannya
+## dipasang, jamnya mengikuti rekaman itu dan ucapannya diambil dari takarirnya; yang dilewati hanya baris "kata" di naskah.
+func _urut(x: Array, baru: bool) -> bool:
+	if baru:
+		kini["urut"] = {"i": 0, "t": 0.0, "rekam": FilmDramok.ada(), "takarir": 0, "tuju": {}, "pose": {}, "banting": [], "pusat": Tempat.titik("duo_halaman") + Vector2(0, 4)}
+		if kini.urut.rekam: Sfx.rekaman(REKAMAN, 0.0)
+	var k: Dictionary = kini.urut
+	if k.rekam:
+		var dengar := keras(r.pos)
+		var kata_ke := Sfx.detik_rekaman()
+		if kata_ke >= 0.0 and absf(kata_ke - kini.t) > 0.1: kini.t = kata_ke
+		Sfx.keras_rekaman(dengar)
+		Sfx.redam = 1.0 - 0.85 * dengar
+		var isi: Array = Db.film.takarir
+		while k.takarir < isi.size() and kini.t >= float(isi[k.takarir][0]):
+			var e: Array = isi[k.takarir]
+			k.takarir += 1
+			if kini.t < float(e[1]): w.penduduk.balon.ucap(r if e[2] == "r" else l, e[4] if Fmt.en and e.size() > 4 else e[3], float(e[1]) - kini.t + 0.25)
+	var delta := clampf(kini.t - float(k.t), 0.0, 0.1)
+	k.t = kini.t
+	while k.i < x[2].size() and kini.t >= float(x[2][k.i][0]):
+		var y: Array = (x[2][k.i] as Array).slice(1)
+		k.i += 1
+		var n: Variant = orang(y[1]) if y.size() > 1 and y[1] is String else null
+		match y[0]:
+			"banting":
+				k.banting = [n, int(y[2]), kini.t]
+				k.tuju.erase(n)
+				n.dikendali = false
+				_banting(n, int(y[2]), true, kini.t)
+			"kata":
+				if not k.rekam: w.penduduk.balon.ucap(n, (y[2][randi() % y[2].size()] as String).format(kini.nama), float(y[3]) if y.size() > 3 else 0.0)
+			"gerak":
+				if k.tuju.has(n): k.pose[n] = y[2]
+				else: gerak(n, y[2])
+			_: _langkah(y, true)
+		if kini.is_empty(): return true
+	if not k.banting.is_empty() and _banting(k.banting[0], k.banting[1], false, k.banting[2]): k.banting = []
+	for n: Warga in k.tuju.keys():
+		var e: Array = k.tuju[n]
+		if n.kejar(e[0], delta, e[2], e[1]) < 5.0:
+			k.tuju.erase(n)
+			n.dikendali = false
+			n.face((l if n == r else r).pos - n.pos)
+			gerak(n, k.pose.get(n, "diam"))
+			k.pose.erase(n)
+		n.position = n.pos.round()
+	if kini.t < float(x[1]): return false
+	_hening()
+	k.rekam = false
+	for n: Warga in [r, l]: n.dikendali = false
+	return true
+
+
 ## Mengangkat lalu membanting galon `kali` kali. Bantingan terakhir membuatnya terlempar.
-func _banting(n: Warga, kali: int, baru: bool) -> bool:
+func _banting(n: Warga, kali: int, baru: bool, mulai_ := 0.0) -> bool:
 	if baru:
 		kini["banting"] = [0, false]
 		n.set_anim("banting")
 		n._hadap_kerja("banting")
 	var k: Array = kini.banting
-	var t: float = kini.t - k[0] * SEKALI
+	var t: float = kini.t - mulai_ - k[0] * SEKALI
 	if not k[1] and t >= LEPAS:
 		k[1] = true
 		var maju := n.facing() * Vector2(24, 14)
@@ -566,9 +618,8 @@ func _lempar_galon(at: Vector2, v: Vector2, naik: float, dari: float) -> void:
 
 
 # ---------------------------------------------------------------- pemain ikut campur
-## Reaksi atas pancingan: orangnya bersuara, bergaya, lalu kadang memancing adegan utuh.
+## Reaksi atas pancingan: orangnya bergaya, lalu kadang memancing adegan utuh.
 func pancing(n: Warga, h: Dictionary) -> void:
-	suara(n, h.suara, false)
 	if not n.cakap and n.path.is_empty(): n.aksi(h.gerak, 1.8)
 	if h.adegan != "" and kini.is_empty():
 		_jeda = 60.0
@@ -576,8 +627,18 @@ func pancing(n: Warga, h: Dictionary) -> void:
 			if kini.is_empty() and w.duo == self and coba(h.adegan) == "": _jeda = 6.0)
 
 
-## Sapaan bersuara saat pemain mengajak bicara.
-func sapa(id: String) -> void:
-	var n := r if id == r.id else l
-	var g: String = "kesal0" if Dramok.suasana(w.sim.s) == "ngambek" else (["komentar", "panggil", "cekikik"][randi() % 3] if Hubungan.teman(w.sim.s, id) >= 10.0 else ["komentar", "kaget0", "hening0"][randi() % 3])
-	suara(n, "komentar" if g == "panggil" else g, false)
+
+## Film DRAMOK dibuka: adegan di halaman berhenti, dan sesudah ditutup tidak diputar sendiri lagi.
+func film_mulai() -> void:
+	batal()
+	Dramok.siap(w.sim.s).isyarat["dramok"] = 1
+	_jeda = 20.0
+
+
+## Sesudah film ditonton sampai habis: keduanya masih terpingkal, dan yang lewat ikut tertawa.
+func film_usai(tamat: bool) -> void:
+	if not tamat: return
+	Dramok.catat(w.sim.s, "dramok", true)
+	for n: Warga in [r, l]:
+		if siap_main(n, true): n.aksi("ngakak", 4.0)
+	_obrolkan("dramok")

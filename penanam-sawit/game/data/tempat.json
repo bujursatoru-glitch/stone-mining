@@ -14,7 +14,7 @@
 "kios2": {"ikon": "pasar", "buka": [5, 18], "teks": "Pedagang kios menimbang apa saja asal jujur.", "layanan": [["jual_tbs", "pasar"]]},
 "kafe": {"ikon": "kafe", "buka": [8, 22], "teks": "Kopi Senja. Enam meja, satu gitar, dan lampu yang dinyalakan sebelum magrib.", "halaman": "kafe"},
 "rumah_auditore": {"ikon": "rumah", "teks": "Rumah Reza Auditore. Pintunya sering terbuka, orangnya sering terkejut."},
-"rumah_ladesh": {"ikon": "rumah", "teks": "Rumah Ladesh Gimank. Kalau terdengar bunyi galon, tunggu sebentar baru ketuk."},
+"rumah_ladesh": {"ikon": "rumah", "teks": "Rumah Ladesh Gimank. Kalau terdengar teriakan, tunggu sebentar baru ketuk."},
 "laundry": {"ikon": "laundry", "buka": [7, 19], "teks": "Laundry Lisya. Baju masuk kotor, keluar wangi, kaos kaki belum tentu berdua.", "halaman": "laundry"},
 "warung": {"ikon": "kopi", "buka": [6, 21]},
 "spbu": {"ikon": "bbm", "malam": true},

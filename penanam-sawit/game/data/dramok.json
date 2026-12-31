@@ -1,5 +1,42 @@
 {
   "adegan": [
+    {"id": "dramok", "judul": "DRAMOK", "jenis": "gimmick", "di": ["halaman"], "bobot": 2.6, "jeda": 18, "istirahat": 2.0, "tetap": true, "hasil": {"akur": 4, "skor": "l"}, "l": [
+      ["ke", [["r", "halaman-34,12", "jalan"], ["l", "halaman+44,-6", "jalan"]]],
+      ["hadap", "l", "r"],
+      ["hadap", "r", "l"],
+      ["urut", 66.4, [
+        [0.0, "gerak", "r", "bingung"], [0.0, "jalan", "l", 70, -10], [0.3, "film"], [0.95, "kata", "l", ["BWAAAA!"], 1.0],
+        [1.2, "jalan", "l", 20, -2, "gotong_galon", 96], [2.2, "gerak", "r", "kaget"], [2.96, "banting", "l", 1], [3.02, "kata", "l", ["AAAH!"], 0.9],
+        [3.62, "emot", "r", "kaget"], [4.1, "kata", "r", ["Gila kamu!"], 1.0], [4.1, "gerak", "r", "kesal"], [5.0, "gerak", "l", "angkat_galon"],
+        [5.15, "kata", "l", ["Kamu yang gila!"], 1.5], [7.15, "kata", "l", ["HAH?!"], 0.6], [7.68, "gerak", "l", "marah"], [7.74, "galon", "l", -150, 14, 70],
+        [7.8, "gerak", "r", "lompat"], [7.85, "kata", "l", ["Gila!"], 1.0], [8.9, "gerak", "r", "bingung"], [8.9, "jalan", "l", 58, -10],
+        [10.2, "jalan", "l", 22, 0], [11.3, "gerak", "l", "angkat_galon"], [11.6, "kata", "l", ["Apa?! Aku salah apa?!"], 1.2], [12.15, "galon", "l", -70, 10, 60],
+        [12.2, "gerak", "l", "debat"], [13.45, "gerak", "r", "debat"], [13.45, "kata", "r", ["Masih tanya, kamu!"], 1.3], [14.95, "kata", "l", ["Apa?!"], 0.7],
+        [14.95, "gerak", "l", "bingung"], [15.6, "kata", "r", ["Kali ini, baru kali ini kamu segalak ini sama aku!"], 2.6], [15.6, "gerak", "r", "sedih"], [17.7, "bunyi", "kursi"],
+        [18.1, "gerak", "r", "lelah"], [18.4, "gerak", "l", "tatap"], [19.3, "kata", "l", ["Aku udah muak!"], 1.1], [19.3, "gerak", "l", "kesal"],
+        [20.1, "jalan", "l", 6, 14, "", 80], [20.8, "kata", "l", ["Aku udah muak!"], 1.1], [20.8, "gerak", "l", "marah"], [21.8, "gerak", "r", "cekikik"],
+        [22.3, "gerak", "l", "tunjuk"], [22.9, "jalan", "l", 24, -4, "", 74], [23.35, "banting", "l", 1], [23.8, "kata", "l", ["AAA!"], 0.7],
+        [24.0, "gerak", "r", "ngakak"], [24.7, "kata", "l", ["Aku muak!"], 1.1], [24.9, "gerak", "l", "kesal"], [26.9, "gerak", "l", "angkat_galon"],
+        [28.02, "banting", "l", 1], [29.2, "gerak", "l", "angkat_galon"], [31.6, "kata", "l", ["AAAAH!"], 0.9], [32.0, "gerak", "l", "angkat_galon"],
+        [32.96, "banting", "l", 1], [34.2, "gerak", "l", "tunjuk"], [34.4, "kata", "l", ["Lihat! Galonnya saja tidak kuat sama kamu!"], 2.4], [35.8, "gerak", "r", "ngakak"],
+        [37.0, "gerak", "l", "debat"], [37.1, "kata", "l", ["Kamu ketawa? KAMU KETAWA?!"], 1.6], [38.0, "jalan", "l", -6, -2, "", 84], [38.9, "gerak", "l", "tepuk_bahu"],
+        [40.2, "jalan", "l", 26, 2, "", 60], [41.2, "gerak", "l", "pundung"], [42.6, "gerak", "l", "kesal"], [44.5, "kata", "l", ["Kapan?!"], 0.8],
+        [44.5, "gerak", "l", "tunjuk"], [46.0, "gerak", "l", "sedih"], [48.2, "gerak", "r", "cekikik"], [49.4, "kata", "l", ["Percuma aku nge-gym!"], 1.5],
+        [49.4, "gerak", "l", "debat"], [50.4, "jalan", "l", 12, 14, "", 80], [51.35, "kata", "l", ["Percuma aku nge-gym dua puluh empat kali seminggu!"], 2.6], [51.35, "gerak", "l", "sedih"],
+        [52.6, "gerak", "r", "guling"], [54.2, "kata", "l", ["PERCUMA!"], 1.1], [55.0, "gerak", "l", "lelah"], [55.3, "emot", "r", "tawa"],
+        [56.6, "jalan", "l", 18, 0, "", 70], [56.8, "kata", "l", ["Kamu itu, loh!"], 1.3], [56.9, "gerak", "l", "tunjuk"], [58.0, "gerak", "r", "tawa_duduk"],
+        [59.35, "kata", "r", ["Udahlah!"], 1.0], [59.4, "gerak", "r", "panik"], [59.6, "jalan", "l", -44, -4, "lari", 110], [60.6, "jalan", "r", 34, 2, "", 110],
+        [60.9, "kata", "l", ["HAAAH!"], 0.7], [61.2, "gerak", "l", "angkat_tv"], [61.4, "kata", "r", ["Jangan! JANGAN!"], 1.4], [61.6, "gerak", "r", "panik"],
+        [63.1, "kata", "r", ["AAAAAA!"], 1.3], [63.2, "gerak", "r", "kaget"], [64.3, "jalan", "l", -24, 2, "angkat_tv", 70], [65.05, "kata", "r", ["DESH!"], 0.6],
+        [65.1, "gerak", "r", "lompat"], [65.7, "ledak", "l"], [65.7, "gerak", "l", "ngakak"], [65.8, "gerak", "r", "guling"]]],
+      ["ramai", "tawa", 2.4],
+      ["gerak", "r", "ngakak"],
+      ["gerak", "l", "ngakak", 1.6],
+      ["kata", "r", ["Aduh... itu TV siapa, Desh?", "Desh... kita tadi ribut soal apa?"]],
+      ["gerak", "l", "tatap", 0.8],
+      ["bunyi", "krik"],
+      ["kata", "l", ["...TV kita.", "...aku juga lupa."]],
+      ["gerak", "r", "tepok_jidat", 1.0]]},
     {"id": "ejek", "judul": "Adu Ejek Tanpa Pemenang", "jenis": "harian", "di": ["halaman", "kafe", "warung", "jalan"], "bobot": 1.5, "jeda": 5, "hasil": {"akur": 1}, "l": [
       ["hadap", "l", "r"],
       ["gerak", "l", "tunjuk"],
@@ -232,7 +269,7 @@
         ["gerak", "r", "ngakak"],
         ["suara", "r", "tawa"],
         ["kata", "l", ["Nah, {pemain} ini satu frekuensi. Kasihan."]]]}},
-    {"id": "galon", "judul": "Gimmick Galon", "jenis": "gimmick", "di": ["halaman"], "bobot": 3.2, "jeda": 9, "istirahat": 1.5, "hasil": {"akur": 3}, "l": [
+    {"id": "galon", "judul": "Kamu yang Gila!", "jenis": "gimmick", "di": ["halaman"], "bobot": 3.2, "jeda": 9, "istirahat": 1.5, "hasil": {"akur": 3}, "l": [
       ["ke", [["l", "galon", "jalan"]]],
       ["gerak", "l", "angkat_galon", 0.9],
       ["ke", [["l", "r+44,0", "jalan", "gotong_galon"]]],
@@ -263,7 +300,7 @@
       ["bunyi", "krik"],
       ["suara", "l", "hening0"],
       ["acak", [["kata", "l", ["...antar balik, yuk. Sebelum orangnya bangun."]], ["gerak", "r", "ngakak"], ["suara", "r", "tawa3"]], [["gerak", "l", "ngakak"], ["suara", "l", "tawa", 0.4], ["gerak", "r", "guling"], ["suara", "r", "tawa"]]]]},
-    {"id": "galon_runtuh", "judul": "Menara Galon", "jenis": "gimmick", "di": ["halaman"], "bobot": 1.6, "jeda": 20, "istirahat": 1.5, "hasil": {"akur": 1, "skor": "l"}, "l": [
+    {"id": "galon_runtuh", "judul": "Runtuh Semua", "jenis": "gimmick", "di": ["halaman"], "bobot": 1.6, "jeda": 20, "istirahat": 1.5, "hasil": {"akur": 1, "skor": "l"}, "l": [
       ["ke", [["r", "galon-34,8", "jalan"], ["l", "galon+40,10", "jalan"]]],
       ["hadap", "r", "galon"],
       ["hadap", "l", "r"],
@@ -284,7 +321,7 @@
       ["gerak", "r", "pundung", 1.2],
       ["kata", "r", ["Tiga jam. Tiga jam aku menumpuknya."]],
       ["kata", "l", ["Jatuhnya cuma dua detik. Hemat waktu."]]]},
-    {"id": "tatapan", "judul": "Gimmick Tatapan", "jenis": "gimmick", "di": ["halaman", "kafe", "warung", "jalan"], "bobot": 2.2, "jeda": 7, "hasil": {"akur": 0, "skor": "l"}, "l": [
+    {"id": "tatapan", "judul": "Adu Tatap", "jenis": "gimmick", "di": ["halaman", "kafe", "warung", "jalan"], "bobot": 2.2, "jeda": 7, "hasil": {"akur": 0, "skor": "l"}, "l": [
       ["kata", "r", ["Jadi begini, Desh, kemarin aku...", "Terus aku bilang ke dia, kalau memang..."], 1.6],
       ["hadap", "l", "r"],
       ["gerak", "l", "tatap", 1.2],
@@ -295,7 +332,7 @@
       ["kata", "r", ["Desh. Kedip. Tolong kedip."]],
       ["gerak", "l", "tatap", 1.6],
       ["acak", [["gerak", "r", "tatap", 2.2], ["bunyi", "krik"], ["tunggu", 1.0], ["suara", "l", "hening0"], ["kata", "l", ["Kamu kalah. Kamu kedip duluan."]], ["gerak", "r", "kesal"], ["suara", "r", "debat1"], ["kata", "r", ["Kita lomba?! Sejak kapan?!"]]], [["gerak", "r", "panik"], ["suara", "r", "panik0", 0.6], ["gerak", "l", "ngakak"], ["suara", "l", "tawa", 0.5], ["kata", "r", ["Jangan begitu lagi! Jantungku cuma satu!"]]], [["kata", "r", ["Kalau ini soal utang, minggu depan."]], ["gerak", "l", "tatap", 0.9], ["kata", "l", ["Aku cuma lupa mau bilang apa. Tapi terima kasih, soal utangnya."]], ["gerak", "r", "tepok_jidat"], ["suara", "r", "kesal0"]]]]},
-    {"id": "panik", "judul": "Gimmick Panik", "jenis": "gimmick", "di": ["halaman", "kafe", "warung", "jalan"], "bobot": 2.2, "jeda": 6, "hasil": {"akur": 2}, "l": [
+    {"id": "panik", "judul": "Panik Duluan", "jenis": "gimmick", "di": ["halaman", "kafe", "warung", "jalan"], "bobot": 2.2, "jeda": 6, "hasil": {"akur": 2}, "l": [
       ["gerak", "r", "kaget"],
       ["acak", [["kata", "r", ["Desh! Komporku! Aku lupa matikan kompor!"]]], [["kata", "r", ["Desh! Ada yang merayap di punggungku!"]]], [["kata", "r", ["HP-ku hilang! Desh! HP-KU!"]]], [["kata", "r", ["Desh, hari ini hari apa?! Aku ada janji!"]]]],
       ["suara", "r", "panik0", 0.2],
@@ -308,7 +345,7 @@
       ["acak", [["kata", "l", ["Za. Itu di tanganmu apa?"]], ["gerak", "r", "tatap", 1.6], ["bunyi", "krik"], ["suara", "r", "hening0"], ["kata", "r", ["...ini untuk tes. Kamu lulus."]]], [["kata", "l", ["Za. Rumahmu tidak punya kompor."]], ["gerak", "r", "tatap", 1.4], ["bunyi", "krik"], ["suara", "r", "komentar0"], ["kata", "r", ["Berarti aman. Aman, semuanya!"]]], [["kata", "l", ["Itu rambutmu sendiri, Za."]], ["gerak", "r", "bingung", 1.2], ["suara", "r", "komentar0"]]],
       ["gerak", "l", "ngakak"],
       ["suara", "l", "tawa"]]},
-    {"id": "debat_panjang", "judul": "Gimmick Debat Tak Selesai", "jenis": "gimmick", "di": ["halaman", "kafe", "warung", "jalan"], "bobot": 1.7, "jeda": 9, "hasil": {"akur": -2}, "l": [
+    {"id": "debat_panjang", "judul": "Debat Tak Selesai", "jenis": "gimmick", "di": ["halaman", "kafe", "warung", "jalan"], "bobot": 1.7, "jeda": 9, "hasil": {"akur": -2}, "l": [
       ["gerak", "r", "debat"],
       ["gerak", "l", "debat"],
       ["kata", "r", ["Kanan!"], 0.8],
@@ -336,7 +373,7 @@
       ["gerak", "l", "lelah"],
       ["tunggu", 1.0],
       ["kata", "l", ["Istirahat. Babak kedua sesudah makan."]]]},
-    {"id": "ketawa_lepas", "judul": "Gimmick Tidak Bisa Berhenti Tertawa", "jenis": "gimmick", "di": ["halaman", "kafe", "warung", "jalan"], "bobot": 1.6, "jeda": 12, "istirahat": 1.3, "hasil": {"akur": 8}, "l": [
+    {"id": "ketawa_lepas", "judul": "Ngakak Tidak Bisa Berhenti", "jenis": "gimmick", "di": ["halaman", "kafe", "warung", "jalan"], "bobot": 1.6, "jeda": 12, "istirahat": 1.3, "hasil": {"akur": 8}, "l": [
       ["kata", "l", ["Za... galon.", "Za... sandal."]],
       ["tunggu", 0.8],
       ["gerak", "r", "cekikik"],
@@ -364,7 +401,7 @@
       ["kata", "l", ["...galon."], 0.8],
       ["gerak", "r", "guling"],
       ["suara", "r", "tawa0"]]},
-    {"id": "hening", "judul": "Gimmick Keheningan", "jenis": "gimmick", "di": ["halaman", "kafe", "warung", "jalan"], "bobot": 0.6, "jeda": 6, "tetap": true, "syarat": {"pemain": 150, "diam": 2.6}, "hasil": {"akur": 1}, "l": [
+    {"id": "hening", "judul": "Hening yang Bikin Ngakak", "jenis": "gimmick", "di": ["halaman", "kafe", "warung", "jalan"], "bobot": 0.6, "jeda": 6, "tetap": true, "syarat": {"pemain": 150, "diam": 2.6}, "hasil": {"akur": 1}, "l": [
       ["gerak", "r", "debat"],
       ["gerak", "l", "debat"],
       ["kata", "r", ["Pokoknya aku yang..."], 0.9],
@@ -736,7 +773,7 @@
       ["suara", "r", "tawa0", 0.6],
       ["gerak", "l", "ngakak"],
       ["suara", "l", "tawa"]]},
-    {"id": "subuh", "judul": "Pencuri Galon Dini Hari", "jenis": "rahasia", "di": ["halaman"], "bobot": 1.4, "jeda": 70, "istirahat": 1.8, "hasil": {"akur": 3}, "syarat": {"jam": [17.8, 21.4]}, "l": [
+    {"id": "subuh", "judul": "Maling Subuh-subuh", "jenis": "rahasia", "di": ["halaman"], "bobot": 1.4, "jeda": 70, "istirahat": 1.8, "hasil": {"akur": 3}, "syarat": {"jam": [17.8, 21.4]}, "l": [
       ["gerak", "r", "intip", 1.4],
       ["kata", "r", ["Ssst. Ada orang di dekat galon kita."]],
       ["gerak", "l", "intip", 1.4],
@@ -764,6 +801,7 @@
   ],
   "timpal": ["Dua orang itu, kalau sepi malah aku yang khawatir.", "Tiap hari begitu. Anehnya, tiap hari aku menonton.", "Besok aku bawa kursi sendiri.", "Galonnya itu harusnya dapat gaji.", "Mereka berantem lebih akur daripada orang lain berteman.", "Itu berdua sudah makan belum, sih?", "Aku belum selesai menertawakan yang kemarin.", "Kalau mereka pindah, desa ini tinggal suara jangkrik."],
   "ingat": {
+    "dramok": {"r": ["Kamu nonton tadi? Dia yang mulai, {pemain}. Catat, ya. DIA.", "Suaraku habis. Yang tersisa cuma ketawa."], "l": ["Itu tadi bukan marah. Itu latihan suara. Penontonnya kebetulan kamu.", "Reza pikir dia yang gila. Padahal aku duluan yang daftar."]},
     "galon": {"r": ["Kamu lihat tadi? Galon itu tidak salah apa-apa, {pemain}.", "Perutku masih sakit. Dia membanting galon seperti menagih utang."], "l": ["Galon itu sudah aku ajak bicara baik-baik dulu. Dia diam saja. Ya sudah.", "Yang aku banting itu perasaanku. Kebetulan bentuknya galon."]},
     "kejar_tv": {"r": ["Aku tidak lari, {pemain}. Aku menjaga jarak dengan cepat.", "Kalau ada yang tanya, TV itu yang mengejarku. Ladesh cuma ikut."], "l": ["TV-nya sudah di tempatnya. Reza-nya yang belum.", "Berat juga itu TV. Beratnya setara harga diriku tadi."]},
     "barang_jatuh": {"r": ["Aku tidak menyenggol. Aku punya saksi. Saksinya galon."], "l": ["Bukan aku. Ini aku jawab sebelum kamu tanya."]},
@@ -771,7 +809,7 @@
     "lerai": {"r": ["Kami tadi tidak bertengkar. Cuma berteduh sambil teriak."], "l": ["Kami sudah baikan. Embernya belum."]},
     "pundung": {"r": ["Aku tidak ngambek. Aku cuma diam sambil dilihat semua orang."], "l": ["Reza sudah normal lagi. Senormal-normalnya Reza."]},
     "panik": {"r": ["Panik itu olahraga, {pemain}. Jantungku sehat sekali."], "l": ["Reza panik itu kayak jadwal makan. Tiga kali sehari, belum termasuk camilan."]},
-    "ketawa_lepas": {"r": ["Jangan bilang 'galon'. Tolong. Pipiku kram."], "l": ["Dia tertawa karena satu kata. Hiburan paling hemat."]},
+    "ketawa_lepas": {"r": ["Jangan bilang 'dramok'. Tolong. Pipiku kram."], "l": ["Dia tertawa karena satu kata. Hiburan paling hemat."]},
     "wasit": {"r": ["Hakim! Apa kabar? Kita masih di pihak yang sama, kan?"], "l": ["Pak Hakim lewat. Semua berdiri. Reza, kamu duduk saja."]},
     "panggung": {"r": ["Jujur, {pemain}. Aktingku bagian gugur tadi bagaimana? Aku sampai kesemutan."], "l": ["Aku penulis naskahnya. Naskahnya dua kalimat. Sisanya kecelakaan."]},
     "ngambek": {"r": ["Kalau ketemu Ladesh, bilang aku tidak mencarinya. Terus lihat mukanya, laporkan ke aku.", "Aku dan Ladesh sedang tidak bicara. Ini hari terberat, dan baru dua jam."], "l": ["Reza lagi tidak mau bicara sama aku. Tenang juga. Terlalu tenang. Aku tidak suka.", "Tolong bilang ke Reza, emberku mau aku pinjam. Iya, embernya dia."]},
@@ -779,11 +817,11 @@
     "ditinggal": {"r": ["Kamu bela Ladesh terus. Tidak apa-apa. Aku catat pakai pulpen merah.", "Oh, timnya Ladesh datang. Silakan. Aku pindah, ya. Dua langkah."], "l": ["Reza terus yang kamu bela. Dibayar berapa? Aku tawar.", "Aku tidak sakit hati. Aku cuma hafal tanggalnya."]}
   },
   "pancing": {
-    "puji": {"nama": "Puji temannya", "ikon": "hati", "hasil": {"akur": 3}, "r": {"suara": "debat1", "gerak": "kesal", "raut": "marah", "baru": ["Ladesh? Hebat? Kamu salah orang. Yang hebat itu galonnya."], "kenal": ["Hebat apanya? Dia pernah kalah debat sama pintu!", "Dia itu biasa saja. Yang luar biasa itu aku, bisa tahan."], "akrab": ["Iya, dia baik. Jangan bilang ke dia. Nanti kepalanya besar, cepolnya lepas.", "Rahasia, ya. Aku tanpa dia itu cuma orang yang panik sendirian."], "ngambek": ["Jangan sebut nama itu di depanku. ...Dia sudah makan belum?"]}, "l": {"suara": "komentar1", "gerak": "olok", "raut": "senang", "baru": ["Reza kuat? Dia pernah minta tolong buka tutup botol."], "kenal": ["Reza itu berani. Berani lari, maksudku.", "Dia rajin. Rajin sekali beralasan."], "akrab": ["Reza itu orang yang datang duluan kalau aku susah. Terus ikut susah.", "Kalau aku menertawakannya, itu tandanya sayang. Kalau aku diam, baru dia boleh khawatir."], "ngambek": ["Hebat. Iya. Bilang saja sendiri ke orangnya. Sekalian tanyakan emberku."]}},
-    "galon": {"nama": "Bilang \"galon\"", "ikon": "air", "adegan": "galon", "hasil": {}, "r": {"suara": "cekikik", "gerak": "ngakak", "raut": "senang", "baru": ["Jangan. Jangan sebut itu. Nanti Ladesh dengar."], "kenal": ["Pfft... galon... aduh, jangan, aku sedang jadi orang serius.", "Kamu bilang galon? GALON? Hahaha... kenapa itu lucu?"], "akrab": ["Hahaha! Sudah! Perutku belum lunas dari yang kemarin!", "Kamu sengaja! Kamu tahu aku lemah sama kata itu!"]}, "l": {"suara": "kesal2", "gerak": "tatap", "raut": "marah", "baru": ["Kenapa dengan galon? Siapa yang mengirimmu?"], "kenal": ["Di mana? Kosong atau isi? Jawab yang jujur.", "Jangan sebut galon kalau tidak bawa galon."], "akrab": ["Tahan aku, {pemain}. Tahan aku sebelum aku mencari yang kosong.", "Kamu ini. Pegang bajuku. Aku mau membanting sesuatu dengan sopan."]}},
-    "lelucon": {"nama": "Lempar lelucon", "ikon": "tawa", "hasil": {"akur": 1}, "r": {"suara": "tawa", "gerak": "ngakak", "raut": "senang", "baru": ["Haha... aku tertawa karena sopan. Eh, tunggu. HAHAHA! Baru sampai!"], "kenal": ["HAHAHA! Sebentar, aku catat. Aku mau pakai ke Ladesh.", "Berhenti! Aku lagi minum! ...oh, aku tidak lagi minum. Lanjut!"], "akrab": ["Kamu lebih lucu dari Ladesh. Jangan bilang siapa-siapa. Bilang saja ke Ladesh.", "HAHAHA! Aduh, pipiku. Kamu harus ganti rugi."]}, "l": {"suara": "tawa", "gerak": "ngakak", "raut": "senang", "baru": ["Hm. Boleh juga. Dapat dari bungkus gorengan, ya?"], "kenal": ["Hahaha! Itu garing, tapi aku suka kerupuk.", "Lumayan. Nilainya tujuh. Reza dapat dua."], "akrab": ["HAHAHA! Kita bertiga ini harusnya digaji.", "Wah, gawat. Kamu makin mirip kami. Segera periksa."]}},
-    "tatap": {"nama": "Tatap tanpa berkedip", "ikon": "seru", "hasil": {}, "r": {"suara": "kaget", "gerak": "panik", "raut": "kaget", "baru": ["Kenapa? Ada apa? Di mukaku ada apa?! JAWAB!"], "kenal": ["Jangan begitu! Cukup satu orang yang begitu, dan dia sudah berisik!", "Kedip! Kamu ikut-ikutan Ladesh, ya?"], "akrab": ["Oh, lomba? Oke. ... ... AKU KEDIP. Aku kalah. Aku selalu kalah.", "{pemain}, tolong. Aku punya trauma tatapan. Tersangkanya cepolan."]}, "l": {"suara": "hening0", "gerak": "tatap", "raut": "biasa", "baru": ["... ... ...kamu lumayan."], "kenal": ["... ... Matamu perih, kan? Sama.", "... ... ...oke, seri. Jangan bilang Reza kita pernah seri."], "akrab": ["... ... ...kamu sudah berguru ke siapa? Bagus. Bagus sekali.", "... ... Nah. Sekarang kita berdua menatap Reza. Pelan-pelan."]}},
-    "kuat": {"nama": "Tanya siapa yang lebih kuat", "ikon": "tanya", "adegan": "percuma", "hasil": {"akur": -2}, "r": {"suara": "debat2", "gerak": "semangat", "raut": "senang", "baru": ["Aku! Lihat ini. ...bukan itu, itu lipatan baju. Yang ini."], "kenal": ["Aku latihan dua puluh empat kali seminggu. Kalau dihitung sama niatnya.", "Aku. Ladesh itu kuat bicara. Beda otot."], "akrab": ["Jujur? Ladesh. Tapi aku lebih kuat menahan malu.", "Aku kuat, {pemain}. Cuma benda-benda di sekitarku lebih kuat."]}, "l": {"suara": "komentar1", "gerak": "olok", "raut": "senang", "baru": ["Tanya galonnya. Dia pernah kenal kami berdua."], "kenal": ["Aku. Buktinya aku bisa mendengar Reza bicara seharian.", "Reza kuat. Kuat menahan diri dari kemenangan."], "akrab": ["Kalau soal angkat, aku. Kalau soal bangkit lagi, Reza. Itu serius, jangan disebar.", "Aku. Tapi kalau ada maling, Reza duluan yang teriak. Itu juga berguna."]}}
+    "puji": {"nama": "Puji temannya", "ikon": "hati", "hasil": {"akur": 3}, "r": {"gerak": "kesal", "raut": "marah", "baru": ["Ladesh? Hebat? Kamu salah orang. Yang hebat itu galonnya."], "kenal": ["Hebat apanya? Dia pernah kalah debat sama pintu!", "Dia itu biasa saja. Yang luar biasa itu aku, bisa tahan."], "akrab": ["Iya, dia baik. Jangan bilang ke dia. Nanti kepalanya besar, cepolnya lepas.", "Rahasia, ya. Aku tanpa dia itu cuma orang yang panik sendirian."], "ngambek": ["Jangan sebut nama itu di depanku. ...Dia sudah makan belum?"]}, "l": {"gerak": "olok", "raut": "senang", "baru": ["Reza kuat? Dia pernah minta tolong buka tutup botol."], "kenal": ["Reza itu berani. Berani lari, maksudku.", "Dia rajin. Rajin sekali beralasan."], "akrab": ["Reza itu orang yang datang duluan kalau aku susah. Terus ikut susah.", "Kalau aku menertawakannya, itu tandanya sayang. Kalau aku diam, baru dia boleh khawatir."], "ngambek": ["Hebat. Iya. Bilang saja sendiri ke orangnya. Sekalian tanyakan emberku."]}},
+    "dramok": {"nama": "Bilang \"dramok\"", "ikon": "video", "adegan": "dramok", "hasil": {}, "r": {"gerak": "ngakak", "raut": "senang", "baru": ["Ssst! Jangan sebut kata itu. Nanti Ladesh mulai."], "kenal": ["Pfft... dramok... aduh, jangan. Aku sedang jadi orang serius.", "Kamu bilang dramok? DRAMOK? Hahaha... kenapa itu lucu?"], "akrab": ["Hahaha! Sudah! Perutku belum lunas dari yang kemarin!", "Kamu sengaja! Kamu tahu aku lemah sama kata itu!"]}, "l": {"gerak": "tatap", "raut": "marah", "baru": ["Dramok? Siapa yang dramok? Aku ini orang paling tenang di desa. TENANG!"], "kenal": ["Aku tidak dramok. Aku cuma menyampaikan perasaan dengan volume penuh.", "Dia yang mulai! Selalu dia yang mulai! Lihat saja mukanya!"], "akrab": ["Tahan aku, {pemain}. Tahan aku sebelum aku mulai dari babak satu.", "Oke. Kamu yang minta. Geser sedikit, ini butuh ruang."]}},
+    "lelucon": {"nama": "Lempar lelucon", "ikon": "tawa", "hasil": {"akur": 1}, "r": {"gerak": "ngakak", "raut": "senang", "baru": ["Haha... aku tertawa karena sopan. Eh, tunggu. HAHAHA! Baru sampai!"], "kenal": ["HAHAHA! Sebentar, aku catat. Aku mau pakai ke Ladesh.", "Berhenti! Aku lagi minum! ...oh, aku tidak lagi minum. Lanjut!"], "akrab": ["Kamu lebih lucu dari Ladesh. Jangan bilang siapa-siapa. Bilang saja ke Ladesh.", "HAHAHA! Aduh, pipiku. Kamu harus ganti rugi."]}, "l": {"gerak": "ngakak", "raut": "senang", "baru": ["Hm. Boleh juga. Dapat dari bungkus gorengan, ya?"], "kenal": ["Hahaha! Itu garing, tapi aku suka kerupuk.", "Lumayan. Nilainya tujuh. Reza dapat dua."], "akrab": ["HAHAHA! Kita bertiga ini harusnya digaji.", "Wah, gawat. Kamu makin mirip kami. Segera periksa."]}},
+    "tatap": {"nama": "Tatap tanpa berkedip", "ikon": "seru", "hasil": {}, "r": {"gerak": "panik", "raut": "kaget", "baru": ["Kenapa? Ada apa? Di mukaku ada apa?! JAWAB!"], "kenal": ["Jangan begitu! Cukup satu orang yang begitu, dan dia sudah berisik!", "Kedip! Kamu ikut-ikutan Ladesh, ya?"], "akrab": ["Oh, lomba? Oke. ... ... AKU KEDIP. Aku kalah. Aku selalu kalah.", "{pemain}, tolong. Aku punya trauma tatapan. Tersangkanya cepolan."]}, "l": {"gerak": "tatap", "raut": "biasa", "baru": ["... ... ...kamu lumayan."], "kenal": ["... ... Matamu perih, kan? Sama.", "... ... ...oke, seri. Jangan bilang Reza kita pernah seri."], "akrab": ["... ... ...kamu sudah berguru ke siapa? Bagus. Bagus sekali.", "... ... Nah. Sekarang kita berdua menatap Reza. Pelan-pelan."]}},
+    "kuat": {"nama": "Tanya siapa yang lebih kuat", "ikon": "tanya", "adegan": "percuma", "hasil": {"akur": -2}, "r": {"gerak": "semangat", "raut": "senang", "baru": ["Aku! Lihat ini. ...bukan itu, itu lipatan baju. Yang ini."], "kenal": ["Aku latihan dua puluh empat kali seminggu. Kalau dihitung sama niatnya.", "Aku. Ladesh itu kuat bicara. Beda otot."], "akrab": ["Jujur? Ladesh. Tapi aku lebih kuat menahan malu.", "Aku kuat, {pemain}. Cuma benda-benda di sekitarku lebih kuat."]}, "l": {"gerak": "olok", "raut": "senang", "baru": ["Tanya galonnya. Dia pernah kenal kami berdua."], "kenal": ["Aku. Buktinya aku bisa mendengar Reza bicara seharian.", "Reza kuat. Kuat menahan diri dari kemenangan."], "akrab": ["Kalau soal angkat, aku. Kalau soal bangkit lagi, Reza. Itu serius, jangan disebar.", "Aku. Tapi kalau ada maling, Reza duluan yang teriak. Itu juga berguna."]}}
   },
   "bosan": {"r": ["{pemain}... ini sudah yang kelima. Aku mau istirahat jadi lucu dulu.", "Cukup. Aku mulai curiga ini ujian. Aku tidak belajar."], "l": ["Kamu memancing terus. Ikannya sudah pulang.", "Sudah, ya. Nanti stok leluconku habis sebelum sore."]}
 }

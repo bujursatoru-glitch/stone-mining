@@ -106,9 +106,7 @@ func set_anim(a: String) -> void:
 
 
 func _bersuara(a: String) -> void:
-	if id in Dramok.DUO:                               # suaranya sendiri
-		if p != null and p.w != null and not cakap and a in ["tawa", "olok"]: p.w.duo.suara(self, "cekikik", false)
-		return
+	if id in Dramok.DUO: return                        # tawa mereka hanya terdengar di rekaman DRAMOK, supaya tidak ada dua suara untuk satu orang
 	var b: Array = BERSUARA[a]
 	var kini := Time.get_ticks_msec()
 	if kini < _suara_nanti or p == null or p.w == null: return

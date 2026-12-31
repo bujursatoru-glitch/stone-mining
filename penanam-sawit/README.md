@@ -9,7 +9,7 @@ GDScript, berbahasa Indonesia dan Inggris, dan bisa dimainkan tanpa internet.
 Ceritanya fiksi. Nama sekolah, lembaga, dan tokoh publik hanya dipakai sebagai unsur cerita: bangunannya bukan replika
 resmi, kunjungan presiden di dalamnya bukan peristiwa nyata dan bukan dukungan politik, dan nilai pajaknya hanya mekanik
 permainan. Keterangan tentang dunia nyata selalu muncul di kotak terpisah berjudul "Fakta di dunia nyata".
-Reza Auditore dan Ladesh Gimank adalah tokoh parodi rekaan: dialognya karangan, suaranya dibuat komputer, dan tidak ada kreator
+Reza Auditore dan Ladesh Gimank adalah tokoh parodi rekaan: dialognya karangan, dan tidak ada kreator
 yang terlibat atau mendukung permainan ini.
 
 Permainan ini mendatar. Di Android layarnya terkunci landscape, dan di peramban ponsel yang tegak muncul ajakan memutar ponsel.
@@ -95,11 +95,12 @@ Jangan disunting langsung: ubah `game/` atau `tools/web/`, jalankan `tools/bangu
 | `game/tests` | Uji satuan, bot yang menamatkan cerita, alur lewat antarmuka, ukuran jendela, bahasa, laju, ketahanan |
 | `tools/art`, `tools/audio` | Pembuat gambar dan suara dengan Python. Hasilnya sudah ada di `game/art` dan `game/audio` |
 
-Suara Reza dan Ladesh dibuat `tools/audio/suara_duo.py` dengan penyuara sendiri (`vokal.py`), bukan potongan rekaman orang. Kalau
-ada rekaman yang sudah diizinkan pemiliknya, taruh di `game/audio/duo_asli/` beserta daftarnya di `game/data/suara_duo_asli.json`:
-`{"ladesh": {"kesal": [["nama_berkas", "takarir", detik], ...]}}`. Begitu daftarnya ada, hanya rekaman itu yang dipakai; daftar kosong
-`[]` berarti kalimatnya digumamkan dengan `<id>_suku_<suku>.ogg`. Kedua letak itu diabaikan git supaya rekaman orang tidak ikut
-terunggah tanpa sengaja. Adegannya ada di `game/data/dramok.json`, dan arti tiap langkah ditulis di
+Reza dan Ladesh tidak punya suara potongan: ucapannya berupa balon. Kalau ada rekaman adegan DRAMOK yang sudah diizinkan pemiliknya,
+pasang tiga berkas ini: `game/film/dramok.ogv` (film layar penuh, Theora dan Vorbis), `game/audio/dramok_penuh.ogg` (suara yang sama
+untuk adegan di halaman, diputar utuh), dan `game/data/film_dramok.json` (`{"lama": 66.5, "takarir": [[mulai, selesai, "r" atau "l",
+teks, teks Inggris], ...]}`). Filmnya lalu diputar saat pemain pertama kali mendekati mereka, dari menu bicara, dan dari daftar
+dramok. Tanpa ketiganya adegan yang sama tetap dimainkan di halaman mereka dengan balon. Ketiganya diabaikan git supaya rekaman orang
+tidak ikut terunggah tanpa sengaja. Adegannya ada di `game/data/dramok.json`, dan arti tiap langkah ditulis di
 kepala `game/world/duo.gd`.
 
 Teks baru di kode ditulis `Db.t("teks Indonesia")` lalu ditambahkan ke `en.json`. `python3 tools/teks.py` menampilkan yang belum
@@ -131,7 +132,7 @@ Belum:
 - **HP Android sungguhan**, termasuk target RAM 3 sampai 4 GB dan 60 FPS. APK baru diperiksa tanda tangan, orientasi, dan susunannya. Kode permainan butuh sekitar 1 ms per gambar di komputer uji, 2,8 ms dengan 192 warga di layar, tetapi beban kartu grafisnya belum terukur.
 - **Windows**: berkasnya jadi, belum pernah dibuka di Windows.
 - **Safari dan Firefox**.
-- **Telinga manusia**: nada, panjang, dan kerasnya suara diukur dengan program, belum didengarkan. Ucapan Reza dan Ladesh diperiksa dengan pengenal suara: sebagian kata terbaca, sebagian tidak, jadi maknanya selalu ditulis di balon.
+- **Telinga manusia**: nada, panjang, dan kerasnya suara diukur dengan program, belum didengarkan.
 - **Pemain sungguhan**: keseimbangan harga baru diuji oleh bot, yang tamat pada hari ke-52 sampai 58.
 
 ## Lisensi

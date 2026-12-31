@@ -177,6 +177,7 @@ func _ask(kind: String, id: String) -> void:
 		"drama", "duo":
 			var x: Callable = (world.duo if kind == "duo" else world.drama).kini.get("dialog", Callable())
 			if x.is_valid(): ui.open(x.call(ui))
+		"film": dramok()
 		"sopir":
 			var g := world.traffic.sopir.dialog(ui, id)
 			if g != null: ui.open(g)
@@ -390,6 +391,7 @@ func _talk(id: String) -> void:
 		if Kerja.tutup(s, j.id) == "":
 			opts.append([Db.t("Minta kerja: %s") % j.nama, Sapaan.tawaran.bind(ui, j), "kerja"])
 	if id in Dramok.DUO:
+		if FilmDramok.ada() or world.duo.konteks(true).di == "halaman": opts.append([Db.t("Dramok, dong!"), dramok, "video", "Emas"])
 		opts.append([Db.t("Pancing reaksinya"), _pancing.bind(id), "tawa", "Emas"])
 		opts.append([Db.t("Dramok yang pernah kutonton"), func(): ui.window([HalDramok.new()], 0, Vector2(470, 320)), "buku"])
 	opts.append([Db.t("Ngobrol bebas"), func(): ui.open(Ngobrol.new(ui, id)), "pesan", "Emas"])
@@ -402,7 +404,20 @@ func _talk(id: String) -> void:
 	d.raut = Sapaan.raut(s, id)
 	d.bond = s.relations.get(id, 0.0)
 	ui.open(d)
-	if id in Dramok.DUO: world.duo.sapa(id)
+
+
+## DRAMOK dari awal sampai akhir: filmnya kalau dipasang, kalau tidak dimainkan langsung oleh keduanya di halaman.
+func dramok() -> void:
+	if world == null: return
+	if not FilmDramok.ada():
+		for id in Dramok.DUO: world.penduduk.per_id[id].talking = 0.0          # baru saja diajak bicara: percakapannya sudah selesai
+		if world.duo.coba("dramok") == "": ui.toast(Db.t("Tunggu Reza dan Ladesh sama-sama di halaman mereka."), "tawa")
+		return
+	if ui.stack.any(func(l): return l is FilmDramok): return
+	world.duo.film_mulai()
+	var f := FilmDramok.new(ui)
+	f.usai.connect(world.duo.film_usai)
+	ui.open(f)
 
 
 ## Memancing Reza atau Ladesh: reaksinya menurut orangnya, kedekatan, suasana hati mereka berdua, dan sudah berapa kali dipancing hari ini.
