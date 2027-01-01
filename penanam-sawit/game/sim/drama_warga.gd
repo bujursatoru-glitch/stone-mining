@@ -20,6 +20,7 @@ static func siap(s: GameState) -> Dictionary:
 
 
 static func rapikan(s: GameState) -> void:
+	if s.kampung.is_empty(): return                # belum pernah ada drama: tidak ada yang perlu dirapikan
 	var p := siap(s)
 	for k in ["nanti", "lihat"]:
 		for id in p[k].keys():

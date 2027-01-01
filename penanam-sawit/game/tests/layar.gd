@@ -95,11 +95,11 @@ func _ready() -> void:
 				await _wait(40)
 			elif nm.begins_with("obrol_"): await _obrol(main, nm.substr(6), a)
 			elif nm.begins_with("tt_"): await _toktok(main, nm.substr(3), a)
-			elif nm in ["reza_bicara", "reza_pancing", "ladesh_galon", "dramok"]:       # menu interaksi Reza dan Ladesh
+			elif nm in ["reza_bicara", "reza_pancing", "ladesh_galon", "dramok", "dramok_warga", "dramok_meme", "dramok_kenal"]:       # menu interaksi Reza dan Ladesh
 				var x := "ladesh" if nm == "ladesh_galon" else "auditore"
 				Game.sim.s.relations[x] = 60.0
 				for k in ["dramok", "galon", "kejar_tv", "tatapan", "debat", "sekampung"]: Dramok.catat(Game.sim.s, k, true)
-				if nm == "dramok": ui.window([HalDramok.new()], 0, Vector2(470, 320))
+				if nm.begins_with("dramok"): _koleksi(ui, nm)
 				elif nm == "reza_bicara": main._talk(x)
 				elif nm == "reza_pancing": main._pancing(x)
 				else: main._terpancing(x, "dramok")
@@ -410,6 +410,28 @@ func _duo(main: Node, id: String, a: PackedStringArray) -> void:
 	for i in potong.size(): hasil.blit_rect(potong[i], Rect2i(Vector2i.ZERO, u), Vector2i(i % kolom * u.x, i / kolom * u.y))
 	hasil.save_png(a[0])
 	get_tree().quit()
+
+
+## Halaman koleksi dengan sebagian isinya sudah ditemukan: dramok, dramok_warga, dramok_meme
+func _koleksi(ui: Antarmuka, nm: String) -> void:
+	var g := Game.sim.s
+	g.hour = 10.0
+	for i in Db.kampung.adegan.size():
+		if i % 3 == 0: DramaWarga.catat(g, Db.kampung.adegan[i].id, "rina", "andi", true)
+	Sosial.berselisih(g, "rina", "andi", "panen")
+	Sosial.berselisih(g, "pak_joko", "bu_sari", "harga")
+	for k in ["spadermen", "kera", "buah"]: MemeLogic.temu(g, k)
+	for x in ["jaring", "jerami", "kenal_kera", "buah_1", "buah_2"]: MemeLogic.catat(g, x, true)
+	g.meme.sayang = 45.0
+	if nm == "dramok_kenal":                       # kartu warga beserta hubungannya dengan warga lain
+		g.relations["rina"] = 62.0
+		var q := HalWarga.new()
+		q.orang = "rina"
+		ui.window([q], 0, Vector2(560, 330))
+		await get_tree().create_timer(0.4).timeout
+		for x in ui.find_children("*", "ScrollContainer", true, false): x.scroll_vertical = 260
+		return
+	ui.window([HalDramok.new(nm.get_slice("_", 1) if "_" in nm else "duo")], 0, Vector2(560, 330))
 
 
 ## Adegan Semesta Meme atau drama warga berurutan di satu lembar: meme_jerami tiap:1.5 banyak:16 di:padang cabang hud; warga_ember

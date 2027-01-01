@@ -135,10 +135,7 @@ func _rinci() -> void:
 	if teman >= 25.0:
 		add_child(Kit.pair(Db.t("Biasanya"), _kebiasaan(d)))
 	if teman >= 40.0:
-		var dekat := Sosial.terdekat(s, orang)
-		if dekat != "": add_child(Kit.pair(Db.t("Akrab dengan"), Db.orang(dekat).nama))
-		var lawan := Sosial.lawan(s, orang)
-		if lawan != "": add_child(Kit.pair(Db.t("Sedang tidak akur dengan"), Db.orang(lawan).nama, Kit.RED))
+		_hubungan()
 	else:
 		add_child(Kit.label(Db.t("Makin dekat, makin banyak yang diceritakannya: kebiasaan, teman, dan kesukaannya."), 11, Kit.SOFT, true))
 	var l := Hubungan.riwayat(s, orang)
@@ -158,6 +155,23 @@ func _kebiasaan(d: Dictionary) -> String:
 		if n != "":
 			out.append(Db.t(e[0]).to_lower() + " " + n)
 	return ", ".join(out)
+
+
+## Hubungannya dengan warga lain yang paling terasa: yang dekat di atas, yang sedang renggang di bawah beserta soalnya.
+func _hubungan() -> void:
+	var l := Sosial.terasa(s, orang, 5)
+	if l.is_empty(): return
+	add_child(Kit.head(Db.t("Hubungan dengan warga lain")))
+	for e in l:
+		var h: Array = Sosial.HUBUNGAN[e[1]]
+		var teks := Db.t(h[0])
+		if e[1] == "selisih": teks = "%s: %s" % [teks, Db.kampung.soal.get(Sosial.selisih(s, orang, e[0]).get("s", ""), "...")]
+		var r := Kit.row(5)
+		r.add_child(Kit.icon(h[1], 0.7))
+		var p := Kit.pair(Db.orang(e[0]).nama, teks, Kit.RED if e[1] in ["musuh", "selisih"] else Kit.INK)
+		p.size_flags_horizontal = SIZE_EXPAND_FILL
+		r.add_child(p)
+		add_child(r)
 
 
 func _tandai(k: String) -> void:

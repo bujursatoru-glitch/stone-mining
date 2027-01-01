@@ -9,8 +9,8 @@ GDScript, berbahasa Indonesia dan Inggris, dan bisa dimainkan tanpa internet.
 Ceritanya fiksi. Nama sekolah, lembaga, dan tokoh publik hanya dipakai sebagai unsur cerita: bangunannya bukan replika
 resmi, kunjungan presiden di dalamnya bukan peristiwa nyata dan bukan dukungan politik, dan nilai pajaknya hanya mekanik
 permainan. Keterangan tentang dunia nyata selalu muncul di kotak terpisah berjudul "Fakta di dunia nyata".
-Reza Auditore dan Ladesh Gimank adalah tokoh parodi rekaan: dialognya karangan, dan tidak ada kreator
-yang terlibat atau mendukung permainan ini.
+Reza Auditore, Ladesh Gimank, dan semua tokoh Semesta Meme adalah tokoh parodi rekaan: rupa dan dialognya karangan, dan tidak ada
+kreator yang terlibat atau mendukung permainan ini.
 
 Permainan ini mendatar. Di Android layarnya terkunci landscape, dan di peramban ponsel yang tegak muncul ajakan memutar ponsel.
 
@@ -47,7 +47,9 @@ bayangan di perangkat yang berat, lalu mengunci 30 FPS kalau masih kurang.
 - **Peta**: 416 petak lebarnya, tersambung tanpa layar muat: Desa Sotek, kota Etam, kebun rakyat dan kebun besar, pabrik, tambang, ladang minyak, pantai, hutan lindung, sungai, kampung nelayan, dan pelabuhan. 163 bangunan, 249 tempat bernama. Kopdes digambar menurut foto acuan.
 - **Waktu dan musim**: jam sampai tahun, kemarau, peralihan, hujan, dan cuaca ekstrem yang mengubah jalan, sungai, tanaman, dan kegiatan warga. Kurang tidur ada akibatnya, dan tidur tidak bisa dipakai melompati waktu terus-menerus.
 - **Warga**: 177 warga dan 24 tokoh dengan jadwal, pekerjaan, watak, kebutuhan, suasana hati, ingatan, dan 382 percakapan di antara mereka sendiri. Mereka memilih kegiatan menurut keadaannya, bertengkar dan berbaikan, serta menyebarkan kabar yang benar, kabar basi, dan salah paham. Mereka juga bisa diajak bicara bebas dengan mengetik: sekitar 30 maksud dikenali, dan jawabannya hanya dari hal yang benar-benar mereka tahu. Semuanya berjalan di perangkat, tanpa layanan AI dari luar.
-- **Dramok Reza & Ladesh**: Reza Auditore dan Ladesh Gimank, dua sahabat pengantar galon di rumah kembar, punya 40 adegan komedi bercabang (16 keseharian, 16 gimmick, 8 rahasia) yang mereka mainkan sendiri menurut tempat, jam, cuaca, suasana hati, dan penontonnya. Pemain bisa menonton, menjadi wasit, melerai, menghibur, menendang galon, memancing reaksi, dan mengumpulkan adegannya. Kelakuan mereka berjalan terus walau tidak dilihat, dan tersimpan.
+- **Dramok Reza & Ladesh**: dua sahabat di rumah kembar dengan 41 adegan komedi bercabang (16 keseharian, 17 dramok, 8 rahasia). Keduanya berjalan, bertemu, salah paham, berdebat, tertawa, dan berbaikan sendiri menurut tempat, jam, cuaca, suasana hati, dan penontonnya. Pemain bisa menonton, menjadi wasit, melerai, menghibur, memancing reaksi, dan mengumpulkan adegannya.
+- **Drama antarwarga**: 22 adegan salah paham, warung, jalan desa, perkebunan, rumah, dan pasar yang dimainkan warga mana pun yang cocok watak dan hubungannya. Perselisihan membekas berhari-hari, mengubah sapaan dan kabar yang beredar, lalu selesai dengan berbaikan, dengan atau tanpa bantuan pemain.
+- **Semesta Meme**: Spadermen Kampung yang jaringnya selalu kurang panjang, Cimol si monyet dengan boneka percanya, Arang si kucing hitam yang bertepuk tangan, dan acara cari jodoh Kebun Jodoh yang pesertanya buah. Semuanya tokoh rancangan sendiri dengan 27 adegan di dunia, jadwal tempat, dan halaman koleksi.
 - **Kejadian kecil**: anak yang diejek menangis lalu kembali bersama orang tuanya, orang tersandung, pusing, terserempet, dan mogok. Pemain bisa menolong, mengabaikan, atau ikut kena akibatnya.
 - **Tubuh pemain**: lapar, haus, kotor, lelah, dan sakit, dengan gerak makan, minum, mandi, dan mencuci tangan. Kopi Senja untuk makan dan nongkrong, Laundry Lisya milik Tante Lisya untuk baju kotor.
 - **Lemari**: 14 setelan, 6 aksesori, dan 8 gaya. Delapan setelan bertema presiden adalah karakter fiksi bergaya parodi yang ditawarkan kalau nama petaninya cocok, selalu dengan pratinjau dan persetujuan.
@@ -95,7 +97,23 @@ Jangan disunting langsung: ubah `game/` atau `tools/web/`, jalankan `tools/bangu
 | `game/tests` | Uji satuan, bot yang menamatkan cerita, alur lewat antarmuka, ukuran jendela, bahasa, laju, ketahanan |
 | `tools/art`, `tools/audio` | Pembuat gambar dan suara dengan Python. Hasilnya sudah ada di `game/art` dan `game/audio` |
 
-@@DRAMOK@@
+### Dramok dan Semesta Meme
+
+Semua dramok dan meme diperankan tokoh di dunia permainan. Tidak ada video, rekaman suara orang, atau panggung terpisah. Satu mesin
+memainkan semuanya:
+
+| Berkas | Tugas |
+|---|---|
+| `world/panggung.gd` | Memainkan satu adegan langkah demi langkah: berjalan, gerak badan, hadap, ucapan, emosi, benda, bunyi, dan reaksi penonton. Semua langkahnya dijelaskan di kepala berkas |
+| `world/duo.gd`, `sim/dramok.gd`, `data/dramok.json` | Reza dan Ladesh |
+| `world/kampung.gd`, `sim/drama_warga.gd`, `data/dramok_warga.json` | Drama antarwarga. Tiap adegan menyebut pemicu, lokasi, peserta, kondisi awal, langkah, reaksi sekitar, penyelesaian, dan jedanya |
+| `world/meme.gd`, `world/tokoh.gd`, `sim/meme_logic.gd`, `data/meme.json` | Semesta Meme: tokoh, jadwal tempat, adegan, dan boneka Cimol |
+| `sim/sosial.gd`, `sim/batin.gd` | Hubungan antarwarga (baru kenal sampai saling percaya, tidak akur, berselisih) dan emosinya |
+| `world/reaksi.gd` | Reaksi orang sekitar: tertawa, menahan tawa, bertepuk tangan, saling pandang, bingung |
+| `world/celoteh.gd`, `ui/takarir.gd` | Suara bicara dari alunan alat musik tiruan, dan takarir di bawah layar |
+
+Adegan baru cukup ditambahkan di berkas `data`. `tools/uji.sh kampung:naskah meme:naskah` memeriksa langkah, gerak, ikon, bunyi, benda,
+dan terjemahannya, lalu uji adegannya memainkan setiap cabang sampai selesai.
 
 Teks baru di kode ditulis `Db.t("teks Indonesia")` lalu ditambahkan ke `en.json`. `python3 tools/teks.py` menampilkan yang belum
 diterjemahkan, dan uji akan gagal kalau ada yang lupa.

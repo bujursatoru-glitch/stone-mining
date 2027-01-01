@@ -13,6 +13,8 @@ const TEMPAT := {
 	"taman": [Vector2(7021, 1696), 17.3, 2, "cerah", ""],
 	"laga": [Vector2(7406, 3190), 19.2, 19, "cerah", "laga_amal"],
 	"unjuk_rasa": [Vector2(1965, 1470), 10.2, 9, "cerah", "aksi_desa"],
+	"semesta": [Vector2(1752, 1960), 10.0, 2, "cerah", ""],                # Kebun Jodoh sedang tayang, warga lewat di gapura desa
+	"kafe": [Vector2(1120, 1440), 15.5, 2, "cerah", ""],                   # Kopi Senja dan jemurannya: duo, warga, dan tokoh meme bergantian
 	"kerumunan": [Vector2(-1587, 1738), 16.5, 2, "cerah", "semua"],      # semua warga di satu lapangan
 }
 const ANGGARAN := 2.5              ## milidetik rata-rata per bingkai di komputer uji; ponsel menengah kira-kira enam kali lebih lambat
@@ -40,6 +42,10 @@ func _ready() -> void:
 	for k in TEMPAT:
 		if pilih.is_empty() or pilih[0] == "" or k in pilih[0].split(","):
 			await _ukur(k, TEMPAT[k])
+	var gambar := 0.0
+	for l in Art.sheets:
+		if l != null: gambar += l.get_width() * l.get_height() * 4.0 / 1048576.0
+	print("memori: skrip dan data %.0f MB, lembar gambar %.0f MB, simpul %d, simpul lepas %d" % [OS.get_static_memory_usage() / 1048576.0, gambar, Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)])
 	print("laju: %s" % ("benar" if gagal == 0 else "SALAH, %d tempat melewati anggaran" % gagal))
 	get_tree().quit(1 if gagal > 0 else 0)
 

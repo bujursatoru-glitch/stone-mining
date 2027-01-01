@@ -19,6 +19,7 @@ static func siap(s: GameState) -> Dictionary:
 
 
 static func rapikan(s: GameState) -> void:
+	if s.meme.is_empty(): return
 	var p := siap(s)
 	for k in ["lihat", "nanti"]:
 		for id in p[k].keys():
@@ -44,8 +45,8 @@ static func tokoh(id: String) -> Dictionary:
 
 ## Kelompok untuk halaman koleksi: tokoh yang tampil sendiri, lalu rombongan buah.
 static func kelompok() -> Array:
-	var out: Array = Db.meme.tokoh.filter(func(d): return not d.has("kelompok")).map(func(d): return {"id": d.id, "nama": d.nama, "ikon": d.ikon, "teks": d.teks})
-	for k in Db.meme.kelompok: out.append({"id": k, "nama": Db.meme.kelompok[k].nama, "ikon": Db.meme.kelompok[k].ikon, "teks": Db.meme.kelompok[k].teks})
+	var out: Array = Db.meme.tokoh.filter(func(d): return not d.has("kelompok")).map(func(d): return {"id": d.id, "nama": d.nama, "ikon": d.ikon, "teks": d.teks, "muka": d.sprite})
+	for k in Db.meme.kelompok: out.append({"id": k, "nama": Db.meme.kelompok[k].nama, "ikon": Db.meme.kelompok[k].ikon, "teks": Db.meme.kelompok[k].teks, "muka": Db.meme.tokoh.filter(func(d): return d.get("kelompok", "") == k)[0].sprite})
 	return out
 
 

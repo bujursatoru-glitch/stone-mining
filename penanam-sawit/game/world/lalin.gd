@@ -473,6 +473,9 @@ func _kosongkan() -> void:
 		for m in cars:
 			if m.st == "jalan" and not m.def.has("sungai") and _lewat_bebas(m):
 				_alihkan(m)
+			elif m.st == "singgah" and m.perintah.is_empty() and m.ke != -2:      # sedang berhenti di dalamnya: selesaikan dulu, jangan parkir di tengah acara
+				var x := jalan.dekat(m.pos, true, 90.0, true)
+				if not x.is_empty() and (x.r as Jaringan.Ruas).larang: m.wait = minf(m.wait, 0.5)
 
 
 ## Sisa perjalanannya masih memasuki ruas yang dikosongkan.

@@ -392,7 +392,7 @@ func _talk(id: String) -> void:
 	if id in Dramok.DUO:
 		opts.append([Db.t("Dramok, dong!"), dramok, "tawa", "Emas"])
 		opts.append([Db.t("Pancing reaksinya"), _pancing.bind(id), "tawa", "Emas"])
-		opts.append([Db.t("Dramok yang pernah kutonton"), func(): ui.window([HalDramok.new()], 0, Vector2(470, 320)), "buku"])
+		opts.append([Db.t("Dramok yang pernah kutonton"), func(): ui.window([HalDramok.new()], 0, Vector2(560, 330)), "buku"])
 	opts.append([Db.t("Ngobrol bebas"), func(): ui.open(Ngobrol.new(ui, id)), "pesan", "Emas"])
 	if not Layanan.sudah(s, "gosip_" + id):
 		opts.append([Db.t("Ada berita apa?"), _gossip.bind(id), "gosip"])

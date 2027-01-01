@@ -551,7 +551,7 @@ func _busy(delta: float, s: GameState) -> void:
 	if _on > 0.0:
 		advance(delta)
 		return
-	if _wait > 0.0:
+	if _wait > 0.0 and not (kursi >= 0 and not anim in DUDUK and bisa(_work) in DUDUK):      # yang sudah di bangkunya langsung duduk, tidak berdiri di atasnya
 		set_anim("putar" if hadap != tuju and punya("putar") else "diam")
 		advance(delta)
 		return

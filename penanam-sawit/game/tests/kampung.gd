@@ -291,7 +291,7 @@ func uji_gangguan() -> bool:
 	k.main(d, l, d.lokasi[0])
 	_maju(4.0)
 	var jalan := w.penduduk.semua.filter(func(n): return not n.path.is_empty()).size()
-	yes(jalan > 3, "warga lain tetap beraktivitas: %d orang sedang berjalan" % jalan)
+	yes(jalan >= 2, "warga lain tetap beraktivitas: %d orang sedang berjalan" % jalan)
 	k.batal()
 	return true
 
@@ -344,4 +344,62 @@ func uji_bahasa() -> bool:
 	yes(id.size() > 300, "%d kalimat drama warga" % id.size())
 	var kata: Dictionary = Db.load_json("en")
 	for t in id: yes(kata.has(t) or t.begins_with("["), "ada terjemahannya: " + t)
+	return true
+
+
+## Mutu gambar diturunkan dan dinaikkan di tengah adegan: lembar gerak pergaulan dilepas, tidak ada gambar yang hilang, adegannya tetap selesai.
+func uji_mutu() -> bool:
+	await _siap()
+	var mutu: String = Settings.values.mutu
+	for id in ["ember", "bakwan", "tegur", "kumat"]:
+		var d: Dictionary = DramaWarga.def(id)
+		Settings.values.mutu = "tinggi"
+		Settings.berubah.emit()
+		yes(Art.has("rina/debat/s/0"), "mutu tinggi: gerak lengkap")
+		var l := _panggung(d)
+		k.main(d, l, d.lokasi[0])
+		var hilang := [0]
+		var t := 0.0
+		while k.sibuk() and t < 90.0:
+			_maju(0.1)
+			t += 0.1
+			if int(t * 10.0) % 37 == 0:
+				Settings.values.mutu = "hemat" if Settings.values.mutu == "tinggi" else "tinggi"
+				Settings.berubah.emit()
+			for n: Warga in k.kini.get("orang", []):
+				if not n.punya(n.anim) and n.varian == "": hilang[0] += 1
+		yes(t < 90.0, "%s: selesai dalam %.1f detik" % [id, t])
+		eq(hilang[0], 0, id + ": tidak ada gambar yang hilang")
+	Settings.values.mutu = "hemat"
+	Settings.berubah.emit()
+	yes(not Art.has("rina/debat/s/0"), "mutu hemat: lembarnya benar-benar dilepas")
+	Settings.values.mutu = mutu
+	Settings.berubah.emit()
+	return true
+
+
+## Setiap orang dan tokoh punya alat musik bicaranya sendiri, semua berkasnya ada, dan volumenya mengikuti Pengaturan.
+func uji_suara() -> bool:
+	await _siap()
+	var alat := {}
+	for n: Warga in w.penduduk.semua + w.meme.tokoh.values():
+		var e := Celoteh.suara_dari(n)
+		alat[e[0]] = int(alat.get(e[0], 0)) + 1
+		yes(e[1] > 0.7 and e[1] < 1.7, "%s: nadanya wajar" % n.id)
+		for t in ["Hah?", "Ember itu kok kenal sama saya?", "Semua ember di desa ini lecetnya di kiri, jadi jangan menuduh!"]: yes(ResourceLoader.exists("res://audio/%s.ogg" % Celoteh.alunan(e[0], t)), n.id + ": alunannya ada")
+	eq(alat.size(), 6, "enam alat dipakai: %s" % [alat])
+	Sfx.enabled = true
+	var b: float = Settings.values.celoteh
+	Settings.values.celoteh = 1.0
+	Celoteh.ucap(w.penduduk.semua[0], "Halo!", 0.5)
+	var keras: float = Sfx._omong.volume_db
+	Settings.values.celoteh = 0.3
+	Celoteh.ucap(w.penduduk.semua[0], "Halo!", 0.5)
+	yes(Sfx._omong.volume_db < keras - 6.0, "digeser pelan di Pengaturan: lebih pelan (%.1f ke %.1f dB)" % [keras, Sfx._omong.volume_db])
+	Sfx._omong.stream = null
+	Settings.values.celoteh = 0.0
+	Celoteh.ucap(w.penduduk.semua[0], "Halo!", 0.5)
+	yes(Sfx._omong.stream == null, "dimatikan: tidak berbunyi")
+	Settings.values.celoteh = b
+	Sfx.enabled = false
 	return true

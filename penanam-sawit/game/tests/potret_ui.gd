@@ -61,7 +61,7 @@ func _ready() -> void:
 		s.docs["buku_usaha"] = 0
 		Kopdes.pilih(sim, Kopdes.daftar_usul(s)[1].id)
 	list["pinjam"] = func(): Kopdes.pinjam(sim, 1000000, 4)
-	for t in ["tas", "misi", "kerja", "peta", "warga", "kalender", "kebun", "pasar", "dex", "kendaraan", "usaha", "kas", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
+	for t in ["tas", "misi", "kerja", "peta", "warga", "dramok", "kalender", "kebun", "pasar", "dex", "kendaraan", "usaha", "kas", "pekerja", "dokumen", "statistik", "capaian", "atur"]:
 		list["m_" + t] = ui.menu.bind(t)
 	for k in want:
 		if (k as String).begins_with("kas:"):         # kas:<nota|tagih|telat> buku kas pada tiga keadaan

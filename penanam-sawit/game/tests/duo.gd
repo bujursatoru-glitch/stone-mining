@@ -355,7 +355,7 @@ func uji_sehari() -> bool:
 	w.pindah(Tempat.titik("duo_halaman"))
 	w.penduduk.atur_ulang()
 	_maju(6.0)
-	yes(d.r.anim in Warga.DUDUK and d.l.anim in Warga.DUDUK and d.r.kursi >= 0 and d.l.kursi == d.r.kursi, "duduk berdua di sofa halaman: %s %s" % [d.r.anim, d.l.anim])
+	yes(d.r.anim in Warga.DUDUK and d.l.anim in Warga.DUDUK and d.r.kursi >= 0 and d.l.kursi == d.r.kursi, "duduk berdua di sofa halaman: %s %s, sedang %s" % [d.r.anim, d.l.anim, w.panggung().map(func(e): return e.kini.get("id", ""))])
 	return true
 
 

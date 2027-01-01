@@ -155,6 +155,21 @@ static func lawan(s: GameState, id: String) -> String:
 	return out
 
 
+## Hubungan yang paling terasa bagi orang ini, [[id, kunci HUBUNGAN], ...]: teman di luar rumahnya lebih dulu, yang renggang di belakang.
+static func terasa(s: GameState, id: String, maks := 5) -> Array:
+	var rumah := rumah_dari(id)
+	var dekat := []
+	var renggang := []
+	for d in _semua():
+		if d.id == id or rumah_dari(d.id) == rumah: continue
+		var j := status(s, id, d.id)
+		if j in ["musuh", "selisih"]: renggang.append([d.id, j])
+		elif j != "baru" and akrab(s, id, d.id) > KENAL: dekat.append([d.id, j, akrab(s, id, d.id)])
+	dekat.sort_custom(func(a, b): return a[2] > b[2] if a[2] != b[2] else a[0] < b[0])
+	renggang = renggang.slice(0, 2)
+	return dekat.slice(0, maks - renggang.size()).map(func(e): return [e[0], e[1]]) + renggang
+
+
 static func rumah_dari(id: String) -> String:
 	return Db.get_def("orang", id).get("rumah", Db.folk.rumah.get(id, id))
 

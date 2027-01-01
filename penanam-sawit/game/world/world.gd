@@ -199,6 +199,7 @@ func setup(a: Sim) -> void:
 	drama.siapkan(self)
 	duo.siapkan(self)
 	Art.atur_sosial(Settings.tier() > 0)
+	Settings.berubah.connect(_atur_mutu)
 	kampung.siapkan(self)
 	meme.siapkan(self)
 	pengikut.atur()
@@ -1369,6 +1370,16 @@ func panggung() -> Array[Drama]:
 ## Ada adegan lain yang sedang dimainkan.
 func beradegan(kecuali: Drama = null) -> bool:
 	return panggung().any(func(e: Drama) -> bool: return e != kecuali and e.sibuk())
+
+
+## Mutu gambar diganti di tengah permainan: lembar gerak pergaulan dimuat atau dilepas sekarang juga, dan yang sedang memakainya berganti
+## ke gerak pengganti supaya tidak ada gambar yang hilang.
+func _atur_mutu() -> void:
+	Art.atur_sosial(Settings.tier() > 0)
+	for n: Warga in penduduk.semua:
+		if not n.punya(n.anim):
+			var a := n.bisa(n.anim)
+			n.set_anim(a if a != "" else "diam")
 
 
 ## Kalimat adegan untuk takarir di bawah layar, selama pemain cukup dekat untuk mendengarnya.
