@@ -89,6 +89,30 @@ func letak_analog() -> Rect2:
 	return Rect2(_rumah() - Vector2.ONE * 46.0 * _k(), Vector2.ONE * 92.0 * _k())
 
 
+## Semua daerah tombol dan analog yang sedang tampil.
+func _daerah() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for r in _act.values(): out.append(r)
+	if not _menumpang(): out.append(letak_analog())
+	return out
+
+
+## Bentang x di bagian bawah layar yang tidak dipakai tombol: [kiri, kanan] sebagai Vector2. Dipakai takarir.
+func ruang_tengah() -> Vector2:
+	var kiri := 8.0
+	var kanan := size.x - 8.0
+	for r in _daerah():
+		if r.end.y < size.y - 110.0: continue
+		if r.get_center().x < size.x * 0.5: kiri = maxf(kiri, r.end.x + 6.0)
+		else: kanan = minf(kanan, r.position.x - 6.0)
+	return Vector2(kiri, kanan)
+
+
+## Tepi atas tombol dan analog yang paling tinggi.
+func tepi_atas() -> float:
+	return _daerah().reduce(func(a: float, r: Rect2) -> float: return minf(a, r.position.y), size.y) - 4.0
+
+
 func _pick(t: String) -> void:
 	_picker.visible = false
 	ui.set_tool(t)

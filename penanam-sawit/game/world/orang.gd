@@ -5,7 +5,7 @@ extends Node2D
 
 const NAMA := ["d", "sd", "s", "su", "u", "su", "s", "sd"]           ## 0 bawah, 2 kanan, 4 atas, 6 kiri
 const DEKAT := {"d": ["d", "sd", "s"], "sd": ["sd", "s", "d"], "s": ["s", "sd", "d"], "su": ["su", "s", "u"], "u": ["u", "su", "s"]}
-const JARAK := {"jalan": 34.0, "lari": 62.0, "bawa": 30.0, "dorong": 30.0, "kotak": 30.0, "gerobak": 28.0, "panik": 62.0, "ngobrol_jalan": 34.0, "gotong_galon": 30.0, "angkat_tv": 50.0,         ## pixel per putaran kaki, sama dengan gerak.py
+const JARAK := {"jalan": 34.0, "jalan_k": 34.0, "lari": 62.0, "bawa": 30.0, "dorong": 30.0, "kotak": 30.0, "gerobak": 28.0, "panik": 62.0, "ngobrol_jalan": 34.0, "gotong_galon": 30.0, "angkat_tv": 50.0,         ## pixel per putaran kaki, sama dengan gerak.py
 	"gerobak_es": 28.0, "gerobak_siomay": 28.0, "gerobak_sayur": 28.0, "gerobak_buah": 28.0, "gerobak_perabot": 28.0}
 const LAJU := {"diam": 2.0, "bawa_diam": 1.6, "kotak_diam": 1.6, "duduk": 1.4, "bicara": 6.5, "catat": 5.0, "palu": 9.0, "sapu": 7.0, "pancing": 1.6, "lambai": 8.0, "seka": 6.0,
 	"cangkul": 10.0, "tanam": 8.0, "sabit": 10.0, "siram": 8.0, "pupuk": 8.0, "semprot": 8.0, "panen": 9.0, "ambil": 9.0, "naik": 12.0, "putar": 10.0,
@@ -15,9 +15,10 @@ const LAJU := {"diam": 2.0, "bawa_diam": 1.6, "kotak_diam": 1.6, "duduk": 1.4, "
 	"ngemil": 2.6, "ngopi": 1.5, "makan_s": 2.6, "minum_s": 2.2, "mandi": 5.0, "cuci_tangan": 6.0, "tergelincir": 5.0, "lelah": 3.2, "batuk": 6.0, "joget": 9.0, "selfie": 2.4, "main_hp": 1.6,
 	"nangis": 5.0, "olok": 7.0, "elus": 3.0, "raih": 4.5, "tunjuk": 3.0, "semangat": 7.0, "orasi": 5.0, "pesawat": 5.0, "gitar": 7.0,
 	"ngakak": 10.0, "guling": 9.0, "tawa_duduk": 8.0, "kesal": 8.0, "tepuk_bahu": 6.0, "bingung": 4.0, "tatap": 1.0, "panik": 14.0, "banting": 9.0, "angkat_galon": 5.0, "barbel": 5.0,
+	"maaf": 2.2, "tengok": 1.3, "gaya": 3.0, "lempar": 5.0, "gantung": 5.0, "jemur": 3.0, "kaki": 9.0, "terbang": 12.0, "siul": 3.0, "bersih": 7.0, "berdiri": 2.0, "garuk": 5.0, "peluk": 3.0, "lihat": 1.2, "pamer": 5.0, "cari": 1.6, "meong": 2.0, "jilat": 3.0, "malu": 3.0,
 	"intip": 2.0, "cekikik": 8.0, "tepok_jidat": 5.0, "pundung": 0.9, "debat": 6.0, "rebahan": 0.9, "lompat": 9.0}
 ## Kegiatan pengganti kalau gambarnya tidak ada untuk seseorang.
-const GANTI := {"ngakak": "tawa", "guling": "ngakak", "tawa_duduk": "duduk", "kesal": "marah", "tepuk_bahu": "tepuk", "bingung": "geleng", "panik": "lari", "cekikik": "tawa", "tepok_jidat": "geleng", "debat": "bicara",
+const GANTI := {"ngakak": "tawa", "guling": "ngakak", "tawa_duduk": "duduk", "kesal": "marah", "tepuk_bahu": "tepuk", "bingung": "geleng", "panik": "lari", "cekikik": "tawa", "maaf": "salam", "tengok": "diam", "tepok_jidat": "geleng", "debat": "bicara",
 	"lompat": "semangat", "gotong_galon": "kotak", "angkat_galon": "ambil", "pundung": "sedih", "intip": "diam", "tatap": "diam", "sapu": "lambai", "baca": "duduk", "cangkul": "tanam", "bawa": "kotak", "kotak": "dorong", "panen": "ambil", "lambai": "hormat", "tendang": "lari", "catat": "lambai", "periksa": "catat", "jual": "kotak", "senam": "lambai", "aduk": "kotak", "atur": "lambai", "poster": "lambai", "bendera": "lambai", "tinju": "lari", "pupuk": "sabit", "palu": "ambil", "selang": "ambil", "tepuk": "lambai", "tari": "senam", "gendang": "duduk", "gambus": "duduk", "pidato": "bicara", "salam": "lambai", "ember": "ambil",
 	"makan": "duduk", "minum": "lambai", "kantuk": "duduk", "ngemil": "makan", "ngopi": "minum", "makan_s": "makan", "minum_s": "minum", "lelah": "seka", "batuk": "geleng", "joget": "tari", "selfie": "foto", "main_hp": "catat", "nangis": "sedih", "olok": "tawa", "elus": "lambai", "raih": "ambil", "tunjuk": "bicara", "semangat": "tepuk", "tawa": "lambai", "marah": "poster", "geleng": "diam", "kaget": "diam", "sedih": "diam"}
 

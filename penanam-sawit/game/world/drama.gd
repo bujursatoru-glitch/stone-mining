@@ -50,7 +50,7 @@ func tick(delta: float) -> void:
 	if _jeda > 0.0 or _cek > 0.0:
 		return
 	_cek = 3.5
-	if w.control and not Tugas.ada(w.sim.s) and not w.raga.sibuk() and w.tumpang.m == null and randf() < 0.6: coba()
+	if w.control and not w.beradegan(self) and not Tugas.ada(w.sim.s) and not w.raga.sibuk() and w.tumpang.m == null and randf() < 0.6: coba()
 
 
 # ---------------------------------------------------------------- memilih adegan
@@ -240,7 +240,8 @@ func gerak(n: Warga, a: String) -> void:
 		n.aksi("jatuh", 2.4)
 		return
 	var b := n.bisa(a)
-	n.set_anim(b if b != "" else "diam")
+	if b == "" or b in Warga.DUDUK and not a in Warga.DUDUK: b = "bicara" if n.punya("bicara") else "diam"      # tanpa gambar lembar sosial: cukup berbicara
+	n.set_anim(b)
 	n._hadap_kerja(b)
 
 

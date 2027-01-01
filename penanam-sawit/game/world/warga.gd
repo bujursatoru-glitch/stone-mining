@@ -70,6 +70,7 @@ var _santai := false              ## acaranya tanpa naskah, jadi yang hadir beba
 var _arah_untuk := ""             ## kegiatan dan tempat yang sudah dihitung arahnya
 var _awal := []                    ## [rencana sekarang, rencana berikutnya, kegiatan] kalau turun dari tumpangan lebih awal
 var tamu: Warga                    ## yang sedang dilayani: pasien puskesmas, anggota koperasi
+var _pegang: Sprite2D              ## barang di tangannya selama adegan
 var _usai: Warga                   ## yang baru saja selesai dilayani
 var _peti: Sprite2D                ## dagangan yang diletakkan di samping petani yang sedang berjualan
 var gerobak := "gerobak"           ## gambar gerobaknya, menurut dagangannya
@@ -95,6 +96,30 @@ func bisa(a: String) -> String:
 	return super(gerobak if a == "gerobak" else a)
 
 
+## Barang yang terlihat di tangannya selama adegan. Kosong berarti tangannya kosong lagi.
+func genggam(gambar: String) -> void:
+	if gambar == "":
+		if _pegang != null: _pegang.queue_free()
+		_pegang = null
+		return
+	if _pegang == null:
+		_pegang = Sprite2D.new()
+		body.add_child(_pegang)
+	Art.put(_pegang, gambar)
+	_letak_pegang()
+
+
+## Ikut arah badannya: di samping saat menyamping, di depan perut saat menghadap ke bawah, tertutup badan saat membelakangi.
+func _letak_pegang() -> void:
+	_pegang.position = Vector2(0 if tuju in [0, 4] else 9, -15 - alas if not anim in DUDUK else -8.0)
+	_pegang.show_behind_parent = hadap in [3, 4, 5]
+
+
+func show_frame() -> void:
+	super()
+	if _pegang != null: _letak_pegang()
+
+
 func anak() -> bool:
 	return gaya in NpcLogic.ANAK
 
@@ -106,7 +131,6 @@ func set_anim(a: String) -> void:
 
 
 func _bersuara(a: String) -> void:
-	if id in Dramok.DUO: return                        # tawa mereka hanya terdengar di rekaman DRAMOK, supaya tidak ada dua suara untuk satu orang
 	var b: Array = BERSUARA[a]
 	var kini := Time.get_ticks_msec()
 	if kini < _suara_nanti or p == null or p.w == null: return
@@ -137,6 +161,7 @@ func reset(s: GameState) -> void:
 	cakap = false
 	talking = 0.0
 	_aksi_sisa = 0.0
+	genggam("")
 	naik = false
 	antre = false
 	ke_mobil = false
@@ -413,7 +438,7 @@ func _menyingkir(delta: float) -> void:
 		var step := minf(to.length(), GEGAS * 1.3 * delta)
 		pos += to.normalized() * step
 		face(to)
-		set_anim("lari" if punya("lari") else "jalan")
+		set_anim(_larian())
 		advance_walk(delta, step)
 	else:
 		set_anim("diam")
@@ -425,6 +450,11 @@ func _omong() -> void:
 	if terpaku():
 		return
 	set_anim("bicara" if tuju in DEPAN and punya("bicara") else "diam")
+
+
+## Gerak berlari untuk arah yang sedang dituju. Yang hanya punya gambar lari ke samping melangkah cepat saat menuju ke atas atau ke bawah.
+func _larian() -> String:
+	return "lari" if punya("lari") and (not tuju in [0, 4] or Art.has("%s/lari/%s/0" % [who, NAMA[tuju]])) else "jalan"
 
 
 func dengar() -> void:
@@ -464,7 +494,7 @@ func _jalan(delta: float, s: GameState, near: bool) -> void:
 			sisa = 0.0
 	if near:
 		face(to)
-		var a := "lari" if (gegas or s.weather in LEBAT) and punya("lari") else "jalan"
+		var a := _larian() if gegas or s.weather in LEBAT else "jalan"
 		if _dorong and mode in ["", "keliling"] and punya(gerobak):
 			a = gerobak
 		elif _membawa:
@@ -758,7 +788,7 @@ func kejar(q: Vector2, delta: float, v := LARI, cara := "") -> float:
 	var step := minf(d, v * delta)
 	pos = grid.slide(pos, BADAN, to / d * step)
 	face(to)
-	set_anim(cara if cara != "" and punya(cara) else ("lari" if v > 80.0 and punya("lari") else "jalan"))
+	set_anim(cara if cara != "" and punya(cara) else (_larian() if v > 80.0 else "jalan"))
 	advance_walk(delta, step)
 	return d - step
 

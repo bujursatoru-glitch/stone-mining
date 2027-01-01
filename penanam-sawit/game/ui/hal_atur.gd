@@ -41,6 +41,7 @@ func _suara() -> void:
 	_slide(Db.t("Musik"), "musik", 0.0, 1.0)
 	_slide(Db.t("Efek"), "efek", 0.0, 1.0)
 	_slide(Db.t("Suasana alam"), "suasana", 0.0, 1.0)
+	_slide(Db.t("Suara bicara"), "celoteh", 0.0, 1.0)
 	add_child(Kit.label(Db.t("Musik dan suara sekitar berganti menurut tempat, jam, dan cuaca: kafe, sekolah, dapur, bengkel, pantai, sampai malam di kebun."), 11, Kit.SOFT, true))
 
 
@@ -69,6 +70,9 @@ func _nyaman() -> void:
 	add_child(Kit.head(Db.t("Kenyamanan")))
 	_pick("Bahasa / Language", "bahasa", [["id", "Indonesia"], ["en", "English"]])
 	_pick(Db.t("Ukuran tulisan"), "skala_ui", [[0.85, Db.t("Kecil")], [1.0, Db.t("Sedang")], [1.15, Db.t("Besar")], [1.3, Db.t("Sangat besar")]])
+	_flag(Db.t("Takarir adegan"), "takarir")
+	if Settings.values.takarir: _pick(Db.t("Ukuran takarir"), "takarir_ukuran", [[0.85, Db.t("Kecil")], [1.0, Db.t("Sedang")], [1.25, Db.t("Besar")], [1.5, Db.t("Sangat besar")]])
+	add_child(Kit.label(Db.t("Percakapan adegan di dekatmu ditulis juga di bawah layar beserta nama pembicaranya."), 11, Kit.SOFT, true))
 	_flag(Db.t("Kontras tinggi"), "kontras")
 	add_child(Kit.label(Db.t("Tulisan pudar menjadi tegas. Berguna di bawah matahari atau untuk mata yang lelah."), 11, Kit.SOFT, true))
 	_flag(Db.t("Momen kamera"), "sinema")

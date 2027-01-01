@@ -24,9 +24,6 @@ func isi() -> void:
 	v.add_child(Kit.label(Db.t("Skor debat: Reza %d, Ladesh %d") % [p.skor.r, p.skor.l], 12, Kit.SOFT))
 	h.add_child(v)
 	add_child(h)
-	if FilmDramok.ada():
-		var c := Kit.item(Kit.icon("video"), "DRAMOK", Db.t("Dari awal sampai akhir, suaranya utuh"), [Kit.button(Db.t("Tonton"), func(): ui.world.minta.emit("film", ""), "Emas", "video")])
-		add_child(c)
 	for g in [["gimmick", Db.t("Dramok")], ["harian", Db.t("Keseharian")], ["rahasia", Db.t("Rahasia dan langka")]]:
 		add_child(Kit.head(g[1]))
 		var f := Kit.col(3)

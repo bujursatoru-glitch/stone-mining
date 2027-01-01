@@ -5,6 +5,7 @@ extends Node2D
 signal minta(kind: String, id: String)        ## perlu layar: warga, pintu, papan, lot, petunjuk, tidur
 signal pesan(teks: String, ikon: String)
 signal panen(hasil: Dictionary, at: Vector2)
+signal takarir_baru(nama: String, teks: String, lama: float)      ## kalimat adegan di dekat pemain
 
 const LABEL := {"bersihkan": "Bersihkan lahan", "tanam": "Tanam bibit", "sabit": "Sabit gulma", "siram": "Siram", "pupuk": "Beri pupuk", "semprot": "Kendalikan hama", "panen": "Panen", "remaja": "Remajakan", "periksa": "Periksa pohon"}
 ## Tindakan -> [animasi, lama detik, saat alat mengenai sasaran 0..1]
@@ -49,6 +50,9 @@ var gawat := Gawat.new()
 var pengikut := Pengikut.new(self) ## kucing yang ikut kalau setelannya punya teman
 var duo := Duo.new()               ## Reza Auditore dan Ladesh Gimank
 var drama := Drama.new()           ## kejadian kecil antarwarga di dekat pemain
+var kampung := Kampung.new()       ## dramok semua warga: salah paham, warung, jalan desa, perkebunan, rumah
+var meme := Meme.new()             ## Semesta Meme: Spadermen Kampung, monyet dan bonekanya, geng buah, kucing tepuk tangan
+var _lirik := Vector2.ZERO         ## geseran kamera ke arah adegan yang sedang ditonton
 var raga := Raga.new()
 var folk: Array[Warga] = []           ## warga biasa
 var parked := {}                      ## id kendaraan -> Kendaraan
@@ -194,6 +198,9 @@ func setup(a: Sim) -> void:
 	gawat.siapkan(self)
 	drama.siapkan(self)
 	duo.siapkan(self)
+	Art.atur_sosial(Settings.tier() > 0)
+	kampung.siapkan(self)
+	meme.siapkan(self)
 	pengikut.atur()
 	cam.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
 	add_child(cam)
@@ -514,8 +521,7 @@ func refresh_crew() -> void:
 ## Semua warga, kendaraan, dan rombongan langsung berada di tempat yang semestinya: sesudah tidur atau melompati waktu.
 func atur_ulang() -> void:
 	Acara.naik = {}
-	drama.batal()
-	duo.batal()
+	for e: Drama in panggung(): e.batal()
 	penduduk.atur_ulang()
 	ramai.atur_ulang()
 
@@ -523,8 +529,7 @@ func atur_ulang() -> void:
 ## Pindah jauh sekaligus: naik ojek, angkutan, atau bangun di tempat lain.
 func pindah(p: Vector2) -> void:
 	raga.batal()
-	drama.batal()
-	duo.batal()
+	for e: Drama in panggung(): e.batal()
 	tumpang.lepas()
 	player.pos = grid.unstuck(p, player.half, player.afloat())
 	sim.s.player_pos = player.pos
@@ -637,7 +642,7 @@ func describe(t: Dictionary) -> Dictionary:
 			if a == "tanam":
 				ic = "bibit_" + (sim.seed_in_bag() if sim.seed_in_bag() != "" else "rakyat")
 			return t.merged({"aksi": a, "teks": Db.t(LABEL[a]), "ikon": ic}, true)
-		"tugas", "acara", "kejadian", "peristiwa", "drama", "duo", "sopir":
+		"tugas", "acara", "kejadian", "peristiwa", "drama", "duo", "kampung", "meme", "sopir":
 			return t
 		"perkara":
 			return t if player.vehicle == "" else {}
@@ -710,8 +715,7 @@ func _npc_targets() -> Array:
 	out.append_array(tumpang.sasaran())
 	out.append_array(ramai.sasaran)
 	out.append_array(gawat.sasaran())
-	out.append_array(drama.sasaran())
-	out.append_array(duo.sasaran())
+	for e: Drama in panggung(): out.append_array(e.sasaran())
 	out.append_array(traffic.sopir.sasaran())
 	out.append_array(hewan.sasaran())
 	out.append_array(Kasus.sasaran(sim.s) + Siaga.sasaran(sim.s) + Dunia.sasaran(sim.s))
@@ -754,7 +758,8 @@ static func _utama(t: Dictionary) -> float:
 		"tugas": return t.r + 6.0
 		"umum": return 0.0 if t.get("setop", false) else (70.0 if t.get("minta", false) else 42.0)      # yang baru disetop pemain paling utama
 		"warga", "acara", "sopir": return 8.0
-		"drama", "duo": return 34.0
+		"drama", "duo", "kampung": return 34.0
+		"meme": return t.get("utama", 6.0)
 		"peristiwa": return 10.0
 		"kejadian": return t.utama
 		"perkara": return 30.0
@@ -874,6 +879,10 @@ func use(t: Dictionary) -> void:
 			drama.pakai()
 		"duo":
 			duo.pakai()
+		"kampung":
+			kampung.pakai()
+		"meme":
+			meme.pakai_pada(t.id)
 		"senja":
 			player.duduk = true
 			minta.emit("senja", "")
@@ -1244,8 +1253,7 @@ func _process(delta: float) -> void:
 		lapangan.tick(delta)
 		ramai.tick(delta)
 		gawat.tick(delta)
-		drama.tick(delta)
-		duo.tick(delta)
+		for e: Drama in panggung(): e.tick(delta)
 	dekor.tick(_t)
 	var big := view.grow_individual(70, 24, 70, 130)
 	_sawit.clear()
@@ -1350,9 +1358,37 @@ func _fade_house(sp: Sprite2D, delta: float) -> void:
 		sp.modulate.a = move_toward(sp.modulate.a, goal, delta * 4.0)
 
 
+## Semua mesin adegan. Yang dekat pemain hanya boleh satu yang bermain.
+func panggung() -> Array[Drama]:
+	return [drama, duo, kampung, meme]
+
+
+## Ada adegan lain yang sedang dimainkan.
+func beradegan(kecuali: Drama = null) -> bool:
+	return panggung().any(func(e: Drama) -> bool: return e != kecuali and e.sibuk())
+
+
+## Kalimat adegan untuk takarir di bawah layar, selama pemain cukup dekat untuk mendengarnya.
+func takarir(n: Node2D, teks: String, lama: float) -> void:
+	if player.visible and n.position.distance_to(player.pos) < 330.0:
+		takarir_baru.emit((n as Warga).def.nama if n is Warga else str(n.get_meta("nama", "")), teks, lama)
+
+
+## Kamera melirik adegan yang ditonton pemain sambil berdiri. Begitu ia berjalan, kamera kembali kepadanya.
+func _melirik(delta: float) -> void:
+	var ke := Vector2.ZERO
+	if Settings.values.sinema and control and not Game.paused:
+		for e: Drama in panggung():
+			var q: Vector2 = e.sorot() if e is Panggung else Vector2.INF
+			if q != Vector2.INF: ke = (q - player.pos) * 0.5
+	_lirik = _lirik.lerp(ke, 1.0 - exp(-delta * (1.8 if ke != Vector2.ZERO else 4.0)))
+
+
 func _camera(delta: float, snap: bool) -> void:
 	var size := get_viewport_rect().size
-	var look := player.pos + Vector2(0, -20)
+	if snap: _lirik = Vector2.ZERO
+	else: _melirik(delta)
+	var look := player.pos + Vector2(0, -20) + _lirik
 	if player.vehicle != "":
 		look += player.facing() * minf(70.0, player.speed_now * 0.24)
 	elif tumpang.m != null:

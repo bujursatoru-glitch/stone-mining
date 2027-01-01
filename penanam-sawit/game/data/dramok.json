@@ -5,7 +5,7 @@
       ["hadap", "l", "r"],
       ["hadap", "r", "l"],
       ["urut", 66.4, [
-        [0.0, "gerak", "r", "bingung"], [0.0, "jalan", "l", 70, -10], [0.3, "film"], [0.95, "kata", "l", ["BWAAAA!"], 1.0],
+        [0.0, "gerak", "r", "bingung"], [0.0, "jalan", "l", 70, -10], [0.95, "kata", "l", ["BWAAAA!"], 1.0],
         [1.2, "jalan", "l", 20, -2, "gotong_galon", 96], [2.2, "gerak", "r", "kaget"], [2.96, "banting", "l", 1], [3.02, "kata", "l", ["AAAH!"], 0.9],
         [3.62, "emot", "r", "kaget"], [4.1, "kata", "r", ["Gila kamu!"], 1.0], [4.1, "gerak", "r", "kesal"], [5.0, "gerak", "l", "angkat_galon"],
         [5.15, "kata", "l", ["Kamu yang gila!"], 1.5], [7.15, "kata", "l", ["HAH?!"], 0.6], [7.68, "gerak", "l", "marah"], [7.74, "galon", "l", -150, 14, 70],

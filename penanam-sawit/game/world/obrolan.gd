@@ -125,7 +125,7 @@ func _ramai(at: Vector2) -> bool:
 
 ## Naskah yang cocok untuk dua orang ini sekarang. Kembali {} kalau tidak ada yang pantas.
 func pilih(s: GameState, a: Warga, b: Warga) -> Dictionary:
-	var akrab := Sosial.akrab(s, a.id, b.id)
+	var panas := Sosial.status(s, a.id, b.id) in ["musuh", "selisih"]
 	var tb := _tanda(b)
 	var tempat := NpcLogic.pokok(a.place)
 	var duo := a.id in Dramok.DUO and b.id in Dramok.DUO   # dua sahabat itu punya bahan obrolannya sendiri, tidak berbasa-basi
@@ -144,7 +144,7 @@ func pilih(s: GameState, a: Warga, b: Warga) -> Dictionary:
 				continue
 			if duo and not (c.id as String).begins_with("duo"): continue
 			var ketus := (c.id as String).begins_with("ms")
-			if ketus != (akrab <= Sosial.MUSUH) and (ketus or i > 0 or j > 0):
+			if ketus != panas and (ketus or i > 0 or j > 0):
 				continue                                  # yang sedang bermusuhan tidak basa-basi, dan hanya mereka yang ketus
 			if c.has("tempat") and not tempat in c.tempat:
 				continue

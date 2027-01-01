@@ -29,7 +29,9 @@ func tick(delta: float, s: GameState, pemain: Pemain) -> void:
 			_nanti.remove_at(i)
 			cb.call()
 	if pemain != null and pemain.busy <= 0.0:
-		if pemain.vehicle == "": _bahu(s, pemain)
+		if pemain.vehicle == "":
+			_bahu(s, pemain)
+			_berlari(pemain)
 		elif pemain.speed_now > 95.0: _nyaris(s, pemain)
 	_suasana -= delta
 	if _suasana <= 0.0:
@@ -155,6 +157,86 @@ func saksi(a: Warga, b: Warga, s: GameState) -> void:
 		n.face(tengah - n.pos)
 		n._wait = 2.5
 		p.balon.emot(n, Db.batin.emosi["takut" if n.anak() else ("curiga" if Batin.sifat(n.id, "usil") > 0.6 else "bingung")].ikon)
+
+
+# ---------------------------------------------------------------- menonton kejadian lucu
+const MEME_MAKS := 7
+## cara bereaksi -> [gerak, ikon, perasaan, lama]
+const CARA := {"tertawa": ["tawa", "tawa", "tertawa", 2.2], "tahan": ["cekikik", "malu", "tertawa", 2.0], "tepuk": ["tepuk", "senang", "senang", 2.0], "semangat": ["semangat", "energi", "bersemangat", 1.8],
+	"kaget": ["kaget", "kaget", "terkejut", 1.1], "tatap": ["bingung", "bingung", "bingung", 2.2], "geleng": ["geleng", "bosan", "", 1.6], "tunjuk": ["tunjuk", "seru", "", 1.8], "tengok": ["tengok", "tanya", "", 2.0], "haru": ["sedih", "hati", "senang", 2.0]}
+
+
+## Cara orang ini menanggapi, menurut wataknya. Jenis: lucu, aneh, kaget, tepuk, haru, panas (orang bertengkar).
+static func cara(id: String, anak_: bool, jenis: String) -> String:
+	var v := func(k: String) -> float: return Batin.sifat(id, k)
+	match jenis:
+		"lucu":
+			if anak_: return "tunjuk" if v.call("usil") > 0.55 else "tertawa"
+			if v.call("marah") > 0.55 and v.call("ceria") < 0.5: return "geleng"
+			if v.call("ceria") > 0.6: return "tertawa"
+			return "tahan" if v.call("ramah") > 0.5 else "tatap"
+		"aneh":
+			if v.call("takut") > 0.62: return "kaget"
+			if anak_ or v.call("usil") > 0.58: return "tunjuk"
+			return "tengok" if v.call("ramah") > 0.55 else "tatap"
+		"kaget": return "geleng" if v.call("takut") < 0.3 else "kaget"
+		"tepuk":
+			if anak_ or v.call("usil") > 0.62: return "semangat"
+			return "tepuk" if v.call("ramah") + v.call("ceria") > 0.9 else "tatap"
+		"haru": return "haru" if v.call("ramah") > 0.5 else "tepuk"
+		"panas":
+			if v.call("takut") > 0.6: return "kaget"
+			if v.call("usil") > 0.6: return "tahan"
+			return "geleng" if v.call("ramah") > 0.5 else "tengok"
+	return "tengok"
+
+
+## Yang menonton di sekitar `at` bereaksi satu demi satu, masing-masing menurut wataknya: ada yang tertawa, ada yang menahannya, ada yang
+## saling menatap bingung. Tawa menular ke yang periang di sebelahnya. Kembali daftar caranya.
+func meme(at: Vector2, jenis: String, l: Array) -> Array:
+	var out := []
+	var s := p.w.sim.s
+	var geli := 0
+	for i in l.size():
+		if out.size() >= MEME_MAKS: break
+		var n: Warga = l[i]
+		if not _siap("m:" + n.id, 3.0): continue
+		var k := cara(n.id, n.anak(), jenis)
+		if k == "tatap" and geli >= 2 and Batin.sifat(n.id, "ceria") > 0.42: k = "tertawa"      # ikut tertawa karena yang lain tertawa
+		geli += int(k == "tertawa")
+		out.append(k)
+		var teman: Warga = l[i + 1] if k == "tatap" and i + 1 < l.size() and l[i + 1].pos.distance_to(n.pos) < 90.0 else null
+		_nanti.append([0.12 + out.size() * 0.16 + randf() * 0.2, _bermeme.bind(n, k, at, teman)])
+	if not out.is_empty() and randf() < 0.55:
+		var n: Warga = l[randi() % mini(3, l.size())]
+		_nanti.append([1.3, func(): if is_instance_valid(n) and n.visible and not p.balon.sesak(n.pos): _ucap(n, Db.meme.sorak[jenis])])
+	if geli > 0: Batin.rasa(s, l[0].id, "senang", 0.25)
+	return out
+
+
+func _bermeme(n: Warga, k: String, at: Vector2, teman: Warga) -> void:
+	if not is_instance_valid(n) or not n.visible or n.cakap: return
+	var e: Array = CARA[k]
+	var ke := teman.pos if teman != null and is_instance_valid(teman) else at
+	if not n.terpaku(): n.face(ke - n.pos)
+	p.balon.emot(n, e[1])
+	n.aksi(e[0], e[3] + randf() * 0.6)
+	if not n.terpaku(): n.face(ke - n.pos)
+	if e[2] != "": Batin.rasa(p.w.sim.s, n.id, e[2], 0.25, 0.6)
+
+
+## Pemain berlari lewat: satu dua orang menoleh, sisanya meneruskan urusannya.
+func _berlari(pemain: Pemain) -> void:
+	if pemain.speed_now < float(Db.bal.pemain.kecepatan) * 1.2 or not _siap("lari", 2.2): return
+	var ada := 0
+	for n in p.tampak:
+		if ada >= 2: return
+		if not n.bebas() or n.terpaku() or n.pos.distance_to(pemain.pos) > 86.0 or not _siap("l:" + n.id, 30.0): continue
+		ada += 1
+		n.face(pemain.pos - n.pos)
+		n._wait = maxf(n._wait, 1.2)
+		if Batin.sifat(n.id, "usil") > 0.55 and not p.balon.sesak(n.pos): _ucap(n, Db.meme.sorak.lari)
+		elif Batin.sifat(n.id, "takut") > 0.62: p.balon.emot(n, "kaget")
 
 
 ## Gerak dan tanda di atas kepala untuk satu perasaan.

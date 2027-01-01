@@ -49,8 +49,9 @@ var bicara: Dictionary               ## jawaban percakapan bebas: data/bicara.js
 var toktok: Dictionary               ## video, akun, dan komentar aplikasi TokTok: data/toktok.json
 var paham: Dictionary                ## kamus untuk mengerti ketikan pemain: data/paham.json
 var dramok: Dictionary               ## adegan Reza Auditore dan Ladesh Gimank: data/dramok.json
+var kampung: Dictionary              ## drama antarwarga: data/dramok_warga.json
+var meme: Dictionary                 ## Semesta Meme: data/meme.json
 var suara_duo: Dictionary            ## ucapan singkat Reza dan Ladesh beserta lama tampilnya: data/suara_duo.json
-var film: Dictionary                 ## takarir film DRAMOK kalau berkasnya dipasang: data/film_dramok.json, lihat README. Biasanya kosong
 var drama: Dictionary                ## kalimat adegan kecil antarwarga: data/drama.json
 var drivers: Dictionary              ## sopir dan pekerjaannya: data/sopir.json
 var badan: Dictionary                ## makanan, menu kafe, layanan laundry: data/badan.json
@@ -156,8 +157,9 @@ func _load_all() -> void:
 	drivers = _translated(load_json("sopir"))
 	toktok = _translated(load_json("toktok"))
 	dramok = _translated(load_json("dramok"))
+	kampung = _translated(load_json("dramok_warga"))
+	meme = _translated(load_json("meme"))
 	suara_duo = _translated(load_json("suara_duo"))
-	film = load_json("film_dramok") if FileAccess.file_exists("res://data/film_dramok.json") else {}
 	bicara = _translated(load_json("bicara"))
 	sinema = _translated(load_json("sinema"))
 	kiat = _translated(load_json("kiat"))

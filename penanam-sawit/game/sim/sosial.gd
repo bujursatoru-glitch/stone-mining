@@ -51,6 +51,80 @@ static func ubah(s: GameState, a: String, b: String, n: float, tempat := "") -> 
 				s.akrab.erase(k)
 
 
+# ---------------------------------------------------------------- hubungan dan perselisihan
+## `s.relasi["a|b"]` = {j: jasa, berapa kali saling menolong atau berbaikan; u: jam berselisihnya reda, 0 kalau tidak; s: soalnya; h: hari mulainya}
+const HUBUNGAN := {"baru": ["Baru kenal", "tanya"], "teman": ["Teman", "teman"], "akrab": ["Akrab", "senang"], "percaya": ["Saling percaya", "percaya"], "musuh": ["Tidak akur", "tersinggung"], "selisih": ["Sedang berselisih", "marah"]}
+const KENAL := 14.0
+
+
+## Hubungan dua orang dalam satu kata: kunci HUBUNGAN.
+static func status(s: GameState, a: String, b: String) -> String:
+	if not selisih(s, a, b).is_empty(): return "selisih"
+	var k := akrab(s, a, b)
+	if k <= MUSUH: return "musuh"
+	if k < KENAL: return "baru"
+	if k >= AKRAB or saling_percaya(s, a, b) >= 62.0: return "percaya" if saling_percaya(s, a, b) >= 62.0 else "akrab"
+	return "teman"
+
+
+## Seberapa besar mereka bisa saling diandalkan: tumbuh dari keakraban, keluarga, dan berapa kali mereka berbaikan atau menolong.
+static func saling_percaya(s: GameState, a: String, b: String) -> float:
+	return akrab(s, a, b) * 0.62 + float(s.relasi.get(kunci(a, b), {}).get("j", 0)) * 9.0 + (16.0 if rumah_dari(a) == rumah_dari(b) else 0.0)
+
+
+## Perselisihan yang sedang berjalan di antara keduanya, atau {}.
+static func selisih(s: GameState, a: String, b: String) -> Dictionary:
+	var r: Dictionary = s.relasi.get(kunci(a, b), {})
+	return r if float(r.get("u", 0.0)) > Kejadian.sekarang(s) else {}
+
+
+## Mulai berselisih soal `soal`. Lamanya menurut mudah tidaknya mereka marah; sesudah itu reda sendiri kalau tidak sempat berbaikan.
+static func berselisih(s: GameState, a: String, b: String, soal: String, tempat := "") -> void:
+	var r: Dictionary = s.relasi.get_or_add(kunci(a, b), {"j": 0})
+	var marah := (Batin.sifat(a, "marah") + Batin.sifat(b, "marah")) * 0.5
+	r.merge({"u": snappedf(Kejadian.sekarang(s) + 4.0 + marah * 26.0, 0.01), "s": soal, "h": s.day}, true)
+	ubah(s, a, b, -5.0, tempat)
+	kabar(s, "selisih", ["@" + a, "@" + b, "$soal:" + soal], a)
+	for e in [[a, b], [b, a]]:
+		Batin.rasa(s, e[0], "marah" if Batin.sifat(e[0], "marah") > 0.4 else "tersinggung", 0.5)
+		Batin.ingat(s, e[0], "cekcok", "@" + e[1], 0.5)
+
+
+static func berdamai(s: GameState, a: String, b: String, tempat := "") -> void:
+	var r: Dictionary = s.relasi.get_or_add(kunci(a, b), {"j": 0})
+	var tadi := float(r.get("u", 0.0)) > Kejadian.sekarang(s)
+	r.j = mini(6, int(r.get("j", 0)) + 1)
+	r.erase("u")
+	r.erase("s")
+	ubah(s, a, b, 9.0, tempat)
+	if tadi: kabar(s, "damai", ["@" + a, "@" + b, "#" + tempat], a)
+	for e in [[a, b], [b, a]]:
+		Batin.rasa(s, e[0], "senang", 0.45)
+		Batin.ingat(s, e[0], "damai", "@" + e[1])
+
+
+## Yang sedang berselisih dengannya, atau "".
+static func sedang_selisih(s: GameState, id: String) -> String:
+	for k: String in s.relasi:
+		if float(s.relasi[k].get("u", 0.0)) <= Kejadian.sekarang(s): continue
+		if k.get_slice("|", 0) == id: return k.get_slice("|", 1)
+		if k.get_slice("|", 1) == id: return k.get_slice("|", 0)
+	return ""
+
+
+## Buang yang rusak dari simpanan dan yang sudah tidak berarti.
+static func rapikan(s: GameState) -> void:
+	for k in s.relasi.keys():
+		var r: Variant = s.relasi[k]
+		if not k is String or (k as String).count("|") != 1 or not r is Dictionary or Db.orang(k.get_slice("|", 0)).is_empty() or Db.orang(k.get_slice("|", 1)).is_empty():
+			s.relasi.erase(k)
+			continue
+		r["j"] = clampi(int(r.get("j", 0)), 0, 6)
+		if r.has("u") and (not (r.u is float or r.u is int) or not Db.kampung.soal.has(str(r.get("s", "")))):
+			r.erase("u")
+			r.erase("s")
+
+
 static func _semua() -> Array:
 	return Db.npcs + Db.folk.orang
 
@@ -149,7 +223,13 @@ static func _catat(per: Dictionary, s: GameState, d: Dictionary, tokoh: bool) ->
 
 ## Dua orang bertemu: keakraban bergeser sedikit.
 static func temu(s: GameState, a: String, b: String, tempat: String, rng: RandomNumberGenerator) -> void:
+	if not selisih(s, a, b).is_empty():                # di luar pandangan pun yang berselisih bisa saling menghampiri
+		if rng.randf() < 0.05 + 0.1 * (Batin.sifat(a, "ramah") + Batin.sifat(b, "ramah")) * 0.5: berdamai(s, a, b, tempat)
+		return
 	var k := akrab(s, a, b)
+	if k < AKRAB and rng.randf() < 0.0008 + 0.0012 * Batin.sifat(a, "marah"):
+		berselisih(s, a, b, Db.kampung.soal.keys()[rng.randi() % Db.kampung.soal.size()], tempat)
+		return
 	var n := rng.randf_range(0.2, 0.9) * clampf(1.0 - k / 88.0, 0.05, 1.0)
 	if k < 0.0:
 		n = -rng.randf_range(0.2, 1.0) if rng.randf() < 0.45 else n
@@ -192,6 +272,12 @@ static func tentang_pemain(s: GameState, k: String, isi: Array = [], saksi := "v
 
 static func hari(s: GameState) -> void:
 	s.gosip = s.gosip.filter(func(g): return s.day - int(g.h) <= UMUR and Db.talks.gosip.has(g.k))
+	for k in s.relasi.keys():                          # yang sudah reda dan tidak punya jasa tidak perlu diingat
+		var r: Dictionary = s.relasi[k]
+		if float(r.get("u", 0.0)) <= Kejadian.sekarang(s):
+			r.erase("u")
+			r.erase("s")
+			if int(r.get("j", 0)) == 0: s.relasi.erase(k)
 
 
 ## Rujukan menjadi nama dalam bahasa sekarang: "@pemain", "@vina", "#balai", "$quest:u1", atau teks biasa.
@@ -206,6 +292,7 @@ static func sebut(s: GameState, a: String) -> String:
 	if a.begins_with("$"):
 		var id := a.get_slice(":", 1)
 		match a.get_slice(":", 0):
+			"$soal": return Db.kampung.soal.get(id, "")
 			"$item": return Db.items.get(id, {}).get("nama", id)
 			"$peristiwa": return Sapaan._kecil(Dunia.def(id).get("nama", id))
 			"$karier": return Db.career[clampi(int(id), 0, Db.career.size() - 1)].nama

@@ -12,7 +12,7 @@ const ACTIONS := {
 	"tas": ["Tas", [KEY_I]], "peta": ["Peta", [KEY_M]], "misi": ["Misi", [KEY_J]], "dex": ["SAWITDEX", [KEY_K]], "hp": ["Handphone", [KEY_H]], "menu": ["Menu dan jeda", [KEY_ESCAPE]],
 }
 
-var values := {"musik": 0.7, "efek": 0.85, "suasana": 0.6, "skala_ui": 1.0, "skala_tombol": 1.0, "getar": true, "kilat": true, "goyang": true, "bayangan": "otomatis", "mutu": "otomatis", "fps": 60, "sentuh": "otomatis", "bahasa": "id", "analog": "tetap", "utama": 1.0, "tekstur": "ikut", "vfx": "ikut", "tanaman": "ikut", "warga": "ikut", "render": "ikut", "pandang": "biasa", "pudar_tombol": 1.0, "kidal": false, "tata": {}, "kontras": false, "sinema": true, "panduan_pc": false, "panduan_sentuh": false, "tombol": {}}
+var values := {"musik": 0.7, "efek": 0.85, "suasana": 0.6, "skala_ui": 1.0, "skala_tombol": 1.0, "getar": true, "kilat": true, "goyang": true, "bayangan": "otomatis", "mutu": "otomatis", "fps": 60, "sentuh": "otomatis", "bahasa": "id", "analog": "tetap", "utama": 1.0, "celoteh": 0.45, "takarir": true, "takarir_ukuran": 1.0, "tekstur": "ikut", "vfx": "ikut", "tanaman": "ikut", "warga": "ikut", "render": "ikut", "pandang": "biasa", "pudar_tombol": 1.0, "kidal": false, "tata": {}, "kontras": false, "sinema": true, "panduan_pc": false, "panduan_sentuh": false, "tombol": {}}
 const RINCI := ["bayangan", "tekstur", "vfx", "tanaman", "warga", "render"]     ## kembali mengikuti mutu gambar saat mutunya dipilih ulang
 
 var pixel_scale := 2

@@ -95,13 +95,7 @@ Jangan disunting langsung: ubah `game/` atau `tools/web/`, jalankan `tools/bangu
 | `game/tests` | Uji satuan, bot yang menamatkan cerita, alur lewat antarmuka, ukuran jendela, bahasa, laju, ketahanan |
 | `tools/art`, `tools/audio` | Pembuat gambar dan suara dengan Python. Hasilnya sudah ada di `game/art` dan `game/audio` |
 
-Reza dan Ladesh tidak punya suara potongan: ucapannya berupa balon. Kalau ada rekaman adegan DRAMOK yang sudah diizinkan pemiliknya,
-pasang tiga berkas ini: `game/film/dramok.ogv` (film layar penuh, Theora dan Vorbis), `game/audio/dramok_penuh.ogg` (suara yang sama
-untuk adegan di halaman, diputar utuh), dan `game/data/film_dramok.json` (`{"lama": 66.5, "takarir": [[mulai, selesai, "r" atau "l",
-teks, teks Inggris], ...]}`). Filmnya lalu diputar saat pemain pertama kali mendekati mereka, dari menu bicara, dan dari daftar
-dramok. Tanpa ketiganya adegan yang sama tetap dimainkan di halaman mereka dengan balon. Ketiganya diabaikan git supaya rekaman orang
-tidak ikut terunggah tanpa sengaja. Adegannya ada di `game/data/dramok.json`, dan arti tiap langkah ditulis di
-kepala `game/world/duo.gd`.
+@@DRAMOK@@
 
 Teks baru di kode ditulis `Db.t("teks Indonesia")` lalu ditambahkan ke `en.json`. `python3 tools/teks.py` menampilkan yang belum
 diterjemahkan, dan uji akan gagal kalau ada yang lupa.

@@ -405,6 +405,7 @@
 		"cekcok": ["{0} dan {1} sempat adu suara di {2}.", "{0} dan {1} tidak saling sapa seharian.", "{0} dan {1} hampir lempar-lemparan sandal."],
 		"peristiwa": ["ada {0} di dekat sini.", "{0} itu katanya lebih parah daripada yang kelihatan.", "gara-gara {0}, ada yang sampai tidak tidur tiga malam."],
 		"undangan": ["{0} sedang menyiapkan {1}.", "{0} mengundang semua orang ke {1}, termasuk yang pura-pura tidak dengar.", "{1} buatan {0} katanya bakal didatangi artis ibu kota."],
+		"selisih": ["{0} dan {1} sedang berselisih soal {2}.", "{0} dan {1} tidak saling tegur gara-gara {2}.", "{0} dan {1} ribut besar soal {2}, sampai ayam tetangga ikut mengungsi."],
 		"damai": ["{0} dan {1} sudah berbaikan.", "{0} dan {1} makan semeja lagi.", "{0} dan {1} berbaikan sampai menangis berdua."],
 		"panen": ["{0} memanen tandan {1}.", "tandan {1} di kebun {0} bercahaya malam-malam.", "kebun {0} terang sampai kelihatan dari kota."],
 		"kendaraan": ["{0} punya {1} baru.", "{0} beli {1} tunai.", "{0} beli {1} dua sekaligus."],

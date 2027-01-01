@@ -6,11 +6,10 @@ var _pool: Array[AudioStreamPlayer] = []
 var _music: Array[AudioStreamPlayer] = []
 var _cur := 0
 var _track := ""
-var _rekaman: AudioStreamPlayer
-var redam := 1.0                   ## musik dan suasana dipelankan selama ada rekaman yang harus terdengar jelas
 var _amb := {}
 var _amb_goal := {}
 var _last := {}
+var _omong: AudioStreamPlayer
 var enabled := true
 
 
@@ -57,26 +56,18 @@ func play(n: String, vol := 1.0, pitch := 0.06, nada := 1.0) -> void:
 			return
 
 
-## Rekaman panjang yang diputar utuh, misalnya suara adegan DRAMOK di halaman. `n` kosong menghentikannya. Ikut berhenti sebentar saat permainan dijeda.
-func rekaman(n: String, vol := 1.0) -> void:
-	if _rekaman == null:
-		_rekaman = AudioStreamPlayer.new()
-		add_child(_rekaman)
-	_rekaman.stop()
-	var st := _load(n) if n != "" and enabled else null
+## Suara bicara dalam adegan: satu pemutar saja, jadi pembicara yang baru langsung menggantikan yang lama.
+func celoteh(n: String, vol: float, nada := 1.0) -> void:
+	if not enabled or Settings.values.utama <= 0.01: return
+	var st := _load(n)
 	if st == null: return
-	_rekaman.stream = st
-	keras_rekaman(vol)
-	_rekaman.play()
-
-
-func keras_rekaman(vol: float) -> void:
-	if _rekaman != null: _rekaman.volume_db = linear_to_db(maxf(0.0001, vol * Settings.values.efek * Settings.values.utama))
-
-
-## Detik yang sedang terdengar, atau -1 kalau tidak ada yang diputar.
-func detik_rekaman() -> float:
-	return _rekaman.get_playback_position() + AudioServer.get_time_since_last_mix() if _rekaman != null and _rekaman.playing and not _rekaman.stream_paused else -1.0
+	if _omong == null:
+		_omong = AudioStreamPlayer.new()
+		add_child(_omong)
+	_omong.stream = st
+	_omong.pitch_scale = nada
+	_omong.volume_db = linear_to_db(maxf(0.001, vol * Settings.values.utama))
+	_omong.play()
 
 
 func music(n: String) -> void:
@@ -124,9 +115,8 @@ func engine(kind: String, level: float, pitch: float) -> void:
 func _process(delta: float) -> void:
 	if not enabled:
 		return
-	if _rekaman != null: _rekaman.stream_paused = Game.paused
 	for i in 2:
-		var goal: float = Settings.values.musik * Settings.values.utama * 0.75 * redam if i == _cur and _track != "" else 0.0
+		var goal: float = Settings.values.musik * Settings.values.utama * 0.75 if i == _cur and _track != "" else 0.0
 		var p := _music[i]
 		if not p.playing:
 			continue
@@ -135,7 +125,7 @@ func _process(delta: float) -> void:
 		if goal == 0.0 and v < 0.002 and i != _cur:
 			p.stop()
 	for n in _amb_goal:
-		var goal: float = _amb_goal[n] * Settings.values.suasana * Settings.values.utama * redam
+		var goal: float = _amb_goal[n] * Settings.values.suasana * Settings.values.utama
 		if not _amb.has(n):
 			if goal <= 0.01:
 				continue

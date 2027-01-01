@@ -4,7 +4,7 @@ extends LapanganUji
 
 const DARI := {"halaman": "duo_halaman", "kafe": "kafe", "warung": "warung", "jalan": "lapangan", "rumah": "duo_halaman"}
 const LANGKAH := {"suara": 3, "kata": 3, "gerak": 3, "gaya": 3, "emot": 3, "hadap": 3, "tunggu": 2, "bunyi": 2, "ke": 2, "rapat": 1, "kejar": 4, "luncur": 5, "banting": 2, "galon": 5, "taruh": 2, "runtuh": 3,
-	"benda": 3, "angkut": 1, "saksi": 2, "ramai": 3, "bantu": 5, "tanya": 4, "nilai": 2, "cabang": 2, "pemain": 3, "duduk": 1, "tawa_santai": 1, "acak": 2, "ulang": 3, "jika": 3, "urut": 3, "jalan": 4, "film": 1, "ledak": 2}
+	"benda": 3, "angkut": 1, "saksi": 2, "ramai": 3, "bantu": 5, "tanya": 4, "nilai": 2, "cabang": 2, "pemain": 3, "duduk": 1, "tawa_santai": 1, "acak": 2, "ulang": 3, "jika": 3, "urut": 3, "jalan": 4, "ledak": 2}
 
 var d: Duo
 
@@ -221,17 +221,16 @@ func uji_adegan_4() -> bool:
 	return true
 
 
-# ---------------------------------------------------------------- DRAMOK dan filmnya
+# ---------------------------------------------------------------- DRAMOK, diperankan langsung
 ## Adegan utamanya: berjalan menurut detiknya, keduanya benar-benar bergerak, dan muncul sendiri saat pemain pertama kali mendekat.
 func uji_dramok() -> bool:
 	await _siap()
 	var s := w.sim.s
 	s.dramok = {}
-	d.otomatis = not FilmDramok.ada()
+	d.otomatis = true
 	_panggung(Dramok.def("dramok"))
 	d._jeda = 9999.0
-	if FilmDramok.ada(): d.coba("dramok")
-	else: _maju(4.0)
+	_maju(4.0)
 	eq(d.kini.get("id", ""), "dramok", "dimainkan saat pertama kali didekati")
 	yes(Dramok.siap(s).isyarat.has("dramok"), "tidak diputar otomatis dua kali")
 	d.otomatis = false
@@ -258,15 +257,14 @@ func uji_dramok() -> bool:
 			urut.bantu = urut.bantu or not d.kini.bantu.is_empty()
 		for b in w.penduduk.balon._balon: ucap[" ".join(b.baris)] = true)
 	yes(t > 60.0, "sampai selesai: %.1f detik" % t)
-	yes(absf(urut.akhir - urut.mulai - 66.4) < 1.5, "bagian utamanya %.1f detik, sama dengan rekamannya" % (urut.akhir - urut.mulai))
+	yes(absf(urut.akhir - urut.mulai - 66.4) < 1.5, "bagian utamanya %.1f detik, sesuai naskahnya" % (urut.akhir - urut.mulai))
 	yes(anim.size() >= 18, "%d macam gerak: %s" % [anim.size(), anim.keys()])
 	yes(jauh[0] > 40.0 and jauh[1] > 70.0, "berpindah tempat: Reza %.0f, Ladesh %.0f" % jauh)
 	yes(ucap.size() >= 24, "%d ucapan terlihat" % ucap.size())
 	yes(ucap.has("Kamu yang gila!") and ucap.has("Gila kamu!"), "adu mulutnya lengkap")
-	eq(urut.bantu, FilmDramok.ada(), "tombol menonton dari dekat hanya ada kalau filmnya ada")
+	eq(urut.bantu, false, "tidak ada tombol yang membuka tayangan: semuanya terjadi di dunia")
 	yes(int(Dramok.siap(s).lihat.get("dramok", 0)) == 1, "tercatat ditonton")
 	_bersih("dramok")
-	eq(Sfx.redam, 1.0, "musiknya kembali")
 	# dihentikan di tengah
 	_panggung(Dramok.def("dramok"))
 	d.coba("dramok")
@@ -274,42 +272,25 @@ func uji_dramok() -> bool:
 	yes(d.sibuk(), "berjalan lagi")
 	d.batal()
 	_bersih("dramok dihentikan")
-	eq(Sfx.redam, 1.0, "musiknya kembali sesudah dihentikan")
 	return true
 
 
-## Film layar penuh: hanya ada kalau berkasnya dipasang. Terbuka sekali saat pertama mendekat, bisa dilewati, dan bisa ditonton lagi.
-func uji_film() -> bool:
+## Dramok tidak memakai video sama sekali: tidak ada pemutar, berkas film, rekaman, atau takarir film di permainan.
+func uji_tanpa_video() -> bool:
 	await _siap()
-	var s := w.sim.s
-	eq(FilmDramok.ada(), FileAccess.file_exists("res://data/film_dramok.json"), "ada kalau berkasnya dipasang")
-	if not FilmDramok.ada(): return true
-	yes(Db.film.takarir.size() >= 20, "takarirnya lengkap")
-	var lalu := 0.0
-	for x in Db.film.takarir:
-		yes(float(x[0]) >= lalu and float(x[1]) > float(x[0]) and float(x[1]) <= float(Db.film.lama) and x[2] in ["r", "l"] and x.size() == 5, "takarir %s" % [x])
-		lalu = float(x[0])
-	var a: AudioStream = load("res://audio/%s.ogg" % Duo.REKAMAN)
-	yes(absf(a.get_length() - 66.5) < 0.3, "suaranya utuh %.2f detik" % a.get_length())
-	var minta := [0]
-	w.minta.connect(func(k, _id): if k == "film": minta[0] += 1)
-	s.dramok = {}
-	_panggung(Dramok.def("dramok"))
-	_maju(2.0)
-	eq(minta[0], 0, "uji lain tidak terganggu film")
-	d.otomatis = true
-	_panggung(Dramok.def("dramok"))
-	d.batal()
-	_maju(1.0)
-	yes(minta[0] >= 1, "diminta terbuka saat pertama kali mendekat")
-	d.film_mulai()
-	minta[0] = 0
-	_maju(3.0)
-	eq(minta[0], 0, "tidak terbuka sendiri dua kali")
-	d.film_usai(false)
-	eq(Dramok.siap(s).lihat.size(), 0, "dilewati: belum dihitung ditonton")
-	d.film_usai(true)
-	eq(int(Dramok.siap(s).lihat.get("dramok", 0)), 1, "ditonton sampai habis: tercatat")
+	var video := []
+	var antre := ["res://"]
+	while not antre.is_empty():
+		var at: String = antre.pop_back()
+		for n in DirAccess.get_directories_at(at):
+			if not n.begins_with("."): antre.append(at.path_join(n))
+		for n in DirAccess.get_files_at(at):
+			if n.get_extension().to_lower() in ["ogv", "webm", "mp4", "avi", "mov", "mkv", "gif"] or n.begins_with("film_dramok") or n.begins_with("dramok_utuh"): video.append(at.path_join(n))
+	eq(video, [], "tidak ada berkas video atau rekaman")
+	eq(ProjectSettings.get_global_class_list().any(func(c): return c["class"] == "FilmDramok"), false, "pemutar filmnya sudah tidak ada")
+	for d_ in Db.dramok.adegan + Db.kampung.adegan + Db.meme.adegan:
+		eq(JSON.stringify(d_).contains("[\"film\""), false, "%s: tidak ada langkah film" % d_.id)
+	for n in get_tree().root.find_children("*", "VideoStreamPlayer", true, false): yes(false, "pemutar video: " + str(n.get_path()))
 	return true
 
 

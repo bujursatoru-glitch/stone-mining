@@ -174,10 +174,9 @@ func _relang() -> void:
 func _ask(kind: String, id: String) -> void:
 	match kind:
 		"senja": ui.open(Senja.new(ui, world))
-		"drama", "duo":
-			var x: Callable = (world.duo if kind == "duo" else world.drama).kini.get("dialog", Callable())
+		"drama", "duo", "kampung", "meme":
+			var x: Callable = ({"duo": world.duo, "kampung": world.kampung, "meme": world.meme}.get(kind, world.drama) as Drama).kini.get("dialog", Callable())
 			if x.is_valid(): ui.open(x.call(ui))
-		"film": dramok()
 		"sopir":
 			var g := world.traffic.sopir.dialog(ui, id)
 			if g != null: ui.open(g)
@@ -391,7 +390,7 @@ func _talk(id: String) -> void:
 		if Kerja.tutup(s, j.id) == "":
 			opts.append([Db.t("Minta kerja: %s") % j.nama, Sapaan.tawaran.bind(ui, j), "kerja"])
 	if id in Dramok.DUO:
-		if FilmDramok.ada() or world.duo.konteks(true).di == "halaman": opts.append([Db.t("Dramok, dong!"), dramok, "video", "Emas"])
+		opts.append([Db.t("Dramok, dong!"), dramok, "tawa", "Emas"])
 		opts.append([Db.t("Pancing reaksinya"), _pancing.bind(id), "tawa", "Emas"])
 		opts.append([Db.t("Dramok yang pernah kutonton"), func(): ui.window([HalDramok.new()], 0, Vector2(470, 320)), "buku"])
 	opts.append([Db.t("Ngobrol bebas"), func(): ui.open(Ngobrol.new(ui, id)), "pesan", "Emas"])
@@ -406,18 +405,11 @@ func _talk(id: String) -> void:
 	ui.open(d)
 
 
-## DRAMOK dari awal sampai akhir: filmnya kalau dipasang, kalau tidak dimainkan langsung oleh keduanya di halaman.
+## Diminta pemain: Reza dan Ladesh langsung memainkannya di tempat mereka berdiri. Di halaman mereka itu DRAMOK yang lengkap.
 func dramok() -> void:
 	if world == null: return
-	if not FilmDramok.ada():
-		for id in Dramok.DUO: world.penduduk.per_id[id].talking = 0.0          # baru saja diajak bicara: percakapannya sudah selesai
-		if world.duo.coba("dramok") == "": ui.toast(Db.t("Tunggu Reza dan Ladesh sama-sama di halaman mereka."), "tawa")
-		return
-	if ui.stack.any(func(l): return l is FilmDramok): return
-	world.duo.film_mulai()
-	var f := FilmDramok.new(ui)
-	f.usai.connect(world.duo.film_usai)
-	ui.open(f)
+	for id in Dramok.DUO: world.penduduk.per_id[id].talking = 0.0              # baru saja diajak bicara: percakapannya sudah selesai
+	if world.duo.minta() == "": ui.toast(Db.t("Mereka sedang tidak bersama. Coba lagi saat Reza dan Ladesh berdekatan."), "tawa")
 
 
 ## Memancing Reza atau Ladesh: reaksinya menurut orangnya, kedekatan, suasana hati mereka berdua, dan sudah berapa kali dipancing hari ini.

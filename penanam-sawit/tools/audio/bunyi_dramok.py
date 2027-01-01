@@ -1,7 +1,6 @@
 """Bunyi benda di adegan Reza dan Ladesh: galon, kursi, jangkrik, dan bunyi komedi lain. python3 bunyi_dramok.py <folder game/audio>
 
-Suara orangnya tidak dibuat di sini. Satu-satunya suara mereka ialah rekaman utuh adegan DRAMOK, dan itu hanya ada di paket pribadi
-(lihat README).
+Suara bicaranya dibuat celoteh.py: alunan alat musik, bukan rekaman dan bukan tiruan suara siapa pun.
 """
 import os, sys
 import numpy as np

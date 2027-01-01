@@ -30,14 +30,14 @@ func isi() -> void:
 	_ruang(6)
 	_bagian("Special Thanks", [Db.t("Para petani sawit rakyat"), Db.t("Masyarakat Kalimantan Timur dan Penajam Paser Utara"), Db.t("Guru, tenaga kesehatan, dan petugas yang menjaga desa"), Db.t("Keluarga dan teman yang ikut mencoba permainan ini")])
 	_bagian("Asset Credits", [Db.t("Gambar, peta, dan animasi: karya asli untuk permainan ini"), Db.t("Huruf Jersey 15: Sarah Cadigan-Fried, SIL Open Font License"), Db.t("Huruf Atkinson Hyperlegible: Braille Institute, SIL Open Font License"), Db.t("Mesin permainan: Godot Engine, lisensi MIT")])
-	_bagian("Audio Credits", [Db.t("Musik, suara alam, dan efek suara: karya asli untuk permainan ini"), Db.t("Adegan DRAMOK: animasi parodi buatan sendiri, dengan rekaman suara dari video yang disediakan pembuat permainan")] if FilmDramok.ada() else [Db.t("Musik, suara alam, dan efek suara: karya asli untuk permainan ini")])
+	_bagian("Audio Credits", [Db.t("Musik, suara alam, efek suara, dan suara bicara warga: karya asli untuk permainan ini, tanpa rekaman atau tiruan suara orang sungguhan")])
 	_kutip(Db.t("Terima kasih kepada semua pemain yang telah mendukung perjalanan pengembangan game ini."))
 	_ruang(8)
 	add_child(Kit.head(Db.t("Catatan")))
 	for t in [Db.t("Permainan ini fiksi. Desa Sotek, kota, sekolah, perusahaan, pejabat, dan semua tokohnya tidak menggambarkan orang, lembaga, atau kejadian sungguhan."),
 		Db.t("Nama sekolah dipakai sebagai latar cerita. Denah dan bangunannya rekaan, bukan tiruan resmi sekolah mana pun."),
 		Db.t("Kunjungan Presiden adalah alur cerita rekaan. Tidak pernah terjadi, bukan dukungan politik, dan bukan promosi pihak mana pun."),
-		Db.t("Reza Auditore dan Ladesh Gimank adalah tokoh parodi rekaan. Dialognya karangan, bukan ucapan siapa pun, dan tidak ada kreator yang terlibat atau mendukung permainan ini.") if not FilmDramok.ada() else Db.t("Reza Auditore dan Ladesh Gimank adalah tokoh parodi rekaan. Ceritanya karangan, dan pemilik suara dalam rekamannya tidak terlibat atau mendukung permainan ini."),
+		Db.t("Reza Auditore dan Ladesh Gimank adalah tokoh parodi rekaan. Dialognya karangan, bukan ucapan siapa pun, dan tidak ada kreator yang terlibat atau mendukung permainan ini."),
 		Db.t("Harga, pajak, pinjaman, izin, umur tanaman, dan proses pabrik adalah mekanik permainan. Jangan dipakai sebagai nasihat pertanian, pajak, atau hukum."),
 		Db.t("Mutasi sawit hanya ada di permainan ini. Tidak ada pembelian dengan uang sungguhan dan tidak ada data yang dikirim ke internet.")]:
 		add_child(Kit.label(t, 11, Kit.SOFT, true))

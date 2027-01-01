@@ -84,6 +84,16 @@
    "lama": 3,
    "ujar": ["Bosan. Ada cerita baru, tidak?", "Dari tadi menghitung ayam lewat. Sudah sembilan."]
   },
+  "bersemangat": {
+   "nama": "Bersemangat",
+   "ikon": "energi",
+   "anim": "semangat",
+   "lama": 4,
+   "ujar": [
+    "Ayo! Hari ini apa pun saya kerjakan! Kecuali yang berat.",
+    "Semangat sudah penuh. Tinggal kerjaannya yang belum mulai."
+   ]
+  },
   "curiga": {
    "nama": "Curiga",
    "ikon": "curiga",

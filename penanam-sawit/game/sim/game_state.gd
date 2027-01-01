@@ -120,10 +120,13 @@ const PLAIN := ["player_name", "farm_name", "seed_value", "rng_state", "play_sec
 	"tabungan", "emas", "asuransi", "sewa", "mitra", "pulih_hutan", "money", "energy", "xp", "level", "reputation", "rep", "mutu_jual", "karier", "jenjang", "putusan", "jejak", "tunda", "tiket", "no_tiket", "harian", "lestari", "tools", "parcels", "spots", "next_palm_id", "market", "events", "contract", "offer",
 	"facilities", "workers", "candidates", "settings_work", "docs", "tax", "vehicles", "active_vehicle", "quests", "tracked", "stats", "flags",
 	"relations", "talked", "gifted", "dex", "combos", "achievements", "ledger", "ledger_month", "ledger_last", "forage", "trash", "bank", "news", "penanda",
-	"percaya", "riwayat", "akrab", "gosip", "cerita", "kejadian", "agenda", "kerja", "kopdes", "laku", "lapor", "kasus", "tugas", "griya", "acara", "bedeng", "sekolah", "mbg", "dengar", "kredit", "aset", "batin", "ingatan", "hp", "ternak", "latihan", "dunia", "tanah", "badan", "skin", "toktok", "dramok"]
+	"percaya", "riwayat", "akrab", "gosip", "cerita", "kejadian", "agenda", "kerja", "kopdes", "laku", "lapor", "kasus", "tugas", "griya", "acara", "bedeng", "sekolah", "mbg", "dengar", "kredit", "aset", "batin", "ingatan", "hp", "ternak", "latihan", "dunia", "tanah", "badan", "skin", "toktok", "dramok", "relasi", "kampung", "meme"]
 
 var kredit := {}                   ## pinjaman bank, lihat Kredit
 var aset := {}                     ## properti, modal usaha, dan armada sewaan, lihat Properti
+var relasi := {}                   ## "a|b" -> jasa dan perselisihan dua warga, lihat Sosial
+var kampung := {}                  ## adegan warga yang pernah ditonton dan jedanya, lihat DramaWarga
+var meme := {}                     ## Semesta Meme: yang sudah ditemukan, boneka monyet, jeda, lihat MemeLogic
 var batin := {}                    ## kebutuhan dan perasaan warga, lihat Batin
 var ingatan := []                  ## kejadian penting yang diingat bersama, lihat Batin
 var hp := {}                       ## pesan, kontak, dan album ponsel, lihat Hp

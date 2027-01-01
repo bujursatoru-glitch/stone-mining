@@ -42,6 +42,7 @@ var _panen: Button                  ## banyaknya pohon siap panen; diketuk: tunj
 var _area := PanelContainer.new()
 var _area_text: Label
 var _area_t := 0.0
+var takarir := Takarir.new()
 var _last_area := ""
 var _mini: Control
 var _mini_frame := Panel.new()
@@ -143,6 +144,8 @@ func _ready() -> void:
 	_area_text = Kit.title("", 16, Kit.CREAM)
 	_area.add_child(_area_text)
 	add_child(_area)
+	add_child(takarir)
+	ui.world.takarir_baru.connect(takarir.ucap)
 	resized.connect(_layout)
 	_box.resized.connect(_layout)
 	Settings.berubah.connect(_layout)
@@ -556,6 +559,10 @@ func _process(delta: float) -> void:
 		_ride.visible = false
 		_choice.visible = false
 	_arrow.visible = not quiet
+	var atas := size.y - (46.0 if _tools.visible else 12.0)
+	for c: Control in [_ride, _prompt, _prompt2]:
+		if c.visible: atas = minf(atas, c.position.y)
+	takarir.atur(delta, size, atas, ui.touch if ui.touch != null and ui.touch.visible else null, quiet)
 
 
 ## Panah kecil di tepi layar ke tujuan misi yang dilacak.
