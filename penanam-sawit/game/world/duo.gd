@@ -182,6 +182,7 @@ func main(d: Dictionary) -> bool:
 ## Hentikan adegan dan bersihkan panggungnya.
 func batal() -> void:
 	if r == null: return
+	_tunda(Dramok.siap)
 	super()
 	_jeda = maxf(_jeda, 8.0)
 

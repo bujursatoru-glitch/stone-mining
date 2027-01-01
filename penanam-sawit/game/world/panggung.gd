@@ -9,6 +9,7 @@ extends Drama
 ## tanya, cabang, akhir, pemain, rasa, hubungan, selisih, damai, debu, kilau, urut; serta acak, ulang, dan jika yang diputuskan di awal.
 
 const JARAK_LIHAT := 250.0
+const JEDA_PUTUS := 2.0            ## jam permainan sebelum adegan yang terputus boleh dicoba lagi
 
 var folder := "duo"                ## folder bunyinya di audio/
 var _umur := 0.0
@@ -112,6 +113,7 @@ func mainkan(d: Dictionary, peran: Dictionary, pelaku: Array, awal := []) -> voi
 	_ulangan += 1
 	mulai(d.id, pelaku, [])
 	kini["def"] = d
+	kini["simpanan"] = w.sim.s
 	kini["peran"] = peran
 	kini["nama"] = {"pemain": w.sim.s.player_name}
 	for k in peran:
@@ -121,6 +123,14 @@ func mainkan(d: Dictionary, peran: Dictionary, pelaku: Array, awal := []) -> voi
 	_umur = 0.0
 	_lihat = 0.0
 	kini.l = _susun(awal + d.l)
+
+
+## Adegan yang terputus di tengah jalan (pemain pergi, pelakunya naik kendaraan) tidak langsung diulang dari awal. `catatan` milik panggungnya: {nanti: {id: jam}}.
+func _tunda(catatan: Callable) -> void:
+	if kini.is_empty() or _umur < 3.0 or not is_same(kini.get("simpanan"), w.sim.s): return           # permainan lain baru dimuat: jangan menulis ke sana
+	var p: Dictionary = catatan.call(w.sim.s)
+	var jam := Kejadian.sekarang(w.sim.s)
+	p.nanti[kini.id] = snappedf(maxf(float(p.nanti.get(kini.id, -1.0)), jam + JEDA_PUTUS), 0.01)
 
 
 func _lepas(n: Warga) -> void:

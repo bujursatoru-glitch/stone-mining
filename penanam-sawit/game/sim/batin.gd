@@ -13,6 +13,7 @@ const LAJU := 2080.0               ## pixel berjalan kaki dalam satu jam permain
 const IKAT := 0.36                 ## daya tarik pekerjaan bagi orang yang paling santai
 const INGAT_MAKS := 6
 const TETAP := ["murid_sd", "murid_smp", "murid_sma", "guru", "satpam", "kantin", "mbg", "kopdes", "medis", "pedagang", "polisi", "damkar", "sopir", "toko", "ronda", "tamu"]     ## tidak meninggalkan tempatnya: makan bekal
+const ANTRE := ["puskesmas", "rumah_sakit"]                 ## yang menunggu diperiksa tidak pergi karena bosan: ia mengobrol di tempat
 const PERINTAH := {"bantu": "bantu", "misi": "bantu", "janji": "bantu", "ingkar": "ingkar", "kecewa": "ingkar", "tinggal": "ingkar"}
 
 static var _giliran := 0
@@ -373,7 +374,8 @@ static func _putuskan(s: GameState, d: Dictionary, x: Dictionary, k: String, at:
 	var id: String = d.id
 	var now := Kejadian.sekarang(s)
 	var dalam := at.begins_with("dalam:")
-	var bebas: bool = not NpcLogic.gaya(d) in TETAP and (dalam or not at.contains(":")) and not s.weather in ["deras", "petir"]
+	var bebas: bool = not NpcLogic.gaya(d) in TETAP and (dalam or not at.contains(":")) and not s.weather in ["deras", "petir"] \
+		and not at in ANTRE
 	var di := Tempat.titik(at if at.begins_with("@") else NpcLogic.pokok(at.trim_prefix("dalam:")))
 	var ke := []                                      # [tempat, jarak]
 	match k:

@@ -349,6 +349,7 @@ func _selesai() -> void:
 
 func batal() -> void:
 	if tokoh.is_empty(): return
+	_tunda(MemeLogic.siap)
 	_cek = 0.0                                              # pemain baru pindah tempat atau memuat: lihat lagi siapa yang dekat
 	if not kini.is_empty(): _bersihkan()
 	super()

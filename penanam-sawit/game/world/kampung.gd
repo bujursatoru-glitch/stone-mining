@@ -4,7 +4,7 @@ extends Panggung
 ## bagaimana hubungan mereka, lalu memilih satu adegan yang pemicunya terpenuhi. Pelakunya warga itu sendiri, bukan orang khusus; sesudahnya
 ## mereka kembali ke jadwalnya, dan akibatnya tinggal: makin akrab, atau berselisih sampai ada yang mengalah.
 
-const JEDA_ADEGAN := [24.0, 52.0]
+const JEDA_ADEGAN := [16.0, 36.0]
 const JANGKAU := 380.0             ## sejauh ini dari pemain pelakunya dicari
 const CALON := 11                  ## paling banyak orang yang ditimbang sekali cari
 const TAK_IKUT := ["tamu", "damkar", "medis"]           ## yang sedang bertugas resmi tidak diajak melawak
@@ -46,7 +46,7 @@ func tick(delta: float) -> void:
 	if _cek > 0.0: return
 	_cek = 1.3
 	if _jeda > 0.0 or not luang() or w.beradegan(self) or not w.control or w.player.vehicle != "": return
-	if coba() == "": _jeda = 5.0
+	if coba() == "": _jeda = 3.0
 
 
 ## Pelakunya masih bisa bermain dan tidak ditinggal jauh.
@@ -187,6 +187,7 @@ func _selesai() -> void:
 
 
 func batal() -> void:
+	_tunda(DramaWarga.siap)
 	if not kini.is_empty(): w.penduduk.obrolan.panggung = Vector2.INF
 	super()
 	_jeda = maxf(_jeda, 9.0)

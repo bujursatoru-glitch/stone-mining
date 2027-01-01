@@ -238,6 +238,7 @@ func uji_sendiri() -> bool:
 	for at in ["pasar_desa", "warung", "lapangan", "kafe", "kebun", "toko"]:
 		w.pindah(Tempat.titik(at) + Vector2(0, 40))
 		for i in 1000:
+			w.sim.advance(0.1)                             # jam ikut berjalan seperti di permainan, supaya warga berpindah menurut jadwalnya
 			_maju(0.1)
 			t += 0.1
 			if i % 200 == 0: _cerah()
@@ -250,6 +251,7 @@ func uji_sendiri() -> bool:
 	var beda := {}
 	for x in main: beda[x[0]] = true
 	yes(beda.size() >= main.size() * 0.7, "%d dari %d adegan berbeda" % [beda.size(), main.size()])
+	for i in range(1, main.size()): yes(main[i][0] != main[i - 1][0], "%s tidak berulang dua kali berturut-turut" % main[i][0])
 	eq(bersama, 0, "dua panggung tidak pernah berebut penonton pada saat yang sama")
 	k.batal()
 	for e: Drama in w.panggung(): e.batal()
@@ -274,10 +276,11 @@ func uji_gangguan() -> bool:
 	# pemain pergi jauh: dibubarkan rapi
 	l = _panggung(d)
 	k.main(d, l, d.lokasi[0])
-	_maju(3.0)
+	_maju(4.0)
 	w.pindah(Tempat.titik("sawah"))
 	_maju(0.3)
 	yes(not k.sibuk(), "pemain pergi jauh: adegannya dibubarkan")
+	yes(float(w.sim.s.kampung.nanti.get(d.id, -1.0)) > Kejadian.sekarang(w.sim.s), "yang terputus tidak langsung diulang dari awal")
 	for h in l: yes(not l[h].cakap and not l[h].dikendali and l[h]._pegang == null, h + " bebas lagi")
 	# pemain mengajak bicara salah satunya
 	l = _panggung(d)
