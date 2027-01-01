@@ -409,15 +409,27 @@ func uji_pancing() -> bool:
 	# pancingan yang memicu adegan utuh
 	s.dramok = {}
 	s.sekali.clear()
+	s.dramok = {}
 	_panggung(Dramok.def("dramok"))
-	d.pancing(d.l, Dramok.pancing(s, "ladesh", "dramok"))
-	var n := 0
-	while not d.sibuk() and n < 80:
-		_maju(0.1)
-		await get_tree().create_timer(0.06).timeout
-		n += 1
-	eq(d.kini.get("id", ""), "dramok", "menyebut dramok memancing DRAMOK")
-	_tonton()
+	d._jeda = 2.0
+	w.player.pos = d.r.pos + Vector2(0, 60)
+	yes(d.giliran(), "pemain dekat dan waktunya tiba: panggung lain mengalah")
+	d._jeda = 40.0
+	yes(not d.giliran(), "belum waktunya: panggung lain boleh main")
+	d._jeda = 2.0
+	w.player.pos = d.r.pos + Vector2(0, 600)
+	yes(not d.giliran(), "pemain jauh: panggung lain tidak ikut menunggu")
+	for sibuk in [0.0, 5.0]:                           # yang sedang diajak bicara pun tetap ingat pancingannya
+		s.dramok = {}
+		_panggung(Dramok.def("dramok"))
+		d.r.talking = sibuk
+		d.pancing(d.l, Dramok.pancing(s, "ladesh", "dramok"))
+		var n := 0
+		while not d.sibuk() and n < 130:
+			_maju(0.1)
+			n += 1
+		eq(d.kini.get("id", ""), "dramok", "menyebut dramok memancing DRAMOK, Reza sibuk %.0f detik" % sibuk)
+		_tonton()
 	return true
 
 

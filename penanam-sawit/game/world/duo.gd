@@ -8,12 +8,16 @@ extends Panggung
 ## Langkah tambahan di luar Panggung: suara (ucapan singkat dari data/suara_duo.json), banting, galon, taruh, runtuh, ledak, duduk, tawa_santai, nilai.
 
 const JEDA_ADEGAN := [15.0, 34.0]
+const DAHULU := 230.0              ## sedekat ini dengan pemain, giliran mereka didahulukan
+const SABAR := 12.0                ## detik pancingan pemain ditunggu kalau mereka sedang sibuk
 const LEPAS := 0.66                ## detik ke berapa galonnya lepas dari tangan
 const SEKALI := 1.08               ## lamanya satu bantingan
 
 var r: Warga
 var l: Warga
 var galon: Array[Galon] = []
+var _pesan := ""                   ## adegan yang dipancing pemain dan belum sempat dimainkan
+var _pesan_t := 0.0
 var _jendela := {}                 ## id -> titik di depan rumahnya, untuk bersuara dari dalam rumah
 var otomatis := true               ## DRAMOK boleh mulai sendiri saat pertama kali didekati. Uji mematikannya supaya bagian lain tidak terpotong
 
@@ -79,6 +83,7 @@ func tick(delta: float) -> void:
 		_jalankan(delta)
 		return
 	_jeda -= delta
+	if _jalankan_pesan(delta): return
 	_cek -= delta
 	if _cek > 0.0: return
 	_cek = 0.7
@@ -183,6 +188,7 @@ func main(d: Dictionary) -> bool:
 func batal() -> void:
 	if r == null: return
 	_tunda(Dramok.siap)
+	_pesan = ""
 	super()
 	_jeda = maxf(_jeda, 8.0)
 
@@ -328,9 +334,29 @@ func _lempar_galon(at: Vector2, v: Vector2, naik: float, dari: float) -> void:
 func pancing(n: Warga, h: Dictionary) -> void:
 	if not n.cakap and n.path.is_empty(): n.aksi(h.gerak, 1.8)
 	if h.adegan != "" and kini.is_empty():
-		_jeda = 60.0
-		w.get_tree().create_timer(2.2).timeout.connect(func():
-			if kini.is_empty() and w.duo == self and coba(h.adegan) == "": _jeda = 6.0)
+		_pesan = h.adegan
+		_pesan_t = 2.2
+
+
+## Reza dan Ladesh sebentar lagi beradegan di dekat pemain: panggung lain mengalah dulu, supaya Dramok tidak terus mengantre.
+func giliran() -> bool:
+	if r == null or not kini.is_empty() or _jeda > 5.0 and _pesan == "": return false
+	if not (r.visible and r.pos.distance_to(w.player.pos) < DAHULU or l.visible and l.pos.distance_to(w.player.pos) < DAHULU): return false
+	return konteks().di != ""
+
+
+## Pancingan yang ditunggu: dimainkan begitu keduanya sempat, dan dilupakan kalau terlalu lama. Benar selama masih ditunggu.
+func _jalankan_pesan(delta: float) -> bool:
+	if _pesan == "": return false
+	_pesan_t -= delta
+	if _pesan_t > 0.0: return true
+	var jadi := false
+	if luang() and not w.beradegan(self):
+		jadi = (minta() if _pesan == "dramok" and not konteks(true).di in ["", "halaman"] else coba(_pesan)) != ""      # jauh dari halamannya: yang konyol dan cocok dengan tempat itu
+	if jadi or _pesan_t < -SABAR:
+		_pesan = ""
+		_jeda = maxf(_jeda, 6.0)
+	return true
 
 
 

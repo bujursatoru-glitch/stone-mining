@@ -110,7 +110,7 @@ func tick(delta: float) -> void:
 		for id: String in rombongan[k]:
 			if tokoh[id].visible: _sendiri(tokoh[id], k, delta)
 	_arang(delta)
-	if _jeda > 0.0 or not luang() or w.beradegan(self) or not w.control or w.player.vehicle != "": return
+	if _jeda > 0.0 or not luang() or w.beradegan(self) or w.duo.giliran() or not w.control or w.player.vehicle != "": return
 	if coba() == "": _jeda = 2.0
 
 
