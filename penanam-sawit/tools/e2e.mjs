@@ -60,6 +60,12 @@ class Main {
 			await far('KeyS', (s) => s.y > lane);
 			s = await this.st();
 			await (s.x < x ? far('KeyD', (s) => s.x > x - 8) : far('KeyA', (s) => s.x < x + 8));
+			for (let i = 0; i < 12; i++) {                 // peramban yang berat terlambat melepas tombol: mundur sedikit sampai pas
+				s = await this.st();
+				if (Math.abs(s.x - x) <= 12) break;
+				await this.page.keyboard.press(s.x < x ? 'KeyD' : 'KeyA', { delay: Math.min(400, Math.abs(s.x - x) * 6) });
+				await this.page.waitForTimeout(250);
+			}
 		}
 		s = await this.st();
 		return this.hold(s.y > y ? 'KeyW' : 'KeyS', done, what);
