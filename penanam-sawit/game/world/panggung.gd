@@ -46,7 +46,7 @@ func letak(k: String) -> Vector2:
 			i = j
 			break
 	if i > 0:
-		geser = Vector2(float(k.substr(i).get_slice(",", 0)), float(k.get_slice(",", 1)))
+		geser = Vector2(float(k.substr(i).trim_prefix("+").get_slice(",", 0)), float(k.get_slice(",", 1)))      # "+-28" berarti ke kiri 28
 		k = k.left(i)
 	var at := Vector2.ZERO
 	var o: Variant = orang(k)
@@ -206,7 +206,7 @@ func _langkah(x: Array, baru: bool) -> bool:
 				var teks: String = (x[2][randi() % x[2].size()] as String).format(kini.nama)
 				kini["lama"] = 1.0 + teks.length() * 0.047
 				kata(n if not n is Warga else badan(n), teks, kini.nama)
-				if n is Warga and not n.inside and not n.terpaku() and n.anim in ["diam", "debat"] and n.punya("bicara"): n.set_anim("bicara")
+				if n is Warga and not n.inside and not n.terpaku() and n.anim in ["diam", "debat", "lambai", "tengok", "salam", "bersih", "siul"] and n.punya("bicara"): n.set_anim("bicara")
 			if t < (float(x[3]) if x.size() > 3 else float(kini.lama)): return false
 			if n is Warga and n.anim == "bicara": n.set_anim("diam")
 			return true

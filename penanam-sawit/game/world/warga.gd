@@ -147,7 +147,7 @@ func tinggi() -> float:
 
 ## Siap diajak mengobrol: diam di tempat, tidak sibuk, dan tidak sedang menjalankan tugas mendadak.
 func bebas() -> bool:
-	return gaya != "tamu" and visible and not inside and not naik and talking <= 0.0 and not cakap and _aksi_sisa <= 0.0 and path.is_empty() and not antre and tugas.is_empty() and (mode in ["", "lingkar", "kerja", "layan"] or mode == "hadir" and _santai or mode in ["patroli", "keliling"] and _wait > 1.0)
+	return gaya != "tamu" and visible and not inside and not naik and talking <= 0.0 and not cakap and _aksi_sisa <= 0.0 and path.is_empty() and not antre and (tugas.is_empty() or tugas.get("tonton", false)) and (mode in ["", "lingkar", "kerja", "layan"] or mode == "hadir" and _santai or mode in ["patroli", "keliling"] and _wait > 1.0)
 
 
 ## Duduk atau memegang gerobak: berbicara tanpa berputar badan.

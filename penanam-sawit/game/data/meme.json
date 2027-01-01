@@ -43,5 +43,5096 @@
 "Pelan-pelan, sawitnya tidak ke mana-mana."
 ]
 },
-"adegan": []
+"teks": {
+"temu": "Semesta Meme: %s",
+"boneka": "Ambil boneka perca",
+"dapat": "Boneka perca ditemukan. Cari pemiliknya.",
+"penonton": "Arang bertepuk tangan untuk kejadian barusan."
+},
+"tokoh": [
+{
+"id": "spadermen",
+"sprite": "spadermen",
+"nama": "Spadermen Kampung",
+"gaya": "meme",
+"tinggi": 52,
+"langkah": 34,
+"laju": 56,
+"suara": "kazu",
+"nada": 1.22,
+"rumah": "",
+"peran": "meme",
+"ikon": "lari",
+"teks": "Pahlawan bersarung hijau dan jubah terpal. Semangatnya setinggi langit, sayangnya gedung di desa ini cuma satu lantai."
+},
+{
+"id": "kera",
+"sprite": "kera",
+"nama": "Cimol si Monyet",
+"gaya": "meme",
+"tinggi": 26,
+"langkah": 18,
+"laju": 34,
+"suara": "anak",
+"nada": 1.35,
+"rumah": "",
+"peran": "meme",
+"ikon": "pisang",
+"teks": "Monyet kecil yang tidak pernah jauh dari boneka percanya. Dekati pelan-pelan, bawakan pisang, dan jangan minta bonekanya."
+},
+{
+"id": "kucing_hitam",
+"sprite": "kucing_hitam",
+"nama": "Arang si Kucing",
+"gaya": "meme",
+"tinggi": 24,
+"langkah": 16,
+"laju": 40,
+"suara": "anak",
+"nada": 1.5,
+"rumah": "",
+"peran": "meme",
+"ikon": "muka_kucing",
+"teks": "Kucing hitam yang bertepuk tangan setiap ada kejadian seru. Tidak ada yang tahu siapa yang mengajarinya."
+},
+{
+"id": "nanas",
+"sprite": "nanas",
+"nama": "Kang Nanas",
+"gaya": "meme",
+"tinggi": 36,
+"langkah": 16,
+"laju": 34,
+"suara": "pria",
+"nada": 1.3,
+"rumah": "",
+"peran": "meme",
+"kelompok": "buah"
+},
+{
+"id": "durian",
+"sprite": "durian",
+"nama": "Bang Duri",
+"gaya": "meme",
+"tinggi": 33,
+"langkah": 16,
+"laju": 32,
+"suara": "trombon",
+"nada": 1.1,
+"rumah": "",
+"peran": "meme",
+"kelompok": "buah"
+},
+{
+"id": "manggis",
+"sprite": "manggis",
+"nama": "Neng Manggis",
+"gaya": "meme",
+"tinggi": 28,
+"langkah": 15,
+"laju": 32,
+"suara": "wanita",
+"nada": 1.2,
+"rumah": "",
+"peran": "meme",
+"kelompok": "buah"
+},
+{
+"id": "pisang",
+"sprite": "pisang",
+"nama": "Mas Pisang",
+"gaya": "meme",
+"tinggi": 34,
+"langkah": 17,
+"laju": 36,
+"suara": "pria",
+"nada": 1.12,
+"rumah": "",
+"peran": "meme",
+"kelompok": "buah"
+},
+{
+"id": "semangka",
+"sprite": "semangka",
+"nama": "Mpok Semangka",
+"gaya": "meme",
+"tinggi": 30,
+"langkah": 15,
+"laju": 28,
+"suara": "wanita",
+"nada": 0.86,
+"rumah": "",
+"peran": "meme",
+"kelompok": "buah"
+},
+{
+"id": "nipis",
+"sprite": "nipis",
+"nama": "Si Nipis",
+"gaya": "meme",
+"tinggi": 27,
+"langkah": 14,
+"laju": 38,
+"suara": "kazu",
+"nada": 1.45,
+"rumah": "",
+"peran": "meme",
+"kelompok": "buah"
+}
+],
+"kelompok": {
+"buah": {
+"nama": "Kebun Jodoh",
+"ikon": "semangka",
+"teks": "Acara cari jodoh yang pesertanya buah semua. Tayang pagi dan sore di rumput dekat gapura desa, langsung di depan warga."
+}
+},
+"titik": {
+"padang": [
+1540,
+1262
+],
+"padang_tiang": [
+1478,
+1244
+],
+"padang_jerami": [
+1610,
+1250
+],
+"kafe_tali": [
+1133,
+1343
+],
+"kafe_meme": [
+1100,
+1366
+],
+"jodoh": [
+1738,
+1902
+],
+"pasar_meme": [
+1440,
+1492
+],
+"warung_meme": [
+2290,
+1846
+],
+"lapangan_meme": [
+1700,
+1640
+]
+},
+"jadwal": {
+"spadermen": {
+"jam": [
+7.0,
+18.0
+],
+"lama": 1.5,
+"di": [
+"padang",
+"kafe_meme",
+"pasar_meme",
+"padang",
+"lapangan_meme",
+"padang",
+"warung_meme"
+]
+},
+"kera": {
+"jam": [
+6.0,
+18.5
+],
+"lama": 2.0,
+"di": [
+"sumur",
+"kafe_meme",
+"lapangan_meme",
+"pasar_meme",
+"kebun",
+"warung_meme",
+"duo_halaman"
+]
+},
+"kucing_hitam": {
+"jam": [
+6.0,
+23.0
+],
+"lama": 2.5,
+"di": [
+"pasar_meme",
+"kafe_meme",
+"warung_meme",
+"lapak",
+"lapangan_meme",
+"duo_halaman"
+]
+},
+"buah": {
+"jam": [
+8.5,
+11.5,
+15.0,
+18.0
+],
+"lama": 24.0,
+"di": [
+"jodoh"
+]
+}
+},
+"boneka": [
+"sumur",
+"pembibitan",
+"balai",
+"lapak",
+"toko",
+"lapangan_meme",
+"duo_halaman"
+],
+"properti": [
+[
+"obj/jemuran_warna",
+1478,
+1244,
+62,
+6
+],
+[
+"obj/jerami",
+1602,
+1246,
+24,
+8
+],
+[
+"obj/jerami",
+1622,
+1249,
+24,
+8
+],
+[
+"obj/jerami",
+1612,
+1256,
+26,
+8
+],
+[
+"barang/gapura_buah",
+1738,
+1884,
+0,
+0
+],
+[
+"barang/bangku_buah",
+1686,
+1898,
+0,
+0
+],
+[
+"barang/bangku_buah",
+1790,
+1898,
+0,
+0
+]
+],
+"ajak": {
+"sapa_spadermen": "Ngobrol dengan Spadermen",
+"pisang": "Beri pisang",
+"lambai_kera": "Lambaikan tangan",
+"kembali": "Kembalikan bonekanya",
+"tepuk_bareng": "Tepuk tangan bareng",
+"elus_kucing": "Elus Arang"
+},
+"ambient": {
+"spadermen": [
+[
+"diam",
+2.4
+],
+[
+"gaya",
+1.6
+],
+[
+"siul",
+2.2,
+"siul"
+],
+[
+"bersih",
+1.2
+]
+],
+"kera": [
+[
+"diam",
+4.0
+],
+[
+"peluk",
+2.4
+],
+[
+"garuk",
+1.4
+],
+[
+"lihat",
+1.8
+],
+[
+"pamer",
+1.5
+]
+],
+"kera_sedih": [
+[
+"sedih",
+3.0,
+"kera_sedih"
+],
+[
+"cari",
+2.2
+],
+[
+"berdiri",
+1.4
+]
+],
+"kucing_hitam": [
+[
+"diam",
+4.0
+],
+[
+"jilat",
+2.0
+],
+[
+"diam",
+3.0
+],
+[
+"meong",
+0.8,
+"meong"
+],
+[
+"tatap",
+2.0
+]
+],
+"buah": [
+[
+"diam",
+2.6
+],
+[
+"bicara",
+1.8
+],
+[
+"tawa",
+1.1
+],
+[
+"diam",
+2.0
+],
+[
+"gaya",
+1.2
+]
+]
+},
+"adegan": [
+{
+"id": "jaring",
+"tokoh": "spadermen",
+"judul": "Jaring yang Pemalu",
+"peran": {
+"s": "spadermen"
+},
+"di": [
+"padang",
+"pasar_meme",
+"lapangan_meme",
+"warung_meme"
+],
+"l": [
+[
+"kerumun",
+4
+],
+[
+"gerak",
+"s",
+"gaya",
+1.1
+],
+[
+"kata",
+"s",
+[
+"Tenang, warga! Spadermen Kampung sudah datang!",
+"Minggir sedikit, saya mau terbang!"
+]
+],
+[
+"reaksi",
+"aneh"
+],
+[
+"tunggu",
+0.4
+],
+[
+"gerak",
+"s",
+"lempar"
+],
+[
+"bunyi",
+"lempar",
+0.8
+],
+[
+"jaring",
+"s",
+54,
+false
+],
+[
+"tunggu",
+0.3
+],
+[
+"kata",
+"s",
+[
+"Itu... pemanasan."
+]
+],
+[
+"gerak",
+"s",
+"lempar"
+],
+[
+"bunyi",
+"lempar",
+0.8
+],
+[
+"jaring",
+"s",
+30,
+false
+],
+[
+"kata",
+"s",
+[
+"Yang ini uji arah angin.",
+"Jaringnya baru dicuci, masih basah."
+]
+],
+[
+"gerak",
+"s",
+"gaya",
+0.6
+],
+[
+"kata",
+"s",
+[
+"Sekarang yang sungguhan!"
+]
+],
+[
+"gerak",
+"s",
+"lempar"
+],
+[
+"bunyi",
+"naik",
+0.8
+],
+[
+"jaring",
+"s",
+96,
+true
+],
+[
+"bunyi",
+"mentok",
+0.8
+],
+[
+"gerak",
+"s",
+"gantung"
+],
+[
+"tunggu",
+0.5
+],
+[
+"kata",
+"s",
+[
+"Gelap! Siapa yang mematikan matahari?"
+]
+],
+[
+"reaksi",
+"lucu"
+],
+[
+"putar",
+"s",
+1.6
+],
+[
+"lepas",
+"s"
+],
+[
+"gerak",
+"s",
+"diam"
+],
+[
+"tunggu",
+0.5
+],
+[
+"gerak",
+"s",
+"bersih",
+1.3
+],
+[
+"hadap",
+"s",
+"pusat"
+],
+[
+"gerak",
+"s",
+"siul"
+],
+[
+"bunyi",
+"siul",
+0.9
+],
+[
+"tunggu",
+1.7
+],
+[
+"kata",
+"s",
+[
+"Tadi itu jurus menyamar.",
+"Semua sesuai rencana."
+]
+],
+[
+"reaksi",
+"tepuk"
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Jaringnya lebih pendek daripada jemuran saya.",
+"Dia menangkap dirinya sendiri?",
+"Rajin, ya. Setiap hari gagal, setiap hari datang."
+],
+"jeda": 5
+},
+{
+"id": "atap",
+"tokoh": "spadermen",
+"judul": "Gedungnya Kurang Tinggi",
+"peran": {
+"s": "spadermen"
+},
+"di": [
+"padang"
+],
+"l": [
+[
+"kerumun",
+4
+],
+[
+"ke",
+[
+[
+"s",
+"#padang+-112,4"
+]
+],
+8
+],
+[
+"hadap",
+"s",
+"#padang"
+],
+[
+"gerak",
+"s",
+"gaya",
+1.0
+],
+[
+"kata",
+"s",
+[
+"Lihat baik-baik. Ini cara pahlawan pulang kerja.",
+"Hari ini saya melintasi desa tanpa menyentuh tanah!"
+]
+],
+[
+"gerak",
+"s",
+"lempar"
+],
+[
+"bunyi",
+"lempar",
+0.8
+],
+[
+"tali",
+"s",
+"#padang_tiang",
+30
+],
+[
+"bunyi",
+"tegang",
+0.8
+],
+[
+"tunggu",
+0.7
+],
+[
+"kata",
+"s",
+[
+"Kuat. Siap... hap!"
+]
+],
+[
+"bunyi",
+"naik",
+0.8
+],
+[
+"ayun",
+"s",
+"#padang+-6,6",
+1.7
+],
+[
+"tali"
+],
+[
+"gerak",
+"s",
+"diam"
+],
+[
+"tunggu",
+0.7
+],
+[
+"bunyi",
+"duo/krik",
+0.8
+],
+[
+"tunggu",
+1.0
+],
+[
+"kata",
+"s",
+[
+"...kaki saya tadi napak terus, ya?"
+]
+],
+[
+"reaksi",
+"lucu"
+],
+[
+"tunggu",
+0.5
+],
+[
+"kata",
+"s",
+[
+"Gedung di desa ini satu lantai semua. Kita butuh pembangunan!",
+"Tiang jemuran ini cuma setinggi dada saya!"
+]
+],
+[
+"gerak",
+"s",
+"bersih",
+1.3
+],
+[
+"hadap",
+"s",
+"pusat"
+],
+[
+"gerak",
+"s",
+"siul"
+],
+[
+"bunyi",
+"siul",
+0.9
+],
+[
+"tunggu",
+1.7
+],
+[
+"kata",
+"s",
+[
+"Besok saya bawa tangga."
+]
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Kasihan, sandalnya sampai berasap.",
+"Kalau mau tinggi, panjat kelapa saja.",
+"Jalan kaki lebih cepat."
+],
+"jeda": 6
+},
+{
+"id": "jemuran",
+"tokoh": "spadermen",
+"judul": "Tersangkut Jemuran",
+"peran": {
+"s": "spadermen"
+},
+"di": [
+"padang",
+"kafe_meme"
+],
+"l": [
+[
+"kerumun",
+4
+],
+[
+"ke",
+[
+[
+"s",
+"#tali+-96,10"
+]
+],
+8
+],
+[
+"hadap",
+"s",
+"#tali"
+],
+[
+"kata",
+"s",
+[
+"Ada yang butuh pertolongan di seberang sana!",
+"Ancang-ancang, lari, lompat. Gampang!"
+]
+],
+[
+"ke",
+[
+[
+"s",
+"#tali+-34,8",
+"lari"
+]
+],
+8
+],
+[
+"bunyi",
+"karet",
+0.8
+],
+[
+"pental",
+"s",
+"#tali+4,3",
+54,
+0.7,
+1.0
+],
+[
+"gantung",
+"s",
+"#tali+6,-3",
+7
+],
+[
+"bunyi",
+"karet",
+0.8
+],
+[
+"reaksi",
+"kaget"
+],
+[
+"tunggu",
+1.3
+],
+[
+"kata",
+"s",
+[
+"...saya sedang mengeringkan diri.",
+"Jangan panik! Saya memang mau ke sini!"
+]
+],
+[
+"reaksi",
+"lucu"
+],
+[
+"tunggu",
+0.6
+],
+[
+"kata",
+"s",
+[
+"Ada yang punya jepitan lebih? Yang ini mulai lepas."
+]
+],
+[
+"bantu",
+"s",
+"Turunkan Spadermen",
+"baju",
+"turunkan",
+5
+],
+[
+"bunyi",
+"turun",
+0.8
+],
+[
+"turun",
+"s"
+],
+[
+"bunyi",
+"mentok",
+0.8
+],
+[
+"debu",
+"s"
+],
+[
+"gerak",
+"s",
+"jatuh"
+],
+[
+"tunggu",
+1.5
+],
+[
+"gerak",
+"s",
+"bersih",
+1.3
+],
+[
+"hadap",
+"s",
+"pusat"
+],
+[
+"gerak",
+"s",
+"siul"
+],
+[
+"bunyi",
+"siul",
+0.9
+],
+[
+"tunggu",
+1.7
+],
+[
+"kata",
+"s",
+[
+"Cuciannya aman. Tugas selesai."
+]
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Itu baju siapa yang ada orangnya?",
+"Jemuran saya baru dibeli, lho!",
+"Jangan lupa dibalik supaya kering merata."
+],
+"jeda": 6,
+"cabang": {
+"turunkan": [
+[
+"pemain",
+"raih",
+1.0
+],
+[
+"tunggu",
+0.6
+],
+[
+"turun",
+"s"
+],
+[
+"debu",
+"s"
+],
+[
+"gerak",
+"s",
+"diam"
+],
+[
+"tunggu",
+0.5
+],
+[
+"hadap",
+"s",
+"p"
+],
+[
+"gerak",
+"s",
+"lambai",
+0.9
+],
+[
+"kata",
+"s",
+[
+"Terima kasih, rekan pahlawan! Jangan bilang siapa-siapa.",
+"Kamu mengangkat baju atau mengangkat pahlawan? Dua-duanya!"
+]
+],
+[
+"reaksi",
+"tepuk"
+],
+[
+"hadiah",
+"spadermen"
+]
+]
+}
+},
+{
+"id": "jerami",
+"tokoh": "spadermen",
+"judul": "Mendarat dengan Selamat",
+"peran": {
+"s": "spadermen"
+},
+"di": [
+"padang"
+],
+"l": [
+[
+"kerumun",
+5
+],
+[
+"ke",
+[
+[
+"s",
+"#padang+-60,10"
+]
+],
+8
+],
+[
+"hadap",
+"s",
+"#padang_jerami"
+],
+[
+"gerak",
+"s",
+"gaya",
+0.9
+],
+[
+"kata",
+"s",
+[
+"Sekarang jurus pamungkas: putaran langit tiga kali!",
+"Jangan dicoba di rumah. Di rumah tidak ada jeraminya."
+]
+],
+[
+"reaksi",
+"aneh"
+],
+[
+"ke",
+[
+[
+"s",
+"#padang+22,10",
+"lari"
+]
+],
+8
+],
+[
+"bunyi",
+"karet",
+0.8
+],
+[
+"bunyi",
+"putaran",
+0.8
+],
+[
+"pental",
+"s",
+"#padang_jerami+2,2",
+88,
+1.35,
+3.0
+],
+[
+"benam",
+"s"
+],
+[
+"bunyi",
+"jerami",
+0.8
+],
+[
+"jerami",
+"s",
+26
+],
+[
+"reaksi",
+"kaget"
+],
+[
+"tunggu",
+1.1
+],
+[
+"bunyi",
+"duo/krik",
+0.8
+],
+[
+"tunggu",
+1.3
+],
+[
+"kata",
+"s",
+[
+"Mmmf mmf! Mmmf!"
+]
+],
+[
+"reaksi",
+"lucu"
+],
+[
+"bantu",
+"s",
+"Tarik Spadermen",
+"jerami",
+"tarik",
+6
+],
+[
+"bunyi",
+"karet",
+0.8
+],
+[
+"bangkit",
+"s"
+],
+[
+"jerami",
+"s",
+14
+],
+[
+"tunggu",
+0.4
+],
+[
+"gerak",
+"s",
+"bersih",
+1.3
+],
+[
+"hadap",
+"s",
+"pusat"
+],
+[
+"gerak",
+"s",
+"siul"
+],
+[
+"bunyi",
+"siul",
+0.9
+],
+[
+"tunggu",
+1.7
+],
+[
+"kata",
+"s",
+[
+"Empuk. Seperti yang sudah saya perhitungkan.",
+"Saya hanya memeriksa mutu jeraminya."
+]
+],
+[
+"reaksi",
+"tepuk"
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Kakinya masih bergerak. Berarti sehat.",
+"Sapi saya bakal bingung makan apa.",
+"Nilai saya sembilan. Kurang satu karena sandalnya lepas."
+],
+"jeda": 7,
+"cabang": {
+"tarik": [
+[
+"pemain",
+"raih",
+1.2
+],
+[
+"bunyi",
+"tegang",
+0.8
+],
+[
+"tunggu",
+1.1
+],
+[
+"bunyi",
+"karet",
+0.8
+],
+[
+"bangkit",
+"s"
+],
+[
+"jerami",
+"s",
+20
+],
+[
+"tunggu",
+0.5
+],
+[
+"hadap",
+"s",
+"p"
+],
+[
+"gerak",
+"s",
+"bersih",
+1.2
+],
+[
+"kata",
+"s",
+[
+"Kamu menarik terlalu cepat. Saya hampir menemukan harta karun.",
+"Terima kasih. Di dalam sana gelap dan gatal."
+]
+],
+[
+"reaksi",
+"tepuk"
+],
+[
+"hadiah",
+"spadermen"
+]
+]
+}
+},
+{
+"id": "pose",
+"tokoh": "spadermen",
+"judul": "Latihan Gaya",
+"peran": {
+"s": "spadermen"
+},
+"di": [
+"pasar_meme",
+"kafe_meme",
+"lapangan_meme",
+"warung_meme",
+"padang"
+],
+"l": [
+[
+"gerak",
+"s",
+"gaya",
+1.2
+],
+[
+"kata",
+"s",
+[
+"Gaya nomor satu: Menatap Masa Depan.",
+"Gaya nomor tujuh: Menahan Kentut."
+]
+],
+[
+"hadap",
+"s",
+"s+40,0"
+],
+[
+"gerak",
+"s",
+"gaya",
+1.2
+],
+[
+"kata",
+"s",
+[
+"Gaya nomor dua: Menatap Harga Cabai."
+]
+],
+[
+"gerak",
+"s",
+"kaget",
+0.6
+],
+[
+"bunyi",
+"jepret",
+0.8
+],
+[
+"kata",
+"s",
+[
+"Siapa yang memotret? Ulangi, mata saya tadi merem!"
+]
+],
+[
+"reaksi",
+"lucu"
+],
+[
+"gerak",
+"s",
+"gaya",
+1.0
+],
+[
+"bantu",
+"s",
+"Tiru gayanya",
+"bangga",
+"tiru",
+5
+],
+[
+"gerak",
+"s",
+"siul"
+],
+[
+"bunyi",
+"siul",
+0.8
+],
+[
+"tunggu",
+1.6
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Keren juga kalau tidak bergerak.",
+"Jubahnya itu terpal saya yang hilang."
+],
+"jeda": 4,
+"cabang": {
+"tiru": [
+[
+"pemain",
+"semangat",
+1.4
+],
+[
+"gerak",
+"s",
+"gaya",
+1.4
+],
+[
+"bunyi",
+"cling",
+0.8
+],
+[
+"kilau",
+"s"
+],
+[
+"kata",
+"s",
+[
+"Sempurna! Kamu lahir untuk ini!",
+"Bagus. Sikunya kurang sombong sedikit."
+]
+],
+[
+"reaksi",
+"tepuk"
+],
+[
+"hadiah",
+"spadermen"
+]
+]
+}
+},
+{
+"id": "tolong",
+"tokoh": "spadermen",
+"judul": "Siapa yang Minta Tolong",
+"peran": {
+"s": "spadermen",
+"w": "warga"
+},
+"di": [
+"pasar_meme",
+"kafe_meme",
+"lapangan_meme",
+"warung_meme",
+"padang"
+],
+"l": [
+[
+"ke",
+[
+[
+"s",
+"w+-34,2",
+"lari"
+]
+],
+10
+],
+[
+"hadap",
+"s",
+"w"
+],
+[
+"hadap",
+"w",
+"s"
+],
+[
+"gerak",
+"s",
+"gaya",
+0.8
+],
+[
+"kata",
+"s",
+[
+"Tenang! Saya dengar ada yang butuh bantuan!"
+]
+],
+[
+"emot",
+"w",
+"bingung"
+],
+[
+"gerak",
+"w",
+"bingung",
+0.7
+],
+[
+"kata",
+"w",
+[
+"Saya cuma menguap.",
+"Itu tadi suara perut saya."
+]
+],
+[
+"tunggu",
+0.4
+],
+[
+"gerak",
+"s",
+"kaget",
+0.6
+],
+[
+"kata",
+"s",
+[
+"Kalau begitu saya bantu menguap!",
+"Lapar? Saya lemparkan jaring ke warung!"
+]
+],
+[
+"gerak",
+"w",
+"geleng"
+],
+[
+"kata",
+"w",
+[
+"Tidak usah, Mas. Terima kasih."
+]
+],
+[
+"gerak",
+"s",
+"gaya",
+0.8
+],
+[
+"kata",
+"s",
+[
+"Sama-sama! Panggil saya kapan saja!"
+]
+],
+[
+"ke",
+[
+[
+"s",
+"w+-120,30",
+"lari"
+]
+],
+14
+],
+[
+"tunggu",
+0.4
+],
+[
+"gerak",
+"w",
+"cekikik",
+0.9
+],
+[
+"kata",
+"w",
+[
+"Dia belum melakukan apa-apa, kan?"
+]
+],
+[
+"reaksi",
+"lucu"
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Besok saya pura-pura tersandung, biar dia senang.",
+"Pahlawan yang penting niatnya."
+],
+"jeda": 5
+},
+{
+"id": "sapa_spadermen",
+"tokoh": "spadermen",
+"judul": "Ngobrol dengan Spadermen",
+"peran": {
+"s": "spadermen"
+},
+"di": [],
+"l": [
+[
+"hadap",
+"s",
+"p"
+],
+[
+"gerak",
+"s",
+"lambai",
+0.8
+],
+[
+"bunyi",
+"cling",
+0.5
+],
+[
+"acak",
+[
+[
+"kata",
+"s",
+[
+"Warga teladan! Rahasia identitas saya aman bersamamu, kan?"
+]
+],
+[
+"tunggu",
+0.3
+],
+[
+"kata",
+"s",
+[
+"Bagus. Soalnya saya sendiri kadang lupa siapa saya."
+]
+]
+],
+[
+[
+"kata",
+"s",
+[
+"Masker ini sarung. Jubah ini terpal. Niat ini asli."
+]
+],
+[
+"gerak",
+"s",
+"gaya",
+0.9
+],
+[
+"kata",
+"s",
+[
+"Kacamatanya pinjam tukang las."
+]
+]
+],
+[
+[
+"kata",
+"s",
+[
+"Di kota gedungnya tinggi-tinggi. Di sini yang tinggi cuma harga pupuk."
+]
+],
+[
+"gerak",
+"s",
+"gantung",
+0.6
+],
+[
+"kata",
+"s",
+[
+"Tapi warganya baik. Selalu ada yang menurunkan saya."
+]
+]
+],
+[
+[
+"kata",
+"s",
+[
+"Mau tahu rahasia menjadi pahlawan? Jatuh tujuh kali, bersih-bersih delapan kali."
+]
+],
+[
+"gerak",
+"s",
+"bersih",
+1.1
+],
+[
+"gerak",
+"s",
+"siul"
+],
+[
+"bunyi",
+"siul",
+0.8
+],
+[
+"tunggu",
+1.2
+]
+]
+]
+],
+"reaksi": "lucu",
+"komentar": [],
+"jeda": 0,
+"pancing": true
+},
+{
+"id": "kenal_kera",
+"tokoh": "kera",
+"judul": "Kenalan dengan Cimol",
+"peran": {
+"k": "kera"
+},
+"di": [
+"sumur",
+"kafe_meme",
+"lapangan_meme",
+"pasar_meme",
+"kebun",
+"warung_meme",
+"duo_halaman"
+],
+"l": [
+[
+"hadap",
+"k",
+"p"
+],
+[
+"emot",
+"k",
+"kaget"
+],
+[
+"bunyi",
+"kera_tanya",
+0.8
+],
+[
+"gerak",
+"k",
+"peluk",
+1.2
+],
+[
+"kata",
+"k",
+[
+"Uk...?"
+]
+],
+[
+"tunggu",
+0.5
+],
+[
+"gerak",
+"k",
+"lihat",
+1.3
+],
+[
+"emot",
+"k",
+"tanya"
+],
+[
+"tunggu",
+0.4
+],
+[
+"gerak",
+"k",
+"garuk",
+0.9
+],
+[
+"bunyi",
+"kera_tanya",
+0.6
+],
+[
+"gerak",
+"k",
+"pamer",
+1.5
+],
+[
+"bunyi",
+"kera_senang",
+0.8
+],
+[
+"kata",
+"k",
+[
+"Uk! Uuuk!"
+]
+],
+[
+"kilau",
+"k"
+],
+[
+"reaksi",
+"haru"
+],
+[
+"tunggu",
+0.6
+],
+[
+"gerak",
+"k",
+"peluk",
+1.2
+]
+],
+"reaksi": "haru",
+"komentar": [
+"Bonekanya dijahit dari kain perca. Tidak pernah dilepas.",
+"Kalau dia sudah memamerkan bonekanya, berarti dia percaya."
+],
+"jeda": 8,
+"sekali": true,
+"bobot": 6
+},
+{
+"id": "pegang",
+"tokoh": "kera",
+"judul": "Jangan Pegang Si Perca",
+"peran": {
+"k": "kera",
+"w": "warga"
+},
+"di": [
+"sumur",
+"kafe_meme",
+"lapangan_meme",
+"pasar_meme",
+"warung_meme",
+"duo_halaman"
+],
+"l": [
+[
+"ke",
+[
+[
+"w",
+"k+34,4"
+]
+],
+9
+],
+[
+"hadap",
+"w",
+"k"
+],
+[
+"hadap",
+"k",
+"w"
+],
+[
+"gerak",
+"w",
+"lambai",
+0.8
+],
+[
+"kata",
+"w",
+[
+"Lucunya! Boleh pegang bonekanya sebentar?"
+]
+],
+[
+"gerak",
+"k",
+"peluk",
+1.0
+],
+[
+"emot",
+"k",
+"marah"
+],
+[
+"bunyi",
+"kera_sedih",
+0.6
+],
+[
+"kata",
+"k",
+[
+"Uuuk!"
+]
+],
+[
+"gerak",
+"w",
+"kaget",
+0.6
+],
+[
+"kata",
+"w",
+[
+"Oke, oke! Punyamu! Saya cuma tanya!"
+]
+],
+[
+"reaksi",
+"lucu"
+],
+[
+"gerak",
+"w",
+"salam",
+0.9
+],
+[
+"kata",
+"w",
+[
+"Kalau begitu, salam untuk bonekanya."
+]
+],
+[
+"tunggu",
+0.4
+],
+[
+"emot",
+"k",
+"bingung"
+],
+[
+"gerak",
+"k",
+"lihat",
+1.0
+],
+[
+"gerak",
+"k",
+"pamer",
+1.4
+],
+[
+"bunyi",
+"kera_senang",
+0.8
+],
+[
+"emot",
+"w",
+"hati"
+],
+[
+"gerak",
+"w",
+"tawa",
+1.0
+],
+[
+"kata",
+"w",
+[
+"Dia melambaikan tangan bonekanya!"
+]
+],
+[
+"reaksi",
+"haru"
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Pelajaran hari ini: minta izin, terima kalau ditolak.",
+"Saya juga begitu dengan bantal saya."
+],
+"jeda": 7
+},
+{
+"id": "ninabobo",
+"tokoh": "kera",
+"judul": "Ssst, Bonekanya Tidur",
+"peran": {
+"k": "kera"
+},
+"di": [
+"sumur",
+"kafe_meme",
+"lapangan_meme",
+"pasar_meme",
+"duo_halaman"
+],
+"l": [
+[
+"kerumun",
+3
+],
+[
+"gerak",
+"k",
+"peluk",
+2.0
+],
+[
+"kata",
+"k",
+[
+"Uk... uk... uk..."
+]
+],
+[
+"saksi",
+[
+"Ssst! Bonekanya sedang ditidurkan."
+],
+"kantuk"
+],
+[
+"tunggu",
+1.6
+],
+[
+"gerak",
+"k",
+"peluk",
+2.0
+],
+[
+"emot",
+"k",
+"kantuk"
+],
+[
+"tunggu",
+1.0
+],
+[
+"bunyi",
+"sst",
+0.5
+],
+[
+"tunggu",
+1.2
+],
+[
+"ramai",
+"batuk",
+1.0
+],
+[
+"bunyi",
+"mentok",
+0.6
+],
+[
+"tunggu",
+0.4
+],
+[
+"gerak",
+"k",
+"lompat",
+0.8
+],
+[
+"emot",
+"k",
+"kaget"
+],
+[
+"bunyi",
+"kera_tanya",
+0.8
+],
+[
+"reaksi",
+"kaget"
+],
+[
+"tunggu",
+0.6
+],
+[
+"gerak",
+"k",
+"lihat",
+1.2
+],
+[
+"saksi",
+[
+"Maaf! Tenggorokan saya gatal!"
+],
+"malu"
+],
+[
+"gerak",
+"k",
+"peluk",
+1.6
+],
+[
+"emot",
+"k",
+"kantuk"
+]
+],
+"reaksi": "haru",
+"komentar": [
+"Saya jadi berbisik sendiri.",
+"Anak saya tidak setenang itu."
+],
+"jeda": 7
+},
+{
+"id": "pisang",
+"tokoh": "kera",
+"judul": "Satu Gigit untuk Si Perca",
+"peran": {
+"k": "kera"
+},
+"di": [],
+"l": [
+[
+"pemain",
+"raih",
+0.9
+],
+[
+"beri",
+"pisang"
+],
+[
+"hadap",
+"k",
+"p"
+],
+[
+"emot",
+"k",
+"kaget"
+],
+[
+"gerak",
+"k",
+"lompat",
+1.0
+],
+[
+"bunyi",
+"kera_senang",
+0.8
+],
+[
+"gerak",
+"k",
+"makan",
+1.6
+],
+[
+"bunyi",
+"gigit",
+0.8
+],
+[
+"tunggu",
+0.4
+],
+[
+"emot",
+"k",
+"hati"
+],
+[
+"gerak",
+"k",
+"pamer",
+1.3
+],
+[
+"saksi",
+[
+"Dia menyuapi bonekanya dulu."
+],
+"hati"
+],
+[
+"gerak",
+"k",
+"makan",
+1.4
+],
+[
+"bunyi",
+"gigit",
+0.8
+],
+[
+"gerak",
+"k",
+"peluk",
+1.2
+],
+[
+"sayang",
+12
+],
+[
+"kilau",
+"k"
+]
+],
+"reaksi": "haru",
+"komentar": [],
+"jeda": 0,
+"pancing": true
+},
+{
+"id": "lambai_kera",
+"tokoh": "kera",
+"judul": "Cimol Meniru",
+"peran": {
+"k": "kera"
+},
+"di": [],
+"l": [
+[
+"pemain",
+"lambai",
+1.1
+],
+[
+"hadap",
+"k",
+"p"
+],
+[
+"gerak",
+"k",
+"lihat",
+0.9
+],
+[
+"emot",
+"k",
+"tanya"
+],
+[
+"gerak",
+"k",
+"garuk",
+0.9
+],
+[
+"tunggu",
+0.2
+],
+[
+"acak",
+[
+[
+"gerak",
+"k",
+"pamer",
+1.5
+],
+[
+"bunyi",
+"kera_senang",
+0.8
+],
+[
+"kata",
+"k",
+[
+"Uk uk!"
+]
+]
+],
+[
+[
+"gerak",
+"k",
+"lompat",
+1.1
+],
+[
+"bunyi",
+"kera_senang",
+0.8
+],
+[
+"emot",
+"k",
+"senang"
+]
+],
+[
+[
+"gerak",
+"k",
+"peluk",
+1.3
+],
+[
+"bunyi",
+"kera_tanya",
+0.8
+],
+[
+"emot",
+"k",
+"malu"
+]
+]
+],
+[
+"sayang",
+2
+]
+],
+"reaksi": "haru",
+"komentar": [],
+"jeda": 0,
+"pancing": true
+},
+{
+"id": "hilang",
+"tokoh": "kera",
+"judul": "Bonekanya Hilang",
+"peran": {
+"k": "kera"
+},
+"di": [],
+"l": [
+[
+"gerak",
+"k",
+"cari",
+1.6
+],
+[
+"bunyi",
+"kera_tanya",
+0.8
+],
+[
+"emot",
+"k",
+"tanya"
+],
+[
+"gerak",
+"k",
+"cari",
+1.6
+],
+[
+"gerak",
+"k",
+"sedih",
+1.6
+],
+[
+"bunyi",
+"kera_sedih",
+0.8
+],
+[
+"kata",
+"k",
+[
+"Uuu..."
+]
+],
+[
+"emot",
+"k",
+"sedih"
+],
+[
+"saksi",
+[
+"Bonekanya hilang. Dari tadi dia mencari ke mana-mana."
+],
+"sedih"
+],
+[
+"bunyi",
+"sedih",
+0.7
+],
+[
+"tunggu",
+1.8
+]
+],
+"reaksi": "haru",
+"komentar": [],
+"jeda": 1.2,
+"boneka": "hilang",
+"bobot": 5
+},
+{
+"id": "kembali",
+"tokoh": "kera",
+"judul": "Si Perca Pulang",
+"peran": {
+"k": "kera"
+},
+"di": [],
+"l": [
+[
+"pemain",
+"raih",
+1.0
+],
+[
+"tunggu",
+0.5
+],
+[
+"hadap",
+"k",
+"p"
+],
+[
+"gerak",
+"k",
+"lihat",
+0.8
+],
+[
+"emot",
+"k",
+"kaget"
+],
+[
+"tunggu",
+0.4
+],
+[
+"pulang"
+],
+[
+"gerak",
+"k",
+"lompat",
+1.5
+],
+[
+"bunyi",
+"kera_senang",
+0.8
+],
+[
+"kilau",
+"k"
+],
+[
+"gerak",
+"k",
+"peluk",
+1.8
+],
+[
+"emot",
+"k",
+"hati"
+],
+[
+"bunyi",
+"cling",
+0.8
+],
+[
+"reaksi",
+"haru"
+],
+[
+"gerak",
+"k",
+"pamer",
+1.6
+],
+[
+"kata",
+"k",
+[
+"Uuuk! Uk uk!"
+]
+],
+[
+"sayang",
+25
+],
+[
+"hadiah",
+"kera"
+],
+[
+"bunyi",
+"tepuk_ramai",
+0.8
+],
+[
+"reaksi",
+"tepuk"
+],
+[
+"gerak",
+"k",
+"peluk",
+1.2
+]
+],
+"reaksi": "haru",
+"komentar": [
+"Saya tidak menangis. Kamu yang menangis."
+],
+"jeda": 0,
+"pancing": true,
+"boneka": "bawa"
+},
+{
+"id": "tepuk_kucing",
+"tokoh": "kucing_hitam",
+"judul": "Kucing yang Bertepuk Tangan",
+"peran": {
+"c": "kucing_hitam"
+},
+"di": [
+"pasar_meme",
+"kafe_meme",
+"warung_meme",
+"lapak",
+"lapangan_meme",
+"duo_halaman"
+],
+"l": [
+[
+"kerumun",
+3
+],
+[
+"gerak",
+"c",
+"jilat",
+1.2
+],
+[
+"hadap",
+"c",
+"pusat"
+],
+[
+"tunggu",
+0.3
+],
+[
+"tepuk",
+"c",
+4,
+0.34
+],
+[
+"gerak",
+"c",
+"meong",
+0.7
+],
+[
+"bunyi",
+"meong",
+0.8
+],
+[
+"kata",
+"c",
+[
+"Meong."
+]
+],
+[
+"reaksi",
+"aneh"
+],
+[
+"tunggu",
+1.2
+],
+[
+"tepuk",
+"c",
+6,
+0.26
+],
+[
+"ramai",
+"tepuk",
+1.8
+],
+[
+"bunyi",
+"tepuk_ramai",
+0.7
+],
+[
+"tunggu",
+1.4
+],
+[
+"gerak",
+"c",
+"tatap",
+1.8
+],
+[
+"emot",
+"c",
+"bingung"
+],
+[
+"kata",
+"c",
+[
+"Meong?"
+]
+],
+[
+"saksi",
+[
+"Kok sekarang dia yang melihat kita seperti kita yang aneh?"
+],
+"bingung"
+],
+[
+"tunggu",
+0.8
+],
+[
+"reaksi",
+"lucu"
+],
+[
+"tepuk",
+"c",
+3,
+0.5
+],
+[
+"gerak",
+"c",
+"jilat",
+1.2
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Siapa yang mengajarinya?",
+"Iramanya lebih tepat daripada saya."
+],
+"jeda": 5,
+"bobot": 2
+},
+{
+"id": "konser",
+"tokoh": "kucing_hitam",
+"judul": "Konser Arang",
+"peran": {
+"c": "kucing_hitam"
+},
+"di": [
+"pasar_meme",
+"kafe_meme",
+"warung_meme",
+"lapak",
+"lapangan_meme",
+"duo_halaman"
+],
+"l": [
+[
+"kerumun",
+5
+],
+[
+"tepuk",
+"c",
+2,
+0.5
+],
+[
+"tepuk",
+"c",
+4,
+0.25
+],
+[
+"tepuk",
+"c",
+2,
+0.5
+],
+[
+"tepuk",
+"c",
+4,
+0.25
+],
+[
+"reaksi",
+"tepuk"
+],
+[
+"saksi",
+[
+"Iramanya enak! Ayo, semuanya!"
+],
+"suara"
+],
+[
+"gerak",
+"c",
+"joget"
+],
+[
+"ramai",
+"joget",
+2.6
+],
+[
+"irama",
+2.8
+],
+[
+"tepuk",
+"c",
+8,
+0.2
+],
+[
+"gerak",
+"c",
+"meong",
+0.7
+],
+[
+"bunyi",
+"meong_senang",
+0.8
+],
+[
+"kata",
+"c",
+[
+"MEOOONG!"
+]
+],
+[
+"bunyi",
+"tepuk_ramai",
+0.8
+],
+[
+"ramai",
+"semangat",
+1.4
+],
+[
+"reaksi",
+"tepuk"
+],
+[
+"tunggu",
+0.8
+],
+[
+"gerak",
+"c",
+"tatap",
+1.2
+]
+],
+"reaksi": "tepuk",
+"komentar": [
+"Tiketnya berapa, ya?",
+"Saya sudah capek, dia belum."
+],
+"jeda": 9
+},
+{
+"id": "tepuk_bareng",
+"tokoh": "kucing_hitam",
+"judul": "Tepuk Bareng Arang",
+"peran": {
+"c": "kucing_hitam"
+},
+"di": [],
+"l": [
+[
+"hadap",
+"c",
+"p"
+],
+[
+"gerak",
+"c",
+"tatap",
+0.8
+],
+[
+"pemain",
+"tepuk",
+1.2
+],
+[
+"tunggu",
+0.9
+],
+[
+"emot",
+"c",
+"seru"
+],
+[
+"tepuk",
+"c",
+3,
+0.4
+],
+[
+"pemain",
+"tepuk",
+1.0
+],
+[
+"tunggu",
+0.7
+],
+[
+"tepuk",
+"c",
+5,
+0.28
+],
+[
+"pemain",
+"tepuk",
+1.4
+],
+[
+"tepuk",
+"c",
+9,
+0.17
+],
+[
+"gerak",
+"c",
+"joget",
+1.2
+],
+[
+"bunyi",
+"meong_senang",
+0.8
+],
+[
+"kata",
+"c",
+[
+"Meong! Meong!"
+]
+],
+[
+"reaksi",
+"tepuk"
+],
+[
+"bunyi",
+"tepuk_ramai",
+0.6
+],
+[
+"hadiah",
+"kucing_hitam"
+]
+],
+"reaksi": "tepuk",
+"komentar": [],
+"jeda": 0,
+"pancing": true
+},
+{
+"id": "elus_kucing",
+"tokoh": "kucing_hitam",
+"judul": "Dengkuran Arang",
+"peran": {
+"c": "kucing_hitam"
+},
+"di": [],
+"l": [
+[
+"pemain",
+"elus",
+1.8
+],
+[
+"hadap",
+"c",
+"p"
+],
+[
+"gerak",
+"c",
+"jilat",
+1.0
+],
+[
+"bunyi",
+"dengkur",
+0.8
+],
+[
+"emot",
+"c",
+"hati"
+],
+[
+"tunggu",
+1.0
+],
+[
+"acak",
+[
+[
+"tepuk",
+"c",
+1,
+0.5
+],
+[
+"tunggu",
+0.5
+],
+[
+"gerak",
+"c",
+"tatap",
+1.0
+]
+],
+[
+[
+"gerak",
+"c",
+"meong",
+0.8
+],
+[
+"bunyi",
+"meong_senang",
+0.8
+],
+[
+"kata",
+"c",
+[
+"Mrrrong."
+]
+]
+],
+[
+[
+"gerak",
+"c",
+"joget",
+1.0
+]
+]
+]
+],
+"reaksi": "lucu",
+"komentar": [],
+"jeda": 0,
+"pancing": true
+},
+{
+"id": "nilai_juri",
+"tokoh": "kucing_hitam",
+"judul": "Tepuk Tangan Paling Pelan",
+"peran": {
+"c": "kucing_hitam",
+"s": "spadermen"
+},
+"di": [
+"kafe_meme",
+"pasar_meme",
+"warung_meme",
+"lapangan_meme"
+],
+"l": [
+[
+"hadap",
+"s",
+"c"
+],
+[
+"hadap",
+"c",
+"s"
+],
+[
+"gerak",
+"s",
+"gaya",
+1.2
+],
+[
+"kata",
+"s",
+[
+"Kucing hitam! Rekan pahlawan saya!"
+]
+],
+[
+"gerak",
+"c",
+"tatap",
+1.5
+],
+[
+"bunyi",
+"duo/krik",
+0.7
+],
+[
+"tunggu",
+0.6
+],
+[
+"gerak",
+"s",
+"gaya",
+0.9
+],
+[
+"kata",
+"s",
+[
+"Bagaimana? Gagah, kan?"
+]
+],
+[
+"tepuk",
+"c",
+1,
+0.9
+],
+[
+"tunggu",
+0.4
+],
+[
+"tepuk",
+"c",
+1,
+0.9
+],
+[
+"tunggu",
+0.4
+],
+[
+"tepuk",
+"c",
+1,
+0.9
+],
+[
+"gerak",
+"s",
+"kaget",
+0.7
+],
+[
+"kata",
+"s",
+[
+"Itu tepuk tangan kagum... atau kasihan?"
+]
+],
+[
+"gerak",
+"c",
+"jilat",
+1.1
+],
+[
+"reaksi",
+"lucu"
+],
+[
+"gerak",
+"s",
+"siul"
+],
+[
+"bunyi",
+"siul",
+0.8
+],
+[
+"tunggu",
+1.5
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Kucing itu juri yang jujur."
+],
+"jeda": 6,
+"bobot": 5
+},
+{
+"id": "buah_1",
+"tokoh": "buah",
+"judul": "Episode 1: Yang Matang Belum Tentu Siap",
+"peran": {
+"n": "nanas",
+"d": "durian",
+"m": "manggis",
+"i": "pisang",
+"g": "semangka",
+"j": "nipis"
+},
+"di": [
+"jodoh"
+],
+"l": [
+[
+"ke",
+[
+[
+"n",
+"#jodoh+0,0"
+],
+[
+"d",
+"#jodoh+-46,8"
+],
+[
+"m",
+"#jodoh+46,8"
+],
+[
+"i",
+"#jodoh+-24,30"
+],
+[
+"g",
+"#jodoh+26,30"
+],
+[
+"j",
+"#jodoh+78,24"
+]
+],
+9
+],
+[
+"bunyi",
+"jingle",
+0.8
+],
+[
+"kerumun",
+5
+],
+[
+"hadap",
+"n",
+"n+0,40"
+],
+[
+"gerak",
+"n",
+"gaya",
+1.0
+],
+[
+"kata",
+"n",
+[
+"Selamat datang di Kebun Jodoh! Yang matang belum tentu siap!"
+]
+],
+[
+"hadap",
+"n",
+"d"
+],
+[
+"kata",
+"n",
+[
+"Peserta pertama, silakan!"
+]
+],
+[
+"gerak",
+"d",
+"gaya",
+0.9
+],
+[
+"kata",
+"d",
+[
+"Nama saya Bang Duri. Luar tajam, dalam lembut."
+]
+],
+[
+"gerak",
+"j",
+"tawa"
+],
+[
+"kata",
+"j",
+[
+"Baunya sampai sini, Bang."
+]
+],
+[
+"gerak",
+"d",
+"malu",
+1.0
+],
+[
+"hadap",
+"i",
+"i+0,40"
+],
+[
+"gerak",
+"i",
+"gaya",
+0.9
+],
+[
+"kata",
+"i",
+[
+"Mas Pisang. Tinggi, kuning, dan selalu melengkung ke arah kamu."
+]
+],
+[
+"gerak",
+"g",
+"tawa"
+],
+[
+"kata",
+"g",
+[
+"Saya Mpok Semangka! Hati saya besar! Airnya juga!"
+]
+],
+[
+"gerak",
+"m",
+"malu",
+1.0
+],
+[
+"kata",
+"m",
+[
+"Saya Neng Manggis. Isi hati saya bisa dihitung dari luar."
+]
+],
+[
+"emot",
+"d",
+"hati"
+],
+[
+"gerak",
+"d",
+"kaget",
+0.6
+],
+[
+"kata",
+"n",
+[
+"Waduh! Baru lima menit sudah ada yang jatuh dari pohon!"
+]
+],
+[
+"bunyi",
+"tepuk_ramai",
+0.6
+],
+[
+"reaksi",
+"tepuk"
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Saya datang mau beli buah, malah menonton buah.",
+"Yang durian kelihatannya tulus."
+],
+"jeda": 3,
+"episode": 1
+},
+{
+"id": "buah_2",
+"tokoh": "buah",
+"judul": "Episode 2: Bau Cinta",
+"peran": {
+"n": "nanas",
+"d": "durian",
+"m": "manggis",
+"i": "pisang",
+"g": "semangka",
+"j": "nipis"
+},
+"di": [
+"jodoh"
+],
+"l": [
+[
+"ke",
+[
+[
+"n",
+"#jodoh+0,0"
+],
+[
+"d",
+"#jodoh+-46,8"
+],
+[
+"m",
+"#jodoh+46,8"
+],
+[
+"i",
+"#jodoh+-24,30"
+],
+[
+"g",
+"#jodoh+26,30"
+],
+[
+"j",
+"#jodoh+78,24"
+]
+],
+9
+],
+[
+"bunyi",
+"jingle",
+0.8
+],
+[
+"kerumun",
+5
+],
+[
+"hadap",
+"n",
+"n+0,40"
+],
+[
+"gerak",
+"n",
+"gaya",
+0.8
+],
+[
+"kata",
+"n",
+[
+"Hari ini Bang Duri menyatakan isi hatinya!"
+]
+],
+[
+"ke",
+[
+[
+"d",
+"#jodoh+22,8"
+]
+],
+8
+],
+[
+"hadap",
+"d",
+"m"
+],
+[
+"hadap",
+"m",
+"d"
+],
+[
+"gerak",
+"d",
+"malu",
+0.9
+],
+[
+"kata",
+"d",
+[
+"Neng, izinkan saya berdiri lebih dekat."
+]
+],
+[
+"gerak",
+"i",
+"kaget"
+],
+[
+"gerak",
+"g",
+"kaget"
+],
+[
+"gerak",
+"j",
+"kaget"
+],
+[
+"bunyi",
+"hah",
+0.8
+],
+[
+"ke",
+[
+[
+"i",
+"#jodoh+-74,26",
+"lari"
+],
+[
+"g",
+"#jodoh+70,34",
+"lari"
+],
+[
+"j",
+"#jodoh+98,24",
+"lari"
+]
+],
+10
+],
+[
+"kata",
+"j",
+[
+"Mundur! Baunya sudah matang!"
+]
+],
+[
+"reaksi",
+"lucu"
+],
+[
+"gerak",
+"m",
+"bicara"
+],
+[
+"kata",
+"m",
+[
+"Saya tidak apa-apa. Baunya jujur."
+]
+],
+[
+"emot",
+"d",
+"hati"
+],
+[
+"gerak",
+"d",
+"tawa",
+1.0
+],
+[
+"kata",
+"i",
+[
+"Jujur? Mata saya sampai berair!"
+]
+],
+[
+"gerak",
+"i",
+"marah",
+0.8
+],
+[
+"kata",
+"n",
+[
+"Cinta memang buta. Sayang hidungnya tidak!"
+]
+],
+[
+"gerak",
+"n",
+"tawa",
+1.0
+],
+[
+"bunyi",
+"tepuk_ramai",
+0.6
+],
+[
+"reaksi",
+"tepuk"
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Romantis, tapi saya menahan napas.",
+"Jujur itu memang kadang bau."
+],
+"jeda": 3,
+"episode": 2
+},
+{
+"id": "buah_3",
+"tokoh": "buah",
+"judul": "Episode 3: Terpeleset Perasaan",
+"peran": {
+"n": "nanas",
+"d": "durian",
+"m": "manggis",
+"i": "pisang",
+"g": "semangka",
+"j": "nipis"
+},
+"di": [
+"jodoh"
+],
+"l": [
+[
+"ke",
+[
+[
+"n",
+"#jodoh+0,0"
+],
+[
+"d",
+"#jodoh+-46,8"
+],
+[
+"m",
+"#jodoh+46,8"
+],
+[
+"i",
+"#jodoh+-24,30"
+],
+[
+"g",
+"#jodoh+26,30"
+],
+[
+"j",
+"#jodoh+78,24"
+]
+],
+9
+],
+[
+"bunyi",
+"jingle",
+0.8
+],
+[
+"kerumun",
+5
+],
+[
+"hadap",
+"n",
+"n+0,40"
+],
+[
+"gerak",
+"i",
+"gaya",
+1.0
+],
+[
+"kata",
+"i",
+[
+"Perhatikan, Neng. Beginilah pisang sejati berjalan."
+]
+],
+[
+"benda",
+"barang/pisang",
+"#jodoh+4,14"
+],
+[
+"ke",
+[
+[
+"i",
+"#jodoh+0,13",
+"lari"
+]
+],
+7
+],
+[
+"bunyi",
+"turun",
+0.8
+],
+[
+"pental",
+"i",
+"#jodoh+46,16",
+34,
+0.7,
+1.0
+],
+[
+"bunyi",
+"mentok",
+0.8
+],
+[
+"debu",
+"i"
+],
+[
+"reaksi",
+"kaget"
+],
+[
+"gerak",
+"i",
+"sedih",
+1.0
+],
+[
+"kata",
+"i",
+[
+"Siapa yang menaruh kulit pisang di sini?!"
+]
+],
+[
+"gerak",
+"j",
+"tawa"
+],
+[
+"kata",
+"j",
+[
+"Itu kulit kamu sendiri, Mas."
+]
+],
+[
+"bunyi",
+"duo/dumtss",
+0.8
+],
+[
+"reaksi",
+"lucu"
+],
+[
+"gerak",
+"i",
+"malu",
+1.0
+],
+[
+"kata",
+"i",
+[
+"...pantas dingin."
+]
+],
+[
+"gerak",
+"m",
+"tawa",
+1.0
+],
+[
+"gerak",
+"g",
+"tawa",
+1.0
+],
+[
+"kata",
+"n",
+[
+"Satu peserta tergelincir ke hati penonton!"
+]
+],
+[
+"angkut"
+],
+[
+"bunyi",
+"tepuk_ramai",
+0.6
+],
+[
+"reaksi",
+"tepuk"
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Kulitnya lepas, harga dirinya juga.",
+"Saya kira itu cuma terjadi di film."
+],
+"jeda": 3,
+"episode": 3
+},
+{
+"id": "buah_4",
+"tokoh": "buah",
+"judul": "Episode 4: Surat Salah Alamat",
+"peran": {
+"n": "nanas",
+"d": "durian",
+"m": "manggis",
+"i": "pisang",
+"g": "semangka",
+"j": "nipis"
+},
+"di": [
+"jodoh"
+],
+"l": [
+[
+"ke",
+[
+[
+"n",
+"#jodoh+0,0"
+],
+[
+"d",
+"#jodoh+-46,8"
+],
+[
+"m",
+"#jodoh+46,8"
+],
+[
+"i",
+"#jodoh+-24,30"
+],
+[
+"g",
+"#jodoh+26,30"
+],
+[
+"j",
+"#jodoh+78,24"
+]
+],
+9
+],
+[
+"bunyi",
+"jingle",
+0.8
+],
+[
+"kerumun",
+5
+],
+[
+"hadap",
+"n",
+"n+0,40"
+],
+[
+"pegang",
+"j",
+"ikon_k/pesan"
+],
+[
+"kata",
+"n",
+[
+"Hari ini ada surat cinta! Kurirnya Si Nipis!"
+]
+],
+[
+"ke",
+[
+[
+"j",
+"g+22,2",
+"lari"
+]
+],
+8
+],
+[
+"hadap",
+"j",
+"g"
+],
+[
+"hadap",
+"g",
+"j"
+],
+[
+"kata",
+"j",
+[
+"Surat dari Bang Duri. Untuk yang hatinya merah."
+]
+],
+[
+"lepas",
+"j"
+],
+[
+"pegang",
+"g",
+"ikon_k/pesan"
+],
+[
+"gerak",
+"g",
+"kaget",
+0.7
+],
+[
+"emot",
+"g",
+"hati"
+],
+[
+"kata",
+"g",
+[
+"MERAH? Itu SAYA! Bang Duri, saya terima!"
+]
+],
+[
+"bunyi",
+"duo/jeng",
+0.8
+],
+[
+"gerak",
+"d",
+"kaget",
+0.8
+],
+[
+"gerak",
+"m",
+"sedih"
+],
+[
+"kata",
+"m",
+[
+"Oh. Begitu, ya."
+]
+],
+[
+"emot",
+"m",
+"sedih"
+],
+[
+"reaksi",
+"panas"
+],
+[
+"bantu",
+"j",
+"Luruskan salah paham",
+"pesan",
+"luruskan",
+6
+],
+[
+"gerak",
+"d",
+"marah",
+0.8
+],
+[
+"kata",
+"d",
+[
+"Nipis! Yang merah itu kulitnya Manggis!"
+]
+],
+[
+"gerak",
+"j",
+"malu",
+1.0
+],
+[
+"kata",
+"j",
+[
+"Semua buah di sini merah di suatu tempat, Bang!"
+]
+],
+[
+"lepas",
+"g"
+],
+[
+"gerak",
+"g",
+"tawa"
+],
+[
+"kata",
+"g",
+[
+"Ya sudah. Suratnya saya simpan, bahasanya bagus."
+]
+],
+[
+"reaksi",
+"lucu"
+],
+[
+"bunyi",
+"tepuk_ramai",
+0.6
+],
+[
+"reaksi",
+"tepuk"
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Saya juga pernah salah kirim. Ke grup keluarga.",
+"Ini lebih tegang daripada sinetron."
+],
+"jeda": 3,
+"episode": 4,
+"cabang": {
+"luruskan": [
+[
+"pemain",
+"lambai",
+1.0
+],
+[
+"hadap",
+"j",
+"p"
+],
+[
+"hadap",
+"g",
+"p"
+],
+[
+"tunggu",
+0.5
+],
+[
+"gerak",
+"j",
+"kaget",
+0.6
+],
+[
+"kata",
+"j",
+[
+"Oh! Merah KULITNYA, bukan merah ISINYA!"
+]
+],
+[
+"gerak",
+"g",
+"tawa",
+1.0
+],
+[
+"kata",
+"g",
+[
+"Hampir saja saya belanja kebaya!"
+]
+],
+[
+"lepas",
+"g"
+],
+[
+"pegang",
+"m",
+"ikon_k/pesan"
+],
+[
+"gerak",
+"m",
+"malu",
+1.1
+],
+[
+"emot",
+"m",
+"hati"
+],
+[
+"gerak",
+"d",
+"tawa",
+1.0
+],
+[
+"kata",
+"n",
+[
+"Penonton menyelamatkan episode ini! Tepuk tangan!"
+]
+],
+[
+"lepas",
+"m"
+],
+[
+"hadiah",
+"buah"
+]
+]
+}
+},
+{
+"id": "buah_5",
+"tokoh": "buah",
+"judul": "Episode 5: Isi Hati Manggis",
+"peran": {
+"n": "nanas",
+"d": "durian",
+"m": "manggis",
+"i": "pisang",
+"g": "semangka",
+"j": "nipis"
+},
+"di": [
+"jodoh"
+],
+"l": [
+[
+"ke",
+[
+[
+"n",
+"#jodoh+0,0"
+],
+[
+"d",
+"#jodoh+-46,8"
+],
+[
+"m",
+"#jodoh+46,8"
+],
+[
+"i",
+"#jodoh+-24,30"
+],
+[
+"g",
+"#jodoh+26,30"
+],
+[
+"j",
+"#jodoh+78,24"
+]
+],
+9
+],
+[
+"bunyi",
+"jingle",
+0.8
+],
+[
+"kerumun",
+5
+],
+[
+"hadap",
+"n",
+"n+0,40"
+],
+[
+"kata",
+"n",
+[
+"Babak tebak-tebakan! Berapa isi hati Neng Manggis?"
+]
+],
+[
+"gerak",
+"m",
+"malu",
+0.9
+],
+[
+"hadap",
+"i",
+"m"
+],
+[
+"gerak",
+"i",
+"gaya",
+0.8
+],
+[
+"kata",
+"i",
+[
+"Satu! Dan isinya saya!"
+]
+],
+[
+"gerak",
+"g",
+"bicara"
+],
+[
+"kata",
+"g",
+[
+"Seratus! Hati perempuan itu luas!"
+]
+],
+[
+"gerak",
+"j",
+"bicara"
+],
+[
+"kata",
+"j",
+[
+"Asam."
+]
+],
+[
+"bunyi",
+"duo/krik",
+0.7
+],
+[
+"tunggu",
+0.9
+],
+[
+"hadap",
+"n",
+"j"
+],
+[
+"kata",
+"n",
+[
+"Itu bukan angka, Nipis."
+]
+],
+[
+"reaksi",
+"lucu"
+],
+[
+"hadap",
+"d",
+"m"
+],
+[
+"gerak",
+"d",
+"bicara"
+],
+[
+"kata",
+"d",
+[
+"Enam. Kelopak di bawahnya ada enam, isinya pasti enam."
+]
+],
+[
+"gerak",
+"m",
+"kaget",
+0.7
+],
+[
+"emot",
+"m",
+"hati"
+],
+[
+"kata",
+"m",
+[
+"Kamu... sampai menghitung kelopak saya?"
+]
+],
+[
+"gerak",
+"d",
+"malu",
+1.0
+],
+[
+"kata",
+"d",
+[
+"Sumpah, itu ilmu pertanian!"
+]
+],
+[
+"bunyi",
+"duo/dumtss",
+0.8
+],
+[
+"gerak",
+"n",
+"tawa",
+1.0
+],
+[
+"gerak",
+"i",
+"marah",
+0.8
+],
+[
+"bunyi",
+"tepuk_ramai",
+0.6
+],
+[
+"reaksi",
+"tepuk"
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Betul, lho. Manggis memang begitu cara menghitungnya.",
+"Pulang nanti saya cek manggis di rumah."
+],
+"jeda": 3,
+"episode": 5
+},
+{
+"id": "buah_6",
+"tokoh": "buah",
+"judul": "Episode 6: Banjir Air Mata",
+"peran": {
+"n": "nanas",
+"d": "durian",
+"m": "manggis",
+"i": "pisang",
+"g": "semangka",
+"j": "nipis"
+},
+"di": [
+"jodoh"
+],
+"l": [
+[
+"ke",
+[
+[
+"n",
+"#jodoh+0,0"
+],
+[
+"d",
+"#jodoh+-46,8"
+],
+[
+"m",
+"#jodoh+46,8"
+],
+[
+"i",
+"#jodoh+-24,30"
+],
+[
+"g",
+"#jodoh+26,30"
+],
+[
+"j",
+"#jodoh+78,24"
+]
+],
+9
+],
+[
+"bunyi",
+"jingle",
+0.8
+],
+[
+"kerumun",
+5
+],
+[
+"hadap",
+"n",
+"n+0,40"
+],
+[
+"gerak",
+"g",
+"sedih"
+],
+[
+"bunyi",
+"sedih",
+0.8
+],
+[
+"kata",
+"g",
+[
+"Hiks... huaaa... tidak ada yang mengerti saya!"
+]
+],
+[
+"emot",
+"g",
+"sedih"
+],
+[
+"gerak",
+"n",
+"kaget",
+0.6
+],
+[
+"kata",
+"n",
+[
+"Mpok Semangka menangis! Naikkan kaki kalian!"
+]
+],
+[
+"genangan",
+"g"
+],
+[
+"ke",
+[
+[
+"g",
+"#jodoh+2,20"
+],
+[
+"d",
+"g+-26,2"
+],
+[
+"m",
+"g+28,2"
+]
+],
+9
+],
+[
+"hadap",
+"d",
+"g"
+],
+[
+"hadap",
+"m",
+"g"
+],
+[
+"kata",
+"m",
+[
+"Siapa yang menyakiti Mpok? Mas Pisang, ya?"
+]
+],
+[
+"gerak",
+"i",
+"kaget",
+0.6
+],
+[
+"kata",
+"i",
+[
+"Saya baru bangun!"
+]
+],
+[
+"reaksi",
+"panas"
+],
+[
+"gerak",
+"d",
+"marah",
+0.9
+],
+[
+"kata",
+"d",
+[
+"Mengaku saja, Mas!"
+]
+],
+[
+"tunggu",
+0.4
+],
+[
+"gerak",
+"g",
+"bicara"
+],
+[
+"kata",
+"g",
+[
+"Tidak ada yang menyakiti saya. Isi saya memang sembilan puluh persen air."
+]
+],
+[
+"bunyi",
+"duo/krik",
+0.7
+],
+[
+"tunggu",
+1.0
+],
+[
+"gerak",
+"j",
+"tawa"
+],
+[
+"kata",
+"j",
+[
+"Jadi tadi cuma bocor?"
+]
+],
+[
+"gerak",
+"g",
+"tawa",
+1.0
+],
+[
+"reaksi",
+"lucu"
+],
+[
+"bunyi",
+"tepuk_ramai",
+0.6
+],
+[
+"reaksi",
+"tepuk"
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Saya sudah siapkan tisu, lho.",
+"Lain kali tanya dulu, baru marah."
+],
+"jeda": 3,
+"episode": 6
+},
+{
+"id": "buah_7",
+"tokoh": "buah",
+"judul": "Episode 7: Malam Rujak",
+"peran": {
+"n": "nanas",
+"d": "durian",
+"m": "manggis",
+"i": "pisang",
+"g": "semangka",
+"j": "nipis"
+},
+"di": [
+"jodoh"
+],
+"l": [
+[
+"ke",
+[
+[
+"n",
+"#jodoh+0,0"
+],
+[
+"d",
+"#jodoh+-46,8"
+],
+[
+"m",
+"#jodoh+46,8"
+],
+[
+"i",
+"#jodoh+-24,30"
+],
+[
+"g",
+"#jodoh+26,30"
+],
+[
+"j",
+"#jodoh+78,24"
+]
+],
+9
+],
+[
+"bunyi",
+"jingle",
+0.8
+],
+[
+"kerumun",
+5
+],
+[
+"hadap",
+"n",
+"n+0,40"
+],
+[
+"gerak",
+"n",
+"bicara"
+],
+[
+"bunyi",
+"duo/jeng",
+0.8
+],
+[
+"kata",
+"n",
+[
+"Peserta dengan suara paling sedikit akan... DIRUJAK!"
+]
+],
+[
+"bunyi",
+"hah",
+0.8
+],
+[
+"gerak",
+"d",
+"kaget"
+],
+[
+"gerak",
+"m",
+"kaget"
+],
+[
+"gerak",
+"i",
+"kaget"
+],
+[
+"gerak",
+"g",
+"kaget"
+],
+[
+"reaksi",
+"kaget"
+],
+[
+"tunggu",
+0.8
+],
+[
+"ke",
+[
+[
+"i",
+"#jodoh+-96,18",
+"lari"
+],
+[
+"g",
+"#jodoh+92,14",
+"lari"
+],
+[
+"j",
+"#jodoh+-62,30",
+"lari"
+]
+],
+12
+],
+[
+"kata",
+"i",
+[
+"Saya lebih cocok jadi kolak! Tolong dipertimbangkan!"
+]
+],
+[
+"gerak",
+"g",
+"sedih",
+0.8
+],
+[
+"kata",
+"g",
+[
+"Saya tidak tahan pedas!"
+]
+],
+[
+"kata",
+"j",
+[
+"Saya yang jadi bumbunya. Saya sudah pasrah."
+]
+],
+[
+"tunggu",
+0.4
+],
+[
+"gerak",
+"n",
+"tawa"
+],
+[
+"kata",
+"n",
+[
+"Maksud saya DIRUJUK! Dirujuk ke ruang istirahat! Kertasnya terlipat!"
+]
+],
+[
+"bunyi",
+"duo/dumtss",
+0.8
+],
+[
+"tunggu",
+0.6
+],
+[
+"gerak",
+"d",
+"marah"
+],
+[
+"gerak",
+"i",
+"marah"
+],
+[
+"gerak",
+"g",
+"marah"
+],
+[
+"gerak",
+"m",
+"marah"
+],
+[
+"kata",
+"d",
+[
+"KANG NANAAAS!"
+]
+],
+[
+"kejar",
+"d",
+"n",
+4.5
+],
+[
+"reaksi",
+"lucu"
+],
+[
+"gerak",
+"n",
+"sedih",
+0.8
+],
+[
+"kata",
+"n",
+[
+"Ampun! Yang lari sudah kempis!"
+]
+],
+[
+"bunyi",
+"tepuk_ramai",
+0.6
+],
+[
+"reaksi",
+"tepuk"
+]
+],
+"reaksi": "lucu",
+"komentar": [
+"Saya sudah bawa cobek dari rumah.",
+"Selalu baca dua kali sebelum diumumkan."
+],
+"jeda": 3,
+"episode": 7
+},
+{
+"id": "buah_8",
+"tokoh": "buah",
+"judul": "Episode 8: Dipanen Musim yang Sama",
+"peran": {
+"n": "nanas",
+"d": "durian",
+"m": "manggis",
+"i": "pisang",
+"g": "semangka",
+"j": "nipis"
+},
+"di": [
+"jodoh"
+],
+"l": [
+[
+"ke",
+[
+[
+"n",
+"#jodoh+0,0"
+],
+[
+"d",
+"#jodoh+-46,8"
+],
+[
+"m",
+"#jodoh+46,8"
+],
+[
+"i",
+"#jodoh+-24,30"
+],
+[
+"g",
+"#jodoh+26,30"
+],
+[
+"j",
+"#jodoh+78,24"
+]
+],
+9
+],
+[
+"bunyi",
+"jingle",
+0.8
+],
+[
+"kerumun",
+5
+],
+[
+"hadap",
+"n",
+"n+0,40"
+],
+[
+"gerak",
+"n",
+"gaya",
+0.8
+],
+[
+"kata",
+"n",
+[
+"Episode terakhir! Bang Duri, Neng Manggis, waktunya jujur!"
+]
+],
+[
+"ke",
+[
+[
+"d",
+"#jodoh+-15,14"
+],
+[
+"m",
+"#jodoh+15,14"
+]
+],
+7
+],
+[
+"hadap",
+"d",
+"m"
+],
+[
+"hadap",
+"m",
+"d"
+],
+[
+"gerak",
+"d",
+"malu",
+1.0
+],
+[
+"kata",
+"d",
+[
+"Neng, saya berduri, bau, dan susah dibuka."
+]
+],
+[
+"gerak",
+"m",
+"bicara"
+],
+[
+"kata",
+"m",
+[
+"Saya kecil, pahit di luar, dan noda saya susah hilang."
+]
+],
+[
+"tunggu",
+0.5
+],
+[
+"kata",
+"d",
+[
+"Tapi setiap tahun kita selalu muncul di musim yang sama."
+]
+],
+[
+"emot",
+"m",
+"hati"
+],
+[
+"gerak",
+"m",
+"malu",
+1.0
+],
+[
+"kata",
+"m",
+[
+"Berarti dari dulu kita memang dijual satu lapak."
+]
+],
+[
+"bunyi",
+"cling",
+0.8
+],
+[
+"kilau",
+"d"
+],
+[
+"kilau",
+"m"
+],
+[
+"reaksi",
+"haru"
+],
+[
+"bantu",
+"n",
+"Ikut bersorak",
+"senang",
+"sorak",
+5
+],
+[
+"gerak",
+"g",
+"sedih",
+0.8
+],
+[
+"kata",
+"g",
+[
+"Saya tidak menangis! Ini bocor!"
+]
+],
+[
+"gerak",
+"i",
+"tawa",
+1.0
+],
+[
+"kata",
+"i",
+[
+"Kalau begitu saya jodohnya siapa?"
+]
+],
+[
+"kata",
+"j",
+[
+"Cermin."
+]
+],
+[
+"bunyi",
+"duo/dumtss",
+0.8
+],
+[
+"reaksi",
+"lucu"
+],
+[
+"bunyi",
+"tepuk_ramai",
+0.6
+],
+[
+"reaksi",
+"tepuk"
+]
+],
+"reaksi": "haru",
+"komentar": [
+"Durian dan manggis memang panennya barengan. Cocok.",
+"Akhirnya ada tontonan yang berbuah."
+],
+"jeda": 3,
+"episode": 8,
+"cabang": {
+"sorak": [
+[
+"pemain",
+"tepuk",
+1.6
+],
+[
+"bunyi",
+"tepuk_ramai",
+0.8
+],
+[
+"ramai",
+"tepuk",
+2.0
+],
+[
+"gerak",
+"g",
+"sedih",
+0.6
+],
+[
+"kata",
+"g",
+[
+"Saya tidak menangis! Ini bocor!"
+]
+],
+[
+"gerak",
+"i",
+"tawa"
+],
+[
+"gerak",
+"j",
+"tawa"
+],
+[
+"gerak",
+"d",
+"tawa"
+],
+[
+"gerak",
+"m",
+"tawa",
+1.0
+],
+[
+"kata",
+"n",
+[
+"Terima kasih, penonton setia! Sampai jumpa di musim buah berikutnya!"
+]
+],
+[
+"gerak",
+"n",
+"gaya",
+1.0
+],
+[
+"hadiah",
+"buah"
+]
+]
+}
+}
+]
 }

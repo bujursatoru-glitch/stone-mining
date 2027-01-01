@@ -39,6 +39,10 @@ func _ready() -> void:
 		main._enter()
 		await _wait(4)
 	var ui: Antarmuka = main.ui
+	for x in a:                                          # di:x,y memindahkan pemain; jam:n mengatur jamnya
+		if x.begins_with("jam:"): Game.sim.s.hour = float(x.substr(4))
+	for x in a:
+		if x.begins_with("di:"): main.world.pindah(Vector2(float(x.substr(3).get_slice(",", 0)), float(x.get_slice(",", 1))))
 	match nm:
 		"hud", "judul": pass
 		"judul_baru": main._title_pick("baru")
@@ -105,6 +109,9 @@ func _ready() -> void:
 				return
 			elif nm.begins_with("duo_"):
 				await _duo(main, nm.substr(4), a)
+				return
+			elif nm.begins_with("meme_") or nm.begins_with("warga_"):
+				await _semesta(main, nm, a)
 				return
 			elif nm.begins_with("drama_"): await _drama(main, nm.substr(6), a)
 			elif nm.begins_with("raga_"): await _raga(main, nm.substr(5), a)
@@ -398,6 +405,86 @@ func _duo(main: Node, id: String, a: PackedStringArray) -> void:
 		var p := Vector2i(clampi(int(c.x * skala) - u.x / 2, 0, g.get_width() - u.x), clampi(int(c.y * skala) - u.y / 2, 0, g.get_height() - u.y))
 		potong.append(g.get_region(Rect2i(p, u)))
 	var kolom := 4
+	var u: Vector2i = potong[0].get_size()
+	var hasil := Image.create(u.x * kolom, u.y * ceili(potong.size() / float(kolom)), false, potong[0].get_format())
+	for i in potong.size(): hasil.blit_rect(potong[i], Rect2i(Vector2i.ZERO, u), Vector2i(i % kolom * u.x, i / kolom * u.y))
+	hasil.save_png(a[0])
+	get_tree().quit()
+
+
+## Adegan Semesta Meme atau drama warga berurutan di satu lembar: meme_jerami tiap:1.5 banyak:16 di:padang cabang hud; warga_ember
+func _semesta(main: Node, nm: String, a: PackedStringArray) -> void:
+	var s := Game.sim.s
+	s.flags["jembatan"] = true
+	s.level = 15
+	s.hour = 10.0
+	s.day = 5
+	for x in ["weather", "weather_prev", "weather_next"]: s.set(x, "cerah")
+	var o := {"tiap": 1.5, "banyak": 16.0, "tempat": "", "lebar": 250.0, "jam": 10.0}
+	for x in a:
+		var k := x.get_slice(":", 0)
+		if o.has(k): o[k] = x.substr(k.length() + 1) if o[k] is String else float(x.substr(k.length() + 1))
+	s.hour = o.jam
+	var w: World = main.world
+	var meme := nm.begins_with("meme_")
+	var id := nm.get_slice("_", 0)
+	id = nm.substr(id.length() + 1)
+	for e: Drama in w.panggung(): e._jeda = 99999.0
+	var d: Dictionary = MemeLogic.def(id) if meme else DramaWarga.def(id)
+	var di: String = o.tempat if o.tempat != "" else (d.di[0] if meme and not d.di.is_empty() else (Db.meme.jadwal[d.tokoh].di[1 % Db.meme.jadwal[d.tokoh].di.size()] if meme else {"jalan": "lapangan", "umum": "lapangan", "warung": "warung", "kafe": "kafe", "pasar": "pasar_desa", "kebun": "kebun", "rumah": "rumah_c"}[d.lokasi[0]]))
+	var at := Meme.titik(di)
+	w.pindah(w.grid.unstuck(at + Vector2(16, 96), Vector2(7, 5)))
+	var e: Panggung = w.meme if meme else w.kampung
+	var taruh := func(n: Warga, q: Vector2) -> void:
+		n.reset(s)
+		n._masuk(false)
+		n._mulai(["@%d,%d" % [int(q.x), int(q.y)], ""])
+		n.pos = w.grid.unstuck(q, Warga.BADAN)
+		n.home = n.pos
+		n.path = PackedVector2Array()
+		n._cek = 90.0
+		n.visible = true
+	var l := ["lisya", "andi", "dimas", "vina", "rina", "pak_tani"].map(func(x): return w.penduduk.per_id[x])
+	for i in l.size(): taruh.call(l[i], at + Vector2(-120 + i * 46, 50 + (i % 2) * 14))
+	s.meme = {"lihat": {"kenal_kera": 1}}
+	if meme:
+		while (posmod(s.day + s.seed_value, MemeLogic.SELANG) == 0) != (d.get("boneka", "") != ""): s.day += 1
+	if d.get("boneka", "") == "bawa": MemeLogic.pungut(s)
+	s.bag.add("pisang", 1)
+	w.meme._cek = 9999.0
+	if meme:
+		for n in w.meme.tokoh.values(): w.meme._simpan(n)
+		var hadir := [d.tokoh]
+		for x in d.peran.values():
+			if w.meme.rombongan.has(x) and not x in hadir: hadir.append(x)
+		for g in hadir:
+			w.meme._di[g] = di
+			w.meme._muncul(g, at + (Vector2(54, 4) if g != d.tokoh else Vector2.ZERO))
+	else:
+		taruh.call(l[0], at + Vector2(-20, 16))
+		taruh.call(l[1], at + Vector2(24, 18))
+	await _wait(10)
+	main.ui.visible = a.has("hud")
+	if meme: (w.meme.pakai_pada if d.get("pancing", false) else w.meme.coba).call(id)
+	else: w.kampung.main(d, {"a": l[0], "b": l[1], "c": l[2]} if d.peserta.has("c") else {"a": l[0], "b": l[1]}, d.lokasi[0])
+	print("mulai ", e.kini.get("id", "GAGAL"))
+	var potong := []
+	for i in int(o.banyak):
+		var sampai := Time.get_ticks_msec() + int(float(o.tiap) * 1000.0)
+		while Time.get_ticks_msec() < sampai:
+			if a.has("cabang") and not e.kini.is_empty() and not e.kini.bantu.is_empty(): e.pakai()
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var g := get_viewport().get_texture().get_image()
+		if a.has("utuh"):
+			potong.append(g)
+			continue
+		var skala := g.get_width() / w.view.size.x
+		var c := at + Vector2(0, -24) - w.view.position
+		var u := Vector2i(int(float(o.lebar) * skala), int(float(o.lebar) * 0.56 * skala))
+		var p := Vector2i(clampi(int(c.x * skala) - u.x / 2, 0, g.get_width() - u.x), clampi(int(c.y * skala) - u.y / 2, 0, g.get_height() - u.y))
+		potong.append(g.get_region(Rect2i(p, u)))
+	var kolom := 4 if potong.size() > 4 else 2
 	var u: Vector2i = potong[0].get_size()
 	var hasil := Image.create(u.x * kolom, u.y * ceili(potong.size() / float(kolom)), false, potong[0].get_format())
 	for i in potong.size(): hasil.blit_rect(potong[i], Rect2i(Vector2i.ZERO, u), Vector2i(i % kolom * u.x, i / kolom * u.y))

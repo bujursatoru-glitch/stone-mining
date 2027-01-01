@@ -287,6 +287,8 @@ func _still_shadows(pen: Bayangan) -> void:
 func _live_shadows(pen: Bayangan) -> void:
 	for n in penduduk.tampak:
 		if n.alas <= 0.0: pen.cast_sprite(n.body, n.position)
+	for n: Tokoh in meme.tampak():
+		if n.alas <= 0.0 and n.body.rotation == 0.0: pen.cast_sprite(n.body, n.position)
 	for n in crew:
 		if n.visible:
 			pen.cast_sprite(n.body, n.position)
@@ -307,6 +309,7 @@ func _kaki() -> Array:
 	var l := []
 	for n in penduduk.tampak:
 		if n.alas <= 0.0: l.append([n.position, 11.0])
+	for n: Tokoh in meme.tampak(): l.append([n.position, 11.0 if n.tinggi_badan > 40.0 else 8.0])
 	for n in crew:
 		if n.visible: l.append([n.position, 11.0])
 	for m in traffic.tampak:

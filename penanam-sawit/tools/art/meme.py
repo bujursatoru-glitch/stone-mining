@@ -116,7 +116,7 @@ def s_bersih(u):
 SPADERMEN = {
     'diam': (lambda: [(diam(i / 4), None) for i in range(4)], ('d', 'sd', 's', 'u')), 'jalan': (lambda: [(langkah(i / 8), None) for i in range(8)], ('d', 's', 'u')), 'lari': (lambda: [(langkah(i / 6, 27., 7.5, .95, .24, 2.6, siku=1.35), None) for i in range(6)], ('d', 's', 'u')),
     'bicara': (lambda: seri(f_bicara, 4), DUA), 'gaya': (lambda: seri(s_gaya, 4), ('d', 's')), 'lempar': (lambda: seri(s_lempar, 4), ('s',)), 'gantung': (lambda: seri(s_gantung, 4), ('s',)), 'jemur': (lambda: seri(s_jemur, 4), ('d',)),
-    'kaki': (lambda: seri(s_kaki, 4), ('d',)), 'terbang': (lambda: seri(s_terbang, 4), ('d',)), 'siul': (lambda: seri(s_siul, 4), ('d',)), 'bersih': (lambda: seri(s_bersih, 3), ('d',)), 'lambai': (lambda: seri(f_lambai, 4), ('d',)),
+    'kaki': (lambda: seri(s_kaki, 4), ('d',)), 'terbang': (lambda: seri(s_terbang, 4), ('d',)), 'siul': (lambda: seri(s_siul, 4), ('d',)), 'bersih': (lambda: seri(s_bersih, 3), ('d',)), 'lambai': (lambda: seri(f_lambai, 4), ('d',)), 'kaget': (lambda: seri(f_kaget, 2), ('d', 's')),
 }
 
 
@@ -177,6 +177,22 @@ def pisang_kecil(g, c, u=1.):
 def jaring(g, c, u=1.):
     """Jaring ikan yang digulung."""
     J_ = Bahan(kain('e8e0c6'), lambda a, v, x, y, z: np.where((np.floor((x + z) / 1.3).astype(int) % 2 == 0) | (np.floor((x - z) / 1.3).astype(int) % 2 == 0), .5, -2.2)); g.bagian(); g.elips(V(*c) + V(0, 0, -2.5) * u, V(3.6, 2.8, 3.6) * u, J_, None, 12, 7)
+
+
+def jaring_kepala():
+    """Jaring yang mendarat di kepala: kubah tembus pandang, tepinya melebar dan bergelombang, dengan pemberat timah di ujungnya."""
+    from px import Cv
+    W_, H_ = 28, 34; cv = Cv(W_, H_); tali, gelap, timah = rgb('f4ecd2'), rgb('8f8468'), rgb('5b6470')
+    for y in range(H_ - 3):
+        r = 12.6 * (math.sqrt(max(0, 1 - ((y - 11) / 11.5) ** 2)) if y < 11 else 1 + .012 * (y - 11)) * .82 + (.05 * max(0, y - 12)); x0, x1 = round(13.5 - r), round(13.5 + r)
+        for x in range(x0, x1 + 1):
+            u = (x - 13.5) / max(r, 1); k = round(8 * math.asin(max(-1, min(1, u)))) ; m = (k * 2 + y) % 6 == 0 or (k * 2 - y) % 6 == 0
+            if y > H_ - 7 + 2 * math.sin(x * .9): continue
+            if x in (x0, x1) or y == 0: cv.px(x, y, gelap)
+            elif m: cv.px(x, y, tali)
+            elif (x + y) % 2 == 0: cv.px(x, y, (*mix(tali, gelap, .35), 70))
+    for x in range(4, 25, 4): y = int(H_ - 7 + 2 * math.sin(x * .9)); cv.px(x, y, timah); cv.px(x, y + 1, timah)
+    return cv
 
 
 _MATA = []
@@ -389,6 +405,7 @@ def barang():
     _MATA.clear(); g = Bentuk(); boneka(g, (0, 0, 3.0), rx(-1.25) @ rz(.3)); h = rupa(g, 32, 32, 16, 20, .3, pitch=math.radians(40)); [titik(h, q, (28, 18, 20), 2.2) for a in _MATA for q in a]; o['barang/boneka_rebah'] = h.cv, (16, 20)
     g = Bentuk(); pisang_kecil(g, (0, 0, 2.5), 1.4); o['barang/pisang'] = R_(g, 24, 24, 12, 17)
     g = Bentuk(); jaring(g, (0, 0, 6.5), 1.2); o['barang/jaring'] = R_(g, 24, 24, 12, 18)
+    o['barang/jaring_kepala'] = jaring_kepala(), (14, 8)
     # panggung Kebun Jodoh: gapura daun dan janur, papan berhias hati, dan dua bangku batang kelapa
     KY = Bahan(ramp('3b2418 5d3c27 875c3c ae7f55 d0a67a')); g = Bentuk(); [(g.bagian(), g.kapsul(V(s * 34, 0, 0), V(s * 34, 0, 44), 1.9, 1.7, KY, 9)) for s in (-1, 1)]; g.bagian(); pt = [V(-34 + 68 * t, 0, 43 + 11 * math.sin(math.pi * t)) for t in np.linspace(0, 1, 12)]; [g.kapsul(a, b, 1.5, 1.5, KY, 8) for a, b in zip(pt, pt[1:])]
     rnd = np.random.RandomState(7)
