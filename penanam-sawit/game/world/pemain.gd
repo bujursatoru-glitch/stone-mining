@@ -282,6 +282,14 @@ func tick(delta: float, wish: Vector2, run: bool) -> void:
 	_store()
 
 
+## Benda padat baru saja muncul di sini, misalnya tenda acara atau kendaraan yang parkir: geser ke titik bebas terdekat, juga kalau sedang berkendara.
+func lepaskan() -> void:
+	if grid == null or not grid.blocked(pos, half, afloat()): return
+	pos = grid.unstuck(pos, half, afloat())
+	path.clear()
+	_store()
+
+
 func _store() -> void:
 	sim.s.player_pos = pos
 

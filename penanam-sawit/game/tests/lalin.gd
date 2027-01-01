@@ -419,6 +419,48 @@ func uji_kendaraan_pribadi() -> bool:
 
 
 ## Yang parkir tidak menempati tepi jalan di depan halte: angkot yang singgah tidak pernah berhenti di atas sepeda orang.
+## Kendaraan yang parkir atau tenda acara yang didirikan tepat di tempat pemain tidak mengurungnya, berjalan kaki maupun di atas motor.
+func uji_pemain_tidak_terkurung() -> bool:
+	await _dunia(19.3)
+	var s := w.sim.s
+	var ramai := [0, s.day]                            # malam dengan benda acara terbanyak, misalnya pasar malam
+	for h in range(s.day, s.day + 8):
+		s.day = h
+		var n: int = Dekor.daftar(s).filter(func(b): return b.get("padat", Vector2.ZERO) != Vector2.ZERO).size()
+		if n > ramai[0]: ramai = [n, h]
+	s.day = ramai[1]
+	w.dekor.segarkan()
+	if not s.vehicles.has("motor"): s.vehicles["motor"] = {"bbm": 5.0, "kondisi": 90.0}
+	var mobil: Array = w.traffic.cars.filter(func(m): return m.st == "parkir" and m.solid.size != Vector2.ZERO and not m.def.has("sungai")).slice(0, 12)
+	yes(mobil.size() >= 6, "%d kendaraan parkir diperiksa" % mobil.size())
+	for naik in ["", "motor"]:
+		for m in mobil:
+			w.player.mount("")
+			w.traffic._angkat(m)
+			w.player.pos = w.grid.unstuck(m.pos, w.player.half)
+			if naik != "":
+				s.vehicles.motor.erase("x")
+				eq(w.player.mount(naik), "", "naik motor")
+			w.player.pos = m.pos
+			w.traffic._parkirkan(m)
+			yes(not w.grid.blocked(w.player.pos, w.player.half), "%s parkir di atas pemain%s: pemain tetap bebas" % [m.id, " bermotor" if naik != "" else ""])
+		w.player.mount("")
+		var padat: Array = w.dekor.isi.keys().filter(func(k): return w.dekor.isi[k].padat.size != Vector2.ZERO).slice(0, 12)
+		yes(padat.size() >= 3, "%d benda acara diperiksa" % padat.size())
+		for k in padat:
+			var at: Vector2 = w.dekor.isi[k].padat.get_center()
+			w.dekor._buang(k)
+			w.player.pos = w.grid.unstuck(at, w.player.half)
+			if naik != "":
+				s.vehicles.motor.erase("x")
+				w.player.mount(naik)
+			w.player.pos = at
+			w.dekor.segarkan()
+			yes(w.dekor.isi.has(k) and not w.grid.blocked(w.player.pos, w.player.half), "%s didirikan di tempat pemain%s: pemain tetap bebas" % [k, " bermotor" if naik != "" else ""])
+			w.player.mount("")
+	return true
+
+
 func uji_parkir_menjauhi_halte() -> bool:
 	await _dunia(7.6)
 	w.sim.s.day = 15                                   # Senin, petani berjualan di los pasar

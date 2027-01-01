@@ -48,8 +48,7 @@ func segarkan() -> void:
 		if n != _papan:
 			_papan = n
 			w._build_targets()
-		if w.player.vehicle == "":
-			w.player.pos = w.grid.unstuck(w.player.pos, w.player.half)
+		w.player.lepaskan()
 
 
 func _pasang(id: String, b: Dictionary) -> void:

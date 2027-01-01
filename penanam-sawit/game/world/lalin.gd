@@ -248,6 +248,7 @@ func _parkirkan(m: Mobil) -> void:
 	m.solid = m.kotak()
 	grid.add_solid(m.solid)
 	grid.refresh_path(m.solid.grow(10))
+	if w.player != null and w.player.pos.distance_squared_to(m.pos) < 14400.0 and w.tumpang != null and w.tumpang.m == null: w.player.lepaskan()
 	_gambar(m)
 	_tampil(m, 0.0, true)
 

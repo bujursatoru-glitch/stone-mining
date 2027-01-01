@@ -53,8 +53,7 @@ func _kabar(kind: String, d: Dictionary) -> void:
 			if d.lalin != "":
 				w.traffic.kembalikan(d.lalin)
 			w.refresh_parked()
-			if w.player.vehicle == "":
-				w.player.pos = w.grid.unstuck(w.player.pos, w.player.half)
+			w.player.lepaskan()
 
 
 # ---------------------------------------------------------------- menyiapkan titik
