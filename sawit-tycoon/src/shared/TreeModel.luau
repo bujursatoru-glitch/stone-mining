@@ -1,383 +1,256 @@
 --!strict
--- Membangun model pohon sawit dari Part biasa (tanpa aset unggahan).
--- Tampilan mutasi dibaca dari Config.Mutations.Look, jadi varian baru tidak butuh kode baru
--- selama memakai Shape / Extra yang sudah ada.
---
--- Semua bagian sengaja buram: bagian transparan mahal di ponsel.
+-- Merakit pohon sawit dari mesh TreeKit dalam tiga tingkat detail:
+--   "Penuh"  : tiap pelepah satu mesh (bisa bergoyang), batang bersisik, tandan butir
+--   "Sedang" : satu mesh tajuk, batang bersisik
+--   "Jauh"   : satu mesh tajuk sederhana dan satu batang
+-- Tampilan mutasi dibaca dari Config.Mutations.Look.
 --
 -- Titik asal model = permukaan tanah di tengah petak.
 
 local Config = script.Parent.Config
+local Build = require(script.Parent.Build)
+local Hash = require(script.Parent.Hash)
 local Seeds = require(Config.Seeds)
 local Mutations = require(Config.Mutations)
+local TreeKit = require(script.Parent.TreeKit)
 
 export type Options = {
-	Stage: string, -- "Bibit" | "Tunas" | "Remaja" | "Produktif"
+	Stage: string,
 	Seed: string,
 	Mutation: string?, -- hanya terlihat saat Ripe
 	Ripe: boolean?,
 	Prime: boolean?, -- Pohon Unggul (level 5)
-	Quality: string?, -- "Rendah" | "Sedang" | "Tinggi"
-	Variation: number?, -- angka acak tetap per petak supaya pohon tidak kembar
-	NoFruit: boolean?, -- pohon hiasan peta
+	Detail: string?, -- "Penuh" | "Sedang" | "Jauh"
+	Variation: number?, -- angka tetap per pohon supaya tidak kembar
+	Growth: number?, -- 0..1 di dalam fase, mengubah ukuran
+	Bunches: number?,
+	FrondShare: number?, -- porsi pelepah yang digambar (grafis rendah)
+	Shadow: boolean?,
+	Sick: boolean?, -- terserang hama: daun menguning dan berlubang
+	Dry: boolean?, -- haus: daun layu
+	Pruned: boolean?,
+	Collide: boolean?,
 }
 
 local TreeModel = {}
-
-local TRUNK = Color3.fromRGB(134, 98, 66)
-local TRUNK_DARK = Color3.fromRGB(94, 64, 46)
-local TRUNK_LIGHT = Color3.fromRGB(176, 134, 88)
-local UNRIPE = Color3.fromRGB(74, 34, 54)
-local TIP = Color3.fromRGB(206, 224, 84)
 local BLACK, WHITE = Color3.new(0, 0, 0), Color3.new(1, 1, 1)
+local YELLOWED = Color3.fromRGB(150, 138, 58)
+local DRIED = Color3.fromRGB(122, 98, 58)
 
-type Shape = { Trunk: number, Radius: number, Fronds: number, Length: number, Width: number, Lift: number }
+type Shape = { Trunk: number, Radius: number, Fronds: number, Length: number }
 local SHAPE: { [string]: Shape } = {
-	Bibit = { Trunk = 0.3, Radius = 0.3, Fronds = 5, Length = 2.3, Width = 1.0, Lift = 66 },
-	Tunas = { Trunk = 1.0, Radius = 0.62, Fronds = 7, Length = 4.4, Width = 1.9, Lift = 60 },
-	Remaja = { Trunk = 2.6, Radius = 0.95, Fronds = 9, Length = 6.6, Width = 2.6, Lift = 56 },
-	Produktif = { Trunk = 5.4, Radius = 1.1, Fronds = 11, Length = 8.6, Width = 3.3, Lift = 58 },
+	Bibit = { Trunk = 0, Radius = 0.18, Fronds = 6, Length = 2.1 },
+	Kecil = { Trunk = 0.5, Radius = 0.55, Fronds = 9, Length = 4.2 },
+	Remaja = { Trunk = 1.8, Radius = 0.9, Fronds = 15, Length = 6.4 },
+	Dewasa = { Trunk = 5.2, Radius = 1.0, Fronds = 20, Length = 8 },
+	Produktif = { Trunk = 8.6, Radius = 1.05, Fronds = 24, Length = 8.8 },
 }
 
-local function newPart(parent: Instance, name: string, size: Vector3, cframe: CFrame, color: Color3, material: Enum.Material): Part
-	local part = Instance.new("Part")
-	part.Name = name
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanTouch = false
-	part.CanQuery = false
-	part.TopSurface = Enum.SurfaceType.Smooth
-	part.BottomSurface = Enum.SurfaceType.Smooth
-	part.Size = size
-	part.CFrame = cframe
-	part.Color = color
-	part.Material = material
-	part.Parent = parent
-	return part
-end
-
-local function ball(parent: Instance, name: string, diameter: number, cframe: CFrame, color: Color3, material: Enum.Material): Part
-	local part = newPart(parent, name, Vector3.one * diameter, cframe, color, material)
-	part.Shape = Enum.PartType.Ball
-	return part
-end
-
--- Silinder tegak (sumbu X silinder Roblox diputar ke atas).
-local function column(parent: Instance, name: string, height: number, diameter: number, base: CFrame, color: Color3, material: Enum.Material): Part
-	local part = newPart(
-		parent,
-		name,
-		Vector3.new(height, diameter, diameter),
-		base * CFrame.new(0, height / 2, 0) * CFrame.Angles(0, 0, math.rad(90)),
-		color,
-		material
-	)
-	part.Shape = Enum.PartType.Cylinder
-	return part
-end
-
--- Sebilah daun segitiga tipis di satu sisi tulang pelepah. `cursor` menghadap ke ujung (-Z).
--- Sisi lebarnya jatuh ke arah ujung, jadi barisan bilah membentuk tepi bergerigi.
-local function blade(parent: Instance, cursor: CFrame, length: number, width: number, side: number, droop: number, color: Color3, last: boolean)
-	local wedge = Instance.new("WedgePart")
-	wedge.Name = "Daun"
-	wedge.Anchored = true
-	wedge.CanCollide = false
-	wedge.CanTouch = false
-	wedge.CanQuery = false
-	wedge.Size = Vector3.new(0.12, width, length)
-	local facing = if last then 1 else -1
-	wedge.CFrame = cursor
-		* CFrame.Angles(0, 0, math.rad(-droop * side))
-		* CFrame.fromMatrix(
-			Vector3.new(side * width / 2, 0, -length / 2),
-			Vector3.new(0, -facing * side, 0),
-			Vector3.new(side, 0, 0),
-			Vector3.new(0, 0, facing)
-		)
-	wedge.Color = color
-	wedge.Material = Enum.Material.SmoothPlastic
-	wedge.Parent = parent
-end
-
--- Satu pelepah sawit: naik, melengkung, lalu merunduk; kiri lebih terang daripada kanan
--- supaya lipatannya terbaca walau bayangan dimatikan.
-function TreeModel.frond(parent: Instance, origin: CFrame, length: number, width: number, lift: number, fall: number, color: Color3, tip: Color3, segments: number, spine: boolean?)
-	local cursor = origin * CFrame.Angles(math.rad(lift), 0, 0)
-	local segmentLength = length / segments
-	local bend = -(lift + fall) / segments
-	for index = 1, segments do
-		local t = (index - 0.5) / segments
-		local last = index == segments
-		local bladeWidth = width / 2 * (0.5 + 0.62 * math.sin(math.pi * math.min(1, t * 0.82 + 0.14)))
-		local shade = color:Lerp(tip, t * t * 0.62)
-		for side = -1, 1, 2 do
-			blade(
-				parent,
-				cursor,
-				segmentLength * (if last then 1.3 else 1.04),
-				bladeWidth,
-				side,
-				20 + t * 16,
-				if side < 0 then shade:Lerp(WHITE, 0.1) else shade:Lerp(BLACK, 0.16),
-				last
-			)
-		end
-		if spine then
-			newPart(parent, "Tulang", Vector3.new(0.16, 0.2, segmentLength * 1.05), cursor * CFrame.new(0, 0.05, -segmentLength / 2), shade:Lerp(TIP, 0.55), Enum.Material.SmoothPlastic)
-		end
-		cursor = cursor * CFrame.new(0, 0, -segmentLength) * CFrame.Angles(math.rad(bend), 0, 0)
-	end
-end
-
--- Tandan buah segar pada satu titik di bawah tajuk.
-local function bunch(parent: Instance, origin: CFrame, scale: number, shape: string, color: Color3, color2: Color3, material: Enum.Material, detail: number)
-	if shape == "Kristal" then
-		for index = 1, 3 + detail do
-			local angle = index * 2.4
-			local height = scale * (1.9 - index * 0.14)
-			local lean = CFrame.Angles(math.sin(angle) * 0.8, angle, math.cos(angle) * 0.8)
-			local thick = (0.5 - index * 0.02) * scale
-			newPart(
-				parent,
-				"Buah",
-				Vector3.new(thick, height, thick),
-				origin * lean * CFrame.new(0, height * 0.32, 0),
-				if index % 2 == 0 then color2 else color,
-				material
-			)
-			if detail > 1 then
-				-- Ujung runcing: kubus kecil yang diputar 45 derajat
-				newPart(
-					parent,
-					"Buah",
-					Vector3.one * thick * 0.72,
-					origin * lean * CFrame.new(0, height * 0.82, 0) * CFrame.Angles(math.rad(45), 0, math.rad(35)),
-					(if index % 2 == 0 then color2 else color):Lerp(WHITE, 0.45),
-					material
-				)
-			end
-		end
-		return
-	end
-	local swell = if shape == "Bengkak" then 1.25 else 1
-	local core = color2:Lerp(BLACK, 0.35)
-	ball(parent, "Buah", 1.3 * scale * swell, origin, core, if material == Enum.Material.Neon then Enum.Material.SmoothPlastic else material)
-	-- Butir buah mengikuti spiral di permukaan bola, jadi tandan tampak padat dari semua sisi
-	local grains = 5 + detail * 2
-	for index = 1, grains do
-		local up = 1 - 2 * (index - 0.5) / grains
-		local ring = math.sqrt(1 - up * up)
-		local angle = index * 2.39996
-		local size = (if shape == "Bengkak" then 0.5 + 0.4 * (index % 3) / 2 else 0.66) * scale * swell
-		local shine = index % 3
-		ball(
-			parent,
-			"Buah",
-			size,
-			origin * CFrame.new(math.cos(angle) * ring * 0.62 * scale * swell, up * 0.72 * scale * swell, math.sin(angle) * ring * 0.62 * scale * swell),
-			if shine == 0 then color:Lerp(WHITE, 0.22) elseif shine == 1 then color else color2,
-			material
-		)
-	end
+-- Ukuran akhir: variasi antar pohon ±7% dan tumbuh 14% di dalam tiap fase.
+local function scaleOf(options: Options): number
+	local variation = options.Variation or 0
+	return (0.93 + 0.14 * Hash.unit(variation, 3)) * (0.86 + 0.14 * (options.Growth or 1)) * (if options.Prime then 1.14 else 1)
 end
 
 local function halo(parent: Instance, center: CFrame, radius: number, color: Color3)
-	for index = 1, 10 do
-		local angle = index / 10 * math.pi * 2
-		newPart(
-			parent,
-			"Halo",
-			Vector3.new(radius * 0.68, 0.34, 0.5),
-			center * CFrame.Angles(0, angle, 0) * CFrame.new(0, 0, -radius),
-			color,
-			Enum.Material.Neon
-		)
+	for index = 1, 12 do
+		Build.block(parent, "Halo", Vector3.new(radius * 0.56, 0.16, 0.3), center * CFrame.Angles(0, index / 12 * math.pi * 2, 0) * CFrame.new(0, 0, -radius), color, { Material = Enum.Material.Neon, Collide = false, Shadow = false })
 	end
+end
+
+local function decorate(model: Instance, base: CFrame, crown: CFrame, height: number, radius: number, scale: number, look: Mutations.Look, color: Color3)
+	local plain = { Material = look.FruitMaterial, Collide = false, Shadow = false }
+	if look.Extra == "Halo" then
+		halo(model, crown * CFrame.new(0, 6.4 * scale, 0), 2 * scale, color)
+	elseif look.Extra == "Shards" then
+		for index = 1, 7 do
+			local size = 1.1 + (index % 3) * 0.7
+			Build.block(model, "Kristal", Vector3.new(0.5, size, 0.5), base * CFrame.Angles(0, index / 7 * math.pi * 2, 0) * CFrame.new(0, size * 0.3, -radius * 1.7) * CFrame.Angles(math.rad(-28), 0.6, 0), if index % 2 == 0 then color else look.FruitColor2 or color, plain)
+		end
+	elseif look.Extra == "Bara" then
+		for index = 1, 8 do
+			Build.block(model, "Bara", Vector3.new(0.16, 0.8 + (index % 3) * 0.3, 0.1), base * CFrame.Angles(0, index * 2.4, 0) * CFrame.new(0, height * (0.06 + 0.11 * index), -radius * 1.12) * CFrame.Angles(0, 0, math.rad(25 - 50 * (index % 2))), color, { Material = Enum.Material.Neon, Collide = false, Shadow = false })
+		end
+	elseif look.Extra == "Genangan" then
+		for index = 1, 4 do
+			local size = 3.4 - index * 0.5
+			Build.pole(model, "Genangan", 0.1, size, base * CFrame.Angles(0, index * 1.9, 0) * CFrame.new(0, 0.16 + index * 0.02, -(0.6 + index * 0.35)), if index % 2 == 0 then color else look.FruitColor2 or color, { Material = Enum.Material.Glass, Collide = false, Shadow = false })
+		end
+	end
+end
+
+local function crystalBunch(parent: Instance, origin: CFrame, size: number, a: Color3, b: Color3)
+	for index = 1, 6 do
+		local height = size * (1.8 - index * 0.14)
+		Build.block(parent, "Tandan", Vector3.new(0.42 * size, height, 0.42 * size), origin * CFrame.Angles(math.sin(index * 2.4) * 0.8, index * 2.4, math.cos(index * 2.4) * 0.8) * CFrame.new(0, height * 0.3, 0), if index % 2 == 0 then b else a, { Material = Enum.Material.Glass, Collide = false, Shadow = false })
+	end
+end
+
+local function addBunch(parent: Instance, origin: CFrame, size: number, ripe: boolean, seed: Seeds.Seed, mutationId: string): BasePart?
+	if not ripe then
+		local part = TreeKit.place(parent, "TandanMuda", origin, Vector3.one * size * 0.62, {})
+		if not part then
+			part = Build.ball(parent, "Tandan", size * 0.9, origin, Color3.fromRGB(44, 28, 32), { Material = Enum.Material.Pebble, Collide = false, Shadow = false })
+		end
+		if part then
+			part.Name = "Tandan"
+		end
+		return part
+	end
+	local look = Mutations[mutationId].Look
+	if look.Shape == "Kristal" then
+		crystalBunch(parent, origin, size, look.FruitColor or WHITE, look.FruitColor2 or WHITE)
+		return nil
+	end
+	local part: BasePart?
+	if look.FruitColor then
+		part = TreeKit.place(parent, "TandanWarna", origin, Vector3.one * size * (if look.Shape == "Bengkak" then 1.3 else 1), { Color = look.FruitColor, Material = look.FruitMaterial })
+	else
+		part = TreeKit.place(parent, "TandanMatang", origin, Vector3.one * size, {})
+	end
+	if not part then
+		part = Build.ball(parent, "Tandan", size * 1.7, origin, look.FruitColor or seed.FruitColor, { Material = if look.FruitColor then look.FruitMaterial else Enum.Material.Pebble, Collide = false, Shadow = false })
+	end
+	if part then
+		part.Name = "Tandan"
+	end
+	return part
 end
 
 function TreeModel.build(options: Options): Model
 	local stage = options.Stage
 	local shape = SHAPE[stage]
 	local seed = Seeds[options.Seed]
-	local quality = options.Quality or "Sedang"
+	local detail = options.Detail or "Penuh"
 	local variation = options.Variation or 0
 	local ripe = stage == "Produktif" and options.Ripe == true
-	local mutation = Mutations[if ripe then options.Mutation or "Normal" else "Normal"]
-	local look = mutation.Look
-	local scale = if options.Prime then 1.18 else 1
+	local mutationId = if ripe then options.Mutation or "Normal" else "Normal"
+	local look = Mutations[mutationId].Look
+	local scale = scaleOf(options)
+	local shadow = options.Shadow == true
 
 	local model = Instance.new("Model")
 	model.Name = "Sawit"
-
-	local root = newPart(model, "Akar", Vector3.new(0.2, 0.2, 0.2), CFrame.new(), TRUNK, Enum.Material.SmoothPlastic)
-	root.Transparency = 1
+	local root = Build.block(model, "Akar", Vector3.one * 0.2, CFrame.new(), DRIED, { Transparency = 1, Collide = false, Shadow = false })
 	model.PrimaryPart = root
 
 	local base = CFrame.Angles(0, variation * 1.7, 0)
-	local trunkColor = look.TrunkColor or TRUNK
-	local trunkDark = if look.TrunkColor then look.TrunkColor:Lerp(BLACK, 0.3) else TRUNK_DARK
-	local trunkLight = if look.TrunkColor then look.TrunkColor:Lerp(look.FruitColor or WHITE, 0.3) else TRUNK_LIGHT
 	local height = shape.Trunk * scale
 	local radius = shape.Radius * scale
 
-	-- Batang: pangkal melebar, lalu sisa pangkal pelepah tersusun spiral seperti sisik
-	if stage == "Bibit" or stage == "Tunas" or quality == "Rendah" then
-		column(model, "Batang", height, radius * 1.8, base, trunkColor, Enum.Material.SmoothPlastic)
-	else
-		column(model, "Batang", height * 0.4, radius * 2.15, base, trunkDark, Enum.Material.SmoothPlastic)
-		column(model, "Batang", height * 0.66, radius * 1.8, base * CFrame.new(0, height * 0.34, 0), trunkColor, Enum.Material.SmoothPlastic)
-		local scales = (if stage == "Remaja" then 6 else 11) + (if quality == "Tinggi" then 5 else 0)
-		for index = 1, scales do
-			local t = (index - 0.3) / scales
-			newPart(
-				model,
-				"Sisik",
-				Vector3.new(radius * 0.86, height * 0.2, radius * 0.4),
-				base
-					* CFrame.Angles(0, index * 2.4, 0)
-					* CFrame.new(0, height * (0.1 + 0.84 * t), -radius * (1.02 - 0.1 * t))
-					* CFrame.Angles(math.rad(-24), 0, 0),
-				if index % 3 == 0 then trunkLight elseif index % 3 == 1 then trunkColor else trunkDark,
-				Enum.Material.SmoothPlastic
-			)
+	-- Batang
+	local trunkColor = look.TrunkColor
+	if height > 0 then
+		local far = detail == "Jauh"
+		local pieces = if far then 1 else math.max(1, math.floor(height / (2.5 * scale) + 0.5))
+		local size = Vector3.new(radius, height / pieces / 3, radius)
+		for index = 0, pieces - 1 do
+			-- Pangkal batang sedikit lebih gemuk
+			local thick = if index == 0 and not far then 1.16 else 1
+			local part = TreeKit.place(model, if far then "BatangJauh" else "Batang", base * CFrame.new(0, height / pieces * index, 0) * CFrame.Angles(0, index * 0.7, 0), size * Vector3.new(thick, 1.02, thick), { Color = trunkColor, Shadow = shadow and not far })
+			if not part then
+				part = Build.pole(model, "Batang", height / pieces * 1.02, radius * 2 * thick, base * CFrame.new(0, height / pieces * index, 0), trunkColor or Color3.fromRGB(88, 70, 54), { Material = Enum.Material.Wood, Collide = false, Shadow = shadow and not far })
+			end
+			if part then
+				part.Name = "Batang"
+			end
+		end
+		if options.Collide and stage ~= "Kecil" then
+			-- Tabung tabrakan sederhana; hanya dibuat client untuk pohon yang dekat
+			local solid = Build.pole(model, "Padat", height, radius * 1.7, base, DRIED, { Transparency = 1, Shadow = false })
+			solid.CanQuery = false
 		end
 	end
 
-	-- Tajuk: lapis bawah panjang dan merunduk, lapis atas tegak dan lebih terang
+	-- Tajuk
 	local crown = base * CFrame.new(0, height, 0)
-	local frondColor = look.FrondColor or seed.FrondColor
-	local tip = look.FrondTip or TIP
-	local count = shape.Fronds + (if options.Prime then 2 else 0)
-	if quality == "Rendah" then
-		count = math.min(count, 7)
-	elseif quality == "Sedang" and stage == "Produktif" then
-		count -= 1
+	local green = look.FrondColor or seed.FrondColor
+	green = green:Lerp(if Hash.unit(variation, 8) < 0.5 then BLACK else Color3.fromRGB(128, 140, 52), 0.12 * Hash.unit(variation, 9))
+	if options.Sick then
+		green = green:Lerp(YELLOWED, 0.55)
+	elseif options.Dry then
+		green = green:Lerp(DRIED, 0.35)
 	end
-	local segments = if stage == "Bibit" then 2 elseif quality == "Rendah" then 2 elseif stage == "Produktif" then 4 else 3
-	for index = 1, count do
-		local upper = index % 3 == 0
-		local wobble = math.sin(index * 3.1 + variation)
-		TreeModel.frond(
-			model,
-			crown * CFrame.Angles(0, index * 2.39996 + variation, 0) * CFrame.new(0, if upper then 0.3 * scale else 0, -radius * 0.4),
-			shape.Length * scale * (if upper then 0.86 else 1) * (1 + 0.08 * wobble),
-			shape.Width * scale,
-			shape.Lift + (if upper then 20 else -8) + wobble * 7,
-			if upper then 34 else 66,
-			if upper then frondColor:Lerp(tip, 0.16) else frondColor:Lerp(BLACK, 0.1 * (index % 2)),
-			tip,
-			segments,
-			quality == "Tinggi"
-		)
+	local tipTone = look.FrondTip or Color3.fromRGB(120, 142, 58)
+	local long = shape.Length * scale / 10
+	local done = false
+	if detail == "Penuh" then
+		local count = math.max(5, math.floor(shape.Fronds * (options.FrondShare or 1) + 0.5))
+		for index = 1, count do
+			local lower = (index - 0.5) / count -- 0 = pelepah termuda di pucuk, 1 = tertua di bawah
+			local wobble = Hash.unit(index, variation + 40) - 0.5
+			local name = if lower < 0.3 then "PelepahTegak" elseif lower < 0.72 then "PelepahLengkung" else "PelepahRunduk"
+			local lift = 80 - lower * (if stage == "Bibit" then 48 else 66) + wobble * 12
+			local shade = if lower < 0.3 then green:Lerp(tipTone, 0.3 - lower) else green:Lerp(BLACK, 0.16 * lower + 0.08 * wobble)
+			if lower > 0.9 and not options.Pruned and stage ~= "Bibit" then
+				shade = shade:Lerp(DRIED, 0.5) -- pelepah tua mengering
+			end
+			local origin = crown
+				* CFrame.Angles(0, index * 2.39996 + variation, 0)
+				* CFrame.new(0, (0.55 - lower * 0.85) * radius, -radius * 0.55 * math.min(1, lower + 0.25))
+				* CFrame.Angles(math.rad(lift), 0, wobble * 0.5)
+			local size = long * (0.72 + 0.34 * math.sin(math.pi * math.min(1, lower * 0.75 + 0.2)))
+			local part = TreeKit.place(model, name, origin, Vector3.one * size, { Color = shade, Shadow = shadow and index % 2 == 0 })
+			if not part then
+				break
+			end
+			part.Name = "Pelepah"
+			done = true
+		end
+	else
+		local part = TreeKit.place(model, if detail == "Jauh" then "TajukJauh" else "TajukSedang", crown, Vector3.one * long, { Color = green, Shadow = shadow and detail ~= "Jauh" })
+		if part then
+			part.Name = "Tajuk"
+			done = true
+		end
 	end
-	if stage == "Produktif" or stage == "Remaja" then
-		ball(model, "Pucuk", radius * 2.1, crown, trunkDark, Enum.Material.SmoothPlastic)
+	if not done then
+		TreeKit.assemble(model, TreeKit.crown(if detail == "Jauh" then 7 else 10, 2, 2), crown, long, green, Enum.Material.LeafyGrass)
 	end
 
-	-- Buah
-	if stage == "Produktif" and not options.NoFruit then
-		local detail = if quality == "Tinggi" then 5 elseif quality == "Sedang" then 3 else 0
-		local bunches = (if options.Prime then 4 else 3)
-		for index = 1, bunches do
-			local angle = index / bunches * math.pi * 2 + 0.5
-			local origin = crown * CFrame.Angles(0, angle, 0) * CFrame.new(0, -0.75 * scale, -(radius + 0.7 * scale))
-			if ripe then
-				bunch(
-					model,
-					origin,
-					1.3 * scale,
-					look.Shape,
-					look.FruitColor or seed.FruitColor,
-					look.FruitColor2 or seed.FruitColor:Lerp(Color3.fromRGB(70, 20, 24), 0.45),
-					look.FruitMaterial,
-					detail
-				)
-			else
-				bunch(model, origin, 0.7 * scale, "Bulat", UNRIPE, UNRIPE:Lerp(BLACK, 0.3), Enum.Material.SmoothPlastic, 0)
-			end
+	-- Bunga jantan pada pohon dewasa: tanda sebentar lagi berbuah
+	if stage == "Dewasa" and detail == "Penuh" then
+		for index = 1, 3 do
+			Build.block(model, "Bunga", Vector3.new(0.36, 1.1, 0.36) * scale, crown * CFrame.Angles(0, index * 2.1, 0) * CFrame.new(0, 0.1, -(radius + 0.35)) * CFrame.Angles(math.rad(-30), 0, 0), Color3.fromRGB(196, 176, 112), { Material = Enum.Material.Fabric, Collide = false, Shadow = false })
 		end
 	end
 
-	-- Hiasan siluet per mutasi
-	if ripe and look.Extra then
-		local color = look.FruitColor or seed.FruitColor
-		if look.Extra == "Halo" then
-			halo(model, crown * CFrame.new(0, 7.2 * scale, 0), 2.3 * scale, color)
-		elseif look.Extra == "Shards" then
-			for index = 1, 6 do
-				local angle = index / 6 * math.pi * 2
-				local size = 1.4 + (index % 3) * 0.7
-				newPart(
-					model,
-					"Kristal",
-					Vector3.new(0.6, size, 0.6),
-					base * CFrame.Angles(0, angle, 0) * CFrame.new(0, size * 0.3, -radius * 1.5) * CFrame.Angles(math.rad(-28), 0.6, 0),
-					if index % 2 == 0 then color else look.FruitColor2 or color,
-					look.FruitMaterial
-				)
-			end
-		elseif look.Extra == "Bara" then
-			for index = 1, 7 do
-				local angle = index * 2.4
-				newPart(
-					model,
-					"Bara",
-					Vector3.new(0.2, 0.9 + (index % 3) * 0.3, 0.14),
-					base * CFrame.Angles(0, angle, 0) * CFrame.new(0, height * (0.1 + 0.12 * index), -radius * 1.13) * CFrame.Angles(0, 0, math.rad(25 - 50 * (index % 2))),
-					color,
-					Enum.Material.Neon
-				)
-			end
-		elseif look.Extra == "Genangan" then
-			for index = 1, 4 do
-				local angle = index * 1.9
-				local size = 3.6 - index * 0.5
-				column(
-					model,
-					"Genangan",
-					0.12,
-					size,
-					base * CFrame.Angles(0, angle, 0) * CFrame.new(0, 0.42 + index * 0.02, -(0.6 + index * 0.35)),
-					if index % 2 == 0 then color else look.FruitColor2 or color,
-					Enum.Material.SmoothPlastic
-				)
-			end
+	-- Tandan di ketiak pelepah
+	if stage == "Produktif" and detail ~= "Jauh" then
+		local count = math.clamp((options.Bunches or 3) + 1, 3, if detail == "Penuh" then 6 else 3)
+		for index = 1, count do
+			local origin = crown
+				* CFrame.Angles(0, index / count * math.pi * 2 + 0.5, 0)
+				* CFrame.new(0, (-0.85 - 0.5 * (index % 2)) * scale, -(radius + 0.55 * scale))
+				* CFrame.Angles(math.rad(18), 0, 0)
+			addBunch(model, origin, 1.3 * scale, ripe, seed, mutationId)
 		end
+	elseif stage == "Produktif" and ripe and mutationId ~= "Normal" then
+		addBunch(model, crown * CFrame.new(0, -0.6, 0), 2.1 * scale, true, seed, mutationId)
 	end
 
-	-- Pita emas penanda Pohon Unggul
-	if options.Prime then
-		column(model, "Pita", 0.5, radius * 2.45, base * CFrame.new(0, height * 0.42, 0), Color3.fromRGB(245, 190, 60), Enum.Material.SmoothPlastic)
+	if ripe and look.Extra and detail ~= "Jauh" then
+		decorate(model, base, crown, height, radius, scale, look, look.FruitColor or seed.FruitColor)
 	end
-
+	-- Pita penanda Pohon Unggul
+	if options.Prime and detail ~= "Jauh" then
+		Build.pole(model, "Pita", 0.34, radius * 2.3, base * CFrame.new(0, height * 0.34, 0), Color3.fromRGB(206, 158, 48), { Material = Enum.Material.Fabric, Collide = false, Shadow = false })
+	end
 	return model
 end
 
 -- Titik tengah tajuk relatif terhadap tanah, untuk partikel dan label.
 function TreeModel.crownHeight(stage: string, prime: boolean?): number
-	return SHAPE[stage].Trunk * (if prime then 1.18 else 1)
+	return SHAPE[stage].Trunk * (if prime then 1.14 else 1)
 end
 
--- Satu tandan lepas, dipakai untuk ikon tas/Codex dan efek panen.
-function TreeModel.buildFruit(seedId: string, mutationId: string, scale: number, detail: number?): Model
-	local seed = Seeds[seedId]
-	local look = Mutations[mutationId].Look
+-- Satu tandan lepas untuk efek panen.
+function TreeModel.buildFruit(seedId: string, mutationId: string, size: number): Model
 	local model = Instance.new("Model")
 	model.Name = "Tandan"
-	local root = newPart(model, "Akar", Vector3.new(0.2, 0.2, 0.2), CFrame.new(), TRUNK, Enum.Material.SmoothPlastic)
-	root.Transparency = 1
+	local root = Build.block(model, "Akar", Vector3.one * 0.2, CFrame.new(), DRIED, { Transparency = 1, Collide = false, Shadow = false })
 	model.PrimaryPart = root
-	bunch(
-		model,
-		CFrame.new(),
-		scale,
-		look.Shape,
-		look.FruitColor or seed.FruitColor,
-		look.FruitColor2 or seed.FruitColor:Lerp(Color3.fromRGB(70, 20, 24), 0.45),
-		look.FruitMaterial,
-		detail or 5
-	)
+	addBunch(model, CFrame.new(), size, true, Seeds[seedId], mutationId)
 	return model
 end
 

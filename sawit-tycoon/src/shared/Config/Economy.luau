@@ -30,6 +30,27 @@ local Economy = {
 	WaterProgress = 0.12,
 
 	-- Level pohon naik dari panen saat pohon sehat (jumlah panen terawat kumulatif)
+	RainHealPerSecond = 2.2, -- hujan menyiram seluruh kebun
+
+	-- Hama: hanya menyerang pohon yang sudah tumbuh, dan tidak pernah saat tutorial
+	PestChancePerMinute = 0.035,
+	PestMaxShare = 0.25, -- paling banyak seperempat kebun terserang bersamaan
+	PestGrowth = 0.5,
+
+	-- Mutu tandan ditentukan kesehatan pohon saat dipanen
+	GradeAHealth = 85,
+	GradeBHealth = 45,
+	GradePrice = { A = 1.2, B = 1, C = 0.75 } :: { [string]: number },
+
+	-- Nama baik petani: menambah harga jual di semua tempat
+	Reputation = {
+		{ Id = "Pemula", Need = 0, Bonus = 0 },
+		{ Id = "Rajin", Need = 60, Bonus = 0.02 },
+		{ Id = "Andalan", Need = 240, Bonus = 0.04 },
+		{ Id = "Juragan", Need = 700, Bonus = 0.07 },
+		{ Id = "Tokoh", Need = 1800, Bonus = 0.10 },
+	},
+
 	TreeLevelCare = { 0, 4, 10, 20, 35 },
 	YieldPerTreeLevel = 0.5,
 	YieldHealthyBonus = 1,
@@ -55,6 +76,8 @@ local Economy = {
 	TutorialReward = 25_000,
 
 	SellRange = 20,
+	TalkRange = 12,
+	DriveRange = 11,
 	ReachTolerance = 6, -- kelonggaran jarak untuk latensi ponsel
 	MaxStack = 999,
 }

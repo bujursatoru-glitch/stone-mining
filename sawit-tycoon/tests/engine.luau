@@ -6,6 +6,7 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
 
 local Engine = {}
 
@@ -14,6 +15,7 @@ export type Engine = any
 local EVENTS = {
 	"Changed", "ChildAdded", "ChildRemoved", "AncestryChanged", "PlayerAdded", "PlayerRemoving", "CharacterAdded",
 	"OnServerEvent", "OnClientEvent", "Heartbeat", "RenderStepped", "Stepped", "InputBegan", "InputEnded", "InputChanged",
+	"PreSimulation", "MoveToFinished", "Seated", "FocusLost", "PromptButtonHoldBegan", "DescendantAdded", "TouchStarted", "TouchEnded", "WindowFocusReleased",
 	"TouchTapInWorld", "MouseButton1Down", "MouseButton1Up", "MouseEnter", "MouseLeave", "Activated", "Died", "Completed", "Touched",
 }
 local isEvent = {}
@@ -99,6 +101,9 @@ function Engine.new(options)
 		return signal
 	end
 	self.newSignal = newSignal
+	local function emptyParams()
+		return { FilterDescendantsInstances = {}, FilterType = 0, IgnoreWater = false, RespectCanCollide = false }
+	end
 
 	-- Instance ----------------------------------------------------------------------
 	local tags = {}
@@ -212,13 +217,13 @@ function Engine.new(options)
 				return child
 			end
 		end
-		if ok then
+		if ok or key == "Character" or key == "PrimaryPart" then
 			return nil
 		end
 		error(`{key} is not a valid member of {data.className} "{data.real.Name}"`, 2)
 	end
 
-	local REFS = { PrimaryPart = true, Adornee = true, CurrentCamera = true, Part0 = true, Part1 = true, Attachment0 = true, Attachment1 = true, SoundGroup = true, Character = true }
+	local REFS = { PrimaryPart = true, Adornee = true, CurrentCamera = true, Part0 = true, Part1 = true, Attachment0 = true, Attachment1 = true, SoundGroup = true, Character = true, SelectedObject = true }
 	function meta.__newindex(object, key, value)
 		local data = raw[object]
 		if key == "Parent" then
@@ -254,13 +259,46 @@ function Engine.new(options)
 	function methods.GetDescendants(object)
 		return descendants(object, {})
 	end
-	function methods.FindFirstChild(object, name)
+	function methods.FindFirstChild(object, name, recursive)
 		for _, child in raw[object].children do
 			if raw[child].real.Name == name then
 				return child
 			end
 		end
+		if recursive then
+			for _, child in descendants(object, {}) do
+				if raw[child].real.Name == name then
+					return child
+				end
+			end
+		end
 		return nil
+	end
+	function methods.ClearAllChildren(object)
+		for _, child in table.clone(raw[object].children) do
+			child:Destroy()
+		end
+	end
+	function methods.FindFirstChildWhichIsA(object, className)
+		for _, child in raw[object].children do
+			if child:IsA(className) then
+				return child
+			end
+		end
+		return nil
+	end
+	function methods.FindFirstAncestorOfClass(object, className)
+		local current = raw[object].parent
+		while current do
+			if raw[current].className == className then
+				return current
+			end
+			current = raw[current].parent
+		end
+		return nil
+	end
+	function methods.HasTag(object, tag)
+		return raw[object].tags[tag] == true
 	end
 	function methods.WaitForChild(object, name, timeout)
 		local waited = 0
@@ -318,6 +356,37 @@ function Engine.new(options)
 			table.clear(signal.list)
 		end
 	end
+	function methods.Clone(object)
+		local data = raw[object]
+		local map = {}
+		local function copy(source)
+			local from = raw[source]
+			local real = from.real:Clone()
+			for _, child in real:GetChildren() do
+				child:Destroy()
+			end
+			local result = newInstance(from.className, real)
+			local to = raw[result]
+			to.attributes = table.clone(from.attributes)
+			to.extra = table.clone(from.extra)
+			for tag in from.tags do
+				methods.AddTag(nil, result, tag)
+			end
+			map[source] = result
+			for _, child in from.children do
+				copy(child).Parent = result
+			end
+			return result
+		end
+		local result = copy(object)
+		for source, target in map do
+			for key, value in raw[source].refs do
+				raw[target].refs[key] = map[value] or value
+			end
+		end
+		assert(data)
+		return result
+	end
 	function methods.SetAttribute(object, name, value)
 		local data = raw[object]
 		if data.attributes[name] == value then
@@ -367,6 +436,10 @@ function Engine.new(options)
 			part.CFrame = target * pivot:ToObjectSpace(part.CFrame)
 		end
 	end
+	function methods.GetExtentsSize(object)
+		local _, size = methods.GetBoundingBox(object)
+		return size
+	end
 	function methods.ScaleTo(object, scale)
 		assert(scale > 0, "scale harus positif")
 		raw[object].extra.Scale = scale
@@ -380,6 +453,40 @@ function Engine.new(options)
 			high = roblox.Vector3.new(math.max(high.X, p.X + r), math.max(high.Y, p.Y + r), math.max(high.Z, p.Z + r))
 		end
 		return roblox.CFrame.new((low + high) * 0.5), high - low
+	end
+	-- Mesh hasil penyatuan: potongannya disimpan supaya bisa digambar oleh alat pratinjau
+	function methods.UnionAsync(_, main, parts, unionOptions)
+		assert(unionOptions.SplitApart == false)
+		if options.noUnion then
+			error("UnionAsync dimatikan untuk uji")
+		end
+		taskLib.wait(0.02)
+		local all = { main, table.unpack(parts) }
+		local low, high = roblox.Vector3.new(math.huge, math.huge, math.huge), roblox.Vector3.new(-math.huge, -math.huge, -math.huge)
+		for _, part in all do
+			for corner = 0, 7 do
+				local point = part.CFrame * (part.Size * roblox.Vector3.new(corner % 2 - 0.5, corner // 2 % 2 - 0.5, corner // 4 - 0.5))
+				low, high = low:Min(point), high:Max(point)
+			end
+		end
+		local center = (low + high) * 0.5
+		local union = newInstance("UnionOperation")
+		union.Size = high - low
+		union.CFrame = roblox.CFrame.new(center)
+		local pieces = {}
+		for _, part in all do
+			table.insert(pieces, {
+				Shape = if part.ClassName == "WedgePart" then "Wedge" else part.Shape.Name,
+				Size = part.Size,
+				CFrame = part.CFrame - center,
+				Color = part.Color,
+			})
+		end
+		raw[union].extra.Pieces = pieces
+		raw[union].extra.BaseSize = union.Size
+		raw[union].extra.UsePartColor = false
+		raw[union].extra.SmoothingAngle = 0
+		return { union }
 	end
 	-- Lain-lain
 	function methods.Play(object)
@@ -408,7 +515,7 @@ function Engine.new(options)
 	for _, name in { "ReplicatedStorage", "ServerScriptService", "StarterPlayer", "StarterGui", "SoundService", "Lighting", "Workspace" } do
 		service(name, if name == "StarterGui" or name == "SoundService" or name == "Lighting" then name else nil)
 	end
-	for _, name in { "Players", "RunService", "HttpService", "DataStoreService", "CollectionService", "TweenService", "UserInputService", "GuiService", "Debris" } do
+	for _, name in { "Players", "RunService", "HttpService", "DataStoreService", "CollectionService", "TweenService", "UserInputService", "GuiService", "Debris", "GeometryService", "PhysicsService", "PathfindingService", "TextChatService", "ContextActionService", "ContentProvider" } do
 		service(name)
 	end
 	function methods.GetService(_, name)
@@ -420,6 +527,74 @@ function Engine.new(options)
 	end
 	raw[services.Workspace].extra.CurrentCamera = newInstance("Camera")
 	raw[services.Workspace].extra.StreamingEnabled = false
+	-- Terrain: mencatat bentuk yang ditulis, tanpa menggambarnya
+	local terrain = newInstance("Folder")
+	terrain.Name = "Terrain"
+	raw[terrain].className = "Terrain"
+	raw[terrain].extra = { Voxels = 0, Materials = {}, Decoration = false, GrassLength = 0.5, WaterColor = roblox.Color3.new(), WaterTransparency = 0.3, WaterReflectance = 1, WaterWaveSize = 0.15, WaterWaveSpeed = 10 }
+	raw[terrain].parent = services.Workspace
+	table.insert(raw[services.Workspace].children, terrain)
+	raw[services.Workspace].extra.Terrain = terrain
+	self.terrain = terrain
+	function methods.WriteVoxels(object, region, resolution, materials, occupancy)
+		assert(resolution == 4, "resolusi voxel harus 4")
+		local size = region.Size / 4
+		assert(#materials == size.X and #materials[1] == size.Y and #materials[1][1] == size.Z, `ukuran voxel {#materials}x{#materials[1]}x{#materials[1][1]} tidak cocok dengan {size}`)
+		assert(#occupancy == size.X)
+		raw[object].extra.Voxels += size.X * size.Y * size.Z
+	end
+	function methods.Clear() end
+	function methods.SetMaterialColor(object, material, color)
+		raw[object].extra.Materials[material.Name] = color
+	end
+	function methods.GetMaterialColor(object, material)
+		return raw[object].extra.Materials[material.Name] or roblox.Color3.new(0.4, 0.4, 0.3)
+	end
+	function methods.FillBlock() end
+	function methods.BulkMoveTo(_, parts, frames)
+		assert(#parts == #frames)
+		for index, part in parts do
+			part.CFrame = frames[index]
+		end
+	end
+	-- Sinar ke bawah mengenai permukaan tanah desa; arah lain dianggap tidak kena
+	self.groundHeight = function()
+		return 0
+	end
+	function methods.Raycast(_, origin, direction)
+		if direction.Y >= 0 then
+			return nil
+		end
+		local ground = self.groundHeight(origin.X, origin.Z)
+		local distance = (origin.Y - ground) / -direction.Unit.Y
+		if distance < 0 or distance > direction.Magnitude then
+			return nil
+		end
+		return { Instance = terrain, Position = origin + direction.Unit * distance, Distance = distance, Normal = roblox.Vector3.yAxis, Material = roblox.Enum.Material.Grass }
+	end
+	-- Tabrakan dan jalur
+	function methods.RegisterCollisionGroup() end
+	function methods.CollisionGroupSetCollidable() end
+	function methods.SetNetworkOwner(object, player)
+		raw[object].extra.Owner = player or false
+	end
+	function methods.CreatePath()
+		local path = { Status = roblox.Enum.PathStatus.NoPath }
+		function path:ComputeAsync(from, to)
+			taskLib.wait(0.05)
+			path.Status = if options.noPath then roblox.Enum.PathStatus.NoPath else roblox.Enum.PathStatus.Success
+			path.From, path.To = from, to
+		end
+		function path:GetWaypoints()
+			local list = {}
+			local steps = math.max(1, math.ceil((path.To - path.From).Magnitude / 12))
+			for index = 0, steps do
+				table.insert(list, { Position = path.From:Lerp(path.To, index / steps), Action = roblox.Enum.PathWaypointAction.Walk })
+			end
+			return list
+		end
+		return path
+	end
 	function methods.GetServerTimeNow()
 		return self.now + self.clock
 	end
@@ -429,6 +604,22 @@ function Engine.new(options)
 	raw[services.Players].extra.CharacterAutoLoads = true
 	raw[services.Players].extra.RespawnTime = 3
 	raw[services.Players].extra.LocalPlayer = false
+	raw[services.Players].extra.MaxPlayers = 6
+	function methods.GetNameFromUserIdAsync(_, userId)
+		taskLib.wait(0.05)
+		return "Akun" .. userId
+	end
+	function methods.JSONEncode(_, value)
+		return serde.encode("json", value)
+	end
+	function methods.GetPlayerFromCharacter(_, character)
+		for _, child in raw[services.Players].children do
+			if raw[child].refs.Character == character and character then
+				return child
+			end
+		end
+		return nil
+	end
 	raw[services.UserInputService].extra.TouchEnabled = true
 	raw[services.UserInputService].extra.MouseEnabled = false
 	raw[services.GuiService].extra.ReducedMotionEnabled = false
@@ -543,6 +734,33 @@ function Engine.new(options)
 		return store
 	end
 
+	self.ordered = options.ordered or {}
+	function methods.GetOrderedDataStore()
+		local store = {}
+		function store:SetAsync(key, value)
+			taskLib.wait(0.1)
+			assert(type(value) == "number" and value % 1 == 0, "OrderedDataStore hanya menerima bilangan bulat")
+			self.owner.ordered[key] = value
+		end
+		function store:GetSortedAsync(ascending, size)
+			taskLib.wait(0.1)
+			local rows = {}
+			for key, value in self.owner.ordered do
+				table.insert(rows, { key = key, value = value })
+			end
+			table.sort(rows, function(a, b)
+				return if ascending then a.value < b.value else a.value > b.value
+			end)
+			return {
+				GetCurrentPage = function()
+					return { table.unpack(rows, 1, math.min(size, #rows)) }
+				end,
+			}
+		end
+		store.owner = self
+		return store
+	end
+
 	-- Remote ----------------------------------------------------------------------------
 	self.sent = {}
 	function methods.FireServer(object, ...)
@@ -576,24 +794,130 @@ function Engine.new(options)
 		raw[player].extra.Kicked = message
 		self:leave(player)
 	end
+	-- Badan R15: bagian dan sendi dengan nama resmi. Humanoid:MoveTo berjalan lurus.
+	local LIMBS = {
+		{ "LowerTorso", "Root", "HumanoidRootPart" }, { "UpperTorso", "Waist", "LowerTorso" }, { "Head", "Neck", "UpperTorso" },
+		{ "LeftUpperArm", "LeftShoulder", "UpperTorso" }, { "LeftLowerArm", "LeftElbow", "LeftUpperArm" }, { "LeftHand", "LeftWrist", "LeftLowerArm" },
+		{ "RightUpperArm", "RightShoulder", "UpperTorso" }, { "RightLowerArm", "RightElbow", "RightUpperArm" }, { "RightHand", "RightWrist", "RightLowerArm" },
+		{ "LeftUpperLeg", "LeftHip", "LowerTorso" }, { "LeftLowerLeg", "LeftKnee", "LeftUpperLeg" }, { "LeftFoot", "LeftAnkle", "LeftLowerLeg" },
+		{ "RightUpperLeg", "RightHip", "LowerTorso" }, { "RightLowerLeg", "RightKnee", "RightUpperLeg" }, { "RightFoot", "RightAnkle", "RightLowerLeg" },
+	}
+	local OFFSET = { LowerTorso = { 0, -0.6, 0 }, UpperTorso = { 0, 0.4, 0 }, Head = { 0, 1.8, 0 }, LeftUpperArm = { -1.4, 0.8, 0 }, LeftLowerArm = { -1.4, 0, 0 }, LeftHand = { -1.4, -0.7, 0 }, RightUpperArm = { 1.4, 0.8, 0 }, RightLowerArm = { 1.4, 0, 0 }, RightHand = { 1.4, -0.7, 0 }, LeftUpperLeg = { -0.5, -1.2, 0 }, LeftLowerLeg = { -0.5, -2.1, 0 }, LeftFoot = { -0.5, -2.8, 0 }, RightUpperLeg = { 0.5, -1.2, 0 }, RightLowerLeg = { 0.5, -2.1, 0 }, RightFoot = { 0.5, -2.8, 0 } }
+	local SIZE = { LowerTorso = { 2, 0.4, 1 }, UpperTorso = { 2, 1.6, 1 }, Head = { 1.2, 1.2, 1.2 } }
+	local walkers = {}
+	self.walkers = walkers
+	local function buildBody(name)
+		local character = newInstance("Model")
+		character.Name = name
+		local root = newInstance("Part")
+		root.Name = "HumanoidRootPart"
+		root.Size = roblox.Vector3.new(2, 2, 1)
+		root.Transparency = 1
+		root.Parent = character
+		for _, limb in LIMBS do
+			local part = newInstance("Part")
+			part.Name = limb[1]
+			local size = SIZE[limb[1]] or { 1, 1, 1 }
+			part.Size = roblox.Vector3.new(table.unpack(size))
+			part.CFrame = roblox.CFrame.new(table.unpack(OFFSET[limb[1]]))
+			part.Parent = character
+			local joint = newInstance("Motor6D")
+			joint.Name = limb[2]
+			raw[joint].extra.Transform = roblox.CFrame.new()
+			joint.Parent = part
+		end
+		character.PrimaryPart = root
+		local humanoid = newInstance("Humanoid")
+		raw[humanoid].extra.Health = 100
+		raw[humanoid].extra.Sit = false
+		raw[humanoid].extra.SeatPart = false
+		raw[humanoid].extra.MoveDirection = roblox.Vector3.zero
+		raw[humanoid].extra.WalkSpeed = 16
+		raw[humanoid].extra.HipHeight = 2
+		raw[humanoid].extra.FloorMaterial = roblox.Enum.Material.Grass
+		humanoid.Parent = character
+		local animator = newInstance("Animator")
+		animator.Parent = humanoid
+		return character, humanoid
+	end
+	function methods.CreateHumanoidModelFromDescriptionAsync(_, description)
+		assert(description and description.ClassName == "HumanoidDescription")
+		taskLib.wait(0.05)
+		if options.noAvatar then
+			error("HTTP 429")
+		end
+		return (buildBody("Model"))
+	end
+	methods.CreateHumanoidModelFromDescription = methods.CreateHumanoidModelFromDescriptionAsync
+	function methods.SetStateEnabled() end
+	function methods.ChangeState(humanoid, state)
+		if state.Name == "Jumping" and raw[humanoid].extra.Sit then
+			humanoid.Sit = false
+		end
+	end
+	function methods.MoveTo(object, target)
+		walkers[object] = target
+	end
+	function methods.LoadAnimation(_, animation)
+		assert(animation.ClassName == "Animation")
+		local track = { Speed = 1, WeightCurrent = 0, IsPlaying = false, Looped = true, Length = 1 }
+		function track:Play()
+			track.IsPlaying = true
+		end
+		function track:Stop()
+			track.IsPlaying = false
+		end
+		function track:AdjustSpeed(value)
+			track.Speed = value
+		end
+		function track:AdjustWeight() end
+		function track:Destroy() end
+		return track
+	end
+	function methods.Sit(seat, humanoid)
+		raw[seat].extra.Occupant = humanoid
+		raw[humanoid].extra.Sit = true
+		raw[humanoid].extra.SeatPart = seat
+		signalOf(seat, "prop:Occupant"):Fire()
+		local connection
+		connection = signalOf(humanoid, "prop:Sit"):Connect(function()
+			if not raw[humanoid].extra.Sit then
+				connection:Disconnect()
+				raw[humanoid].extra.SeatPart = false
+				raw[seat].extra.Occupant = false
+				signalOf(seat, "prop:Occupant"):Fire()
+			end
+		end)
+	end
+	local function stepWalkers(step)
+		for humanoid, target in walkers do
+			local character = raw[humanoid].parent
+			local root = character and raw[character].refs.PrimaryPart
+			if not root or raw[humanoid].destroyed then
+				walkers[humanoid] = nil
+				continue
+			end
+			local offset = (target - root.Position) * roblox.Vector3.new(1, 0, 1)
+			local reach = humanoid.WalkSpeed * step
+			if offset.Magnitude <= math.max(1, reach) then
+				walkers[humanoid] = nil
+				raw[humanoid].extra.MoveDirection = roblox.Vector3.zero
+				signalOf(humanoid, "MoveToFinished"):Fire(true)
+			elseif reach > 0 then
+				raw[humanoid].extra.MoveDirection = offset.Unit
+				local place = root.Position + offset.Unit * reach
+				character:PivotTo(roblox.CFrame.lookAt(place, place + offset.Unit))
+			end
+		end
+	end
+	self.stepWalkers = stepWalkers
 	function methods.LoadCharacterAsync(player)
 		local old = raw[player].refs.Character
 		if old then
 			old:Destroy()
 		end
-		local character = newInstance("Model")
-		character.Name = player.Name
-		for _, name in { "HumanoidRootPart", "UpperTorso" } do
-			local part = newInstance("Part")
-			part.Name = name
-			part.Size = roblox.Vector3.new(2, 2, 1)
-			part.CFrame = roblox.CFrame.new(0, 3, 14)
-			part.Parent = character
-		end
-		character.PrimaryPart = character:FindFirstChild("HumanoidRootPart")
-		local humanoid = newInstance("Humanoid")
-		raw[humanoid].extra.Health = 100
-		humanoid.Parent = character
+		local character = buildBody(player.Name)
+		character:PivotTo(roblox.CFrame.new(0, 3, 14))
 		character.Parent = services.Workspace
 		raw[player].refs.Character = character
 		signalOf(player, "CharacterAdded"):Fire(character)
@@ -656,6 +980,9 @@ function Engine.new(options)
 					resume(item.thread, table.unpack(item.args, 1, item.args.n))
 				end
 			end
+			stepWalkers(step)
+			signalOf(services.RunService, "PreSimulation"):Fire(step)
+			signalOf(services.RunService, "Stepped"):Fire(self.clock, step)
 			signalOf(services.RunService, "RenderStepped"):Fire(step)
 			signalOf(services.RunService, "Heartbeat"):Fire(step)
 		end
@@ -669,12 +996,16 @@ function Engine.new(options)
 	local Random = {}
 	local seed = options.seed or 7
 	function Random.new()
-		return {
-			NextNumber = function()
-				seed = (seed * 48271) % 2147483647
-				return seed / 2147483647
-			end,
-		}
+		local generator = {}
+		function generator:NextNumber(low, high)
+			seed = (seed * 48271) % 2147483647
+			local unit = seed / 2147483647
+			return if low then low + (high - low) * unit else unit
+		end
+		function generator:NextInteger(low, high)
+			return math.min(high, low + math.floor(generator:NextNumber() * (high - low + 1)))
+		end
+		return generator
 	end
 
 	local sources = {}
@@ -724,6 +1055,8 @@ function Engine.new(options)
 				script = instance,
 				Instance = { new = newInstance },
 				TweenInfo = TweenInfo,
+				RaycastParams = { new = emptyParams },
+				OverlapParams = { new = emptyParams },
 				Random = Random,
 				task = taskLib,
 				typeof = function(value)
@@ -742,7 +1075,7 @@ function Engine.new(options)
 					table.insert(self.warnings, table.concat({ ... } :: any, " "))
 				end,
 			}
-			for _, name in { "Vector3", "Vector2", "CFrame", "Color3", "UDim", "UDim2", "Enum", "NumberRange", "NumberSequence", "NumberSequenceKeypoint", "ColorSequence", "ColorSequenceKeypoint" } do
+			for _, name in { "Region3", "PhysicalProperties", "Font", "Vector3", "Vector2", "CFrame", "Color3", "UDim", "UDim2", "Enum", "NumberRange", "NumberSequence", "NumberSequenceKeypoint", "ColorSequence", "ColorSequenceKeypoint" } do
 				environment[name] = roblox[name]
 			end
 			return luau.load(source.code, { debugName = source.path, environment = environment, codegenEnabled = false })

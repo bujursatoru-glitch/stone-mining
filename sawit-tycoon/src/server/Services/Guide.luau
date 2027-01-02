@@ -23,11 +23,22 @@ function Guide.start()
 		listened[step.Event] = true
 		Signals.on(step.Event, function(player: Player)
 			local data = DataService.get(player)
-			local current = data and Steps[data.TutorialStep]
-			if not data or not current or current.Event ~= step.Event then
+			if not data or not Steps[data.TutorialStep] then
 				return
 			end
-			data.TutorialStep += 1
+			-- Pemain yang mendahului urutan (misalnya panen sebelum menyiram) langsung maju
+			-- ke langkah sesudahnya, jadi tutorial tidak pernah macet.
+			local done: number? = nil
+			for index = data.TutorialStep, #Steps do
+				if Steps[index].Event == step.Event then
+					done = index
+					break
+				end
+			end
+			if not done or (done == #Steps and data.TutorialStep < #Steps) then
+				return
+			end
+			data.TutorialStep = done + 1
 			State.mark(player)
 			if data.TutorialStep > #Steps then
 				Economy.addMoney(player, Settings.TutorialReward)

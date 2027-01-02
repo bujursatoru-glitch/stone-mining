@@ -6,6 +6,9 @@ local RunService = game:GetService("RunService")
 local Sawit = game:GetService("ReplicatedStorage"):WaitForChild("Sawit")
 local Debug = require(Sawit.Config.Debug)
 local Mutations = require(Sawit.Config.Mutations)
+local Formula = require(Sawit.Formula)
+local Sky = require(Sawit.Sky)
+local Village = require(Sawit.Village)
 
 local DataService = require(script.Parent.DataService)
 local Economy = require(script.Parent.Economy)
@@ -31,7 +34,7 @@ local commands: { [string]: (Player, any) -> () } = {
 		local data = DataService.get(player)
 		if data then
 			for _ = 1, 5 do
-				Economy.addXp(player, require(Sawit.Formula).xpToNext(data.Level))
+				Economy.addXp(player, Formula.xpToNext(data.Level))
 			end
 		end
 	end,
@@ -48,11 +51,32 @@ local commands: { [string]: (Player, any) -> () } = {
 			Mutation.force(player, id)
 		end
 	end,
+	-- Paksa cuaca, jam, atau acara. Nilai yang tidak dikenal mengembalikannya ke jadwal biasa.
+	Weather = function(_, id)
+		workspace:SetAttribute("CuacaPaksa", if table.find(Sky.Order, id) then id else nil)
+	end,
+	Clock = function(_, clock)
+		workspace:SetAttribute("JamPaksa", if Formula.isFinite(clock) and clock >= 0 and clock < 24 then clock else nil)
+	end,
+	Event = function(_, id)
+		workspace:SetAttribute("AcaraPaksa", if type(id) == "string" and Village.Events[id] then id else nil)
+	end,
+	Pest = function(player)
+		local data = DataService.get(player)
+		for key, tree in if data then data.Trees else {} do
+			if tree.Stage ~= "Bibit" then
+				tree.Pest = true
+				Plot.pushTree(player, tonumber(key) :: number)
+				Net.sendEvent(player, "Pest", { Spot = tonumber(key) })
+				break
+			end
+		end
+	end,
 	ResetData = function(player)
 		local data = DataService.get(player) :: any
 		if data then
 			local fresh = Schema.default(os.time()) :: any
-			for key in table.clone(data) do
+			for key in fresh do
 				data[key] = fresh[key]
 			end
 			Plot.open(player)

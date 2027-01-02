@@ -7,6 +7,7 @@ local Economy = require(Config.Economy)
 local Seeds = require(Config.Seeds)
 local Mutations = require(Config.Mutations)
 local Upgrades = require(Config.Upgrades)
+local Market = require(script.Parent.Market)
 
 export type Odds = { { Id: string, Chance: number } }
 
@@ -14,8 +15,8 @@ local Formula = {}
 
 -- Fase pohon ---------------------------------------------------------------
 
-Formula.Stages = { "Bibit", "Tunas", "Remaja", "Produktif" }
-Formula.NextStage = { Bibit = "Tunas", Tunas = "Remaja", Remaja = "Produktif" } :: { [string]: string }
+Formula.Stages = { "Bibit", "Kecil", "Remaja", "Dewasa", "Produktif" }
+Formula.NextStage = { Bibit = "Kecil", Kecil = "Remaja", Remaja = "Dewasa", Dewasa = "Produktif" } :: { [string]: string }
 
 function Formula.stageSeconds(seedId: string, stage: string): number
 	local seed = Seeds[seedId]
@@ -27,7 +28,7 @@ end
 
 function Formula.totalGrowSeconds(seedId: string): number
 	local grow = Seeds[seedId].GrowSeconds
-	return grow.Bibit + grow.Tunas + grow.Remaja
+	return grow.Bibit + grow.Kecil + grow.Remaja + grow.Dewasa
 end
 
 function Formula.treeLevelFromCare(care: number): number
@@ -40,15 +41,26 @@ function Formula.treeLevelFromCare(care: number): number
 	return level
 end
 
--- Pengali laju tumbuh dari kesehatan, pupuk, dan bonus tutorial.
-function Formula.growthRate(health: number, fertilizerBonus: number, extraBonus: number): number
+-- Pengali laju tumbuh dari kesehatan, hama, pupuk, dan bonus tutorial atau acara.
+function Formula.growthRate(health: number, fertilizerBonus: number, extraBonus: number, pest: boolean?): number
 	local rate = 1
 	if health < Economy.HealthWeak then
 		rate = Economy.GrowthWhenWeak
 	elseif health < Economy.HealthThirsty then
 		rate = Economy.GrowthWhenThirsty
 	end
+	if pest then
+		rate *= Economy.PestGrowth
+	end
 	return rate * (1 + fertilizerBonus + extraBonus)
+end
+
+-- Mutu tandan saat dipanen: pohon segar memberi A, terlantar atau kena hama memberi C.
+function Formula.gradeFor(health: number, pest: boolean): string
+	if pest or health < Economy.GradeBHealth then
+		return "C"
+	end
+	return if health >= Economy.GradeAHealth then "A" else "B"
 end
 
 function Formula.yieldFor(seedId: string, treeLevel: number, health: number): number
@@ -124,10 +136,6 @@ end
 
 -- Harga --------------------------------------------------------------------
 
-function Formula.tbsValue(seedId: string, mutationId: string): number
-	return math.floor(Seeds[seedId].ValuePerTbs * Mutations[mutationId].Multiplier + 0.5)
-end
-
 function Formula.upgradeLevel(upgradeId: string, level: number)
 	local levels = Upgrades[upgradeId].Levels
 	return levels[math.clamp(level, 1, #levels)]
@@ -137,18 +145,24 @@ function Formula.nextUpgrade(upgradeId: string, level: number)
 	return Upgrades[upgradeId].Levels[level + 1]
 end
 
--- Tas: kunci tumpukan = "Bibit|Mutasi" ---------------------------------------
+-- Tas: kunci tumpukan = "Bibit|Mutasi" untuk mutu B, atau "Bibit|Mutasi|A" / "|C".
+-- Bentuk lama tanpa mutu tetap sah, jadi tas pemain lama tidak berubah.
 
-function Formula.bagKey(seedId: string, mutationId: string): string
-	return seedId .. "|" .. mutationId
+function Formula.bagKey(seedId: string, mutationId: string, grade: string?): string
+	local key = seedId .. "|" .. mutationId
+	return if grade and grade ~= "B" then key .. "|" .. grade else key
 end
 
-function Formula.parseBagKey(key: string): (string?, string?)
+function Formula.parseBagKey(key: string): (string?, string?, string?)
 	local parts = string.split(key, "|")
-	if #parts == 2 and Seeds[parts[1]] and Mutations[parts[2]] then
-		return parts[1], parts[2]
+	if #parts < 2 or #parts > 3 or not Seeds[parts[1]] or not Mutations[parts[2]] then
+		return nil, nil, nil
 	end
-	return nil, nil
+	local grade = parts[3] or "B"
+	if (#parts == 3 and grade == "B") or not Economy.GradePrice[grade] then
+		return nil, nil, nil
+	end
+	return parts[1], parts[2], grade
 end
 
 function Formula.bagCount(bag: { [string]: number }): number
@@ -159,24 +173,33 @@ function Formula.bagCount(bag: { [string]: number }): number
 	return total
 end
 
-export type ReceiptLine = { Seed: string, Mutation: string, Amount: number, Price: number, Subtotal: number }
+export type ReceiptLine = { Seed: string, Mutation: string, Grade: string, Amount: number, Price: number, Subtotal: number, Wanted: boolean }
 
 -- Nota penjualan: diurutkan dari yang termahal supaya baris terbaik terlihat duluan.
-function Formula.receipt(bag: { [string]: number }): ({ ReceiptLine }, number)
+-- Tanpa `deal` harga dihitung memakai harga dasar.
+function Formula.receipt(bag: { [string]: number }, deal: Market.Deal?): ({ ReceiptLine }, number)
 	local lines: { ReceiptLine } = {}
 	local total = 0
 	for key, amount in bag do
-		local seedId, mutationId = Formula.parseBagKey(key)
-		if seedId and mutationId and amount > 0 then
-			local price = Formula.tbsValue(seedId, mutationId)
+		local seedId, mutationId, grade = Formula.parseBagKey(key)
+		if seedId and mutationId and grade and amount > 0 then
+			local price = Seeds[seedId].ValuePerTbs * Mutations[mutationId].Multiplier * Economy.GradePrice[grade]
+			local wanted = false
+			if deal then
+				wanted = Market.wanted(deal.Want, seedId, mutationId, grade)
+				price *= deal.Factor * (1 + deal.Extra + (if wanted then Market.WANT_BONUS else 0))
+			end
+			price = math.floor(price + 0.5)
 			local subtotal = price * amount
 			total += subtotal
 			table.insert(lines, {
 				Seed = seedId,
 				Mutation = mutationId,
+				Grade = grade,
 				Amount = amount,
 				Price = price,
 				Subtotal = subtotal,
+				Wanted = wanted,
 			})
 		end
 	end
@@ -184,9 +207,26 @@ function Formula.receipt(bag: { [string]: number }): ({ ReceiptLine }, number)
 		if a.Price ~= b.Price then
 			return a.Price > b.Price
 		end
-		return a.Seed .. a.Mutation < b.Seed .. b.Mutation
+		return a.Seed .. a.Mutation .. a.Grade < b.Seed .. b.Mutation .. b.Grade
 	end)
 	return lines, total
+end
+
+-- Nama baik petani -------------------------------------------------------------
+
+function Formula.reputation(points: number): (any, any?)
+	local tier, upcoming = Economy.Reputation[1], nil :: any
+	for index, entry in Economy.Reputation do
+		if points >= entry.Need then
+			tier, upcoming = entry, Economy.Reputation[index + 1]
+		end
+	end
+	return tier, upcoming
+end
+
+-- Skala hadiah misi, pesanan warga, dan acara menurut level pemain.
+function Formula.reward(level: number, value: number): number
+	return math.floor(7_000 * level ^ 1.55 * value / 500) * 500
 end
 
 -- Level pemain ---------------------------------------------------------------

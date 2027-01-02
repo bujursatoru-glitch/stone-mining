@@ -15,6 +15,7 @@ local Inventory = require(script.Parent.Inventory)
 local Mutation = require(script.Parent.Mutation)
 local Net = require(script.Parent.Net)
 local Plot = require(script.Parent.Plot)
+local Pose = require(script.Parent.Pose)
 local Schema = require(script.Parent.Schema)
 local Security = require(script.Parent.Security)
 local Signals = require(script.Parent.Signals)
@@ -23,9 +24,9 @@ local Harvest = {}
 
 type Candidate = { Index: number, Distance: number }
 
-local MAX_SPOTS = World.SpotColumns * World.SpotRows
 local nextHarvest: { [Player]: number } = {}
 local nextWater: { [Player]: number } = {}
+local queued: { [Player]: boolean } = {}
 
 local function toolStats(data: Schema.Data)
 	return Formula.upgradeLevel("Alat", data.Upgrades.Alat)
@@ -38,7 +39,7 @@ local function checkSpot(player: Player, spotIndex: any): Schema.Data?
 	if not data or not Plot.indexOf(player) then
 		return nil
 	end
-	if not Security.isIndex(spotIndex, MAX_SPOTS) or spotIndex > Plot.spotCount(player) then
+	if not Security.isIndex(spotIndex, World.MaxSpots) or spotIndex > Plot.spotCount(player) then
 		return nil
 	end
 	if not Security.near(player, Plot.spotPosition(player, spotIndex), toolStats(data).Range or 0) then
@@ -50,21 +51,30 @@ end
 
 function Harvest.plant(player: Player, spotIndex: any, seedId: any)
 	local data = checkSpot(player, spotIndex)
-	if not data or not Security.isId(seedId, Seeds) or data.Trees[tostring(spotIndex)] then
+	if not data or not Security.isId(seedId, Seeds) then
+		return
+	end
+	if data.Trees[tostring(spotIndex)] then
+		-- Client mengira petak ini kosong: kirim ulang keadaannya supaya tombolnya benar lagi
+		Plot.pushTree(player, spotIndex)
 		return
 	end
 	if not Inventory.takeSeed(player, seedId) then
 		Net.deny(player, "NoSeed")
 		return
 	end
-	data.Trees[tostring(spotIndex)] = Schema.newTree(seedId)
+	data.Trees[tostring(spotIndex)] = Schema.newTree(seedId, data.NextTreeId)
+	data.NextTreeId += 1
+	Pose.play(player, "Tanam")
 	data.Stats.Planted += 1
 	Plot.pushTree(player, spotIndex)
 	Net.sendEvent(player, "Planted", { Spot = spotIndex, Seed = seedId })
 	Signals.fire("Plant", player)
 end
 
-function Harvest.water(player: Player)
+-- spotIndex = pohon yang dituju pemain. Pohon itu selalu ikut disiram walau alat pemain
+-- menjangkau lebih jauh daripada radius siram.
+function Harvest.water(player: Player, spotIndex: any)
 	local data = DataService.get(player)
 	local position = Security.position(player)
 	if not data or not position or not Plot.indexOf(player) then
@@ -74,11 +84,14 @@ function Harvest.water(player: Player)
 	if now < (nextWater[player] or 0) then
 		return
 	end
-	nextWater[player] = now + Settings.WaterCooldown
+	nextWater[player] = now + Settings.WaterCooldown * 0.8
+	local aimed = if Security.isIndex(spotIndex, World.MaxSpots) then spotIndex else 0
+	local reach = math.max(Settings.WaterRange, toolStats(data).Range or 0)
 	local watered = {}
 	for key, tree in data.Trees do
 		local index = tonumber(key) :: number
-		if tree.Health < Settings.HealthMax - 5 and Security.near(player, Plot.spotPosition(player, index), Settings.WaterRange) then
+		local range = if index == aimed then reach else Settings.WaterRange
+		if tree.Health < Settings.HealthMax - 5 and Security.near(player, Plot.spotPosition(player, index), range) then
 			-- Menyiram pohon yang haus juga memajukan fasenya, jadi merawat selalu terasa berguna
 			if tree.Health < Settings.HealthThirsty and not tree.MutationId then
 				tree.GrowthProgress = math.min(0.98, tree.GrowthProgress + Settings.WaterProgress)
@@ -92,8 +105,9 @@ function Harvest.water(player: Player)
 		Net.deny(player, "HealthyAlready")
 		return
 	end
+	Pose.play(player, "Siram")
 	Net.sendEvent(player, "Watered", { Spots = watered })
-	Signals.fire("Water", player)
+	Signals.fire("Water", player, #watered)
 end
 
 function Harvest.fertilize(player: Player, spotIndex: any, fertilizerId: any)
@@ -114,10 +128,30 @@ function Harvest.fertilize(player: Player, spotIndex: any, fertilizerId: any)
 		Net.deny(player, "NoFertilizer")
 		return
 	end
+	Pose.play(player, "Tanam")
 	tree.BoostLeft += fertilizer.Seconds
 	tree.Luck += fertilizer.Luck
 	Plot.pushTree(player, spotIndex)
 	Net.sendEvent(player, "Fertilized", { Spot = spotIndex, Fertilizer = fertilizerId })
+end
+
+-- Obati hama dengan biaya perawatan.
+function Harvest.treat(player: Player, spotIndex: any)
+	local data = checkSpot(player, spotIndex)
+	local tree = data and data.Trees[tostring(spotIndex)]
+	if not data or not tree or not tree.Pest then
+		return
+	end
+	local cost = Seeds[tree.SeedType].CareCost
+	if not Economy.charge(player, cost, 1) then
+		return
+	end
+	tree.Pest = false
+	Pose.play(player, "Siram")
+	Economy.addReputation(player, 1)
+	Plot.pushTree(player, spotIndex)
+	Net.sendEvent(player, "Treated", { Spot = spotIndex, Cost = cost })
+	Signals.fire("Treat", player)
 end
 
 -- Panen satu pohon. Mengembalikan jumlah tandan yang masuk tas.
@@ -127,11 +161,13 @@ local function harvestTree(player: Player, data: Schema.Data, spotIndex: number)
 		return 0
 	end
 	local mutationId = tree.MutationId :: string
-	local accepted = Inventory.addBunches(player, tree.SeedType, mutationId, tree.Yield)
+	local grade = Formula.gradeFor(tree.Health, tree.Pest)
+	local accepted = Inventory.addBunches(player, tree.SeedType, mutationId, grade, tree.Yield)
 	if accepted <= 0 then
 		return 0
 	end
 	tree.Yield -= accepted
+	tree.Bunches += accepted
 	data.Stats.Harvested += accepted
 	if tree.Yield <= 0 then
 		-- Pohon habis dipanen: mulai berbuah lagi
@@ -154,8 +190,12 @@ local function harvestTree(player: Player, data: Schema.Data, spotIndex: number)
 		Spot = spotIndex,
 		Seed = tree.SeedType,
 		Mutation = mutationId,
+		Grade = grade,
 		Amount = accepted,
 	})
+	if grade == "A" then
+		Signals.fire("GradeA", player, accepted)
+	end
 	return accepted
 end
 
@@ -171,7 +211,16 @@ function Harvest.harvest(player: Player, spotIndex: any)
 	end
 	local stats = toolStats(data)
 	local now = os.clock()
-	if now < (nextHarvest[player] or 0) then
+	local early = (nextHarvest[player] or 0) - now
+	if early > 0 then
+		-- Ketukan yang datang sedikit terlalu cepat ditunda, bukan dibuang
+		if early < 0.5 and not queued[player] then
+			queued[player] = true
+			task.delay(early + 0.02, function()
+				queued[player] = nil
+				Harvest.harvest(player, spotIndex)
+			end)
+		end
 		return
 	end
 	if Inventory.space(player) <= 0 then
@@ -180,6 +229,7 @@ function Harvest.harvest(player: Player, spotIndex: any)
 	end
 	-- Sedikit kelonggaran supaya tombol yang ditahan tidak kehilangan ayunan karena latensi
 	nextHarvest[player] = now + (stats.HarvestSeconds or 1) * 0.9
+	Pose.play(player, "Panen")
 	local harvested = harvestTree(player, data, spotIndex)
 
 	-- Alat yang lebih baik ikut memanen pohon matang terdekat
@@ -204,7 +254,7 @@ function Harvest.harvest(player: Player, spotIndex: any)
 		end
 	end
 	if harvested > 0 then
-		Signals.fire("Harvest", player)
+		Signals.fire("Harvest", player, harvested)
 	end
 end
 
@@ -214,13 +264,16 @@ function Harvest.cut(player: Player, spotIndex: any)
 		return
 	end
 	data.Trees[tostring(spotIndex)] = nil
+	Pose.play(player, "Tebang")
 	Plot.pushTree(player, spotIndex)
 	Net.sendEvent(player, "Cut", { Spot = spotIndex })
+	Economy.rescue(player)
 end
 
 function Harvest.forget(player: Player)
 	nextHarvest[player] = nil
 	nextWater[player] = nil
+	queued[player] = nil
 end
 
 function Harvest.start()
@@ -228,6 +281,7 @@ function Harvest.start()
 	Net.listen("Water", 2, 3, Harvest.water)
 	Net.listen("Fertilize", 4, 5, Harvest.fertilize)
 	Net.listen("Harvest", 6, 8, Harvest.harvest)
+	Net.listen("Treat", 4, 5, Harvest.treat)
 	Net.listen("Cut", 2, 2, Harvest.cut)
 end
 

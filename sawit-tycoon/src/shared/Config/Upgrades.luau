@@ -1,5 +1,5 @@
 --!strict
--- Tiga upgrade MVP. Levels[1] adalah kondisi awal (gratis).
+-- Tiga jalur upgrade. Levels[1] adalah kondisi awal (gratis).
 -- Price = harga untuk NAIK ke level itu. RequiredLevel = level pemain minimum.
 
 export type UpgradeLevel = {
@@ -44,17 +44,20 @@ local Upgrades: { [string]: Upgrade } = {
 			{ Price = 50_000_000, RequiredLevel = 23, Capacity = 200 },
 		},
 	},
+	-- Jumlah petak = batas jumlah pohon. Petak terbuka otomatis, tanpa memindahkan pohon lama.
 	Lahan = {
 		Id = "Lahan",
 		Order = 3,
 		Levels = {
-			{ Price = 0, RequiredLevel = 1, Spots = 6 },
-			{ Price = 70_000, RequiredLevel = 2, Spots = 9 },
-			{ Price = 350_000, RequiredLevel = 5, Spots = 12 },
-			{ Price = 1_600_000, RequiredLevel = 9, Spots = 16 },
-			{ Price = 6_500_000, RequiredLevel = 14, Spots = 20 },
-			{ Price = 24_000_000, RequiredLevel = 19, Spots = 25 },
-			{ Price = 80_000_000, RequiredLevel = 25, Spots = 30 },
+			{ Price = 0, RequiredLevel = 1, Spots = 12 },
+			{ Price = 80_000, RequiredLevel = 2, Spots = 16 },
+			{ Price = 420_000, RequiredLevel = 5, Spots = 20 },
+			{ Price = 1_900_000, RequiredLevel = 9, Spots = 26 },
+			{ Price = 7_500_000, RequiredLevel = 14, Spots = 32 },
+			{ Price = 28_000_000, RequiredLevel = 19, Spots = 40 },
+			{ Price = 90_000_000, RequiredLevel = 25, Spots = 48 },
+			{ Price = 220_000_000, RequiredLevel = 31, Spots = 56 },
+			{ Price = 500_000_000, RequiredLevel = 38, Spots = 64 },
 		},
 	},
 }

@@ -12,6 +12,7 @@ local DataService = require(script.Parent.DataService)
 local Net = require(script.Parent.Net)
 local Schema = require(script.Parent.Schema)
 local Security = require(script.Parent.Security)
+local Signals = require(script.Parent.Signals)
 local State = require(script.Parent.State)
 
 local Plot = {}
@@ -24,11 +25,22 @@ local rateProvider: (Player, Schema.Data, Schema.Tree) -> number = function()
 	return 1
 end
 
-local SOIL = Color3.fromRGB(104, 68, 44)
-local TREE_ATTRIBUTES = { "SeedType", "Stage", "GrowthProgress", "GrowthRate", "Health", "TreeLevel", "MutationId", "Yield", "Boosted", "Luck" }
+local healthProvider: (Player) -> number = function()
+	return 0
+end
+
+local TREE_ATTRIBUTES = {
+	"TreeId", "SeedType", "Stage", "GrowthProgress", "GrowthRate", "Health", "HealthRate", "TreeLevel", "MutationId",
+	"Yield", "Boosted", "Luck", "Pest", "Bunches",
+}
 
 function Plot.setRateProvider(provider: (Player, Schema.Data, Schema.Tree) -> number)
 	rateProvider = provider
+end
+
+-- Perubahan kesehatan per detik, supaya client bisa memperkirakan tanpa kiriman terus-menerus.
+function Plot.setHealthProvider(provider: (Player) -> number)
+	healthProvider = provider
 end
 
 function Plot.bind(map: Instance)
@@ -84,7 +96,6 @@ function Plot.refreshLand(plotIndex: number)
 		local unlocked = spotIndex <= open
 		part.Transparency = if unlocked then 0 else 1
 		part.CanQuery = unlocked
-		part.Color = SOIL
 		part:SetAttribute("Unlocked", unlocked)
 	end
 	local sign = signs[plotIndex]
@@ -104,16 +115,20 @@ function Plot.pushTree(player: Player, spotIndex: number)
 	end
 	local tree = data.Trees[tostring(spotIndex)]
 	if tree then
+		part:SetAttribute("TreeId", tree.Id)
 		part:SetAttribute("SeedType", tree.SeedType)
 		part:SetAttribute("Stage", tree.Stage)
 		part:SetAttribute("GrowthProgress", tree.GrowthProgress)
 		part:SetAttribute("GrowthRate", if tree.MutationId then 0 else rateProvider(player, data, tree))
 		part:SetAttribute("Health", tree.Health)
+		part:SetAttribute("HealthRate", healthProvider(player))
 		part:SetAttribute("TreeLevel", tree.TreeLevel)
 		part:SetAttribute("MutationId", tree.MutationId)
 		part:SetAttribute("Yield", tree.Yield)
 		part:SetAttribute("Boosted", tree.BoostLeft > 0)
 		part:SetAttribute("Luck", tree.Luck)
+		part:SetAttribute("Pest", tree.Pest)
+		part:SetAttribute("Bunches", tree.Bunches)
 	else
 		for _, name in TREE_ATTRIBUTES do
 			part:SetAttribute(name, nil)
@@ -171,6 +186,13 @@ end
 
 function Plot.start()
 	Net.listen("GoHome", 0.5, 2, Plot.teleportHome)
+	-- Lahan yang baru dibeli langsung terbuka, tanpa perlu masuk ulang
+	Signals.on("BuyUpgrade", function(player: Player, upgradeId: string)
+		local index = plotOf[player]
+		if upgradeId == "Lahan" and index then
+			Plot.refreshLand(index)
+		end
+	end)
 end
 
 return Plot

@@ -1,6 +1,7 @@
 --!strict
 -- Alat panen di tangan dan keranjang di punggung, dibuat dari Part sesuai level upgrade.
 
+local Formula = require(game:GetService("ReplicatedStorage"):WaitForChild("Sawit").Formula)
 local DataService = require(script.Parent.DataService)
 local Signals = require(script.Parent.Signals)
 
@@ -115,7 +116,6 @@ function Gear.refreshFill(player: Player)
 	if not basket or not data then
 		return
 	end
-	local Formula = require(game:GetService("ReplicatedStorage").Sawit.Formula)
 	local capacity = Formula.upgradeLevel("Tas", data.Upgrades.Tas).Capacity or 1
 	local fill = Formula.bagCount(data.Bag) / capacity
 	for index = 1, 3 do
